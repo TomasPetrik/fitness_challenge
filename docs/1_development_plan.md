@@ -83,10 +83,9 @@ Important: Model assignments are recommendations, not hard dependencies. A model
 - shadcn/ui
 
 ## Mobile application
-- React Native
-- Expo
-- TypeScript
-- Expo Router
+- Flutter
+- Dart
+- go_router
 
 ## Backend
 - Supabase
