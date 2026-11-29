@@ -1,275 +1,365 @@
-<!DOCTYPE html>
-<html lang="sk">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Vorkaut — tréningové plány</title>
-  <meta name="description" content="Jednorazové tréningové plány pre Fitness Challenge Individual a Individual Speed Fit. Plán si stiahneš a podľa neho trénuješ.">
-  <link rel="icon" href="/favicon.ico?v=2" sizes="any">
-  <link rel="icon" type="image/png" href="/favicon-32.png?v=2" sizes="32x32">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --ink: #141511;
-      --paper: #f4f0e6;
-      --paper-2: #e7e1d2;
-      --muted: #5e5a50;
-      --line: #cfc6b4;
-      --accent: #e23b12;
-      --dark: #10110e;
-      --dark-2: #1c1e18;
-    }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0;
-      background: var(--paper);
-      color: var(--ink);
-      font-family: "Source Sans 3", "Segoe UI", sans-serif;
-      font-size: 1.125rem;
-      line-height: 1.5;
-    }
-    a { color: inherit; }
-    .wrap { width: min(1120px, calc(100% - 2rem)); margin: 0 auto; }
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 1.25rem 0;
-      gap: 1rem;
-    }
-    .mark {
-      font-family: "Bricolage Grotesque", sans-serif;
-      font-weight: 700;
-      letter-spacing: -0.04em;
-      font-size: 1.35rem;
-      text-decoration: none;
-    }
-    .mark span { color: var(--accent); }
-    nav { display: flex; gap: 1.25rem; font-size: 0.95rem; }
-    nav a { text-decoration: none; }
-    nav a:hover { color: var(--accent); }
-    .hero {
-      display: grid;
-      grid-template-columns: 1.3fr 0.7fr;
-      gap: 1.5rem;
-      padding-bottom: 3rem;
-    }
-    .hero-main h1 {
-      font-family: "Bricolage Grotesque", sans-serif;
-      font-weight: 700;
-      font-size: clamp(2.6rem, 6vw, 4.6rem);
-      line-height: 0.95;
-      letter-spacing: -0.045em;
-      margin: 0.4rem 0 1rem;
-    }
-    .kicker {
-      margin: 0;
-      text-transform: uppercase;
-      letter-spacing: 0.14em;
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--accent);
-    }
-    .lead { font-size: 1.25rem; max-width: 38rem; margin: 0; }
-    .note {
-      margin-top: 1.5rem;
-      padding-top: 1rem;
-      border-top: 1px solid var(--line);
-      color: var(--muted);
-      max-width: 38rem;
-    }
-    .facts {
-      background: var(--dark);
-      color: var(--paper);
-      padding: 1.25rem;
-      display: grid;
-      align-content: end;
-      min-height: 100%;
-    }
-    .facts p { margin: 0; }
-    .fact { padding: 1rem 0; border-top: 1px solid #34362e; }
-    .fact:first-child { border-top: 0; padding-top: 0; }
-    .fact b {
-      display: block;
-      font-family: "Bricolage Grotesque", sans-serif;
-      font-size: 1.8rem;
-      letter-spacing: -0.04em;
-      line-height: 1;
-      margin-bottom: 0.35rem;
-    }
-    .fact span { color: #b7b2a4; font-size: 0.98rem; }
-    section { padding: 3rem 0; }
-    h2 {
-      font-family: "Bricolage Grotesque", sans-serif;
-      font-size: clamp(1.8rem, 3vw, 2.4rem);
-      letter-spacing: -0.04em;
-      line-height: 1.05;
-      margin: 0 0 1rem;
-    }
-    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-    article.card {
-      background: white;
-      border: 1px solid var(--line);
-      padding: 1.25rem 1.35rem 1.4rem;
-    }
-    article.card h3 {
-      font-family: "Bricolage Grotesque", sans-serif;
-      font-size: 1.45rem;
-      letter-spacing: -0.03em;
-      margin: 0 0 0.5rem;
-    }
-    .tag {
-      display: inline-block;
-      margin-bottom: 0.8rem;
-      font-size: 0.75rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      font-weight: 600;
-    }
-    ul { margin: 0.6rem 0 0; padding-left: 1.1rem; }
-    li + li { margin-top: 0.25rem; }
-    .method { background: var(--dark-2); color: var(--paper); }
-    .method .kicker { color: #ffb199; }
-    .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-top: 1.5rem; }
-    .steps div { border-top: 2px solid var(--accent); padding-top: 0.7rem; }
-    .steps strong { display: block; font-family: "Bricolage Grotesque", sans-serif; margin-bottom: 0.3rem; }
-    .steps p { margin: 0; color: #c8c3b6; font-size: 1rem; }
-    .author {
-      display: grid;
-      grid-template-columns: 0.8fr 1.2fr;
-      gap: 2rem;
-      align-items: start;
-    }
-    footer {
-      border-top: 1px solid var(--line);
-      padding: 1.25rem 0 2rem;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      gap: 1rem;
-      font-size: 0.95rem;
-    }
-    @media (max-width: 800px) {
-      nav { display: none; }
-      .hero, .split, .steps, .author, footer { grid-template-columns: 1fr; display: grid; }
-      footer { display: grid; }
-      .facts { min-height: 0; }
-    }
-  </style>
-</head>
-<body>
-  <div class="wrap">
-    <header>
-      <a class="mark" href="/">Vork<span>aut</span></a>
-      <nav>
-        <a href="#discipliny">Disciplíny</a>
-        <a href="#trenovanie">Tréning</a>
-        <a href="#autor">Autor</a>
-      </nav>
-    </header>
+<!DOCTYPE html><html class="dark" lang="sk"><head><link rel="icon" href="/favicon.ico?v=2"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2"><meta charset="utf-8"><title>Tréningové plány + appka zdarma</title><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_standard" name="shell-type"><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><link rel="stylesheet" href="/styles.css?v=7"></head><body class="bg-surface font-body-md text-on-surface antialiased selection:bg-primary-container selection:text-on-primary-container"><header class="fixed top-0 w-full z-50 bg-surface-container-lowest/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.4)]"><div class="h-20 w-full px-space-lg lg:px-margin flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-md flex-shrink-0"><img alt="" class="h-14 w-auto object-contain" src="/logo-v1.png"><div class="flex flex-col"><span class="font-headline-sm text-headline-sm uppercase tracking-wider text-on-surface">TRÉNINGOVÉ PLÁNY</span><span class="inline-flex w-fit items-center bg-primary-container text-on-primary font-label-caps text-label-caps uppercase tracking-widest px-space-sm py-0.5 rounded">APPKA ZDARMA</span></div></div><nav class="hidden xl:flex items-center gap-space-lg" data-active-classes="text-primary font-bold"><a aria-current="page" class="uppercase transition-colors text-primary font-bold" data-path="domov" href="#">DOMOV</a><a class="font-label-caps text-label-caps uppercase transition-colors text-on-surface-variant hover:text-on-surface" data-path="treningove-plany" href="#">TRÉNINGOVÉ PLÁNY</a><a class="font-label-caps text-label-caps uppercase transition-colors text-on-surface-variant hover:text-on-surface" data-path="metodika" href="#">METODIKA</a><a class="font-label-caps text-label-caps uppercase transition-colors text-on-surface-variant hover:text-on-surface" data-path="o-sportovcovi" href="#">O ŠPORTOVCOVI</a><a class="font-label-caps text-label-caps uppercase transition-colors text-on-surface-variant hover:text-on-surface" data-path="caste-otazky" href="#">ČASTÉ OTÁZKY</a></nav><div class="flex items-center gap-space-md"><a class="hidden sm:inline-flex items-center justify-center bg-primary-container text-on-primary font-label-caps text-label-caps uppercase px-space-lg py-space-sm rounded shadow-[0_0_24px_rgba(245,158,11,0.30)] hover:bg-primary transition-all duration-300" data-path="kupit-plan" href="#">KÚPIŤ PLÁN</a><button class="xl:hidden text-on-surface p-space-xs hover:text-primary transition-colors"><span class="material-symbols-outlined text-[24px]">menu</span></button></div></div></header><main class="w-full pt-20 bg-surface min-h-screen"><div class="flex flex-col w-full text-on-surface">
+<!-- 1. FULL-SCREEN HERO SECTION -->
+<section class="relative w-full min-h-screen flex items-start justify-center -mt-20 overflow-hidden bg-surface-container-lowest">
+<!-- Cinematic Background with Athlete Depth & Scrim -->
+<div class="absolute inset-0 w-full h-full bg-cover bg-center" style="background-image: url(&quot;/img/header.jpg?v=170&quot;);"></div>
+<div class="absolute inset-0" style="background: rgba(0,0,0,0.18);"></div>
+<!-- Hero Content Focus: Immediate Emotional Pull & Action -->
+<div class="relative z-10 w-full max-w-6xl mx-auto px-space-lg lg:px-margin pt-28 pb-10 flex flex-col items-center text-center">
+<h1 class="font-headline-xl text-headline-xl-mobile md:text-headline-xl uppercase tracking-wider text-on-surface max-w-4xl leading-tight mb-space-md">
+        POĎME SA SPOLU STAŤ <span class="text-primary-container">SILNEJŠÍMI</span>
+</h1>
+<p class="font-body-xl text-body-xl text-on-surface max-w-3xl leading-snug flex flex-wrap items-center justify-center gap-space-sm">
+        <span>Od začiatočníka po majstra sveta.</span>
+        <span class="app-seal font-label-caps uppercase"><svg viewBox="0 0 100 100" aria-hidden="true"><polygon fill="#f6c400" points="50,1 56.63,16.65 68.75,4.73 68.89,21.73 84.65,15.35 78.27,31.11 95.27,31.25 83.35,43.37 99,50 83.35,56.63 95.27,68.75 78.27,68.89 84.65,84.65 68.89,78.27 68.75,95.27 56.63,83.35 50,99 43.37,83.35 31.25,95.27 31.11,78.27 15.35,84.65 21.73,68.89 4.73,68.75 16.65,56.63 1,50 16.65,43.37 4.73,31.25 21.73,31.11 15.35,15.35 31.11,21.73 31.25,4.73 43.37,16.65"/></svg><span style="color:#161616">Appka<br>zdarma</span></span>
+      </p>
+<div class="flex flex-col sm:flex-row items-center gap-space-md w-full sm:w-auto mt-space-lg">
+<a class="w-full sm:w-auto inline-flex items-center justify-center gap-space-xs bg-primary-container text-on-primary font-label-caps text-label-caps uppercase px-space-xl py-space-md rounded shadow-[0_0_32px_rgba(245,158,11,0.35)] hover:bg-primary transition-all duration-300 transform hover:-translate-y-0.5" href="#plany">
+<span>TRÉNINGOVÉ PLÁNY</span>
+</a>
+<a class="w-full sm:w-auto inline-flex items-center justify-center bg-surface-container-high/60 backdrop-blur-sm text-on-surface font-label-caps text-label-caps uppercase px-space-xl py-space-md rounded hover:bg-surface-bright hover:text-primary transition-all duration-300" href="#metodika">
+          OBJAVIŤ PROGRAM
+        </a>
+</div>
+</div>
+</section>
+<!-- 2. TRAINING PLAN SELECTION (VÝBER TRÉNINGOVÉHO PLÁNU) -->
+<section class="relative z-20 w-full -mt-52 lg:-mt-64 pb-space-xl lg:pb-28">
+<div class="w-full max-w-7xl mx-auto px-space-lg lg:px-margin">
+<div class="flex flex-col md:flex-row md:items-end justify-between mb-space-xl gap-space-md">
+<div class="flex flex-col gap-space-xs">
+<span class="font-label-caps text-label-caps text-primary tracking-widest uppercase">SYSTÉM NA MIERU</span>
+<h2 id="plany" class="scroll-mt-24 font-headline-lg text-headline-lg-mobile md:text-headline-lg uppercase text-on-surface">VÝBER TRÉNINGOVÉHO PLÁNU</h2>
+</div>
+</div>
+<!-- Grid of 3 Premium Plans -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-space-lg items-stretch">
+<!-- Plan 1: ZAČIATOČNÍK -->
+<div class="flex flex-col justify-between bg-surface-container-low p-space-lg lg:p-space-xl rounded-lg shadow-lg relative group transition-all duration-300 hover:bg-surface-container">
+<div>
+<div class="flex items-center justify-between gap-space-sm mb-space-md">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider">ÚROVEŇ 01</span>
+</div>
+<h3 class="font-headline-md text-headline-md uppercase text-on-surface mb-space-xs">ZAČIATOČNÍK</h3>
+<span class="inline-block font-label-md text-label-md text-primary tracking-wide uppercase mb-space-md">Ešte bez prvého opakovania</span>
+<p class="font-body-md text-body-md text-on-surface-variant mb-space-lg leading-relaxed">
+              Ideálne, ak ešte nespravíš 1 čistý zhyb alebo 1 dip. Čistý zhyb je z vystretých rúk až po bradu nad hrazdu, dip z vystretých rúk dole aspoň po lakte. Plán ťa dostane k prvému opakovaniu.
+            </p>
+<ul class="flex flex-col gap-space-sm mb-space-lg">
+<li class="flex items-center gap-space-sm font-body-md text-body-md text-on-surface">
+<span class="material-symbols-outlined text-primary text-[18px]">check_circle</span>
+<span>Základy drepu, tlaku a ťahu</span>
+</li>
+<li class="flex items-center gap-space-sm font-body-md text-body-md text-on-surface">
+<span class="material-symbols-outlined text-primary text-[18px]">check_circle</span>
+<span>Pripravené na 3 tréningy týždenne</span>
+</li>
+<li class="flex items-center gap-space-sm font-body-md text-body-md text-on-surface">
+<span class="material-symbols-outlined text-primary text-[18px]">check_circle</span>
+<span>Inštruktážne video knižnice</span>
+</li>
+</ul>
+</div>
+<div>
+<div class="flex items-baseline gap-space-xs mb-space-md pt-space-md">
+<span class="font-headline-lg text-headline-lg text-on-surface font-bold">29 €</span>
+<span class="font-body-md text-body-md text-on-surface-variant">/ jednorazovo</span>
+</div>
+<a class="w-full inline-flex items-center justify-center bg-surface-bright text-on-surface hover:text-on-primary hover:bg-primary-container font-label-caps text-label-caps uppercase py-space-md rounded transition-colors duration-300" href="#">
+              KÚPIŤ PLÁN
+            </a>
+</div>
+</div>
+<!-- Plan 2: POKROČILÝ (Featured) -->
+<div class="flex flex-col justify-between bg-surface-container-high p-space-lg lg:p-space-xl rounded-lg shadow-2xl relative group transition-all duration-300">
+<div>
+<div class="flex items-center justify-between gap-space-sm mb-space-md">
+<span class="font-label-caps text-label-caps text-primary uppercase tracking-wider">ÚROVEŇ 02</span>
+</div>
+<h3 class="font-headline-md text-headline-md uppercase text-on-surface mb-space-xs">POKROČILÝ</h3>
+<span class="inline-block font-label-md text-label-md text-primary tracking-wide uppercase mb-space-md">Už máš prvé opakovania</span>
+<p class="font-body-md text-body-md text-on-surface-variant mb-space-lg leading-relaxed">
+              Ideálne, ak dáš aspoň 1 čistý zhyb a 1 dip, ale ešte nie dlhú sériu. Bežná stredná úroveň je pri mužoch okolo 8–12 zhybov a 10–15 dipov v jednom kuse, pri ženách zhruba polovica. Plán ťa k tej sérii dovedie.
+            </p>
+<ul class="flex flex-col gap-space-sm mb-space-lg">
+<li class="flex items-center gap-space-sm font-body-md text-body-md text-on-surface">
+<span class="material-symbols-outlined text-primary-container text-[18px]">verified</span>
+<span>Progresívna lineárna periodizácia</span>
+</li>
+<li class="flex items-center gap-space-sm font-body-md text-body-md text-on-surface">
+<span class="material-symbols-outlined text-primary-container text-[18px]">verified</span>
+<span>Komplexné testovanie 1RM maxím</span>
+</li>
+<li class="flex items-center gap-space-sm font-body-md text-body-md text-on-surface">
+<span class="material-symbols-outlined text-primary-container text-[18px]">verified</span>
+<span>Regeneračné a dychové protokoly</span>
+</li>
+</ul>
+</div>
+<div>
+<div class="flex items-baseline gap-space-xs mb-space-md pt-space-md">
+<span class="font-headline-lg text-headline-lg text-primary-container font-bold">39 €</span>
+<span class="font-body-md text-body-md text-on-surface-variant">/ jednorazovo</span>
+</div>
+<a class="w-full inline-flex items-center justify-center bg-primary-container text-on-primary font-label-caps text-label-caps uppercase py-space-md rounded shadow-[0_0_24px_rgba(245,158,11,0.35)] hover:bg-primary transition-all duration-300" href="#">
+              KÚPIŤ PLÁN
+            </a>
+</div>
+</div>
+<!-- Plan 3: EXPERT -->
+<div class="flex flex-col justify-between bg-surface-container-low p-space-lg lg:p-space-xl rounded-lg shadow-lg relative group transition-all duration-300 hover:bg-surface-container">
+<div>
+<div class="flex items-center justify-between gap-space-sm mb-space-md">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider">ÚROVEŇ 03</span>
+</div>
+<h3 class="font-headline-md text-headline-md uppercase text-on-surface mb-space-xs">EXPERT</h3>
+<span class="inline-block font-label-md text-label-md text-primary tracking-wide uppercase mb-space-md">Sériu už udržíš</span>
+<p class="font-body-md text-body-md text-on-surface-variant mb-space-lg leading-relaxed">
+              Ideálne, ak v jednom kuse dáš aspoň okolo 10 zhybov a 15 dipov. Pokročilá úroveň sa pri mužoch pohybuje okolo 15–20 zhybov a 20–25 dipov. Plán pridáva únavu a dlhšiu prácu, až po dvojminútový test.
+            </p>
+<ul class="flex flex-col gap-space-sm mb-space-lg">
+<li class="flex items-center gap-space-sm font-body-md text-body-md text-on-surface">
+<span class="material-symbols-outlined text-primary text-[18px]">check_circle</span>
+<span>Vlnová špecializácia a mikropeaking</span>
+</li>
+<li class="flex items-center gap-space-sm font-body-md text-body-md text-on-surface">
+<span class="material-symbols-outlined text-primary text-[18px]">check_circle</span>
+<span>Metabolická optimalizácia pred pretekmi</span>
+</li>
+<li class="flex items-center gap-space-sm font-body-md text-body-md text-on-surface">
+<span class="material-symbols-outlined text-primary text-[18px]">check_circle</span>
+<span>Osobná konzultácia k logike plánu</span>
+</li>
+</ul>
+</div>
+<div>
+<div class="flex items-baseline gap-space-xs mb-space-md pt-space-md">
+<span class="font-headline-lg text-headline-lg text-on-surface font-bold">49 €</span>
+<span class="font-body-md text-body-md text-on-surface-variant">/ jednorazovo</span>
+</div>
+<a class="w-full inline-flex items-center justify-center bg-surface-bright text-on-surface hover:text-on-primary hover:bg-primary-container font-label-caps text-label-caps uppercase py-space-md rounded transition-colors duration-300" href="#">
+              KÚPIŤ PLÁN
+            </a>
+</div>
+</div>
+</div>
+</div>
+</section><!-- docasne skryte: OFICIALNE SPORTOVE USPECHY --><section hidden class="w-full py-space-xl bg-surface-container-high/60 border-y border-outline-variant/30"><div class="w-full max-w-7xl mx-auto px-space-lg lg:px-margin"><div class="flex flex-col md:flex-row md:items-end justify-between mb-space-lg gap-space-md"><div class="flex flex-col gap-space-xs"><span class="font-label-caps text-label-caps text-primary tracking-widest uppercase">OVERENÉ VÝSLEDKY NA SVETOVEJ SCÉNE</span><h2 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg uppercase text-on-surface">OFICIÁLNE ŠPORTOVÉ ÚSPECHY</h2></div><p class="font-body-md text-body-md text-on-surface-variant max-w-md">Reálne výsledky a tituly z IFBB World Fitness Challenge. Trénujte podľa metodiky majstra sveta a svetového rekordéra.</p></div><div class="grid grid-cols-1 md:grid-cols-3 gap-space-lg"><div class="bg-surface-container-low rounded-lg overflow-hidden border border-outline-variant/30 flex flex-col group"><div class="relative aspect-[4/3] overflow-hidden"><img alt="Majster sveta IFBB - 1. miesto Santa Susanna" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" src="/img/podium.jpg"></div><div class="p-space-md flex flex-col gap-space-xs"><span class="font-label-caps text-label-caps text-primary uppercase">IFBB WORLD CHAMPIONSHIPS</span><h3 class="font-headline-sm text-headline-sm uppercase text-on-surface">Majster Sveta Gold Level</h3><p class="font-body-md text-body-md text-on-surface-variant">Zisk zlatej medaily v celosvetovej konkurencii na šampionáte v Santa Susanna.</p></div></div><div class="bg-surface-container-low rounded-lg overflow-hidden border border-outline-variant/30 flex flex-col group"><div class="relative aspect-[4/3] overflow-hidden"><img alt="Svetový rekord 369 opakovaní" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" src="/img/vykon.jpg"></div><div class="p-space-md flex flex-col gap-space-xs"><span class="font-label-caps text-label-caps text-primary uppercase">HISTORICKÝ ZÁPIS</span><h3 class="font-headline-sm text-headline-sm uppercase text-on-surface">369 Opakovaní</h3><p class="font-body-md text-body-md text-on-surface-variant">Prekonanie absolútneho svetového rekordu v kategórii Gold Fitness Challenge World Level.</p></div></div><div class="bg-surface-container-low rounded-lg overflow-hidden border border-outline-variant/30 flex flex-col group"><div class="relative aspect-[4/3] overflow-hidden"><img alt="Senior Mixed Couple Gold Standard víťazstvo" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" src="/img/couple.jpg"></div><div class="p-space-md flex flex-col gap-space-xs"><span class="font-label-caps text-label-caps text-primary uppercase">SENIOR MIXED COUPLE</span><h3 class="font-headline-sm text-headline-sm uppercase text-on-surface">Gold Standard Šampión</h3><p class="font-body-md text-body-md text-on-surface-variant">Dominancia a 1. miesto na svetovom rebríčku v náročnej tímovej disciplíne.</p></div></div></div></div></section>
+<!-- 3. EDITORIAL MOTIVATIONAL ATHLETE PHOTOGRAPHY (Alternating Large Formats) -->
+<section class="w-full py-space-xl lg:py-24 bg-surface-container-lowest overflow-hidden flex flex-col gap-24 lg:gap-36">
+<!-- Subsection 1: Text Left, Athlete Photo Right -->
+<div class="w-full max-w-7xl mx-auto px-space-lg lg:px-margin">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-center">
+<div class="lg:col-span-6 flex flex-col gap-space-md order-2 lg:order-1">
+<div class="flex items-center gap-space-xs">
+<span class="w-8 h-0.5 bg-primary"></span>
+<span class="font-label-caps text-label-caps text-primary uppercase tracking-widest">HLAVNÉ PRAVIDLO ÚSPECHU</span>
+</div>
+<h2 class="font-headline-xl text-headline-xl-mobile lg:text-headline-xl uppercase text-on-surface leading-none">
+            DISCIPLÍNA TVORÍ <br><span class="text-primary-container">VÝSLEDKY.</span>
+</h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant leading-relaxed">
+            Každodenná oddanosť, mentálna húževnatosť a tréningová konzistentnosť sú tým, čo nemilosrdne oddeľuje priemerných cvičencov od svetových rekordérov. Motivácia vyprchá po dvoch týždňoch. Rutina, presný tréningový denník a nezlomný systém ostávajú navždy.
+          </p>
+<div class="pt-space-sm">
+<a class="inline-flex items-center gap-space-xs text-primary hover:text-primary-container font-label-caps text-label-caps uppercase transition-colors" href="#plany">
+<span>ZOBRAZIŤ DETAIL TRÉNINGU</span>
+<span class="material-symbols-outlined text-[18px]">east</span>
+</a>
+</div>
+</div>
+<div class="lg:col-span-6 order-1 lg:order-2">
+<div class="relative w-full aspect-[4/3] rounded-lg overflow-hidden bg-surface-container shadow-2xl">
+<img alt="Výpad s činkou na súťaži." class="w-full h-full object-cover object-center transition-transform duration-700 hover:scale-105" src="/img/disciplina.jpg?v=1">
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-transparent to-transparent opacity-60"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Subsection 2: Photo Left, Motivational Text Right -->
+<div class="w-full max-w-7xl mx-auto px-space-lg lg:px-margin">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-center">
+<div class="lg:col-span-6 order-1">
+<div class="relative w-full aspect-[4/3] rounded-lg overflow-hidden bg-surface-container shadow-2xl">
+<img alt="Dipy na súťažnom stanovišti." class="w-full h-full object-cover object-center transition-transform duration-700 hover:scale-105" src="/img/sila.jpg?v=1">
+<div class="absolute inset-0 bg-gradient-to-tr from-surface via-transparent to-transparent opacity-40"></div>
+</div>
+</div>
+<div class="lg:col-span-6 flex flex-col gap-space-md order-2">
+<div class="flex items-center gap-space-xs">
+<span class="w-8 h-0.5 bg-primary"></span>
+<span class="font-label-caps text-label-caps text-primary uppercase tracking-widest">ANATÓMIA ROZVOJA</span>
+</div>
+<h2 class="font-headline-xl text-headline-xl-mobile lg:text-headline-xl uppercase text-on-surface leading-none">
+            SILU SI MUSÍŠ <br><span class="text-primary-container">VYBUDOVAŤ.</span>
+</h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant leading-relaxed">
+            Prekonávanie vlastnej telesnej váhy a gravitácie si vyžaduje bezchybnú biomechanickú dráhu pohybu. Naše metodiky cielia na hlboké stabilizačné reťazce, pevnosť šliach a maximálnu nervovosvalovú aktiváciu, aby vaša sila bola skutočná a funkčná v každom smere.
+          </p>
+<div class="pt-space-sm">
+<a class="inline-flex items-center gap-space-xs text-primary hover:text-primary-container font-label-caps text-label-caps uppercase transition-colors" href="#metodika">
+<span>PRESKÚMAŤ ZÁSADY POHYBU</span>
+<span class="material-symbols-outlined text-[18px]">east</span>
+</a>
+</div>
+</div>
+</div>
+</div>
+<!-- Subsection 3: Text Left, Athlete Photo Right -->
+<div class="w-full max-w-7xl mx-auto px-space-lg lg:px-margin">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-center">
+<div class="lg:col-span-6 flex flex-col gap-space-md order-2 lg:order-1">
+<div class="flex items-center gap-space-xs">
+<span class="w-8 h-0.5 bg-primary"></span>
+<span class="font-label-caps text-label-caps text-primary uppercase tracking-widest">SVETOVÁ ÚROVEŇ</span>
+</div>
+<h2 class="font-headline-xl text-headline-xl-mobile lg:text-headline-xl uppercase text-on-surface leading-none">
+            POSÚVAJ SVOJE <br><span class="text-primary-container">LIMITY.</span>
+</h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant leading-relaxed">
+            Skutočný limit existuje len dovtedy, kým ho metodicky nerozbijete na menšie zvládnuteľné kroky. Tréningový plán postavený na skúsenostiach z vrcholových medzinárodných šampionátov vás naučí prekročiť pomyselný strop s istotou a technickou dominanciou.
+          </p>
+<div class="pt-space-sm">
+<a class="inline-flex items-center justify-center bg-primary-container text-on-primary font-label-caps text-label-caps uppercase px-space-lg py-space-sm rounded shadow-[0_0_20px_rgba(245,158,11,0.25)] hover:bg-primary transition-all" href="#plany">
+              ZAČAŤ PREKONÁVAŤ LIMITY
+            </a>
+</div>
+</div>
+<div class="lg:col-span-6 order-1 lg:order-2">
+<div class="relative w-full aspect-[4/3] rounded-lg overflow-hidden bg-surface-container shadow-2xl">
+<img alt="Tomáš pri výsledkovej tabuli, čas 14:00:36." class="w-full h-full object-cover object-center transition-transform duration-700 hover:scale-105" src="/img/limity.jpg?v=3">
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-transparent to-transparent opacity-50"></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 4. TRAINING METHODOLOGY INTRODUCTION (ÚVOD DO METODIKY) -->
+<section class="w-full py-space-xl lg:py-28 bg-surface relative" id="metodika">
+<div class="w-full max-w-7xl mx-auto px-space-lg lg:px-margin">
+<div class="text-center max-w-3xl mx-auto mb-space-xl">
+<span class="font-label-caps text-label-caps text-primary tracking-widest uppercase">VEDA A PRAX</span>
+<h2 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg uppercase text-on-surface mt-space-xs mb-space-sm">
+          METODIKA OVERENÁ V PRAXI
+        </h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant">
+          Päť pilierov. Sila, vytrvalosť, kardio, každodenná mobilita a regenerácia.
+        </p>
+</div>
+<!-- 4 Pillars Bento-style Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-space-md mb-space-xl">
+<div class="bg-surface-container-low p-space-lg rounded-lg flex flex-col justify-between transition-colors hover:bg-surface-container">
+<div>
+<div class="w-12 h-12 rounded bg-surface-variant flex items-center justify-center text-primary mb-space-md">
+<span class="material-symbols-outlined text-[26px]">fitness_center</span>
+</div>
+<span class="font-label-caps text-label-caps text-primary-container uppercase">PILIER 01</span>
+<h3 class="font-headline-sm text-headline-sm uppercase text-on-surface mt-1 mb-space-xs">Silový Tréning</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">
+              Optimalizácia mechanického napätia na svalové vlákna s presným dávkovaním RPE škály.
+            </p>
+</div>
+</div>
+<div class="bg-surface-container-low p-space-lg rounded-lg flex flex-col justify-between transition-colors hover:bg-surface-container">
+<div>
+<div class="w-12 h-12 rounded bg-surface-variant flex items-center justify-center text-primary mb-space-md">
+<span class="material-symbols-outlined text-[26px]">timer</span>
+</div>
+<span class="font-label-caps text-label-caps text-primary-container uppercase">PILIER 02</span>
+<h3 class="font-headline-sm text-headline-sm uppercase text-on-surface mt-1 mb-space-xs">Silová vytrvalosť</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">
+              EMOM a záverečné finishe. Opakovania pod časom a posledná séria na maximum zlepšujú výkon, keď čistá sila už nestačí.
+            </p>
+</div>
+</div>
+<div class="bg-surface-container-low p-space-lg rounded-lg flex flex-col justify-between transition-colors hover:bg-surface-container">
+<div>
+<div class="w-12 h-12 rounded bg-surface-variant flex items-center justify-center text-primary mb-space-md">
+<span class="material-symbols-outlined text-[26px]">favorite</span>
+</div>
+<span class="font-label-caps text-label-caps text-primary-container uppercase">PILIER 03</span>
+<h3 class="font-headline-sm text-headline-sm uppercase text-on-surface mt-1 mb-space-xs">Kardio Kapacita</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">
+              Budovanie aeróbnej základne pre zrýchlené odbúravanie kyseliny mliečnej medzi sériami.
+            </p>
+</div>
+</div>
+<div class="bg-surface-container-low p-space-lg rounded-lg flex flex-col justify-between transition-colors hover:bg-surface-container">
+<div>
+<div class="w-12 h-12 rounded bg-surface-variant flex items-center justify-center text-primary mb-space-md">
+<span class="material-symbols-outlined text-[26px]">self_improvement</span>
+</div>
+<span class="font-label-caps text-label-caps text-primary-container uppercase">PILIER 04</span>
+<h3 class="font-headline-sm text-headline-sm uppercase text-on-surface mt-1 mb-space-xs">Aktivácia a mobilizácia</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">
+              Ľahké tréningy na každý deň. Aktivácia a mobilita pre každodennú potrebu a zdravie, vedľa ťažkej sily.
+            </p>
+</div>
+</div>
+<div class="bg-surface-container-low p-space-lg rounded-lg flex flex-col justify-between transition-colors hover:bg-surface-container">
+<div>
+<div class="w-12 h-12 rounded bg-surface-variant flex items-center justify-center text-primary mb-space-md">
+<span class="material-symbols-outlined text-[26px]">spa</span>
+</div>
+<span class="font-label-caps text-label-caps text-primary-container uppercase">PILIER 05</span>
+<h3 class="font-headline-sm text-headline-sm uppercase text-on-surface mt-1 mb-space-xs">Regenerácia</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">
+              Tréning je len časť týždňa. Tu je strava, overené doplnky, masáž, sauna a otužovanie zložené do jedného rytmu: čo patrí po ťažkom dni, čo do ľahkého a čo nechať na oddych. Cieľ je, aby sa dalo cvičiť zas.
+            </p>
+</div>
+</div>
+</div>
+<!-- Action: Dedicated Methodology Page Redirect -->
+<div class="flex flex-col sm:flex-row items-center justify-center gap-space-md bg-surface-container-low p-space-lg rounded-lg">
+<p class="font-body-md text-body-md text-on-surface-variant text-center sm:text-left">
+          Kompletné vedecké podklady, anatomické analýzy a štúdie nájdete na samostatnej podstránke.
+        </p>
+<a class="inline-flex items-center gap-space-xs bg-surface-bright hover:bg-surface-container-high text-primary font-label-caps text-label-caps uppercase px-space-lg py-space-sm rounded transition-all duration-300" href="#">
+<span>ČÍTAŤ CELÚ METODIKU</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</a>
+</div>
+</div>
+</section>
+<!-- 5. FINAL PURCHASE CTA (ZÁVEREČNÁ VÝZVA K NÁKUPU) -->
+<section class="relative w-full py-28 lg:py-36 bg-surface-container-lowest overflow-hidden">
+<!-- Atmospheric Ambient Background Graphic -->
+<div class="absolute inset-0 w-full h-full bg-cover bg-center mix-blend-screen opacity-20" data-alt="Atmospheric stadium arena floodlights behind silhouetted Slovak national weightlifter, dark midnight navy ambient tones, high fashion sports photography" style="background-image: url(&quot;/img/ambient.jpg&quot;);"></div>
+<div class="absolute inset-0 bg-gradient-to-b from-surface via-surface-container-lowest/90 to-surface-container-lowest"></div>
+<div class="relative z-10 w-full max-w-4xl mx-auto px-space-lg text-center flex flex-col items-center">
+<div class="w-14 h-14 rounded-full bg-primary-container/20 flex items-center justify-center text-primary-container mb-space-md">
+<span class="material-symbols-outlined text-[32px]">emoji_events</span>
+</div>
+<h2 class="font-headline-xl text-headline-xl-mobile md:text-headline-xl uppercase text-on-surface tracking-wider leading-none mb-space-md">
+        TVOJA CESTA ZAČÍNA <br><span class="text-primary-container">PRVÝM KROKOM.</span>
+</h2>
+<p class="font-body-xl text-body-lg md:text-body-xl text-on-surface-variant max-w-xl font-light mb-space-xl">
+        Nezáleží na tom, kde začínaš. Záleží na rozhodnutí začať už dnes a postupovať podľa osvedčeného systému.
+      </p>
+<a class="inline-flex items-center justify-center gap-space-xs bg-primary-container text-on-primary font-label-caps text-label-caps uppercase px-space-xl py-space-md rounded shadow-[0_0_36px_rgba(245,158,11,0.40)] hover:bg-primary transition-all duration-300 transform hover:-translate-y-0.5" href="#plany">
+<span>VYBRAŤ TRÉNINGOVÝ PLÁN</span>
+<span class="material-symbols-outlined text-[20px]">fitness_center</span>
+</a>
+</div>
+</section>
+</div></main>
+<footer class="w-full border-t border-outline-variant/30 bg-surface-container-lowest">
+<div class="w-full max-w-7xl mx-auto px-space-lg lg:px-margin py-space-xl flex flex-col gap-space-lg md:flex-row md:items-center md:justify-between">
+<div class="flex items-center gap-space-md max-w-md">
+<img alt="" class="h-12 w-auto object-contain" src="/logo-v1.png">
+<div class="flex flex-col gap-space-xs">
+<p class="font-body-md text-body-md text-on-surface">Tréningové plány a appka zdarma.</p>
+<p class="font-body-md text-body-md text-on-surface-variant">Kto chce súťažiť, ozve sa.</p>
+</div>
+</div>
+<nav class="flex flex-wrap items-center gap-x-space-lg gap-y-space-sm">
+<a class="font-label-caps text-label-caps uppercase tracking-widest text-on-surface-variant hover:text-on-surface transition-colors" href="/#plany">Plány</a>
+<a class="font-label-caps text-label-caps uppercase tracking-widest text-on-surface-variant hover:text-on-surface transition-colors" href="/#metodika">Metodika</a>
+<a class="font-label-caps text-label-caps uppercase tracking-widest text-on-surface-variant hover:text-on-surface transition-colors" href="/obchodne-podmienky.html">Obchodné podmienky</a>
+<a class="font-label-caps text-label-caps uppercase tracking-widest text-on-surface-variant hover:text-on-surface transition-colors" href="/ochrana-udajov.html">Ochrana údajov</a>
+</nav>
+</div>
+</footer>
 
-    <section class="hero">
-      <div class="hero-main">
-        <p class="kicker">Tréningové plány</p>
-        <h1>Plán na jednu disciplínu. Stiahneš si ho raz.</h1>
-        <p class="lead">Vorkaut je miesto, kde si kúpiš tréningový plán na Fitness Challenge a Individual Speed Fit. Podľa neho trénuješ. Aplikácia potom drží čas, zápis opakovaní a výkon.</p>
-        <p class="note">Plány sa skladajú. Cenník a stiahnutie pribudnú, keď bude prvé PDF hotové. Toto je úvodná stránka, nie ešte obchod.</p>
-      </div>
-      <aside class="facts" aria-label="Základné čísla">
-        <div class="fact">
-          <b>22 min</b>
-          <span>Plný silovo-vytrvalostný test. Šesť cvikov, dve minúty práce a päť prestávok.</span>
-        </div>
-        <div class="fact">
-          <b>1:01.98</b>
-          <span>Svetový rekord Individual Speed Fit 2026, Santa Susanna. Čas autora, nie cieľ v pláne.</span>
-        </div>
-        <div class="fact">
-          <b>1×</b>
-          <span>Jedna platba za plán. Nie predplatné a nie seriál nových týždňov.</span>
-        </div>
-      </aside>
-    </section>
-  </div>
-
-  <section id="discipliny">
-    <div class="wrap">
-      <p class="kicker">Dve individuálne disciplíny</p>
-      <h2>Páry a tímy sa tu nepredávajú.</h2>
-      <div class="split">
-        <article class="card">
-          <p class="tag">Silová vytrvalosť</p>
-          <h3>Fitness Challenge Individual</h3>
-          <p>Test fyzickej odolnosti. Tri úrovne: Gold, Silver a Bronze. Na každej je šesť cvikov. Plné dvojminútovky sú cieľ, nie prvý tréning.</p>
-          <ul>
-            <li>Gold je najťažšia šestica.</li>
-            <li>Silver je ľahšia oproti Gold.</li>
-            <li>Bronze je ešte ľahšia oproti Silver.</li>
-          </ul>
-        </article>
-        <article class="card">
-          <p class="tag">Rýchlosť</p>
-          <h3>Individual Speed Fit</h3>
-          <p>Tri stanovištia, na každom desať opakovaní, čo najrýchlejšie. Výsledok je čas od štartu po stop.</p>
-          <ul>
-            <li>Jednoručky, muži 15 kg a ženy 10 kg.</li>
-            <li>Prísne príťahy na hrazde.</li>
-            <li>Výpady s činkou, muži 50 kg a ženy 30 kg.</li>
-          </ul>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <section class="method" id="trenovanie">
-    <div class="wrap">
-      <p class="kicker">Medzi testami</p>
-      <h2>Test sa nerobí stále.</h2>
-      <p>Odporúčaná frekvencia testu je raz za týždeň alebo dvakrát do mesiaca. Plné dve minúty sú príliš ťažké na to, aby boli jediný režim. Cesta k nim ide po rebríčku od jednej minúty.</p>
-      <div class="steps">
-        <div>
-          <strong>Sila</strong>
-          <p>Jeden silový tréning do týždňa, s alternatívami cvikov.</p>
-        </div>
-        <div>
-          <strong>EMOM</strong>
-          <p>Spravidla všetkých šesť cvikov danej úrovne. Posledná séria ide vyššie, prípadne na maximum.</p>
-        </div>
-        <div>
-          <strong>Simulácia</strong>
-          <p>Rovnaká stavba ako test, najprv s kratšou prácou. Od 1:00 až po 2:00.</p>
-        </div>
-        <div>
-          <strong>Ľahší blok</strong>
-          <p>Kardio, intervaly na bicykli a veslovaní, strečing a mobilita.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="autor">
-    <div class="wrap author">
-      <div>
-        <p class="kicker">Kto to skladá</p>
-        <h2>Autor je Slovák a v tejto disciplíne súťaží.</h2>
-      </div>
-      <div>
-        <p>Vo Fitness Challenge získal tri tituly majstra sveta a stanovil tri svetové rekordy. Dva tituly sú individuálne. Jeden je v páre muž–žena s Elenou Masarykovou. Pár je súčasť predstavenia, nie produkt.</p>
-        <p>Táto práca je komplexná a veľmi ťažká. Má z človeka spraviť niečo výnimočné výkonom aj postavou. Kto chce súťažiť, ozve sa a dostane radu, kde sa zapísať. Stránka nie je kalendár pretekov a nie je oficiálna súťaž.</p>
-        <p class="note">Konkrétne cviky, záťaže a cena ešte nie sú vypísané. Do plánu sa doplnia až vtedy, keď ich autor dodá. Nič z toho sa tu nevymýšľa.</p>
-      </div>
-    </div>
-  </section>
-
-  <div class="wrap">
-    <footer>
-      <span>Vorkaut</span>
-      <span>Jednorazový plán. Tréning v aplikácii, keď bude pripravená.</span>
-    </footer>
-  </div>
-</body>
-</html>
+</body></html>
