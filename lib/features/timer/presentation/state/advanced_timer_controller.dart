@@ -125,8 +125,12 @@ class AdvancedTimerController extends Notifier<AdvancedTimer>
     unawaited(_rememberCuePreferences());
   }
 
-  void start() {
+  void start({bool immediate = false}) {
     final token = ++_startToken;
+    if (immediate) {
+      _begin(token);
+      return;
+    }
     unawaited(_startWhenReady(token));
   }
 
@@ -140,6 +144,10 @@ class AdvancedTimerController extends Notifier<AdvancedTimer>
         // The countdown still starts when speech cannot warm up.
       }
     }
+    _begin(token);
+  }
+
+  void _begin(int token) {
     if (!ref.mounted || token != _startToken || state.running) {
       return;
     }

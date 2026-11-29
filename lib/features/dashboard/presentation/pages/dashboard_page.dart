@@ -68,6 +68,11 @@ Future<void> _chooseTraining(BuildContext context) async {
               onPressed: () => Navigator.of(context).pop(TrainingKind.emom),
               child: const Text('EMOM'),
             ),
+            const SizedBox(height: 12),
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(TrainingKind.speedFit),
+              child: const Text('Speed Fit'),
+            ),
           ],
         ),
       );

@@ -37,16 +37,23 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final timer = ref.read(advancedTimerProvider);
+      final notifier = ref.read(advancedTimerProvider.notifier);
+      if (widget.kind == TrainingKind.speedFit) {
+        if (timer.running) {
+          return;
+        }
+        notifier.reset();
+        notifier.setMode(AdvancedTimerMode.stopwatch);
+        return;
+      }
       if (!timer.canEdit) {
         return;
       }
-      ref
-          .read(advancedTimerProvider.notifier)
-          .setMode(
-            widget.kind == TrainingKind.emom
-                ? AdvancedTimerMode.emom
-                : AdvancedTimerMode.interval,
-          );
+      notifier.setMode(
+        widget.kind == TrainingKind.emom
+            ? AdvancedTimerMode.emom
+            : AdvancedTimerMode.interval,
+      );
     });
   }
 
@@ -93,136 +100,202 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
-        children: <Widget>[
-          Text(
-            'Total ${timerClock(timer.sessionLength)}',
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          const SizedBox(height: 8),
-          TimerSessionProgress(progress: timer.sessionProgress(now)),
-          const SizedBox(height: 8),
-          Text(
-            timerClock(timer.shown(now)),
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.displayLarge,
-          ),
-          Text(timerPhaseLabel(timer), textAlign: TextAlign.center),
-          const SizedBox(height: 16),
-          Row(
-            children: <Widget>[
-              FilledButton(
-                onPressed: () => _startOrPause(),
-                child: Text(timer.running ? 'Pause' : 'Start'),
-              ),
-              const SizedBox(width: 12),
-              FilledButton(
-                onPressed: () => unawaited(_confirmReset(context)),
-                child: const Text('Reset'),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          if (widget.kind == TrainingKind.emom) ...<Widget>[
-            TimerCountStepper(
-              label: 'Exercises',
-              value: timer.exerciseCount,
-              enabled: timer.canEdit,
-              onChanged: ref
-                  .read(advancedTimerProvider.notifier)
-                  .setExerciseCount,
-            ),
-            TimerCountStepper(
-              label: 'EMOMs each',
-              value: timer.emomsPerExercise,
-              enabled: timer.canEdit,
-              onChanged: ref
-                  .read(advancedTimerProvider.notifier)
-                  .setEmomsPerExercise,
-            ),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Break between exercises'),
-              value: timer.exerciseBreak > Duration.zero,
-              onChanged: timer.canEdit
-                  ? (bool enabled) {
-                      ref
+        children: widget.kind == TrainingKind.speedFit
+            ? <Widget>[
+                const Text(
+                  '3 exercises, 10 repetitions each. Finish as fast as you can.',
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 24),
+                Text(
+                  _sprintClock(timer.shown(now)),
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.displayLarge,
+                ),
+                const SizedBox(height: 24),
+                _SprintButton(
+                  label: timer.running || timer.elapsed > Duration.zero
+                      ? 'Stop'
+                      : 'Start',
+                  color: timer.running || timer.elapsed > Duration.zero
+                      ? const Color(0xFFC62828)
+                      : const Color(0xFF2E7D32),
+                  onPressed: timer.running
+                      ? _stopSprint
+                      : timer.elapsed == Duration.zero
+                      ? _startSprint
+                      : null,
+                ),
+                if (!timer.running && timer.elapsed > Duration.zero)
+                  Center(
+                    child: TextButton(
+                      onPressed: () {
+                        ref.read(advancedTimerProvider.notifier).reset();
+                      },
+                      child: const Text('Reset'),
+                    ),
+                  ),
+                const SizedBox(height: 24),
+                _heartRate(context, heart),
+              ]
+            : <Widget>[
+                Text(
+                  'Total ${timerClock(timer.sessionLength)}',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 8),
+                TimerSessionProgress(progress: timer.sessionProgress(now)),
+                const SizedBox(height: 8),
+                Text(
+                  timerClock(timer.shown(now)),
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.displayLarge,
+                ),
+                Text(timerPhaseLabel(timer), textAlign: TextAlign.center),
+                const SizedBox(height: 16),
+                Row(
+                  children: <Widget>[
+                    FilledButton(
+                      onPressed: () => _startOrPause(),
+                      child: Text(timer.running ? 'Pause' : 'Start'),
+                    ),
+                    const SizedBox(width: 12),
+                    FilledButton(
+                      onPressed: () => unawaited(_confirmReset(context)),
+                      child: const Text('Reset'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                if (widget.kind == TrainingKind.emom) ...<Widget>[
+                  TimerCountStepper(
+                    label: 'Exercises',
+                    value: timer.exerciseCount,
+                    enabled: timer.canEdit,
+                    onChanged: ref
+                        .read(advancedTimerProvider.notifier)
+                        .setExerciseCount,
+                  ),
+                  TimerCountStepper(
+                    label: 'EMOMs each',
+                    value: timer.emomsPerExercise,
+                    enabled: timer.canEdit,
+                    onChanged: ref
+                        .read(advancedTimerProvider.notifier)
+                        .setEmomsPerExercise,
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Break between exercises'),
+                    value: timer.exerciseBreak > Duration.zero,
+                    onChanged: timer.canEdit
+                        ? (bool enabled) {
+                            ref
+                                .read(advancedTimerProvider.notifier)
+                                .setExerciseBreak(
+                                  enabled
+                                      ? const Duration(seconds: 15)
+                                      : Duration.zero,
+                                );
+                          }
+                        : null,
+                  ),
+                  if (timer.exerciseBreak > Duration.zero)
+                    TimerSpanStepper(
+                      label: 'Break',
+                      value: timer.exerciseBreak,
+                      enabled: timer.canEdit,
+                      onChanged: ref
                           .read(advancedTimerProvider.notifier)
-                          .setExerciseBreak(
-                            enabled
-                                ? const Duration(seconds: 15)
-                                : Duration.zero,
-                          );
-                    }
-                  : null,
-            ),
-            if (timer.exerciseBreak > Duration.zero)
-              TimerSpanStepper(
-                label: 'Break',
-                value: timer.exerciseBreak,
-                enabled: timer.canEdit,
-                onChanged: ref
-                    .read(advancedTimerProvider.notifier)
-                    .setExerciseBreak,
-              ),
-          ] else ...<Widget>[
-            TimerSpanStepper(
-              label: 'Work',
-              value: timer.work,
-              enabled: timer.canEdit,
-              onChanged: ref.read(advancedTimerProvider.notifier).setWork,
-            ),
-            TimerSpanStepper(
-              label: 'Rest',
-              value: timer.rest,
-              enabled: timer.canEdit,
-              onChanged: ref.read(advancedTimerProvider.notifier).setRest,
-            ),
-            TimerRoundStepper(
-              rounds: timer.rounds,
-              enabled: timer.canEdit,
-              onChanged: ref.read(advancedTimerProvider.notifier).setRounds,
-            ),
-          ],
-          const SizedBox(height: 16),
-          if (heart is HeartRateMonitorChecking ||
-              heart is HeartRateMonitorScanning ||
-              heart is HeartRateMonitorConnecting ||
-              (heart is HeartRateMonitorLive && heart.session.latest == null))
-            const HeartRateSkeleton(showReadout: true)
-          else if (heart is HeartRateMonitorLive)
-            _LiveHeartRate(state: heart)
-          else
-            _UnavailableHeartRate(
-              onFind: () => context.push('/heart-rate/devices'),
-            ),
-          if (finished != null) ...<Widget>[
-            const SizedBox(height: 16),
-            const Text('Training finished.'),
-            const SizedBox(height: 8),
-            Text('Time ${timerClock(finished.duration)}'),
-            const SizedBox(height: 12),
-            TrainingSummaryChart(
-              samples: finished.samples,
-              zones: ref.watch(heartRateZonesProvider),
-              startedAt: finished.startedAt,
-              endedAt: finished.endedAt,
-            ),
-            if (widget.kind == TrainingKind.emom &&
-                finished.exerciseCount > 0) ...<Widget>[
-              const SizedBox(height: 16),
-              ExerciseRepsForm(
-                exerciseCount: finished.exerciseCount,
-                onSave: (List<int?> reps) {
-                  return ref
-                      .read(trainingSessionProvider.notifier)
-                      .saveExerciseReps(reps);
-                },
-              ),
-            ],
-          ],
-        ],
+                          .setExerciseBreak,
+                    ),
+                ] else ...<Widget>[
+                  TimerSpanStepper(
+                    label: 'Work',
+                    value: timer.work,
+                    enabled: timer.canEdit,
+                    onChanged: ref.read(advancedTimerProvider.notifier).setWork,
+                  ),
+                  TimerSpanStepper(
+                    label: 'Rest',
+                    value: timer.rest,
+                    enabled: timer.canEdit,
+                    onChanged: ref.read(advancedTimerProvider.notifier).setRest,
+                  ),
+                  TimerRoundStepper(
+                    rounds: timer.rounds,
+                    enabled: timer.canEdit,
+                    onChanged: ref
+                        .read(advancedTimerProvider.notifier)
+                        .setRounds,
+                  ),
+                ],
+                const SizedBox(height: 16),
+                _heartRate(context, heart),
+                if (finished != null) ...<Widget>[
+                  const SizedBox(height: 16),
+                  const Text('Training finished.'),
+                  const SizedBox(height: 8),
+                  Text('Time ${timerClock(finished.duration)}'),
+                  const SizedBox(height: 12),
+                  TrainingSummaryChart(
+                    samples: finished.samples,
+                    zones: ref.watch(heartRateZonesProvider),
+                    startedAt: finished.startedAt,
+                    endedAt: finished.endedAt,
+                  ),
+                  if (widget.kind == TrainingKind.emom &&
+                      finished.exerciseCount > 0) ...<Widget>[
+                    const SizedBox(height: 16),
+                    ExerciseRepsForm(
+                      exerciseCount: finished.exerciseCount,
+                      onSave: (List<int?> reps) {
+                        return ref
+                            .read(trainingSessionProvider.notifier)
+                            .saveExerciseReps(reps);
+                      },
+                    ),
+                  ],
+                ],
+              ],
       ),
+    );
+  }
+
+  void _startSprint() {
+    final timer = ref.read(advancedTimerProvider);
+    final notifier = ref.read(advancedTimerProvider.notifier);
+    if (timer.canEdit && timer.mode != AdvancedTimerMode.stopwatch) {
+      notifier.setMode(AdvancedTimerMode.stopwatch);
+    }
+    notifier.start(immediate: true);
+    if (ref.read(trainingSessionProvider) is! TrainingSessionRecording) {
+      ref.read(trainingSessionProvider.notifier).start();
+    }
+  }
+
+  void _stopSprint() {
+    ref.read(advancedTimerProvider.notifier).pause();
+    if (ref.read(trainingSessionProvider) is TrainingSessionRecording) {
+      unawaited(
+        ref.read(trainingSessionProvider.notifier).stop(kind: widget.kind),
+      );
+    }
+  }
+
+  Widget _heartRate(BuildContext context, HeartRateMonitorState heart) {
+    if (heart is HeartRateMonitorChecking ||
+        heart is HeartRateMonitorScanning ||
+        heart is HeartRateMonitorConnecting ||
+        (heart is HeartRateMonitorLive && heart.session.latest == null)) {
+      return const HeartRateSkeleton(showReadout: true);
+    }
+    if (heart is HeartRateMonitorLive) {
+      return _LiveHeartRate(state: heart);
+    }
+    return _UnavailableHeartRate(
+      onFind: () => context.push('/heart-rate/devices'),
     );
   }
 
@@ -280,6 +353,50 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
       }
     }
   }
+}
+
+class _SprintButton extends StatelessWidget {
+  const _SprintButton({
+    required this.label,
+    required this.color,
+    required this.onPressed,
+  });
+
+  final String label;
+  final Color color;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: SizedBox(
+        width: 220,
+        height: 220,
+        child: FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: color,
+            disabledBackgroundColor: color.withValues(alpha: 0.7),
+            foregroundColor: Colors.white,
+            disabledForegroundColor: Colors.white,
+            shape: const CircleBorder(),
+            textStyle: const TextStyle(
+              fontSize: 36,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          onPressed: onPressed,
+          child: Text(label),
+        ),
+      ),
+    );
+  }
+}
+
+String _sprintClock(Duration duration) {
+  final minutes = duration.inMinutes.remainder(60).toString().padLeft(2, '0');
+  final seconds = duration.inSeconds.remainder(60).toString().padLeft(2, '0');
+  final tenths = duration.inMilliseconds.remainder(1000) ~/ 100;
+  return '$minutes:$seconds.$tenths';
 }
 
 class _LiveHeartRate extends ConsumerWidget {

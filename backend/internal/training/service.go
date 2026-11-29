@@ -165,10 +165,12 @@ func validate(record Record) error {
 }
 
 func normalizeKind(kind string) string {
-	if kind == "emom" {
-		return "emom"
+	switch kind {
+	case "emom", "speedFit":
+		return kind
+	default:
+		return "gold"
 	}
-	return "gold"
 }
 
 func summarize(samples []Sample) (payload []byte, avg any, maxBPM any, err error) {

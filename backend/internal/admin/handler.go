@@ -547,10 +547,14 @@ func scanTraining(row trainingScanner) (trainingView, error) {
 }
 
 func trainingName(kind string) string {
-	if kind == "emom" {
+	switch kind {
+	case "emom":
 		return "EMOM"
+	case "speedFit":
+		return "Speed Fit"
+	default:
+		return "Fitness Challenge Gold"
 	}
-	return "Fitness Challenge Gold"
 }
 
 func versionLabel(version string, build sql.NullInt64) string {
