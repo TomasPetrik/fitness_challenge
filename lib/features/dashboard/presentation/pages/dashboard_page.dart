@@ -21,6 +21,11 @@ class DashboardPage extends StatelessWidget {
             route: '/training',
           ),
           _FeatureTile(
+            title: 'Timer',
+            detail: 'Work and rest rounds, countdown, and stopwatch',
+            route: '/timer',
+          ),
+          _FeatureTile(
             title: 'History',
             detail: 'Saved trainings and heart-rate export',
             route: '/history',

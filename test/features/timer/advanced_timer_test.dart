@@ -1,0 +1,193 @@
+import 'package:fitness_challenge/features/timer/domain/advanced_timer.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  final start = DateTime.utc(2026, 6, 1, 8);
+
+  AdvancedTimer beginWork({
+    AdvancedTimer timer = const AdvancedTimer(),
+    DateTime? at,
+  }) {
+    final origin = at ?? start;
+    final intro = timer.start(origin).timer;
+    return intro.tick(origin.add(Duration(seconds: timer.leadSeconds))).timer;
+  }
+
+  test('rest follows work and the last round has no rest', () {
+    final running = beginWork();
+    expect(running.segment, TimerSegment.work);
+    expect(
+      running.display(start.add(const Duration(seconds: 5))),
+      const Duration(minutes: 2),
+    );
+
+    final resting = running.tick(
+      start.add(const Duration(minutes: 2, seconds: 5)),
+    );
+    expect(resting.timer.segment, TimerSegment.rest);
+    expect(resting.timer.round, 1);
+
+    final finished = running.tick(
+      start.add(const Duration(minutes: 22, seconds: 5)),
+    );
+    expect(finished.timer.segment, TimerSegment.finished);
+    expect(finished.timer.running, isFalse);
+    expect(finished.timer.round, 6);
+  });
+
+  test('a late tick catches up to the segment still in progress', () {
+    final running = beginWork();
+    final caughtUp = running.tick(
+      start.add(const Duration(minutes: 3, seconds: 5)),
+    );
+
+    expect(caughtUp.timer.segment, TimerSegment.rest);
+    expect(
+      caughtUp.timer.display(start.add(const Duration(minutes: 3, seconds: 5))),
+      const Duration(minutes: 1),
+    );
+  });
+
+  test('the opening countdown and the active-phase cues are spoken once', () {
+    final started = const AdvancedTimer(
+      work: Duration(seconds: 10),
+      rest: Duration(seconds: 10),
+    ).start(start);
+    expect(started.timer.segment, TimerSegment.intro);
+    expect(started.phrases, <String>['five']);
+    expect(started.timer.shown(start), const Duration(seconds: 5));
+
+    final stillFive = started.timer.tick(
+      start.add(const Duration(milliseconds: 800)),
+    );
+    expect(stillFive.phrases, isEmpty);
+    expect(
+      stillFive.timer.shown(start.add(const Duration(milliseconds: 800))),
+      const Duration(seconds: 5),
+    );
+
+    final nextSecond = started.timer.tick(
+      start.add(const Duration(seconds: 1)),
+    );
+    expect(nextSecond.phrases, <String>['four']);
+    expect(
+      nextSecond.timer.shown(start.add(const Duration(seconds: 1))),
+      const Duration(seconds: 4),
+    );
+    expect(
+      nextSecond.timer.tick(start.add(const Duration(seconds: 1))).phrases,
+      isEmpty,
+    );
+
+    final workStart = start.add(const Duration(seconds: 5));
+    final startedWork = started.timer.tick(workStart);
+    expect(startedWork.phrases, <String>['go']);
+    expect(
+      startedWork.timer
+          .tick(workStart.add(const Duration(milliseconds: 200)))
+          .phrases,
+      isEmpty,
+    );
+    final working = startedWork.timer;
+    final halfway = working.tick(workStart.add(const Duration(seconds: 5)));
+    expect(halfway.phrases, <String>['half way']);
+    expect(
+      halfway.timer.tick(workStart.add(const Duration(seconds: 6))).phrases,
+      isEmpty,
+    );
+
+    final three = working.tick(workStart.add(const Duration(seconds: 7)));
+    expect(three.phrases, <String>['three']);
+    final one = three.timer.tick(workStart.add(const Duration(seconds: 9)));
+    expect(one.phrases, <String>['one']);
+  });
+
+  test('rest says relax and then counts into the next round', () {
+    final working = beginWork(
+      timer: const AdvancedTimer(
+        work: Duration(seconds: 10),
+        rest: Duration(seconds: 10),
+      ),
+    );
+    final workStart = start.add(const Duration(seconds: 5));
+    final resting = working.tick(workStart.add(const Duration(seconds: 10)));
+    expect(resting.timer.segment, TimerSegment.rest);
+    expect(resting.phrases, <String>['relax']);
+
+    final five = resting.timer.tick(workStart.add(const Duration(seconds: 15)));
+    expect(five.phrases, <String>['five']);
+    final one = five.timer.tick(workStart.add(const Duration(seconds: 19)));
+    expect(one.phrases, <String>['one']);
+
+    final nextWork = one.timer.tick(workStart.add(const Duration(seconds: 20)));
+    expect(nextWork.timer.round, 2);
+    expect(nextWork.timer.segment, TimerSegment.work);
+    expect(nextWork.phrases, <String>['go']);
+
+    final lastRound = const AdvancedTimer(
+      work: Duration(seconds: 10),
+      rest: Duration(seconds: 10),
+      rounds: 1,
+    );
+    final finished = beginWork(
+      timer: lastRound,
+    ).tick(start.add(const Duration(seconds: 15)));
+    expect(finished.timer.segment, TimerSegment.finished);
+    expect(finished.phrases, <String>['finish']);
+  });
+
+  test('total time skips the rest after the last round', () {
+    const timer = AdvancedTimer(
+      work: Duration(minutes: 1),
+      rest: Duration(minutes: 1),
+    );
+    expect(timer.sessionLength, const Duration(minutes: 11));
+    expect(timer.sessionProgress(start), 0);
+
+    final working = beginWork(timer: timer);
+    final duringWork = start.add(const Duration(seconds: 35));
+    expect(working.sessionProgress(duringWork), closeTo(30 / 660, 0.0001));
+
+    final finished = working.tick(
+      start.add(const Duration(minutes: 11, seconds: 5)),
+    );
+    expect(finished.timer.sessionProgress(start), 1);
+  });
+
+  test('difficulty steps run from one minute to two minutes', () {
+    expect(AdvancedTimer.difficultyLadder.first, const Duration(seconds: 60));
+    expect(AdvancedTimer.difficultyLadder.last, const Duration(seconds: 120));
+    expect(AdvancedTimer.difficultyLadder, hasLength(13));
+    expect(
+      AdvancedTimer.difficultyLadder[1] - AdvancedTimer.difficultyLadder[0],
+      const Duration(seconds: 5),
+    );
+  });
+
+  test('countdown finishes once and stopwatch keeps paused time', () {
+    final countdown = const AdvancedTimer()
+        .changeMode(AdvancedTimerMode.countdown)
+        .changeWork(const Duration(seconds: 30))
+        .start(start)
+        .timer
+        .tick(start.add(const Duration(seconds: 35)));
+    expect(countdown.timer.segment, TimerSegment.finished);
+
+    final watch = const AdvancedTimer()
+        .changeMode(AdvancedTimerMode.stopwatch)
+        .start(start)
+        .timer;
+    final paused = watch.pause(start.add(const Duration(seconds: 12))).timer;
+    expect(
+      paused.display(start.add(const Duration(minutes: 5))),
+      const Duration(seconds: 12),
+    );
+  });
+
+  test('settings stay fixed while the timer is running', () {
+    final running = beginWork();
+    expect(running.changeRounds(3).rounds, 6);
+    expect(running.reset().segment, TimerSegment.ready);
+    expect(running.reset().rounds, 6);
+  });
+}

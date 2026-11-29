@@ -2,6 +2,7 @@ import 'package:fitness_challenge/features/dashboard/presentation/pages/dashboar
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/pages/device_scan_page.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/pages/heart_rate_page.dart';
 import 'package:fitness_challenge/features/history/presentation/pages/training_history_page.dart';
+import 'package:fitness_challenge/features/timer/presentation/pages/advanced_timer_page.dart';
 import 'package:fitness_challenge/features/training_session/presentation/pages/training_session_page.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -28,6 +29,12 @@ GoRouter createAppRouter() {
                 },
               ),
             ],
+          ),
+          GoRoute(
+            path: 'timer',
+            builder: (BuildContext context, GoRouterState state) {
+              return const AdvancedTimerPage();
+            },
           ),
           GoRoute(
             path: 'training',
