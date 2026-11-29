@@ -1,5 +1,7 @@
 import 'package:fitness_challenge/core/config/app_config.dart';
 import 'package:fitness_challenge/features/device/device_providers.dart';
+import 'package:fitness_challenge/features/timer/presentation/state/advanced_timer_controller.dart';
+import 'package:fitness_challenge/features/timer/presentation/widgets/timer_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -8,12 +10,30 @@ class DevicePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final timer = ref.watch(advancedTimerProvider);
+    final notifier = ref.read(advancedTimerProvider.notifier);
     final deviceId = ref.watch(installationIdProvider);
     final version = ref.watch(appVersionProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Device')),
+      appBar: AppBar(title: const Text('Settings')),
       body: ListView(
         children: <Widget>[
+          SwitchListTile(
+            title: const Text('Sound'),
+            value: timer.sound,
+            onChanged: notifier.setSound,
+          ),
+          SwitchListTile(
+            title: const Text('Vibration'),
+            value: timer.vibrate,
+            onChanged: notifier.setVibrate,
+          ),
+          TimerLeadStepper(
+            seconds: timer.leadSeconds,
+            enabled: timer.canEdit,
+            onChanged: notifier.setLead,
+          ),
+          const Divider(),
           ListTile(
             title: const Text('Environment'),
             subtitle: Text(AppConfig.current.environment.name),

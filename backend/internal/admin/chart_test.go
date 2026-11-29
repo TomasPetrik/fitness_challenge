@@ -1,0 +1,95 @@
+package admin
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"strings"
+	"testing"
+	"time"
+)
+
+func TestHeartRateChartKeepsEverySample(t *testing.T) {
+	started := time.Date(2026, 11, 29, 11, 55, 40, 0, time.UTC)
+	ended := started.Add(21 * time.Second)
+	var raw bytes.Buffer
+	raw.WriteByte('[')
+	for i := 0; i < 121; i++ {
+		if i > 0 {
+			raw.WriteByte(',')
+		}
+		at := started.Add(time.Duration(i) * 100 * time.Millisecond)
+		fmt.Fprintf(&raw, `{"t":%q,"bpm":%d}`, at.UTC().Format(time.RFC3339Nano), 50+i%20)
+	}
+	raw.WriteByte(']')
+
+	chart, err := heartRateChartJSON(started, ended, raw.Bytes())
+	if err != nil {
+		t.Fatal(err)
+	}
+	var decoded heartRateChart
+	if err := json.Unmarshal([]byte(chart), &decoded); err != nil {
+		t.Fatal(err)
+	}
+	if len(decoded.Samples) != 121 {
+		t.Fatalf("samples = %d, want every sample", len(decoded.Samples))
+	}
+	if decoded.Started != started.UnixMicro() || decoded.Ended != ended.UnixMicro() {
+		t.Fatalf("window = %d..%d", decoded.Started, decoded.Ended)
+	}
+	first, err := time.Parse(time.RFC3339Nano, started.Format(time.RFC3339Nano))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if decoded.Samples[0].T != first.UnixMicro() || decoded.Samples[0].BPM != 50 {
+		t.Fatalf("first sample = %+v", decoded.Samples[0])
+	}
+}
+
+func TestHeartRateChartRejectsBadTime(t *testing.T) {
+	_, err := heartRateChartJSON(time.Now(), time.Now(), []byte(`[{"t":"yesterday","bpm":60}]`))
+	if err == nil {
+		t.Fatal("expected an error")
+	}
+}
+
+func TestTrainingPageRendersChart(t *testing.T) {
+	tmpl, err := LoadTemplates()
+	if err != nil {
+		t.Fatal(err)
+	}
+	started := time.Date(2026, 11, 29, 11, 55, 40, 168305000, time.UTC)
+	ended := started.Add(21 * time.Second)
+	raw := []byte(`[{"t":"2026-11-29T11:55:40.168305Z","bpm":53},{"t":"2026-11-29T11:55:41.158668Z","bpm":52}]`)
+	chart, err := heartRateChartJSON(started, ended, raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var page bytes.Buffer
+	err = tmpl.ExecuteTemplate(&page, "training.html", map[string]any{
+		"Training": trainingView{
+			DeviceID: "device-1",
+			Started:  "2026-11-29 11:55 UTC",
+			Ended:    "2026-11-29 11:56 UTC",
+			Duration: "0m 21s",
+			Avg:      "53",
+			Max:      "56",
+			Samples:  "21",
+		},
+		"HasSamples": true,
+		"Chart":      chart,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := page.String()
+	if strings.Contains(body, "<th>Time</th>") || strings.Contains(body, "Showing the first 120") {
+		t.Fatal("sample table is still on the page")
+	}
+	if !strings.Contains(body, `id="hr-chart"`) || !strings.Contains(body, `"bpm":53`) {
+		t.Fatal("chart data missing")
+	}
+	if strings.Contains(body, "&#34;") {
+		t.Fatal("chart json was html-escaped inside the script")
+	}
+}

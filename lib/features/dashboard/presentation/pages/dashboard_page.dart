@@ -13,14 +13,14 @@ class DashboardPage extends StatelessWidget {
         children: const <Widget>[
           UpdateAvailableBanner(),
           _FeatureTile(
-            title: 'Heart rate',
-            detail: 'Chest strap and the live five-minute chart',
-            route: '/heart-rate',
-          ),
-          _FeatureTile(
             title: 'Training',
             detail: 'Record a session, then review the full chart',
             route: '/training',
+          ),
+          _FeatureTile(
+            title: 'Heart rate',
+            detail: 'Chest strap and the live five-minute chart',
+            route: '/heart-rate',
           ),
           _FeatureTile(
             title: 'Timer',
@@ -33,8 +33,8 @@ class DashboardPage extends StatelessWidget {
             route: '/history',
           ),
           _FeatureTile(
-            title: 'Device',
-            detail: 'Assigned device ID and app version',
+            title: 'Settings',
+            detail: 'Sound, vibration, countdown, and this device',
             route: '/device',
           ),
         ],

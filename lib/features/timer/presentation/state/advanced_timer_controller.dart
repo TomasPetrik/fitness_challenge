@@ -121,7 +121,7 @@ class AdvancedTimerController extends Notifier<AdvancedTimer>
   Future<void> _startWhenReady(int token) async {
     if (state.sound) {
       try {
-        await _voice.prepare();
+        await _voice.prime();
       } on PlatformException {
         // The countdown still starts when speech cannot warm up.
       } on MissingPluginException {

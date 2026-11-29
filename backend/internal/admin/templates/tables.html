@@ -26,13 +26,13 @@
     <thead><tr><th>Started</th><th>Duration</th><th>Avg</th><th>Max</th><th>Samples</th><th>On device</th></tr></thead>
     <tbody>
       {{range .}}
-      <tr>
+      <tr class="hit">
         <td><a href="/admin/trainings/{{.ID}}">{{.Started}}</a></td>
-        <td>{{.Duration}}</td>
-        <td>{{.Avg}}</td>
-        <td>{{.Max}}</td>
-        <td>{{.Samples}}</td>
-        <td>{{if .Deleted}}{{.Deleted}}{{else}}Kept{{end}}</td>
+        <td><a href="/admin/trainings/{{.ID}}">{{.Duration}}</a></td>
+        <td><a href="/admin/trainings/{{.ID}}">{{.Avg}}</a></td>
+        <td><a href="/admin/trainings/{{.ID}}">{{.Max}}</a></td>
+        <td><a href="/admin/trainings/{{.ID}}">{{.Samples}}</a></td>
+        <td><a href="/admin/trainings/{{.ID}}">{{if .Deleted}}{{.Deleted}}{{else}}Kept{{end}}</a></td>
       </tr>
       {{end}}
     </tbody>

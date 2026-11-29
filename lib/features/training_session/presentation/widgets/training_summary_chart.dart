@@ -25,7 +25,7 @@ class TrainingSummaryChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: const Color(0xFF000000),
+      color: const Color(0xFFFFFFFF),
       child: SizedBox(
         height: height,
         width: double.infinity,
@@ -60,7 +60,7 @@ class _TrainingSummaryPainter extends CustomPainter {
   static const double _top = 22;
   static const double _bottom = 28;
   static const Color _trace = Color(0xFFE02020);
-  static const Color _axis = Color(0xFFF2F2F2);
+  static const Color _axis = Color(0xFF111111);
 
   static const Map<int, Color> _bands = <int, Color>{
     5: Color(0xFFE92F6F),

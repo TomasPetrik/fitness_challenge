@@ -36,11 +36,14 @@ void main() {
     expect(find.text('Training'), findsOneWidget);
     expect(find.text('Timer'), findsOneWidget);
     expect(find.text('History'), findsOneWidget);
-    expect(find.text('Device'), findsOneWidget);
+    expect(find.text('Settings'), findsOneWidget);
 
-    await tester.tap(find.text('Device'));
+    await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
 
+    expect(find.text('Sound'), findsOneWidget);
+    expect(find.text('Vibration'), findsOneWidget);
+    expect(find.textContaining('Start countdown'), findsOneWidget);
     expect(find.text('Environment'), findsOneWidget);
     expect(find.text('dev'), findsOneWidget);
     expect(find.text('API'), findsOneWidget);

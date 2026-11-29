@@ -93,13 +93,6 @@ class _TrainingHistoryPageState extends ConsumerState<TrainingHistoryPage> {
                     'avg ${training.averageBpm ?? '--'} · '
                     'max ${training.maxBpm ?? '--'}',
                   ),
-                  trailing: IconButton(
-                    tooltip: 'Delete',
-                    icon: const Icon(Icons.delete_outline),
-                    onPressed: () => unawaited(
-                      _deleteTraining(context, ref, training, closePage: false),
-                    ),
-                  ),
                   onTap: () => context.push('/history/${training.id}'),
                 );
               },
@@ -151,9 +144,7 @@ class TrainingHistoryDetailPage extends ConsumerWidget {
             IconButton(
               tooltip: 'Delete',
               icon: const Icon(Icons.delete_outline),
-              onPressed: () => unawaited(
-                _deleteTraining(context, ref, saved, closePage: true),
-              ),
+              onPressed: () => unawaited(_deleteTraining(context, ref, saved)),
             ),
             TrainingExportMenu(training: saved),
           ],
@@ -199,9 +190,8 @@ class TrainingHistoryDetailPage extends ConsumerWidget {
 Future<void> _deleteTraining(
   BuildContext context,
   WidgetRef ref,
-  SavedTraining training, {
-  required bool closePage,
-}) async {
+  SavedTraining training,
+) async {
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (BuildContext dialogContext) {
@@ -230,7 +220,7 @@ Future<void> _deleteTraining(
   await ref.read(trainingHistoryRepositoryProvider).delete(training.id);
   ref.invalidate(trainingHistoryProvider);
   ref.invalidate(savedTrainingProvider(training.id));
-  if (closePage && context.mounted) {
+  if (context.mounted) {
     context.pop();
   }
 }

@@ -17,16 +17,120 @@
 </div>
 <div class="card">
   <h2>Heart rate</h2>
-  {{if .Samples}}
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>Time</th><th>BPM</th></tr></thead>
-      <tbody>
-        {{range .Samples}}<tr><td>{{.At}}</td><td>{{.BPM}}</td></tr>{{end}}
-      </tbody>
-    </table>
-  </div>
-  {{if .Training.Truncated}}<p class="muted">Showing the first 120 of {{.Training.SampleTotal}} samples.</p>{{end}}
+  {{if .HasSamples}}
+  <canvas id="hr-chart" class="hr-chart" width="640" height="280" aria-label="Heart rate chart"></canvas>
+  <script>
+  (function () {
+    var canvas = document.getElementById("hr-chart");
+    var data = {{.Chart}};
+    // Tanaka zones at age 30 with no resting heart rate: the app default.
+    // The phone keeps that profile only on the device, so the chart uses it here too.
+    var maxBpm = Math.floor((2080 - 7 * 30) / 10);
+    var fractions = [0.5, 0.6, 0.7, 0.8, 0.9];
+    var bounds = fractions.map(function (fraction) { return Math.round(maxBpm * fraction); });
+    bounds.push(maxBpm);
+    var zones = [];
+    for (var index = 0; index < 5; index++) {
+      zones.push({ number: index + 1, lowerBpm: bounds[index], upperBpm: bounds[index + 1] });
+    }
+    var bands = { 5: "#E92F6F", 4: "#F8CA22", 3: "#7AD138", 2: "#52D0EF", 1: "#CBD4D5" };
+    var marginLeft = 36, marginRight = 32, marginTop = 22, marginBottom = 28;
+    var height = 280;
+
+    function clock(microseconds) {
+      var total = Math.floor(microseconds / 1000000);
+      if (total < 0) total = 0;
+      var hours = Math.floor(total / 3600);
+      var minutes = Math.floor(total / 60) % 60;
+      var seconds = total % 60;
+      function pad(value) { return (value < 10 ? "0" : "") + value; }
+      return hours + ":" + pad(minutes) + ":" + pad(seconds);
+    }
+
+    function paint() {
+      var width = canvas.clientWidth;
+      if (width < 1) return;
+      var dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      var ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, width, height);
+
+      var plot = {
+        l: marginLeft,
+        t: marginTop,
+        r: width - marginRight,
+        b: height - marginBottom
+      };
+      var lowest = zones[0].lowerBpm;
+      for (var i = 0; i < data.samples.length; i++) {
+        if (data.samples[i].bpm < lowest) lowest = data.samples[i].bpm;
+      }
+      var plotMin = Math.min(zones[0].lowerBpm, lowest);
+      var plotMax = maxBpm;
+      function yOf(bpm) {
+        var span = plotMax - plotMin;
+        var fraction = span <= 0 ? 0 : Math.max(0, Math.min(1, (bpm - plotMin) / span));
+        return plot.b - fraction * (plot.b - plot.t);
+      }
+
+      for (var z = 0; z < zones.length; z++) {
+        var zone = zones[z];
+        var yTop = yOf(zone.upperBpm);
+        var yBot = yOf(zone.lowerBpm);
+        ctx.fillStyle = bands[zone.number];
+        ctx.fillRect(plot.l, yTop, plot.r - plot.l, yBot - yTop);
+      }
+
+      ctx.fillStyle = "#111111";
+      ctx.font = "11px Inter, ui-sans-serif, system-ui, sans-serif";
+      ctx.textBaseline = "top";
+      ctx.fillText("bpm", 0, 2);
+      ctx.fillText("%", plot.r + 4, 2);
+      for (var label = 0; label < zones.length; label++) {
+        var edge = zones[label];
+        var y = yOf(edge.upperBpm) - 7;
+        ctx.fillText(String(edge.upperBpm), 0, y);
+        ctx.fillText(String(50 + edge.number * 10), plot.r + 4, y);
+      }
+      var floorY = yOf(zones[0].lowerBpm) - 7;
+      ctx.fillText(String(zones[0].lowerBpm), 0, floorY);
+      ctx.fillText("50", plot.r + 4, floorY);
+
+      var spanUs = data.ended - data.started;
+      var duration = spanUs <= 0 ? 1000000 : spanUs;
+      var plotWidth = plot.r - plot.l;
+      for (var step = 0; step < 5; step++) {
+        var fraction = step / 4;
+        var text = clock(Math.round(duration * fraction));
+        var textWidth = ctx.measureText(text).width;
+        ctx.fillText(text, plot.l + plotWidth * fraction - textWidth / 2, plot.b + 6);
+      }
+
+      if (!data.samples.length) return;
+      ctx.beginPath();
+      ctx.strokeStyle = "#E02020";
+      ctx.lineWidth = 1.6;
+      ctx.lineJoin = "round";
+      for (var s = 0; s < data.samples.length; s++) {
+        var sample = data.samples[s];
+        var elapsed = sample.t - data.started;
+        var x = plot.l + Math.max(0, Math.min(1, elapsed / duration)) * plotWidth;
+        var yPoint = yOf(sample.bpm);
+        if (s === 0) ctx.moveTo(x, yPoint);
+        else ctx.lineTo(x, yPoint);
+      }
+      ctx.stroke();
+    }
+
+    paint();
+    if (window.ResizeObserver) new ResizeObserver(paint).observe(canvas);
+    else window.addEventListener("resize", paint);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(paint);
+  })();
+  </script>
   {{else}}<p class="muted">This training has no heart-rate samples.</p>{{end}}
 </div>
 {{template "footer" .}}

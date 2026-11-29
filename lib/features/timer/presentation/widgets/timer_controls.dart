@@ -1,0 +1,158 @@
+import 'package:fitness_challenge/features/timer/domain/advanced_timer.dart';
+import 'package:flutter/material.dart';
+
+class TimerSessionProgress extends StatelessWidget {
+  const TimerSessionProgress({required this.progress, super.key});
+
+  final double progress;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 8,
+      width: double.infinity,
+      child: Stack(
+        fit: StackFit.expand,
+        children: <Widget>[
+          const ColoredBox(color: Color(0xFFBDBDBD)),
+          FractionallySizedBox(
+            alignment: Alignment.centerLeft,
+            widthFactor: progress.clamp(0, 1),
+            child: const ColoredBox(color: Color(0xFF43A047)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class TimerSpanStepper extends StatelessWidget {
+  const TimerSpanStepper({
+    required this.label,
+    required this.value,
+    required this.enabled,
+    required this.onChanged,
+    super.key,
+  });
+
+  final String label;
+  final Duration value;
+  final bool enabled;
+  final ValueChanged<Duration> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: <Widget>[
+        Expanded(child: Text('$label ${timerClock(value)}')),
+        IconButton(
+          onPressed: enabled
+              ? () => onChanged(value - AdvancedTimer.step)
+              : null,
+          icon: const Icon(Icons.remove),
+        ),
+        IconButton(
+          onPressed: enabled
+              ? () => onChanged(value + AdvancedTimer.step)
+              : null,
+          icon: const Icon(Icons.add),
+        ),
+      ],
+    );
+  }
+}
+
+class TimerLeadStepper extends StatelessWidget {
+  const TimerLeadStepper({
+    required this.seconds,
+    required this.enabled,
+    required this.onChanged,
+    super.key,
+  });
+
+  final int seconds;
+  final bool enabled;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: <Widget>[
+        Expanded(child: Text('Start countdown $seconds s')),
+        IconButton(
+          onPressed: enabled ? () => onChanged(seconds - 1) : null,
+          icon: const Icon(Icons.remove),
+        ),
+        IconButton(
+          onPressed: enabled ? () => onChanged(seconds + 1) : null,
+          icon: const Icon(Icons.add),
+        ),
+      ],
+    );
+  }
+}
+
+class TimerRoundStepper extends StatelessWidget {
+  const TimerRoundStepper({
+    required this.rounds,
+    required this.enabled,
+    required this.onChanged,
+    super.key,
+  });
+
+  final int rounds;
+  final bool enabled;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: <Widget>[
+        Expanded(child: Text('Rounds $rounds, usually 2–6')),
+        IconButton(
+          onPressed: enabled ? () => onChanged(rounds - 1) : null,
+          icon: const Icon(Icons.remove),
+        ),
+        IconButton(
+          onPressed: enabled ? () => onChanged(rounds + 1) : null,
+          icon: const Icon(Icons.add),
+        ),
+      ],
+    );
+  }
+}
+
+Color? timerPhaseColor(AdvancedTimer timer) {
+  if (timer.segment == TimerSegment.work &&
+      timer.mode != AdvancedTimerMode.stopwatch) {
+    return const Color(0xFF66BB6A);
+  }
+  if (timer.segment == TimerSegment.rest) {
+    return const Color(0xFFEF5350);
+  }
+  return null;
+}
+
+String timerPhaseLabel(AdvancedTimer timer) {
+  return switch (timer.segment) {
+    TimerSegment.ready => 'Ready',
+    TimerSegment.intro => 'Get ready',
+    TimerSegment.work when timer.mode == AdvancedTimerMode.countdown =>
+      'Countdown',
+    TimerSegment.work when timer.mode == AdvancedTimerMode.stopwatch =>
+      'Running',
+    TimerSegment.work => 'Work, round ${timer.round} of ${timer.rounds}',
+    TimerSegment.rest => 'Rest, round ${timer.round} of ${timer.rounds}',
+    TimerSegment.finished => 'Finished',
+  };
+}
+
+String timerClock(Duration duration) {
+  final minutes = duration.inMinutes.remainder(60).toString().padLeft(2, '0');
+  final seconds = duration.inSeconds.remainder(60).toString().padLeft(2, '0');
+  final hours = duration.inHours;
+  if (hours > 0) {
+    return '$hours:$minutes:$seconds';
+  }
+  return '$minutes:$seconds';
+}
