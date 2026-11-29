@@ -114,6 +114,39 @@ final class AdvancedTimer {
     return elapsed / total;
   }
 
+  /// Share of the current minute, break, or countdown already spent.
+  double segmentProgress(DateTime now) {
+    if (segment == TimerSegment.finished) {
+      return 1;
+    }
+    final span = _segmentSpan();
+    if (span <= Duration.zero) {
+      return 0;
+    }
+    final remaining = display(now);
+    if (remaining >= span) {
+      return 0;
+    }
+    if (remaining <= Duration.zero) {
+      return 1;
+    }
+    return (span - remaining).inMicroseconds / span.inMicroseconds;
+  }
+
+  Duration _segmentSpan() {
+    switch (segment) {
+      case TimerSegment.work:
+        return mode == AdvancedTimerMode.emom ? emomMinute : work;
+      case TimerSegment.rest:
+        return mode == AdvancedTimerMode.emom ? exerciseBreak : rest;
+      case TimerSegment.intro:
+        return Duration(seconds: leadSeconds);
+      case TimerSegment.ready:
+      case TimerSegment.finished:
+        return Duration.zero;
+    }
+  }
+
   Duration _sessionElapsed(DateTime now) {
     if (mode == AdvancedTimerMode.emom) {
       return _emomElapsed(now);

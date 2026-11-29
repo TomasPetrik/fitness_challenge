@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:fitness_challenge/features/timer/data/timer_cue_preference_store.dart';
+import 'package:fitness_challenge/features/timer/data/training_runtime.dart';
 import 'package:fitness_challenge/features/timer/domain/advanced_timer.dart';
 import 'package:fitness_challenge/features/timer/presentation/timer_voice.dart';
+import 'package:fitness_challenge/features/timer/presentation/widgets/timer_controls.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -155,6 +157,7 @@ class AdvancedTimerController extends Notifier<AdvancedTimer>
     state = step.timer;
     _speak(step.phrases);
     _ensureTicker();
+    _syncRuntime();
   }
 
   void pause() {
@@ -163,6 +166,7 @@ class AdvancedTimerController extends Notifier<AdvancedTimer>
     _ticker?.cancel();
     _ticker = null;
     unawaited(_voice.stop());
+    _syncRuntime();
   }
 
   void reset() {
@@ -171,6 +175,7 @@ class AdvancedTimerController extends Notifier<AdvancedTimer>
     _ticker = null;
     unawaited(_voice.stop());
     state = state.reset();
+    _syncRuntime();
   }
 
   void tick(DateTime now) {
@@ -185,6 +190,22 @@ class AdvancedTimerController extends Notifier<AdvancedTimer>
       _ticker?.cancel();
       _ticker = null;
     }
+    _syncRuntime();
+  }
+
+  void _syncRuntime() {
+    if (!state.running) {
+      unawaited(TrainingRuntime.instance.stop());
+      return;
+    }
+    final now = DateTime.now();
+    unawaited(
+      TrainingRuntime.instance.show(
+        title: timerPhaseLabel(state),
+        body: '${timerPhaseLabel(state)} · ${timerClock(state.shown(now))}',
+        time: timerClock(state.shown(now)),
+      ),
+    );
   }
 
   void _ensureTicker() {

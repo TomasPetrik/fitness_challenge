@@ -191,6 +191,32 @@ void main() {
     expect(running.reset().rounds, 6);
   });
 
+  test('an EMOM minute and its break fill the ring', () {
+    final timer = const AdvancedTimer()
+        .changeMode(AdvancedTimerMode.emom)
+        .changeExerciseCount(2)
+        .changeEmomsPerExercise(1)
+        .changeExerciseBreak(const Duration(seconds: 20));
+    final work = timer
+        .start(start)
+        .timer
+        .tick(start.add(Duration(seconds: timer.leadSeconds)))
+        .timer;
+    final workStart = start.add(Duration(seconds: timer.leadSeconds));
+    expect(work.segmentProgress(workStart), 0);
+    expect(
+      work.segmentProgress(workStart.add(const Duration(seconds: 30))),
+      closeTo(0.5, 0.02),
+    );
+
+    final rest = work.tick(workStart.add(const Duration(seconds: 60))).timer;
+    expect(rest.segment, TimerSegment.rest);
+    expect(
+      rest.segmentProgress(workStart.add(const Duration(seconds: 70))),
+      closeTo(0.5, 0.02),
+    );
+  });
+
   test('five exercises of ten EMOMs last fifty minutes', () {
     final timer = const AdvancedTimer()
         .changeMode(AdvancedTimerMode.emom)

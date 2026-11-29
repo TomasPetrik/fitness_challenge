@@ -43,6 +43,12 @@
 	</array>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>Fitness Challenge uses Bluetooth to read your heart rate from a chest strap during training.</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Fitness Challenge reads workout access so a training can keep running while the phone is locked.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Fitness Challenge saves the workout so the timer and voice continue in the background.</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>

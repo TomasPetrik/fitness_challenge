@@ -6,6 +6,10 @@ import 'package:fitness_challenge/features/app_update/presentation/app_update_co
 import 'package:fitness_challenge/features/backend/app_startup.dart';
 import 'package:fitness_challenge/features/backend/backend_providers.dart';
 import 'package:fitness_challenge/features/device/device_providers.dart';
+import 'package:fitness_challenge/features/timer/data/training_runtime.dart';
+import 'package:fitness_challenge/features/timer/presentation/state/advanced_timer_controller.dart';
+import 'package:fitness_challenge/features/training_session/presentation/state/training_session_controller.dart';
+import 'package:fitness_challenge/features/training_session/presentation/state/training_session_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -59,6 +63,17 @@ class _FitnessChallengeAppState extends ConsumerState<FitnessChallengeApp>
       });
     }
     ref.watch(installationIdProvider);
+    final runtime = TrainingRuntime.instance;
+    runtime.bind();
+    runtime.onPause = () {
+      ref.read(advancedTimerProvider.notifier).pause();
+    };
+    runtime.onStop = () {
+      ref.read(advancedTimerProvider.notifier).pause();
+      if (ref.read(trainingSessionProvider) is TrainingSessionRecording) {
+        unawaited(ref.read(trainingSessionProvider.notifier).stop());
+      }
+    };
     return MaterialApp.router(
       title: 'Fitness Challenge',
       theme: AppTheme.light,

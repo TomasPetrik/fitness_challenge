@@ -5,9 +5,14 @@ import 'package:flutter/material.dart';
 
 /// Placeholder while the strap link and the first reading are still loading.
 class HeartRateSkeleton extends StatefulWidget {
-  const HeartRateSkeleton({this.showReadout = false, super.key});
+  const HeartRateSkeleton({
+    this.showReadout = false,
+    this.chartHeight,
+    super.key,
+  });
 
   final bool showReadout;
+  final double? chartHeight;
 
   @override
   State<HeartRateSkeleton> createState() => _HeartRateSkeletonState();
@@ -45,7 +50,10 @@ class _HeartRateSkeletonState extends State<HeartRateSkeleton>
             _Bone(color: color, width: 96, height: 56),
             const SizedBox(height: 12),
           ],
-          _Bone(color: color, height: HeartRateChart.height),
+          _Bone(
+            color: color,
+            height: widget.chartHeight ?? HeartRateChart.height,
+          ),
         ],
       ),
     );

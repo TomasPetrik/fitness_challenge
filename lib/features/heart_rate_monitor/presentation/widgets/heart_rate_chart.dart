@@ -14,6 +14,7 @@ class HeartRateChart extends StatefulWidget {
     required this.zones,
     this.startedAt,
     this.style = HeartRateChartStyle.normal,
+    this.chartHeight,
     super.key,
   });
 
@@ -21,6 +22,7 @@ class HeartRateChart extends StatefulWidget {
   final HeartRateZoneScale zones;
   final DateTime? startedAt;
   final HeartRateChartStyle style;
+  final double? chartHeight;
 
   static const double height = 220;
 
@@ -69,7 +71,7 @@ class _HeartRateChartState extends State<HeartRateChart> {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: HeartRateChart.height,
+      height: widget.chartHeight ?? HeartRateChart.height,
       width: double.infinity,
       child: CustomPaint(
         painter: _HeartRateChartPainter(
