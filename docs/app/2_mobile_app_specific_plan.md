@@ -120,6 +120,8 @@ Platforms:
 
 ## 4. Updated repository structure
 
+The Flutter app is feature-first. `lib/app` is the shell, `lib/core` is shared infrastructure, and each product area lives in `lib/features` as its own vertical slice. `authentication` below shows the full layout; every other feature uses the same three layers.
+
 fitness-platform/
 - apps/
   - web/
@@ -127,27 +129,79 @@ fitness-platform/
   - mobile/
     - Flutter application
     - lib/
+      - main.dart
+      - app/
+        - app.dart
+        - router/
+        - di/
+        - theme/
       - core/
-      - config/
-      - routing/
-      - theme/
-      - shared/
+        - network/
+        - errors/
+        - logging/
+        - common/
       - features/
         - authentication/
-        - dashboard/
-        - programs/
-        - exercises/
-        - workout/
-        - timer/
-        - history/
-        - premium/
-        - payments/
-        - integrations/
-          - polar/
-          - garmin/
+          - data/
+            - datasources/
+            - models/
+            - repositories/
+          - domain/
+            - entities/
+            - repositories/
+            - usecases/
+          - presentation/
+            - pages/
+            - widgets/
+            - state/
         - profile/
+          - data/
+          - domain/
+          - presentation/
+        - dashboard/
+          - data/
+          - domain/
+          - presentation/
+        - programs/
+          - data/
+          - domain/
+          - presentation/
+        - exercises/
+          - data/
+          - domain/
+          - presentation/
+        - workout/
+          - data/
+          - domain/
+          - presentation/
+        - timer/
+          - data/
+          - domain/
+          - presentation/
+        - history/
+          - data/
+          - domain/
+          - presentation/
+        - premium/
+          - data/
+          - domain/
+          - presentation/
+        - payments/
+          - data/
+          - domain/
+          - presentation/
+        - polar/
+          - data/
+          - domain/
+          - presentation/
+        - garmin/
+          - data/
+          - domain/
+          - presentation/
         - notifications/
-      - main.dart
+          - data/
+          - domain/
+          - presentation/
     - test/
     - integration_test/
 - packages/
@@ -165,12 +219,15 @@ fitness-platform/
 ## 5. Flutter-specific development requirements
 
 1. Use sound null safety.
-2. Follow feature-first architecture.
-3. Keep business logic outside UI widgets.
-4. Use Riverpod consistently for state management.
-5. Use GoRouter for navigation.
-6. Implement repository and service layers.
-7. Keep API communication separate from UI.
+2. Build the app feature-first. Each feature is a vertical slice with three layers:
+   - **data** — datasources, models, and repository implementations
+   - **domain** — entities, repository contracts, and use cases
+   - **presentation** — pages, widgets, and Riverpod state
+3. Keep the app shell in `lib/app` (`app.dart`, GoRouter, dependency injection, theme) and cross-feature infrastructure in `lib/core` (network, errors, logging, common helpers). Features do not reach into each other’s internals.
+4. Keep business logic in domain use cases and data repositories, outside UI widgets.
+5. Use Riverpod consistently for state management. Feature state lives in `presentation/state`; wiring lives in `app/di`.
+6. Use GoRouter for navigation. Routes live in `app/router`.
+7. Keep API and local-database communication in data datasources, behind domain repository contracts. The UI never calls Dio, Supabase, or Drift directly.
 8. Use Drift for persistent local workout data.
 9. Handle offline synchronization and conflict resolution.
 10. Test on real iOS and Android devices.
@@ -191,3 +248,17 @@ fitness-platform/
 - Polar and Garmin integrations independently validated.
 
 **Architecture principle:** Flutter is the single mobile application codebase for iOS and Android. Next.js remains the web application. Both use the same Supabase backend and shared business rules.
+
+## 7. Build phases
+
+Build these phases in order, one at a time. When a phase is done, check it off here before starting the next one. Later phases may use what an earlier phase already shipped. Details still marked as open stay out of scope until they are written into this plan.
+
+- [ ] **1. Heart rate from a chest strap.** Bluetooth connection to a Polar or Garmin chest strap. Show the live heart rate in a line chart.
+- [ ] **2. Advanced timer.** Set an active interval and a rest interval, repeated across several rounds. The usual range is 2–6 rounds.
+- [ ] **3. Sign-in.** Email and password, then verification through a link sent to that email. Also Google, Apple, Facebook, and TikTok.
+- [ ] **4. Guided workout.** Play the exercise video the user follows. When the exercise ends, advance automatically to the next exercise and its video. Show heart rate under the video only when phase 1 works, and only for a workout that is a competition simulation.
+- [ ] **5. Dashboard.** Last completed workout, the next upcoming workout, and basic statistics. The exact statistics are still open and will be added to this plan later.
+- [ ] **6. Training history.**
+- [ ] **7. Onboarding.** The contents are still open and will be added to this plan later.
+- [ ] **8. Paywall.** Subscription or a lifetime purchase. Also accept special codes that unlock premium. The app has two tiers only: free and premium.
+- [ ] **9. Menu.** Change the training plan, open the upgrade to the pro version, log out, and show the app version.
