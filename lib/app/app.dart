@@ -1,0 +1,30 @@
+import 'package:fitness_challenge/app/router/app_router.dart';
+import 'package:fitness_challenge/app/theme/app_theme.dart';
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+class FitnessChallengeApp extends StatefulWidget {
+  const FitnessChallengeApp({super.key});
+
+  @override
+  State<FitnessChallengeApp> createState() => _FitnessChallengeAppState();
+}
+
+class _FitnessChallengeAppState extends State<FitnessChallengeApp> {
+  final GoRouter _router = createAppRouter();
+
+  @override
+  void dispose() {
+    _router.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp.router(
+      title: 'Fitness Challenge',
+      theme: AppTheme.light,
+      routerConfig: _router,
+    );
+  }
+}
