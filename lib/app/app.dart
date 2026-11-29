@@ -76,7 +76,9 @@ class _FitnessChallengeAppState extends ConsumerState<FitnessChallengeApp>
     };
     return MaterialApp.router(
       title: 'Fitness Challenge',
-      theme: AppTheme.light,
+      theme: AppTheme.dark,
+      darkTheme: AppTheme.dark,
+      themeMode: ThemeMode.dark,
       routerConfig: router,
     );
   }

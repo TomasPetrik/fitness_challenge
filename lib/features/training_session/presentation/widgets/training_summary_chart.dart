@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:fitness_challenge/app/theme/app_theme.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_measurement.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_zones.dart';
 import 'package:flutter/material.dart';
@@ -25,7 +26,7 @@ class TrainingSummaryChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: const Color(0xFFFFFFFF),
+      color: AppColors.surfaceLow,
       child: SizedBox(
         height: height,
         width: double.infinity,
@@ -59,8 +60,8 @@ class _TrainingSummaryPainter extends CustomPainter {
   static const double _right = 32;
   static const double _top = 22;
   static const double _bottom = 28;
-  static const Color _trace = Color(0xFFE02020);
-  static const Color _axis = Color(0xFF111111);
+  static const Color _trace = AppColors.rest;
+  static const Color _axis = AppColors.onSurface;
 
   static const Map<int, Color> _bands = <int, Color>{
     5: Color(0xFFE92F6F),

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:fitness_challenge/app/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
 /// Remaining time inside a ring that fills with the current phase.
@@ -21,10 +22,14 @@ class PhaseClock extends StatelessWidget {
   final Widget? actions;
 
   static const TextStyle timeStyle = TextStyle(
-    fontSize: 56,
+    fontFamily: AppFonts.display,
+    fontSize: 64,
     fontWeight: FontWeight.w700,
     height: 1,
+    letterSpacing: -1.28,
+    fontVariations: <FontVariation>[FontVariation('wght', 700)],
     fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
+    color: AppColors.onSurface,
   );
 
   @override
@@ -69,7 +74,7 @@ class _PhaseRingPainter extends CustomPainter {
     final track = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke
-      ..color = const Color(0xFFBDBDBD);
+      ..color = AppTheme.ringTrack;
     canvas.drawCircle(center, radius, track);
     final sweep = progress.clamp(0, 1) * math.pi * 2;
     if (sweep <= 0) {

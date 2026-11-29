@@ -1,0 +1,1142 @@
+import 'dart:math' as math;
+
+import 'package:fitness_challenge/app/theme/app_theme.dart';
+import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_measurement.dart';
+import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_zones.dart';
+import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_monitor_state.dart';
+import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_profile.dart';
+import 'package:fitness_challenge/features/heart_rate_monitor/presentation/widgets/heart_rate_chart.dart';
+import 'package:fitness_challenge/features/history/domain/saved_training.dart';
+import 'package:fitness_challenge/features/history/presentation/widgets/training_export_menu.dart';
+import 'package:fitness_challenge/features/timer/domain/advanced_timer.dart';
+import 'package:fitness_challenge/features/timer/presentation/state/advanced_timer_controller.dart';
+import 'package:fitness_challenge/features/timer/presentation/widgets/timer_controls.dart';
+import 'package:fitness_challenge/features/training_session/presentation/state/training_session_state.dart';
+import 'package:fitness_challenge/features/training_session/presentation/widgets/exercise_reps_form.dart';
+import 'package:fitness_challenge/features/training_session/presentation/widgets/training_summary_chart.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+/// Live EMOM screen: an amber work dial, and a red rest card with heart rate.
+class EmomSessionView extends ConsumerWidget {
+  const EmomSessionView({
+    required this.timer,
+    required this.now,
+    required this.heart,
+    required this.finished,
+    required this.onStartOrPause,
+    required this.onReset,
+    required this.onSaveReps,
+    super.key,
+  });
+
+  final AdvancedTimer timer;
+  final DateTime now;
+  final HeartRateMonitorState heart;
+  final TrainingSessionFinished? finished;
+  final VoidCallback onStartOrPause;
+  final VoidCallback onReset;
+  final Future<void> Function(List<int?> reps) onSaveReps;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final resting = timer.segment == TimerSegment.rest;
+    return ColoredBox(
+      color: AppColors.canvas,
+      child: Column(
+        children: <Widget>[
+          _EmomHeader(finished: finished),
+          Expanded(
+            child: resting
+                ? _RestPhase(
+                    timer: timer,
+                    now: now,
+                    heart: heart,
+                    onStartOrPause: onStartOrPause,
+                    onReset: onReset,
+                  )
+                : _WorkPhase(
+                    timer: timer,
+                    now: now,
+                    heart: heart,
+                    finished: finished,
+                    onStartOrPause: onStartOrPause,
+                    onReset: onReset,
+                    onSaveReps: onSaveReps,
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EmomHeader extends StatelessWidget {
+  const _EmomHeader({required this.finished});
+
+  final TrainingSessionFinished? finished;
+
+  @override
+  Widget build(BuildContext context) {
+    final recorded = finished != null && finished!.samples.isNotEmpty;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.canvas.withValues(alpha: 0.92),
+        boxShadow: const <BoxShadow>[
+          BoxShadow(
+            color: Color(0x59000000),
+            blurRadius: 8,
+            offset: Offset(0, 1),
+          ),
+        ],
+      ),
+      child: Padding(
+        padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
+        child: SizedBox(
+          height: 64,
+          child: Row(
+            children: <Widget>[
+              IconButton(
+                tooltip: 'Back',
+                onPressed: () {
+                  if (context.canPop()) {
+                    context.pop();
+                  } else {
+                    context.go('/');
+                  }
+                },
+                icon: const Icon(Icons.arrow_back),
+              ),
+              Image.asset(
+                'brand/logo-v1.png',
+                height: 32,
+                semanticLabel: 'Fitness Challenge',
+              ),
+              const SizedBox(width: 8),
+              const Expanded(
+                child: Text(
+                  'AKTÍVNY TRÉNING',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: AppFonts.display,
+                    fontSize: 18,
+                    height: 24 / 18,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.36,
+                    fontVariations: <FontVariation>[FontVariation('wght', 600)],
+                    color: AppColors.onSurface,
+                  ),
+                ),
+              ),
+              if (recorded)
+                TrainingExportMenu(
+                  training: SavedTraining.recorded(
+                    startedAt: finished!.startedAt,
+                    endedAt: finished!.endedAt,
+                    samples: finished!.samples,
+                  ),
+                ),
+              Padding(
+                padding: const EdgeInsets.only(right: 12),
+                child: _ProfileButton(onPressed: () => context.push('/device')),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ProfileButton extends StatelessWidget {
+  const _ProfileButton({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.gold,
+      shape: const CircleBorder(),
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: onPressed,
+        child: const SizedBox(
+          width: 32,
+          height: 32,
+          child: Icon(Icons.person, size: 18, color: AppColors.onAmber),
+        ),
+      ),
+    );
+  }
+}
+
+class _WorkPhase extends ConsumerWidget {
+  const _WorkPhase({
+    required this.timer,
+    required this.now,
+    required this.heart,
+    required this.finished,
+    required this.onStartOrPause,
+    required this.onReset,
+    required this.onSaveReps,
+  });
+
+  final AdvancedTimer timer;
+  final DateTime now;
+  final HeartRateMonitorState heart;
+  final TrainingSessionFinished? finished;
+  final VoidCallback onStartOrPause;
+  final VoidCallback onReset;
+  final Future<void> Function(List<int?> reps) onSaveReps;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final live = heart is HeartRateMonitorLive
+        ? heart as HeartRateMonitorLive
+        : null;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
+      children: <Widget>[
+        Center(
+          child: _TelemetryChip(
+            deviceName: live?.device.name,
+            onTap: live == null
+                ? () => context.push('/heart-rate/devices')
+                : null,
+          ),
+        ),
+        const SizedBox(height: 8),
+        _PhaseDial(
+          label: _workLabel(timer),
+          time: _minuteClock(timer.shown(now)),
+          progress: timer.segmentProgress(now),
+          color: AppColors.amber,
+          running: timer.running,
+          idleLabel: 'ŠTART',
+          onStartOrPause: onStartOrPause,
+          onReset: onReset,
+        ),
+        const SizedBox(height: 8),
+        Text.rich(
+          TextSpan(
+            children: <InlineSpan>[
+              TextSpan(
+                text: 'CVIK ${timer.exercise} Z ${timer.exerciseCount}',
+                style: _metaStyle.copyWith(color: AppColors.gold),
+              ),
+              const TextSpan(text: '  ·  ', style: _metaStyle),
+              TextSpan(
+                text: 'EMOM ${timer.round} Z ${timer.emomsPerExercise}',
+                style: _metaStyle,
+              ),
+            ],
+          ),
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 4),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: <Widget>[
+            Container(
+              width: 6,
+              height: 6,
+              decoration: const BoxDecoration(
+                color: AppColors.amber,
+                shape: BoxShape.circle,
+              ),
+            ),
+            const SizedBox(width: 6),
+            const Flexible(
+              child: Text(
+                'PRACOVNÝ INTERVAL · MAXIMÁLNE ÚSILIE',
+                textAlign: TextAlign.center,
+                style: _captionStyle,
+              ),
+            ),
+          ],
+        ),
+        if (timer.canEdit) ...<Widget>[
+          const SizedBox(height: 20),
+          _SetupCard(timer: timer),
+        ],
+        if (finished != null) ...<Widget>[
+          const SizedBox(height: 20),
+          Text(
+            'Tréning skončil.',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: 8),
+          Text('Čas ${timerClock(finished!.duration)}'),
+          const SizedBox(height: 12),
+          TrainingSummaryChart(
+            samples: finished!.samples,
+            zones: ref.watch(heartRateZonesProvider),
+            startedAt: finished!.startedAt,
+            endedAt: finished!.endedAt,
+          ),
+          if (finished!.exerciseCount > 0) ...<Widget>[
+            const SizedBox(height: 16),
+            ExerciseRepsForm(
+              exerciseCount: finished!.exerciseCount,
+              onSave: onSaveReps,
+            ),
+          ],
+        ],
+      ],
+    );
+  }
+}
+
+String _workLabel(AdvancedTimer timer) {
+  return switch (timer.segment) {
+    TimerSegment.intro => 'PRÍPRAVA',
+    TimerSegment.finished => 'KONIEC',
+    _ => 'SÉRIA · WORK',
+  };
+}
+
+class _RestPhase extends ConsumerWidget {
+  const _RestPhase({
+    required this.timer,
+    required this.now,
+    required this.heart,
+    required this.onStartOrPause,
+    required this.onReset,
+  });
+
+  final AdvancedTimer timer;
+  final DateTime now;
+  final HeartRateMonitorState heart;
+  final VoidCallback onStartOrPause;
+  final VoidCallback onReset;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final zones = ref.watch(heartRateZonesProvider);
+    final nextExercise = timer.exercise + 1;
+    final totalMinutes = timer.exerciseCount * timer.emomsPerExercise;
+    final doneMinutes = timer.exercise * timer.emomsPerExercise;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 24),
+      children: <Widget>[
+        _StatusStrip(done: doneMinutes, total: totalMinutes),
+        const SizedBox(height: 12),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: AppColors.surfaceLow,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+            child: Column(
+              children: <Widget>[
+                _PhaseDial(
+                  label: 'ODDYCH (REST)',
+                  time: _minuteClock(timer.shown(now)),
+                  progress: timer.segmentProgress(now),
+                  color: AppColors.rest,
+                  running: timer.running,
+                  idleLabel: 'POKRAČOVAŤ',
+                  onStartOrPause: onStartOrPause,
+                  onReset: onReset,
+                  diameter: 256,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'PAUZA PO CVIKU ${timer.exercise}',
+                  textAlign: TextAlign.center,
+                  style: _metaStyle,
+                ),
+                if (nextExercise <= timer.exerciseCount) ...<Widget>[
+                  const SizedBox(height: 8),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      child: Text(
+                        'PRIPRAV SA NA CVIK $nextExercise',
+                        textAlign: TextAlign.center,
+                        style: _captionStyle.copyWith(color: AppColors.gold),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        _HeartCard(heart: heart, zones: zones, nextExercise: nextExercise),
+        const SizedBox(height: 12),
+        const _CoachCue(),
+      ],
+    );
+  }
+}
+
+class _StatusStrip extends StatelessWidget {
+  const _StatusStrip({required this.done, required this.total});
+
+  final int done;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.surfaceLow,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: SizedBox(
+        height: 44,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Row(
+            children: <Widget>[
+              Container(
+                width: 10,
+                height: 10,
+                decoration: const BoxDecoration(
+                  color: AppColors.rest,
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: 8),
+              const Expanded(
+                child: Text(
+                  'FÁZA ODPOČINOK',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: _stripStyle,
+                ),
+              ),
+              const Text('KOLO', style: _captionStyle),
+              const SizedBox(width: 6),
+              Text(
+                '${_two(done)} / ${_two(total)}',
+                style: _metaStyle.copyWith(color: AppColors.rest),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PhaseDial extends StatelessWidget {
+  const _PhaseDial({
+    required this.label,
+    required this.time,
+    required this.progress,
+    required this.color,
+    required this.running,
+    required this.idleLabel,
+    required this.onStartOrPause,
+    required this.onReset,
+    this.diameter,
+  });
+
+  final String label;
+  final String time;
+  final double progress;
+  final Color color;
+  final bool running;
+  final String idleLabel;
+  final VoidCallback onStartOrPause;
+  final VoidCallback onReset;
+  final double? diameter;
+
+  @override
+  Widget build(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    final size = diameter ?? (width * 0.68).clamp(220.0, 260.0);
+    final actionFill = running ? color : AppColors.surfaceBright;
+    final actionInk = running
+        ? (color == AppColors.rest ? AppColors.onRest : AppColors.onAmber)
+        : color;
+    return Center(
+      child: SizedBox(
+        width: size,
+        height: size,
+        child: CustomPaint(
+          painter: _RingPainter(progress: progress, color: color),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              Text(label, style: _captionStyle.copyWith(color: color)),
+              const SizedBox(height: 2),
+              Text(time, style: _timeStyle),
+              const SizedBox(height: 6),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  _DialButton(
+                    label: running ? 'PAUZA' : idleLabel,
+                    icon: running ? Icons.pause : Icons.play_arrow,
+                    background: actionFill,
+                    foreground: actionInk,
+                    onPressed: onStartOrPause,
+                  ),
+                  const SizedBox(width: 6),
+                  _DialButton(
+                    label: 'RESET',
+                    icon: color == AppColors.rest ? Icons.restart_alt : null,
+                    background: AppColors.surfaceHigh,
+                    foreground: AppColors.onSurfaceVariant,
+                    onPressed: onReset,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DialButton extends StatelessWidget {
+  const _DialButton({
+    required this.label,
+    required this.background,
+    required this.foreground,
+    required this.onPressed,
+    this.icon,
+  });
+
+  final String label;
+  final IconData? icon;
+  final Color background;
+  final Color foreground;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton(
+      style: TextButton.styleFrom(
+        backgroundColor: background,
+        foregroundColor: foreground,
+        minimumSize: const Size(0, 32),
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        visualDensity: VisualDensity.compact,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(4)),
+        ),
+        textStyle: _actionStyle,
+      ),
+      onPressed: onPressed,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          if (icon != null) ...<Widget>[
+            Icon(icon, size: 16),
+            const SizedBox(width: 2),
+          ],
+          Text(label),
+        ],
+      ),
+    );
+  }
+}
+
+class _RingPainter extends CustomPainter {
+  const _RingPainter({required this.progress, required this.color});
+
+  final double progress;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const stroke = 8.0;
+    final radius = (size.shortestSide - stroke) / 2 - 6;
+    final center = size.center(Offset.zero);
+    final rect = Rect.fromCircle(center: center, radius: radius);
+    canvas.drawCircle(
+      center,
+      radius,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = stroke
+        ..color = AppColors.surfaceHigh,
+    );
+    final sweep = progress.clamp(0, 1) * math.pi * 2;
+    if (sweep <= 0) {
+      return;
+    }
+    final arc = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..strokeCap = StrokeCap.round
+      ..color = color;
+    canvas.drawArc(rect, -math.pi / 2, sweep, false, arc);
+    canvas.drawArc(
+      rect,
+      -math.pi / 2,
+      sweep,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = stroke
+        ..strokeCap = StrokeCap.round
+        ..color = color.withValues(alpha: 0.45)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _RingPainter oldDelegate) {
+    return oldDelegate.progress != progress || oldDelegate.color != color;
+  }
+}
+
+class _TelemetryChip extends StatelessWidget {
+  const _TelemetryChip({required this.deviceName, this.onTap});
+
+  final String? deviceName;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final connected = deviceName != null && deviceName!.trim().isNotEmpty;
+    final label = connected
+        ? '${deviceName!.trim()} · LIVE TELEMETRIA'
+        : 'PRIPOJ HRUDNÝ PÁS';
+    return GestureDetector(
+      onTap: onTap,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: AppColors.shell,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(
+                  color: connected ? _liveGreen : AppColors.outline,
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: _captionStyle,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _HeartCard extends StatelessWidget {
+  const _HeartCard({
+    required this.heart,
+    required this.zones,
+    required this.nextExercise,
+  });
+
+  final HeartRateMonitorState heart;
+  final HeartRateZoneScale zones;
+  final int nextExercise;
+
+  @override
+  Widget build(BuildContext context) {
+    final live = heart is HeartRateMonitorLive
+        ? heart as HeartRateMonitorLive
+        : null;
+    final bpm = live?.session.latest?.bpm;
+    final zone = bpm == null ? null : zones.zoneFor(bpm);
+    final delta = live == null ? null : _bpmDelta(live.session.chartSamples);
+    final target = zones.zones[1].upperBpm;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.surfaceLow,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                const Icon(Icons.favorite, color: AppColors.rest, size: 20),
+                const SizedBox(width: 6),
+                const Expanded(
+                  child: Text('AKTUÁLNY TEP', style: _captionStyle),
+                ),
+                _StrapBeacon(name: live?.device.name),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: <Widget>[
+                Text(bpm == null ? '--' : '$bpm', style: _bpmStyle),
+                const SizedBox(width: 6),
+                const Text('BPM', style: _stripStyle),
+                if (delta != null && delta != 0) ...<Widget>[
+                  const SizedBox(width: 8),
+                  _DeltaChip(delta: delta),
+                ],
+              ],
+            ),
+            const SizedBox(height: 12),
+            _ZoneStrip(active: zone?.number),
+            const SizedBox(height: 12),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: ColoredBox(
+                color: AppColors.canvas,
+                child: HeartRateChart(
+                  samples:
+                      live?.session.chartSamples ??
+                      const <HeartRateMeasurement>[],
+                  zones: zones,
+                  startedAt: live?.connectedAt,
+                  chartHeight: 160,
+                ),
+              ),
+            ),
+            if (live == null) ...<Widget>[
+              const SizedBox(height: 12),
+              const Text(
+                'Pripoj hrudný pás, aby si videl tep.',
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 8),
+              Center(
+                child: FilledButton(
+                  onPressed: () => context.push('/heart-rate/devices'),
+                  child: const Text('Nájdi pás'),
+                ),
+              ),
+            ],
+            const SizedBox(height: 12),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(4),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    Row(
+                      children: <Widget>[
+                        const Icon(Icons.flag, size: 16, color: AppColors.gold),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            'CIEĽ NA ŠTART CVIKU $nextExercise',
+                            style: _captionStyle,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '< $target BPM (ZÁKLADNÝ KYSLÍK)',
+                      textAlign: TextAlign.end,
+                      style: _stripStyle.copyWith(color: AppColors.onSurface),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StrapBeacon extends StatelessWidget {
+  const _StrapBeacon({required this.name});
+
+  final String? name;
+
+  @override
+  Widget build(BuildContext context) {
+    final connected = name != null && name!.trim().isNotEmpty;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(4),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(
+                color: connected ? _liveGreen : AppColors.outline,
+                shape: BoxShape.circle,
+              ),
+            ),
+            const SizedBox(width: 6),
+            Text(connected ? name!.trim() : 'BEZ PÁSU', style: _captionStyle),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DeltaChip extends StatelessWidget {
+  const _DeltaChip({required this.delta});
+
+  final int delta;
+
+  @override
+  Widget build(BuildContext context) {
+    final falling = delta < 0;
+    final color = falling ? _liveGreen : AppColors.rest;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(4),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Icon(
+              falling ? Icons.trending_down : Icons.trending_up,
+              size: 12,
+              color: color,
+            ),
+            Text(
+              '${falling ? '' : '+'}$delta bpm',
+              style: _captionStyle.copyWith(color: color),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ZoneStrip extends StatelessWidget {
+  const _ZoneStrip({required this.active});
+
+  final int? active;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: <Widget>[
+        for (var number = 1; number <= 5; number++)
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.only(left: number == 1 ? 0 : 4),
+              child: _ZoneMark(number: number, active: number == active),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _ZoneMark extends StatelessWidget {
+  const _ZoneMark({required this.number, required this.active});
+
+  final int number;
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = _zoneColors[number]!;
+    return Column(
+      children: <Widget>[
+        Container(
+          height: 6,
+          decoration: BoxDecoration(
+            color: active ? color : color.withValues(alpha: 0.3),
+            borderRadius: BorderRadius.circular(2),
+            boxShadow: active
+                ? <BoxShadow>[BoxShadow(color: color, blurRadius: 8)]
+                : null,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          number == 3 && active ? 'Z3 AEROB' : 'Z$number',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: _captionStyle.copyWith(
+            color: active ? color : AppColors.onSurfaceVariant,
+            fontSize: 9,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _CoachCue extends StatelessWidget {
+  const _CoachCue();
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.surfaceLow,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: const Padding(
+        padding: EdgeInsets.all(12),
+        child: Row(
+          children: <Widget>[
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: Color(0x33E31C23),
+                borderRadius: BorderRadius.all(Radius.circular(4)),
+              ),
+              child: SizedBox(
+                width: 36,
+                height: 36,
+                child: Icon(Icons.air, color: AppColors.rest, size: 20),
+              ),
+            ),
+            SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text('POKYN TRÉNERA', style: _captionStyle),
+                  SizedBox(height: 2),
+                  Text(
+                    'Hlboký nádych nosom',
+                    style: TextStyle(
+                      fontFamily: AppFonts.body,
+                      fontSize: 13,
+                      height: 18 / 13,
+                      fontWeight: FontWeight.w600,
+                      fontVariations: <FontVariation>[
+                        FontVariation('wght', 600),
+                      ],
+                      color: AppColors.onSurface,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SetupCard extends ConsumerWidget {
+  const _SetupCard({required this.timer});
+
+  final AdvancedTimer timer;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final notifier = ref.read(advancedTimerProvider.notifier);
+    final breakOn = timer.exerciseBreak > Duration.zero;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.surfaceLow,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
+        child: Column(
+          children: <Widget>[
+            _CountRow(
+              label: 'Cviky',
+              value: '${timer.exerciseCount}',
+              onDecrease: () =>
+                  notifier.setExerciseCount(timer.exerciseCount - 1),
+              onIncrease: () =>
+                  notifier.setExerciseCount(timer.exerciseCount + 1),
+            ),
+            _CountRow(
+              label: 'EMOM na cvik',
+              value: '${timer.emomsPerExercise}',
+              onDecrease: () =>
+                  notifier.setEmomsPerExercise(timer.emomsPerExercise - 1),
+              onIncrease: () =>
+                  notifier.setEmomsPerExercise(timer.emomsPerExercise + 1),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              visualDensity: VisualDensity.compact,
+              title: const Text('Pauza medzi cvikmi'),
+              value: breakOn,
+              onChanged: (bool enabled) {
+                notifier.setExerciseBreak(
+                  enabled ? const Duration(seconds: 15) : Duration.zero,
+                );
+              },
+            ),
+            if (breakOn)
+              _CountRow(
+                label: 'Pauza',
+                value: timerClock(timer.exerciseBreak),
+                onDecrease: () => notifier.setExerciseBreak(
+                  timer.exerciseBreak - AdvancedTimer.step,
+                ),
+                onIncrease: () => notifier.setExerciseBreak(
+                  timer.exerciseBreak + AdvancedTimer.step,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CountRow extends StatelessWidget {
+  const _CountRow({
+    required this.label,
+    required this.value,
+    required this.onDecrease,
+    required this.onIncrease,
+  });
+
+  final String label;
+  final String value;
+  final VoidCallback onDecrease;
+  final VoidCallback onIncrease;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: <Widget>[
+        Expanded(child: Text('$label $value')),
+        IconButton(onPressed: onDecrease, icon: const Icon(Icons.remove)),
+        IconButton(onPressed: onIncrease, icon: const Icon(Icons.add)),
+      ],
+    );
+  }
+}
+
+int? _bpmDelta(List<HeartRateMeasurement> samples) {
+  if (samples.length < 2) {
+    return null;
+  }
+  final latest = samples.last;
+  final cutoff = latest.timestamp.subtract(const Duration(seconds: 12));
+  HeartRateMeasurement? earlier;
+  for (final sample in samples) {
+    if (!sample.timestamp.isAfter(cutoff)) {
+      earlier = sample;
+    }
+  }
+  if (earlier == null) {
+    return null;
+  }
+  return latest.bpm - earlier.bpm;
+}
+
+String _minuteClock(Duration duration) {
+  final minutes = duration.inMinutes.remainder(60);
+  final seconds = duration.inSeconds.remainder(60).toString().padLeft(2, '0');
+  return '$minutes:$seconds';
+}
+
+String _two(int value) => value.toString().padLeft(2, '0');
+
+const Color _liveGreen = Color(0xFF7AD138);
+
+const Map<int, Color> _zoneColors = <int, Color>{
+  1: Color(0xFFCBD4D5),
+  2: Color(0xFF52D0EF),
+  3: Color(0xFF7AD138),
+  4: Color(0xFFF8CA22),
+  5: Color(0xFFE92F6F),
+};
+
+const TextStyle _timeStyle = TextStyle(
+  fontFamily: AppFonts.display,
+  fontSize: 64,
+  height: 1,
+  fontWeight: FontWeight.w700,
+  letterSpacing: -1.28,
+  fontVariations: <FontVariation>[FontVariation('wght', 700)],
+  fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
+  color: AppColors.onSurface,
+);
+
+const TextStyle _metaStyle = TextStyle(
+  fontFamily: AppFonts.display,
+  fontSize: 18,
+  height: 24 / 18,
+  fontWeight: FontWeight.w600,
+  letterSpacing: 0.36,
+  fontVariations: <FontVariation>[FontVariation('wght', 600)],
+  color: AppColors.onSurface,
+);
+
+const TextStyle _captionStyle = TextStyle(
+  fontFamily: AppFonts.body,
+  fontSize: 10,
+  height: 14 / 10,
+  fontWeight: FontWeight.w700,
+  letterSpacing: 0.8,
+  fontVariations: <FontVariation>[FontVariation('wght', 700)],
+  color: AppColors.onSurfaceVariant,
+);
+
+const TextStyle _stripStyle = TextStyle(
+  fontFamily: AppFonts.body,
+  fontSize: 12,
+  height: 16 / 12,
+  fontWeight: FontWeight.w600,
+  letterSpacing: 0.72,
+  fontVariations: <FontVariation>[FontVariation('wght', 600)],
+  color: AppColors.onSurface,
+);
+
+const TextStyle _actionStyle = TextStyle(
+  fontFamily: AppFonts.display,
+  fontSize: 12,
+  fontWeight: FontWeight.w700,
+  letterSpacing: 0.7,
+  fontVariations: <FontVariation>[FontVariation('wght', 700)],
+);
+
+const TextStyle _bpmStyle = TextStyle(
+  fontFamily: AppFonts.display,
+  fontSize: 32,
+  height: 1,
+  fontWeight: FontWeight.w700,
+  letterSpacing: 1.28,
+  fontVariations: <FontVariation>[FontVariation('wght', 700)],
+  fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
+  color: AppColors.onSurface,
+);

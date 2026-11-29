@@ -1,3 +1,4 @@
+import 'package:fitness_challenge/app/theme/app_theme.dart';
 import 'package:fitness_challenge/features/timer/domain/advanced_timer.dart';
 import 'package:fitness_challenge/features/timer/presentation/state/advanced_timer_controller.dart';
 import 'package:fitness_challenge/features/timer/presentation/widgets/timer_controls.dart';
@@ -54,8 +55,9 @@ class AdvancedTimerPage extends ConsumerWidget {
           ],
           DecoratedBox(
             decoration: BoxDecoration(
-              color: timerPhaseColor(timer),
-              borderRadius: BorderRadius.circular(12),
+              color: timerPhaseColor(timer) ?? AppColors.surfaceLow,
+              borderRadius: const BorderRadius.all(Radius.circular(8)),
+              border: Border.all(color: AppColors.outlineVariant),
             ),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 16),
@@ -64,9 +66,17 @@ class AdvancedTimerPage extends ConsumerWidget {
                   Text(
                     timerClock(timer.shown(now)),
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.displayLarge,
+                    style: Theme.of(context).textTheme.displayLarge?.copyWith(
+                      color: AppTheme.onPhase(timerPhaseColor(timer)),
+                    ),
                   ),
-                  Text(timerPhaseLabel(timer), textAlign: TextAlign.center),
+                  Text(
+                    timerPhaseLabel(timer),
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: AppTheme.onPhase(timerPhaseColor(timer)),
+                    ),
+                  ),
                 ],
               ),
             ),

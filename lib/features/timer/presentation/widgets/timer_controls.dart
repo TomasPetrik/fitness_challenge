@@ -1,3 +1,4 @@
+import 'package:fitness_challenge/app/theme/app_theme.dart';
 import 'package:fitness_challenge/features/timer/domain/advanced_timer.dart';
 import 'package:flutter/material.dart';
 
@@ -14,11 +15,11 @@ class TimerSessionProgress extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: <Widget>[
-          const ColoredBox(color: Color(0xFFBDBDBD)),
+          const ColoredBox(color: AppColors.surfaceBright),
           FractionallySizedBox(
             alignment: Alignment.centerLeft,
             widthFactor: progress.clamp(0, 1),
-            child: const ColoredBox(color: Color(0xFF43A047)),
+            child: const ColoredBox(color: AppColors.amber),
           ),
         ],
       ),
@@ -157,10 +158,10 @@ class TimerCountStepper extends StatelessWidget {
 Color? timerPhaseColor(AdvancedTimer timer) {
   if (timer.segment == TimerSegment.work &&
       timer.mode != AdvancedTimerMode.stopwatch) {
-    return const Color(0xFF66BB6A);
+    return AppTheme.workPhase;
   }
   if (timer.segment == TimerSegment.rest) {
-    return const Color(0xFFEF5350);
+    return AppTheme.restPhase;
   }
   return null;
 }
