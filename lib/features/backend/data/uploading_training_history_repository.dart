@@ -17,7 +17,27 @@ final class UploadingTrainingHistoryRepository
   Future<List<SavedTraining>> loadAll() => _inner.loadAll();
 
   @override
+  Future<List<SavedTraining>> loadDeleted() => _inner.loadDeleted();
+
+  @override
   Future<SavedTraining?> load(String id) => _inner.load(id);
+
+  @override
+  Future<void> delete(String id) async {
+    await _inner.delete(id);
+    final removed = await _inner.loadDeleted();
+    for (final training in removed) {
+      if (training.id != id) {
+        continue;
+      }
+      try {
+        await _upload(training);
+      } on Object {
+        // The tombstone stays on the phone and is sent on the next sync.
+      }
+      return;
+    }
+  }
 
   @override
   Future<void> save(SavedTraining training) async {

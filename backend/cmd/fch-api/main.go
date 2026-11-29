@@ -143,6 +143,7 @@ func runServe(log *slog.Logger) error {
 	mux.Handle("POST /api/v1/devices/register", registerLimit.Middleware(http.HandlerFunc(deviceH.Register)))
 
 	auth := device.AuthMiddleware(deviceSvc)
+	mux.Handle("GET /api/v1/trainings", auth(http.HandlerFunc(trainingH.List)))
 	mux.Handle("POST /api/v1/trainings", auth(http.HandlerFunc(trainingH.Save)))
 
 	loginLimit := httpapi.NewIPRateLimiter(10, time.Minute)

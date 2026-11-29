@@ -1,6 +1,7 @@
 import 'package:fitness_challenge/features/app_update/domain/update_policy.dart';
 import 'package:fitness_challenge/features/app_update/presentation/app_update_controller.dart';
 import 'package:fitness_challenge/features/backend/backend_providers.dart';
+import 'package:fitness_challenge/features/history/data/training_history_sync.dart';
 import 'package:fitness_challenge/features/history/history_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -14,11 +15,10 @@ final appBootstrapProvider = Provider<Future<void> Function()>((Ref ref) {
     }
     final api = ref.read(fitnessApiProvider);
     try {
-      await api.register();
-      final trainings = await ref
-          .read(trainingHistoryRepositoryProvider)
-          .loadAll();
-      await api.upload(trainings);
+      await syncTrainingHistory(
+        api: api,
+        local: ref.read(localTrainingHistoryRepositoryProvider),
+      );
     } on Object {
       // Registration and history upload retry on the next start.
     }

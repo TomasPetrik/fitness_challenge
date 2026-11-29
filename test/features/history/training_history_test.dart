@@ -27,6 +27,24 @@ void main() {
     expect((await repository.loadAll()).single.id, training.id);
   });
 
+  test(
+    'a deleted training leaves the phone list and keeps a tombstone',
+    () async {
+      final directory = await Directory.systemTemp.createTemp('history-delete');
+      addTearDown(() => directory.delete(recursive: true));
+      final repository = FileTrainingHistoryRepository(() async => directory);
+
+      await repository.save(training);
+      await repository.delete(training.id);
+
+      expect(await repository.loadAll(), isEmpty);
+      expect(await repository.load(training.id), isNull);
+      expect((await repository.loadDeleted()).single.id, training.id);
+      await repository.save(training);
+      expect(await repository.loadAll(), isEmpty);
+    },
+  );
+
   test('csv and tcx contain the recorded heart rate', () {
     final csv = encodeTrainingCsv(training);
     final tcx = encodeTrainingTcx(training);

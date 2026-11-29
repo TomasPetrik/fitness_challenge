@@ -7,12 +7,26 @@ final class SavedTraining {
     required this.startedAt,
     required this.endedAt,
     required this.samples,
+    this.deletedAt,
   });
 
   final String id;
   final DateTime startedAt;
   final DateTime endedAt;
   final List<HeartRateMeasurement> samples;
+  final DateTime? deletedAt;
+
+  bool get isDeleted => deletedAt != null;
+
+  SavedTraining markDeleted(DateTime deletedAt) {
+    return SavedTraining(
+      id: id,
+      startedAt: startedAt,
+      endedAt: endedAt,
+      samples: samples,
+      deletedAt: deletedAt,
+    );
+  }
 
   Duration get duration => endedAt.difference(startedAt);
 

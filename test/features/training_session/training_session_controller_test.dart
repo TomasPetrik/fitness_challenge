@@ -51,15 +51,28 @@ void main() {
 }
 
 final class _MemoryHistory implements TrainingHistoryRepository {
-  final List<SavedTraining> items = <SavedTraining>[];
+  List<SavedTraining> items = <SavedTraining>[];
 
   @override
-  Future<List<SavedTraining>> loadAll() async => items;
+  Future<List<SavedTraining>> loadAll() async {
+    return <SavedTraining>[
+      for (final item in items)
+        if (!item.isDeleted) item,
+    ];
+  }
+
+  @override
+  Future<List<SavedTraining>> loadDeleted() async {
+    return <SavedTraining>[
+      for (final item in items)
+        if (item.isDeleted) item,
+    ];
+  }
 
   @override
   Future<SavedTraining?> load(String id) async {
     for (final item in items) {
-      if (item.id == id) {
+      if (item.id == id && !item.isDeleted) {
         return item;
       }
     }
@@ -69,5 +82,13 @@ final class _MemoryHistory implements TrainingHistoryRepository {
   @override
   Future<void> save(SavedTraining training) async {
     items.add(training);
+  }
+
+  @override
+  Future<void> delete(String id) async {
+    items = <SavedTraining>[
+      for (final item in items)
+        if (item.id == id) item.markDeleted(DateTime.utc(2026, 6)) else item,
+    ];
   }
 }

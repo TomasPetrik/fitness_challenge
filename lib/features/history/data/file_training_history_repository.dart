@@ -14,6 +14,65 @@ final class FileTrainingHistoryRepository implements TrainingHistoryRepository {
 
   @override
   Future<List<SavedTraining>> loadAll() async {
+    final trainings = await _readAll();
+    return <SavedTraining>[
+      for (final training in trainings)
+        if (!training.isDeleted) training,
+    ];
+  }
+
+  @override
+  Future<List<SavedTraining>> loadDeleted() async {
+    final trainings = await _readAll();
+    return <SavedTraining>[
+      for (final training in trainings)
+        if (training.isDeleted) training,
+    ];
+  }
+
+  @override
+  Future<SavedTraining?> load(String id) async {
+    final trainings = await _readAll();
+    for (final training in trainings) {
+      if (training.id == id && !training.isDeleted) {
+        return training;
+      }
+    }
+    return null;
+  }
+
+  @override
+  Future<void> save(SavedTraining training) async {
+    final current = await _readAll();
+    var stored = training;
+    for (final existing in current) {
+      if (existing.id == training.id &&
+          existing.isDeleted &&
+          !training.isDeleted) {
+        stored = existing;
+        break;
+      }
+    }
+    final next = <SavedTraining>[
+      stored,
+      for (final existing in current)
+        if (existing.id != stored.id) existing,
+    ];
+    await _write(next);
+  }
+
+  @override
+  Future<void> delete(String id) async {
+    final current = await _readAll();
+    final deletedAt = DateTime.now().toUtc();
+    final next = <SavedTraining>[
+      for (final training in current)
+        if (training.id == id) training.markDeleted(deletedAt) else training,
+    ];
+    await _write(next);
+  }
+
+  Future<List<SavedTraining>> _readAll() async {
     final file = await _file();
     if (!file.existsSync()) {
       return const <SavedTraining>[];
@@ -32,28 +91,10 @@ final class FileTrainingHistoryRepository implements TrainingHistoryRepository {
     return trainings;
   }
 
-  @override
-  Future<SavedTraining?> load(String id) async {
-    final trainings = await loadAll();
-    for (final training in trainings) {
-      if (training.id == id) {
-        return training;
-      }
-    }
-    return null;
-  }
-
-  @override
-  Future<void> save(SavedTraining training) async {
-    final current = await loadAll();
-    final next = <SavedTraining>[
-      training,
-      for (final existing in current)
-        if (existing.id != training.id) existing,
-    ];
+  Future<void> _write(List<SavedTraining> trainings) async {
     final file = await _file();
     final payload = jsonEncode(<Map<String, Object>>[
-      for (final item in next) _encode(item),
+      for (final item in trainings) _encode(item),
     ]);
     final temporary = File('${file.path}.tmp');
     await temporary.writeAsString(payload, flush: true);
@@ -71,6 +112,8 @@ Map<String, Object> _encode(SavedTraining training) {
     'id': training.id,
     'startedAt': training.startedAt.toUtc().toIso8601String(),
     'endedAt': training.endedAt.toUtc().toIso8601String(),
+    if (training.deletedAt != null)
+      'deletedAt': training.deletedAt!.toUtc().toIso8601String(),
     'samples': <Map<String, Object>>[
       for (final sample in training.samples)
         <String, Object>{
@@ -102,6 +145,9 @@ SavedTraining _decode(Map<String, dynamic> json) {
     id: json['id'] as String,
     startedAt: DateTime.parse(json['startedAt'] as String),
     endedAt: DateTime.parse(json['endedAt'] as String),
+    deletedAt: json['deletedAt'] is String
+        ? DateTime.parse(json['deletedAt'] as String)
+        : null,
     samples: List<HeartRateMeasurement>.unmodifiable(samples),
   );
 }

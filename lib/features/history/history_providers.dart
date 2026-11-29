@@ -6,11 +6,16 @@ import 'package:fitness_challenge/features/history/domain/training_history_repos
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 
+final localTrainingHistoryRepositoryProvider =
+    Provider<TrainingHistoryRepository>((Ref ref) {
+      return FileTrainingHistoryRepository(getApplicationDocumentsDirectory);
+    });
+
 final trainingHistoryRepositoryProvider = Provider<TrainingHistoryRepository>((
   Ref ref,
 ) {
   return UploadingTrainingHistoryRepository(
-    inner: FileTrainingHistoryRepository(getApplicationDocumentsDirectory),
+    inner: ref.watch(localTrainingHistoryRepositoryProvider),
     upload: (SavedTraining training) {
       return ref.read(fitnessApiProvider).upload(<SavedTraining>[training]);
     },

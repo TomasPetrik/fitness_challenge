@@ -40,7 +40,36 @@ void main() {
     );
     final payload = trainingPayload(training);
     expect(payload['id'], 'session-1');
+    expect(payload['deleted'], isNull);
     final samples = payload['samples']! as List<Map<String, Object>>;
     expect(samples.single['bpm'], 120);
+  });
+
+  test('a server training becomes a saved session', () {
+    final training = trainingFromApi(<String, Object?>{
+      'id': 'session-1',
+      'started_at': '2026-11-29T08:00:00.000Z',
+      'ended_at': '2026-11-29T08:30:00.000Z',
+      'samples': <Map<String, Object>>[
+        <String, Object>{'t': '2026-11-29T08:00:00.000Z', 'bpm': 120},
+      ],
+    });
+    expect(training, isNotNull);
+    expect(training!.id, 'session-1');
+    expect(training.samples.single.bpm, 120);
+    expect(training.isDeleted, isFalse);
+  });
+
+  test('a deleted server training stays marked deleted', () {
+    final training = trainingFromApi(<String, Object?>{
+      'id': 'session-1',
+      'started_at': '2026-11-29T08:00:00.000Z',
+      'ended_at': '2026-11-29T08:30:00.000Z',
+      'deleted_at': '2026-11-29T09:00:00.000Z',
+      'samples': <Map<String, Object>>[],
+    });
+    expect(training?.isDeleted, isTrue);
+    final payload = trainingPayload(training!);
+    expect(payload['deleted'], isTrue);
   });
 }

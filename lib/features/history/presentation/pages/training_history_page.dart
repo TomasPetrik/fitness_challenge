@@ -1,4 +1,8 @@
+import 'dart:async';
+
+import 'package:fitness_challenge/features/backend/backend_providers.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_profile.dart';
+import 'package:fitness_challenge/features/history/data/training_history_sync.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/history/history_providers.dart';
 import 'package:fitness_challenge/features/history/presentation/widgets/training_export_menu.dart';
@@ -7,39 +11,124 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-class TrainingHistoryPage extends ConsumerWidget {
+class TrainingHistoryPage extends ConsumerStatefulWidget {
   const TrainingHistoryPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TrainingHistoryPage> createState() =>
+      _TrainingHistoryPageState();
+}
+
+class _TrainingHistoryPageState extends ConsumerState<TrainingHistoryPage> {
+  var _syncing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      unawaited(_sync());
+    });
+  }
+
+  Future<void> _sync() async {
+    if (_syncing) {
+      return;
+    }
+    setState(() => _syncing = true);
+    try {
+      await syncTrainingHistory(
+        api: ref.read(fitnessApiProvider),
+        local: ref.read(localTrainingHistoryRepositoryProvider),
+      );
+      ref.invalidate(trainingHistoryProvider);
+    } finally {
+      if (mounted) {
+        setState(() => _syncing = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final history = ref.watch(trainingHistoryProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('History')),
+      appBar: AppBar(
+        title: const Text('History'),
+        bottom: _syncing
+            ? const PreferredSize(
+                preferredSize: Size.fromHeight(2),
+                child: LinearProgressIndicator(minHeight: 2),
+              )
+            : null,
+      ),
       body: history.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (Object error, StackTrace stackTrace) {
-          return const Center(child: Text('History could not be loaded.'));
-        },
-        data: (List<SavedTraining> trainings) {
-          if (trainings.isEmpty) {
-            return const Center(child: Text('No saved trainings yet.'));
-          }
-          return ListView.builder(
-            itemCount: trainings.length,
-            itemBuilder: (BuildContext context, int index) {
-              final training = trainings[index];
-              return ListTile(
-                title: Text(_when(training.startedAt.toLocal())),
-                subtitle: Text(
-                  '${_clock(training.duration)} · '
-                  'avg ${training.averageBpm ?? '--'} · '
-                  'max ${training.maxBpm ?? '--'}',
-                ),
-                onTap: () => context.push('/history/${training.id}'),
-              );
-            },
+          return _RefreshableMessage(
+            onRefresh: _sync,
+            message: 'History could not be loaded.',
           );
         },
+        data: (List<SavedTraining> trainings) {
+          if (trainings.isEmpty && _syncing) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (trainings.isEmpty) {
+            return _RefreshableMessage(
+              onRefresh: _sync,
+              message: 'No saved trainings yet.',
+            );
+          }
+          return RefreshIndicator(
+            onRefresh: _sync,
+            child: ListView.builder(
+              physics: const AlwaysScrollableScrollPhysics(),
+              itemCount: trainings.length,
+              itemBuilder: (BuildContext context, int index) {
+                final training = trainings[index];
+                return ListTile(
+                  title: Text(_when(training.startedAt.toLocal())),
+                  subtitle: Text(
+                    '${_clock(training.duration)} · '
+                    'avg ${training.averageBpm ?? '--'} · '
+                    'max ${training.maxBpm ?? '--'}',
+                  ),
+                  trailing: IconButton(
+                    tooltip: 'Delete',
+                    icon: const Icon(Icons.delete_outline),
+                    onPressed: () => unawaited(
+                      _deleteTraining(context, ref, training, closePage: false),
+                    ),
+                  ),
+                  onTap: () => context.push('/history/${training.id}'),
+                );
+              },
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _RefreshableMessage extends StatelessWidget {
+  const _RefreshableMessage({required this.onRefresh, required this.message});
+
+  final Future<void> Function() onRefresh;
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return RefreshIndicator(
+      onRefresh: onRefresh,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        children: <Widget>[
+          SizedBox(
+            height: MediaQuery.sizeOf(context).height * 0.6,
+            child: Center(child: Text(message)),
+          ),
+        ],
       ),
     );
   }
@@ -58,7 +147,16 @@ class TrainingHistoryDetailPage extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('Training overview'),
         actions: <Widget>[
-          if (saved != null) TrainingExportMenu(training: saved),
+          if (saved != null) ...<Widget>[
+            IconButton(
+              tooltip: 'Delete',
+              icon: const Icon(Icons.delete_outline),
+              onPressed: () => unawaited(
+                _deleteTraining(context, ref, saved, closePage: true),
+              ),
+            ),
+            TrainingExportMenu(training: saved),
+          ],
         ],
       ),
       body: training.when(
@@ -95,6 +193,45 @@ class TrainingHistoryDetailPage extends ConsumerWidget {
         },
       ),
     );
+  }
+}
+
+Future<void> _deleteTraining(
+  BuildContext context,
+  WidgetRef ref,
+  SavedTraining training, {
+  required bool closePage,
+}) async {
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (BuildContext dialogContext) {
+      return AlertDialog(
+        title: const Text('Delete training'),
+        content: const Text(
+          'Remove this training from the phone? It stays on the server, '
+          'marked as deleted on the device.',
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      );
+    },
+  );
+  if (confirmed != true || !context.mounted) {
+    return;
+  }
+  await ref.read(trainingHistoryRepositoryProvider).delete(training.id);
+  ref.invalidate(trainingHistoryProvider);
+  ref.invalidate(savedTrainingProvider(training.id));
+  if (closePage && context.mounted) {
+    context.pop();
   }
 }
 

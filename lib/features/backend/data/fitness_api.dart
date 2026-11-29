@@ -87,6 +87,32 @@ class FitnessApi {
     return UpdatePolicy.fromJson(Map<String, Object?>.from(update));
   }
 
+  Future<List<SavedTraining>> download() async {
+    final info = await _packageInfo();
+    var token = await _secureStore.readDeviceToken();
+    if (token == null || token.isEmpty) {
+      await register();
+      token = await _secureStore.readDeviceToken();
+    }
+    final response = await _send(
+      method: 'GET',
+      path: '/api/v1/trainings',
+      token: token,
+      info: info,
+    );
+    final raw = response['trainings'];
+    if (raw is! List) {
+      return const <SavedTraining>[];
+    }
+    return <SavedTraining>[
+      for (final item in raw)
+        if (item is Map)
+          if (trainingFromApi(Map<String, Object?>.from(item))
+              case final SavedTraining training)
+            training,
+    ];
+  }
+
   Future<void> upload(List<SavedTraining> trainings) async {
     if (trainings.isEmpty) {
       return;

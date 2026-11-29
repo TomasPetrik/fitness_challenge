@@ -10,6 +10,7 @@
     <tr><th>Average BPM</th><td>{{.Training.Avg}}</td></tr>
     <tr><th>Max BPM</th><td>{{.Training.Max}}</td></tr>
     <tr><th>Samples</th><td>{{.Training.Samples}}</td></tr>
+    <tr><th>On device</th><td>{{if .Training.Deleted}}{{.Training.Deleted}}{{else}}Kept{{end}}</td></tr>
     <tr><th>Device</th><td><a href="/admin/devices/{{.Training.DeviceID}}">{{.Training.DeviceID}}</a></td></tr>
     <tr><th>Account</th><td>{{if .Training.AccountID}}<a href="/admin/accounts/{{.Training.AccountID}}">{{.Training.AccountID}}</a>{{else}}Recorded before an account existed{{end}}</td></tr>
   </table>

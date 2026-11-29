@@ -21,11 +21,40 @@ type recordBody struct {
 	ID        string       `json:"id"`
 	StartedAt string       `json:"started_at"`
 	EndedAt   string       `json:"ended_at"`
+	Deleted   bool         `json:"deleted"`
 	Samples   []sampleBody `json:"samples"`
 }
 
 type batchBody struct {
 	Trainings []recordBody `json:"trainings"`
+}
+
+func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
+	deviceID, _ := r.Context().Value(httpapi.CtxDeviceID).(string)
+	if deviceID == "" {
+		httpapi.WriteError(w, http.StatusUnauthorized, "invalid_token", "unauthorized")
+		return
+	}
+	list, err := h.Service.List(r.Context(), deviceID)
+	if err != nil {
+		httpapi.WriteError(w, http.StatusInternalServerError, "internal", "could not load trainings")
+		return
+	}
+	payload := make([]map[string]any, 0, len(list))
+	for _, item := range list {
+		var deletedAt any
+		if item.DeletedAt.Valid {
+			deletedAt = item.DeletedAt.Time.UTC().Format(time.RFC3339Nano)
+		}
+		payload = append(payload, map[string]any{
+			"id":         item.ClientID,
+			"started_at": item.StartedAt.UTC().Format(time.RFC3339Nano),
+			"ended_at":   item.EndedAt.UTC().Format(time.RFC3339Nano),
+			"deleted_at": deletedAt,
+			"samples":    json.RawMessage(item.Samples),
+		})
+	}
+	httpapi.WriteJSON(w, http.StatusOK, map[string]any{"trainings": payload})
 }
 
 func (h *Handler) Save(w http.ResponseWriter, r *http.Request) {
@@ -70,6 +99,7 @@ func (h *Handler) Save(w http.ResponseWriter, r *http.Request) {
 			ClientID:  item.ID,
 			StartedAt: started,
 			EndedAt:   ended,
+			Deleted:   item.Deleted,
 			Samples:   samples,
 		})
 	}
