@@ -1,0 +1,43 @@
+import 'package:fitness_challenge/features/device/device_providers.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+class DevicePage extends ConsumerWidget {
+  const DevicePage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final deviceId = ref.watch(installationIdProvider);
+    final version = ref.watch(appVersionProvider);
+    return Scaffold(
+      appBar: AppBar(title: const Text('Device')),
+      body: ListView(
+        children: <Widget>[
+          ListTile(
+            title: const Text('Device ID'),
+            subtitle: _ValueText(value: deviceId),
+          ),
+          ListTile(
+            title: const Text('App version'),
+            subtitle: _ValueText(value: version),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ValueText extends StatelessWidget {
+  const _ValueText({required this.value});
+
+  final AsyncValue<String> value;
+
+  @override
+  Widget build(BuildContext context) {
+    return value.when(
+      data: (String text) => SelectableText(text),
+      loading: () => const Text('Reading…'),
+      error: (Object error, StackTrace stackTrace) => const Text('Unavailable'),
+    );
+  }
+}

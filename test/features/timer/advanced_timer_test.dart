@@ -124,7 +124,7 @@ void main() {
     expect(nextWork.timer.segment, TimerSegment.work);
     expect(nextWork.phrases, <String>['go']);
 
-    final lastRound = const AdvancedTimer(
+    const lastRound = AdvancedTimer(
       work: Duration(seconds: 10),
       rest: Duration(seconds: 10),
       rounds: 1,

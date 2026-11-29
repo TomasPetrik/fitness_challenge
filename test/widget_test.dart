@@ -1,4 +1,5 @@
 import 'package:fitness_challenge/app/app.dart';
+import 'package:fitness_challenge/features/device/device_providers.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_adapter_status.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/heart_rate_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,7 +16,13 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [heartRateRepositoryProvider.overrideWithValue(repository)],
+        overrides: [
+          heartRateRepositoryProvider.overrideWithValue(repository),
+          installationIdProvider.overrideWith(
+            (Ref ref) async => 'installation',
+          ),
+          appVersionProvider.overrideWith((Ref ref) async => '1.0.0 (1)'),
+        ],
         child: const FitnessChallengeApp(),
       ),
     );
@@ -27,5 +34,14 @@ void main() {
     expect(find.text('Training'), findsOneWidget);
     expect(find.text('Timer'), findsOneWidget);
     expect(find.text('History'), findsOneWidget);
+    expect(find.text('Device'), findsOneWidget);
+
+    await tester.tap(find.text('Device'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Device ID'), findsOneWidget);
+    expect(find.text('installation'), findsOneWidget);
+    expect(find.text('App version'), findsOneWidget);
+    expect(find.text('1.0.0 (1)'), findsOneWidget);
   });
 }

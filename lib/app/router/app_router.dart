@@ -1,4 +1,5 @@
 import 'package:fitness_challenge/features/dashboard/presentation/pages/dashboard_page.dart';
+import 'package:fitness_challenge/features/device/presentation/pages/device_page.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/pages/device_scan_page.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/pages/heart_rate_page.dart';
 import 'package:fitness_challenge/features/history/presentation/pages/training_history_page.dart';
@@ -40,6 +41,12 @@ GoRouter createAppRouter() {
             path: 'training',
             builder: (BuildContext context, GoRouterState state) {
               return const TrainingSessionPage();
+            },
+          ),
+          GoRoute(
+            path: 'device',
+            builder: (BuildContext context, GoRouterState state) {
+              return const DevicePage();
             },
           ),
           GoRoute(

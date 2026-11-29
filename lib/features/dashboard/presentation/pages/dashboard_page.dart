@@ -30,6 +30,11 @@ class DashboardPage extends StatelessWidget {
             detail: 'Saved trainings and heart-rate export',
             route: '/history',
           ),
+          _FeatureTile(
+            title: 'Device',
+            detail: 'Assigned device ID and app version',
+            route: '/device',
+          ),
         ],
       ),
     );
