@@ -20,6 +20,11 @@ class DashboardPage extends StatelessWidget {
             detail: 'Record a session, then review the full chart',
             route: '/training',
           ),
+          _FeatureTile(
+            title: 'History',
+            detail: 'Saved trainings and heart-rate export',
+            route: '/history',
+          ),
         ],
       ),
     );

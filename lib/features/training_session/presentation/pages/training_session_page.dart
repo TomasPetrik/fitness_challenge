@@ -1,4 +1,6 @@
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_profile.dart';
+import 'package:fitness_challenge/features/history/domain/saved_training.dart';
+import 'package:fitness_challenge/features/history/presentation/widgets/training_export_menu.dart';
 import 'package:fitness_challenge/features/training_session/presentation/state/training_session_controller.dart';
 import 'package:fitness_challenge/features/training_session/presentation/state/training_session_state.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/training_summary_chart.dart';
@@ -12,8 +14,21 @@ class TrainingSessionPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final session = ref.watch(trainingSessionProvider);
     final recording = session is TrainingSessionRecording;
+    final finished = session is TrainingSessionFinished ? session : null;
     return Scaffold(
-      appBar: AppBar(title: const Text('Training')),
+      appBar: AppBar(
+        title: const Text('Training'),
+        actions: <Widget>[
+          if (finished != null)
+            TrainingExportMenu(
+              training: SavedTraining.recorded(
+                startedAt: finished.startedAt,
+                endedAt: finished.endedAt,
+                samples: finished.samples,
+              ),
+            ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: <Widget>[
@@ -73,7 +88,7 @@ class TrainingSessionPage extends ConsumerWidget {
       },
     );
     if ((confirmed ?? false) && context.mounted) {
-      ref.read(trainingSessionProvider.notifier).stop();
+      await ref.read(trainingSessionProvider.notifier).stop();
     }
   }
 }

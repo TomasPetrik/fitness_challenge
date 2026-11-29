@@ -1,0 +1,78 @@
+import 'dart:io';
+
+import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_measurement.dart';
+import 'package:fitness_challenge/features/history/data/file_training_history_repository.dart';
+import 'package:fitness_challenge/features/history/data/training_export.dart';
+import 'package:fitness_challenge/features/history/domain/saved_training.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  final training = SavedTraining.recorded(
+    startedAt: DateTime.utc(2026, 6, 1, 8),
+    endedAt: DateTime.utc(2026, 6, 1, 8, 10),
+    samples: <HeartRateMeasurement>[
+      HeartRateMeasurement(bpm: 120, timestamp: DateTime.utc(2026, 6, 1, 8, 1)),
+    ],
+  );
+
+  test('saves a training and reads it back', () async {
+    final directory = await Directory.systemTemp.createTemp('history');
+    addTearDown(() => directory.delete(recursive: true));
+    final repository = FileTrainingHistoryRepository(() async => directory);
+
+    await repository.save(training);
+    final loaded = await repository.load(training.id);
+
+    expect(loaded?.samples.single.bpm, 120);
+    expect((await repository.loadAll()).single.id, training.id);
+  });
+
+  test('csv and tcx contain the recorded heart rate', () {
+    final csv = encodeTrainingCsv(training);
+    final tcx = encodeTrainingTcx(training);
+
+    expect(csv, contains('heart_rate_bpm'));
+    expect(csv, contains(',120'));
+    expect(tcx, contains('<HeartRateBpm><Value>120</Value></HeartRateBpm>'));
+  });
+
+  test('fit file has a valid header and checksum', () {
+    final bytes = encodeTrainingFit(training);
+
+    expect(String.fromCharCodes(bytes.sublist(8, 12)), '.FIT');
+    final stored = bytes[bytes.length - 2] | (bytes[bytes.length - 1] << 8);
+    expect(_crc(bytes.sublist(0, bytes.length - 2)), stored);
+    expect(bytes.contains(120), isTrue);
+  });
+}
+
+int _crc(List<int> bytes) {
+  const table = <int>[
+    0x0000,
+    0xCC01,
+    0xD801,
+    0x1400,
+    0xF001,
+    0x3C00,
+    0x2800,
+    0xE401,
+    0xA001,
+    0x6C00,
+    0x7800,
+    0xB401,
+    0x5000,
+    0x9C01,
+    0x8801,
+    0x4400,
+  ];
+  var crc = 0;
+  for (final byte in bytes) {
+    var tmp = table[crc & 0xF];
+    crc = (crc >> 4) & 0x0FFF;
+    crc = crc ^ tmp ^ table[byte & 0xF];
+    tmp = table[crc & 0xF];
+    crc = (crc >> 4) & 0x0FFF;
+    crc = crc ^ tmp ^ table[(byte >> 4) & 0xF];
+  }
+  return crc;
+}

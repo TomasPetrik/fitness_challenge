@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_measurement.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/heart_rate_providers.dart';
+import 'package:fitness_challenge/features/history/domain/saved_training.dart';
+import 'package:fitness_challenge/features/history/history_providers.dart';
 import 'package:fitness_challenge/features/training_session/presentation/state/training_session_state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -34,16 +36,24 @@ class TrainingSessionController extends Notifier<TrainingSessionState> {
         .listen(_record);
   }
 
-  void stop() {
+  Future<void> stop() async {
     final current = state;
     if (current is! TrainingSessionRecording) {
       return;
     }
-    unawaited(_measurements?.cancel());
+    await _measurements?.cancel();
     _measurements = null;
+    final endedAt = DateTime.now();
+    final saved = SavedTraining.recorded(
+      startedAt: current.startedAt,
+      endedAt: endedAt,
+      samples: current.samples,
+    );
+    await ref.read(trainingHistoryRepositoryProvider).save(saved);
+    ref.invalidate(trainingHistoryProvider);
     state = TrainingSessionFinished(
       startedAt: current.startedAt,
-      endedAt: DateTime.now(),
+      endedAt: endedAt,
       samples: current.samples,
     );
   }

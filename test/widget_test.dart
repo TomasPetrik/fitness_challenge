@@ -25,5 +25,6 @@ void main() {
     expect(find.text('Fitness Challenge'), findsOneWidget);
     expect(find.text('Heart rate'), findsOneWidget);
     expect(find.text('Training'), findsOneWidget);
+    expect(find.text('History'), findsOneWidget);
   });
 }
