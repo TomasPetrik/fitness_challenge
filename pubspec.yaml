@@ -44,8 +44,7 @@ dev_dependencies:
 flutter_launcher_icons:
   android: true
   ios: true
-  # Opaque master. iOS rejects transparent icons, and removing alpha in the
-  # generator corrupts the green channel on soft edges.
+  # Opaque square for iOS and legacy Android. The transparent logo is the adaptive foreground.
   image_path: brand/logo-v1-on-black.png
   adaptive_icon_background: "#000000"
   adaptive_icon_foreground: brand/logo-v1.png

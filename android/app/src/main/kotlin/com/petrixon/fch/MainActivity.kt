@@ -1,4 +1,4 @@
-package cz.scalesoft.fitness_challenge
+package com.petrixon.fch
 
 import io.flutter.embedding.android.FlutterActivity
 
