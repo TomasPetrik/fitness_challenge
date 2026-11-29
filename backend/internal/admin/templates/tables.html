@@ -1,0 +1,41 @@
+{{define "device-table"}}
+{{if .}}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Device</th><th>Platform</th><th>App version</th><th>Trainings</th><th>Last seen</th></tr></thead>
+    <tbody>
+      {{range .}}
+      <tr>
+        <td><a href="/admin/devices/{{.ID}}">{{.Label}}</a></td>
+        <td>{{.Platform}}</td>
+        <td>{{.Version}}</td>
+        <td>{{.Trainings}}</td>
+        <td>{{.LastSeen}}</td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+</div>
+{{else}}<p class="muted">No devices linked to this account.</p>{{end}}
+{{end}}
+
+{{define "training-table"}}
+{{if .}}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Started</th><th>Duration</th><th>Avg</th><th>Max</th><th>Samples</th></tr></thead>
+    <tbody>
+      {{range .}}
+      <tr>
+        <td><a href="/admin/trainings/{{.ID}}">{{.Started}}</a></td>
+        <td>{{.Duration}}</td>
+        <td>{{.Avg}}</td>
+        <td>{{.Max}}</td>
+        <td>{{.Samples}}</td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+</div>
+{{else}}<p class="muted">No trainings recorded.</p>{{end}}
+{{end}}

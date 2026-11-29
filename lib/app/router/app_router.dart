@@ -1,3 +1,5 @@
+import 'package:fitness_challenge/features/app_update/presentation/app_update_controller.dart';
+import 'package:fitness_challenge/features/app_update/presentation/update_prompt.dart';
 import 'package:fitness_challenge/features/dashboard/presentation/pages/dashboard_page.dart';
 import 'package:fitness_challenge/features/device/presentation/pages/device_page.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/pages/device_scan_page.dart';
@@ -8,9 +10,30 @@ import 'package:fitness_challenge/features/training_session/presentation/pages/t
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-GoRouter createAppRouter() {
+GoRouter createAppRouter({
+  required Listenable refresh,
+  required AppUpdateState Function() updateState,
+}) {
   return GoRouter(
+    refreshListenable: refresh,
+    redirect: (BuildContext context, GoRouterState state) {
+      final blocked = updateState() is AppUpdateRequired;
+      final onPage = state.matchedLocation == '/update-required';
+      if (blocked) {
+        return onPage ? null : '/update-required';
+      }
+      if (onPage) {
+        return '/';
+      }
+      return null;
+    },
     routes: <RouteBase>[
+      GoRoute(
+        path: '/update-required',
+        builder: (BuildContext context, GoRouterState state) {
+          return const UpdateRequiredPage();
+        },
+      ),
       GoRoute(
         path: '/',
         builder: (BuildContext context, GoRouterState state) {

@@ -1,4 +1,5 @@
 import 'package:fitness_challenge/app/app.dart';
+import 'package:fitness_challenge/features/backend/app_startup.dart';
 import 'package:fitness_challenge/features/device/device_providers.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_adapter_status.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/heart_rate_providers.dart';
@@ -22,6 +23,7 @@ void main() {
             (Ref ref) async => 'installation',
           ),
           appVersionProvider.overrideWith((Ref ref) async => '1.0.0 (1)'),
+          appBootstrapProvider.overrideWith((Ref ref) => () async {}),
         ],
         child: const FitnessChallengeApp(),
       ),
@@ -39,6 +41,9 @@ void main() {
     await tester.tap(find.text('Device'));
     await tester.pumpAndSettle();
 
+    expect(find.text('Environment'), findsOneWidget);
+    expect(find.text('dev'), findsOneWidget);
+    expect(find.text('API'), findsOneWidget);
     expect(find.text('Device ID'), findsOneWidget);
     expect(find.text('installation'), findsOneWidget);
     expect(find.text('App version'), findsOneWidget);

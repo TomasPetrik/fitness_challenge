@@ -1,3 +1,4 @@
+import 'package:fitness_challenge/features/app_update/presentation/update_prompt.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -10,6 +11,7 @@ class DashboardPage extends StatelessWidget {
       appBar: AppBar(title: const Text('Fitness Challenge')),
       body: ListView(
         children: const <Widget>[
+          UpdateAvailableBanner(),
           _FeatureTile(
             title: 'Heart rate',
             detail: 'Chest strap and the live five-minute chart',

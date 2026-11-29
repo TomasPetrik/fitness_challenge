@@ -1,0 +1,53 @@
+package appupdate
+
+import (
+	"net/http"
+	"strconv"
+
+	"fitness_challenge/backend/internal/httpapi"
+)
+
+type Handler struct {
+	Service *Service
+}
+
+func (h *Handler) Config(w http.ResponseWriter, r *http.Request) {
+	platform := r.URL.Query().Get("platform")
+	if platform == "" {
+		if value, ok := r.Context().Value(httpapi.CtxPlatform).(string); ok {
+			platform = value
+		}
+	}
+	build, _ := strconv.Atoi(r.URL.Query().Get("build"))
+	if build == 0 {
+		if value, ok := r.Context().Value(httpapi.CtxBuild).(int); ok {
+			build = value
+		}
+	}
+	httpapi.WriteJSON(w, http.StatusOK, map[string]any{
+		"update": h.Service.Evaluate(platform, build),
+	})
+}
+
+func Middleware(svc *Service) func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			path := r.URL.Path
+			if path == "/healthz" || path == "/api/v1/app/config" || len(path) >= 6 && path[:6] == "/admin" {
+				next.ServeHTTP(w, r)
+				return
+			}
+			platform, _ := r.Context().Value(httpapi.CtxPlatform).(string)
+			build, _ := r.Context().Value(httpapi.CtxBuild).(int)
+			update := svc.Evaluate(platform, build)
+			if update.Status == "required" {
+				httpapi.WriteJSON(w, http.StatusUpgradeRequired, map[string]any{
+					"error":  map[string]string{"code": "app_update_required", "message": update.Message},
+					"update": update,
+				})
+				return
+			}
+			next.ServeHTTP(w, r)
+		})
+	}
+}

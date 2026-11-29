@@ -1,3 +1,4 @@
+import 'package:fitness_challenge/core/config/app_config.dart';
 import 'package:fitness_challenge/features/device/device_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,6 +14,14 @@ class DevicePage extends ConsumerWidget {
       appBar: AppBar(title: const Text('Device')),
       body: ListView(
         children: <Widget>[
+          ListTile(
+            title: const Text('Environment'),
+            subtitle: Text(AppConfig.current.environment.name),
+          ),
+          ListTile(
+            title: const Text('API'),
+            subtitle: SelectableText(AppConfig.current.apiBaseUrl),
+          ),
           ListTile(
             title: const Text('Device ID'),
             subtitle: _ValueText(value: deviceId),

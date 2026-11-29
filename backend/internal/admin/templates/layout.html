@@ -1,0 +1,223 @@
+{{define "header"}}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fitness Challenge Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --background: #fafaf8;
+      --foreground: #111111;
+      --card: #ffffff;
+      --primary: #111111;
+      --primary-foreground: #ffffff;
+      --muted: #f3f3f0;
+      --muted-foreground: #6b6b6b;
+      --destructive: #b42318;
+      --border: #e8e8e5;
+      --input: #e8e8e5;
+      --ring: #111111;
+      --cta-hover: #2a2a2a;
+      --radius: 0.75rem;
+      --shadow-card: 0 1px 2px rgb(17 17 17 / 0.04);
+      --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+      --font-heading: "Manrope", "Inter", ui-sans-serif, system-ui, sans-serif;
+      --sidebar-w: 16rem;
+    }
+    * { box-sizing: border-box; }
+    html, body { min-height: 100%; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--foreground);
+      background: var(--background);
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    h1, h2 { font-family: var(--font-heading); letter-spacing: -0.02em; margin: 0; }
+    h1 { font-size: 1.5rem; }
+    h2 { font-size: .95rem; margin-bottom: .75rem; }
+    .muted { color: var(--muted-foreground); }
+    .shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      display: none; width: var(--sidebar-w); flex-shrink: 0;
+      border-right: 1px solid var(--border);
+      background: rgb(243 243 240 / 0.2); padding: 1rem;
+    }
+    .sidebar-inner { display: flex; height: 100%; flex-direction: column; gap: 1.5rem; }
+    .brand {
+      display: flex; align-items: center; gap: .5rem; padding: 0 .5rem;
+      font-family: var(--font-heading); font-weight: 700;
+    }
+    .nav-group { display: flex; flex-direction: column; gap: .25rem; }
+    .nav-group + .nav-group { margin-top: .75rem; border-top: 1px solid var(--border); padding-top: .75rem; }
+    .nav-label {
+      padding: 0 .5rem .25rem; font-size: 11px; font-weight: 500;
+      letter-spacing: .06em; text-transform: uppercase; color: rgb(107 107 107 / 0.7);
+    }
+    .nav a {
+      display: flex; align-items: center; gap: .5rem; border-radius: .375rem;
+      padding: .5rem; font-size: .875rem; font-weight: 500; color: var(--muted-foreground);
+    }
+    .nav a:hover { background: var(--muted); color: var(--foreground); }
+    .nav a.active { background: rgb(17 17 17 / 0.1); color: var(--primary); }
+    .content-col { display: flex; min-width: 0; flex: 1; flex-direction: column; min-height: 100vh; }
+    .topbar {
+      display: flex; height: 4rem; align-items: center; gap: 1rem;
+      border-bottom: 1px solid var(--border); padding: 0 1rem;
+    }
+    .topbar-spacer { flex: 1; }
+    .menu-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 2rem; height: 2rem; border: 0; border-radius: .75rem; background: transparent; cursor: pointer;
+    }
+    .main { min-width: 0; flex: 1; overflow: auto; padding: 1rem; display: flex; flex-direction: column; }
+    .main > .split { flex: 1; min-height: 0; }
+    .sheet-backdrop { display: none; position: fixed; inset: 0; background: rgb(17 17 17 / 0.35); z-index: 40; }
+    .sheet {
+      display: none; position: fixed; inset: 0 auto 0 0; width: 18rem; z-index: 50;
+      background: var(--background); border-right: 1px solid var(--border); padding: 1rem; overflow-y: auto;
+    }
+    body.nav-open .sheet-backdrop, body.nav-open .sheet { display: block; }
+    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1rem; max-width: 48rem; }
+    .stat {
+      border-radius: calc(var(--radius) + 0.15rem); background: var(--card);
+      outline: 1px solid rgb(17 17 17 / 0.1); box-shadow: var(--shadow-card); padding: 1rem;
+    }
+    .stat .label { font-size: .75rem; font-weight: 500; color: var(--muted-foreground); margin: 0; }
+    .stat .value { margin: .25rem 0 0; font-size: 1.5rem; font-weight: 700; letter-spacing: -0.025em; }
+    .card {
+      display: flex; flex-direction: column; gap: 1rem; border-radius: calc(var(--radius) + 0.15rem);
+      background: var(--card); outline: 1px solid rgb(17 17 17 / 0.1); box-shadow: var(--shadow-card);
+      padding: 1rem; max-width: 52rem;
+    }
+    .card + .card { margin-top: 1rem; }
+    .page-intro { margin: .25rem 0 1.25rem; color: var(--muted-foreground); font-size: .875rem; }
+    .panel { border-radius: calc(var(--radius) + 0.15rem); outline: 1px solid var(--border); background: var(--card); overflow: hidden; max-width: 72rem; }
+    .panel-head { padding: 1rem; }
+    .panel-head h2 { margin: 0; font-size: .875rem; font-family: var(--font-sans); }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: .875rem; }
+    th, td { padding: .5rem; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--border); }
+    th { font-weight: 500; white-space: nowrap; }
+    tbody tr:hover td { background: rgb(243 243 240 / 0.5); }
+    tr:last-child td { border-bottom: 0; }
+    label { display: block; font-size: .875rem; font-weight: 500; margin-top: .85rem; }
+    input, textarea {
+      display: block; width: 100%; margin-top: .35rem; padding: .4rem .625rem;
+      border: 1px solid var(--input); border-radius: .5rem; background: transparent; font: inherit; color: inherit;
+    }
+    textarea { min-height: 5rem; }
+    input:focus, textarea:focus { outline: none; border-color: var(--ring); box-shadow: 0 0 0 3px rgb(17 17 17 / 0.2); }
+    button, .btn {
+      display: inline-flex; align-items: center; justify-content: center; height: 2rem; padding: 0 .75rem;
+      border: 1px solid transparent; border-radius: 12px; background: var(--primary); color: var(--primary-foreground);
+      font: inherit; font-size: .875rem; font-weight: 600; cursor: pointer; text-decoration: none;
+    }
+    button:hover, .btn:hover { background: var(--cta-hover); color: var(--primary-foreground); }
+    button.outline, .btn.outline { background: var(--background); color: var(--foreground); border-color: var(--border); }
+    button.outline:hover, .btn.outline:hover { background: var(--muted); color: var(--foreground); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: .85rem; }
+    form button { margin-top: .85rem; }
+    .btn-row button, .topbar button, .menu-btn { margin-top: 0; }
+    .back { display: inline-flex; margin-bottom: 1rem; color: var(--muted-foreground); font-weight: 500; }
+    .split {
+      display: grid; grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
+      gap: 1rem; align-items: stretch; min-height: calc(100vh - 7.5rem);
+    }
+    .master, .detail {
+      border-radius: calc(var(--radius) + 0.15rem); outline: 1px solid var(--border);
+      background: var(--card); box-shadow: var(--shadow-card); min-height: 0;
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .master-head, .detail-head { padding: .85rem 1rem; border-bottom: 1px solid var(--border); }
+    .master-head h1, .detail-head h2 { font-size: 1rem; }
+    .master-head p, .detail-head p { margin: .2rem 0 0; font-size: .8rem; color: var(--muted-foreground); }
+    .master-list { overflow-y: auto; flex: 1; padding: .4rem; }
+    .master-item { display: block; padding: .45rem .6rem; border-radius: .5rem; }
+    .master-item:hover { background: var(--muted); }
+    .master-item.active { background: rgb(17 17 17 / 0.1); }
+    .master-item .title { font-weight: 600; font-size: .875rem; display: flex; justify-content: space-between; gap: .5rem; }
+    .master-item .meta { margin-top: .1rem; font-size: .72rem; color: var(--muted-foreground); }
+    .detail-body { overflow: auto; flex: 1; padding: 1rem; }
+    .detail .card { max-width: none; box-shadow: none; }
+    .empty-detail {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; gap: .35rem; min-height: 14rem; color: var(--muted-foreground); padding: 2rem 1rem;
+    }
+    .empty-detail strong { color: var(--foreground); }
+    .chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .chip { display: inline-flex; gap: .35rem; padding: .25rem .55rem; border-radius: 999px; background: var(--muted); font-size: .75rem; font-weight: 600; }
+    .chip span { color: var(--muted-foreground); font-weight: 500; }
+    .kv th { width: 12rem; color: var(--muted-foreground); font-weight: 500; }
+    @media (max-width: 900px) {
+      .split { grid-template-columns: 1fr; }
+      .master { max-height: 40vh; }
+    }
+    @media (min-width: 1024px) {
+      .sidebar { display: block; }
+      .menu-btn { display: none; }
+      .topbar { padding: 0 1.5rem; }
+      .main { padding: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="sheet-backdrop" id="nav-backdrop"></div>
+<aside class="sheet" aria-label="Admin navigation"><div class="sidebar-inner" id="mobile-nav"></div></aside>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="sidebar-inner" id="desktop-nav">
+      <a class="brand" href="/admin">Fitness Challenge</a>
+      <nav class="nav" id="admin-nav">
+        <div class="nav-group">
+          <a href="/admin" data-match="^/admin$">Status</a>
+        </div>
+        <div class="nav-group">
+          <p class="nav-label">People</p>
+          <a href="/admin/accounts" data-match="^/admin/accounts">Accounts</a>
+          <a href="/admin/devices" data-match="^/admin/devices">Devices</a>
+        </div>
+        <div class="nav-group">
+          <p class="nav-label">App</p>
+          <a href="/admin/app-versions" data-match="^/admin/app-versions">App versions</a>
+        </div>
+      </nav>
+    </div>
+  </aside>
+  <div class="content-col">
+    <header class="topbar">
+      <button type="button" class="menu-btn" id="nav-open" aria-label="Open admin menu">Menu</button>
+      <div class="topbar-spacer"></div>
+      <form method="post" action="/admin/logout"><button type="submit" class="outline">Sign out</button></form>
+    </header>
+    <main class="main">
+{{end}}
+{{define "footer"}}
+    </main>
+  </div>
+</div>
+<script>
+(function () {
+  var path = location.pathname.replace(/\/+$/, "") || "/";
+  document.querySelectorAll("#admin-nav a").forEach(function (a) {
+    if (new RegExp(a.getAttribute("data-match")).test(path)) a.classList.add("active");
+  });
+  var desktop = document.getElementById("desktop-nav");
+  var mobile = document.getElementById("mobile-nav");
+  if (desktop && mobile) mobile.innerHTML = desktop.innerHTML;
+  var openBtn = document.getElementById("nav-open");
+  var backdrop = document.getElementById("nav-backdrop");
+  function closeNav() { document.body.classList.remove("nav-open"); }
+  if (openBtn) openBtn.addEventListener("click", function () { document.body.classList.add("nav-open"); });
+  if (backdrop) backdrop.addEventListener("click", closeNav);
+})();
+</script>
+</body>
+</html>
+{{end}}

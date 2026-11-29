@@ -1,0 +1,22 @@
+[Unit]
+Description=Fitness Challenge API (prod)
+After=network-online.target mysql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=fchapi
+Group=fchapi
+EnvironmentFile=/etc/fch-api/prod.env
+WorkingDirectory=/var/lib/fch-api/prod
+ExecStart=/opt/fch-api/prod/current serve
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+PrivateTmp=true
+MemoryMax=256M
+
+[Install]
+WantedBy=multi-user.target

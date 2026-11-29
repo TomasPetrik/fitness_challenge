@@ -1,0 +1,183 @@
+package main
+
+import (
+	"context"
+	"database/sql"
+	"fmt"
+	"log/slog"
+	"net/http"
+	"os"
+	"os/signal"
+	"strings"
+	"syscall"
+	"time"
+
+	"fitness_challenge/backend/internal/admin"
+	"fitness_challenge/backend/internal/appupdate"
+	"fitness_challenge/backend/internal/config"
+	"fitness_challenge/backend/internal/db"
+	"fitness_challenge/backend/internal/device"
+	"fitness_challenge/backend/internal/httpapi"
+	"fitness_challenge/backend/internal/training"
+)
+
+func main() {
+	log := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo}))
+	if len(os.Args) < 2 {
+		fatal(log, "usage: fch-api <serve|migrate|admin>")
+	}
+	switch os.Args[1] {
+	case "serve":
+		if err := runServe(log); err != nil {
+			fatal(log, err.Error())
+		}
+	case "migrate":
+		if len(os.Args) < 3 || os.Args[2] != "up" {
+			fatal(log, "usage: fch-api migrate up")
+		}
+		if err := runMigrate(log); err != nil {
+			fatal(log, err.Error())
+		}
+	case "admin":
+		if len(os.Args) < 4 || os.Args[2] != "create" {
+			fatal(log, "usage: fch-api admin create <username>")
+		}
+		if err := runAdminCreate(log, os.Args[3]); err != nil {
+			fatal(log, err.Error())
+		}
+	default:
+		fatal(log, "unknown command")
+	}
+}
+
+func fatal(log *slog.Logger, msg string) {
+	log.Error(msg)
+	os.Exit(1)
+}
+
+func openDB(log *slog.Logger) (*sql.DB, config.Config) {
+	cfg, err := config.Load()
+	if err != nil {
+		fatal(log, err.Error())
+	}
+	sqlDB, err := db.Open(cfg.DatabaseDSN)
+	if err != nil {
+		fatal(log, err.Error())
+	}
+	return sqlDB, cfg
+}
+
+func runMigrate(log *slog.Logger) error {
+	sqlDB, _ := openDB(log)
+	defer sqlDB.Close()
+	if err := db.MigrateUp(sqlDB); err != nil {
+		return err
+	}
+	log.Info("migrations applied")
+	return nil
+}
+
+func runAdminCreate(log *slog.Logger, username string) error {
+	password := os.Getenv("FCH_ADMIN_PASSWORD")
+	if password == "" {
+		fmt.Fprint(os.Stderr, "Admin password: ")
+		pw, err := readPassword()
+		if err != nil {
+			return err
+		}
+		password = pw
+	}
+	if len(password) < 10 {
+		return fmt.Errorf("password too short")
+	}
+	sqlDB, _ := openDB(log)
+	defer sqlDB.Close()
+	if err := (&admin.Store{DB: sqlDB}).CreateAdmin(username, password); err != nil {
+		return err
+	}
+	log.Info("admin created", "username", username)
+	return nil
+}
+
+func readPassword() (string, error) {
+	buf := make([]byte, 0, 64)
+	tmp := make([]byte, 1)
+	for {
+		n, err := os.Stdin.Read(tmp)
+		if n > 0 {
+			if tmp[0] == '\n' || tmp[0] == '\r' {
+				break
+			}
+			buf = append(buf, tmp[0])
+		}
+		if err != nil {
+			break
+		}
+	}
+	return strings.TrimSpace(string(buf)), nil
+}
+
+func runServe(log *slog.Logger) error {
+	sqlDB, cfg := openDB(log)
+	defer sqlDB.Close()
+	tmpl, err := admin.LoadTemplates()
+	if err != nil {
+		return err
+	}
+	deviceSvc := &device.Service{DB: sqlDB, HMACKey: cfg.DeviceIDHMACKey}
+	updateSvc := appupdate.New(sqlDB)
+	adminH := &admin.Handler{Store: &admin.Store{DB: sqlDB}, DB: sqlDB, Updates: updateSvc, Tmpl: tmpl}
+	deviceH := &device.Handler{Service: deviceSvc}
+	trainingH := &training.Handler{Service: &training.Service{DB: sqlDB}}
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
+		httpapi.WriteJSON(w, http.StatusOK, map[string]string{
+			"status": "ok",
+			"env":    cfg.Environment,
+		})
+	})
+	mux.HandleFunc("GET /api/v1/app/config", (&appupdate.Handler{Service: updateSvc}).Config)
+
+	registerLimit := httpapi.NewIPRateLimiter(30, time.Minute)
+	mux.Handle("POST /api/v1/devices/register", registerLimit.Middleware(http.HandlerFunc(deviceH.Register)))
+
+	auth := device.AuthMiddleware(deviceSvc)
+	mux.Handle("POST /api/v1/trainings", auth(http.HandlerFunc(trainingH.Save)))
+
+	loginLimit := httpapi.NewIPRateLimiter(10, time.Minute)
+	mux.Handle("GET /admin/login", http.HandlerFunc(adminH.LoginForm))
+	mux.Handle("POST /admin/login", loginLimit.Middleware(http.HandlerFunc(adminH.LoginSubmit)))
+	mux.Handle("POST /admin/logout", adminH.RequireAuth(http.HandlerFunc(adminH.Logout)))
+	mux.Handle("GET /admin", adminH.RequireAuth(http.HandlerFunc(adminH.Dashboard)))
+	mux.Handle("GET /admin/accounts", adminH.RequireAuth(http.HandlerFunc(adminH.Accounts)))
+	mux.Handle("GET /admin/accounts/{id}", adminH.RequireAuth(http.HandlerFunc(adminH.AccountDetail)))
+	mux.Handle("GET /admin/devices", adminH.RequireAuth(http.HandlerFunc(adminH.Devices)))
+	mux.Handle("GET /admin/devices/{id}", adminH.RequireAuth(http.HandlerFunc(adminH.DeviceDetail)))
+	mux.Handle("GET /admin/trainings/{id}", adminH.RequireAuth(http.HandlerFunc(adminH.TrainingDetail)))
+	mux.Handle("GET /admin/app-versions", adminH.RequireAuth(http.HandlerFunc(adminH.AppVersionsGet)))
+	mux.Handle("GET /admin/app-versions/{platform}", adminH.RequireAuth(http.HandlerFunc(adminH.AppVersionsGet)))
+	mux.Handle("POST /admin/app-versions", adminH.RequireAuth(http.HandlerFunc(adminH.AppVersionsPost)))
+
+	var handler http.Handler = mux
+	handler = appupdate.Middleware(updateSvc)(handler)
+	handler = httpapi.AppHeaders(handler)
+	handler = httpapi.Logging(log)(handler)
+	handler = httpapi.Recover(log)(handler)
+	handler = httpapi.RequestID(handler)
+
+	srv := &http.Server{Addr: cfg.HTTPAddr, Handler: handler, ReadHeaderTimeout: 5 * time.Second}
+	go func() {
+		log.Info("listening", "addr", cfg.HTTPAddr, "env", cfg.Environment)
+		if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+			log.Error("serve", "err", err)
+			os.Exit(1)
+		}
+	}()
+	stop := make(chan os.Signal, 1)
+	signal.Notify(stop, syscall.SIGINT, syscall.SIGTERM)
+	<-stop
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	return srv.Shutdown(ctx)
+}

@@ -1,5 +1,10 @@
+import 'dart:async';
+
 import 'package:fitness_challenge/app/router/app_router.dart';
 import 'package:fitness_challenge/app/theme/app_theme.dart';
+import 'package:fitness_challenge/features/app_update/presentation/app_update_controller.dart';
+import 'package:fitness_challenge/features/backend/app_startup.dart';
+import 'package:fitness_challenge/features/backend/backend_providers.dart';
 import 'package:fitness_challenge/features/device/device_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,22 +18,51 @@ class FitnessChallengeApp extends ConsumerStatefulWidget {
       _FitnessChallengeAppState();
 }
 
-class _FitnessChallengeAppState extends ConsumerState<FitnessChallengeApp> {
-  final GoRouter _router = createAppRouter();
+class _FitnessChallengeAppState extends ConsumerState<FitnessChallengeApp>
+    with WidgetsBindingObserver {
+  GoRouter? _router;
+  var _started = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
 
   @override
   void dispose() {
-    _router.dispose();
+    WidgetsBinding.instance.removeObserver(this);
+    _router?.dispose();
     super.dispose();
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(ref.read(appBootstrapProvider)());
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final router = _router ??= createAppRouter(
+      refresh: ref.read(routerRefreshProvider),
+      updateState: () => ref.read(appUpdateControllerProvider),
+    );
+    if (!_started) {
+      _started = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) {
+          return;
+        }
+        unawaited(ref.read(appBootstrapProvider)());
+      });
+    }
     ref.watch(installationIdProvider);
     return MaterialApp.router(
       title: 'Fitness Challenge',
       theme: AppTheme.light,
-      routerConfig: _router,
+      routerConfig: router,
     );
   }
 }

@@ -1,0 +1,31 @@
+{{template "header" .}}
+<a class="back" href="/admin/devices/{{.Training.DeviceID}}">Back to device</a>
+<h1>Training</h1>
+<p class="page-intro">{{.Training.Started}} · {{.Training.Duration}}</p>
+<div class="card">
+  <table class="kv">
+    <tr><th>Started</th><td>{{.Training.Started}}</td></tr>
+    <tr><th>Ended</th><td>{{.Training.Ended}}</td></tr>
+    <tr><th>Duration</th><td>{{.Training.Duration}}</td></tr>
+    <tr><th>Average BPM</th><td>{{.Training.Avg}}</td></tr>
+    <tr><th>Max BPM</th><td>{{.Training.Max}}</td></tr>
+    <tr><th>Samples</th><td>{{.Training.Samples}}</td></tr>
+    <tr><th>Device</th><td><a href="/admin/devices/{{.Training.DeviceID}}">{{.Training.DeviceID}}</a></td></tr>
+    <tr><th>Account</th><td>{{if .Training.AccountID}}<a href="/admin/accounts/{{.Training.AccountID}}">{{.Training.AccountID}}</a>{{else}}Recorded before an account existed{{end}}</td></tr>
+  </table>
+</div>
+<div class="card">
+  <h2>Heart rate</h2>
+  {{if .Samples}}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Time</th><th>BPM</th></tr></thead>
+      <tbody>
+        {{range .Samples}}<tr><td>{{.At}}</td><td>{{.BPM}}</td></tr>{{end}}
+      </tbody>
+    </table>
+  </div>
+  {{if .Training.Truncated}}<p class="muted">Showing the first 120 of {{.Training.SampleTotal}} samples.</p>{{end}}
+  {{else}}<p class="muted">This training has no heart-rate samples.</p>{{end}}
+</div>
+{{template "footer" .}}

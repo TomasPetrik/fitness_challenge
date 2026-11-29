@@ -1,0 +1,588 @@
+package admin
+
+import (
+	"database/sql"
+	"encoding/json"
+	"fmt"
+	"html/template"
+	"net/http"
+	"strconv"
+	"strings"
+	"time"
+
+	"fitness_challenge/backend/internal/appupdate"
+)
+
+type Handler struct {
+	Store   *Store
+	DB      *sql.DB
+	Updates *appupdate.Service
+	Tmpl    *template.Template
+}
+
+func (h *Handler) LoginForm(w http.ResponseWriter, r *http.Request) {
+	_ = h.Tmpl.ExecuteTemplate(w, "login.html", map[string]any{"Error": ""})
+}
+
+func (h *Handler) LoginSubmit(w http.ResponseWriter, r *http.Request) {
+	_ = r.ParseForm()
+	adminID, err := h.Store.Authenticate(strings.TrimSpace(r.Form.Get("username")), r.Form.Get("password"))
+	if err != nil {
+		w.WriteHeader(http.StatusUnauthorized)
+		_ = h.Tmpl.ExecuteTemplate(w, "login.html", map[string]any{"Error": "Invalid credentials"})
+		return
+	}
+	cookie, _, err := h.Store.CreateSession(adminID, clientIP(r), r.UserAgent())
+	if err != nil {
+		http.Error(w, "session error", http.StatusInternalServerError)
+		return
+	}
+	secure := r.TLS != nil || strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https")
+	http.SetCookie(w, &http.Cookie{
+		Name: "__Host-fch_admin", Value: cookie, Path: "/", HttpOnly: true,
+		Secure: true, SameSite: http.SameSiteStrictMode, MaxAge: int(sessionTTL.Seconds()),
+	})
+	http.SetCookie(w, &http.Cookie{
+		Name: "fch_admin", Value: cookie, Path: "/", HttpOnly: true,
+		Secure: secure, SameSite: http.SameSiteStrictMode, MaxAge: int(sessionTTL.Seconds()),
+	})
+	http.Redirect(w, r, "/admin", http.StatusSeeOther)
+}
+
+func (h *Handler) Logout(w http.ResponseWriter, r *http.Request) {
+	if cookie := readSessionCookie(r); cookie != "" {
+		h.Store.DeleteSession(cookie)
+	}
+	http.SetCookie(w, &http.Cookie{Name: "__Host-fch_admin", Value: "", Path: "/", MaxAge: -1})
+	http.SetCookie(w, &http.Cookie{Name: "fch_admin", Value: "", Path: "/", MaxAge: -1})
+	http.Redirect(w, r, "/admin/login", http.StatusSeeOther)
+}
+
+func (h *Handler) RequireAuth(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		cookie := readSessionCookie(r)
+		if cookie == "" {
+			http.Redirect(w, r, "/admin/login", http.StatusSeeOther)
+			return
+		}
+		adminID, csrf, err := h.Store.Session(cookie)
+		if err != nil {
+			http.Redirect(w, r, "/admin/login", http.StatusSeeOther)
+			return
+		}
+		next.ServeHTTP(w, r.WithContext(withAdmin(r.Context(), adminID, csrf)))
+	})
+}
+
+func (h *Handler) Dashboard(w http.ResponseWriter, r *http.Request) {
+	var accounts, devices, trainings int
+	_ = h.DB.QueryRow(`SELECT COUNT(*) FROM accounts`).Scan(&accounts)
+	_ = h.DB.QueryRow(`SELECT COUNT(*) FROM devices`).Scan(&devices)
+	_ = h.DB.QueryRow(`SELECT COUNT(*) FROM trainings`).Scan(&trainings)
+	versions, err := h.versionMix()
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	_ = h.Tmpl.ExecuteTemplate(w, "dashboard.html", map[string]any{
+		"Accounts": accounts, "Devices": devices, "Trainings": trainings, "Versions": versions,
+	})
+}
+
+func (h *Handler) Accounts(w http.ResponseWriter, r *http.Request) {
+	list, err := h.listAccounts()
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	_ = h.Tmpl.ExecuteTemplate(w, "accounts.html", map[string]any{
+		"Accounts": list, "SelectedID": "",
+	})
+}
+
+func (h *Handler) AccountDetail(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	list, err := h.listAccounts()
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	account, err := h.account(id)
+	if err == sql.ErrNoRows {
+		http.NotFound(w, r)
+		return
+	}
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	devices, err := h.devicesForAccount(id)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	trainings, err := h.trainingsForAccount(id)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	_ = h.Tmpl.ExecuteTemplate(w, "accounts.html", map[string]any{
+		"Accounts": list, "SelectedID": id, "Selected": account,
+		"Devices": devices, "Trainings": trainings,
+	})
+}
+
+func (h *Handler) Devices(w http.ResponseWriter, r *http.Request) {
+	list, err := h.listDevices()
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	_ = h.Tmpl.ExecuteTemplate(w, "devices.html", map[string]any{
+		"Devices": list, "SelectedID": "",
+	})
+}
+
+func (h *Handler) DeviceDetail(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	list, err := h.listDevices()
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	device, err := h.device(id)
+	if err == sql.ErrNoRows {
+		http.NotFound(w, r)
+		return
+	}
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	trainings, err := h.trainingsForDevice(id)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	_ = h.Tmpl.ExecuteTemplate(w, "devices.html", map[string]any{
+		"Devices": list, "SelectedID": id, "Selected": device, "Trainings": trainings,
+	})
+}
+
+func (h *Handler) TrainingDetail(w http.ResponseWriter, r *http.Request) {
+	item, samples, err := h.training(r.PathValue("id"))
+	if err == sql.ErrNoRows {
+		http.NotFound(w, r)
+		return
+	}
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	_ = h.Tmpl.ExecuteTemplate(w, "training.html", map[string]any{
+		"Training": item, "Samples": samples,
+	})
+}
+
+func (h *Handler) AppVersionsGet(w http.ResponseWriter, r *http.Request) {
+	platform := r.PathValue("platform")
+	if platform != "android" && platform != "ios" {
+		platform = ""
+	}
+	h.renderVersions(w, r, platform, "")
+}
+
+func (h *Handler) AppVersionsPost(w http.ResponseWriter, r *http.Request) {
+	_ = r.ParseForm()
+	if r.Form.Get("csrf") != csrfFrom(r) {
+		http.Error(w, "csrf", http.StatusForbidden)
+		return
+	}
+	platform := r.Form.Get("platform")
+	if platform != "android" && platform != "ios" {
+		http.Error(w, "platform", http.StatusBadRequest)
+		return
+	}
+	minBuild, _ := strconv.Atoi(r.Form.Get("min_supported_build"))
+	latest, _ := strconv.Atoi(r.Form.Get("latest_build"))
+	if minBuild < 0 || latest < 0 || latest < minBuild {
+		http.Error(w, "latest_build must be >= min_supported_build", http.StatusBadRequest)
+		return
+	}
+	url := strings.TrimSpace(r.Form.Get("update_url"))
+	message := strings.TrimSpace(r.Form.Get("message"))
+	if r.Form.Get("confirm") != "1" {
+		blocked, err := h.Updates.CountBlocked(r.Context(), platform, minBuild)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		_ = h.Tmpl.ExecuteTemplate(w, "app_versions_confirm.html", map[string]any{
+			"Platform": platform, "Min": minBuild, "Latest": latest,
+			"URL": url, "Message": message, "Blocked": blocked, "CSRF": csrfFrom(r),
+		})
+		return
+	}
+	if err := h.Updates.Set(r.Context(), platform, minBuild, latest, url, message, adminIDFrom(r)); err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	http.Redirect(w, r, "/admin/app-versions/"+platform, http.StatusSeeOther)
+}
+
+func (h *Handler) renderVersions(w http.ResponseWriter, r *http.Request, platform, flash string) {
+	android := h.Updates.Policy("android")
+	ios := h.Updates.Policy("ios")
+	var selected any
+	switch platform {
+	case "android":
+		selected = android
+	case "ios":
+		selected = ios
+	}
+	_ = h.Tmpl.ExecuteTemplate(w, "app_versions.html", map[string]any{
+		"Android": android, "IOS": ios, "Selected": selected,
+		"SelectedPlatform": platform, "CSRF": csrfFrom(r), "Flash": flash,
+	})
+}
+
+type accountView struct {
+	ID, Email, Name, Status, Created string
+	Devices, Trainings               int
+}
+
+type deviceView struct {
+	ID, AccountID, Platform, Label, OS, Version, Status, LastSeen, Created string
+	Trainings                                                              int
+}
+
+type trainingView struct {
+	ID, ClientID, DeviceID, AccountID, Started, Ended, Duration string
+	Avg, Max, Samples                                           string
+	SampleTotal                                                 int
+	Truncated                                                   bool
+}
+
+type sampleView struct {
+	At  string
+	BPM int
+}
+
+type versionView struct {
+	Label string
+	Count int
+}
+
+func (h *Handler) listAccounts() ([]accountView, error) {
+	rows, err := h.DB.Query(`
+		SELECT a.id, COALESCE(a.email, ''), COALESCE(a.display_name, ''), a.status, a.created_at,
+			(SELECT COUNT(*) FROM devices d WHERE d.account_id = a.id),
+			(SELECT COUNT(*) FROM trainings t
+			 WHERE t.account_id = a.id
+			    OR t.device_id IN (SELECT id FROM devices WHERE account_id = a.id))
+		FROM accounts a
+		ORDER BY a.created_at DESC
+		LIMIT 200`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var list []accountView
+	for rows.Next() {
+		var item accountView
+		var created time.Time
+		if err := rows.Scan(&item.ID, &item.Email, &item.Name, &item.Status, &created, &item.Devices, &item.Trainings); err != nil {
+			return nil, err
+		}
+		item.Created = formatTime(created)
+		if item.Email == "" {
+			item.Email = "—"
+		}
+		if item.Name == "" {
+			item.Name = item.ID[:8]
+		}
+		list = append(list, item)
+	}
+	return list, rows.Err()
+}
+
+func (h *Handler) account(id string) (accountView, error) {
+	var item accountView
+	var created time.Time
+	err := h.DB.QueryRow(`
+		SELECT a.id, COALESCE(a.email, ''), COALESCE(a.display_name, ''), a.status, a.created_at,
+			(SELECT COUNT(*) FROM devices d WHERE d.account_id = a.id),
+			(SELECT COUNT(*) FROM trainings t
+			 WHERE t.account_id = a.id
+			    OR t.device_id IN (SELECT id FROM devices WHERE account_id = a.id))
+		FROM accounts a WHERE a.id = ?`, id).
+		Scan(&item.ID, &item.Email, &item.Name, &item.Status, &created, &item.Devices, &item.Trainings)
+	item.Created = formatTime(created)
+	return item, err
+}
+
+func (h *Handler) listDevices() ([]deviceView, error) {
+	rows, err := h.DB.Query(`
+		SELECT d.id, COALESCE(d.account_id, ''), d.platform,
+			COALESCE(NULLIF(CONCAT_WS(' ', d.manufacturer, d.model), ''), d.installation_id),
+			COALESCE(d.os_version, ''), COALESCE(d.app_version, ''), d.app_build, d.status,
+			d.last_seen_at, d.created_at,
+			(SELECT COUNT(*) FROM trainings t WHERE t.device_id = d.id)
+		FROM devices d
+		ORDER BY d.last_seen_at DESC, d.created_at DESC
+		LIMIT 200`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	return scanDevices(rows)
+}
+
+func (h *Handler) devicesForAccount(accountID string) ([]deviceView, error) {
+	rows, err := h.DB.Query(`
+		SELECT d.id, COALESCE(d.account_id, ''), d.platform,
+			COALESCE(NULLIF(CONCAT_WS(' ', d.manufacturer, d.model), ''), d.installation_id),
+			COALESCE(d.os_version, ''), COALESCE(d.app_version, ''), d.app_build, d.status,
+			d.last_seen_at, d.created_at,
+			(SELECT COUNT(*) FROM trainings t WHERE t.device_id = d.id)
+		FROM devices d
+		WHERE d.account_id = ?
+		ORDER BY d.last_seen_at DESC`, accountID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	return scanDevices(rows)
+}
+
+func scanDevices(rows *sql.Rows) ([]deviceView, error) {
+	var list []deviceView
+	for rows.Next() {
+		var item deviceView
+		var build sql.NullInt64
+		var lastSeen sql.NullTime
+		var created time.Time
+		if err := rows.Scan(&item.ID, &item.AccountID, &item.Platform, &item.Label, &item.OS, &item.Version, &build, &item.Status, &lastSeen, &created, &item.Trainings); err != nil {
+			return nil, err
+		}
+		item.Version = versionLabel(item.Version, build)
+		item.LastSeen = formatNullTime(lastSeen)
+		item.Created = formatTime(created)
+		list = append(list, item)
+	}
+	return list, rows.Err()
+}
+
+func (h *Handler) device(id string) (deviceView, error) {
+	var item deviceView
+	var build sql.NullInt64
+	var lastSeen sql.NullTime
+	var created time.Time
+	err := h.DB.QueryRow(`
+		SELECT d.id, COALESCE(d.account_id, ''), d.platform,
+			COALESCE(NULLIF(CONCAT_WS(' ', d.manufacturer, d.model), ''), d.installation_id),
+			COALESCE(d.os_version, ''), COALESCE(d.app_version, ''), d.app_build, d.status,
+			d.last_seen_at, d.created_at,
+			(SELECT COUNT(*) FROM trainings t WHERE t.device_id = d.id)
+		FROM devices d WHERE d.id = ?`, id).
+		Scan(&item.ID, &item.AccountID, &item.Platform, &item.Label, &item.OS, &item.Version, &build, &item.Status, &lastSeen, &created, &item.Trainings)
+	item.Version = versionLabel(item.Version, build)
+	item.LastSeen = formatNullTime(lastSeen)
+	item.Created = formatTime(created)
+	return item, err
+}
+
+func (h *Handler) trainingsForDevice(deviceID string) ([]trainingView, error) {
+	return h.trainingList(`WHERE t.device_id = ? ORDER BY t.started_at DESC LIMIT 200`, deviceID)
+}
+
+func (h *Handler) trainingsForAccount(accountID string) ([]trainingView, error) {
+	return h.trainingList(`
+		WHERE t.account_id = ? OR t.device_id IN (SELECT id FROM devices WHERE account_id = ?)
+		ORDER BY t.started_at DESC LIMIT 200`, accountID, accountID)
+}
+
+func (h *Handler) trainingList(where string, args ...any) ([]trainingView, error) {
+	rows, err := h.DB.Query(`
+		SELECT t.id, t.client_id, t.device_id, COALESCE(t.account_id, ''),
+			t.started_at, t.ended_at, t.avg_bpm, t.max_bpm, t.sample_count
+		FROM trainings t `+where, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var list []trainingView
+	for rows.Next() {
+		item, err := scanTraining(rows)
+		if err != nil {
+			return nil, err
+		}
+		list = append(list, item)
+	}
+	return list, rows.Err()
+}
+
+func (h *Handler) training(id string) (trainingView, []sampleView, error) {
+	var item trainingView
+	var started, ended time.Time
+	var avg, maxBPM sql.NullInt64
+	var raw []byte
+	err := h.DB.QueryRow(`
+		SELECT id, client_id, device_id, COALESCE(account_id, ''),
+			started_at, ended_at, avg_bpm, max_bpm, sample_count, samples_json
+		FROM trainings WHERE id = ?`, id).
+		Scan(&item.ID, &item.ClientID, &item.DeviceID, &item.AccountID, &started, &ended, &avg, &maxBPM, &item.SampleTotal, &raw)
+	if err != nil {
+		return trainingView{}, nil, err
+	}
+	item.Started = formatTime(started)
+	item.Ended = formatTime(ended)
+	item.Duration = formatDuration(ended.Sub(started))
+	item.Avg = formatNullInt(avg)
+	item.Max = formatNullInt(maxBPM)
+	item.Samples = strconv.Itoa(item.SampleTotal)
+	var decoded []struct {
+		At  string `json:"t"`
+		BPM int    `json:"bpm"`
+	}
+	if err := json.Unmarshal(raw, &decoded); err != nil {
+		return item, nil, err
+	}
+	limit := len(decoded)
+	if limit > 120 {
+		item.Truncated = true
+		limit = 120
+	}
+	samples := make([]sampleView, 0, limit)
+	for _, sample := range decoded[:limit] {
+		samples = append(samples, sampleView{At: sample.At, BPM: sample.BPM})
+	}
+	return item, samples, nil
+}
+
+func (h *Handler) versionMix() ([]versionView, error) {
+	rows, err := h.DB.Query(`
+		SELECT COALESCE(app_version, ''), app_build, COUNT(*)
+		FROM devices
+		GROUP BY app_version, app_build
+		ORDER BY COUNT(*) DESC, app_build DESC
+		LIMIT 12`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var list []versionView
+	for rows.Next() {
+		var version string
+		var build sql.NullInt64
+		var count int
+		if err := rows.Scan(&version, &build, &count); err != nil {
+			return nil, err
+		}
+		list = append(list, versionView{Label: versionLabel(version, build), Count: count})
+	}
+	return list, rows.Err()
+}
+
+type trainingScanner interface {
+	Scan(dest ...any) error
+}
+
+func scanTraining(row trainingScanner) (trainingView, error) {
+	var item trainingView
+	var started, ended time.Time
+	var avg, maxBPM sql.NullInt64
+	var samples int
+	err := row.Scan(&item.ID, &item.ClientID, &item.DeviceID, &item.AccountID, &started, &ended, &avg, &maxBPM, &samples)
+	if err != nil {
+		return trainingView{}, err
+	}
+	item.Started = formatTime(started)
+	item.Ended = formatTime(ended)
+	item.Duration = formatDuration(ended.Sub(started))
+	item.Avg = formatNullInt(avg)
+	item.Max = formatNullInt(maxBPM)
+	item.Samples = strconv.Itoa(samples)
+	item.SampleTotal = samples
+	return item, nil
+}
+
+func versionLabel(version string, build sql.NullInt64) string {
+	if version == "" && !build.Valid {
+		return "unknown"
+	}
+	if build.Valid {
+		if version == "" {
+			return fmt.Sprintf("build %d", build.Int64)
+		}
+		return fmt.Sprintf("%s (%d)", version, build.Int64)
+	}
+	return version
+}
+
+func formatTime(value time.Time) string {
+	if value.IsZero() {
+		return "—"
+	}
+	return value.UTC().Format("2006-01-02 15:04") + " UTC"
+}
+
+func formatNullTime(value sql.NullTime) string {
+	if !value.Valid {
+		return "—"
+	}
+	return formatTime(value.Time)
+}
+
+func formatNullInt(value sql.NullInt64) string {
+	if !value.Valid {
+		return "—"
+	}
+	return strconv.FormatInt(value.Int64, 10)
+}
+
+func formatDuration(d time.Duration) string {
+	if d < 0 {
+		d = 0
+	}
+	d = d.Round(time.Second)
+	hours := int(d / time.Hour)
+	minutes := int(d%time.Hour) / int(time.Minute)
+	seconds := int(d%time.Minute) / int(time.Second)
+	if hours > 0 {
+		return fmt.Sprintf("%dh %02dm", hours, minutes)
+	}
+	return fmt.Sprintf("%dm %02ds", minutes, seconds)
+}
+
+func csrfFrom(r *http.Request) string {
+	if value, ok := r.Context().Value(ctxCSRF).(string); ok {
+		return value
+	}
+	return ""
+}
+
+func adminIDFrom(r *http.Request) string {
+	if value, ok := r.Context().Value(ctxAdminID).(string); ok {
+		return value
+	}
+	return ""
+}
+
+func readSessionCookie(r *http.Request) string {
+	if cookie, err := r.Cookie("__Host-fch_admin"); err == nil && cookie.Value != "" {
+		return cookie.Value
+	}
+	if cookie, err := r.Cookie("fch_admin"); err == nil {
+		return cookie.Value
+	}
+	return ""
+}
+
+func clientIP(r *http.Request) string {
+	host := r.RemoteAddr
+	if i := strings.LastIndex(host, ":"); i > 0 {
+		return host[:i]
+	}
+	return host
+}

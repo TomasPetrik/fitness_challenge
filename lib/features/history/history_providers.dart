@@ -1,3 +1,5 @@
+import 'package:fitness_challenge/features/backend/backend_providers.dart';
+import 'package:fitness_challenge/features/backend/data/uploading_training_history_repository.dart';
 import 'package:fitness_challenge/features/history/data/file_training_history_repository.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/history/domain/training_history_repository.dart';
@@ -7,7 +9,12 @@ import 'package:path_provider/path_provider.dart';
 final trainingHistoryRepositoryProvider = Provider<TrainingHistoryRepository>((
   Ref ref,
 ) {
-  return FileTrainingHistoryRepository(getApplicationDocumentsDirectory);
+  return UploadingTrainingHistoryRepository(
+    inner: FileTrainingHistoryRepository(getApplicationDocumentsDirectory),
+    upload: (SavedTraining training) {
+      return ref.read(fitnessApiProvider).upload(<SavedTraining>[training]);
+    },
+  );
 });
 
 final trainingHistoryProvider = FutureProvider<List<SavedTraining>>((Ref ref) {

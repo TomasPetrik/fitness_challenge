@@ -1,0 +1,34 @@
+{{template "header" .}}
+<div class="split">
+  <aside class="master">
+    <div class="master-head">
+      <h1>App versions</h1>
+      <p>Confirm policy change</p>
+    </div>
+  </aside>
+  <section class="detail">
+    <div class="detail-head">
+      <h2>Confirm {{.Platform}}</h2>
+      <p>Minimum {{.Min}} · latest {{.Latest}}</p>
+    </div>
+    <div class="detail-body">
+      <div class="card">
+        <p>This would currently block <strong>{{.Blocked}}</strong> device(s) on a known build below the minimum. Builds between the minimum and latest still open the app and see a dismissible update prompt.</p>
+        <form method="post" action="/admin/app-versions">
+          <input type="hidden" name="csrf" value="{{.CSRF}}">
+          <input type="hidden" name="platform" value="{{.Platform}}">
+          <input type="hidden" name="min_supported_build" value="{{.Min}}">
+          <input type="hidden" name="latest_build" value="{{.Latest}}">
+          <input type="hidden" name="update_url" value="{{.URL}}">
+          <input type="hidden" name="message" value="{{.Message}}">
+          <input type="hidden" name="confirm" value="1">
+          <div class="btn-row">
+            <button type="submit">Confirm and save</button>
+            <a class="btn outline" href="/admin/app-versions/{{.Platform}}">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+</div>
+{{template "footer" .}}
