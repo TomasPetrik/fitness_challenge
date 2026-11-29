@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:fitness_challenge/features/app_update/presentation/update_prompt.dart';
+import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -10,29 +13,32 @@ class DashboardPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Fitness Challenge')),
       body: ListView(
-        children: const <Widget>[
-          UpdateAvailableBanner(),
-          _FeatureTile(
-            title: 'Training',
-            detail: 'Record a session, then review the full chart',
-            route: '/training',
+        children: <Widget>[
+          const UpdateAvailableBanner(),
+          ListTile(
+            title: const Text('Training'),
+            subtitle: const Text(
+              'Record a session, then review the full chart',
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => unawaited(_chooseTraining(context)),
           ),
-          _FeatureTile(
+          const _FeatureTile(
             title: 'Heart rate',
             detail: 'Chest strap and the live five-minute chart',
             route: '/heart-rate',
           ),
-          _FeatureTile(
+          const _FeatureTile(
             title: 'Timer',
             detail: 'Work and rest rounds, countdown, and stopwatch',
             route: '/timer',
           ),
-          _FeatureTile(
+          const _FeatureTile(
             title: 'History',
             detail: 'Saved trainings and heart-rate export',
             route: '/history',
           ),
-          _FeatureTile(
+          const _FeatureTile(
             title: 'Settings',
             detail: 'Sound, vibration, countdown, and this device',
             route: '/device',
@@ -41,6 +47,36 @@ class DashboardPage extends StatelessWidget {
       ),
     );
   }
+}
+
+Future<void> _chooseTraining(BuildContext context) async {
+  final kind = await showDialog<TrainingKind>(
+    context: context,
+    builder: (BuildContext context) {
+      return AlertDialog(
+        title: const Text('Choose training'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(TrainingKind.gold),
+              child: const Text('Fitness Challenge Gold'),
+            ),
+            const SizedBox(height: 12),
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(TrainingKind.emom),
+              child: const Text('EMOM'),
+            ),
+          ],
+        ),
+      );
+    },
+  );
+  if (kind == null || !context.mounted) {
+    return;
+  }
+  unawaited(context.push('/training', extra: kind));
 }
 
 class _FeatureTile extends StatelessWidget {

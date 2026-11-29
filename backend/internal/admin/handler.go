@@ -258,9 +258,9 @@ type deviceView struct {
 }
 
 type trainingView struct {
-	ID, ClientID, DeviceID, AccountID, Started, Ended, Duration, Deleted string
-	Avg, Max, Samples                                                    string
-	SampleTotal                                                          int
+	ID, ClientID, DeviceID, AccountID, Name, Started, Ended, Duration, Deleted string
+	Avg, Max, Samples                                                          string
+	SampleTotal                                                                int
 }
 
 // heartRateChart is the payload for the same summary chart the app paints
@@ -413,7 +413,7 @@ func (h *Handler) trainingsForAccount(accountID string) ([]trainingView, error) 
 func (h *Handler) trainingList(where string, args ...any) ([]trainingView, error) {
 	rows, err := h.DB.Query(`
 		SELECT t.id, t.client_id, t.device_id, COALESCE(t.account_id, ''),
-			t.started_at, t.ended_at, t.avg_bpm, t.max_bpm, t.sample_count, t.deleted_at
+			t.started_at, t.ended_at, t.avg_bpm, t.max_bpm, t.sample_count, t.kind, t.deleted_at
 		FROM trainings t `+where, args...)
 	if err != nil {
 		return nil, err
@@ -436,11 +436,12 @@ func (h *Handler) training(id string) (trainingView, template.JS, error) {
 	var avg, maxBPM sql.NullInt64
 	var raw []byte
 	var deletedAt sql.NullTime
+	var kind string
 	err := h.DB.QueryRow(`
 		SELECT id, client_id, device_id, COALESCE(account_id, ''),
-			started_at, ended_at, avg_bpm, max_bpm, sample_count, samples_json, deleted_at
+			started_at, ended_at, avg_bpm, max_bpm, sample_count, samples_json, kind, deleted_at
 		FROM trainings WHERE id = ?`, id).
-		Scan(&item.ID, &item.ClientID, &item.DeviceID, &item.AccountID, &started, &ended, &avg, &maxBPM, &item.SampleTotal, &raw, &deletedAt)
+		Scan(&item.ID, &item.ClientID, &item.DeviceID, &item.AccountID, &started, &ended, &avg, &maxBPM, &item.SampleTotal, &raw, &kind, &deletedAt)
 	if err != nil {
 		return trainingView{}, "", err
 	}
@@ -450,6 +451,7 @@ func (h *Handler) training(id string) (trainingView, template.JS, error) {
 	item.Avg = formatNullInt(avg)
 	item.Max = formatNullInt(maxBPM)
 	item.Samples = strconv.Itoa(item.SampleTotal)
+	item.Name = trainingName(kind)
 	item.Deleted = deletedLabel(deletedAt)
 	chart, err := heartRateChartJSON(started, ended, raw)
 	if err != nil {
@@ -526,8 +528,9 @@ func scanTraining(row trainingScanner) (trainingView, error) {
 	var started, ended time.Time
 	var avg, maxBPM sql.NullInt64
 	var samples int
+	var kind string
 	var deletedAt sql.NullTime
-	err := row.Scan(&item.ID, &item.ClientID, &item.DeviceID, &item.AccountID, &started, &ended, &avg, &maxBPM, &samples, &deletedAt)
+	err := row.Scan(&item.ID, &item.ClientID, &item.DeviceID, &item.AccountID, &started, &ended, &avg, &maxBPM, &samples, &kind, &deletedAt)
 	if err != nil {
 		return trainingView{}, err
 	}
@@ -538,8 +541,16 @@ func scanTraining(row trainingScanner) (trainingView, error) {
 	item.Max = formatNullInt(maxBPM)
 	item.Samples = strconv.Itoa(samples)
 	item.SampleTotal = samples
+	item.Name = trainingName(kind)
 	item.Deleted = deletedLabel(deletedAt)
 	return item, nil
+}
+
+func trainingName(kind string) string {
+	if kind == "emom" {
+		return "EMOM"
+	}
+	return "Fitness Challenge Gold"
 }
 
 func versionLabel(version string, build sql.NullInt64) string {

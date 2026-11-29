@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_measurement.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/heart_rate_providers.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
+import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/history/history_providers.dart';
 import 'package:fitness_challenge/features/training_session/presentation/state/training_session_state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -36,7 +37,10 @@ class TrainingSessionController extends Notifier<TrainingSessionState> {
         .listen(_record);
   }
 
-  Future<void> stop() async {
+  Future<void> stop({
+    int exerciseCount = 0,
+    TrainingKind kind = TrainingKind.gold,
+  }) async {
     final current = state;
     if (current is! TrainingSessionRecording) {
       return;
@@ -48,6 +52,7 @@ class TrainingSessionController extends Notifier<TrainingSessionState> {
       startedAt: current.startedAt,
       endedAt: endedAt,
       samples: current.samples,
+      kind: kind,
     );
     await ref.read(trainingHistoryRepositoryProvider).save(saved);
     ref.invalidate(trainingHistoryProvider);
@@ -55,7 +60,25 @@ class TrainingSessionController extends Notifier<TrainingSessionState> {
       startedAt: current.startedAt,
       endedAt: endedAt,
       samples: current.samples,
+      exerciseCount: exerciseCount,
+      kind: kind,
     );
+  }
+
+  Future<void> saveExerciseReps(List<int?> exerciseReps) async {
+    final current = state;
+    if (current is! TrainingSessionFinished) {
+      return;
+    }
+    final saved = SavedTraining.recorded(
+      startedAt: current.startedAt,
+      endedAt: current.endedAt,
+      samples: current.samples,
+      exerciseReps: exerciseReps,
+      kind: current.kind,
+    );
+    await ref.read(trainingHistoryRepositoryProvider).save(saved);
+    ref.invalidate(trainingHistoryProvider);
   }
 
   void _record(HeartRateMeasurement measurement) {

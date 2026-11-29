@@ -1,27 +1,57 @@
 import 'dart:async';
 
+import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_measurement.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_monitor_controller.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_monitor_state.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_profile.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/widgets/current_heart_rate.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/widgets/heart_rate_chart.dart';
+import 'package:fitness_challenge/features/heart_rate_monitor/presentation/widgets/heart_rate_skeleton.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
+import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/history/presentation/widgets/training_export_menu.dart';
 import 'package:fitness_challenge/features/timer/domain/advanced_timer.dart';
 import 'package:fitness_challenge/features/timer/presentation/state/advanced_timer_controller.dart';
 import 'package:fitness_challenge/features/timer/presentation/widgets/timer_controls.dart';
 import 'package:fitness_challenge/features/training_session/presentation/state/training_session_controller.dart';
 import 'package:fitness_challenge/features/training_session/presentation/state/training_session_state.dart';
+import 'package:fitness_challenge/features/training_session/presentation/widgets/exercise_reps_form.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/training_summary_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-class TrainingSessionPage extends ConsumerWidget {
-  const TrainingSessionPage({super.key});
+class TrainingSessionPage extends ConsumerStatefulWidget {
+  const TrainingSessionPage({required this.kind, super.key});
+
+  final TrainingKind kind;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TrainingSessionPage> createState() =>
+      _TrainingSessionPageState();
+}
+
+class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final timer = ref.read(advancedTimerProvider);
+      if (!timer.canEdit) {
+        return;
+      }
+      ref
+          .read(advancedTimerProvider.notifier)
+          .setMode(
+            widget.kind == TrainingKind.emom
+                ? AdvancedTimerMode.emom
+                : AdvancedTimerMode.interval,
+          );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final timer = ref.watch(advancedTimerProvider);
     final session = ref.watch(trainingSessionProvider);
     final heart = ref.watch(heartRateMonitorProvider);
@@ -35,7 +65,16 @@ class TrainingSessionPage extends ConsumerWidget {
       if (next.segment == TimerSegment.finished &&
           previous?.segment != TimerSegment.finished &&
           recording is TrainingSessionRecording) {
-        unawaited(ref.read(trainingSessionProvider.notifier).stop());
+        unawaited(
+          ref
+              .read(trainingSessionProvider.notifier)
+              .stop(
+                exerciseCount: next.mode == AdvancedTimerMode.emom
+                    ? next.exerciseCount
+                    : 0,
+                kind: widget.kind,
+              ),
+        );
       }
     });
     return Scaffold(
@@ -56,6 +95,14 @@ class TrainingSessionPage extends ConsumerWidget {
         padding: const EdgeInsets.all(16),
         children: <Widget>[
           Text(
+            'Total ${timerClock(timer.sessionLength)}',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: 8),
+          TimerSessionProgress(progress: timer.sessionProgress(now)),
+          const SizedBox(height: 8),
+          Text(
             timerClock(timer.shown(now)),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.displayLarge,
@@ -65,39 +112,90 @@ class TrainingSessionPage extends ConsumerWidget {
           Row(
             children: <Widget>[
               FilledButton(
-                onPressed: () => _startOrPause(ref),
+                onPressed: () => _startOrPause(),
                 child: Text(timer.running ? 'Pause' : 'Start'),
               ),
               const SizedBox(width: 12),
               FilledButton(
-                onPressed: () => unawaited(_confirmReset(context, ref)),
+                onPressed: () => unawaited(_confirmReset(context)),
                 child: const Text('Reset'),
               ),
             ],
           ),
           const SizedBox(height: 16),
-          TimerSpanStepper(
-            label: 'Work',
-            value: timer.work,
-            enabled: timer.canEdit,
-            onChanged: ref.read(advancedTimerProvider.notifier).setWork,
-          ),
-          TimerSpanStepper(
-            label: 'Rest',
-            value: timer.rest,
-            enabled: timer.canEdit,
-            onChanged: ref.read(advancedTimerProvider.notifier).setRest,
-          ),
-          TimerRoundStepper(
-            rounds: timer.rounds,
-            enabled: timer.canEdit,
-            onChanged: ref.read(advancedTimerProvider.notifier).setRounds,
-          ),
+          if (widget.kind == TrainingKind.emom) ...<Widget>[
+            TimerCountStepper(
+              label: 'Exercises',
+              value: timer.exerciseCount,
+              enabled: timer.canEdit,
+              onChanged: ref
+                  .read(advancedTimerProvider.notifier)
+                  .setExerciseCount,
+            ),
+            TimerCountStepper(
+              label: 'EMOMs each',
+              value: timer.emomsPerExercise,
+              enabled: timer.canEdit,
+              onChanged: ref
+                  .read(advancedTimerProvider.notifier)
+                  .setEmomsPerExercise,
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Break between exercises'),
+              value: timer.exerciseBreak > Duration.zero,
+              onChanged: timer.canEdit
+                  ? (bool enabled) {
+                      ref
+                          .read(advancedTimerProvider.notifier)
+                          .setExerciseBreak(
+                            enabled
+                                ? const Duration(seconds: 15)
+                                : Duration.zero,
+                          );
+                    }
+                  : null,
+            ),
+            if (timer.exerciseBreak > Duration.zero)
+              TimerSpanStepper(
+                label: 'Break',
+                value: timer.exerciseBreak,
+                enabled: timer.canEdit,
+                onChanged: ref
+                    .read(advancedTimerProvider.notifier)
+                    .setExerciseBreak,
+              ),
+          ] else ...<Widget>[
+            TimerSpanStepper(
+              label: 'Work',
+              value: timer.work,
+              enabled: timer.canEdit,
+              onChanged: ref.read(advancedTimerProvider.notifier).setWork,
+            ),
+            TimerSpanStepper(
+              label: 'Rest',
+              value: timer.rest,
+              enabled: timer.canEdit,
+              onChanged: ref.read(advancedTimerProvider.notifier).setRest,
+            ),
+            TimerRoundStepper(
+              rounds: timer.rounds,
+              enabled: timer.canEdit,
+              onChanged: ref.read(advancedTimerProvider.notifier).setRounds,
+            ),
+          ],
           const SizedBox(height: 16),
-          if (heart is HeartRateMonitorLive)
+          if (heart is HeartRateMonitorChecking ||
+              heart is HeartRateMonitorScanning ||
+              heart is HeartRateMonitorConnecting ||
+              (heart is HeartRateMonitorLive && heart.session.latest == null))
+            const HeartRateSkeleton(showReadout: true)
+          else if (heart is HeartRateMonitorLive)
             _LiveHeartRate(state: heart)
           else
-            _ConnectStrap(onFind: () => context.push('/heart-rate/devices')),
+            _UnavailableHeartRate(
+              onFind: () => context.push('/heart-rate/devices'),
+            ),
           if (finished != null) ...<Widget>[
             const SizedBox(height: 16),
             const Text('Training finished.'),
@@ -110,21 +208,36 @@ class TrainingSessionPage extends ConsumerWidget {
               startedAt: finished.startedAt,
               endedAt: finished.endedAt,
             ),
+            if (widget.kind == TrainingKind.emom &&
+                finished.exerciseCount > 0) ...<Widget>[
+              const SizedBox(height: 16),
+              ExerciseRepsForm(
+                exerciseCount: finished.exerciseCount,
+                onSave: (List<int?> reps) {
+                  return ref
+                      .read(trainingSessionProvider.notifier)
+                      .saveExerciseReps(reps);
+                },
+              ),
+            ],
           ],
         ],
       ),
     );
   }
 
-  void _startOrPause(WidgetRef ref) {
+  void _startOrPause() {
     final timer = ref.read(advancedTimerProvider);
     final timerNotifier = ref.read(advancedTimerProvider.notifier);
     if (timer.running) {
       timerNotifier.pause();
       return;
     }
-    if (timer.canEdit && timer.mode != AdvancedTimerMode.interval) {
-      timerNotifier.setMode(AdvancedTimerMode.interval);
+    final wanted = widget.kind == TrainingKind.emom
+        ? AdvancedTimerMode.emom
+        : AdvancedTimerMode.interval;
+    if (timer.canEdit && timer.mode != wanted) {
+      timerNotifier.setMode(wanted);
     }
     timerNotifier.start();
     if (ref.read(trainingSessionProvider) is! TrainingSessionRecording) {
@@ -132,7 +245,7 @@ class TrainingSessionPage extends ConsumerWidget {
     }
   }
 
-  Future<void> _confirmReset(BuildContext context, WidgetRef ref) async {
+  Future<void> _confirmReset(BuildContext context) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (BuildContext context) {
@@ -155,9 +268,15 @@ class TrainingSessionPage extends ConsumerWidget {
       },
     );
     if ((confirmed ?? false) && context.mounted) {
+      final timer = ref.read(advancedTimerProvider);
+      final exerciseCount = timer.mode == AdvancedTimerMode.emom
+          ? timer.exerciseCount
+          : 0;
       ref.read(advancedTimerProvider.notifier).reset();
       if (ref.read(trainingSessionProvider) is TrainingSessionRecording) {
-        await ref.read(trainingSessionProvider.notifier).stop();
+        await ref
+            .read(trainingSessionProvider.notifier)
+            .stop(exerciseCount: exerciseCount, kind: widget.kind);
       }
     }
   }
@@ -184,21 +303,41 @@ class _LiveHeartRate extends ConsumerWidget {
   }
 }
 
-class _ConnectStrap extends StatelessWidget {
-  const _ConnectStrap({required this.onFind});
+class _UnavailableHeartRate extends ConsumerWidget {
+  const _UnavailableHeartRate({required this.onFind});
 
   final VoidCallback onFind;
 
   @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Stack(
+      alignment: Alignment.center,
       children: <Widget>[
-        const Text(
-          'Connect a chest strap first to see heart rate during training.',
+        IgnorePointer(
+          child: HeartRateChart(
+            samples: const <HeartRateMeasurement>[],
+            zones: ref.watch(heartRateZonesProvider),
+            style: HeartRateChartStyle.mask,
+          ),
         ),
-        const SizedBox(height: 12),
-        FilledButton(onPressed: onFind, child: const Text('Find a strap')),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              const Text(
+                'Connect a chest strap first to see heart rate during training.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Colors.white),
+              ),
+              const SizedBox(height: 12),
+              FilledButton(
+                onPressed: onFind,
+                child: const Text('Find a strap'),
+              ),
+            ],
+          ),
+        ),
       ],
     );
   }

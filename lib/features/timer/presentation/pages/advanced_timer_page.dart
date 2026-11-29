@@ -31,6 +31,7 @@ class AdvancedTimerPage extends ConsumerWidget {
                 value: AdvancedTimerMode.stopwatch,
                 label: Text('Stopwatch'),
               ),
+              ButtonSegment(value: AdvancedTimerMode.emom, label: Text('EMOM')),
             ],
             selected: <AdvancedTimerMode>{timer.mode},
             onSelectionChanged: timer.canEdit
@@ -40,7 +41,8 @@ class AdvancedTimerPage extends ConsumerWidget {
                 : null,
           ),
           const SizedBox(height: 24),
-          if (timer.mode == AdvancedTimerMode.interval) ...<Widget>[
+          if (timer.mode == AdvancedTimerMode.interval ||
+              timer.mode == AdvancedTimerMode.emom) ...<Widget>[
             Text(
               'Total ${timerClock(timer.sessionLength)}',
               textAlign: TextAlign.center,
@@ -83,7 +85,8 @@ class AdvancedTimerPage extends ConsumerWidget {
               ),
             ],
           ),
-          if (timer.mode != AdvancedTimerMode.stopwatch) ...<Widget>[
+          if (timer.mode == AdvancedTimerMode.interval ||
+              timer.mode == AdvancedTimerMode.countdown) ...<Widget>[
             const SizedBox(height: 24),
             TimerSpanStepper(
               label: timer.mode == AdvancedTimerMode.countdown
@@ -139,18 +142,40 @@ class AdvancedTimerPage extends ConsumerWidget {
               ],
             ),
           ],
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Sound'),
-            value: timer.sound,
-            onChanged: notifier.setSound,
-          ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Vibration'),
-            value: timer.vibrate,
-            onChanged: notifier.setVibrate,
-          ),
+          if (timer.mode == AdvancedTimerMode.emom) ...<Widget>[
+            const SizedBox(height: 24),
+            TimerCountStepper(
+              label: 'Exercises',
+              value: timer.exerciseCount,
+              enabled: timer.canEdit,
+              onChanged: notifier.setExerciseCount,
+            ),
+            TimerCountStepper(
+              label: 'EMOMs each',
+              value: timer.emomsPerExercise,
+              enabled: timer.canEdit,
+              onChanged: notifier.setEmomsPerExercise,
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Break between exercises'),
+              value: timer.exerciseBreak > Duration.zero,
+              onChanged: timer.canEdit
+                  ? (bool enabled) {
+                      notifier.setExerciseBreak(
+                        enabled ? const Duration(seconds: 15) : Duration.zero,
+                      );
+                    }
+                  : null,
+            ),
+            if (timer.exerciseBreak > Duration.zero)
+              TimerSpanStepper(
+                label: 'Break',
+                value: timer.exerciseBreak,
+                enabled: timer.canEdit,
+                onChanged: notifier.setExerciseBreak,
+              ),
+          ],
         ],
       ),
     );

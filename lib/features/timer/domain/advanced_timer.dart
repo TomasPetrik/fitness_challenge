@@ -1,4 +1,4 @@
-enum AdvancedTimerMode { interval, countdown, stopwatch }
+enum AdvancedTimerMode { interval, countdown, stopwatch, emom }
 
 enum TimerSegment { ready, intro, work, rest, finished }
 
@@ -12,6 +12,10 @@ final class AdvancedTimer {
     this.work = const Duration(minutes: 2),
     this.rest = const Duration(minutes: 2),
     this.rounds = 6,
+    this.exerciseCount = 1,
+    this.emomsPerExercise = defaultEmomsPerExercise,
+    this.exercise = 1,
+    this.exerciseBreak = Duration.zero,
     this.leadSeconds = 5,
     this.round = 1,
     this.segment = TimerSegment.ready,
@@ -27,6 +31,13 @@ final class AdvancedTimer {
 
   static const int minimumRounds = 1;
   static const int maximumRounds = 12;
+  static const int defaultEmomsPerExercise = 10;
+  static const int minimumExercises = 1;
+  static const int maximumExercises = 12;
+  static const int minimumEmoms = 1;
+  static const int maximumEmoms = 20;
+  static const Duration emomMinute = Duration(minutes: 1);
+  static const Duration maximumExerciseBreak = Duration(minutes: 5);
   static const int minimumLead = 3;
   static const int maximumLead = 10;
   static const Duration step = Duration(seconds: 5);
@@ -54,6 +65,10 @@ final class AdvancedTimer {
   final Duration work;
   final Duration rest;
   final int rounds;
+  final int exerciseCount;
+  final int emomsPerExercise;
+  final int exercise;
+  final Duration exerciseBreak;
   final int leadSeconds;
   final int round;
   final TimerSegment segment;
@@ -70,6 +85,11 @@ final class AdvancedTimer {
 
   /// Work for every round, rest only between rounds.
   Duration get sessionLength {
+    if (mode == AdvancedTimerMode.emom) {
+      final minutes = exerciseCount * emomsPerExercise;
+      final breaks = exerciseCount > 1 ? exerciseCount - 1 : 0;
+      return Duration(minutes: minutes) + (exerciseBreak * breaks);
+    }
     final rests = rounds > 1 ? rounds - 1 : 0;
     return Duration(
       microseconds: work.inMicroseconds * rounds + rest.inMicroseconds * rests,
@@ -79,7 +99,9 @@ final class AdvancedTimer {
   /// Share of [sessionLength] already spent. The opening countdown stays at 0.
   double sessionProgress(DateTime now) {
     final total = sessionLength.inMicroseconds;
-    if (total <= 0 || mode != AdvancedTimerMode.interval) {
+    if (total <= 0 ||
+        (mode != AdvancedTimerMode.interval &&
+            mode != AdvancedTimerMode.emom)) {
       return 0;
     }
     final elapsed = _sessionElapsed(now).inMicroseconds;
@@ -93,6 +115,9 @@ final class AdvancedTimer {
   }
 
   Duration _sessionElapsed(DateTime now) {
+    if (mode == AdvancedTimerMode.emom) {
+      return _emomElapsed(now);
+    }
     if (segment == TimerSegment.finished) {
       return sessionLength;
     }
@@ -109,6 +134,28 @@ final class AdvancedTimer {
     }
     final restDone = rest - remaining;
     return before + work + (restDone.isNegative ? Duration.zero : restDone);
+  }
+
+  Duration _emomElapsed(DateTime now) {
+    if (segment == TimerSegment.finished) {
+      return sessionLength;
+    }
+    if (segment != TimerSegment.work && segment != TimerSegment.rest) {
+      return Duration.zero;
+    }
+    final previous = exercise - 1;
+    var elapsed =
+        (emomMinute * (emomsPerExercise * previous)) +
+        (exerciseBreak * previous);
+    final remaining = display(now);
+    if (segment == TimerSegment.work) {
+      final intoMinute = emomMinute - remaining;
+      elapsed += emomMinute * (round - 1);
+      return elapsed + (intoMinute.isNegative ? Duration.zero : intoMinute);
+    }
+    elapsed += emomMinute * emomsPerExercise;
+    final intoBreak = exerciseBreak - remaining;
+    return elapsed + (intoBreak.isNegative ? Duration.zero : intoBreak);
   }
 
   Duration display(DateTime now) {
@@ -142,10 +189,17 @@ final class AdvancedTimer {
       work: work,
       rest: rest,
       rounds: rounds,
+      exerciseCount: exerciseCount,
+      emomsPerExercise: emomsPerExercise,
+      exerciseBreak: exerciseBreak,
       leadSeconds: leadSeconds,
       sound: sound,
       vibrate: vibrate,
-      held: next == AdvancedTimerMode.stopwatch ? Duration.zero : work,
+      held: next == AdvancedTimerMode.stopwatch
+          ? Duration.zero
+          : next == AdvancedTimerMode.emom
+          ? emomMinute
+          : work,
     );
   }
 
@@ -176,6 +230,41 @@ final class AdvancedTimer {
       return this;
     }
     return copyWith(leadSeconds: seconds.clamp(minimumLead, maximumLead));
+  }
+
+  AdvancedTimer changeExerciseCount(int next) {
+    if (!canEdit || mode != AdvancedTimerMode.emom) {
+      return this;
+    }
+    return copyWith(
+      exerciseCount: next.clamp(minimumExercises, maximumExercises),
+    );
+  }
+
+  AdvancedTimer changeEmomsPerExercise(int next) {
+    if (!canEdit || mode != AdvancedTimerMode.emom) {
+      return this;
+    }
+    return copyWith(emomsPerExercise: next.clamp(minimumEmoms, maximumEmoms));
+  }
+
+  AdvancedTimer changeExerciseBreak(Duration next) {
+    if (!canEdit || mode != AdvancedTimerMode.emom) {
+      return this;
+    }
+    if (next <= Duration.zero) {
+      return copyWith(exerciseBreak: Duration.zero);
+    }
+    final stepSeconds = step.inSeconds;
+    var seconds = next.inSeconds.clamp(
+      minimumSpan.inSeconds,
+      maximumExerciseBreak.inSeconds,
+    );
+    seconds -= seconds % stepSeconds;
+    if (seconds < minimumSpan.inSeconds) {
+      seconds = minimumSpan.inSeconds;
+    }
+    return copyWith(exerciseBreak: Duration(seconds: seconds));
   }
 
   AdvancedTimer toggleSound() => copyWith(sound: !sound);
@@ -247,10 +336,17 @@ final class AdvancedTimer {
       work: work,
       rest: rest,
       rounds: rounds,
+      exerciseCount: exerciseCount,
+      emomsPerExercise: emomsPerExercise,
+      exerciseBreak: exerciseBreak,
       leadSeconds: leadSeconds,
       sound: sound,
       vibrate: vibrate,
-      held: mode == AdvancedTimerMode.stopwatch ? Duration.zero : work,
+      held: mode == AdvancedTimerMode.stopwatch
+          ? Duration.zero
+          : mode == AdvancedTimerMode.emom
+          ? emomMinute
+          : work,
     );
   }
 
@@ -260,9 +356,12 @@ final class AdvancedTimer {
     }
     var current = this;
     var guard = 0;
+    final guardLimit = mode == AdvancedTimerMode.emom
+        ? exerciseCount * emomsPerExercise + exerciseCount + 4
+        : maximumRounds * 2 + 4;
     while (current.segmentEndsAt != null &&
         !now.isBefore(current.segmentEndsAt!) &&
-        guard < maximumRounds * 2 + 4) {
+        guard < guardLimit) {
       current = current._advance();
       guard++;
     }
@@ -271,6 +370,9 @@ final class AdvancedTimer {
 
   AdvancedTimer _advance() {
     final endedAt = segmentEndsAt!;
+    if (mode == AdvancedTimerMode.emom) {
+      return _advanceEmom(endedAt);
+    }
     if (segment == TimerSegment.intro) {
       return copyWith(
         segment: TimerSegment.work,
@@ -306,6 +408,62 @@ final class AdvancedTimer {
     );
   }
 
+  AdvancedTimer _advanceEmom(DateTime endedAt) {
+    if (segment == TimerSegment.intro) {
+      return copyWith(
+        segment: TimerSegment.work,
+        exercise: 1,
+        round: 1,
+        held: emomMinute,
+        segmentEndsAt: endedAt.add(emomMinute),
+        spokenCues: const <String>[],
+      );
+    }
+    if (segment == TimerSegment.rest) {
+      return copyWith(
+        segment: TimerSegment.work,
+        exercise: exercise + 1,
+        round: 1,
+        held: emomMinute,
+        segmentEndsAt: endedAt.add(emomMinute),
+        spokenCues: const <String>[],
+      );
+    }
+    if (round < emomsPerExercise) {
+      return copyWith(
+        round: round + 1,
+        held: emomMinute,
+        segmentEndsAt: endedAt.add(emomMinute),
+        spokenCues: const <String>[],
+      );
+    }
+    if (exercise >= exerciseCount) {
+      return copyWith(
+        running: false,
+        segment: TimerSegment.finished,
+        held: Duration.zero,
+        clearSegmentEndsAt: true,
+        spokenCues: const <String>[],
+      );
+    }
+    if (exerciseBreak > Duration.zero) {
+      return copyWith(
+        segment: TimerSegment.rest,
+        held: exerciseBreak,
+        segmentEndsAt: endedAt.add(exerciseBreak),
+        spokenCues: const <String>[],
+      );
+    }
+    return copyWith(
+      segment: TimerSegment.work,
+      exercise: exercise + 1,
+      round: 1,
+      held: emomMinute,
+      segmentEndsAt: endedAt.add(emomMinute),
+      spokenCues: const <String>[],
+    );
+  }
+
   TimerStep _withCues(AdvancedTimer timer, DateTime now) {
     if (timer.segment == TimerSegment.finished) {
       return TimerStep(timer, phrases: const <String>['finish']);
@@ -334,15 +492,25 @@ final class AdvancedTimer {
       return _unspoken('intro-$second', _numberWord(second));
     }
     if (segment == TimerSegment.rest) {
-      if (second == rest.inSeconds) {
-        return _unspoken('relax-$round', 'relax');
+      final span = mode == AdvancedTimerMode.emom ? exerciseBreak : rest;
+      if (second == span.inSeconds) {
+        return _unspoken('relax-$exercise-$round', 'relax');
       }
-      if (second >= 1 && second <= leadSeconds && second < rest.inSeconds) {
-        return _unspoken('rest-$round-$second', _numberWord(second));
+      if (second >= 1 && second <= leadSeconds && second < span.inSeconds) {
+        return _unspoken('rest-$exercise-$round-$second', _numberWord(second));
       }
       return const <_Cue>[];
     }
     if (segment != TimerSegment.work) {
+      return const <_Cue>[];
+    }
+    if (mode == AdvancedTimerMode.emom) {
+      if (second == emomMinute.inSeconds) {
+        return _unspoken('go-$exercise-$round', 'go');
+      }
+      if (second >= 1 && second <= 3) {
+        return _unspoken('end-$exercise-$round-$second', _numberWord(second));
+      }
       return const <_Cue>[];
     }
     if (second == work.inSeconds) {
@@ -403,6 +571,10 @@ final class AdvancedTimer {
     Duration? work,
     Duration? rest,
     int? rounds,
+    int? exerciseCount,
+    int? emomsPerExercise,
+    int? exercise,
+    Duration? exerciseBreak,
     int? leadSeconds,
     int? round,
     TimerSegment? segment,
@@ -422,6 +594,10 @@ final class AdvancedTimer {
       work: work ?? this.work,
       rest: rest ?? this.rest,
       rounds: rounds ?? this.rounds,
+      exerciseCount: exerciseCount ?? this.exerciseCount,
+      emomsPerExercise: emomsPerExercise ?? this.emomsPerExercise,
+      exercise: exercise ?? this.exercise,
+      exerciseBreak: exerciseBreak ?? this.exerciseBreak,
       leadSeconds: leadSeconds ?? this.leadSeconds,
       round: round ?? this.round,
       segment: segment ?? this.segment,

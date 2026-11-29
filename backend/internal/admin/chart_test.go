@@ -72,6 +72,7 @@ func TestTrainingPageRendersChart(t *testing.T) {
 			Started:  "2026-11-29 11:55 UTC",
 			Ended:    "2026-11-29 11:56 UTC",
 			Duration: "0m 21s",
+			Name:     "EMOM",
 			Avg:      "53",
 			Max:      "56",
 			Samples:  "21",

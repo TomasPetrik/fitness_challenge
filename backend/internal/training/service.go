@@ -16,6 +16,8 @@ type Listed struct {
 	EndedAt   time.Time
 	DeletedAt sql.NullTime
 	Samples   json.RawMessage
+	Reps      json.RawMessage
+	Kind      string
 }
 
 const maxBatch = 50
@@ -32,6 +34,8 @@ type Record struct {
 	EndedAt   time.Time
 	Deleted   bool
 	Samples   []Sample
+	Reps      json.RawMessage
+	Kind      string
 }
 
 type Service struct {
@@ -40,7 +44,7 @@ type Service struct {
 
 func (s *Service) List(ctx context.Context, deviceID string) ([]Listed, error) {
 	rows, err := s.DB.QueryContext(ctx, `
-		SELECT client_id, started_at, ended_at, deleted_at, samples_json
+		SELECT client_id, started_at, ended_at, deleted_at, samples_json, reps_json, kind
 		FROM trainings
 		WHERE device_id = ?
 		ORDER BY started_at DESC`, deviceID)
@@ -51,7 +55,7 @@ func (s *Service) List(ctx context.Context, deviceID string) ([]Listed, error) {
 	var list []Listed
 	for rows.Next() {
 		var item Listed
-		if err := rows.Scan(&item.ClientID, &item.StartedAt, &item.EndedAt, &item.DeletedAt, &item.Samples); err != nil {
+		if err := rows.Scan(&item.ClientID, &item.StartedAt, &item.EndedAt, &item.DeletedAt, &item.Samples, &item.Reps, &item.Kind); err != nil {
 			return nil, err
 		}
 		if len(item.Samples) == 0 {
@@ -92,11 +96,19 @@ func (s *Service) Save(ctx context.Context, deviceID, accountID string, records 
 		if record.Deleted {
 			deletedAt = time.Now().UTC()
 		}
+		var reps any
+		if len(record.Reps) > 0 {
+			encoded, err := json.Marshal(record.Reps)
+			if err != nil {
+				return 0, err
+			}
+			reps = encoded
+		}
 		res, err := tx.ExecContext(ctx, `
 			INSERT INTO trainings (
 				id, client_id, device_id, account_id, started_at, ended_at,
-				avg_bpm, max_bpm, sample_count, samples_json, deleted_at
-			) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) AS new
+				avg_bpm, max_bpm, sample_count, samples_json, deleted_at, reps_json, kind
+			) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) AS new
 			ON DUPLICATE KEY UPDATE
 				account_id = new.account_id,
 				started_at = new.started_at,
@@ -105,9 +117,11 @@ func (s *Service) Save(ctx context.Context, deviceID, accountID string, records 
 				max_bpm = new.max_bpm,
 				sample_count = new.sample_count,
 				samples_json = new.samples_json,
-				deleted_at = COALESCE(trainings.deleted_at, new.deleted_at)`,
+				deleted_at = COALESCE(trainings.deleted_at, new.deleted_at),
+				reps_json = COALESCE(new.reps_json, trainings.reps_json),
+				kind = new.kind`,
 			uuid.Must(uuid.NewV7()).String(), record.ClientID, deviceID, account,
-			record.StartedAt.UTC(), record.EndedAt.UTC(), avg, maxBPM, len(record.Samples), payload, deletedAt)
+			record.StartedAt.UTC(), record.EndedAt.UTC(), avg, maxBPM, len(record.Samples), payload, deletedAt, reps, normalizeKind(record.Kind))
 		if err != nil {
 			return 0, err
 		}
@@ -136,7 +150,25 @@ func validate(record Record) error {
 			return fmt.Errorf("invalid_training")
 		}
 	}
+	if len(record.Reps) > 0 {
+		var reps []*int
+		if err := json.Unmarshal(record.Reps, &reps); err != nil || len(reps) > 12 {
+			return fmt.Errorf("invalid_training")
+		}
+		for _, value := range reps {
+			if value != nil && (*value < 0 || *value > 999) {
+				return fmt.Errorf("invalid_training")
+			}
+		}
+	}
 	return nil
+}
+
+func normalizeKind(kind string) string {
+	if kind == "emom" {
+		return "emom"
+	}
+	return "gold"
 }
 
 func summarize(samples []Sample) (payload []byte, avg any, maxBPM any, err error) {

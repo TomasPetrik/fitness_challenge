@@ -1,4 +1,5 @@
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_measurement.dart';
+import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 
 /// One finished training kept for history and export.
 final class SavedTraining {
@@ -7,6 +8,8 @@ final class SavedTraining {
     required this.startedAt,
     required this.endedAt,
     required this.samples,
+    this.exerciseReps = const <int?>[],
+    this.kind = TrainingKind.gold,
     this.deletedAt,
   });
 
@@ -14,9 +17,18 @@ final class SavedTraining {
   final DateTime startedAt;
   final DateTime endedAt;
   final List<HeartRateMeasurement> samples;
+
+  /// Repetitions for each EMOM exercise, in exercise order.
+  /// A null entry means that exercise was left blank.
+  final List<int?> exerciseReps;
+  final TrainingKind kind;
   final DateTime? deletedAt;
 
+  String get name => kind.label;
+
   bool get isDeleted => deletedAt != null;
+
+  bool get hasExerciseReps => exerciseReps.any((int? reps) => reps != null);
 
   SavedTraining markDeleted(DateTime deletedAt) {
     return SavedTraining(
@@ -24,6 +36,8 @@ final class SavedTraining {
       startedAt: startedAt,
       endedAt: endedAt,
       samples: samples,
+      exerciseReps: exerciseReps,
+      kind: kind,
       deletedAt: deletedAt,
     );
   }
@@ -54,12 +68,16 @@ final class SavedTraining {
     required DateTime startedAt,
     required DateTime endedAt,
     required List<HeartRateMeasurement> samples,
+    List<int?> exerciseReps = const <int?>[],
+    TrainingKind kind = TrainingKind.gold,
   }) {
     return SavedTraining(
       id: startedAt.toUtc().millisecondsSinceEpoch.toString(),
       startedAt: startedAt,
       endedAt: endedAt,
       samples: List<HeartRateMeasurement>.unmodifiable(samples),
+      exerciseReps: List<int?>.unmodifiable(exerciseReps),
+      kind: kind,
     );
   }
 }

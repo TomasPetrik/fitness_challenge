@@ -18,11 +18,13 @@ type sampleBody struct {
 }
 
 type recordBody struct {
-	ID        string       `json:"id"`
-	StartedAt string       `json:"started_at"`
-	EndedAt   string       `json:"ended_at"`
-	Deleted   bool         `json:"deleted"`
-	Samples   []sampleBody `json:"samples"`
+	ID        string          `json:"id"`
+	StartedAt string          `json:"started_at"`
+	EndedAt   string          `json:"ended_at"`
+	Deleted   bool            `json:"deleted"`
+	Reps      json.RawMessage `json:"exercise_reps"`
+	Kind      string          `json:"kind"`
+	Samples   []sampleBody    `json:"samples"`
 }
 
 type batchBody struct {
@@ -47,11 +49,13 @@ func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
 			deletedAt = item.DeletedAt.Time.UTC().Format(time.RFC3339Nano)
 		}
 		payload = append(payload, map[string]any{
-			"id":         item.ClientID,
-			"started_at": item.StartedAt.UTC().Format(time.RFC3339Nano),
-			"ended_at":   item.EndedAt.UTC().Format(time.RFC3339Nano),
-			"deleted_at": deletedAt,
-			"samples":    json.RawMessage(item.Samples),
+			"id":            item.ClientID,
+			"started_at":    item.StartedAt.UTC().Format(time.RFC3339Nano),
+			"ended_at":      item.EndedAt.UTC().Format(time.RFC3339Nano),
+			"deleted_at":    deletedAt,
+			"exercise_reps": json.RawMessage(item.Reps),
+			"kind":          item.Kind,
+			"samples":       json.RawMessage(item.Samples),
 		})
 	}
 	httpapi.WriteJSON(w, http.StatusOK, map[string]any{"trainings": payload})
@@ -100,6 +104,8 @@ func (h *Handler) Save(w http.ResponseWriter, r *http.Request) {
 			StartedAt: started,
 			EndedAt:   ended,
 			Deleted:   item.Deleted,
+			Reps:      item.Reps,
+			Kind:      item.Kind,
 			Samples:   samples,
 		})
 	}

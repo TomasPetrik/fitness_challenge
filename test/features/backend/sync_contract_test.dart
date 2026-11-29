@@ -40,9 +40,19 @@ void main() {
     );
     final payload = trainingPayload(training);
     expect(payload['id'], 'session-1');
-    expect(payload['deleted'], isNull);
+    expect(payload['kind'], 'gold');
     final samples = payload['samples']! as List<Map<String, Object>>;
     expect(samples.single['bpm'], 120);
+    expect(payload['exercise_reps'], isNull);
+
+    final emom = SavedTraining(
+      id: training.id,
+      startedAt: training.startedAt,
+      endedAt: training.endedAt,
+      samples: training.samples,
+      exerciseReps: const <int?>[10, null],
+    );
+    expect(trainingPayload(emom)['exercise_reps'], <Object?>[10, null]);
   });
 
   test('a server training becomes a saved session', () {

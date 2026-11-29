@@ -122,6 +122,38 @@ class TimerRoundStepper extends StatelessWidget {
   }
 }
 
+class TimerCountStepper extends StatelessWidget {
+  const TimerCountStepper({
+    required this.label,
+    required this.value,
+    required this.enabled,
+    required this.onChanged,
+    super.key,
+  });
+
+  final String label;
+  final int value;
+  final bool enabled;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: <Widget>[
+        Expanded(child: Text('$label $value')),
+        IconButton(
+          onPressed: enabled ? () => onChanged(value - 1) : null,
+          icon: const Icon(Icons.remove),
+        ),
+        IconButton(
+          onPressed: enabled ? () => onChanged(value + 1) : null,
+          icon: const Icon(Icons.add),
+        ),
+      ],
+    );
+  }
+}
+
 Color? timerPhaseColor(AdvancedTimer timer) {
   if (timer.segment == TimerSegment.work &&
       timer.mode != AdvancedTimerMode.stopwatch) {
@@ -141,7 +173,12 @@ String timerPhaseLabel(AdvancedTimer timer) {
       'Countdown',
     TimerSegment.work when timer.mode == AdvancedTimerMode.stopwatch =>
       'Running',
+    TimerSegment.work when timer.mode == AdvancedTimerMode.emom =>
+      'Exercise ${timer.exercise} of ${timer.exerciseCount}, '
+          'EMOM ${timer.round} of ${timer.emomsPerExercise}',
     TimerSegment.work => 'Work, round ${timer.round} of ${timer.rounds}',
+    TimerSegment.rest when timer.mode == AdvancedTimerMode.emom =>
+      'Break after exercise ${timer.exercise}',
     TimerSegment.rest => 'Rest, round ${timer.round} of ${timer.rounds}',
     TimerSegment.finished => 'Finished',
   };

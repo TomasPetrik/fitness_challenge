@@ -190,4 +190,66 @@ void main() {
     expect(running.reset().segment, TimerSegment.ready);
     expect(running.reset().rounds, 6);
   });
+
+  test('five exercises of ten EMOMs last fifty minutes', () {
+    final timer = const AdvancedTimer()
+        .changeMode(AdvancedTimerMode.emom)
+        .changeExerciseCount(5);
+    expect(timer.emomsPerExercise, 10);
+    expect(timer.exerciseBreak, Duration.zero);
+    expect(timer.sessionLength, const Duration(minutes: 50));
+  });
+
+  test('an EMOM break keeps a length set in seconds', () {
+    final timer = const AdvancedTimer()
+        .changeMode(AdvancedTimerMode.emom)
+        .changeExerciseBreak(const Duration(seconds: 15));
+    expect(timer.exerciseBreak, const Duration(seconds: 15));
+    expect(
+      timer.changeExerciseCount(3).sessionLength,
+      const Duration(minutes: 30, seconds: 30),
+    );
+  });
+
+  test('EMOM can insert a break between exercises', () {
+    final timer = const AdvancedTimer()
+        .changeMode(AdvancedTimerMode.emom)
+        .changeExerciseCount(2)
+        .changeEmomsPerExercise(2)
+        .changeExerciseBreak(const Duration(minutes: 1));
+    expect(timer.sessionLength, const Duration(minutes: 5));
+
+    final started = timer.start(start).timer;
+    final firstMinuteDone = started.tick(
+      start.add(Duration(seconds: timer.leadSeconds + 60)),
+    );
+    expect(firstMinuteDone.timer.exercise, 1);
+    expect(firstMinuteDone.timer.round, 2);
+
+    final breakStart = firstMinuteDone.timer.tick(
+      start.add(Duration(seconds: timer.leadSeconds + 120)),
+    );
+    expect(breakStart.timer.segment, TimerSegment.rest);
+
+    final secondExercise = breakStart.timer.tick(
+      start.add(Duration(seconds: timer.leadSeconds + 180)),
+    );
+    expect(secondExercise.timer.segment, TimerSegment.work);
+    expect(secondExercise.timer.exercise, 2);
+    expect(secondExercise.timer.round, 1);
+  });
+
+  test('EMOM without a break goes straight to the next exercise', () {
+    final timer = const AdvancedTimer()
+        .changeMode(AdvancedTimerMode.emom)
+        .changeExerciseCount(2)
+        .changeEmomsPerExercise(1);
+    final started = timer.start(start).timer;
+    final next = started.tick(
+      start.add(Duration(seconds: timer.leadSeconds + 60)),
+    );
+    expect(next.timer.segment, TimerSegment.work);
+    expect(next.timer.exercise, 2);
+    expect(next.timer.round, 1);
+  });
 }

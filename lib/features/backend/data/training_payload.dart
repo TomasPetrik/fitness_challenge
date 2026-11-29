@@ -1,11 +1,13 @@
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_measurement.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
+import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 
 Map<String, Object> trainingPayload(SavedTraining training) {
   return <String, Object>{
     'id': training.id,
     'started_at': training.startedAt.toUtc().toIso8601String(),
     'ended_at': training.endedAt.toUtc().toIso8601String(),
+    'kind': training.kind.name,
     'samples': <Map<String, Object>>[
       for (final sample in training.samples)
         <String, Object>{
@@ -13,6 +15,8 @@ Map<String, Object> trainingPayload(SavedTraining training) {
           'bpm': sample.bpm,
         },
     ],
+    if (training.hasExerciseReps)
+      'exercise_reps': <Object?>[...training.exerciseReps],
     if (training.isDeleted) 'deleted': true,
   };
 }
@@ -52,6 +56,18 @@ SavedTraining? trainingFromApi(Map<String, Object?> json) {
     startedAt: DateTime.parse(started),
     endedAt: DateTime.parse(ended),
     deletedAt: deletedAt,
+    exerciseReps: _reps(json['exercise_reps']),
+    kind: TrainingKindLabel.parse(json['kind']),
     samples: List<HeartRateMeasurement>.unmodifiable(samples),
   );
+}
+
+List<int?> _reps(Object? raw) {
+  if (raw is! List) {
+    return const <int?>[];
+  }
+  return <int?>[
+    for (final item in raw)
+      if (item is int) item else null,
+  ];
 }

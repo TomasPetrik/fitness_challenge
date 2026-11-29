@@ -8,6 +8,7 @@ import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_profile.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/widgets/current_heart_rate.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/widgets/heart_rate_chart.dart';
+import 'package:fitness_challenge/features/heart_rate_monitor/presentation/widgets/heart_rate_skeleton.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/widgets/session_duration_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,27 +19,25 @@ class HeartRatePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final phase = ref.watch(
-      heartRateMonitorProvider.select(
-        (HeartRateMonitorState state) => state.phase,
-      ),
-    );
+    final state = ref.watch(heartRateMonitorProvider);
     return Scaffold(
       appBar: AppBar(title: const Text('Heart rate')),
       body: SafeArea(
-        child: switch (phase) {
-          HeartRatePhase.checking => const Center(
-            child: CircularProgressIndicator(),
+        child: switch (state) {
+          HeartRateMonitorChecking() ||
+          HeartRateMonitorScanning() ||
+          HeartRateMonitorConnecting() => const HeartRateSkeleton(
+            showReadout: true,
           ),
-          HeartRatePhase.bluetoothOff => const _Message(
+          HeartRateMonitorLive(:final session) when session.latest == null =>
+            const HeartRateSkeleton(showReadout: true),
+          HeartRateMonitorBluetoothOff() => const _Message(
             text: 'Bluetooth is off. Turn it on to read a chest strap.',
           ),
-          HeartRatePhase.permissionDenied => const _PermissionMessage(),
-          HeartRatePhase.ready ||
-          HeartRatePhase.scanning ||
-          HeartRatePhase.connecting ||
-          HeartRatePhase.failure => const _IdleHeartRate(),
-          HeartRatePhase.live => const _LiveHeartRate(),
+          HeartRateMonitorPermissionDenied() => const _PermissionMessage(),
+          HeartRateMonitorLive() => const _LiveHeartRate(),
+          HeartRateMonitorReady() ||
+          HeartRateMonitorFailure() => const _IdleHeartRate(),
         },
       ),
     );
@@ -87,13 +86,10 @@ class _IdleHeartRate extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(heartRateMonitorProvider);
-    final failure = state is HeartRateMonitorFailure ? state.failure : null;
     return ListView(
       children: <Widget>[
-        if (state is HeartRateMonitorScanning)
-          const Text('Scanning…')
-        else if (failure != null)
-          Text(heartRateFailureText(failure))
+        if (state is HeartRateMonitorFailure)
+          Text(heartRateFailureText(state.failure))
         else
           const Text('No strap connected.'),
         const _HeartRateScaleControls(),

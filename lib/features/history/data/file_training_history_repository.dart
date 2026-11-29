@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_measurement.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/history/domain/training_history_repository.dart';
+import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 
 final class FileTrainingHistoryRepository implements TrainingHistoryRepository {
   FileTrainingHistoryRepository(this._directory);
@@ -46,12 +47,25 @@ final class FileTrainingHistoryRepository implements TrainingHistoryRepository {
     final current = await _readAll();
     var stored = training;
     for (final existing in current) {
-      if (existing.id == training.id &&
-          existing.isDeleted &&
-          !training.isDeleted) {
+      if (existing.id != training.id) {
+        continue;
+      }
+      if (existing.isDeleted && !training.isDeleted) {
         stored = existing;
         break;
       }
+      if (!training.hasExerciseReps && existing.hasExerciseReps) {
+        stored = SavedTraining(
+          id: training.id,
+          startedAt: training.startedAt,
+          endedAt: training.endedAt,
+          samples: training.samples,
+          deletedAt: training.deletedAt ?? existing.deletedAt,
+          exerciseReps: existing.exerciseReps,
+          kind: training.kind,
+        );
+      }
+      break;
     }
     final next = <SavedTraining>[
       stored,
@@ -112,8 +126,11 @@ Map<String, Object> _encode(SavedTraining training) {
     'id': training.id,
     'startedAt': training.startedAt.toUtc().toIso8601String(),
     'endedAt': training.endedAt.toUtc().toIso8601String(),
+    'kind': training.kind.name,
     if (training.deletedAt != null)
       'deletedAt': training.deletedAt!.toUtc().toIso8601String(),
+    if (training.hasExerciseReps)
+      'exerciseReps': <Object?>[...training.exerciseReps],
     'samples': <Map<String, Object>>[
       for (final sample in training.samples)
         <String, Object>{
@@ -148,6 +165,18 @@ SavedTraining _decode(Map<String, dynamic> json) {
     deletedAt: json['deletedAt'] is String
         ? DateTime.parse(json['deletedAt'] as String)
         : null,
+    exerciseReps: _reps(json['exerciseReps']),
+    kind: TrainingKindLabel.parse(json['kind']),
     samples: List<HeartRateMeasurement>.unmodifiable(samples),
   );
+}
+
+List<int?> _reps(Object? raw) {
+  if (raw is! List) {
+    return const <int?>[];
+  }
+  return <int?>[
+    for (final item in raw)
+      if (item is int) item else null,
+  ];
 }

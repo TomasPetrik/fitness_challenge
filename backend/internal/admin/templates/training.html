@@ -1,9 +1,10 @@
 {{template "header" .}}
 <a class="back" href="/admin/devices/{{.Training.DeviceID}}">Back to device</a>
-<h1>Training</h1>
-<p class="page-intro">{{.Training.Started}} · {{.Training.Duration}}</p>
+<h1>{{.Training.Name}}</h1>
+<p class="page-intro">{{.Training.Duration}}</p>
 <div class="card">
   <table class="kv">
+    <tr><th>Training</th><td>{{.Training.Name}}</td></tr>
     <tr><th>Started</th><td>{{.Training.Started}}</td></tr>
     <tr><th>Ended</th><td>{{.Training.Ended}}</td></tr>
     <tr><th>Duration</th><td>{{.Training.Duration}}</td></tr>

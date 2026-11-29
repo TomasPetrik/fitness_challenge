@@ -15,6 +15,33 @@ void main() {
     ],
   );
 
+  test('repetitions stay with the training', () async {
+    final directory = await Directory.systemTemp.createTemp('history-reps');
+    addTearDown(() => directory.delete(recursive: true));
+    final repository = FileTrainingHistoryRepository(() async => directory);
+    final withReps = SavedTraining(
+      id: training.id,
+      startedAt: training.startedAt,
+      endedAt: training.endedAt,
+      samples: training.samples,
+      exerciseReps: const <int?>[12, null, 8],
+    );
+
+    await repository.save(withReps);
+    expect((await repository.load(training.id))?.exerciseReps, <int?>[
+      12,
+      null,
+      8,
+    ]);
+
+    await repository.save(training);
+    expect((await repository.load(training.id))?.exerciseReps, <int?>[
+      12,
+      null,
+      8,
+    ]);
+  });
+
   test('saves a training and reads it back', () async {
     final directory = await Directory.systemTemp.createTemp('history');
     addTearDown(() => directory.delete(recursive: true));

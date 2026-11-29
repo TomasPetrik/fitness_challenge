@@ -6,17 +6,21 @@ import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_zones.dart';
 import 'package:flutter/material.dart';
 
+enum HeartRateChartStyle { normal, mask }
+
 class HeartRateChart extends StatefulWidget {
   const HeartRateChart({
     required this.samples,
     required this.zones,
     this.startedAt,
+    this.style = HeartRateChartStyle.normal,
     super.key,
   });
 
   final List<HeartRateMeasurement> samples;
   final HeartRateZoneScale zones;
   final DateTime? startedAt;
+  final HeartRateChartStyle style;
 
   static const double height = 220;
 
@@ -73,6 +77,7 @@ class _HeartRateChartState extends State<HeartRateChart> {
           zones: widget.zones,
           startedAt: widget.startedAt ?? _now,
           now: _now,
+          mask: widget.style == HeartRateChartStyle.mask,
         ),
       ),
     );
@@ -100,12 +105,14 @@ class _HeartRateChartPainter extends CustomPainter {
     required this.zones,
     required this.startedAt,
     required this.now,
+    required this.mask,
   });
 
   final List<HeartRateMeasurement> samples;
   final HeartRateZoneScale zones;
   final DateTime startedAt;
   final DateTime now;
+  final bool mask;
 
   static const double _labelWidth = 28;
   static const Color _trace = Color(0xFFF7F7F7);
@@ -134,6 +141,13 @@ class _HeartRateChartPainter extends CustomPainter {
       final paint = _zonePaints[zone.number]!;
       final top = yOf(zone.upperBpm.toDouble());
       final bottom = yOf(zone.lowerBpm.toDouble());
+      if (mask) {
+        canvas.drawRect(
+          Rect.fromLTRB(0, top, plot.right, bottom),
+          Paint()..color = paint.band,
+        );
+        continue;
+      }
       canvas.drawRect(
         Rect.fromLTRB(0, top, _labelWidth, bottom),
         Paint()..color = paint.label,
@@ -208,6 +222,7 @@ class _HeartRateChartPainter extends CustomPainter {
   bool shouldRepaint(covariant _HeartRateChartPainter oldDelegate) {
     return oldDelegate.now != now ||
         oldDelegate.startedAt != startedAt ||
+        oldDelegate.mask != mask ||
         oldDelegate.zones.maxBpm != zones.maxBpm ||
         oldDelegate.samples.length != samples.length ||
         (samples.isNotEmpty &&

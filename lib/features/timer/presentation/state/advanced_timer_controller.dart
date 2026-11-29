@@ -91,6 +91,18 @@ class AdvancedTimerController extends Notifier<AdvancedTimer>
     state = state.changeLead(seconds);
   }
 
+  void setExerciseCount(int count) {
+    state = state.changeExerciseCount(count);
+  }
+
+  void setEmomsPerExercise(int count) {
+    state = state.changeEmomsPerExercise(count);
+  }
+
+  void setExerciseBreak(Duration breakLength) {
+    state = state.changeExerciseBreak(breakLength);
+  }
+
   void applyPreset({required Duration work, required Duration rest}) {
     state = state.applyPreset(work: work, rest: rest);
   }

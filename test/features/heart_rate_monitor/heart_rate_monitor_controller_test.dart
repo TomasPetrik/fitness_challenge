@@ -1,3 +1,4 @@
+import 'package:fitness_challenge/features/heart_rate_monitor/data/last_strap_store.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_adapter_status.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_device.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_failure.dart';
@@ -17,7 +18,10 @@ void main() {
   setUp(() {
     repository = FakeHeartRateRepository();
     container = ProviderContainer(
-      overrides: [heartRateRepositoryProvider.overrideWithValue(repository)],
+      overrides: [
+        heartRateRepositoryProvider.overrideWithValue(repository),
+        lastStrapStoreProvider.overrideWithValue(MemoryLastStrapStore()),
+      ],
     );
     container.read(heartRateMonitorProvider);
   });
@@ -46,12 +50,17 @@ void main() {
         name: 'Polar H10',
         connectionStatus: HeartRateConnectionStatus.disconnected,
       ),
+      const HeartRateDevice(
+        id: 'strap-2',
+        name: 'Wahoo TICKR',
+        connectionStatus: HeartRateConnectionStatus.disconnected,
+      ),
     ]);
     await pumpEventQueue();
 
     final state = container.read(heartRateMonitorProvider);
     expect(state, isA<HeartRateMonitorScanning>());
-    expect(state.devices.single.name, 'Polar H10');
+    expect(state.devices.first.name, 'Polar H10');
   });
 
   test('shows permission denied when the scan is rejected', () async {
@@ -86,11 +95,37 @@ void main() {
     await pumpEventQueue();
 
     final failed = container.read(heartRateMonitorProvider);
-    expect(failed, isA<HeartRateMonitorFailure>());
-    expect(
-      (failed as HeartRateMonitorFailure).failure,
-      isA<UnexpectedDisconnectionFailure>(),
+    expect(failed, isA<HeartRateMonitorScanning>());
+    expect(repository.startScanCount, greaterThan(0));
+  });
+
+  test('connects a remembered strap without opening the scan page', () async {
+    final localRepository = FakeHeartRateRepository();
+    final local = ProviderContainer(
+      overrides: [
+        heartRateRepositoryProvider.overrideWithValue(localRepository),
+        lastStrapStoreProvider.overrideWithValue(
+          MemoryLastStrapStore('strap-1'),
+        ),
+      ],
     );
+    addTearDown(() async {
+      local.dispose();
+      await localRepository.close();
+    });
+    local.read(heartRateMonitorProvider);
+    localRepository.adapter.add(HeartRateAdapterStatus.on);
+    await pumpEventQueue();
+    localRepository.devices.add(<HeartRateDevice>[
+      const HeartRateDevice(
+        id: 'strap-1',
+        name: 'Polar H10',
+        connectionStatus: HeartRateConnectionStatus.disconnected,
+      ),
+    ]);
+    await pumpEventQueue();
+
+    expect(local.read(heartRateMonitorProvider), isA<HeartRateMonitorLive>());
   });
 
   test('returns to ready when the user disconnects', () async {

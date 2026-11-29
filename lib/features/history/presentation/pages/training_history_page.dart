@@ -87,7 +87,7 @@ class _TrainingHistoryPageState extends ConsumerState<TrainingHistoryPage> {
               itemBuilder: (BuildContext context, int index) {
                 final training = trainings[index];
                 return ListTile(
-                  title: Text(_when(training.startedAt.toLocal())),
+                  title: Text(training.name),
                   subtitle: Text(
                     '${_clock(training.duration)} · '
                     'avg ${training.averageBpm ?? '--'} · '
@@ -166,12 +166,20 @@ class TrainingHistoryDetailPage extends ConsumerWidget {
           return ListView(
             padding: const EdgeInsets.all(16),
             children: <Widget>[
-              Text(_when(saved.startedAt.toLocal())),
+              Text(saved.name),
               Text('Time ${_clock(saved.duration)}'),
               Text(
                 'Average ${saved.averageBpm ?? '--'} · '
                 'max ${saved.maxBpm ?? '--'}',
               ),
+              if (saved.hasExerciseReps) ...<Widget>[
+                const SizedBox(height: 8),
+                for (var index = 0; index < saved.exerciseReps.length; index++)
+                  if (saved.exerciseReps[index] != null)
+                    Text(
+                      'Exercise ${index + 1}: ${saved.exerciseReps[index]} reps',
+                    ),
+              ],
               const SizedBox(height: 12),
               TrainingSummaryChart(
                 samples: saved.samples,
@@ -223,14 +231,6 @@ Future<void> _deleteTraining(
   if (context.mounted) {
     context.pop();
   }
-}
-
-String _when(DateTime time) {
-  final month = time.month.toString().padLeft(2, '0');
-  final day = time.day.toString().padLeft(2, '0');
-  final hour = time.hour.toString().padLeft(2, '0');
-  final minute = time.minute.toString().padLeft(2, '0');
-  return '${time.year}-$month-$day $hour:$minute';
 }
 
 String _clock(Duration duration) {

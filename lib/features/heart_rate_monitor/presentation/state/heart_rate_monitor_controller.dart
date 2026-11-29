@@ -17,6 +17,9 @@ final heartRateMonitorProvider =
 class HeartRateMonitorController extends Notifier<HeartRateMonitorState> {
   List<HeartRateDevice> _devices = const <HeartRateDevice>[];
   var _disconnecting = false;
+  var _autoConnect = true;
+  var _autoAttempted = false;
+  String? _preferredId;
 
   @override
   HeartRateMonitorState build() {
@@ -48,7 +51,19 @@ class HeartRateMonitorController extends Notifier<HeartRateMonitorState> {
       unawaited(measurementSub.cancel());
       unawaited(linkSub.cancel());
     });
+    unawaited(_rememberedStrap());
     return const HeartRateMonitorChecking();
+  }
+
+  Future<void> _rememberedStrap() async {
+    try {
+      _preferredId = await ref.read(lastStrapStoreProvider).read();
+    } on Object {
+      _preferredId = null;
+    }
+    if (state is HeartRateMonitorReady) {
+      _beginAutoConnect();
+    }
   }
 
   Future<void> startScan() async {
@@ -93,6 +108,12 @@ class HeartRateMonitorController extends Notifier<HeartRateMonitorState> {
           connectedAt: DateTime.now(),
         ),
       );
+      _preferredId = connected.id;
+      try {
+        await ref.read(lastStrapStoreProvider).write(connected.id);
+      } on Object {
+        // The link still works for this launch if the id cannot be stored.
+      }
     } on HeartRateFailure catch (failure) {
       _showFailure(failure);
     }
@@ -100,6 +121,7 @@ class HeartRateMonitorController extends Notifier<HeartRateMonitorState> {
 
   Future<void> disconnect() async {
     _disconnecting = true;
+    _autoConnect = false;
     try {
       await ref.read(heartRateRepositoryProvider).disconnect();
       _emit(HeartRateMonitorReady(devices: _devices));
@@ -123,6 +145,7 @@ class HeartRateMonitorController extends Notifier<HeartRateMonitorState> {
             state is HeartRateMonitorBluetoothOff ||
             state is HeartRateMonitorPermissionDenied) {
           _emit(HeartRateMonitorReady(devices: _devices));
+          _beginAutoConnect();
         }
       case HeartRateAdapterStatus.unknown:
         break;
@@ -159,6 +182,7 @@ class HeartRateMonitorController extends Notifier<HeartRateMonitorState> {
           HeartRateMonitorLive():
         break;
     }
+    unawaited(_connectRemembered(devices));
   }
 
   void _onMeasurement(HeartRateMeasurement measurement) {
@@ -181,7 +205,9 @@ class HeartRateMonitorController extends Notifier<HeartRateMonitorState> {
     }
     if (event.status == HeartRateConnectionStatus.disconnected &&
         state is HeartRateMonitorLive) {
-      _showFailure(const UnexpectedDisconnectionFailure());
+      _autoAttempted = false;
+      _emit(HeartRateMonitorReady(devices: _devices));
+      _beginAutoConnect();
     }
   }
 
@@ -216,5 +242,41 @@ class HeartRateMonitorController extends Notifier<HeartRateMonitorState> {
       return;
     }
     state = next;
+  }
+
+  void _beginAutoConnect() {
+    if (!_autoConnect || _autoAttempted) {
+      return;
+    }
+    if (state is HeartRateMonitorLive || state is HeartRateMonitorConnecting) {
+      return;
+    }
+    unawaited(startScan());
+  }
+
+  Future<void> _connectRemembered(List<HeartRateDevice> devices) async {
+    if (!_autoConnect || _autoAttempted || devices.isEmpty) {
+      return;
+    }
+    if (state is HeartRateMonitorLive || state is HeartRateMonitorConnecting) {
+      return;
+    }
+    final preferred = _preferredId;
+    final HeartRateDevice? target;
+    if (preferred != null) {
+      final known = devices.where((HeartRateDevice device) {
+        return device.id == preferred;
+      });
+      target = known.isEmpty ? null : known.first;
+    } else if (devices.length == 1) {
+      target = devices.single;
+    } else {
+      target = null;
+    }
+    if (target == null) {
+      return;
+    }
+    _autoAttempted = true;
+    await connect(target.id);
   }
 }

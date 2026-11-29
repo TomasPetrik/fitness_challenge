@@ -23,11 +23,11 @@
 {{if .}}
 <div class="table-wrap">
   <table>
-    <thead><tr><th>Started</th><th>Duration</th><th>Avg</th><th>Max</th><th>Samples</th><th>On device</th></tr></thead>
+    <thead><tr><th>Training</th><th>Duration</th><th>Avg</th><th>Max</th><th>Samples</th><th>On device</th></tr></thead>
     <tbody>
       {{range .}}
       <tr class="hit">
-        <td><a href="/admin/trainings/{{.ID}}">{{.Started}}</a></td>
+        <td><a href="/admin/trainings/{{.ID}}">{{.Name}}</a></td>
         <td><a href="/admin/trainings/{{.ID}}">{{.Duration}}</a></td>
         <td><a href="/admin/trainings/{{.ID}}">{{.Avg}}</a></td>
         <td><a href="/admin/trainings/{{.ID}}">{{.Max}}</a></td>
