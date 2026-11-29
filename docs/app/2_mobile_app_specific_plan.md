@@ -190,11 +190,7 @@ fitness-platform/
           - data/
           - domain/
           - presentation/
-        - polar/
-          - data/
-          - domain/
-          - presentation/
-        - garmin/
+        - heart_rate_monitor/
           - data/
           - domain/
           - presentation/
@@ -253,7 +249,9 @@ fitness-platform/
 
 Build these phases in order, one at a time. When a phase is done, check it off here before starting the next one. Later phases may use what an earlier phase already shipped. Details still marked as open stay out of scope until they are written into this plan.
 
-- [ ] **1. Heart rate from a chest strap.** Bluetooth connection to a Polar or Garmin chest strap. Show the live heart rate in a line chart.
+Visual design is deferred. Build every phase with working behavior and the default Material widgets. Colors, spacing, typography, and layout are a separate pass after these phases, not part of the phase itself.
+
+- [ ] **1. Heart rate from a chest strap.** One feature, `heart_rate_monitor`, using the standard Bluetooth Heart Rate Service so Polar, Garmin, and other chest straps work through the same path. Show the live heart rate and a functional line chart. The screen stays on the default Material widgets until the design pass. See `docs/app/3_bluetooth_hearh_rate_belt.md`.
 - [ ] **2. Advanced timer.** Set an active interval and a rest interval, repeated across several rounds. The usual range is 2–6 rounds.
 - [ ] **3. Sign-in.** Email and password, then verification through a link sent to that email. Also Google, Apple, Facebook, and TikTok.
 - [ ] **4. Guided workout.** Play the exercise video the user follows. When the exercise ends, advance automatically to the next exercise and its video. Show heart rate under the video only when phase 1 works, and only for a workout that is a competition simulation.

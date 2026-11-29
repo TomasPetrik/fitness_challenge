@@ -1,12 +1,29 @@
 import 'package:fitness_challenge/app/app.dart';
+import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_adapter_status.dart';
+import 'package:fitness_challenge/features/heart_rate_monitor/heart_rate_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-void main() {
-  testWidgets('shows the app shell', (WidgetTester tester) async {
-    await tester.pumpWidget(const ProviderScope(child: FitnessChallengeApp()));
-    await tester.pumpAndSettle();
+import 'features/heart_rate_monitor/fake_heart_rate_repository.dart';
 
-    expect(find.text('Fitness Challenge'), findsOneWidget);
+void main() {
+  testWidgets('shows the heart rate screen when Bluetooth is on', (
+    WidgetTester tester,
+  ) async {
+    final repository = FakeHeartRateRepository();
+    addTearDown(repository.close);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [heartRateRepositoryProvider.overrideWithValue(repository)],
+        child: const FitnessChallengeApp(),
+      ),
+    );
+    repository.adapter.add(HeartRateAdapterStatus.on);
+    await tester.pump();
+
+    expect(find.text('Heart rate'), findsOneWidget);
+    expect(find.text('Find a strap'), findsOneWidget);
+    expect(find.text('No strap connected.'), findsOneWidget);
   });
 }
