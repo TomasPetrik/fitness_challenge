@@ -87,7 +87,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     });
     if (widget.kind == TrainingKind.emom) {
       return Scaffold(
-        backgroundColor: AppColors.canvas,
+        backgroundColor: AppPalette.of(context).canvas,
         body: EmomSessionView(
           timer: timer,
           now: now,
@@ -128,8 +128,8 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
                       ? 'Stop'
                       : 'Start',
                   color: timer.running || timer.elapsed > Duration.zero
-                      ? AppColors.rest
-                      : AppColors.amber,
+                      ? AppPalette.of(context).rest
+                      : AppPalette.of(context).amber,
                   onPressed: timer.running
                       ? _stopSprint
                       : timer.elapsed == Duration.zero
@@ -356,12 +356,8 @@ class _SprintButton extends StatelessWidget {
           style: FilledButton.styleFrom(
             backgroundColor: color,
             disabledBackgroundColor: color.withValues(alpha: 0.7),
-            foregroundColor: color == AppColors.rest
-                ? AppColors.onRest
-                : AppColors.onAmber,
-            disabledForegroundColor: color == AppColors.rest
-                ? AppColors.onRest
-                : AppColors.onAmber,
+            foregroundColor: AppPalette.of(context).onPhase(color),
+            disabledForegroundColor: AppPalette.of(context).onPhase(color),
             shape: const CircleBorder(),
             textStyle: const TextStyle(
               fontFamily: AppFonts.display,
@@ -444,10 +440,10 @@ class _UnavailableHeartRate extends ConsumerWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              const Text(
+              Text(
                 'Connect a chest strap first to see heart rate during training.',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: AppColors.onSurface),
+                style: TextStyle(color: AppPalette.of(context).onSurface),
               ),
               const SizedBox(height: 12),
               FilledButton(

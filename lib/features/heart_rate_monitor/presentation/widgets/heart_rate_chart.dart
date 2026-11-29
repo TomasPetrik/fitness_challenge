@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:ui' as ui;
 
+import 'package:fitness_challenge/app/theme/app_theme.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_chart_window.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_measurement.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_zones.dart';
@@ -80,6 +81,7 @@ class _HeartRateChartState extends State<HeartRateChart> {
           startedAt: widget.startedAt ?? _now,
           now: _now,
           mask: widget.style == HeartRateChartStyle.mask,
+          palette: AppPalette.of(context),
         ),
       ),
     );
@@ -93,14 +95,6 @@ class _ZonePaint {
   final Color band;
 }
 
-const Map<int, _ZonePaint> _zonePaints = <int, _ZonePaint>{
-  5: _ZonePaint(label: Color(0xFFE92F6F), band: Color(0xFF490A20)),
-  4: _ZonePaint(label: Color(0xFFF8CA22), band: Color(0xFF4A3804)),
-  3: _ZonePaint(label: Color(0xFF7AD138), band: Color(0xFF203C08)),
-  2: _ZonePaint(label: Color(0xFF52D0EF), band: Color(0xFF123C48)),
-  1: _ZonePaint(label: Color(0xFFCBD4D5), band: Color(0xFF3B3E3C)),
-};
-
 class _HeartRateChartPainter extends CustomPainter {
   const _HeartRateChartPainter({
     required this.samples,
@@ -108,6 +102,7 @@ class _HeartRateChartPainter extends CustomPainter {
     required this.startedAt,
     required this.now,
     required this.mask,
+    required this.palette,
   });
 
   final List<HeartRateMeasurement> samples;
@@ -115,9 +110,9 @@ class _HeartRateChartPainter extends CustomPainter {
   final DateTime startedAt;
   final DateTime now;
   final bool mask;
+  final AppPalette palette;
 
   static const double _labelWidth = 28;
-  static const Color _trace = Color(0xFFF7F7F7);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -140,7 +135,10 @@ class _HeartRateChartPainter extends CustomPainter {
     }
 
     for (final zone in zones.zones) {
-      final paint = _zonePaints[zone.number]!;
+      final paint = _ZonePaint(
+        label: palette.zone(zone.number),
+        band: palette.zoneBand(zone.number),
+      );
       final top = yOf(zone.upperBpm.toDouble());
       final bottom = yOf(zone.lowerBpm.toDouble());
       if (mask) {
@@ -193,13 +191,13 @@ class _HeartRateChartPainter extends CustomPainter {
     canvas.drawPath(
       trace,
       Paint()
-        ..color = _trace
+        ..color = palette.trace
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2
         ..strokeJoin = StrokeJoin.round,
     );
     if (latest != null) {
-      canvas.drawCircle(latest, 3, Paint()..color = _trace);
+      canvas.drawCircle(latest, 3, Paint()..color = palette.trace);
     }
   }
 
@@ -230,6 +228,7 @@ class _HeartRateChartPainter extends CustomPainter {
         (samples.isNotEmpty &&
             (oldDelegate.samples.isEmpty ||
                 oldDelegate.samples.last.timestamp != samples.last.timestamp ||
-                oldDelegate.samples.last.bpm != samples.last.bpm));
+                oldDelegate.samples.last.bpm != samples.last.bpm)) ||
+        oldDelegate.palette.brightness != palette.brightness;
   }
 }

@@ -53,33 +53,38 @@ class AdvancedTimerPage extends ConsumerWidget {
             TimerSessionProgress(progress: timer.sessionProgress(now)),
             const SizedBox(height: 8),
           ],
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: timerPhaseColor(timer) ?? AppColors.surfaceLow,
-              borderRadius: const BorderRadius.all(Radius.circular(8)),
-              border: Border.all(color: AppColors.outlineVariant),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              child: Column(
-                children: <Widget>[
-                  Text(
-                    timerClock(timer.shown(now)),
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.displayLarge?.copyWith(
-                      color: AppTheme.onPhase(timerPhaseColor(timer)),
-                    ),
+          Builder(
+            builder: (BuildContext context) {
+              final palette = AppPalette.of(context);
+              final phase = timerPhaseColor(timer, palette);
+              return DecoratedBox(
+                decoration: BoxDecoration(
+                  color: phase ?? palette.surfaceLow,
+                  borderRadius: const BorderRadius.all(Radius.circular(8)),
+                  border: Border.all(color: palette.outlineVariant),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  child: Column(
+                    children: <Widget>[
+                      Text(
+                        timerClock(timer.shown(now)),
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.displayLarge
+                            ?.copyWith(color: palette.onPhase(phase)),
+                      ),
+                      Text(
+                        timerPhaseLabel(timer),
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: palette.onPhase(phase),
+                        ),
+                      ),
+                    ],
                   ),
-                  Text(
-                    timerPhaseLabel(timer),
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: AppTheme.onPhase(timerPhaseColor(timer)),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+                ),
+              );
+            },
           ),
           const SizedBox(height: 16),
           Row(

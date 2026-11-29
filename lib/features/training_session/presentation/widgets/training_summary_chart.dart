@@ -25,8 +25,9 @@ class TrainingSummaryChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
     return ColoredBox(
-      color: AppColors.surfaceLow,
+      color: palette.surfaceLow,
       child: SizedBox(
         height: height,
         width: double.infinity,
@@ -36,6 +37,7 @@ class TrainingSummaryChart extends StatelessWidget {
             zones: zones,
             startedAt: startedAt,
             endedAt: endedAt,
+            palette: palette,
           ),
         ),
       ),
@@ -49,27 +51,19 @@ class _TrainingSummaryPainter extends CustomPainter {
     required this.zones,
     required this.startedAt,
     required this.endedAt,
+    required this.palette,
   });
 
   final List<HeartRateMeasurement> samples;
   final HeartRateZoneScale zones;
   final DateTime startedAt;
   final DateTime endedAt;
+  final AppPalette palette;
 
   static const double _left = 36;
   static const double _right = 32;
   static const double _top = 22;
   static const double _bottom = 28;
-  static const Color _trace = AppColors.rest;
-  static const Color _axis = AppColors.onSurface;
-
-  static const Map<int, Color> _bands = <int, Color>{
-    5: Color(0xFFE92F6F),
-    4: Color(0xFFF8CA22),
-    3: Color(0xFF7AD138),
-    2: Color(0xFF52D0EF),
-    1: Color(0xFFCBD4D5),
-  };
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -103,7 +97,7 @@ class _TrainingSummaryPainter extends CustomPainter {
           plot.right,
           yOf(zone.lowerBpm.toDouble()),
         ),
-        Paint()..color = _bands[zone.number]!,
+        Paint()..color = palette.zone(zone.number),
       );
     }
 
@@ -158,7 +152,7 @@ class _TrainingSummaryPainter extends CustomPainter {
     canvas.drawPath(
       path,
       Paint()
-        ..color = _trace
+        ..color = palette.rest
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.6
         ..strokeJoin = StrokeJoin.round,
@@ -179,7 +173,7 @@ class _TrainingSummaryPainter extends CustomPainter {
     return TextPainter(
       text: TextSpan(
         text: value,
-        style: const TextStyle(color: _axis, fontSize: 11),
+        style: TextStyle(color: palette.onSurface, fontSize: 11),
       ),
       textDirection: ui.TextDirection.ltr,
     )..layout();
@@ -197,6 +191,7 @@ class _TrainingSummaryPainter extends CustomPainter {
     return oldDelegate.endedAt != endedAt ||
         oldDelegate.startedAt != startedAt ||
         oldDelegate.zones.maxBpm != zones.maxBpm ||
-        oldDelegate.samples.length != samples.length;
+        oldDelegate.samples.length != samples.length ||
+        oldDelegate.palette.brightness != palette.brightness;
   }
 }

@@ -1,28 +1,8 @@
+import 'package:fitness_challenge/app/theme/app_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-/// Colors, type, and surfaces from the Stitch design
-/// "Competition Precision Calisthenics".
-abstract final class AppColors {
-  static const Color canvas = Color(0xFF0A0E17);
-  static const Color shell = Color(0xFF0F131C);
-  static const Color surfaceLow = Color(0xFF181B25);
-  static const Color surface = Color(0xFF1C1F29);
-  static const Color surfaceHigh = Color(0xFF262A34);
-  static const Color surfaceHighest = Color(0xFF31353F);
-  static const Color surfaceBright = Color(0xFF353943);
-
-  static const Color onSurface = Color(0xFFDFE2EF);
-  static const Color onSurfaceVariant = Color(0xFFD8C3AD);
-  static const Color outline = Color(0xFFA08E7A);
-  static const Color outlineVariant = Color(0xFF534434);
-
-  static const Color gold = Color(0xFFFFC174);
-  static const Color amber = Color(0xFFF59E0B);
-  static const Color onAmber = Color(0xFF472A00);
-  static const Color rest = Color(0xFFE31C23);
-  static const Color onRest = Color(0xFFFFFFFF);
-}
+export 'package:fitness_challenge/app/theme/app_palette.dart';
 
 abstract final class AppFonts {
   static const String display = 'Oswald';
@@ -30,78 +10,98 @@ abstract final class AppFonts {
 }
 
 abstract final class AppTheme {
-  static ThemeData get dark {
-    const scheme = ColorScheme(
-      brightness: Brightness.dark,
-      primary: AppColors.amber,
-      onPrimary: AppColors.onAmber,
-      primaryContainer: AppColors.gold,
-      onPrimaryContainer: AppColors.onAmber,
-      secondary: AppColors.gold,
-      onSecondary: AppColors.onAmber,
-      secondaryContainer: Color(0xFF724700),
-      onSecondaryContainer: Color(0xFFF4B76B),
-      tertiary: AppColors.rest,
-      onTertiary: AppColors.onRest,
-      tertiaryContainer: Color(0xFF8D000C),
-      onTertiaryContainer: Color(0xFFFFBCB5),
-      error: Color(0xFFFFB4AB),
-      onError: Color(0xFF690005),
-      errorContainer: Color(0xFF93000A),
-      onErrorContainer: Color(0xFFFFDAD6),
-      surface: AppColors.canvas,
-      onSurface: AppColors.onSurface,
-      surfaceDim: AppColors.shell,
-      surfaceBright: AppColors.surfaceBright,
-      surfaceContainerLowest: AppColors.canvas,
-      surfaceContainerLow: AppColors.surfaceLow,
-      surfaceContainer: AppColors.surface,
-      surfaceContainerHigh: AppColors.surfaceHigh,
-      surfaceContainerHighest: AppColors.surfaceHighest,
-      onSurfaceVariant: AppColors.onSurfaceVariant,
-      outline: AppColors.outline,
-      outlineVariant: AppColors.outlineVariant,
+  static ThemeData get dark => _material(AppPalette.dark);
+
+  static ThemeData get light => _material(AppPalette.light);
+
+  static ThemeData _material(AppPalette palette) {
+    final night = palette.brightness == Brightness.dark;
+    final scheme = ColorScheme(
+      brightness: palette.brightness,
+      primary: palette.amber,
+      onPrimary: palette.onAmber,
+      primaryContainer: palette.gold,
+      onPrimaryContainer: palette.onAmber,
+      secondary: palette.gold,
+      onSecondary: palette.onAmber,
+      secondaryContainer: night
+          ? const Color(0xFF724700)
+          : const Color(0xFFDAE2FD),
+      onSecondaryContainer: night
+          ? const Color(0xFFF4B76B)
+          : const Color(0xFF5C647A),
+      tertiary: palette.rest,
+      onTertiary: palette.onRest,
+      tertiaryContainer: night
+          ? const Color(0xFF8D000C)
+          : const Color(0xFFE02928),
+      onTertiaryContainer: night
+          ? const Color(0xFFFFBCB5)
+          : const Color(0xFFFFFBFF),
+      error: night ? const Color(0xFFFFB4AB) : const Color(0xFFBA1A1A),
+      onError: night ? const Color(0xFF690005) : const Color(0xFFFFFFFF),
+      errorContainer: night ? const Color(0xFF93000A) : const Color(0xFFFFDAD6),
+      onErrorContainer: night
+          ? const Color(0xFFFFDAD6)
+          : const Color(0xFF93000A),
+      surface: palette.canvas,
+      onSurface: palette.onSurface,
+      surfaceDim: palette.shell,
+      surfaceBright: palette.surfaceBright,
+      surfaceContainerLowest: palette.canvas,
+      surfaceContainerLow: palette.surfaceLow,
+      surfaceContainer: palette.surface,
+      surfaceContainerHigh: palette.surfaceHigh,
+      surfaceContainerHighest: palette.surfaceHighest,
+      onSurfaceVariant: palette.onSurfaceVariant,
+      outline: palette.outline,
+      outlineVariant: palette.outlineVariant,
       shadow: Color(0xFF000000),
       scrim: Color(0xFF000000),
-      inverseSurface: AppColors.onSurface,
-      onInverseSurface: Color(0xFF2C303A),
-      inversePrimary: Color(0xFF855300),
-      surfaceTint: AppColors.gold,
+      inverseSurface: night ? palette.onSurface : const Color(0xFF2D3133),
+      onInverseSurface: night
+          ? const Color(0xFF2C303A)
+          : const Color(0xFFEFF1F3),
+      inversePrimary: night ? const Color(0xFF855300) : const Color(0xFFFFB77D),
+      surfaceTint: palette.gold,
     );
 
     final text = _textTheme(scheme);
 
     return ThemeData(
       useMaterial3: true,
-      brightness: Brightness.dark,
+      brightness: palette.brightness,
       colorScheme: scheme,
-      scaffoldBackgroundColor: AppColors.canvas,
-      canvasColor: AppColors.canvas,
-      dividerColor: AppColors.outlineVariant,
+      scaffoldBackgroundColor: palette.canvas,
+      canvasColor: palette.canvas,
+      extensions: <ThemeExtension<dynamic>>[palette],
+      dividerColor: palette.outlineVariant,
       textTheme: text,
       primaryTextTheme: text,
       appBarTheme: AppBarTheme(
-        backgroundColor: AppColors.canvas,
-        foregroundColor: AppColors.onSurface,
+        backgroundColor: palette.canvas,
+        foregroundColor: palette.onSurface,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
+        systemOverlayStyle: night
+            ? SystemUiOverlayStyle.light
+            : SystemUiOverlayStyle.dark,
         titleTextStyle: text.titleLarge,
-        iconTheme: const IconThemeData(color: AppColors.onSurface),
+        iconTheme: IconThemeData(color: palette.onSurface),
       ),
-      iconTheme: const IconThemeData(color: AppColors.onSurface),
-      cardTheme: const CardThemeData(
-        color: AppColors.surfaceLow,
+      iconTheme: IconThemeData(color: palette.onSurface),
+      cardTheme: CardThemeData(
+        color: palette.surfaceLow,
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.all(Radius.circular(8)),
-          side: BorderSide(color: AppColors.outlineVariant),
+          side: BorderSide(color: palette.outlineVariant),
         ),
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: AppColors.surfaceHigh,
+        backgroundColor: palette.surfaceHigh,
         titleTextStyle: text.headlineSmall,
         contentTextStyle: text.bodyMedium,
         shape: const RoundedRectangleBorder(
@@ -109,24 +109,24 @@ abstract final class AppTheme {
         ),
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: AppColors.surfaceHigh,
+        backgroundColor: palette.surfaceHigh,
         contentTextStyle: text.bodyMedium,
         behavior: SnackBarBehavior.floating,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.all(Radius.circular(4)),
         ),
       ),
-      dividerTheme: const DividerThemeData(
-        color: AppColors.outlineVariant,
+      dividerTheme: DividerThemeData(
+        color: palette.outlineVariant,
         thickness: 1,
         space: 1,
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: AppColors.amber,
-          foregroundColor: AppColors.onAmber,
-          disabledBackgroundColor: AppColors.surfaceBright,
-          disabledForegroundColor: AppColors.onSurfaceVariant,
+          backgroundColor: palette.amber,
+          foregroundColor: palette.onAmber,
+          disabledBackgroundColor: palette.surfaceBright,
+          disabledForegroundColor: palette.onSurfaceVariant,
           textStyle: text.labelLarge?.copyWith(fontFamily: AppFonts.display),
           minimumSize: const Size(64, 48),
           shape: const RoundedRectangleBorder(
@@ -136,15 +136,15 @@ abstract final class AppTheme {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: AppColors.gold,
+          foregroundColor: palette.gold,
           textStyle: text.labelLarge,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.onSurface,
-          backgroundColor: AppColors.surface,
-          side: const BorderSide(color: AppColors.outlineVariant),
+          foregroundColor: palette.onSurface,
+          backgroundColor: palette.surface,
+          side: BorderSide(color: palette.outlineVariant),
           textStyle: text.labelLarge,
           shape: const RoundedRectangleBorder(
             borderRadius: BorderRadius.all(Radius.circular(4)),
@@ -152,7 +152,7 @@ abstract final class AppTheme {
         ),
       ),
       iconButtonTheme: IconButtonThemeData(
-        style: IconButton.styleFrom(foregroundColor: AppColors.onSurface),
+        style: IconButton.styleFrom(foregroundColor: palette.onSurface),
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: ButtonStyle(
@@ -160,20 +160,20 @@ abstract final class AppTheme {
             Set<WidgetState> states,
           ) {
             if (states.contains(WidgetState.selected)) {
-              return AppColors.amber;
+              return palette.amber;
             }
-            return AppColors.surface;
+            return palette.surface;
           }),
           foregroundColor: WidgetStateProperty.resolveWith((
             Set<WidgetState> states,
           ) {
             if (states.contains(WidgetState.selected)) {
-              return AppColors.onAmber;
+              return palette.onAmber;
             }
-            return AppColors.onSurface;
+            return palette.onSurface;
           }),
-          side: const WidgetStatePropertyAll(
-            BorderSide(color: AppColors.outlineVariant),
+          side: WidgetStatePropertyAll(
+            BorderSide(color: palette.outlineVariant),
           ),
           shape: const WidgetStatePropertyAll(
             RoundedRectangleBorder(
@@ -184,14 +184,12 @@ abstract final class AppTheme {
         ),
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: AppColors.surfaceBright,
-        selectedColor: AppColors.amber,
-        disabledColor: AppColors.surfaceHigh,
-        labelStyle: text.labelMedium!.copyWith(color: AppColors.onSurface),
-        secondaryLabelStyle: text.labelMedium!.copyWith(
-          color: AppColors.onAmber,
-        ),
-        side: const BorderSide(color: AppColors.outlineVariant),
+        backgroundColor: palette.surfaceBright,
+        selectedColor: palette.amber,
+        disabledColor: palette.surfaceHigh,
+        labelStyle: text.labelMedium!.copyWith(color: palette.onSurface),
+        secondaryLabelStyle: text.labelMedium!.copyWith(color: palette.onAmber),
+        side: BorderSide(color: palette.outlineVariant),
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.all(Radius.circular(4)),
         ),
@@ -199,70 +197,55 @@ abstract final class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: AppColors.shell,
-        labelStyle: text.bodyMedium?.copyWith(color: AppColors.onSurfaceVariant),
-        hintStyle: text.bodyMedium?.copyWith(color: AppColors.onSurfaceVariant),
-        border: const OutlineInputBorder(
-          borderSide: BorderSide(color: AppColors.outlineVariant),
+        fillColor: palette.shell,
+        labelStyle: text.bodyMedium?.copyWith(color: palette.onSurfaceVariant),
+        hintStyle: text.bodyMedium?.copyWith(color: palette.onSurfaceVariant),
+        border: OutlineInputBorder(
+          borderSide: BorderSide(color: palette.outlineVariant),
         ),
-        enabledBorder: const OutlineInputBorder(
-          borderSide: BorderSide(color: AppColors.outlineVariant),
+        enabledBorder: OutlineInputBorder(
+          borderSide: BorderSide(color: palette.outlineVariant),
         ),
-        focusedBorder: const OutlineInputBorder(
-          borderSide: BorderSide(color: AppColors.amber),
+        focusedBorder: OutlineInputBorder(
+          borderSide: BorderSide(color: palette.amber),
         ),
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((Set<WidgetState> states) {
           if (states.contains(WidgetState.selected)) {
-            return AppColors.amber;
+            return palette.amber;
           }
-          return AppColors.onSurfaceVariant;
+          return palette.onSurfaceVariant;
         }),
         trackColor: WidgetStateProperty.resolveWith((Set<WidgetState> states) {
           if (states.contains(WidgetState.selected)) {
-            return AppColors.amber.withValues(alpha: 0.4);
+            return palette.amber.withValues(alpha: 0.4);
           }
-          return AppColors.surfaceBright;
+          return palette.surfaceBright;
         }),
       ),
-      progressIndicatorTheme: const ProgressIndicatorThemeData(
-        color: AppColors.amber,
-        linearTrackColor: AppColors.surfaceBright,
-        circularTrackColor: AppColors.surfaceHigh,
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: palette.amber,
+        linearTrackColor: palette.surfaceBright,
+        circularTrackColor: palette.surfaceHigh,
       ),
       listTileTheme: ListTileThemeData(
-        iconColor: AppColors.gold,
-        textColor: AppColors.onSurface,
+        iconColor: palette.gold,
+        textColor: palette.onSurface,
         titleTextStyle: text.titleMedium,
         subtitleTextStyle: text.bodySmall?.copyWith(
-          color: AppColors.onSurfaceVariant,
+          color: palette.onSurfaceVariant,
         ),
       ),
       tooltipTheme: TooltipThemeData(
-        decoration: const BoxDecoration(
-          color: AppColors.surfaceHigh,
+        decoration: BoxDecoration(
+          color: palette.surfaceHigh,
           borderRadius: BorderRadius.all(Radius.circular(4)),
         ),
         textStyle: text.bodySmall,
       ),
     );
   }
-
-  /// Ink that stays readable on a work or rest fill.
-  static Color onPhase(Color? phase) {
-    if (phase == restPhase) {
-      return AppColors.onRest;
-    }
-    if (phase == workPhase) {
-      return AppColors.onAmber;
-    }
-    return AppColors.onSurface;
-  }
-
-  static const Color workPhase = AppColors.amber;
-  static const Color restPhase = AppColors.rest;
-  static const Color ringTrack = AppColors.surfaceHigh;
 }
 
 TextTheme _textTheme(ColorScheme scheme) {
@@ -334,13 +317,17 @@ TextTheme _textTheme(ColorScheme scheme) {
     titleSmall: label(14, FontWeight.w700, 0.05),
     bodyLarge: body(18, FontWeight.w400, 26 / 18),
     bodyMedium: body(15, FontWeight.w400, 22 / 15),
-    bodySmall: body(13, FontWeight.w400, 18 / 13).copyWith(
-      color: scheme.onSurfaceVariant,
-    ),
+    bodySmall: body(
+      13,
+      FontWeight.w400,
+      18 / 13,
+    ).copyWith(color: scheme.onSurfaceVariant),
     labelLarge: label(14, FontWeight.w700, 0.05),
     labelMedium: label(12, FontWeight.w600, 0.06),
-    labelSmall: label(10, FontWeight.w700, 0.08).copyWith(
-      color: scheme.onSurfaceVariant,
-    ),
+    labelSmall: label(
+      10,
+      FontWeight.w700,
+      0.08,
+    ).copyWith(color: scheme.onSurfaceVariant),
   );
 }

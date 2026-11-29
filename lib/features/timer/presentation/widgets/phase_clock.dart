@@ -34,19 +34,28 @@ class PhaseClock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
     final diameter = MediaQuery.sizeOf(context).width * 2 / 3;
     return Center(
       child: SizedBox(
         width: diameter,
         height: diameter,
         child: CustomPaint(
-          painter: _PhaseRingPainter(progress: progress, color: color),
+          painter: _PhaseRingPainter(
+            progress: progress,
+            color: color,
+            track: palette.ringTrack,
+          ),
           child: Padding(
             padding: const EdgeInsets.all(20),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
-                Text(time, maxLines: 1, style: timeStyle),
+                Text(
+                  time,
+                  maxLines: 1,
+                  style: timeStyle.copyWith(color: palette.onSurface),
+                ),
                 if (actions != null) ...<Widget>[
                   const SizedBox(height: 4),
                   actions!,
@@ -61,21 +70,26 @@ class PhaseClock extends StatelessWidget {
 }
 
 class _PhaseRingPainter extends CustomPainter {
-  const _PhaseRingPainter({required this.progress, required this.color});
+  const _PhaseRingPainter({
+    required this.progress,
+    required this.color,
+    required this.track,
+  });
 
   final double progress;
   final Color color;
+  final Color track;
 
   @override
   void paint(Canvas canvas, Size size) {
     const stroke = 16.0;
     final radius = (size.shortestSide - stroke) / 2;
     final center = size.center(Offset.zero);
-    final track = Paint()
+    final rail = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke
-      ..color = AppTheme.ringTrack;
-    canvas.drawCircle(center, radius, track);
+      ..color = track;
+    canvas.drawCircle(center, radius, rail);
     final sweep = progress.clamp(0, 1) * math.pi * 2;
     if (sweep <= 0) {
       return;
@@ -96,6 +110,8 @@ class _PhaseRingPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _PhaseRingPainter oldDelegate) {
-    return oldDelegate.progress != progress || oldDelegate.color != color;
+    return oldDelegate.progress != progress ||
+        oldDelegate.color != color ||
+        oldDelegate.track != track;
   }
 }

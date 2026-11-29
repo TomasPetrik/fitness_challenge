@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:fitness_challenge/app/theme/theme_mode_controller.dart';
 import 'package:fitness_challenge/core/config/app_config.dart';
 import 'package:fitness_challenge/features/device/device_providers.dart';
 import 'package:fitness_challenge/features/timer/presentation/state/advanced_timer_controller.dart';
@@ -13,6 +16,7 @@ class DevicePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final timer = ref.watch(advancedTimerProvider);
     final notifier = ref.read(advancedTimerProvider.notifier);
+    final themeMode = ref.watch(themeModeProvider);
     final deviceId = ref.watch(installationIdProvider);
     final version = ref.watch(appVersionProvider);
     return Scaffold(
@@ -20,6 +24,30 @@ class DevicePage extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.symmetric(vertical: 8),
         children: <Widget>[
+          const _SectionTitle('Appearance'),
+          Padding(
+            padding: _inset,
+            child: SegmentedButton<ThemeMode>(
+              segments: const <ButtonSegment<ThemeMode>>[
+                ButtonSegment<ThemeMode>(
+                  value: ThemeMode.light,
+                  label: Text('Light'),
+                  icon: Icon(Icons.light_mode_outlined),
+                ),
+                ButtonSegment<ThemeMode>(
+                  value: ThemeMode.dark,
+                  label: Text('Dark'),
+                  icon: Icon(Icons.dark_mode_outlined),
+                ),
+              ],
+              selected: <ThemeMode>{themeMode},
+              onSelectionChanged: (Set<ThemeMode> selected) {
+                unawaited(
+                  ref.read(themeModeProvider.notifier).setMode(selected.first),
+                );
+              },
+            ),
+          ),
           const _SectionTitle('Timer'),
           SwitchListTile(
             contentPadding: _inset,

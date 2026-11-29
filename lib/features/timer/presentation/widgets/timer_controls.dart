@@ -15,11 +15,11 @@ class TimerSessionProgress extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: <Widget>[
-          const ColoredBox(color: AppColors.surfaceBright),
+          ColoredBox(color: AppPalette.of(context).surfaceBright),
           FractionallySizedBox(
             alignment: Alignment.centerLeft,
             widthFactor: progress.clamp(0, 1),
-            child: const ColoredBox(color: AppColors.amber),
+            child: ColoredBox(color: AppPalette.of(context).amber),
           ),
         ],
       ),
@@ -155,13 +155,13 @@ class TimerCountStepper extends StatelessWidget {
   }
 }
 
-Color? timerPhaseColor(AdvancedTimer timer) {
+Color? timerPhaseColor(AdvancedTimer timer, AppPalette palette) {
   if (timer.segment == TimerSegment.work &&
       timer.mode != AdvancedTimerMode.stopwatch) {
-    return AppTheme.workPhase;
+    return palette.amber;
   }
   if (timer.segment == TimerSegment.rest) {
-    return AppTheme.restPhase;
+    return palette.rest;
   }
   return null;
 }

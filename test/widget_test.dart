@@ -3,6 +3,7 @@ import 'package:fitness_challenge/features/backend/app_startup.dart';
 import 'package:fitness_challenge/features/device/device_providers.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_adapter_status.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/heart_rate_providers.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -41,12 +42,20 @@ void main() {
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
 
+    expect(find.text('APPEARANCE'), findsOneWidget);
     expect(find.text('Sound'), findsOneWidget);
+    await tester.tap(find.text('Light'));
+    await tester.pumpAndSettle();
+    final settings = tester.element(find.text('Settings'));
+    expect(Theme.of(settings).brightness, Brightness.light);
+    expect(Theme.of(settings).scaffoldBackgroundColor, const Color(0xFFF8FAFC));
     expect(find.text('Vibration'), findsOneWidget);
     expect(find.textContaining('Start countdown'), findsOneWidget);
     expect(find.text('Environment'), findsOneWidget);
     expect(find.text('dev'), findsOneWidget);
     expect(find.text('API'), findsOneWidget);
+    await tester.drag(find.byType(ListView), const Offset(0, -400));
+    await tester.pumpAndSettle();
     expect(find.text('Device ID'), findsOneWidget);
     expect(find.text('installation'), findsOneWidget);
     expect(find.text('App version'), findsOneWidget);

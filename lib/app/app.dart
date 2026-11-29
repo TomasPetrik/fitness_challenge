@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fitness_challenge/app/router/app_router.dart';
 import 'package:fitness_challenge/app/theme/app_theme.dart';
+import 'package:fitness_challenge/app/theme/theme_mode_controller.dart';
 import 'package:fitness_challenge/features/app_update/presentation/app_update_controller.dart';
 import 'package:fitness_challenge/features/backend/app_startup.dart';
 import 'package:fitness_challenge/features/backend/backend_providers.dart';
@@ -76,9 +77,9 @@ class _FitnessChallengeAppState extends ConsumerState<FitnessChallengeApp>
     };
     return MaterialApp.router(
       title: 'Fitness Challenge',
-      theme: AppTheme.dark,
+      theme: AppTheme.light,
       darkTheme: AppTheme.dark,
-      themeMode: ThemeMode.dark,
+      themeMode: ref.watch(themeModeProvider),
       routerConfig: router,
     );
   }

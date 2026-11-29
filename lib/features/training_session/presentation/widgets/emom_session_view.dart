@@ -43,7 +43,7 @@ class EmomSessionView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final resting = timer.segment == TimerSegment.rest;
     return ColoredBox(
-      color: AppColors.canvas,
+      color: AppPalette.of(context).canvas,
       child: Column(
         children: <Widget>[
           _EmomHeader(finished: finished),
@@ -82,7 +82,7 @@ class _EmomHeader extends StatelessWidget {
     final recorded = finished != null && finished!.samples.isNotEmpty;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: AppColors.canvas.withValues(alpha: 0.92),
+        color: AppPalette.of(context).canvas.withValues(alpha: 0.92),
         boxShadow: const <BoxShadow>[
           BoxShadow(
             color: Color(0x59000000),
@@ -114,7 +114,7 @@ class _EmomHeader extends StatelessWidget {
                 semanticLabel: 'Fitness Challenge',
               ),
               const SizedBox(width: 8),
-              const Expanded(
+              Expanded(
                 child: Text(
                   'AKTÍVNY TRÉNING',
                   maxLines: 1,
@@ -126,7 +126,7 @@ class _EmomHeader extends StatelessWidget {
                     fontWeight: FontWeight.w600,
                     letterSpacing: 0.36,
                     fontVariations: <FontVariation>[FontVariation('wght', 600)],
-                    color: AppColors.onSurface,
+                    color: AppPalette.of(context).onSurface,
                   ),
                 ),
               ),
@@ -158,15 +158,19 @@ class _ProfileButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.gold,
+      color: AppPalette.of(context).gold,
       shape: const CircleBorder(),
       child: InkWell(
         customBorder: const CircleBorder(),
         onTap: onPressed,
-        child: const SizedBox(
+        child: SizedBox(
           width: 32,
           height: 32,
-          child: Icon(Icons.person, size: 18, color: AppColors.onAmber),
+          child: Icon(
+            Icons.person,
+            size: 18,
+            color: AppPalette.of(context).onAmber,
+          ),
         ),
       ),
     );
@@ -213,7 +217,7 @@ class _WorkPhase extends ConsumerWidget {
           label: _workLabel(timer),
           time: _minuteClock(timer.shown(now)),
           progress: timer.segmentProgress(now),
-          color: AppColors.amber,
+          color: AppPalette.of(context).amber,
           running: timer.running,
           idleLabel: 'ŠTART',
           onStartOrPause: onStartOrPause,
@@ -225,7 +229,7 @@ class _WorkPhase extends ConsumerWidget {
             children: <InlineSpan>[
               TextSpan(
                 text: 'CVIK ${timer.exercise} Z ${timer.exerciseCount}',
-                style: _metaStyle.copyWith(color: AppColors.gold),
+                style: _metaStyle.copyWith(color: AppPalette.of(context).gold),
               ),
               const TextSpan(text: '  ·  ', style: _metaStyle),
               TextSpan(
@@ -243,8 +247,8 @@ class _WorkPhase extends ConsumerWidget {
             Container(
               width: 6,
               height: 6,
-              decoration: const BoxDecoration(
-                color: AppColors.amber,
+              decoration: BoxDecoration(
+                color: AppPalette.of(context).amber,
                 shape: BoxShape.circle,
               ),
             ),
@@ -326,7 +330,7 @@ class _RestPhase extends ConsumerWidget {
         const SizedBox(height: 12),
         DecoratedBox(
           decoration: BoxDecoration(
-            color: AppColors.surfaceLow,
+            color: AppPalette.of(context).surfaceLow,
             borderRadius: BorderRadius.circular(12),
           ),
           child: Padding(
@@ -337,7 +341,7 @@ class _RestPhase extends ConsumerWidget {
                   label: 'ODDYCH (REST)',
                   time: _minuteClock(timer.shown(now)),
                   progress: timer.segmentProgress(now),
-                  color: AppColors.rest,
+                  color: AppPalette.of(context).rest,
                   running: timer.running,
                   idleLabel: 'POKRAČOVAŤ',
                   onStartOrPause: onStartOrPause,
@@ -354,7 +358,7 @@ class _RestPhase extends ConsumerWidget {
                   const SizedBox(height: 8),
                   DecoratedBox(
                     decoration: BoxDecoration(
-                      color: AppColors.surface,
+                      color: AppPalette.of(context).surface,
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Padding(
@@ -365,7 +369,9 @@ class _RestPhase extends ConsumerWidget {
                       child: Text(
                         'PRIPRAV SA NA CVIK $nextExercise',
                         textAlign: TextAlign.center,
-                        style: _captionStyle.copyWith(color: AppColors.gold),
+                        style: _captionStyle.copyWith(
+                          color: AppPalette.of(context).gold,
+                        ),
                       ),
                     ),
                   ),
@@ -393,7 +399,7 @@ class _StatusStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: AppColors.surfaceLow,
+        color: AppPalette.of(context).surfaceLow,
         borderRadius: BorderRadius.circular(8),
       ),
       child: SizedBox(
@@ -405,8 +411,8 @@ class _StatusStrip extends StatelessWidget {
               Container(
                 width: 10,
                 height: 10,
-                decoration: const BoxDecoration(
-                  color: AppColors.rest,
+                decoration: BoxDecoration(
+                  color: AppPalette.of(context).rest,
                   shape: BoxShape.circle,
                 ),
               ),
@@ -423,7 +429,7 @@ class _StatusStrip extends StatelessWidget {
               const SizedBox(width: 6),
               Text(
                 '${_two(done)} / ${_two(total)}',
-                style: _metaStyle.copyWith(color: AppColors.rest),
+                style: _metaStyle.copyWith(color: AppPalette.of(context).rest),
               ),
             ],
           ),
@@ -460,16 +466,22 @@ class _PhaseDial extends StatelessWidget {
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
     final size = diameter ?? (width * 0.68).clamp(220.0, 260.0);
-    final actionFill = running ? color : AppColors.surfaceBright;
+    final actionFill = running ? color : AppPalette.of(context).surfaceBright;
     final actionInk = running
-        ? (color == AppColors.rest ? AppColors.onRest : AppColors.onAmber)
+        ? (color == AppPalette.of(context).rest
+              ? AppPalette.of(context).onRest
+              : AppPalette.of(context).onAmber)
         : color;
     return Center(
       child: SizedBox(
         width: size,
         height: size,
         child: CustomPaint(
-          painter: _RingPainter(progress: progress, color: color),
+          painter: _RingPainter(
+            progress: progress,
+            color: color,
+            track: AppPalette.of(context).ringTrack,
+          ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
@@ -490,9 +502,11 @@ class _PhaseDial extends StatelessWidget {
                   const SizedBox(width: 6),
                   _DialButton(
                     label: 'RESET',
-                    icon: color == AppColors.rest ? Icons.restart_alt : null,
-                    background: AppColors.surfaceHigh,
-                    foreground: AppColors.onSurfaceVariant,
+                    icon: color == AppPalette.of(context).rest
+                        ? Icons.restart_alt
+                        : null,
+                    background: AppPalette.of(context).surfaceHigh,
+                    foreground: AppPalette.of(context).onSurfaceVariant,
                     onPressed: onReset,
                   ),
                 ],
@@ -551,10 +565,15 @@ class _DialButton extends StatelessWidget {
 }
 
 class _RingPainter extends CustomPainter {
-  const _RingPainter({required this.progress, required this.color});
+  const _RingPainter({
+    required this.progress,
+    required this.color,
+    required this.track,
+  });
 
   final double progress;
   final Color color;
+  final Color track;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -568,7 +587,7 @@ class _RingPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = stroke
-        ..color = AppColors.surfaceHigh,
+        ..color = track,
     );
     final sweep = progress.clamp(0, 1) * math.pi * 2;
     if (sweep <= 0) {
@@ -596,7 +615,9 @@ class _RingPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _RingPainter oldDelegate) {
-    return oldDelegate.progress != progress || oldDelegate.color != color;
+    return oldDelegate.progress != progress ||
+        oldDelegate.color != color ||
+        oldDelegate.track != track;
   }
 }
 
@@ -616,7 +637,7 @@ class _TelemetryChip extends StatelessWidget {
       onTap: onTap,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: AppColors.shell,
+          color: AppPalette.of(context).shell,
           borderRadius: BorderRadius.circular(20),
         ),
         child: Padding(
@@ -628,7 +649,9 @@ class _TelemetryChip extends StatelessWidget {
                 width: 8,
                 height: 8,
                 decoration: BoxDecoration(
-                  color: connected ? _liveGreen : AppColors.outline,
+                  color: connected
+                      ? AppPalette.of(context).live
+                      : AppPalette.of(context).outline,
                   shape: BoxShape.circle,
                 ),
               ),
@@ -671,7 +694,7 @@ class _HeartCard extends StatelessWidget {
     final target = zones.zones[1].upperBpm;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: AppColors.surfaceLow,
+        color: AppPalette.of(context).surfaceLow,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Padding(
@@ -682,7 +705,11 @@ class _HeartCard extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                const Icon(Icons.favorite, color: AppColors.rest, size: 20),
+                Icon(
+                  Icons.favorite,
+                  color: AppPalette.of(context).rest,
+                  size: 20,
+                ),
                 const SizedBox(width: 6),
                 const Expanded(
                   child: Text('AKTUÁLNY TEP', style: _captionStyle),
@@ -710,7 +737,7 @@ class _HeartCard extends StatelessWidget {
             ClipRRect(
               borderRadius: BorderRadius.circular(8),
               child: ColoredBox(
-                color: AppColors.canvas,
+                color: AppPalette.of(context).canvas,
                 child: HeartRateChart(
                   samples:
                       live?.session.chartSamples ??
@@ -738,7 +765,7 @@ class _HeartCard extends StatelessWidget {
             const SizedBox(height: 12),
             DecoratedBox(
               decoration: BoxDecoration(
-                color: AppColors.surface,
+                color: AppPalette.of(context).surface,
                 borderRadius: BorderRadius.circular(4),
               ),
               child: Padding(
@@ -748,7 +775,11 @@ class _HeartCard extends StatelessWidget {
                   children: <Widget>[
                     Row(
                       children: <Widget>[
-                        const Icon(Icons.flag, size: 16, color: AppColors.gold),
+                        Icon(
+                          Icons.flag,
+                          size: 16,
+                          color: AppPalette.of(context).gold,
+                        ),
                         const SizedBox(width: 6),
                         Expanded(
                           child: Text(
@@ -762,7 +793,9 @@ class _HeartCard extends StatelessWidget {
                     Text(
                       '< $target BPM (ZÁKLADNÝ KYSLÍK)',
                       textAlign: TextAlign.end,
-                      style: _stripStyle.copyWith(color: AppColors.onSurface),
+                      style: _stripStyle.copyWith(
+                        color: AppPalette.of(context).onSurface,
+                      ),
                     ),
                   ],
                 ),
@@ -785,7 +818,7 @@ class _StrapBeacon extends StatelessWidget {
     final connected = name != null && name!.trim().isNotEmpty;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppPalette.of(context).surface,
         borderRadius: BorderRadius.circular(4),
       ),
       child: Padding(
@@ -797,7 +830,9 @@ class _StrapBeacon extends StatelessWidget {
               width: 8,
               height: 8,
               decoration: BoxDecoration(
-                color: connected ? _liveGreen : AppColors.outline,
+                color: connected
+                    ? AppPalette.of(context).live
+                    : AppPalette.of(context).outline,
                 shape: BoxShape.circle,
               ),
             ),
@@ -818,10 +853,12 @@ class _DeltaChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final falling = delta < 0;
-    final color = falling ? _liveGreen : AppColors.rest;
+    final color = falling
+        ? AppPalette.of(context).live
+        : AppPalette.of(context).rest;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppPalette.of(context).surface,
         borderRadius: BorderRadius.circular(4),
       ),
       child: Padding(
@@ -874,7 +911,7 @@ class _ZoneMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = _zoneColors[number]!;
+    final color = AppPalette.of(context).zone(number);
     return Column(
       children: <Widget>[
         Container(
@@ -893,7 +930,7 @@ class _ZoneMark extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: _captionStyle.copyWith(
-            color: active ? color : AppColors.onSurfaceVariant,
+            color: active ? color : AppPalette.of(context).onSurfaceVariant,
             fontSize: 9,
           ),
         ),
@@ -909,22 +946,26 @@ class _CoachCue extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: AppColors.surfaceLow,
+        color: AppPalette.of(context).surfaceLow,
         borderRadius: BorderRadius.circular(8),
       ),
-      child: const Padding(
+      child: Padding(
         padding: EdgeInsets.all(12),
         child: Row(
           children: <Widget>[
             DecoratedBox(
               decoration: BoxDecoration(
-                color: Color(0x33E31C23),
+                color: AppPalette.of(context).rest.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.all(Radius.circular(4)),
               ),
               child: SizedBox(
                 width: 36,
                 height: 36,
-                child: Icon(Icons.air, color: AppColors.rest, size: 20),
+                child: Icon(
+                  Icons.air,
+                  color: AppPalette.of(context).rest,
+                  size: 20,
+                ),
               ),
             ),
             SizedBox(width: 12),
@@ -944,7 +985,7 @@ class _CoachCue extends StatelessWidget {
                       fontVariations: <FontVariation>[
                         FontVariation('wght', 600),
                       ],
-                      color: AppColors.onSurface,
+                      color: AppPalette.of(context).onSurface,
                     ),
                   ),
                 ],
@@ -968,7 +1009,7 @@ class _SetupCard extends ConsumerWidget {
     final breakOn = timer.exerciseBreak > Duration.zero;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: AppColors.surfaceLow,
+        color: AppPalette.of(context).surfaceLow,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Padding(
@@ -1071,16 +1112,6 @@ String _minuteClock(Duration duration) {
 
 String _two(int value) => value.toString().padLeft(2, '0');
 
-const Color _liveGreen = Color(0xFF7AD138);
-
-const Map<int, Color> _zoneColors = <int, Color>{
-  1: Color(0xFFCBD4D5),
-  2: Color(0xFF52D0EF),
-  3: Color(0xFF7AD138),
-  4: Color(0xFFF8CA22),
-  5: Color(0xFFE92F6F),
-};
-
 const TextStyle _timeStyle = TextStyle(
   fontFamily: AppFonts.display,
   fontSize: 64,
@@ -1089,7 +1120,6 @@ const TextStyle _timeStyle = TextStyle(
   letterSpacing: -1.28,
   fontVariations: <FontVariation>[FontVariation('wght', 700)],
   fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
-  color: AppColors.onSurface,
 );
 
 const TextStyle _metaStyle = TextStyle(
@@ -1099,7 +1129,6 @@ const TextStyle _metaStyle = TextStyle(
   fontWeight: FontWeight.w600,
   letterSpacing: 0.36,
   fontVariations: <FontVariation>[FontVariation('wght', 600)],
-  color: AppColors.onSurface,
 );
 
 const TextStyle _captionStyle = TextStyle(
@@ -1109,7 +1138,6 @@ const TextStyle _captionStyle = TextStyle(
   fontWeight: FontWeight.w700,
   letterSpacing: 0.8,
   fontVariations: <FontVariation>[FontVariation('wght', 700)],
-  color: AppColors.onSurfaceVariant,
 );
 
 const TextStyle _stripStyle = TextStyle(
@@ -1119,7 +1147,6 @@ const TextStyle _stripStyle = TextStyle(
   fontWeight: FontWeight.w600,
   letterSpacing: 0.72,
   fontVariations: <FontVariation>[FontVariation('wght', 600)],
-  color: AppColors.onSurface,
 );
 
 const TextStyle _actionStyle = TextStyle(
@@ -1138,5 +1165,4 @@ const TextStyle _bpmStyle = TextStyle(
   letterSpacing: 1.28,
   fontVariations: <FontVariation>[FontVariation('wght', 700)],
   fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
-  color: AppColors.onSurface,
 );
