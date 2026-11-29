@@ -6,7 +6,7 @@ import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_
 /// limit. Average, minimum, and maximum still cover every sample.
 final class HeartRateSession {
   const HeartRateSession({
-    required this.chartBpm,
+    required this.chartSamples,
     required this.sampleCount,
     required this.bpmSum,
     this.latest,
@@ -14,17 +14,18 @@ final class HeartRateSession {
     this.maxBpm,
   });
 
-  static const int chartCapacity = 180;
+  /// Samples outside this span cannot appear on the chart.
+  static const Duration chartSpan = Duration(minutes: 5);
 
   const HeartRateSession.empty()
-    : chartBpm = const <int>[],
+    : chartSamples = const <HeartRateMeasurement>[],
       sampleCount = 0,
       bpmSum = 0,
       latest = null,
       minBpm = null,
       maxBpm = null;
 
-  final List<int> chartBpm;
+  final List<HeartRateMeasurement> chartSamples;
   final int sampleCount;
   final int bpmSum;
   final HeartRateMeasurement? latest;
@@ -34,12 +35,14 @@ final class HeartRateSession {
   double? get averageBpm => sampleCount == 0 ? null : bpmSum / sampleCount;
 
   HeartRateSession add(HeartRateMeasurement measurement) {
-    final nextChart = <int>[...chartBpm, measurement.bpm];
-    final window = nextChart.length > chartCapacity
-        ? nextChart.sublist(nextChart.length - chartCapacity)
-        : nextChart;
+    final cutoff = measurement.timestamp.subtract(chartSpan);
+    final kept = <HeartRateMeasurement>[
+      for (final sample in chartSamples)
+        if (!sample.timestamp.isBefore(cutoff)) sample,
+      measurement,
+    ];
     return HeartRateSession(
-      chartBpm: List<int>.unmodifiable(window),
+      chartSamples: List<HeartRateMeasurement>.unmodifiable(kept),
       sampleCount: sampleCount + 1,
       bpmSum: bpmSum + measurement.bpm,
       latest: measurement,

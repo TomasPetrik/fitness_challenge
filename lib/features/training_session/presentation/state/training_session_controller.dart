@@ -1,0 +1,64 @@
+import 'dart:async';
+
+import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_measurement.dart';
+import 'package:fitness_challenge/features/heart_rate_monitor/heart_rate_providers.dart';
+import 'package:fitness_challenge/features/training_session/presentation/state/training_session_state.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+final trainingSessionProvider =
+    NotifierProvider<TrainingSessionController, TrainingSessionState>(
+      TrainingSessionController.new,
+    );
+
+class TrainingSessionController extends Notifier<TrainingSessionState> {
+  StreamSubscription<HeartRateMeasurement>? _measurements;
+
+  @override
+  TrainingSessionState build() {
+    ref.onDispose(() {
+      unawaited(_measurements?.cancel());
+    });
+    return const TrainingSessionIdle();
+  }
+
+  void start() {
+    unawaited(_measurements?.cancel());
+    final startedAt = DateTime.now();
+    state = TrainingSessionRecording(
+      startedAt: startedAt,
+      samples: const <HeartRateMeasurement>[],
+    );
+    _measurements = ref
+        .read(heartRateRepositoryProvider)
+        .watchMeasurements()
+        .listen(_record);
+  }
+
+  void stop() {
+    final current = state;
+    if (current is! TrainingSessionRecording) {
+      return;
+    }
+    unawaited(_measurements?.cancel());
+    _measurements = null;
+    state = TrainingSessionFinished(
+      startedAt: current.startedAt,
+      endedAt: DateTime.now(),
+      samples: current.samples,
+    );
+  }
+
+  void _record(HeartRateMeasurement measurement) {
+    final current = state;
+    if (current is! TrainingSessionRecording) {
+      return;
+    }
+    state = TrainingSessionRecording(
+      startedAt: current.startedAt,
+      samples: List<HeartRateMeasurement>.unmodifiable(<HeartRateMeasurement>[
+        ...current.samples,
+        measurement,
+      ]),
+    );
+  }
+}

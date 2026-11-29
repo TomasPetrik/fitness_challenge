@@ -17,20 +17,23 @@ void main() {
     expect(session.minBpm, 60);
     expect(session.maxBpm, 80);
     expect(session.latest?.bpm, 70);
-    expect(session.chartBpm, <int>[60, 80, 70]);
+    expect(session.chartSamples.map((sample) => sample.bpm), <int>[60, 80, 70]);
   });
 
-  test('keeps only the chart window while stats cover every sample', () {
+  test('keeps chart samples from the last five minutes only', () {
+    final start = DateTime.utc(2026, 6, 1, 8);
     var session = const HeartRateSession.empty();
-    for (var bpm = 1; bpm <= HeartRateSession.chartCapacity + 5; bpm++) {
-      session = session.add(sample(bpm));
-    }
+    session = session.add(HeartRateMeasurement(bpm: 100, timestamp: start));
+    session = session.add(
+      HeartRateMeasurement(
+        bpm: 140,
+        timestamp: start.add(const Duration(minutes: 6)),
+      ),
+    );
 
-    expect(session.chartBpm, hasLength(HeartRateSession.chartCapacity));
-    expect(session.chartBpm.first, 6);
-    expect(session.chartBpm.last, HeartRateSession.chartCapacity + 5);
-    expect(session.sampleCount, HeartRateSession.chartCapacity + 5);
-    expect(session.minBpm, 1);
-    expect(session.maxBpm, HeartRateSession.chartCapacity + 5);
+    expect(session.sampleCount, 2);
+    expect(session.chartSamples.map((sample) => sample.bpm), <int>[140]);
+    expect(session.minBpm, 100);
+    expect(session.maxBpm, 140);
   });
 }

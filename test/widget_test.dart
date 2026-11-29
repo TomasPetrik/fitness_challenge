@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'features/heart_rate_monitor/fake_heart_rate_repository.dart';
 
 void main() {
-  testWidgets('shows the heart rate screen when Bluetooth is on', (
+  testWidgets('shows each feature on the dashboard', (
     WidgetTester tester,
   ) async {
     final repository = FakeHeartRateRepository();
@@ -22,8 +22,8 @@ void main() {
     repository.adapter.add(HeartRateAdapterStatus.on);
     await tester.pump();
 
+    expect(find.text('Fitness Challenge'), findsOneWidget);
     expect(find.text('Heart rate'), findsOneWidget);
-    expect(find.text('Find a strap'), findsOneWidget);
-    expect(find.text('No strap connected.'), findsOneWidget);
+    expect(find.text('Training'), findsOneWidget);
   });
 }

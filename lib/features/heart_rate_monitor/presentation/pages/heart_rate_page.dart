@@ -5,6 +5,7 @@ import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/heart_rate_failure_text.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_monitor_controller.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_monitor_state.dart';
+import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_profile.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/widgets/current_heart_rate.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/widgets/heart_rate_chart.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/widgets/session_duration_text.dart';
@@ -95,10 +96,10 @@ class _IdleHeartRate extends ConsumerWidget {
           Text(heartRateFailureText(failure))
         else
           const Text('No strap connected.'),
-        const CurrentHeartRate(bpm: null),
-        const HeartRateChart(samples: <int>[]),
+        const _HeartRateScaleControls(),
+        const _SessionChart(),
         FilledButton(
-          onPressed: () => context.push('/devices'),
+          onPressed: () => context.push('/heart-rate/devices'),
           child: const Text('Find a strap'),
         ),
       ],
@@ -123,8 +124,12 @@ class _LiveHeartRate extends ConsumerWidget {
         const Text('Connected'),
         if (state.device.sensorLocation != null)
           Text('Sensor ${_locationLabel(state.device.sensorLocation!)}'),
+        const _HeartRateScaleControls(),
         CurrentHeartRate(bpm: state.session.latest?.bpm),
-        HeartRateChart(samples: state.session.chartBpm),
+        _SessionChart(
+          startedAt: state.connectedAt,
+          samples: state.session.chartSamples,
+        ),
         Text('Average ${average == null ? '--' : average.round().toString()}'),
         Text('Maximum ${state.session.maxBpm ?? '--'}'),
         Text('Minimum ${state.session.minBpm ?? '--'}'),
@@ -137,7 +142,7 @@ class _LiveHeartRate extends ConsumerWidget {
           child: const Text('Disconnect'),
         ),
         FilledButton(
-          onPressed: () => context.push('/devices'),
+          onPressed: () => context.push('/heart-rate/devices'),
           child: const Text('Find a strap'),
         ),
       ],
@@ -177,4 +182,64 @@ String _locationLabel(HeartRateSensorLocation location) {
     HeartRateSensorLocation.earLobe => 'ear lobe',
     HeartRateSensorLocation.foot => 'foot',
   };
+}
+
+class _HeartRateScaleControls extends ConsumerWidget {
+  const _HeartRateScaleControls();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final profile = ref.watch(heartRateProfileProvider);
+    final zones = ref.watch(heartRateZonesProvider);
+    final notifier = ref.read(heartRateProfileProvider.notifier);
+    final resting = profile.restingBpm;
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 8,
+      children: <Widget>[
+        const Text('Age'),
+        IconButton(
+          onPressed: () => notifier.setAge(profile.ageYears - 1),
+          icon: const Icon(Icons.remove),
+        ),
+        Text('${profile.ageYears}'),
+        IconButton(
+          onPressed: () => notifier.setAge(profile.ageYears + 1),
+          icon: const Icon(Icons.add),
+        ),
+        Text('Rest ${resting ?? '--'}'),
+        IconButton(
+          onPressed: resting == null
+              ? null
+              : () =>
+                    notifier.setRestingBpm(resting <= 40 ? null : resting - 1),
+          icon: const Icon(Icons.remove),
+        ),
+        IconButton(
+          onPressed: () => notifier.setRestingBpm((resting ?? 59) + 1),
+          icon: const Icon(Icons.add),
+        ),
+        Text('Max ${zones.maxBpm}'),
+      ],
+    );
+  }
+}
+
+class _SessionChart extends ConsumerWidget {
+  const _SessionChart({
+    this.startedAt,
+    this.samples = const <HeartRateMeasurement>[],
+  });
+
+  final DateTime? startedAt;
+  final List<HeartRateMeasurement> samples;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return HeartRateChart(
+      samples: samples,
+      zones: ref.watch(heartRateZonesProvider),
+      startedAt: startedAt,
+    );
+  }
 }
