@@ -140,7 +140,9 @@ class _EmomHeader extends StatelessWidget {
                 ),
               Padding(
                 padding: const EdgeInsets.only(right: 12),
-                child: _ProfileButton(onPressed: () => context.push('/device')),
+                child: _ProfileButton(
+                  onPressed: () => context.go('/settings'),
+                ),
               ),
             ],
           ),

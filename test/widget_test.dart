@@ -36,10 +36,11 @@ void main() {
     expect(find.text('Heart rate'), findsOneWidget);
     expect(find.text('Training'), findsOneWidget);
     expect(find.text('Timer'), findsOneWidget);
-    expect(find.text('History'), findsOneWidget);
-    expect(find.text('Settings'), findsOneWidget);
+    expect(find.text('TRAINING'), findsOneWidget);
+    expect(find.text('HISTORY'), findsOneWidget);
+    expect(find.text('SETTINGS'), findsOneWidget);
 
-    await tester.tap(find.text('Settings'));
+    await tester.tap(find.text('SETTINGS'));
     await tester.pumpAndSettle();
 
     expect(find.text('APPEARANCE'), findsOneWidget);
@@ -51,11 +52,11 @@ void main() {
     expect(Theme.of(settings).scaffoldBackgroundColor, const Color(0xFFF8FAFC));
     expect(find.text('Vibration'), findsOneWidget);
     expect(find.textContaining('Start countdown'), findsOneWidget);
+    await tester.drag(find.text('Sound'), const Offset(0, -500));
+    await tester.pumpAndSettle();
     expect(find.text('Environment'), findsOneWidget);
     expect(find.text('dev'), findsOneWidget);
     expect(find.text('API'), findsOneWidget);
-    await tester.drag(find.byType(ListView), const Offset(0, -400));
-    await tester.pumpAndSettle();
     expect(find.text('Device ID'), findsOneWidget);
     expect(find.text('installation'), findsOneWidget);
     expect(find.text('App version'), findsOneWidget);

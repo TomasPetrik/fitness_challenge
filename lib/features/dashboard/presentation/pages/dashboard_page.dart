@@ -33,16 +33,6 @@ class DashboardPage extends StatelessWidget {
             detail: 'Work and rest rounds, countdown, and stopwatch',
             route: '/timer',
           ),
-          const _FeatureTile(
-            title: 'History',
-            detail: 'Saved trainings and heart-rate export',
-            route: '/history',
-          ),
-          const _FeatureTile(
-            title: 'Settings',
-            detail: 'Sound, vibration, countdown, and this device',
-            route: '/device',
-          ),
         ],
       ),
     );

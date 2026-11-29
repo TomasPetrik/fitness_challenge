@@ -1,3 +1,4 @@
+import 'package:fitness_challenge/app/shell/app_tabs.dart';
 import 'package:fitness_challenge/features/app_update/presentation/app_update_controller.dart';
 import 'package:fitness_challenge/features/app_update/presentation/update_prompt.dart';
 import 'package:fitness_challenge/features/dashboard/presentation/pages/dashboard_page.dart';
@@ -11,11 +12,16 @@ import 'package:fitness_challenge/features/training_session/presentation/pages/t
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>(
+  debugLabel: 'root',
+);
+
 GoRouter createAppRouter({
   required Listenable refresh,
   required AppUpdateState Function() updateState,
 }) {
   return GoRouter(
+    navigatorKey: rootNavigatorKey,
     refreshListenable: refresh,
     redirect: (BuildContext context, GoRouterState state) {
       final blocked = updateState() is AppUpdateRequired;
@@ -35,59 +41,104 @@ GoRouter createAppRouter({
           return const UpdateRequiredPage();
         },
       ),
-      GoRoute(
-        path: '/',
-        builder: (BuildContext context, GoRouterState state) {
-          return const DashboardPage();
+      StatefulShellRoute(
+        builder: (
+          BuildContext context,
+          GoRouterState state,
+          StatefulNavigationShell navigationShell,
+        ) {
+          return AppTabs(navigationShell: navigationShell);
         },
-        routes: <RouteBase>[
-          GoRoute(
-            path: 'heart-rate',
-            builder: (BuildContext context, GoRouterState state) {
-              return const HeartRatePage();
+        navigatorContainerBuilder:
+            (
+              BuildContext context,
+              StatefulNavigationShell navigationShell,
+              List<Widget> children,
+            ) {
+              return IndexedStack(
+                index: navigationShell.currentIndex,
+                children: <Widget>[
+                  for (var index = 0; index < children.length; index++)
+                    TickerMode(
+                      enabled: index == navigationShell.currentIndex,
+                      child: children[index],
+                    ),
+                ],
+              );
             },
+        branches: <StatefulShellBranch>[
+          StatefulShellBranch(
             routes: <RouteBase>[
               GoRoute(
-                path: 'devices',
+                path: '/',
                 builder: (BuildContext context, GoRouterState state) {
-                  return const DeviceScanPage();
+                  return const DashboardPage();
                 },
+                routes: <RouteBase>[
+                  GoRoute(
+                    path: 'heart-rate',
+                    parentNavigatorKey: rootNavigatorKey,
+                    builder: (BuildContext context, GoRouterState state) {
+                      return const HeartRatePage();
+                    },
+                    routes: <RouteBase>[
+                      GoRoute(
+                        path: 'devices',
+                        parentNavigatorKey: rootNavigatorKey,
+                        builder: (BuildContext context, GoRouterState state) {
+                          return const DeviceScanPage();
+                        },
+                      ),
+                    ],
+                  ),
+                  GoRoute(
+                    path: 'timer',
+                    parentNavigatorKey: rootNavigatorKey,
+                    builder: (BuildContext context, GoRouterState state) {
+                      return const AdvancedTimerPage();
+                    },
+                  ),
+                  GoRoute(
+                    path: 'training',
+                    parentNavigatorKey: rootNavigatorKey,
+                    builder: (BuildContext context, GoRouterState state) {
+                      final kind = state.extra;
+                      return TrainingSessionPage(
+                        kind: kind is TrainingKind ? kind : TrainingKind.gold,
+                      );
+                    },
+                  ),
+                ],
               ),
             ],
           ),
-          GoRoute(
-            path: 'timer',
-            builder: (BuildContext context, GoRouterState state) {
-              return const AdvancedTimerPage();
-            },
-          ),
-          GoRoute(
-            path: 'training',
-            builder: (BuildContext context, GoRouterState state) {
-              final kind = state.extra;
-              return TrainingSessionPage(
-                kind: kind is TrainingKind ? kind : TrainingKind.gold,
-              );
-            },
-          ),
-          GoRoute(
-            path: 'device',
-            builder: (BuildContext context, GoRouterState state) {
-              return const DevicePage();
-            },
-          ),
-          GoRoute(
-            path: 'history',
-            builder: (BuildContext context, GoRouterState state) {
-              return const TrainingHistoryPage();
-            },
+          StatefulShellBranch(
             routes: <RouteBase>[
               GoRoute(
-                path: ':id',
+                path: '/history',
                 builder: (BuildContext context, GoRouterState state) {
-                  return TrainingHistoryDetailPage(
-                    id: state.pathParameters['id']!,
-                  );
+                  return const TrainingHistoryPage();
+                },
+                routes: <RouteBase>[
+                  GoRoute(
+                    path: ':id',
+                    parentNavigatorKey: rootNavigatorKey,
+                    builder: (BuildContext context, GoRouterState state) {
+                      return TrainingHistoryDetailPage(
+                        id: state.pathParameters['id']!,
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: <RouteBase>[
+              GoRoute(
+                path: '/settings',
+                builder: (BuildContext context, GoRouterState state) {
+                  return const DevicePage();
                 },
               ),
             ],

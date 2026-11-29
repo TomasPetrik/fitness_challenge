@@ -237,6 +237,34 @@ abstract final class AppTheme {
           color: palette.onSurfaceVariant,
         ),
       ),
+      navigationBarTheme: NavigationBarThemeData(
+        height: 64,
+        backgroundColor: palette.canvas,
+        surfaceTintColor: const Color(0x00000000),
+        indicatorColor: const Color(0x00000000),
+        elevation: 0,
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        labelTextStyle: WidgetStateProperty.resolveWith((
+          Set<WidgetState> states,
+        ) {
+          final selected = states.contains(WidgetState.selected);
+          return TextStyle(
+            fontFamily: AppFonts.body,
+            fontSize: 10,
+            height: 14 / 10,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.8,
+            color: selected ? palette.amber : palette.onSurfaceVariant,
+          );
+        }),
+        iconTheme: WidgetStateProperty.resolveWith((Set<WidgetState> states) {
+          final selected = states.contains(WidgetState.selected);
+          return IconThemeData(
+            size: 22,
+            color: selected ? palette.amber : palette.onSurfaceVariant,
+          );
+        }),
+      ),
       tooltipTheme: TooltipThemeData(
         decoration: BoxDecoration(
           color: palette.surfaceHigh,
