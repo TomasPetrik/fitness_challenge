@@ -12,7 +12,14 @@ import android.os.Build
 import android.os.IBinder
 
 class TrainingRuntimeService : Service() {
+    private var foreground = false
+
     override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onDestroy() {
+        foreground = false
+        super.onDestroy()
+    }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
@@ -28,6 +35,11 @@ class TrainingRuntimeService : Service() {
         val title = intent?.getStringExtra(EXTRA_TITLE) ?: "Training"
         val body = intent?.getStringExtra(EXTRA_BODY) ?: ""
         val notification = notification(title, body)
+        if (foreground) {
+            getSystemService(NotificationManager::class.java)
+                .notify(NOTIFICATION_ID, notification)
+            return START_STICKY
+        }
         try {
             if (Build.VERSION.SDK_INT >= 34) {
                 startForeground(
@@ -38,6 +50,7 @@ class TrainingRuntimeService : Service() {
             } else {
                 startForeground(NOTIFICATION_ID, notification)
             }
+            foreground = true
         } catch (_: SecurityException) {
             stopSelf()
             return START_NOT_STICKY

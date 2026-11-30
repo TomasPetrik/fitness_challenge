@@ -85,7 +85,6 @@ Widget _host({required AdvancedTimer timer}) {
         data: const MediaQueryData(size: Size(390, 844)),
         child: EmomSessionView(
           timer: timer,
-          now: DateTime(2026, 11, 29, 12),
           heart: const HeartRateMonitorReady(),
           finished: null,
           onStartOrPause: () {},

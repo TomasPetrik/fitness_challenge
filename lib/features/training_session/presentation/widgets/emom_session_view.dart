@@ -17,6 +17,7 @@ import 'package:fitness_challenge/features/training_session/presentation/widgets
 import 'package:fitness_challenge/features/training_session/presentation/widgets/training_summary_chart.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -24,7 +25,6 @@ import 'package:go_router/go_router.dart';
 class EmomSessionView extends ConsumerWidget {
   const EmomSessionView({
     required this.timer,
-    required this.now,
     required this.heart,
     required this.finished,
     required this.onStartOrPause,
@@ -37,7 +37,6 @@ class EmomSessionView extends ConsumerWidget {
   });
 
   final AdvancedTimer timer;
-  final DateTime now;
   final HeartRateMonitorState heart;
   final TrainingSessionFinished? finished;
   final VoidCallback onStartOrPause;
@@ -61,7 +60,6 @@ class EmomSessionView extends ConsumerWidget {
             child: resting
                 ? _RestPhase(
                     timer: timer,
-                    now: now,
                     heart: heart,
                     chartFrom: chartFrom,
                     onStartOrPause: onStartOrPause,
@@ -69,7 +67,6 @@ class EmomSessionView extends ConsumerWidget {
                   )
                 : _WorkPhase(
                     timer: timer,
-                    now: now,
                     heart: heart,
                     finished: finished,
                     chartFrom: chartFrom,
@@ -159,7 +156,6 @@ class _EmomHeader extends StatelessWidget {
 class _WorkPhase extends ConsumerWidget {
   const _WorkPhase({
     required this.timer,
-    required this.now,
     required this.heart,
     required this.finished,
     required this.chartFrom,
@@ -169,7 +165,6 @@ class _WorkPhase extends ConsumerWidget {
   });
 
   final AdvancedTimer timer;
-  final DateTime now;
   final HeartRateMonitorState heart;
   final TrainingSessionFinished? finished;
   final DateTime chartFrom;
@@ -195,9 +190,8 @@ class _WorkPhase extends ConsumerWidget {
         ),
         const SizedBox(height: 8),
         _PhaseDial(
+          timer: timer,
           label: _workLabel(context.l10n, timer),
-          time: _minuteClock(timer.shown(now)),
-          progress: timer.segmentProgress(now),
           color: AppPalette.of(context).amber,
           running: timer.running,
           idleLabel: context.l10n.start.toUpperCase(),
@@ -299,7 +293,6 @@ String _workLabel(AppLocalizations l10n, AdvancedTimer timer) {
 class _RestPhase extends ConsumerWidget {
   const _RestPhase({
     required this.timer,
-    required this.now,
     required this.heart,
     required this.chartFrom,
     required this.onStartOrPause,
@@ -307,7 +300,6 @@ class _RestPhase extends ConsumerWidget {
   });
 
   final AdvancedTimer timer;
-  final DateTime now;
   final HeartRateMonitorState heart;
   final DateTime chartFrom;
   final VoidCallback onStartOrPause;
@@ -334,9 +326,8 @@ class _RestPhase extends ConsumerWidget {
             child: Column(
               children: <Widget>[
                 _PhaseDial(
+                  timer: timer,
                   label: context.l10n.restPhase.toUpperCase(),
-                  time: _minuteClock(timer.shown(now)),
-                  progress: timer.segmentProgress(now),
                   color: AppPalette.of(context).rest,
                   running: timer.running,
                   idleLabel: context.l10n.continueLabel.toUpperCase(),
@@ -442,11 +433,10 @@ class _StatusStrip extends StatelessWidget {
   }
 }
 
-class _PhaseDial extends StatelessWidget {
+class _PhaseDial extends StatefulWidget {
   const _PhaseDial({
+    required this.timer,
     required this.label,
-    required this.time,
-    required this.progress,
     required this.color,
     required this.running,
     required this.idleLabel,
@@ -455,9 +445,8 @@ class _PhaseDial extends StatelessWidget {
     this.diameter,
   });
 
+  final AdvancedTimer timer;
   final String label;
-  final String time;
-  final double progress;
   final Color color;
   final bool running;
   final String idleLabel;
@@ -466,62 +455,133 @@ class _PhaseDial extends StatelessWidget {
   final double? diameter;
 
   @override
+  State<_PhaseDial> createState() => _PhaseDialState();
+}
+
+class _PhaseDialState extends State<_PhaseDial>
+    with SingleTickerProviderStateMixin {
+  late final Ticker _ticker;
+  final _frames = _FramePulse();
+  late int _second;
+
+  @override
+  void initState() {
+    super.initState();
+    _second = widget.timer.shown(DateTime.now()).inSeconds;
+    _ticker = createTicker((Duration _) {
+      _frames.ping();
+      final second = widget.timer.shown(DateTime.now()).inSeconds;
+      if (second != _second && mounted) {
+        setState(() => _second = second);
+      }
+    });
+    _follow();
+  }
+
+  @override
+  void didUpdateWidget(_PhaseDial oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _second = widget.timer.shown(DateTime.now()).inSeconds;
+    _follow();
+  }
+
+  void _follow() {
+    if (widget.timer.followsWallClock) {
+      if (!_ticker.isActive) {
+        _ticker.start();
+      }
+      return;
+    }
+    if (_ticker.isActive) {
+      _ticker.stop();
+    }
+  }
+
+  @override
+  void dispose() {
+    _ticker.dispose();
+    _frames.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final timer = widget.timer;
     final width = MediaQuery.sizeOf(context).width;
-    final size = diameter ?? (width * 0.68).clamp(220.0, 260.0);
-    final actionFill = running ? color : AppPalette.of(context).surfaceBright;
-    final actionInk = running
-        ? (color == AppPalette.of(context).rest
+    final size = widget.diameter ?? (width * 0.68).clamp(220.0, 260.0);
+    final actionFill = widget.running
+        ? widget.color
+        : AppPalette.of(context).surfaceBright;
+    final actionInk = widget.running
+        ? (widget.color == AppPalette.of(context).rest
               ? AppPalette.of(context).onRest
               : AppPalette.of(context).onAmber)
-        : color;
+        : widget.color;
+    final now = DateTime.now();
     return Center(
       child: SizedBox(
         width: size,
         height: size,
-        child: CustomPaint(
-          painter: _RingPainter(
-            progress: progress,
-            color: color,
-            track: AppPalette.of(context).ringTrack,
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
-              Text(label, style: _captionStyle.copyWith(color: color)),
-              const SizedBox(height: 2),
-              Text(time, style: _timeStyle),
-              const SizedBox(height: 6),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: <Widget>[
-                  _DialButton(
-                    label: running
-                        ? context.l10n.pause.toUpperCase()
-                        : idleLabel,
-                    icon: running ? Icons.pause : Icons.play_arrow,
-                    background: actionFill,
-                    foreground: actionInk,
-                    onPressed: onStartOrPause,
-                  ),
-                  const SizedBox(width: 6),
-                  _DialButton(
-                    label: context.l10n.stop.toUpperCase(),
-                    icon: color == AppPalette.of(context).rest
-                        ? Icons.restart_alt
-                        : null,
-                    background: AppPalette.of(context).surfaceHigh,
-                    foreground: AppPalette.of(context).onSurfaceVariant,
-                    onPressed: onReset,
-                  ),
-                ],
+        child: Stack(
+          alignment: Alignment.center,
+          children: <Widget>[
+            RepaintBoundary(
+              child: CustomPaint(
+                painter: _RingPainter(
+                  timer: timer,
+                  color: widget.color,
+                  track: AppPalette.of(context).ringTrack,
+                  frames: _frames,
+                ),
+                child: const SizedBox.expand(),
               ),
-            ],
-          ),
+            ),
+            Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: <Widget>[
+                Text(
+                  widget.label,
+                  style: _captionStyle.copyWith(color: widget.color),
+                ),
+                const SizedBox(height: 2),
+                Text(_minuteClock(timer.shown(now)), style: _timeStyle),
+                const SizedBox(height: 6),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: <Widget>[
+                    _DialButton(
+                      label: widget.running
+                          ? context.l10n.pause.toUpperCase()
+                          : widget.idleLabel,
+                      icon: widget.running ? Icons.pause : Icons.play_arrow,
+                      background: actionFill,
+                      foreground: actionInk,
+                      onPressed: widget.onStartOrPause,
+                    ),
+                    const SizedBox(width: 6),
+                    _DialButton(
+                      label: context.l10n.stop.toUpperCase(),
+                      icon: widget.color == AppPalette.of(context).rest
+                          ? Icons.restart_alt
+                          : null,
+                      background: AppPalette.of(context).surfaceHigh,
+                      foreground: AppPalette.of(context).onSurfaceVariant,
+                      onPressed: widget.onReset,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );
   }
+}
+
+/// Asks the ring to repaint. Listeners paint; they do not rebuild the dial.
+class _FramePulse extends ChangeNotifier {
+  void ping() => notifyListeners();
 }
 
 class _DialButton extends StatelessWidget {
@@ -570,13 +630,14 @@ class _DialButton extends StatelessWidget {
 }
 
 class _RingPainter extends CustomPainter {
-  const _RingPainter({
-    required this.progress,
+  _RingPainter({
+    required this.timer,
     required this.color,
     required this.track,
-  });
+    required _FramePulse frames,
+  }) : super(repaint: frames);
 
-  final double progress;
+  final AdvancedTimer timer;
   final Color color;
   final Color track;
 
@@ -594,16 +655,22 @@ class _RingPainter extends CustomPainter {
         ..strokeWidth = stroke
         ..color = track,
     );
-    final sweep = progress.clamp(0, 1) * math.pi * 2;
+    final sweep =
+        timer.segmentProgress(DateTime.now()).clamp(0, 1) * math.pi * 2;
     if (sweep <= 0) {
       return;
     }
-    final arc = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke
-      ..strokeCap = StrokeCap.round
-      ..color = color;
-    canvas.drawArc(rect, -math.pi / 2, sweep, false, arc);
+    canvas.drawArc(
+      rect,
+      -math.pi / 2,
+      sweep,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = stroke + 6
+        ..strokeCap = StrokeCap.round
+        ..color = color.withValues(alpha: 0.28),
+    );
     canvas.drawArc(
       rect,
       -math.pi / 2,
@@ -613,14 +680,13 @@ class _RingPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = stroke
         ..strokeCap = StrokeCap.round
-        ..color = color.withValues(alpha: 0.45)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
+        ..color = color,
     );
   }
 
   @override
   bool shouldRepaint(covariant _RingPainter oldDelegate) {
-    return oldDelegate.progress != progress ||
+    return oldDelegate.timer != timer ||
         oldDelegate.color != color ||
         oldDelegate.track != track;
   }

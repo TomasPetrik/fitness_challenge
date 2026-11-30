@@ -213,6 +213,34 @@ final class AdvancedTimer {
     return Duration(seconds: _secondsLeft(now));
   }
 
+  /// The face is moving, so paint it from the wall clock.
+  bool get followsWallClock {
+    if (!running) {
+      return false;
+    }
+    if (mode == AdvancedTimerMode.stopwatch) {
+      return runningSince != null;
+    }
+    return segmentEndsAt != null;
+  }
+
+  /// Time until the next whole second of a segment that ends at [segmentEndsAt].
+  ///
+  /// Measured from [now], so a late wake does not push the ones after it.
+  /// An exact whole second waits for the following one: that boundary was
+  /// just handled.
+  static Duration delayUntilNextSecond(DateTime now, DateTime segmentEndsAt) {
+    final left = segmentEndsAt.difference(now).inMicroseconds;
+    if (left <= 0) {
+      return const Duration(milliseconds: 200);
+    }
+    final intoSecond = left % Duration.microsecondsPerSecond;
+    if (intoSecond == 0) {
+      return const Duration(seconds: 1);
+    }
+    return Duration(microseconds: intoSecond);
+  }
+
   AdvancedTimer changeMode(AdvancedTimerMode next) {
     if (!canEdit || next == mode) {
       return this;

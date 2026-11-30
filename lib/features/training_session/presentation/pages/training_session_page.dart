@@ -15,6 +15,7 @@ import 'package:fitness_challenge/features/history/presentation/widgets/training
 import 'package:fitness_challenge/features/timer/domain/advanced_timer.dart';
 import 'package:fitness_challenge/features/timer/presentation/state/advanced_timer_controller.dart';
 import 'package:fitness_challenge/features/timer/presentation/widgets/timer_controls.dart';
+import 'package:fitness_challenge/features/timer/presentation/widgets/wall_clock.dart';
 import 'package:fitness_challenge/features/training_session/presentation/state/training_session_controller.dart';
 import 'package:fitness_challenge/features/training_session/presentation/state/training_session_state.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/emom_session_view.dart';
@@ -84,7 +85,6 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     final timer = ref.watch(advancedTimerProvider);
     final session = ref.watch(trainingSessionProvider);
     final heart = ref.watch(heartRateMonitorProvider);
-    final now = DateTime.now();
     final finished = session is TrainingSessionFinished ? session : null;
     ref.listen(advancedTimerProvider, (
       AdvancedTimer? previous,
@@ -117,7 +117,6 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
           backgroundColor: AppPalette.of(context).canvas,
           body: EmomSessionView(
             timer: timer,
-            now: now,
             heart: heart,
             finished: finished,
             onStartOrPause: _startOrPause,
@@ -152,10 +151,15 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
               ? <Widget>[
                   Text(l10n.speedFitInstructions, textAlign: TextAlign.center),
                   const SizedBox(height: 24),
-                  Text(
-                    _sprintClock(timer.shown(now)),
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.displayLarge,
+                  WallClock(
+                    active: timer.followsWallClock,
+                    builder: (BuildContext context, DateTime now) {
+                      return Text(
+                        _sprintClock(timer.shown(now)),
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.displayLarge,
+                      );
+                    },
                   ),
                   const SizedBox(height: 24),
                   _SprintButton(
@@ -190,12 +194,23 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 8),
-                  TimerSessionProgress(progress: timer.sessionProgress(now)),
-                  const SizedBox(height: 8),
-                  Text(
-                    timerClock(timer.shown(now)),
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.displayLarge,
+                  WallClock(
+                    active: timer.followsWallClock,
+                    builder: (BuildContext context, DateTime now) {
+                      return Column(
+                        children: <Widget>[
+                          TimerSessionProgress(
+                            progress: timer.sessionProgress(now),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            timerClock(timer.shown(now)),
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.displayLarge,
+                          ),
+                        ],
+                      );
+                    },
                   ),
                   Text(
                     timerPhaseLabel(l10n, timer),

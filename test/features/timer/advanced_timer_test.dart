@@ -278,4 +278,33 @@ void main() {
     expect(next.timer.exercise, 2);
     expect(next.timer.round, 1);
   });
+
+  test('a late wake does not push the next second', () {
+    final ends = start.add(const Duration(seconds: 5));
+    expect(
+      AdvancedTimer.delayUntilNextSecond(start, ends),
+      const Duration(seconds: 1),
+    );
+    expect(
+      AdvancedTimer.delayUntilNextSecond(
+        start.add(const Duration(milliseconds: 800)),
+        ends,
+      ),
+      const Duration(milliseconds: 200),
+    );
+    expect(
+      AdvancedTimer.delayUntilNextSecond(
+        start.add(const Duration(seconds: 1)),
+        ends,
+      ),
+      const Duration(seconds: 1),
+    );
+    expect(
+      AdvancedTimer.delayUntilNextSecond(
+        start.add(const Duration(seconds: 6)),
+        ends,
+      ),
+      const Duration(milliseconds: 200),
+    );
+  });
 }

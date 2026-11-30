@@ -1,123 +1,104 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_tts/flutter_tts.dart';
+import 'package:audioplayers/audioplayers.dart';
 
-/// Speaks short timer cues. The engine is warmed and left idle before the
-/// first word, because stopping it in the same moment clips the opening sound.
+/// Plays the short timer cues bundled with the app.
 final class TimerVoice {
-  FlutterTts? _speech;
+  static const _clips = <String, String>{
+    'one': 'cues/one.wav',
+    'two': 'cues/two.wav',
+    'three': 'cues/three.wav',
+    'four': 'cues/four.wav',
+    'five': 'cues/five.wav',
+    'six': 'cues/six.wav',
+    'seven': 'cues/seven.wav',
+    'eight': 'cues/eight.wav',
+    'nine': 'cues/nine.wav',
+    'ten': 'cues/ten.wav',
+    'go': 'cues/go.wav',
+    'relax': 'cues/relax.wav',
+    'half way': 'cues/halfway.wav',
+    'finish': 'cues/finish.wav',
+  };
+
+  final Map<String, AudioPool> _pools = <String, AudioPool>{};
   Future<void>? _ready;
-  var _token = 0;
-  var _speaking = false;
-  DateTime? _settledAt;
+  var _generation = 0;
+  Future<void> Function()? _stopCurrent;
 
-  /// Waits until a silent utterance has finished and the speaker has settled.
-  /// A countdown that starts in that moment no longer clips its first word.
-  Future<void> prime() async {
-    await prepare();
-    final settledAt = _settledAt;
-    if (settledAt != null &&
-        DateTime.now().difference(settledAt) < const Duration(seconds: 2)) {
-      return;
-    }
-    final speech = _speech;
-    if (speech == null) {
-      return;
-    }
-    await speech.setVolume(0);
-    try {
-      await speech.speak(' ').timeout(const Duration(seconds: 2));
-    } on PlatformException {
-      // The engine is already initialized. The countdown can still start.
-    } on TimeoutException {
-      // The engine was given time to start. The countdown must not wait longer.
-    }
-    await speech.stop();
-    await speech.setVolume(1);
-    await Future<void>.delayed(const Duration(milliseconds: 300));
-    _speaking = false;
-    _settledAt = DateTime.now();
-  }
-
+  /// Loads every clip once. Later calls return the same load.
   Future<void> prepare() {
     final pending = _ready;
     if (pending != null) {
       return pending;
     }
-    final ready = _warmUp();
+    final ready = _load();
     _ready = ready;
-    return ready.catchError((Object error, StackTrace stackTrace) {
-      if (identical(_ready, ready)) {
-        _ready = null;
-      }
-      Error.throwWithStackTrace(error, stackTrace);
-    });
+    return ready;
   }
 
-  Future<void> _warmUp() async {
-    final speech = _speech ??= FlutterTts();
-    await speech.awaitSpeakCompletion(true);
-    if (defaultTargetPlatform == TargetPlatform.iOS) {
-      await speech.setSharedInstance(true);
-      await speech.setIosAudioCategory(
-        IosTextToSpeechAudioCategory.playback,
-        <IosTextToSpeechAudioCategoryOptions>[
-          IosTextToSpeechAudioCategoryOptions.duckOthers,
-          IosTextToSpeechAudioCategoryOptions.defaultToSpeaker,
-        ],
-        IosTextToSpeechAudioMode.spokenAudio,
-      );
-    }
-    await speech.setLanguage('en-US');
-    await speech.setSpeechRate(0.5);
-    await speech.setVolume(0);
+  Future<void> _load() async {
     try {
-      await speech.speak(' ').timeout(const Duration(seconds: 3));
-    } on PlatformException {
-      // A failed silent utterance still leaves the engine initialized.
-    } on TimeoutException {
-      // The engine was given time to start. The countdown must not wait longer.
+      await AudioPlayer.global.setAudioContext(
+        AudioContextConfig(
+          focus: AudioContextConfigFocus.mixWithOthers,
+        ).build(),
+      );
+      final loaded = await Future.wait(
+        _clips.entries.map((MapEntry<String, String> entry) async {
+          final pool = await AudioPool.createFromAsset(
+            path: entry.value,
+            maxPlayers: 2,
+            playerMode: PlayerMode.lowLatency,
+          );
+          return MapEntry<String, AudioPool>(entry.key, pool);
+        }),
+      );
+      _pools.addAll(Map<String, AudioPool>.fromEntries(loaded));
+    } on Object {
+      // A missing clip or a player that failed to open stays silent.
+      // The clock still runs.
+      _pools.clear();
     }
-    await speech.stop();
-    await speech.setVolume(1);
-    // The speaker needs a moment after the silent utterance before a real word.
-    await Future<void>.delayed(const Duration(milliseconds: 300));
-    _speaking = false;
-    _settledAt = DateTime.now();
   }
 
   Future<void> speak(String phrase) async {
-    final token = ++_token;
+    final generation = ++_generation;
     await prepare();
-    if (token != _token) {
+    if (generation != _generation) {
       return;
     }
-    final speech = _speech;
-    if (speech == null) {
+    final pool = _pools[phrase];
+    if (pool == null) {
       return;
     }
-    if (_speaking) {
-      await speech.stop();
-      await Future<void>.delayed(const Duration(milliseconds: 120));
-      if (token != _token) {
-        return;
-      }
+    final previous = _stopCurrent;
+    _stopCurrent = null;
+    final stop = await pool.start();
+    if (generation != _generation) {
+      await stop();
+      return;
     }
-    _speaking = true;
-    try {
-      await speech.speak(phrase);
-    } finally {
-      if (token == _token) {
-        _speaking = false;
-      }
+    _stopCurrent = stop;
+    if (previous != null) {
+      await previous();
     }
   }
 
   Future<void> stop() async {
-    _token++;
-    _speaking = false;
-    await _speech?.stop();
+    _generation++;
+    final stop = _stopCurrent;
+    _stopCurrent = null;
+    if (stop != null) {
+      await stop();
+    }
+  }
+
+  Future<void> dispose() async {
+    await stop();
+    final pools = _pools.values.toList();
+    _pools.clear();
+    _ready = null;
+    await Future.wait(pools.map((AudioPool pool) => pool.dispose()));
   }
 }

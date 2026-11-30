@@ -62,7 +62,7 @@ final class TrainingRuntime: NSObject {
 
     private func activateAudio() {
         let audio = AVAudioSession.sharedInstance()
-        try? audio.setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
+        try? audio.setCategory(.playback, mode: .default, options: [.mixWithOthers])
         try? audio.setActive(true)
     }
 

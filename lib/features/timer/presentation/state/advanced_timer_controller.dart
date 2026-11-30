@@ -36,7 +36,7 @@ class AdvancedTimerController extends Notifier<AdvancedTimer>
     ref.onDispose(() {
       _startToken++;
       _ticker?.cancel();
-      unawaited(_voice.stop());
+      unawaited(_voice.dispose());
       WidgetsBinding.instance.removeObserver(this);
     });
     unawaited(_warmVoice());
@@ -48,9 +48,9 @@ class AdvancedTimerController extends Notifier<AdvancedTimer>
     try {
       await _voice.prepare();
     } on PlatformException {
-      // Speech stays optional. The timer still runs without it.
+      // The clips stay optional. The timer still runs without them.
     } on MissingPluginException {
-      // Speech stays optional. The timer still runs without it.
+      // The clips stay optional. The timer still runs without them.
     }
   }
 
@@ -66,6 +66,28 @@ class AdvancedTimerController extends Notifier<AdvancedTimer>
     return ref
         .read(timerCuePreferenceStoreProvider)
         .save(TimerCuePreferences(sound: state.sound, vibrate: state.vibrate));
+  }
+
+  @override
+  bool updateShouldNotify(AdvancedTimer previous, AdvancedTimer next) {
+    return previous.mode != next.mode ||
+        previous.work != next.work ||
+        previous.rest != next.rest ||
+        previous.rounds != next.rounds ||
+        previous.exerciseCount != next.exerciseCount ||
+        previous.emomsPerExercise != next.emomsPerExercise ||
+        previous.exercise != next.exercise ||
+        previous.exerciseBreak != next.exerciseBreak ||
+        previous.leadSeconds != next.leadSeconds ||
+        previous.round != next.round ||
+        previous.segment != next.segment ||
+        previous.running != next.running ||
+        previous.segmentEndsAt != next.segmentEndsAt ||
+        previous.held != next.held ||
+        previous.elapsed != next.elapsed ||
+        previous.runningSince != next.runningSince ||
+        previous.sound != next.sound ||
+        previous.vibrate != next.vibrate;
   }
 
   @override
@@ -141,11 +163,11 @@ class AdvancedTimerController extends Notifier<AdvancedTimer>
   Future<void> _startWhenReady(int token) async {
     if (state.sound) {
       try {
-        await _voice.prime();
+        await _voice.prepare();
       } on PlatformException {
-        // The countdown still starts when speech cannot warm up.
+        // The countdown still starts when the clips cannot load.
       } on MissingPluginException {
-        // The countdown still starts when speech cannot warm up.
+        // The countdown still starts when the clips cannot load.
       }
     }
     _begin(token);
@@ -158,7 +180,7 @@ class AdvancedTimerController extends Notifier<AdvancedTimer>
     final step = state.start(DateTime.now());
     state = step.timer;
     _speak(step.phrases);
-    _ensureTicker();
+    _scheduleNextWake();
     _syncRuntime();
   }
 
@@ -183,14 +205,15 @@ class AdvancedTimerController extends Notifier<AdvancedTimer>
   void tick(DateTime now) {
     final step = state.tick(now);
     final next = step.timer;
-    if (!state.running && identical(next, state)) {
-      return;
+    if (!identical(next, state)) {
+      state = next;
     }
-    state = identical(next, state) ? state.copyWith() : next;
     _speak(step.phrases);
     if (!state.running) {
       _ticker?.cancel();
       _ticker = null;
+    } else {
+      _scheduleNextWake();
     }
     _syncRuntime();
   }
@@ -214,13 +237,43 @@ class AdvancedTimerController extends Notifier<AdvancedTimer>
     );
   }
 
-  void _ensureTicker() {
-    if (!state.running || _ticker != null) {
+  void _scheduleNextWake() {
+    _ticker?.cancel();
+    _ticker = null;
+    if (!state.running) {
       return;
     }
-    _ticker = Timer.periodic(const Duration(milliseconds: 200), (Timer timer) {
-      tick(DateTime.now());
-    });
+    final endsAt = state.segmentEndsAt;
+    if (state.mode == AdvancedTimerMode.stopwatch || endsAt == null) {
+      _ticker = Timer(const Duration(seconds: 1), () => tick(DateTime.now()));
+      return;
+    }
+    final now = DateTime.now();
+    var delay = AdvancedTimer.delayUntilNextSecond(now, endsAt);
+    final halfway = _halfwayIn(now);
+    if (halfway != null && halfway < delay) {
+      delay = halfway.isNegative ? Duration.zero : halfway;
+    }
+    if (delay <= Duration.zero) {
+      delay = const Duration(milliseconds: 200);
+    }
+    _ticker = Timer(delay, () => tick(DateTime.now()));
+  }
+
+  /// Interval sessions say "half way" in the middle of the work, not on a
+  /// whole second when the length is odd.
+  Duration? _halfwayIn(DateTime now) {
+    if (state.mode == AdvancedTimerMode.emom ||
+        state.segment != TimerSegment.work ||
+        state.spokenCues.any((String id) => id.startsWith('half-'))) {
+      return null;
+    }
+    final half = Duration(microseconds: state.work.inMicroseconds ~/ 2);
+    final left = state.display(now);
+    if (left <= half) {
+      return Duration.zero;
+    }
+    return left - half;
   }
 
   void _speak(List<String> phrases) {

@@ -44,11 +44,13 @@ final class TrainingRuntime {
     required String time,
   }) async {
     final now = DateTime.now();
-    final sameText = title == _title && body == _body;
+    final phaseChanged = title != _title;
     final recent =
         _shownAt != null &&
-        now.difference(_shownAt!) < const Duration(seconds: 1);
-    if (_active && sameText && recent) {
+        now.difference(_shownAt!) < const Duration(seconds: 5);
+    // The on-screen clock is the wall clock. Pushing the notification on
+    // every second stalls that clock.
+    if (_active && recent && !phaseChanged) {
       return;
     }
     _title = title;

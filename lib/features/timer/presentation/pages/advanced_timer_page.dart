@@ -3,6 +3,7 @@ import 'package:fitness_challenge/app/theme/glass_bar.dart';
 import 'package:fitness_challenge/features/timer/domain/advanced_timer.dart';
 import 'package:fitness_challenge/features/timer/presentation/state/advanced_timer_controller.dart';
 import 'package:fitness_challenge/features/timer/presentation/widgets/timer_controls.dart';
+import 'package:fitness_challenge/features/timer/presentation/widgets/wall_clock.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,7 +15,6 @@ class AdvancedTimerPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final timer = ref.watch(advancedTimerProvider);
     final notifier = ref.read(advancedTimerProvider.notifier);
-    final now = DateTime.now();
     final l10n = context.l10n;
     return Scaffold(
       extendBodyBehindAppBar: true,
@@ -54,7 +54,14 @@ class AdvancedTimerPage extends ConsumerWidget {
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 8),
-            TimerSessionProgress(progress: timer.sessionProgress(now)),
+            WallClock(
+              active: timer.followsWallClock,
+              builder: (BuildContext context, DateTime now) {
+                return TimerSessionProgress(
+                  progress: timer.sessionProgress(now),
+                );
+              },
+            ),
             const SizedBox(height: 8),
           ],
           Builder(
@@ -71,11 +78,16 @@ class AdvancedTimerPage extends ConsumerWidget {
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   child: Column(
                     children: <Widget>[
-                      Text(
-                        timerClock(timer.shown(now)),
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.displayLarge
-                            ?.copyWith(color: palette.onPhase(phase)),
+                      WallClock(
+                        active: timer.followsWallClock,
+                        builder: (BuildContext context, DateTime now) {
+                          return Text(
+                            timerClock(timer.shown(now)),
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.displayLarge
+                                ?.copyWith(color: palette.onPhase(phase)),
+                          );
+                        },
                       ),
                       Text(
                         timerPhaseLabel(l10n, timer),
