@@ -852,6 +852,24 @@ abstract class AppLocalizations {
   /// **'The current timer will stop and reset. A recording in progress is saved.'**
   String get endTimerRecordingBody;
 
+  /// No description provided for @endSessionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'End the session?'**
+  String get endSessionTitle;
+
+  /// No description provided for @endSessionDiscardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The session will end and the changes will be discarded.'**
+  String get endSessionDiscardBody;
+
+  /// No description provided for @endSession.
+  ///
+  /// In en, this message translates to:
+  /// **'End session'**
+  String get endSession;
+
   /// No description provided for @speedFitInstructions.
   ///
   /// In en, this message translates to:

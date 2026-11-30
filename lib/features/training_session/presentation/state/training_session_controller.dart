@@ -37,6 +37,13 @@ class TrainingSessionController extends Notifier<TrainingSessionState> {
         .listen(_record);
   }
 
+  /// Drops a session that was left unfinished. Nothing is written to history.
+  void discard() {
+    unawaited(_measurements?.cancel());
+    _measurements = null;
+    state = const TrainingSessionIdle();
+  }
+
   Future<void> stop({
     int exerciseCount = 0,
     TrainingKind kind = TrainingKind.gold,

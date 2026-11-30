@@ -1,5 +1,6 @@
 import 'package:fitness_challenge/app/theme/app_theme.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_monitor_state.dart';
+import 'package:fitness_challenge/features/heart_rate_monitor/presentation/widgets/heart_rate_chart.dart';
 import 'package:fitness_challenge/features/timer/domain/advanced_timer.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/emom_session_view.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
@@ -8,7 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('the work minute shows the amber dial without the heart card', (
+  testWidgets('the work minute shows the amber dial and the heart chart', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
@@ -26,7 +27,7 @@ void main() {
       ),
     );
 
-    expect(find.text('AKTÍVNY TRÉNING'), findsOneWidget);
+    expect(find.text('EMOM'), findsOneWidget);
     expect(find.text('SÉRIA · WORK'), findsOneWidget);
     expect(find.text('0:16'), findsOneWidget);
     expect(find.text('PAUZA'), findsOneWidget);
@@ -34,7 +35,9 @@ void main() {
     expect(find.textContaining('EMOM 7 Z 10'), findsOneWidget);
     expect(find.text('PRACOVNÝ INTERVAL · MAXIMÁLNE ÚSILIE'), findsOneWidget);
     expect(find.text('FÁZA ODPOČINOK'), findsNothing);
-    expect(find.text('AKTUÁLNY TEP'), findsNothing);
+    expect(find.text('AKTUÁLNY TEP'), findsOneWidget);
+    expect(find.text('NÁJDI PÁS'), findsWidgets);
+    expect(find.byType(HeartRateChart), findsOneWidget);
   });
 
   testWidgets(
@@ -88,6 +91,9 @@ Widget _host({required AdvancedTimer timer}) {
           onStartOrPause: () {},
           onReset: () {},
           onSaveReps: (_) async {},
+          onBack: () {},
+          onProfile: () {},
+          chartFrom: DateTime(2026, 11, 29, 12),
         ),
       ),
     ),

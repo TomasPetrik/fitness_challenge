@@ -425,6 +425,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'The current timer will stop and reset. A recording in progress is saved.';
 
   @override
+  String get endSessionTitle => 'End the session?';
+
+  @override
+  String get endSessionDiscardBody =>
+      'The session will end and the changes will be discarded.';
+
+  @override
+  String get endSession => 'End session';
+
+  @override
   String get speedFitInstructions =>
       'Burpees, pull-ups, and lunges. Ten repetitions each. Finish as fast as you can.';
 

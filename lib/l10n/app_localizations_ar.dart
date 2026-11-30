@@ -421,6 +421,15 @@ class AppLocalizationsAr extends AppLocalizations {
       'سيتوقف المؤقت الحالي ويُعاد ضبطه. يُحفظ التسجيل الجاري.';
 
   @override
+  String get endSessionTitle => 'إنهاء الجلسة؟';
+
+  @override
+  String get endSessionDiscardBody => 'ستنتهي الجلسة وسيتم تجاهل التغييرات.';
+
+  @override
+  String get endSession => 'إنهاء';
+
+  @override
   String get speedFitInstructions =>
       'بيربي وعقلة واندفاع. عشرة تكرارات لكل منها. أنهِ بأسرع ما يمكن.';
 

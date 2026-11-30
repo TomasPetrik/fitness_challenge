@@ -35,12 +35,26 @@ class TrainingSessionPage extends ConsumerStatefulWidget {
 }
 
 class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
+  bool _allowLeave = false;
+  bool _emomReady = false;
+
+  /// Beats recorded before this screen opened belong to the previous session.
+  final DateTime _openedAt = DateTime.now();
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
       final timer = ref.read(advancedTimerProvider);
       final notifier = ref.read(advancedTimerProvider.notifier);
+      if (widget.kind == TrainingKind.emom) {
+        _beginFreshEmom(notifier);
+        setState(() => _emomReady = true);
+        return;
+      }
       if (widget.kind == TrainingKind.speedFit) {
         if (timer.running) {
           return;
@@ -50,11 +64,6 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
         return;
       }
       if (!timer.canEdit) {
-        return;
-      }
-      if (widget.kind == TrainingKind.emom) {
-        notifier.setMode(AdvancedTimerMode.emom);
-        notifier.setExerciseCount(6);
         return;
       }
       notifier.setMode(AdvancedTimerMode.interval);
@@ -97,135 +106,247 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
         );
       }
     });
+    final inProgress = _sessionInProgress(timer, session);
     if (widget.kind == TrainingKind.emom) {
-      return Scaffold(
-        backgroundColor: AppPalette.of(context).canvas,
-        body: EmomSessionView(
-          timer: timer,
-          now: now,
-          heart: heart,
-          finished: finished,
-          onStartOrPause: _startOrPause,
-          onReset: () => unawaited(_confirmReset(context)),
-          onSaveReps: (List<int?> reps) {
-            return ref
-                .read(trainingSessionProvider.notifier)
-                .saveExerciseReps(reps);
-          },
+      if (!_emomReady) {
+        return Scaffold(backgroundColor: AppPalette.of(context).canvas);
+      }
+      return _guardLeave(
+        inProgress: inProgress,
+        child: Scaffold(
+          backgroundColor: AppPalette.of(context).canvas,
+          body: EmomSessionView(
+            timer: timer,
+            now: now,
+            heart: heart,
+            finished: finished,
+            onStartOrPause: _startOrPause,
+            onReset: () => unawaited(_confirmReset(context)),
+            onSaveReps: (List<int?> reps) {
+              return ref
+                  .read(trainingSessionProvider.notifier)
+                  .saveExerciseReps(reps);
+            },
+            onBack: () => unawaited(_confirmLeave()),
+            onProfile: () => unawaited(_leaveToSettings()),
+            chartFrom: _openedAt,
+          ),
         ),
       );
     }
     final l10n = context.l10n;
-    return Scaffold(
-      extendBodyBehindAppBar: true,
-      appBar: GlassAppBar.page(
-        darkTitle: _barTitle(widget.kind, night: true),
-        lightTitle: _barTitle(widget.kind, night: false),
-        showCrest: false,
-        actions: <Widget>[_shareAction(finished)],
-      ),
-      body: ListView(
-        padding: glassContentPadding(context, const EdgeInsets.all(16)),
-        children: widget.kind == TrainingKind.speedFit
-            ? <Widget>[
-                Text(l10n.speedFitInstructions, textAlign: TextAlign.center),
-                const SizedBox(height: 24),
-                Text(
-                  _sprintClock(timer.shown(now)),
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.displayLarge,
-                ),
-                const SizedBox(height: 24),
-                _SprintButton(
-                  label: timer.running || timer.elapsed > Duration.zero
-                      ? l10n.stop
-                      : l10n.start,
-                  color: timer.running || timer.elapsed > Duration.zero
-                      ? AppPalette.of(context).rest
-                      : AppPalette.of(context).amber,
-                  onPressed: timer.running
-                      ? _stopSprint
-                      : timer.elapsed == Duration.zero
-                      ? _startSprint
-                      : null,
-                ),
-                if (!timer.running && timer.elapsed > Duration.zero)
-                  Center(
-                    child: TextButton(
-                      onPressed: () {
-                        ref.read(advancedTimerProvider.notifier).reset();
-                      },
-                      child: Text(l10n.reset),
-                    ),
+    return _guardLeave(
+      inProgress: inProgress,
+      child: Scaffold(
+        extendBodyBehindAppBar: true,
+        appBar: GlassAppBar.page(
+          darkTitle: _barTitle(widget.kind, night: true),
+          lightTitle: _barTitle(widget.kind, night: false),
+          showCrest: false,
+          onProfile: () => unawaited(_leaveToSettings()),
+          actions: <Widget>[_shareAction(finished)],
+        ),
+        body: ListView(
+          padding: glassContentPadding(context, const EdgeInsets.all(16)),
+          children: widget.kind == TrainingKind.speedFit
+              ? <Widget>[
+                  Text(l10n.speedFitInstructions, textAlign: TextAlign.center),
+                  const SizedBox(height: 24),
+                  Text(
+                    _sprintClock(timer.shown(now)),
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.displayLarge,
                   ),
-                const SizedBox(height: 24),
-                _heartRate(context, heart),
-              ]
-            : <Widget>[
-                Text(
-                  l10n.totalDuration(timerClock(timer.sessionLength)),
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: 8),
-                TimerSessionProgress(progress: timer.sessionProgress(now)),
-                const SizedBox(height: 8),
-                Text(
-                  timerClock(timer.shown(now)),
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.displayLarge,
-                ),
-                Text(timerPhaseLabel(l10n, timer), textAlign: TextAlign.center),
-                const SizedBox(height: 16),
-                Row(
-                  children: <Widget>[
-                    FilledButton(
-                      onPressed: () => _startOrPause(),
-                      child: Text(timer.running ? l10n.pause : l10n.start),
+                  const SizedBox(height: 24),
+                  _SprintButton(
+                    label: timer.running || timer.elapsed > Duration.zero
+                        ? l10n.stop
+                        : l10n.start,
+                    color: timer.running || timer.elapsed > Duration.zero
+                        ? AppPalette.of(context).rest
+                        : AppPalette.of(context).amber,
+                    onPressed: timer.running
+                        ? _stopSprint
+                        : timer.elapsed == Duration.zero
+                        ? _startSprint
+                        : null,
+                  ),
+                  if (!timer.running && timer.elapsed > Duration.zero)
+                    Center(
+                      child: TextButton(
+                        onPressed: () {
+                          ref.read(advancedTimerProvider.notifier).reset();
+                        },
+                        child: Text(l10n.stop),
+                      ),
                     ),
-                    const SizedBox(width: 12),
-                    FilledButton(
-                      onPressed: () => unawaited(_confirmReset(context)),
-                      child: Text(l10n.reset),
+                  const SizedBox(height: 24),
+                  _heartRate(context, heart),
+                ]
+              : <Widget>[
+                  Text(
+                    l10n.totalDuration(timerClock(timer.sessionLength)),
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 8),
+                  TimerSessionProgress(progress: timer.sessionProgress(now)),
+                  const SizedBox(height: 8),
+                  Text(
+                    timerClock(timer.shown(now)),
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.displayLarge,
+                  ),
+                  Text(
+                    timerPhaseLabel(l10n, timer),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: <Widget>[
+                      FilledButton(
+                        onPressed: () => _startOrPause(),
+                        child: Text(timer.running ? l10n.pause : l10n.start),
+                      ),
+                      const SizedBox(width: 12),
+                      FilledButton(
+                        onPressed: () => unawaited(_confirmReset(context)),
+                        child: Text(l10n.stop),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  TimerSpanStepper(
+                    label: l10n.work,
+                    value: timer.work,
+                    enabled: timer.canEdit,
+                    onChanged: ref.read(advancedTimerProvider.notifier).setWork,
+                  ),
+                  TimerSpanStepper(
+                    label: l10n.rest,
+                    value: timer.rest,
+                    enabled: timer.canEdit,
+                    onChanged: ref.read(advancedTimerProvider.notifier).setRest,
+                  ),
+                  TimerRoundStepper(
+                    rounds: timer.rounds,
+                    enabled: timer.canEdit,
+                    onChanged: ref
+                        .read(advancedTimerProvider.notifier)
+                        .setRounds,
+                  ),
+                  const SizedBox(height: 16),
+                  _heartRate(context, heart),
+                  if (finished != null) ...<Widget>[
+                    const SizedBox(height: 16),
+                    Text(l10n.trainingFinished),
+                    const SizedBox(height: 8),
+                    Text(l10n.timeValue(timerClock(finished.duration))),
+                    const SizedBox(height: 12),
+                    TrainingSummaryChart(
+                      samples: finished.samples,
+                      zones: ref.watch(heartRateZonesProvider),
+                      startedAt: finished.startedAt,
+                      endedAt: finished.endedAt,
                     ),
                   ],
-                ),
-                const SizedBox(height: 16),
-                TimerSpanStepper(
-                  label: l10n.work,
-                  value: timer.work,
-                  enabled: timer.canEdit,
-                  onChanged: ref.read(advancedTimerProvider.notifier).setWork,
-                ),
-                TimerSpanStepper(
-                  label: l10n.rest,
-                  value: timer.rest,
-                  enabled: timer.canEdit,
-                  onChanged: ref.read(advancedTimerProvider.notifier).setRest,
-                ),
-                TimerRoundStepper(
-                  rounds: timer.rounds,
-                  enabled: timer.canEdit,
-                  onChanged: ref.read(advancedTimerProvider.notifier).setRounds,
-                ),
-                const SizedBox(height: 16),
-                _heartRate(context, heart),
-                if (finished != null) ...<Widget>[
-                  const SizedBox(height: 16),
-                  Text(l10n.trainingFinished),
-                  const SizedBox(height: 8),
-                  Text(l10n.timeValue(timerClock(finished.duration))),
-                  const SizedBox(height: 12),
-                  TrainingSummaryChart(
-                    samples: finished.samples,
-                    zones: ref.watch(heartRateZonesProvider),
-                    startedAt: finished.startedAt,
-                    endedAt: finished.endedAt,
-                  ),
                 ],
-              ],
+        ),
       ),
     );
+  }
+
+  void _beginFreshEmom(AdvancedTimerController notifier) {
+    notifier.reset();
+    ref.read(trainingSessionProvider.notifier).discard();
+    notifier.setMode(AdvancedTimerMode.emom);
+    notifier.setExerciseCount(6);
+    notifier.setEmomsPerExercise(AdvancedTimer.defaultEmomsPerExercise);
+    notifier.setExerciseBreak(Duration.zero);
+  }
+
+  Widget _guardLeave({required bool inProgress, required Widget child}) {
+    return PopScope(
+      canPop: _allowLeave || !inProgress,
+      onPopInvokedWithResult: (bool didPop, Object? result) {
+        if (didPop) {
+          return;
+        }
+        unawaited(_confirmLeave());
+      },
+      child: child,
+    );
+  }
+
+  bool _sessionInProgress(AdvancedTimer timer, TrainingSessionState session) {
+    if (session is TrainingSessionFinished) {
+      return false;
+    }
+    if (session is TrainingSessionRecording) {
+      return true;
+    }
+    return timer.segment != TimerSegment.ready &&
+        timer.segment != TimerSegment.finished;
+  }
+
+  Future<void> _leaveToSettings() async {
+    final left = await _endIfNeeded();
+    if (!left || !mounted) {
+      return;
+    }
+    context.go('/settings');
+  }
+
+  Future<void> _confirmLeave() async {
+    final left = await _endIfNeeded();
+    if (!left || !mounted) {
+      return;
+    }
+    setState(() => _allowLeave = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      if (context.canPop()) {
+        context.pop();
+      } else {
+        context.go('/');
+      }
+    });
+  }
+
+  Future<bool> _endIfNeeded() async {
+    final timer = ref.read(advancedTimerProvider);
+    final session = ref.read(trainingSessionProvider);
+    if (_allowLeave || !_sessionInProgress(timer, session)) {
+      return true;
+    }
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext context) {
+        final l10n = context.l10n;
+        return AlertDialog(
+          title: Text(l10n.endSessionTitle),
+          content: Text(l10n.endSessionDiscardBody),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(l10n.endSession),
+            ),
+          ],
+        );
+      },
+    );
+    if (confirmed != true || !mounted) {
+      return false;
+    }
+    ref.read(advancedTimerProvider.notifier).reset();
+    ref.read(trainingSessionProvider.notifier).discard();
+    return true;
   }
 
   String _barTitle(TrainingKind kind, {required bool night}) {
@@ -333,7 +454,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
             ),
             FilledButton(
               onPressed: () => Navigator.of(context).pop(true),
-              child: Text(l10n.reset),
+              child: Text(l10n.stop),
             ),
           ],
         );

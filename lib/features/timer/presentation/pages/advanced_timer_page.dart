@@ -100,7 +100,7 @@ class AdvancedTimerPage extends ConsumerWidget {
               const SizedBox(width: 12),
               FilledButton(
                 onPressed: () => _confirmReset(context, ref),
-                child: Text(l10n.reset),
+                child: Text(l10n.stop),
               ),
             ],
           ),
@@ -216,7 +216,7 @@ Future<void> _confirmReset(BuildContext context, WidgetRef ref) async {
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.reset),
+            child: Text(l10n.stop),
           ),
         ],
       );

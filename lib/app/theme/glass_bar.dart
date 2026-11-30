@@ -62,6 +62,7 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
     required this.lightTitle,
     this.lightWordmark = false,
     this.implyLeading = false,
+    this.onProfile,
     this.bottom,
     super.key,
   }) : darkTitle = null,
@@ -73,6 +74,7 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
     required this.darkTitle,
     String? lightTitle,
     this.actions,
+    this.onProfile,
     this.bottom,
     this.showCrest = true,
     super.key,
@@ -104,6 +106,9 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String? lightPageTitle;
 
   final List<Widget>? actions;
+
+  /// Replaces the default jump to Settings. Session screens confirm first.
+  final VoidCallback? onProfile;
   final PreferredSizeWidget? bottom;
 
   static const double barHeight = 64;
@@ -141,7 +146,12 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
         ...?actions,
         Padding(
           padding: const EdgeInsets.only(right: 12),
-          child: Center(child: AppBarProfileButton(soft: !night && wordmark)),
+          child: Center(
+            child: AppBarProfileButton(
+              soft: !night && wordmark,
+              onPressed: onProfile,
+            ),
+          ),
         ),
       ],
       bottom: bottom,
@@ -260,10 +270,13 @@ class _Crest extends StatelessWidget {
 
 /// Person mark at the end of every design header. Opens settings.
 class AppBarProfileButton extends StatelessWidget {
-  const AppBarProfileButton({this.soft = false, super.key});
+  const AppBarProfileButton({this.soft = false, this.onPressed, super.key});
 
   /// Daylight dashboard uses a pale amber disc instead of a solid one.
   final bool soft;
+
+  /// When set, the caller decides where the mark goes.
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -282,9 +295,11 @@ class AppBarProfileButton extends StatelessWidget {
       ),
       child: InkWell(
         customBorder: const CircleBorder(),
-        onTap: router == null || onSettings
-            ? null
-            : () => context.go('/settings'),
+        onTap:
+            onPressed ??
+            (router == null || onSettings
+                ? null
+                : () => context.go('/settings')),
         child: SizedBox(
           width: 32,
           height: 32,

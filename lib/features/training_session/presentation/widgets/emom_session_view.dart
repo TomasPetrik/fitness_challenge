@@ -30,6 +30,9 @@ class EmomSessionView extends ConsumerWidget {
     required this.onStartOrPause,
     required this.onReset,
     required this.onSaveReps,
+    required this.onBack,
+    required this.onProfile,
+    required this.chartFrom,
     super.key,
   });
 
@@ -40,6 +43,11 @@ class EmomSessionView extends ConsumerWidget {
   final VoidCallback onStartOrPause;
   final VoidCallback onReset;
   final Future<void> Function(List<int?> reps) onSaveReps;
+  final VoidCallback onBack;
+  final VoidCallback onProfile;
+
+  /// Heart-rate samples before this instant belong to an earlier session.
+  final DateTime chartFrom;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -48,13 +56,14 @@ class EmomSessionView extends ConsumerWidget {
       color: AppPalette.of(context).canvas,
       child: Column(
         children: <Widget>[
-          _EmomHeader(finished: finished),
+          _EmomHeader(finished: finished, onBack: onBack, onProfile: onProfile),
           Expanded(
             child: resting
                 ? _RestPhase(
                     timer: timer,
                     now: now,
                     heart: heart,
+                    chartFrom: chartFrom,
                     onStartOrPause: onStartOrPause,
                     onReset: onReset,
                   )
@@ -63,6 +72,7 @@ class EmomSessionView extends ConsumerWidget {
                     now: now,
                     heart: heart,
                     finished: finished,
+                    chartFrom: chartFrom,
                     onStartOrPause: onStartOrPause,
                     onReset: onReset,
                     onSaveReps: onSaveReps,
@@ -75,9 +85,15 @@ class EmomSessionView extends ConsumerWidget {
 }
 
 class _EmomHeader extends StatelessWidget {
-  const _EmomHeader({required this.finished});
+  const _EmomHeader({
+    required this.finished,
+    required this.onBack,
+    required this.onProfile,
+  });
 
   final TrainingSessionFinished? finished;
+  final VoidCallback onBack;
+  final VoidCallback onProfile;
 
   @override
   Widget build(BuildContext context) {
@@ -101,18 +117,12 @@ class _EmomHeader extends StatelessWidget {
             children: <Widget>[
               IconButton(
                 tooltip: context.l10n.back,
-                onPressed: () {
-                  if (context.canPop()) {
-                    context.pop();
-                  } else {
-                    context.go('/');
-                  }
-                },
+                onPressed: onBack,
                 icon: const Icon(Icons.arrow_back),
               ),
               Expanded(
                 child: Text(
-                  context.l10n.appBarActiveTraining.toUpperCase(),
+                  'EMOM',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -134,9 +144,9 @@ class _EmomHeader extends StatelessWidget {
                     samples: finished!.samples,
                   ),
                 ),
-              const Padding(
-                padding: EdgeInsets.only(right: 12),
-                child: AppBarProfileButton(),
+              Padding(
+                padding: const EdgeInsets.only(right: 12),
+                child: AppBarProfileButton(onPressed: onProfile),
               ),
             ],
           ),
@@ -152,6 +162,7 @@ class _WorkPhase extends ConsumerWidget {
     required this.now,
     required this.heart,
     required this.finished,
+    required this.chartFrom,
     required this.onStartOrPause,
     required this.onReset,
     required this.onSaveReps,
@@ -161,24 +172,25 @@ class _WorkPhase extends ConsumerWidget {
   final DateTime now;
   final HeartRateMonitorState heart;
   final TrainingSessionFinished? finished;
+  final DateTime chartFrom;
   final VoidCallback onStartOrPause;
   final VoidCallback onReset;
   final Future<void> Function(List<int?> reps) onSaveReps;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final live = heart is HeartRateMonitorLive
-        ? heart as HeartRateMonitorLive
-        : null;
+    final zones = ref.watch(heartRateZonesProvider);
     return ListView(
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
       children: <Widget>[
         Center(
           child: _TelemetryChip(
-            deviceName: live?.device.name,
-            onTap: live == null
-                ? () => context.push('/heart-rate/devices')
+            deviceName: heart is HeartRateMonitorLive
+                ? (heart as HeartRateMonitorLive).device.name
                 : null,
+            onTap: heart is HeartRateMonitorLive
+                ? null
+                : () => context.push('/heart-rate/devices'),
           ),
         ),
         const SizedBox(height: 8),
@@ -235,6 +247,15 @@ class _WorkPhase extends ConsumerWidget {
             ),
           ],
         ),
+        if (finished == null) ...<Widget>[
+          const SizedBox(height: 16),
+          _HeartCard(
+            heart: heart,
+            zones: zones,
+            nextExercise: timer.exercise,
+            chartFrom: chartFrom,
+          ),
+        ],
         if (timer.canEdit) ...<Widget>[
           const SizedBox(height: 20),
           _SetupCard(timer: timer),
@@ -280,6 +301,7 @@ class _RestPhase extends ConsumerWidget {
     required this.timer,
     required this.now,
     required this.heart,
+    required this.chartFrom,
     required this.onStartOrPause,
     required this.onReset,
   });
@@ -287,6 +309,7 @@ class _RestPhase extends ConsumerWidget {
   final AdvancedTimer timer;
   final DateTime now;
   final HeartRateMonitorState heart;
+  final DateTime chartFrom;
   final VoidCallback onStartOrPause;
   final VoidCallback onReset;
 
@@ -356,7 +379,12 @@ class _RestPhase extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 12),
-        _HeartCard(heart: heart, zones: zones, nextExercise: nextExercise),
+        _HeartCard(
+          heart: heart,
+          zones: zones,
+          nextExercise: nextExercise,
+          chartFrom: chartFrom,
+        ),
         const SizedBox(height: 12),
         const _CoachCue(),
       ],
@@ -478,7 +506,7 @@ class _PhaseDial extends StatelessWidget {
                   ),
                   const SizedBox(width: 6),
                   _DialButton(
-                    label: context.l10n.reset.toUpperCase(),
+                    label: context.l10n.stop.toUpperCase(),
                     icon: color == AppPalette.of(context).rest
                         ? Icons.restart_alt
                         : null,
@@ -655,20 +683,26 @@ class _HeartCard extends StatelessWidget {
     required this.heart,
     required this.zones,
     required this.nextExercise,
+    required this.chartFrom,
   });
 
   final HeartRateMonitorState heart;
   final HeartRateZoneScale zones;
   final int nextExercise;
+  final DateTime chartFrom;
 
   @override
   Widget build(BuildContext context) {
     final live = heart is HeartRateMonitorLive
         ? heart as HeartRateMonitorLive
         : null;
-    final bpm = live?.session.latest?.bpm;
+    final samples = _samplesSince(live?.session.chartSamples, chartFrom);
+    final latest = live?.session.latest;
+    final bpm = latest != null && !latest.timestamp.isBefore(chartFrom)
+        ? latest.bpm
+        : null;
     final zone = bpm == null ? null : zones.zoneFor(bpm);
-    final delta = live == null ? null : _bpmDelta(live.session.chartSamples);
+    final delta = _bpmDelta(samples);
     final target = zones.zones[1].upperBpm;
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -695,7 +729,12 @@ class _HeartCard extends StatelessWidget {
                     style: _captionStyle,
                   ),
                 ),
-                _StrapBeacon(name: live?.device.name),
+                _StrapBeacon(
+                  name: live?.device.name,
+                  onFind: live == null
+                      ? () => context.push('/heart-rate/devices')
+                      : null,
+                ),
               ],
             ),
             const SizedBox(height: 4),
@@ -720,11 +759,9 @@ class _HeartCard extends StatelessWidget {
               child: ColoredBox(
                 color: AppPalette.of(context).canvas,
                 child: HeartRateChart(
-                  samples:
-                      live?.session.chartSamples ??
-                      const <HeartRateMeasurement>[],
+                  samples: samples,
                   zones: zones,
-                  startedAt: live?.connectedAt,
+                  startedAt: chartFrom,
                   chartHeight: 160,
                 ),
               ),
@@ -789,39 +826,42 @@ class _HeartCard extends StatelessWidget {
 }
 
 class _StrapBeacon extends StatelessWidget {
-  const _StrapBeacon({required this.name});
+  const _StrapBeacon({required this.name, this.onFind});
 
   final String? name;
+  final VoidCallback? onFind;
 
   @override
   Widget build(BuildContext context) {
     final connected = name != null && name!.trim().isNotEmpty;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppPalette.of(context).surface,
+    return Material(
+      color: AppPalette.of(context).surface,
+      borderRadius: BorderRadius.circular(4),
+      child: InkWell(
+        onTap: onFind,
         borderRadius: BorderRadius.circular(4),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Container(
-              width: 8,
-              height: 8,
-              decoration: BoxDecoration(
-                color: connected
-                    ? AppPalette.of(context).live
-                    : AppPalette.of(context).outline,
-                shape: BoxShape.circle,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(
+                  color: connected
+                      ? AppPalette.of(context).live
+                      : AppPalette.of(context).outline,
+                  shape: BoxShape.circle,
+                ),
               ),
-            ),
-            const SizedBox(width: 6),
-            Text(
-              connected ? name!.trim() : context.l10n.noStrap.toUpperCase(),
-              style: _captionStyle,
-            ),
-          ],
+              const SizedBox(width: 6),
+              Text(
+                connected ? name!.trim() : context.l10n.findStrap.toUpperCase(),
+                style: _captionStyle,
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -1072,6 +1112,19 @@ class _CountRow extends StatelessWidget {
       ],
     );
   }
+}
+
+List<HeartRateMeasurement> _samplesSince(
+  List<HeartRateMeasurement>? samples,
+  DateTime from,
+) {
+  if (samples == null || samples.isEmpty) {
+    return const <HeartRateMeasurement>[];
+  }
+  return <HeartRateMeasurement>[
+    for (final sample in samples)
+      if (!sample.timestamp.isBefore(from)) sample,
+  ];
 }
 
 int? _bpmDelta(List<HeartRateMeasurement> samples) {

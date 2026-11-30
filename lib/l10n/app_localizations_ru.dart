@@ -425,6 +425,16 @@ class AppLocalizationsRu extends AppLocalizations {
       'Текущий таймер остановится и сбросится. Идущая запись сохранится.';
 
   @override
+  String get endSessionTitle => 'Завершить сессию?';
+
+  @override
+  String get endSessionDiscardBody =>
+      'Сессия завершится, а изменения будут отброшены.';
+
+  @override
+  String get endSession => 'Завершить';
+
+  @override
   String get speedFitInstructions =>
       'Бёрпи, подтягивания и выпады. По десять повторений. Закончите как можно быстрее.';
 

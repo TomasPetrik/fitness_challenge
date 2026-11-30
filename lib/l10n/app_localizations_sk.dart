@@ -425,6 +425,16 @@ class AppLocalizationsSk extends AppLocalizations {
       'Aktuálny časovač sa zastaví a vynuluje. Prebiehajúci záznam sa uloží.';
 
   @override
+  String get endSessionTitle => 'Ukončiť session?';
+
+  @override
+  String get endSessionDiscardBody =>
+      'Session sa ukončí a zmeny budú zahodené.';
+
+  @override
+  String get endSession => 'Ukončiť';
+
+  @override
   String get speedFitInstructions =>
       'Angličáky, zhyby a výpady. Desať opakovaní z každého. Dokonči čo najrýchlejšie.';
 
