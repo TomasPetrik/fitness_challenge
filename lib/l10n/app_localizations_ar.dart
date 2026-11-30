@@ -57,6 +57,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get languageSystem => 'لغة الهاتف';
 
   @override
+  String get change => 'تغيير';
+
+  @override
   String get timerSection => 'المؤقت';
 
   @override
@@ -609,4 +612,24 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get unknownStrap => 'حزام غير معروف';
+
+  @override
+  String get historyYesterday => 'أمس';
+
+  @override
+  String get historyTime => 'الوقت';
+
+  @override
+  String get historyAvgHeart => 'متوسط النبض';
+
+  @override
+  String get historyMax => 'الأقصى';
+
+  @override
+  String get historyLoad => 'توزيع الجهد';
+
+  @override
+  String historyHighZones(int percent) {
+    return '$percent% في Z4 / Z5';
+  }
 }

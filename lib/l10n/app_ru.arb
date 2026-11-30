@@ -16,6 +16,7 @@
   "dark": "Тёмная",
   "language": "Язык",
   "languageSystem": "Язык телефона",
+  "change": "Изменить",
   "timerSection": "Таймер",
   "sound": "Звук",
   "vibration": "Вибрация",
@@ -176,5 +177,11 @@
   "durationLabel": "Длительность",
   "noHeartRateYet": "Пульса пока нет",
   "beatsPerMinute": "{bpm} ударов в минуту",
-  "unknownStrap": "Неизвестный датчик"
+  "unknownStrap": "Неизвестный датчик",
+  "historyYesterday": "Вчера",
+  "historyTime": "Время",
+  "historyAvgHeart": "Сред. пульс",
+  "historyMax": "Макс.",
+  "historyLoad": "Распределение нагрузки",
+  "historyHighZones": "{percent}% в Z4 / Z5"
 }

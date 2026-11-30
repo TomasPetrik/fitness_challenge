@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fitness_challenge/app/theme/app_theme.dart';
 import 'package:fitness_challenge/app/theme/glass_bar.dart';
+import 'package:fitness_challenge/app/theme/protocol_mark.dart';
 import 'package:fitness_challenge/features/app_update/presentation/update_prompt.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/training/progression_goal.dart';
@@ -9,9 +10,6 @@ import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
-const Color _silver = Color(0xFF8E99A8);
-const Color _bronze = Color(0xFFB87333);
 
 class DashboardPage extends ConsumerWidget {
   const DashboardPage({super.key});
@@ -46,9 +44,9 @@ class DashboardPage extends ConsumerWidget {
           const SizedBox(height: 12),
           for (final standard in TrainingStandard.values) ...<Widget>[
             _ProtocolCard(
-              accent: _strap(standard, palette),
+              accent: protocolMarkColor(standard.kind, palette),
               badge: l10n.tournamentMode,
-              badgeColor: _strap(standard, palette),
+              badgeColor: protocolMarkColor(standard.kind, palette),
               mode: l10n.intervals,
               title: standard.label.toUpperCase(),
               detail: l10n.standardDetail,
@@ -60,9 +58,9 @@ class DashboardPage extends ConsumerWidget {
             const SizedBox(height: 16),
           ],
           _ProtocolCard(
-            accent: _strap(goal, palette),
+            accent: protocolMarkColor(TrainingKind.emom, palette),
             badge: 'EMOM',
-            badgeColor: _strap(goal, palette),
+            badgeColor: protocolMarkColor(TrainingKind.emom, palette),
             mode: goal.shortLabel,
             title: 'EMOM',
             detail: l10n.emomDetail(_standardName(l10n, goal)),
@@ -73,9 +71,9 @@ class DashboardPage extends ConsumerWidget {
           ),
           const SizedBox(height: 16),
           _ProtocolCard(
-            accent: palette.zone2,
+            accent: protocolMarkColor(TrainingKind.speedFit, palette),
             badge: l10n.sprintProtocol,
-            badgeColor: palette.zone2,
+            badgeColor: protocolMarkColor(TrainingKind.speedFit, palette),
             mode: l10n.forTime,
             title: 'SPEED FIT',
             detail: l10n.speedFitDetail,
@@ -95,9 +93,9 @@ class DashboardPage extends ConsumerWidget {
           ),
           const SizedBox(height: 12),
           _ProtocolCard(
-            accent: palette.rest,
+            accent: protocolMarkColor(TrainingKind.cardio, palette),
             badge: l10n.conditioning,
-            badgeColor: palette.rest,
+            badgeColor: protocolMarkColor(TrainingKind.cardio, palette),
             mode: 'VO2Max',
             title: 'CARDIO INTERVALS',
             detail: l10n.cardioDetail,
@@ -117,14 +115,6 @@ String _standardName(AppLocalizations l10n, TrainingStandard standard) {
     TrainingStandard.gold => l10n.standardGold,
     TrainingStandard.silver => l10n.standardSilver,
     TrainingStandard.bronze => l10n.standardBronze,
-  };
-}
-
-Color _strap(TrainingStandard standard, AppPalette palette) {
-  return switch (standard) {
-    TrainingStandard.gold => palette.amber,
-    TrainingStandard.silver => _silver,
-    TrainingStandard.bronze => _bronze,
   };
 }
 

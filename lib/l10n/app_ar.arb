@@ -16,6 +16,7 @@
   "dark": "داكن",
   "language": "اللغة",
   "languageSystem": "لغة الهاتف",
+  "change": "تغيير",
   "timerSection": "المؤقت",
   "sound": "الصوت",
   "vibration": "الاهتزاز",
@@ -176,5 +177,11 @@
   "durationLabel": "المدة",
   "noHeartRateYet": "لا يوجد نبض بعد",
   "beatsPerMinute": "{bpm} نبضة في الدقيقة",
-  "unknownStrap": "حزام غير معروف"
+  "unknownStrap": "حزام غير معروف",
+  "historyYesterday": "أمس",
+  "historyTime": "الوقت",
+  "historyAvgHeart": "متوسط النبض",
+  "historyMax": "الأقصى",
+  "historyLoad": "توزيع الجهد",
+  "historyHighZones": "{percent}% في Z4 / Z5"
 }

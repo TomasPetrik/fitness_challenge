@@ -198,6 +198,12 @@ abstract class AppLocalizations {
   /// **'Phone language'**
   String get languageSystem;
 
+  /// No description provided for @change.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get change;
+
   /// No description provided for @timerSection.
   ///
   /// In en, this message translates to:
@@ -1163,6 +1169,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unknown strap'**
   String get unknownStrap;
+
+  /// No description provided for @historyYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get historyYesterday;
+
+  /// No description provided for @historyTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get historyTime;
+
+  /// No description provided for @historyAvgHeart.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg HR'**
+  String get historyAvgHeart;
+
+  /// No description provided for @historyMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Max'**
+  String get historyMax;
+
+  /// No description provided for @historyLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Load distribution'**
+  String get historyLoad;
+
+  /// No description provided for @historyHighZones.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% in Z4 / Z5'**
+  String historyHighZones(int percent);
 }
 
 class _AppLocalizationsDelegate

@@ -16,6 +16,7 @@
   "dark": "Dark",
   "language": "Language",
   "languageSystem": "Phone language",
+  "change": "Change",
   "timerSection": "Timer",
   "sound": "Sound",
   "vibration": "Vibration",
@@ -430,6 +431,19 @@
   "@beatsPerMinute": {
     "placeholders": {
       "bpm": {
+        "type": "int"
+      }
+    }
+  },
+  "historyYesterday": "Yesterday",
+  "historyTime": "Time",
+  "historyAvgHeart": "Avg HR",
+  "historyMax": "Max",
+  "historyLoad": "Load distribution",
+  "historyHighZones": "{percent}% in Z4 / Z5",
+  "@historyHighZones": {
+    "placeholders": {
+      "percent": {
         "type": "int"
       }
     }

@@ -1,40 +1,16 @@
 import 'dart:async';
 
-import 'package:fitness_challenge/app/locale/locale_controller.dart';
 import 'package:fitness_challenge/app/theme/glass_bar.dart';
 import 'package:fitness_challenge/app/theme/theme_mode_controller.dart';
 import 'package:fitness_challenge/core/config/app_config.dart';
 import 'package:fitness_challenge/features/device/device_providers.dart';
+import 'package:fitness_challenge/features/device/presentation/widgets/language_setting.dart';
 import 'package:fitness_challenge/features/timer/presentation/state/advanced_timer_controller.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 const _inset = EdgeInsets.symmetric(horizontal: 16);
-
-const _languages = <_LanguageChoice>[
-  _LanguageChoice(null),
-  _LanguageChoice('en'),
-  _LanguageChoice('sk'),
-  _LanguageChoice('ru'),
-  _LanguageChoice('ar'),
-];
-
-class _LanguageChoice {
-  const _LanguageChoice(this.code);
-
-  final String? code;
-
-  String label(AppLocalizations l10n) {
-    return switch (code) {
-      'en' => 'English',
-      'sk' => 'Slovenčina',
-      'ru' => 'Русский',
-      'ar' => 'العربية',
-      _ => l10n.languageSystem,
-    };
-  }
-}
 
 class DevicePage extends ConsumerWidget {
   const DevicePage({super.key});
@@ -44,7 +20,6 @@ class DevicePage extends ConsumerWidget {
     final timer = ref.watch(advancedTimerProvider);
     final notifier = ref.read(advancedTimerProvider.notifier);
     final themeMode = ref.watch(themeModeProvider);
-    final language = ref.watch(localeProvider);
     final deviceId = ref.watch(installationIdProvider);
     final version = ref.watch(appVersionProvider);
     final l10n = context.l10n;
@@ -85,19 +60,7 @@ class DevicePage extends ConsumerWidget {
             ),
           ),
           _SectionTitle(l10n.language),
-          for (final choice in _languages)
-            ListTile(
-              contentPadding: _inset,
-              title: Text(choice.label(l10n)),
-              trailing: choice.code == language?.languageCode
-                  ? const Icon(Icons.check)
-                  : null,
-              onTap: () {
-                unawaited(
-                  ref.read(localeProvider.notifier).setLanguage(choice.code),
-                );
-              },
-            ),
+          const LanguageSettingTile(),
           _SectionTitle(l10n.timerSection),
           SwitchListTile(
             contentPadding: _inset,

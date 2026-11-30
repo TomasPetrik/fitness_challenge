@@ -16,6 +16,7 @@
   "dark": "Tmavý",
   "language": "Jazyk",
   "languageSystem": "Jazyk telefónu",
+  "change": "Zmeniť",
   "timerSection": "Časovač",
   "sound": "Zvuk",
   "vibration": "Vibrácie",
@@ -176,5 +177,11 @@
   "durationLabel": "Trvanie",
   "noHeartRateYet": "Zatiaľ žiadny tep",
   "beatsPerMinute": "{bpm} úderov za minútu",
-  "unknownStrap": "Neznámy pás"
+  "unknownStrap": "Neznámy pás",
+  "historyYesterday": "Včera",
+  "historyTime": "Čas",
+  "historyAvgHeart": "Priem. tep",
+  "historyMax": "Max",
+  "historyLoad": "Distribúcia záťaže",
+  "historyHighZones": "{percent}% v Z4 / Z5"
 }

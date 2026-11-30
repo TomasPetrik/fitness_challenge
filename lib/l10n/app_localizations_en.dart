@@ -57,6 +57,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageSystem => 'Phone language';
 
   @override
+  String get change => 'Change';
+
+  @override
   String get timerSection => 'Timer';
 
   @override
@@ -616,4 +619,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unknownStrap => 'Unknown strap';
+
+  @override
+  String get historyYesterday => 'Yesterday';
+
+  @override
+  String get historyTime => 'Time';
+
+  @override
+  String get historyAvgHeart => 'Avg HR';
+
+  @override
+  String get historyMax => 'Max';
+
+  @override
+  String get historyLoad => 'Load distribution';
+
+  @override
+  String historyHighZones(int percent) {
+    return '$percent% in Z4 / Z5';
+  }
 }

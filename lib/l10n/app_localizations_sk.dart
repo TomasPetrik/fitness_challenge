@@ -57,6 +57,9 @@ class AppLocalizationsSk extends AppLocalizations {
   String get languageSystem => 'Jazyk telefónu';
 
   @override
+  String get change => 'Zmeniť';
+
+  @override
   String get timerSection => 'Časovač';
 
   @override
@@ -615,4 +618,24 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get unknownStrap => 'Neznámy pás';
+
+  @override
+  String get historyYesterday => 'Včera';
+
+  @override
+  String get historyTime => 'Čas';
+
+  @override
+  String get historyAvgHeart => 'Priem. tep';
+
+  @override
+  String get historyMax => 'Max';
+
+  @override
+  String get historyLoad => 'Distribúcia záťaže';
+
+  @override
+  String historyHighZones(int percent) {
+    return '$percent% v Z4 / Z5';
+  }
 }

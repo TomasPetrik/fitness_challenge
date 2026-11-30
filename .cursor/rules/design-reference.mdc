@@ -12,6 +12,19 @@ When the user says **„podľa dizajnu“** (or „podla dizajnu“), follow the
 
 Use the dark pack for dark mode and the light pack for light mode. Each screen folder has `screen.png` (the layout to match) and `code.html` (the Stitch export). Prefer the screenshot when they disagree.
 
+## Protocol mark colors
+
+A protocol keeps one color on every strap, badge, label, and other mark. Read it from `protocolMarkColor` in `lib/app/theme/protocol_mark.dart`. Do not borrow another protocol's color.
+
+| Protocol | Color |
+| --- | --- |
+| Gold | Amber strap `#F59E0B` (`AppPalette.amber`) |
+| Silver | `#8E99A8` |
+| Bronze | `#B87333` |
+| EMOM | Orange `#EA580C` |
+| Speed Fit | Blue zone 2 (`AppPalette.zone2`) |
+| Cardio intervals / conditioning | Red (`AppPalette.rest`) |
+
 | # | Screen | Dark folder | Light folder |
 | --- | --- | --- | --- |
 | 1 | Dashboard | `1._dashboard_domov` | `1._dashboard_domov_light_mode` |

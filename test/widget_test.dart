@@ -53,6 +53,17 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('APPEARANCE'), findsOneWidget);
+    expect(find.text('CHANGE'), findsOneWidget);
+    expect(find.text('United Kingdom'), findsOneWidget);
+    expect(find.text('Phone language'), findsOneWidget);
+    await tester.tap(find.text('CHANGE'));
+    await tester.pumpAndSettle();
+    expect(find.text('Slovensko'), findsOneWidget);
+    expect(find.text('Россия'), findsOneWidget);
+    expect(find.text('السعودية'), findsOneWidget);
+    expect(find.text('Slovenčina'), findsNothing);
+    await tester.tapAt(const Offset(8, 8));
+    await tester.pumpAndSettle();
     expect(find.text('Sound'), findsOneWidget);
     await tester.tap(find.text('Light'));
     await tester.pumpAndSettle();

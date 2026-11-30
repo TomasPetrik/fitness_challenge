@@ -6,6 +6,7 @@ import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state
 import 'package:fitness_challenge/features/history/data/training_history_sync.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/history/history_providers.dart';
+import 'package:fitness_challenge/features/history/presentation/widgets/history_training_card.dart';
 import 'package:fitness_challenge/features/history/presentation/widgets/training_export_menu.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/training_summary_chart.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
@@ -88,18 +89,15 @@ class _TrainingHistoryPageState extends ConsumerState<TrainingHistoryPage> {
             onRefresh: _sync,
             child: ListView.builder(
               physics: const AlwaysScrollableScrollPhysics(),
+              padding: glassContentPadding(
+                context,
+                const EdgeInsets.only(top: 8, bottom: 24),
+              ),
               itemCount: trainings.length,
               itemBuilder: (BuildContext context, int index) {
                 final training = trainings[index];
-                return ListTile(
-                  title: Text(training.name),
-                  subtitle: Text(
-                    l10n.historyStats(
-                      _clock(training.duration),
-                      '${training.averageBpm ?? '--'}',
-                      '${training.maxBpm ?? '--'}',
-                    ),
-                  ),
+                return HistoryTrainingCard(
+                  training: training,
                   onTap: () => context.push('/history/${training.id}'),
                 );
               },

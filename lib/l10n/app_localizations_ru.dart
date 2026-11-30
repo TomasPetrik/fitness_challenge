@@ -57,6 +57,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get languageSystem => 'Язык телефона';
 
   @override
+  String get change => 'Изменить';
+
+  @override
   String get timerSection => 'Таймер';
 
   @override
@@ -615,4 +618,24 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get unknownStrap => 'Неизвестный датчик';
+
+  @override
+  String get historyYesterday => 'Вчера';
+
+  @override
+  String get historyTime => 'Время';
+
+  @override
+  String get historyAvgHeart => 'Сред. пульс';
+
+  @override
+  String get historyMax => 'Макс.';
+
+  @override
+  String get historyLoad => 'Распределение нагрузки';
+
+  @override
+  String historyHighZones(int percent) {
+    return '$percent% в Z4 / Z5';
+  }
 }
