@@ -15,6 +15,7 @@ import 'package:fitness_challenge/features/timer/presentation/widgets/timer_cont
 import 'package:fitness_challenge/features/training_session/presentation/state/training_session_state.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/exercise_reps_form.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/training_summary_chart.dart';
+import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -99,7 +100,7 @@ class _EmomHeader extends StatelessWidget {
           child: Row(
             children: <Widget>[
               IconButton(
-                tooltip: 'Back',
+                tooltip: context.l10n.back,
                 onPressed: () {
                   if (context.canPop()) {
                     context.pop();
@@ -109,17 +110,9 @@ class _EmomHeader extends StatelessWidget {
                 },
                 icon: const Icon(Icons.arrow_back),
               ),
-              if (Theme.of(context).brightness == Brightness.dark) ...<Widget>[
-                Image.asset(
-                  'brand/logo-v1.png',
-                  height: 32,
-                  semanticLabel: 'Fitness Challenge crest',
-                ),
-                const SizedBox(width: 8),
-              ],
               Expanded(
                 child: Text(
-                  'AKTÍVNY TRÉNING',
+                  context.l10n.appBarActiveTraining.toUpperCase(),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -190,12 +183,12 @@ class _WorkPhase extends ConsumerWidget {
         ),
         const SizedBox(height: 8),
         _PhaseDial(
-          label: _workLabel(timer),
+          label: _workLabel(context.l10n, timer),
           time: _minuteClock(timer.shown(now)),
           progress: timer.segmentProgress(now),
           color: AppPalette.of(context).amber,
           running: timer.running,
-          idleLabel: 'ŠTART',
+          idleLabel: context.l10n.start.toUpperCase(),
           onStartOrPause: onStartOrPause,
           onReset: onReset,
         ),
@@ -204,12 +197,16 @@ class _WorkPhase extends ConsumerWidget {
           TextSpan(
             children: <InlineSpan>[
               TextSpan(
-                text: 'CVIK ${timer.exercise} Z ${timer.exerciseCount}',
+                text: context.l10n
+                    .emomExerciseOf(timer.exercise, timer.exerciseCount)
+                    .toUpperCase(),
                 style: _metaStyle.copyWith(color: AppPalette.of(context).gold),
               ),
               const TextSpan(text: '  ·  ', style: _metaStyle),
               TextSpan(
-                text: 'EMOM ${timer.round} Z ${timer.emomsPerExercise}',
+                text: context.l10n
+                    .emomRoundOf(timer.round, timer.emomsPerExercise)
+                    .toUpperCase(),
                 style: _metaStyle,
               ),
             ],
@@ -229,9 +226,9 @@ class _WorkPhase extends ConsumerWidget {
               ),
             ),
             const SizedBox(width: 6),
-            const Flexible(
+            Flexible(
               child: Text(
-                'PRACOVNÝ INTERVAL · MAXIMÁLNE ÚSILIE',
+                context.l10n.workIntervalEffort.toUpperCase(),
                 textAlign: TextAlign.center,
                 style: _captionStyle,
               ),
@@ -245,11 +242,11 @@ class _WorkPhase extends ConsumerWidget {
         if (finished != null) ...<Widget>[
           const SizedBox(height: 20),
           Text(
-            'Tréning skončil.',
+            context.l10n.trainingFinished,
             style: Theme.of(context).textTheme.titleMedium,
           ),
           const SizedBox(height: 8),
-          Text('Čas ${timerClock(finished!.duration)}'),
+          Text(context.l10n.timeValue(timerClock(finished!.duration))),
           const SizedBox(height: 12),
           TrainingSummaryChart(
             samples: finished!.samples,
@@ -270,11 +267,11 @@ class _WorkPhase extends ConsumerWidget {
   }
 }
 
-String _workLabel(AdvancedTimer timer) {
+String _workLabel(AppLocalizations l10n, AdvancedTimer timer) {
   return switch (timer.segment) {
-    TimerSegment.intro => 'PRÍPRAVA',
-    TimerSegment.finished => 'KONIEC',
-    _ => 'SÉRIA · WORK',
+    TimerSegment.intro => l10n.preparation.toUpperCase(),
+    TimerSegment.finished => l10n.phaseFinished.toUpperCase(),
+    _ => l10n.seriesWork.toUpperCase(),
   };
 }
 
@@ -314,19 +311,19 @@ class _RestPhase extends ConsumerWidget {
             child: Column(
               children: <Widget>[
                 _PhaseDial(
-                  label: 'ODDYCH (REST)',
+                  label: context.l10n.restPhase.toUpperCase(),
                   time: _minuteClock(timer.shown(now)),
                   progress: timer.segmentProgress(now),
                   color: AppPalette.of(context).rest,
                   running: timer.running,
-                  idleLabel: 'POKRAČOVAŤ',
+                  idleLabel: context.l10n.continueLabel.toUpperCase(),
                   onStartOrPause: onStartOrPause,
                   onReset: onReset,
                   diameter: 256,
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'PAUZA PO CVIKU ${timer.exercise}',
+                  context.l10n.pauseAfterExercise(timer.exercise).toUpperCase(),
                   textAlign: TextAlign.center,
                   style: _metaStyle,
                 ),
@@ -343,7 +340,9 @@ class _RestPhase extends ConsumerWidget {
                         vertical: 6,
                       ),
                       child: Text(
-                        'PRIPRAV SA NA CVIK $nextExercise',
+                        context.l10n
+                            .prepareExercise(nextExercise)
+                            .toUpperCase(),
                         textAlign: TextAlign.center,
                         style: _captionStyle.copyWith(
                           color: AppPalette.of(context).gold,
@@ -393,15 +392,15 @@ class _StatusStrip extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'FÁZA ODPOČINOK',
+                  context.l10n.restPhaseTitle.toUpperCase(),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: _stripStyle,
                 ),
               ),
-              const Text('KOLO', style: _captionStyle),
+              Text(context.l10n.roundLabel.toUpperCase(), style: _captionStyle),
               const SizedBox(width: 6),
               Text(
                 '${_two(done)} / ${_two(total)}',
@@ -469,7 +468,9 @@ class _PhaseDial extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: <Widget>[
                   _DialButton(
-                    label: running ? 'PAUZA' : idleLabel,
+                    label: running
+                        ? context.l10n.pause.toUpperCase()
+                        : idleLabel,
                     icon: running ? Icons.pause : Icons.play_arrow,
                     background: actionFill,
                     foreground: actionInk,
@@ -477,7 +478,7 @@ class _PhaseDial extends StatelessWidget {
                   ),
                   const SizedBox(width: 6),
                   _DialButton(
-                    label: 'RESET',
+                    label: context.l10n.reset.toUpperCase(),
                     icon: color == AppPalette.of(context).rest
                         ? Icons.restart_alt
                         : null,
@@ -606,9 +607,10 @@ class _TelemetryChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final connected = deviceName != null && deviceName!.trim().isNotEmpty;
+    final l10n = context.l10n;
     final label = connected
-        ? '${deviceName!.trim()} · LIVE TELEMETRIA'
-        : 'PRIPOJ HRUDNÝ PÁS';
+        ? l10n.liveTelemetry(deviceName!.trim()).toUpperCase()
+        : l10n.connectChestStrap.toUpperCase();
     return GestureDetector(
       onTap: onTap,
       child: DecoratedBox(
@@ -687,8 +689,11 @@ class _HeartCard extends StatelessWidget {
                   size: 20,
                 ),
                 const SizedBox(width: 6),
-                const Expanded(
-                  child: Text('AKTUÁLNY TEP', style: _captionStyle),
+                Expanded(
+                  child: Text(
+                    context.l10n.currentHeartRate.toUpperCase(),
+                    style: _captionStyle,
+                  ),
                 ),
                 _StrapBeacon(name: live?.device.name),
               ],
@@ -700,7 +705,7 @@ class _HeartCard extends StatelessWidget {
               children: <Widget>[
                 Text(bpm == null ? '--' : '$bpm', style: _bpmStyle),
                 const SizedBox(width: 6),
-                const Text('BPM', style: _stripStyle),
+                Text(context.l10n.bpm, style: _stripStyle),
                 if (delta != null && delta != 0) ...<Widget>[
                   const SizedBox(width: 8),
                   _DeltaChip(delta: delta),
@@ -726,15 +731,12 @@ class _HeartCard extends StatelessWidget {
             ),
             if (live == null) ...<Widget>[
               const SizedBox(height: 12),
-              const Text(
-                'Pripoj hrudný pás, aby si videl tep.',
-                textAlign: TextAlign.center,
-              ),
+              Text(context.l10n.connectStrapHint, textAlign: TextAlign.center),
               const SizedBox(height: 8),
               Center(
                 child: FilledButton(
                   onPressed: () => context.push('/heart-rate/devices'),
-                  child: const Text('Nájdi pás'),
+                  child: Text(context.l10n.findStrap),
                 ),
               ),
             ],
@@ -759,7 +761,9 @@ class _HeartCard extends StatelessWidget {
                         const SizedBox(width: 6),
                         Expanded(
                           child: Text(
-                            'CIEĽ NA ŠTART CVIKU $nextExercise',
+                            context.l10n
+                                .startTarget(nextExercise)
+                                .toUpperCase(),
                             style: _captionStyle,
                           ),
                         ),
@@ -767,7 +771,7 @@ class _HeartCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '< $target BPM (ZÁKLADNÝ KYSLÍK)',
+                      context.l10n.startTargetZone(target).toUpperCase(),
                       textAlign: TextAlign.end,
                       style: _stripStyle.copyWith(
                         color: AppPalette.of(context).onSurface,
@@ -813,7 +817,10 @@ class _StrapBeacon extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 6),
-            Text(connected ? name!.trim() : 'BEZ PÁSU', style: _captionStyle),
+            Text(
+              connected ? name!.trim() : context.l10n.noStrap.toUpperCase(),
+              style: _captionStyle,
+            ),
           ],
         ),
       ),
@@ -848,7 +855,7 @@ class _DeltaChip extends StatelessWidget {
               color: color,
             ),
             Text(
-              '${falling ? '' : '+'}$delta bpm',
+              context.l10n.bpmDelta('${falling ? '' : '+'}$delta'),
               style: _captionStyle.copyWith(color: color),
             ),
           ],
@@ -902,7 +909,9 @@ class _ZoneMark extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          number == 3 && active ? 'Z3 AEROB' : 'Z$number',
+          number == 3 && active
+              ? context.l10n.zoneAerobic.toUpperCase()
+              : 'Z$number',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: _captionStyle.copyWith(
@@ -949,10 +958,13 @@ class _CoachCue extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Text('POKYN TRÉNERA', style: _captionStyle),
+                  Text(
+                    context.l10n.coachCue.toUpperCase(),
+                    style: _captionStyle,
+                  ),
                   SizedBox(height: 2),
                   Text(
-                    'Hlboký nádych nosom',
+                    context.l10n.coachBreath,
                     style: TextStyle(
                       fontFamily: AppFonts.body,
                       fontSize: 13,
@@ -993,7 +1005,7 @@ class _SetupCard extends ConsumerWidget {
         child: Column(
           children: <Widget>[
             _CountRow(
-              label: 'Cviky',
+              label: context.l10n.exercises,
               value: '${timer.exerciseCount}',
               onDecrease: () =>
                   notifier.setExerciseCount(timer.exerciseCount - 1),
@@ -1001,7 +1013,7 @@ class _SetupCard extends ConsumerWidget {
                   notifier.setExerciseCount(timer.exerciseCount + 1),
             ),
             _CountRow(
-              label: 'EMOM na cvik',
+              label: context.l10n.emomsPerExercise,
               value: '${timer.emomsPerExercise}',
               onDecrease: () =>
                   notifier.setEmomsPerExercise(timer.emomsPerExercise - 1),
@@ -1011,7 +1023,7 @@ class _SetupCard extends ConsumerWidget {
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               visualDensity: VisualDensity.compact,
-              title: const Text('Pauza medzi cvikmi'),
+              title: Text(context.l10n.breakBetweenExercises),
               value: breakOn,
               onChanged: (bool enabled) {
                 notifier.setExerciseBreak(
@@ -1021,7 +1033,7 @@ class _SetupCard extends ConsumerWidget {
             ),
             if (breakOn)
               _CountRow(
-                label: 'Pauza',
+                label: context.l10n.breakLabel,
                 value: timerClock(timer.exerciseBreak),
                 onDecrease: () => notifier.setExerciseBreak(
                   timer.exerciseBreak - AdvancedTimer.step,

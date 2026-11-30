@@ -3,6 +3,7 @@ import 'package:fitness_challenge/app/theme/glass_bar.dart';
 import 'package:fitness_challenge/features/timer/domain/advanced_timer.dart';
 import 'package:fitness_challenge/features/timer/presentation/state/advanced_timer_controller.dart';
 import 'package:fitness_challenge/features/timer/presentation/widgets/timer_controls.dart';
+import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -14,25 +15,26 @@ class AdvancedTimerPage extends ConsumerWidget {
     final timer = ref.watch(advancedTimerProvider);
     final notifier = ref.read(advancedTimerProvider.notifier);
     final now = DateTime.now();
+    final l10n = context.l10n;
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: const GlassAppBar.page(darkTitle: 'Aktívny tréning'),
+      appBar: GlassAppBar.page(darkTitle: l10n.appBarActiveTraining),
       body: ListView(
         padding: glassContentPadding(context, const EdgeInsets.all(16)),
         children: <Widget>[
           SegmentedButton<AdvancedTimerMode>(
-            segments: const <ButtonSegment<AdvancedTimerMode>>[
+            segments: <ButtonSegment<AdvancedTimerMode>>[
               ButtonSegment(
                 value: AdvancedTimerMode.interval,
-                label: Text('Interval'),
+                label: Text(l10n.modeInterval),
               ),
               ButtonSegment(
                 value: AdvancedTimerMode.countdown,
-                label: Text('Countdown'),
+                label: Text(l10n.modeCountdown),
               ),
               ButtonSegment(
                 value: AdvancedTimerMode.stopwatch,
-                label: Text('Stopwatch'),
+                label: Text(l10n.modeStopwatch),
               ),
               ButtonSegment(value: AdvancedTimerMode.emom, label: Text('EMOM')),
             ],
@@ -47,7 +49,7 @@ class AdvancedTimerPage extends ConsumerWidget {
           if (timer.mode == AdvancedTimerMode.interval ||
               timer.mode == AdvancedTimerMode.emom) ...<Widget>[
             Text(
-              'Total ${timerClock(timer.sessionLength)}',
+              l10n.totalDuration(timerClock(timer.sessionLength)),
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.titleMedium,
             ),
@@ -76,7 +78,7 @@ class AdvancedTimerPage extends ConsumerWidget {
                             ?.copyWith(color: palette.onPhase(phase)),
                       ),
                       Text(
-                        timerPhaseLabel(timer),
+                        timerPhaseLabel(l10n, timer),
                         textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: palette.onPhase(phase),
@@ -93,12 +95,12 @@ class AdvancedTimerPage extends ConsumerWidget {
             children: <Widget>[
               FilledButton(
                 onPressed: timer.running ? notifier.pause : notifier.start,
-                child: Text(timer.running ? 'Pause' : 'Start'),
+                child: Text(timer.running ? l10n.pause : l10n.start),
               ),
               const SizedBox(width: 12),
               FilledButton(
                 onPressed: () => _confirmReset(context, ref),
-                child: const Text('Reset'),
+                child: Text(l10n.reset),
               ),
             ],
           ),
@@ -107,8 +109,8 @@ class AdvancedTimerPage extends ConsumerWidget {
             const SizedBox(height: 24),
             TimerSpanStepper(
               label: timer.mode == AdvancedTimerMode.countdown
-                  ? 'Duration'
-                  : 'Work',
+                  ? l10n.durationLabel
+                  : l10n.work,
               value: timer.work,
               enabled: timer.canEdit,
               onChanged: notifier.setWork,
@@ -122,7 +124,7 @@ class AdvancedTimerPage extends ConsumerWidget {
             ),
           if (timer.mode == AdvancedTimerMode.interval) ...<Widget>[
             TimerSpanStepper(
-              label: 'Rest',
+              label: l10n.rest,
               value: timer.rest,
               enabled: timer.canEdit,
               onChanged: notifier.setRest,
@@ -138,7 +140,7 @@ class AdvancedTimerPage extends ConsumerWidget {
               onChanged: notifier.setRounds,
             ),
             const SizedBox(height: 8),
-            const Text('Difficulty. A longer interval is harder.'),
+            Text(l10n.difficultyHint),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -162,20 +164,20 @@ class AdvancedTimerPage extends ConsumerWidget {
           if (timer.mode == AdvancedTimerMode.emom) ...<Widget>[
             const SizedBox(height: 24),
             TimerCountStepper(
-              label: 'Exercises',
+              label: l10n.exercises,
               value: timer.exerciseCount,
               enabled: timer.canEdit,
               onChanged: notifier.setExerciseCount,
             ),
             TimerCountStepper(
-              label: 'EMOMs each',
+              label: l10n.emomsEach,
               value: timer.emomsPerExercise,
               enabled: timer.canEdit,
               onChanged: notifier.setEmomsPerExercise,
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Break between exercises'),
+              title: Text(l10n.breakBetweenExercises),
               value: timer.exerciseBreak > Duration.zero,
               onChanged: timer.canEdit
                   ? (bool enabled) {
@@ -187,7 +189,7 @@ class AdvancedTimerPage extends ConsumerWidget {
             ),
             if (timer.exerciseBreak > Duration.zero)
               TimerSpanStepper(
-                label: 'Break',
+                label: l10n.breakLabel,
                 value: timer.exerciseBreak,
                 enabled: timer.canEdit,
                 onChanged: notifier.setExerciseBreak,
@@ -203,17 +205,18 @@ Future<void> _confirmReset(BuildContext context, WidgetRef ref) async {
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (BuildContext context) {
+      final l10n = context.l10n;
       return AlertDialog(
-        title: const Text('End the timer?'),
-        content: const Text('The current timer will stop and reset.'),
+        title: Text(l10n.endTimerTitle),
+        content: Text(l10n.endTimerBody),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Reset'),
+            child: Text(l10n.reset),
           ),
         ],
       );

@@ -1,4 +1,5 @@
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_device.dart';
+import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 class HeartRateDeviceTile extends StatelessWidget {
@@ -21,7 +22,10 @@ class HeartRateDeviceTile extends StatelessWidget {
       subtitle: Text(signal == null ? device.id : '${device.id} · $signal dBm'),
       trailing: isConnecting
           ? const CircularProgressIndicator()
-          : FilledButton(onPressed: onConnect, child: const Text('Connect')),
+          : FilledButton(
+              onPressed: onConnect,
+              child: Text(context.l10n.connect),
+            ),
     );
   }
 }

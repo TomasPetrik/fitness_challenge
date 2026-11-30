@@ -66,13 +66,15 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
     super.key,
   }) : darkTitle = null,
        lightPageTitle = null,
-       actions = null;
+       actions = null,
+       showCrest = false;
 
   const GlassAppBar.page({
     required this.darkTitle,
     String? lightTitle,
     this.actions,
     this.bottom,
+    this.showCrest = true,
     super.key,
   }) : darkSubtitle = null,
        lightTitle = null,
@@ -92,8 +94,11 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   final bool implyLeading;
 
-  /// Pushed-screen title at night, crest included.
+  /// Pushed-screen title at night.
   final String? darkTitle;
+
+  /// Crest beside a pushed title. Training screens leave this off.
+  final bool showCrest;
 
   /// Pushed-screen title in daylight. Falls back to [darkTitle].
   final String? lightPageTitle;
@@ -124,7 +129,7 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
     } else {
       title = _PageTitle(
         label: night ? darkTitle! : (lightPageTitle ?? darkTitle!),
-        showCrest: night,
+        showCrest: showCrest && night,
       );
     }
     return AppBar(

@@ -42,13 +42,14 @@ GoRouter createAppRouter({
         },
       ),
       StatefulShellRoute(
-        builder: (
-          BuildContext context,
-          GoRouterState state,
-          StatefulNavigationShell navigationShell,
-        ) {
-          return AppTabs(navigationShell: navigationShell);
-        },
+        builder:
+            (
+              BuildContext context,
+              GoRouterState state,
+              StatefulNavigationShell navigationShell,
+            ) {
+              return AppTabs(navigationShell: navigationShell);
+            },
         navigatorContainerBuilder:
             (
               BuildContext context,

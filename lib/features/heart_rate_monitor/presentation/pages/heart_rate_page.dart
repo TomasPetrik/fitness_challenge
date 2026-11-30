@@ -11,6 +11,7 @@ import 'package:fitness_challenge/features/heart_rate_monitor/presentation/widge
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/widgets/heart_rate_chart.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/widgets/heart_rate_skeleton.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/widgets/session_duration_text.dart';
+import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -21,11 +22,12 @@ class HeartRatePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(heartRateMonitorProvider);
+    final l10n = context.l10n;
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: const GlassAppBar.tabs(
-        darkSubtitle: 'Tréning',
-        lightTitle: 'Tep',
+      appBar: GlassAppBar.tabs(
+        darkSubtitle: l10n.appBarHeartRate,
+        lightTitle: l10n.appBarHeartRate,
         implyLeading: true,
       ),
       body: SafeArea(
@@ -38,8 +40,8 @@ class HeartRatePage extends ConsumerWidget {
           ),
           HeartRateMonitorLive(:final session) when session.latest == null =>
             const _BelowGlass(child: HeartRateSkeleton(showReadout: true)),
-          HeartRateMonitorBluetoothOff() => const _Message(
-            text: 'Bluetooth is off. Turn it on to read a chest strap.',
+          HeartRateMonitorBluetoothOff() => _Message(
+            text: l10n.bluetoothOffLong,
           ),
           HeartRateMonitorPermissionDenied() => const _PermissionMessage(),
           HeartRateMonitorLive() => const _LiveHeartRate(),
@@ -60,7 +62,7 @@ class _PermissionMessage extends ConsumerWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          const Text('Bluetooth permission is required to find a chest strap.'),
+          Text(context.l10n.bluetoothPermissionBody),
           const SizedBox(height: 16),
           FilledButton(
             onPressed: () {
@@ -68,7 +70,7 @@ class _PermissionMessage extends ConsumerWidget {
                 ref.read(heartRateMonitorProvider.notifier).startScan(),
               );
             },
-            child: const Text('Allow Bluetooth'),
+            child: Text(context.l10n.allowBluetooth),
           ),
         ],
       ),
@@ -108,17 +110,18 @@ class _IdleHeartRate extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(heartRateMonitorProvider);
+    final l10n = context.l10n;
     return ListView(
       children: <Widget>[
         if (state is HeartRateMonitorFailure)
-          Text(heartRateFailureText(state.failure))
+          Text(heartRateFailureText(l10n, state.failure))
         else
-          const Text('No strap connected.'),
+          Text(l10n.noStrapConnected),
         const _HeartRateScaleControls(),
         const _SessionChart(),
         FilledButton(
           onPressed: () => context.push('/heart-rate/devices'),
-          child: const Text('Find a strap'),
+          child: Text(l10n.findStrap),
         ),
       ],
     );
@@ -136,32 +139,39 @@ class _LiveHeartRate extends ConsumerWidget {
     }
     final latest = state.session.latest;
     final average = state.session.averageBpm;
+    final l10n = context.l10n;
     return ListView(
       children: <Widget>[
-        Text(state.device.name),
-        const Text('Connected'),
+        Text(_strapName(l10n, state.device.name)),
+        Text(l10n.connected),
         if (state.device.sensorLocation != null)
-          Text('Sensor ${_locationLabel(state.device.sensorLocation!)}'),
+          Text(
+            l10n.sensorLocation(
+              _locationLabel(l10n, state.device.sensorLocation!),
+            ),
+          ),
         const _HeartRateScaleControls(),
         CurrentHeartRate(bpm: state.session.latest?.bpm),
         _SessionChart(
           startedAt: state.connectedAt,
           samples: state.session.chartSamples,
         ),
-        Text('Average ${average == null ? '--' : average.round().toString()}'),
-        Text('Maximum ${state.session.maxBpm ?? '--'}'),
-        Text('Minimum ${state.session.minBpm ?? '--'}'),
+        Text(
+          l10n.averageBpm(average == null ? '--' : average.round().toString()),
+        ),
+        Text(l10n.maximumBpm('${state.session.maxBpm ?? '--'}')),
+        Text(l10n.minimumBpm('${state.session.minBpm ?? '--'}')),
         SessionDurationText(connectedAt: state.connectedAt),
         if (latest != null) _MeasurementDetails(measurement: latest),
         FilledButton(
           onPressed: () {
             unawaited(ref.read(heartRateMonitorProvider.notifier).disconnect());
           },
-          child: const Text('Disconnect'),
+          child: Text(l10n.disconnect),
         ),
         FilledButton(
           onPressed: () => context.push('/heart-rate/devices'),
-          child: const Text('Find a strap'),
+          child: Text(l10n.findStrap),
         ),
       ],
     );
@@ -177,28 +187,33 @@ class _MeasurementDetails extends StatelessWidget {
   Widget build(BuildContext context) {
     final contact = measurement.sensorContactDetected;
     final energy = measurement.energyExpended;
+    final l10n = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         if (contact != null)
-          Text(contact ? 'Strap contact detected' : 'No strap contact'),
-        if (energy != null) Text('Energy $energy kJ'),
+          Text(contact ? l10n.strapContact : l10n.noStrapContact),
+        if (energy != null) Text(l10n.energyKj(energy)),
         if (measurement.rrIntervalsMs.isNotEmpty)
-          Text('RR ${measurement.rrIntervalsMs.join(', ')} ms'),
+          Text(l10n.rrIntervals(measurement.rrIntervalsMs.join(', '))),
       ],
     );
   }
 }
 
-String _locationLabel(HeartRateSensorLocation location) {
+String _strapName(AppLocalizations l10n, String name) {
+  return name == 'Unknown strap' ? l10n.unknownStrap : name;
+}
+
+String _locationLabel(AppLocalizations l10n, HeartRateSensorLocation location) {
   return switch (location) {
-    HeartRateSensorLocation.other => 'other',
-    HeartRateSensorLocation.chest => 'chest',
-    HeartRateSensorLocation.wrist => 'wrist',
-    HeartRateSensorLocation.finger => 'finger',
-    HeartRateSensorLocation.hand => 'hand',
-    HeartRateSensorLocation.earLobe => 'ear lobe',
-    HeartRateSensorLocation.foot => 'foot',
+    HeartRateSensorLocation.other => l10n.locationOther,
+    HeartRateSensorLocation.chest => l10n.locationChest,
+    HeartRateSensorLocation.wrist => l10n.locationWrist,
+    HeartRateSensorLocation.finger => l10n.locationFinger,
+    HeartRateSensorLocation.hand => l10n.locationHand,
+    HeartRateSensorLocation.earLobe => l10n.locationEar,
+    HeartRateSensorLocation.foot => l10n.locationFoot,
   };
 }
 
@@ -211,11 +226,12 @@ class _HeartRateScaleControls extends ConsumerWidget {
     final zones = ref.watch(heartRateZonesProvider);
     final notifier = ref.read(heartRateProfileProvider.notifier);
     final resting = profile.restingBpm;
+    final l10n = context.l10n;
     return Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
       spacing: 8,
       children: <Widget>[
-        const Text('Age'),
+        Text(l10n.age),
         IconButton(
           onPressed: () => notifier.setAge(profile.ageYears - 1),
           icon: const Icon(Icons.remove),
@@ -225,7 +241,7 @@ class _HeartRateScaleControls extends ConsumerWidget {
           onPressed: () => notifier.setAge(profile.ageYears + 1),
           icon: const Icon(Icons.add),
         ),
-        Text('Rest ${resting ?? '--'}'),
+        Text(l10n.restBpm('${resting ?? '--'}')),
         IconButton(
           onPressed: resting == null
               ? null
@@ -237,7 +253,7 @@ class _HeartRateScaleControls extends ConsumerWidget {
           onPressed: () => notifier.setRestingBpm((resting ?? 59) + 1),
           icon: const Icon(Icons.add),
         ),
-        Text('Max ${zones.maxBpm}'),
+        Text(l10n.maxHr('${zones.maxBpm}')),
       ],
     );
   }

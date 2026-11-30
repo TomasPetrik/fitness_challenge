@@ -2,6 +2,7 @@ import 'package:fitness_challenge/app/theme/app_theme.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_monitor_state.dart';
 import 'package:fitness_challenge/features/timer/domain/advanced_timer.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/emom_session_view.dart';
+import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -61,9 +62,9 @@ void main() {
       expect(find.text('0:00'), findsOneWidget);
       expect(find.text('PAUZA PO CVIKU 2'), findsOneWidget);
       expect(find.text('PRIPRAV SA NA CVIK 3'), findsOneWidget);
-    expect(find.text('AKTUÁLNY TEP'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('POKYN TRÉNERA'), 200);
-    expect(find.text('POKYN TRÉNERA'), findsOneWidget);
+      expect(find.text('AKTUÁLNY TEP'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('POKYN TRÉNERA'), 200);
+      expect(find.text('POKYN TRÉNERA'), findsOneWidget);
       expect(find.text('Hlboký nádych nosom'), findsOneWidget);
       expect(find.text('SÉRIA · WORK'), findsNothing);
     },
@@ -73,6 +74,9 @@ void main() {
 Widget _host({required AdvancedTimer timer}) {
   return ProviderScope(
     child: MaterialApp(
+      locale: const Locale('sk'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       theme: AppTheme.dark,
       home: MediaQuery(
         data: const MediaQueryData(size: Size(390, 844)),

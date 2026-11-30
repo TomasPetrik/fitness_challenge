@@ -1,3 +1,4 @@
+import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -43,9 +44,12 @@ class _ExerciseRepsFormState extends State<ExerciseRepsForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Text('Repetitions', style: Theme.of(context).textTheme.titleMedium),
+        Text(
+          context.l10n.repetitions,
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
         const SizedBox(height: 4),
-        const Text('Write how many repetitions you did in each exercise.'),
+        Text(context.l10n.repetitionsHint),
         const SizedBox(height: 8),
         for (var index = 0; index < _fields.length; index++)
           TextField(
@@ -54,7 +58,9 @@ class _ExerciseRepsFormState extends State<ExerciseRepsForm> {
             inputFormatters: <TextInputFormatter>[
               FilteringTextInputFormatter.digitsOnly,
             ],
-            decoration: InputDecoration(labelText: 'Exercise ${index + 1}'),
+            decoration: InputDecoration(
+              labelText: context.l10n.exerciseNumber(index + 1),
+            ),
             onChanged: (_) {
               if (_saved) {
                 setState(() => _saved = false);
@@ -64,7 +70,9 @@ class _ExerciseRepsFormState extends State<ExerciseRepsForm> {
         const SizedBox(height: 12),
         FilledButton(
           onPressed: _saving ? null : () => _save(),
-          child: Text(_saved ? 'Saved' : 'Save repetitions'),
+          child: Text(
+            _saved ? context.l10n.saved : context.l10n.saveRepetitions,
+          ),
         ),
       ],
     );

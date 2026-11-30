@@ -5,6 +5,7 @@ import 'package:fitness_challenge/app/theme/glass_bar.dart';
 import 'package:fitness_challenge/features/app_update/presentation/update_prompt.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/training/progression_goal.dart';
+import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -19,11 +20,12 @@ class DashboardPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final palette = AppPalette.of(context);
     final goal = ref.watch(progressionGoalProvider);
+    final l10n = context.l10n;
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: const GlassAppBar.tabs(
-        darkSubtitle: 'Tréning',
-        lightTitle: 'Tréning',
+      appBar: GlassAppBar.tabs(
+        darkSubtitle: l10n.appBarTraining,
+        lightTitle: l10n.appBarTraining,
         lightWordmark: true,
       ),
       body: ListView(
@@ -34,7 +36,7 @@ class DashboardPage extends ConsumerWidget {
         children: <Widget>[
           const UpdateAvailableBanner(),
           Text(
-            'CHOOSE A TRAINING PROTOCOL',
+            l10n.chooseProtocol.toUpperCase(),
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
               color: palette.onSurfaceVariant,
               fontWeight: FontWeight.w700,
@@ -45,13 +47,12 @@ class DashboardPage extends ConsumerWidget {
           for (final standard in TrainingStandard.values) ...<Widget>[
             _ProtocolCard(
               accent: _strap(standard, palette),
-              badge: 'Tournament mode',
+              badge: l10n.tournamentMode,
               badgeColor: _strap(standard, palette),
-              mode: 'Intervals',
+              mode: l10n.intervals,
               title: standard.label.toUpperCase(),
-              detail:
-                  'Work and rest in exact rounds. Six exercises at this standard.',
-              spec: '6 exercises · 6 rounds · 2:00 / 2:00',
+              detail: l10n.standardDetail,
+              spec: l10n.standardSpec,
               specIcon: Icons.timelapse,
               icon: Icons.fitness_center,
               onOpen: () => _open(context, standard.kind),
@@ -64,9 +65,8 @@ class DashboardPage extends ConsumerWidget {
             badgeColor: _strap(goal, palette),
             mode: goal.shortLabel,
             title: 'EMOM',
-            detail:
-                'One exercise every minute, using the six ${goal.label} exercises.',
-            spec: '6 exercises · 1:00 each',
+            detail: l10n.emomDetail(_standardName(l10n, goal)),
+            spec: l10n.emomSpec,
             specIcon: Icons.timer,
             icon: Icons.timer,
             onOpen: () => _open(context, TrainingKind.emom),
@@ -74,19 +74,19 @@ class DashboardPage extends ConsumerWidget {
           const SizedBox(height: 16),
           _ProtocolCard(
             accent: palette.zone2,
-            badge: 'Sprint protocol',
+            badge: l10n.sprintProtocol,
             badgeColor: palette.zone2,
-            mode: 'For time',
+            mode: l10n.forTime,
             title: 'SPEED FIT',
-            detail: 'Angličáky, zhyby, and výpady. Ten repetitions each.',
-            spec: '3 exercises · 10 reps',
+            detail: l10n.speedFitDetail,
+            spec: l10n.speedFitSpec,
             specIcon: Icons.speed,
             icon: Icons.bolt,
             onOpen: () => _open(context, TrainingKind.speedFit),
           ),
           const SizedBox(height: 28),
           Text(
-            'INTERVAL TRAINING',
+            l10n.intervalTraining.toUpperCase(),
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
               color: palette.onSurfaceVariant,
               fontWeight: FontWeight.w700,
@@ -96,13 +96,12 @@ class DashboardPage extends ConsumerWidget {
           const SizedBox(height: 12),
           _ProtocolCard(
             accent: palette.rest,
-            badge: 'Conditioning',
+            badge: l10n.conditioning,
             badgeColor: palette.rest,
             mode: 'VO2Max',
             title: 'CARDIO INTERVALS',
-            detail:
-                'Short hard efforts and brief recoveries to raise conditioning and VO2Max.',
-            spec: '8 rounds · 0:45 / 0:15',
+            detail: l10n.cardioDetail,
+            spec: l10n.cardioSpec,
             specIcon: Icons.monitor_heart_outlined,
             icon: Icons.monitor_heart_outlined,
             onOpen: () => _open(context, TrainingKind.cardio),
@@ -111,6 +110,14 @@ class DashboardPage extends ConsumerWidget {
       ),
     );
   }
+}
+
+String _standardName(AppLocalizations l10n, TrainingStandard standard) {
+  return switch (standard) {
+    TrainingStandard.gold => l10n.standardGold,
+    TrainingStandard.silver => l10n.standardSilver,
+    TrainingStandard.bronze => l10n.standardBronze,
+  };
 }
 
 Color _strap(TrainingStandard standard, AppPalette palette) {

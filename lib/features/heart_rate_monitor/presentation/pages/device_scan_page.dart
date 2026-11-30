@@ -5,6 +5,7 @@ import 'package:fitness_challenge/features/heart_rate_monitor/presentation/heart
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_monitor_controller.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_monitor_state.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/widgets/heart_rate_device_tile.dart';
+import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -18,12 +19,10 @@ class DeviceScanPage extends ConsumerWidget {
     final connectingId = state is HeartRateMonitorConnecting
         ? state.device.id
         : null;
+    final l10n = context.l10n;
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: const GlassAppBar.page(
-        darkTitle: 'Aktívny tréning',
-        lightTitle: 'Ble Scan',
-      ),
+      appBar: GlassAppBar.page(darkTitle: l10n.appBarBleScan),
       body: SafeArea(
         top: false,
         child: Padding(
@@ -31,9 +30,9 @@ class DeviceScanPage extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Text(_statusText(state)),
+              Text(_statusText(l10n, state)),
               if (state is HeartRateMonitorFailure)
-                Text(heartRateFailureText(state.failure)),
+                Text(heartRateFailureText(l10n, state.failure)),
               FilledButton(
                 onPressed: () {
                   final notifier = ref.read(heartRateMonitorProvider.notifier);
@@ -43,7 +42,7 @@ class DeviceScanPage extends ConsumerWidget {
                     unawaited(notifier.startScan());
                   }
                 },
-                child: Text(scanning ? 'Stop' : 'Scan'),
+                child: Text(scanning ? l10n.stop : l10n.scan),
               ),
               if (scanning) const LinearProgressIndicator(),
               Expanded(
@@ -67,7 +66,7 @@ class _DeviceList extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final devices = state.devices;
     if (devices.isEmpty) {
-      return const Center(child: Text('No heart rate straps found.'));
+      return Center(child: Text(context.l10n.noStrapsFound));
     }
     return ListView.builder(
       itemCount: devices.length,
@@ -92,14 +91,14 @@ class _DeviceList extends ConsumerWidget {
   }
 }
 
-String _statusText(HeartRateMonitorState state) {
+String _statusText(AppLocalizations l10n, HeartRateMonitorState state) {
   return switch (state) {
-    HeartRateMonitorChecking() => 'Checking Bluetooth…',
-    HeartRateMonitorBluetoothOff() => 'Bluetooth is off.',
-    HeartRateMonitorPermissionDenied() => 'Bluetooth permission is required.',
-    HeartRateMonitorScanning() => 'Scanning…',
-    HeartRateMonitorConnecting() => 'Connecting…',
-    HeartRateMonitorLive() => 'A strap is connected.',
-    HeartRateMonitorReady() || HeartRateMonitorFailure() => 'Ready to scan.',
+    HeartRateMonitorChecking() => l10n.checkingBluetooth,
+    HeartRateMonitorBluetoothOff() => l10n.bluetoothOff,
+    HeartRateMonitorPermissionDenied() => l10n.bluetoothPermissionRequired,
+    HeartRateMonitorScanning() => l10n.scanning,
+    HeartRateMonitorConnecting() => l10n.connecting,
+    HeartRateMonitorLive() => l10n.strapConnected,
+    HeartRateMonitorReady() || HeartRateMonitorFailure() => l10n.readyToScan,
   };
 }

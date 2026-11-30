@@ -1,4 +1,5 @@
 import 'package:fitness_challenge/app/theme/glass_bar.dart';
+import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -27,17 +28,20 @@ class AppTabs extends StatelessWidget {
               initialLocation: index == navigationShell.currentIndex,
             );
           },
-          destinations: const <NavigationDestination>[
+          destinations: <NavigationDestination>[
             NavigationDestination(
-              icon: Icon(Icons.timer_outlined),
-              selectedIcon: Icon(Icons.timer),
-              label: 'TRAINING',
+              icon: const Icon(Icons.timer_outlined),
+              selectedIcon: const Icon(Icons.timer),
+              label: context.l10n.tabTraining.toUpperCase(),
             ),
-            NavigationDestination(icon: Icon(Icons.history), label: 'HISTORY'),
             NavigationDestination(
-              icon: Icon(Icons.settings_outlined),
-              selectedIcon: Icon(Icons.settings),
-              label: 'SETTINGS',
+              icon: const Icon(Icons.history),
+              label: context.l10n.tabHistory.toUpperCase(),
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.settings_outlined),
+              selectedIcon: const Icon(Icons.settings),
+              label: context.l10n.tabSettings.toUpperCase(),
             ),
           ],
         ),

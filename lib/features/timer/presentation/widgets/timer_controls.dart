@@ -1,5 +1,6 @@
 import 'package:fitness_challenge/app/theme/app_theme.dart';
 import 'package:fitness_challenge/features/timer/domain/advanced_timer.dart';
+import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 class TimerSessionProgress extends StatelessWidget {
@@ -79,7 +80,7 @@ class TimerLeadStepper extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: <Widget>[
-        Expanded(child: Text('Start countdown $seconds s')),
+        Expanded(child: Text(context.l10n.startCountdown(seconds))),
         IconButton(
           onPressed: enabled ? () => onChanged(seconds - 1) : null,
           icon: const Icon(Icons.remove),
@@ -109,7 +110,7 @@ class TimerRoundStepper extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: <Widget>[
-        Expanded(child: Text('Rounds $rounds, usually 2–6')),
+        Expanded(child: Text(context.l10n.roundsHint(rounds))),
         IconButton(
           onPressed: enabled ? () => onChanged(rounds - 1) : null,
           icon: const Icon(Icons.remove),
@@ -166,22 +167,26 @@ Color? timerPhaseColor(AdvancedTimer timer, AppPalette palette) {
   return null;
 }
 
-String timerPhaseLabel(AdvancedTimer timer) {
+String timerPhaseLabel(AppLocalizations l10n, AdvancedTimer timer) {
   return switch (timer.segment) {
-    TimerSegment.ready => 'Ready',
-    TimerSegment.intro => 'Get ready',
+    TimerSegment.ready => l10n.phaseReady,
+    TimerSegment.intro => l10n.phaseGetReady,
     TimerSegment.work when timer.mode == AdvancedTimerMode.countdown =>
-      'Countdown',
+      l10n.modeCountdown,
     TimerSegment.work when timer.mode == AdvancedTimerMode.stopwatch =>
-      'Running',
+      l10n.phaseRunning,
     TimerSegment.work when timer.mode == AdvancedTimerMode.emom =>
-      'Exercise ${timer.exercise} of ${timer.exerciseCount}, '
-          'EMOM ${timer.round} of ${timer.emomsPerExercise}',
-    TimerSegment.work => 'Work, round ${timer.round} of ${timer.rounds}',
+      l10n.phaseEmomWork(
+        timer.exercise,
+        timer.exerciseCount,
+        timer.round,
+        timer.emomsPerExercise,
+      ),
+    TimerSegment.work => l10n.phaseWorkRound(timer.round, timer.rounds),
     TimerSegment.rest when timer.mode == AdvancedTimerMode.emom =>
-      'Break after exercise ${timer.exercise}',
-    TimerSegment.rest => 'Rest, round ${timer.round} of ${timer.rounds}',
-    TimerSegment.finished => 'Finished',
+      l10n.phaseEmomRest(timer.exercise),
+    TimerSegment.rest => l10n.phaseRestRound(timer.round, timer.rounds),
+    TimerSegment.finished => l10n.phaseFinished,
   };
 }
 

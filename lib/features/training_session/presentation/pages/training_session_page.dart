@@ -19,6 +19,7 @@ import 'package:fitness_challenge/features/training_session/presentation/state/t
 import 'package:fitness_challenge/features/training_session/presentation/state/training_session_state.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/emom_session_view.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/training_summary_chart.dart';
+import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -114,21 +115,20 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
         ),
       );
     }
+    final l10n = context.l10n;
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: GlassAppBar.page(
         darkTitle: _barTitle(widget.kind, night: true),
         lightTitle: _barTitle(widget.kind, night: false),
+        showCrest: false,
         actions: <Widget>[_shareAction(finished)],
       ),
       body: ListView(
         padding: glassContentPadding(context, const EdgeInsets.all(16)),
         children: widget.kind == TrainingKind.speedFit
             ? <Widget>[
-                const Text(
-                  'Angličáky, zhyby, and výpady. Ten repetitions each. Finish as fast as you can.',
-                  textAlign: TextAlign.center,
-                ),
+                Text(l10n.speedFitInstructions, textAlign: TextAlign.center),
                 const SizedBox(height: 24),
                 Text(
                   _sprintClock(timer.shown(now)),
@@ -138,8 +138,8 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
                 const SizedBox(height: 24),
                 _SprintButton(
                   label: timer.running || timer.elapsed > Duration.zero
-                      ? 'Stop'
-                      : 'Start',
+                      ? l10n.stop
+                      : l10n.start,
                   color: timer.running || timer.elapsed > Duration.zero
                       ? AppPalette.of(context).rest
                       : AppPalette.of(context).amber,
@@ -155,7 +155,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
                       onPressed: () {
                         ref.read(advancedTimerProvider.notifier).reset();
                       },
-                      child: const Text('Reset'),
+                      child: Text(l10n.reset),
                     ),
                   ),
                 const SizedBox(height: 24),
@@ -163,7 +163,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
               ]
             : <Widget>[
                 Text(
-                  'Total ${timerClock(timer.sessionLength)}',
+                  l10n.totalDuration(timerClock(timer.sessionLength)),
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
@@ -175,30 +175,30 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.displayLarge,
                 ),
-                Text(timerPhaseLabel(timer), textAlign: TextAlign.center),
+                Text(timerPhaseLabel(l10n, timer), textAlign: TextAlign.center),
                 const SizedBox(height: 16),
                 Row(
                   children: <Widget>[
                     FilledButton(
                       onPressed: () => _startOrPause(),
-                      child: Text(timer.running ? 'Pause' : 'Start'),
+                      child: Text(timer.running ? l10n.pause : l10n.start),
                     ),
                     const SizedBox(width: 12),
                     FilledButton(
                       onPressed: () => unawaited(_confirmReset(context)),
-                      child: const Text('Reset'),
+                      child: Text(l10n.reset),
                     ),
                   ],
                 ),
                 const SizedBox(height: 16),
                 TimerSpanStepper(
-                  label: 'Work',
+                  label: l10n.work,
                   value: timer.work,
                   enabled: timer.canEdit,
                   onChanged: ref.read(advancedTimerProvider.notifier).setWork,
                 ),
                 TimerSpanStepper(
-                  label: 'Rest',
+                  label: l10n.rest,
                   value: timer.rest,
                   enabled: timer.canEdit,
                   onChanged: ref.read(advancedTimerProvider.notifier).setRest,
@@ -212,9 +212,9 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
                 _heartRate(context, heart),
                 if (finished != null) ...<Widget>[
                   const SizedBox(height: 16),
-                  const Text('Training finished.'),
+                  Text(l10n.trainingFinished),
                   const SizedBox(height: 8),
-                  Text('Time ${timerClock(finished.duration)}'),
+                  Text(l10n.timeValue(timerClock(finished.duration))),
                   const SizedBox(height: 12),
                   TrainingSummaryChart(
                     samples: finished.samples,
@@ -238,10 +238,10 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
   Widget _shareAction(TrainingSessionFinished? finished) {
     final recorded = finished != null && finished.samples.isNotEmpty;
     if (!recorded) {
-      return const IconButton(
-        tooltip: 'Export after the training is recorded',
+      return IconButton(
+        tooltip: context.l10n.exportAfterRecording,
         onPressed: null,
-        icon: Icon(Icons.ios_share),
+        icon: const Icon(Icons.ios_share),
       );
     }
     return TrainingExportMenu(
@@ -322,19 +322,18 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (BuildContext context) {
+        final l10n = context.l10n;
         return AlertDialog(
-          title: const Text('End the timer?'),
-          content: const Text(
-            'The current timer will stop and reset. A recording in progress is saved.',
-          ),
+          title: Text(l10n.endTimerTitle),
+          content: Text(l10n.endTimerRecordingBody),
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Cancel'),
+              child: Text(l10n.cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.of(context).pop(true),
-              child: const Text('Reset'),
+              child: Text(l10n.reset),
             ),
           ],
         );
@@ -461,14 +460,14 @@ class _UnavailableHeartRate extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               Text(
-                'Connect a chest strap first to see heart rate during training.',
+                context.l10n.connectStrapHint,
                 textAlign: TextAlign.center,
                 style: TextStyle(color: AppPalette.of(context).onSurface),
               ),
               const SizedBox(height: 12),
               FilledButton(
                 onPressed: onFind,
-                child: const Text('Find a strap'),
+                child: Text(context.l10n.findStrap),
               ),
             ],
           ),

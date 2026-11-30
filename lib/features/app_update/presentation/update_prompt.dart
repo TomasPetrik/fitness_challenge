@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fitness_challenge/features/app_update/presentation/app_update_controller.dart';
+import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -14,8 +15,9 @@ class UpdateAvailableBanner extends ConsumerWidget {
     if (state is! AppUpdateAvailable) {
       return const SizedBox.shrink();
     }
+    final l10n = context.l10n;
     final message = state.policy.message.isEmpty
-        ? 'A newer version of Fitness Challenge is available.'
+        ? l10n.updateAvailableBody
         : state.policy.message;
     return Card(
       margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
@@ -25,7 +27,7 @@ class UpdateAvailableBanner extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Text(
-              'Update available',
+              l10n.updateAvailable,
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 8),
@@ -38,13 +40,13 @@ class UpdateAvailableBanner extends ConsumerWidget {
                         .read(appUpdateControllerProvider.notifier)
                         .dismissSoft();
                   },
-                  child: const Text('Later'),
+                  child: Text(l10n.later),
                 ),
                 TextButton(
                   onPressed: () {
                     unawaited(openUpdateLink(context, state.policy.updateUrl));
                   },
-                  child: const Text('Update'),
+                  child: Text(l10n.update),
                 ),
               ],
             ),
@@ -62,8 +64,9 @@ class UpdateRequiredPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(appUpdateControllerProvider);
     final policy = state is AppUpdateRequired ? state.policy : null;
+    final l10n = context.l10n;
     final message = policy == null || policy.message.isEmpty
-        ? 'Please update Fitness Challenge to keep using the app.'
+        ? l10n.updateRequiredBody
         : policy.message;
     return PopScope(
       canPop: false,
@@ -76,7 +79,7 @@ class UpdateRequiredPage extends ConsumerWidget {
               children: <Widget>[
                 const Spacer(),
                 Text(
-                  'Update required',
+                  l10n.updateRequired,
                   style: Theme.of(context).textTheme.headlineMedium,
                 ),
                 const SizedBox(height: 12),
@@ -86,7 +89,7 @@ class UpdateRequiredPage extends ConsumerWidget {
                   onPressed: () {
                     unawaited(openUpdateLink(context, policy?.updateUrl ?? ''));
                   },
-                  child: const Text('Update Fitness Challenge'),
+                  child: Text(l10n.updateApp),
                 ),
               ],
             ),
@@ -103,7 +106,7 @@ Future<void> openUpdateLink(BuildContext context, String url) async {
     if (context.mounted) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Update link is missing')));
+      ).showSnackBar(SnackBar(content: Text(context.l10n.updateLinkMissing)));
     }
     return;
   }
@@ -111,6 +114,6 @@ Future<void> openUpdateLink(BuildContext context, String url) async {
   if (!opened && context.mounted) {
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(SnackBar(content: Text('Could not open $url')));
+    ).showSnackBar(SnackBar(content: Text(context.l10n.couldNotOpen(url))));
   }
 }

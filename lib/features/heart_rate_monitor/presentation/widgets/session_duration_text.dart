@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 class SessionDurationText extends StatefulWidget {
@@ -37,6 +38,6 @@ class _SessionDurationTextState extends State<SessionDurationText> {
     final minutes = elapsed.inMinutes.remainder(60).toString().padLeft(2, '0');
     final seconds = elapsed.inSeconds.remainder(60).toString().padLeft(2, '0');
     final text = hours > 0 ? '$hours:$minutes:$seconds' : '$minutes:$seconds';
-    return Text('Duration $text');
+    return Text(context.l10n.duration(text));
   }
 }

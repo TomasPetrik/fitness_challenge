@@ -1,10 +1,12 @@
 import 'dart:async';
 
+import 'package:fitness_challenge/app/locale/locale_controller.dart';
 import 'package:fitness_challenge/features/timer/data/timer_cue_preference_store.dart';
 import 'package:fitness_challenge/features/timer/data/training_runtime.dart';
 import 'package:fitness_challenge/features/timer/domain/advanced_timer.dart';
 import 'package:fitness_challenge/features/timer/presentation/timer_voice.dart';
 import 'package:fitness_challenge/features/timer/presentation/widgets/timer_controls.dart';
+import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -199,10 +201,14 @@ class AdvancedTimerController extends Notifier<AdvancedTimer>
       return;
     }
     final now = DateTime.now();
+    final phase = timerPhaseLabel(
+      localizationsFor(ref.read(localeProvider)),
+      state,
+    );
     unawaited(
       TrainingRuntime.instance.show(
-        title: timerPhaseLabel(state),
-        body: '${timerPhaseLabel(state)} · ${timerClock(state.shown(now))}',
+        title: phase,
+        body: '$phase · ${timerClock(state.shown(now))}',
         time: timerClock(state.shown(now)),
       ),
     );

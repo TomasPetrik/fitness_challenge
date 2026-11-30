@@ -8,6 +8,7 @@ import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/history/history_providers.dart';
 import 'package:fitness_challenge/features/history/presentation/widgets/training_export_menu.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/training_summary_chart.dart';
+import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -52,11 +53,12 @@ class _TrainingHistoryPageState extends ConsumerState<TrainingHistoryPage> {
   @override
   Widget build(BuildContext context) {
     final history = ref.watch(trainingHistoryProvider);
+    final l10n = context.l10n;
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: GlassAppBar.tabs(
-        darkSubtitle: 'Tréning',
-        lightTitle: 'História',
+        darkSubtitle: l10n.appBarHistory,
+        lightTitle: l10n.appBarHistory,
         bottom: _syncing
             ? const PreferredSize(
                 preferredSize: Size.fromHeight(2),
@@ -69,7 +71,7 @@ class _TrainingHistoryPageState extends ConsumerState<TrainingHistoryPage> {
         error: (Object error, StackTrace stackTrace) {
           return _RefreshableMessage(
             onRefresh: _sync,
-            message: 'History could not be loaded.',
+            message: l10n.historyLoadFailed,
           );
         },
         data: (List<SavedTraining> trainings) {
@@ -79,7 +81,7 @@ class _TrainingHistoryPageState extends ConsumerState<TrainingHistoryPage> {
           if (trainings.isEmpty) {
             return _RefreshableMessage(
               onRefresh: _sync,
-              message: 'No saved trainings yet.',
+              message: l10n.historyEmpty,
             );
           }
           return RefreshIndicator(
@@ -92,9 +94,11 @@ class _TrainingHistoryPageState extends ConsumerState<TrainingHistoryPage> {
                 return ListTile(
                   title: Text(training.name),
                   subtitle: Text(
-                    '${_clock(training.duration)} · '
-                    'avg ${training.averageBpm ?? '--'} · '
-                    'max ${training.maxBpm ?? '--'}',
+                    l10n.historyStats(
+                      _clock(training.duration),
+                      '${training.averageBpm ?? '--'}',
+                      '${training.maxBpm ?? '--'}',
+                    ),
                   ),
                   onTap: () => context.push('/history/${training.id}'),
                 );
@@ -139,15 +143,17 @@ class TrainingHistoryDetailPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final training = ref.watch(savedTrainingProvider(id));
     final saved = training.value;
+    final l10n = context.l10n;
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: GlassAppBar.page(
-        darkTitle: 'Aktívny tréning',
-        lightTitle: 'Detail',
+        darkTitle: l10n.appBarDetail,
+        lightTitle: l10n.appBarDetail,
+        showCrest: false,
         actions: <Widget>[
           if (saved != null) ...<Widget>[
             IconButton(
-              tooltip: 'Delete',
+              tooltip: l10n.delete,
               icon: const Icon(Icons.delete_outline),
               onPressed: () => unawaited(_deleteTraining(context, ref, saved)),
             ),
@@ -158,31 +164,32 @@ class TrainingHistoryDetailPage extends ConsumerWidget {
       body: training.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (Object error, StackTrace stackTrace) {
-          return const Center(
-            child: Text('This training could not be opened.'),
-          );
+          return Center(child: Text(l10n.trainingOpenFailed));
         },
         data: (SavedTraining? saved) {
           if (saved == null) {
-            return const Center(
-              child: Text('This training is not in history.'),
-            );
+            return Center(child: Text(l10n.trainingMissing));
           }
           return ListView(
             padding: glassContentPadding(context, const EdgeInsets.all(16)),
             children: <Widget>[
               Text(saved.name),
-              Text('Time ${_clock(saved.duration)}'),
+              Text(l10n.timeValue(_clock(saved.duration))),
               Text(
-                'Average ${saved.averageBpm ?? '--'} · '
-                'max ${saved.maxBpm ?? '--'}',
+                l10n.averageMax(
+                  '${saved.averageBpm ?? '--'}',
+                  '${saved.maxBpm ?? '--'}',
+                ),
               ),
               if (saved.hasExerciseReps) ...<Widget>[
                 const SizedBox(height: 8),
                 for (var index = 0; index < saved.exerciseReps.length; index++)
                   if (saved.exerciseReps[index] != null)
                     Text(
-                      'Exercise ${index + 1}: ${saved.exerciseReps[index]} reps',
+                      l10n.exerciseRepsLine(
+                        index + 1,
+                        saved.exerciseReps[index]!,
+                      ),
                     ),
               ],
               const SizedBox(height: 12),
@@ -208,20 +215,18 @@ Future<void> _deleteTraining(
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (BuildContext dialogContext) {
+      final l10n = dialogContext.l10n;
       return AlertDialog(
-        title: const Text('Delete training'),
-        content: const Text(
-          'Remove this training from the phone? It stays on the server, '
-          'marked as deleted on the device.',
-        ),
+        title: Text(l10n.deleteTraining),
+        content: Text(l10n.deleteTrainingBody),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Delete'),
+            child: Text(l10n.delete),
           ),
         ],
       );

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fitness_challenge/features/history/data/training_export.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/history/presentation/share_training_export.dart';
+import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 class TrainingExportMenu extends StatelessWidget {
@@ -16,7 +17,7 @@ class TrainingExportMenu extends StatelessWidget {
       builder:
           (BuildContext context, MenuController controller, Widget? child) {
             return IconButton(
-              tooltip: 'Export',
+              tooltip: context.l10n.export,
               onPressed: () {
                 if (controller.isOpen) {
                   controller.close();
@@ -60,7 +61,7 @@ class TrainingExportMenu extends StatelessWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text('Export failed.')));
+        ).showSnackBar(SnackBar(content: Text(context.l10n.exportFailed)));
       }
     }
   }

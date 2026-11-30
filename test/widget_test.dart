@@ -45,7 +45,7 @@ void main() {
     expect(find.text('CARDIO INTERVALS'), findsOneWidget);
     expect(find.text('Open'), findsNothing);
     expect(find.text('START TRAINING'), findsNothing);
-    expect(find.text('TRAINING'), findsOneWidget);
+    expect(find.text('TRAINING'), findsNWidgets(2));
     expect(find.text('HISTORY'), findsOneWidget);
     expect(find.text('SETTINGS'), findsOneWidget);
 
@@ -56,7 +56,7 @@ void main() {
     expect(find.text('Sound'), findsOneWidget);
     await tester.tap(find.text('Light'));
     await tester.pumpAndSettle();
-    final settings = tester.element(find.text('NASTAVENIA'));
+    final settings = tester.element(find.text('APPEARANCE'));
     expect(Theme.of(settings).brightness, Brightness.light);
     expect(Theme.of(settings).scaffoldBackgroundColor, const Color(0xFFF8FAFC));
     expect(find.text('Vibration'), findsOneWidget);

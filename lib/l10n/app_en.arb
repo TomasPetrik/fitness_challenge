@@ -1,0 +1,437 @@
+{
+  "@@locale": "en",
+  "tabTraining": "Training",
+  "tabHistory": "History",
+  "tabSettings": "Settings",
+  "appBarTraining": "Training",
+  "appBarHistory": "History",
+  "appBarSettings": "Settings",
+  "appBarHeartRate": "Heart rate",
+  "appBarBleScan": "Chest straps",
+  "appBarDetail": "Detail",
+  "appBarActiveTraining": "Active training",
+  "back": "Back",
+  "appearance": "Appearance",
+  "light": "Light",
+  "dark": "Dark",
+  "language": "Language",
+  "languageSystem": "Phone language",
+  "timerSection": "Timer",
+  "sound": "Sound",
+  "vibration": "Vibration",
+  "startCountdown": "Start countdown {seconds} s",
+  "@startCountdown": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "deviceSection": "Device",
+  "environment": "Environment",
+  "api": "API",
+  "deviceId": "Device ID",
+  "appVersion": "App version",
+  "reading": "Reading…",
+  "unavailable": "Unavailable",
+  "chooseProtocol": "Choose a training protocol",
+  "tournamentMode": "Tournament mode",
+  "intervals": "Intervals",
+  "standardDetail": "Work and rest in exact rounds. Six exercises at this standard.",
+  "standardSpec": "6 exercises · 6 rounds · 2:00 / 2:00",
+  "emomDetail": "One exercise every minute, using the six {standard} exercises.",
+  "@emomDetail": {
+    "placeholders": {
+      "standard": {
+        "type": "String"
+      }
+    }
+  },
+  "emomSpec": "6 exercises · 1:00 each",
+  "sprintProtocol": "Sprint protocol",
+  "forTime": "For time",
+  "speedFitDetail": "Burpees, pull-ups, and lunges. Ten repetitions each.",
+  "speedFitSpec": "3 exercises · 10 reps",
+  "intervalTraining": "Interval training",
+  "conditioning": "Conditioning",
+  "cardioDetail": "Short hard efforts and brief recoveries to raise conditioning and VO2Max.",
+  "cardioSpec": "8 rounds · 0:45 / 0:15",
+  "standardGold": "Gold",
+  "standardSilver": "Silver",
+  "standardBronze": "Bronze",
+  "historyLoadFailed": "History could not be loaded.",
+  "historyEmpty": "No saved trainings yet.",
+  "historyStats": "{time} · avg {average} · max {maximum}",
+  "@historyStats": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "average": {
+        "type": "String"
+      },
+      "maximum": {
+        "type": "String"
+      }
+    }
+  },
+  "timeValue": "Time {time}",
+  "@timeValue": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "averageMax": "Average {average} · max {maximum}",
+  "@averageMax": {
+    "placeholders": {
+      "average": {
+        "type": "String"
+      },
+      "maximum": {
+        "type": "String"
+      }
+    }
+  },
+  "exerciseRepsLine": "Exercise {index}: {reps} reps",
+  "@exerciseRepsLine": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "reps": {
+        "type": "int"
+      }
+    }
+  },
+  "trainingOpenFailed": "This training could not be opened.",
+  "trainingMissing": "This training is not in history.",
+  "delete": "Delete",
+  "deleteTraining": "Delete training",
+  "deleteTrainingBody": "Remove this training from the phone? It stays on the server, marked as deleted on the device.",
+  "cancel": "Cancel",
+  "export": "Export",
+  "exportFailed": "Export failed.",
+  "exportAfterRecording": "Export after the training is recorded",
+  "bluetoothOffLong": "Bluetooth is off. Turn it on to read a chest strap.",
+  "bluetoothPermissionBody": "Bluetooth permission is required to find a chest strap.",
+  "allowBluetooth": "Allow Bluetooth",
+  "noStrapConnected": "No strap connected.",
+  "findStrap": "Find a strap",
+  "connected": "Connected",
+  "sensorLocation": "Sensor {location}",
+  "@sensorLocation": {
+    "placeholders": {
+      "location": {
+        "type": "String"
+      }
+    }
+  },
+  "averageBpm": "Average {bpm}",
+  "@averageBpm": {
+    "placeholders": {
+      "bpm": {
+        "type": "String"
+      }
+    }
+  },
+  "maximumBpm": "Maximum {bpm}",
+  "@maximumBpm": {
+    "placeholders": {
+      "bpm": {
+        "type": "String"
+      }
+    }
+  },
+  "minimumBpm": "Minimum {bpm}",
+  "@minimumBpm": {
+    "placeholders": {
+      "bpm": {
+        "type": "String"
+      }
+    }
+  },
+  "disconnect": "Disconnect",
+  "strapContact": "Strap contact detected",
+  "noStrapContact": "No strap contact",
+  "energyKj": "Energy {energy} kJ",
+  "@energyKj": {
+    "placeholders": {
+      "energy": {
+        "type": "int"
+      }
+    }
+  },
+  "rrIntervals": "RR {intervals} ms",
+  "@rrIntervals": {
+    "placeholders": {
+      "intervals": {
+        "type": "String"
+      }
+    }
+  },
+  "locationOther": "other",
+  "locationChest": "chest",
+  "locationWrist": "wrist",
+  "locationFinger": "finger",
+  "locationHand": "hand",
+  "locationEar": "ear lobe",
+  "locationFoot": "foot",
+  "age": "Age",
+  "restBpm": "Rest {bpm}",
+  "@restBpm": {
+    "placeholders": {
+      "bpm": {
+        "type": "String"
+      }
+    }
+  },
+  "maxHr": "Max {bpm}",
+  "@maxHr": {
+    "placeholders": {
+      "bpm": {
+        "type": "String"
+      }
+    }
+  },
+  "scan": "Scan",
+  "stop": "Stop",
+  "noStrapsFound": "No heart rate straps found.",
+  "checkingBluetooth": "Checking Bluetooth…",
+  "bluetoothOff": "Bluetooth is off.",
+  "bluetoothPermissionRequired": "Bluetooth permission is required.",
+  "scanning": "Scanning…",
+  "connecting": "Connecting…",
+  "strapConnected": "A strap is connected.",
+  "readyToScan": "Ready to scan.",
+  "connect": "Connect",
+  "duration": "Duration {time}",
+  "@duration": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "failureBluetoothDisabled": "Bluetooth is off.",
+  "failurePermissionDenied": "Bluetooth permission was denied.",
+  "failureScan": "Scanning for a chest strap failed.",
+  "failureNotFound": "That chest strap is no longer available.",
+  "failureTimeout": "The chest strap did not connect in time.",
+  "failureConnect": "The chest strap could not be connected.",
+  "failureNoService": "This device does not provide a heart rate.",
+  "failureNotify": "The chest strap did not start sending heart rate.",
+  "failureDisconnected": "The chest strap disconnected.",
+  "failureUnsupported": "This phone cannot use Bluetooth Low Energy.",
+  "modeInterval": "Interval",
+  "modeCountdown": "Countdown",
+  "modeStopwatch": "Stopwatch",
+  "pause": "Pause",
+  "start": "Start",
+  "reset": "Reset",
+  "work": "Work",
+  "rest": "Rest",
+  "totalDuration": "Total {time}",
+  "@totalDuration": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "difficultyHint": "Difficulty. A longer interval is harder.",
+  "exercises": "Exercises",
+  "emomsEach": "EMOMs each",
+  "breakBetweenExercises": "Break between exercises",
+  "breakLabel": "Break",
+  "endTimerTitle": "End the timer?",
+  "endTimerBody": "The current timer will stop and reset.",
+  "endTimerRecordingBody": "The current timer will stop and reset. A recording in progress is saved.",
+  "speedFitInstructions": "Burpees, pull-ups, and lunges. Ten repetitions each. Finish as fast as you can.",
+  "trainingFinished": "Training finished.",
+  "phaseReady": "Ready",
+  "phaseGetReady": "Get ready",
+  "phaseRunning": "Running",
+  "phaseFinished": "Finished",
+  "phaseWorkRound": "Work, round {round} of {total}",
+  "@phaseWorkRound": {
+    "placeholders": {
+      "round": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "phaseRestRound": "Rest, round {round} of {total}",
+  "@phaseRestRound": {
+    "placeholders": {
+      "round": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "phaseEmomWork": "Exercise {exercise} of {exerciseCount}, EMOM {round} of {emoms}",
+  "@phaseEmomWork": {
+    "placeholders": {
+      "exercise": {
+        "type": "int"
+      },
+      "exerciseCount": {
+        "type": "int"
+      },
+      "round": {
+        "type": "int"
+      },
+      "emoms": {
+        "type": "int"
+      }
+    }
+  },
+  "phaseEmomRest": "Break after exercise {exercise}",
+  "@phaseEmomRest": {
+    "placeholders": {
+      "exercise": {
+        "type": "int"
+      }
+    }
+  },
+  "roundsHint": "Rounds {rounds}, usually 2–6",
+  "@roundsHint": {
+    "placeholders": {
+      "rounds": {
+        "type": "int"
+      }
+    }
+  },
+  "updateAvailable": "Update available",
+  "updateAvailableBody": "A newer version of Fitness Challenge is available.",
+  "later": "Later",
+  "update": "Update",
+  "updateRequired": "Update required",
+  "updateRequiredBody": "Please update Fitness Challenge to keep using the app.",
+  "updateApp": "Update Fitness Challenge",
+  "updateLinkMissing": "Update link is missing",
+  "couldNotOpen": "Could not open {url}",
+  "@couldNotOpen": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "repetitions": "Repetitions",
+  "repetitionsHint": "Write how many repetitions you did in each exercise.",
+  "exerciseNumber": "Exercise {index}",
+  "@exerciseNumber": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "saved": "Saved",
+  "saveRepetitions": "Save repetitions",
+  "emomExerciseOf": "Exercise {current} of {total}",
+  "@emomExerciseOf": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "emomRoundOf": "EMOM {current} of {total}",
+  "@emomRoundOf": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "workIntervalEffort": "Work interval · maximum effort",
+  "seriesWork": "Set · work",
+  "preparation": "Preparation",
+  "restPhase": "Rest (recovery)",
+  "continueLabel": "Continue",
+  "pauseAfterExercise": "Pause after exercise {exercise}",
+  "@pauseAfterExercise": {
+    "placeholders": {
+      "exercise": {
+        "type": "int"
+      }
+    }
+  },
+  "prepareExercise": "Get ready for exercise {exercise}",
+  "@prepareExercise": {
+    "placeholders": {
+      "exercise": {
+        "type": "int"
+      }
+    }
+  },
+  "restPhaseTitle": "Rest phase",
+  "roundLabel": "Round",
+  "liveTelemetry": "{name} · live telemetry",
+  "@liveTelemetry": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "connectChestStrap": "Connect a chest strap",
+  "currentHeartRate": "Current heart rate",
+  "bpm": "BPM",
+  "connectStrapHint": "Connect a chest strap to see your heart rate.",
+  "startTarget": "Target to start exercise {exercise}",
+  "@startTarget": {
+    "placeholders": {
+      "exercise": {
+        "type": "int"
+      }
+    }
+  },
+  "startTargetZone": "< {bpm} BPM (aerobic base)",
+  "@startTargetZone": {
+    "placeholders": {
+      "bpm": {
+        "type": "int"
+      }
+    }
+  },
+  "noStrap": "No strap",
+  "bpmDelta": "{delta} bpm",
+  "@bpmDelta": {
+    "placeholders": {
+      "delta": {
+        "type": "String"
+      }
+    }
+  },
+  "zoneAerobic": "Z3 aerobic",
+  "coachCue": "Coach cue",
+  "coachBreath": "Deep breath through the nose",
+  "emomsPerExercise": "EMOM per exercise",
+  "durationLabel": "Duration",
+  "noHeartRateYet": "No heart rate yet",
+  "beatsPerMinute": "{bpm} beats per minute",
+  "unknownStrap": "Unknown strap",
+  "@beatsPerMinute": {
+    "placeholders": {
+      "bpm": {
+        "type": "int"
+      }
+    }
+  }
+}

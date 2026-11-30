@@ -1,3 +1,4 @@
+import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 class CurrentHeartRate extends StatelessWidget {
@@ -7,7 +8,8 @@ class CurrentHeartRate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final label = bpm == null ? 'No heart rate yet' : '$bpm beats per minute';
+    final l10n = context.l10n;
+    final label = bpm == null ? l10n.noHeartRateYet : l10n.beatsPerMinute(bpm!);
     return Semantics(
       label: label,
       excludeSemantics: true,
