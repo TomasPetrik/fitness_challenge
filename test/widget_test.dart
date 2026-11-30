@@ -30,12 +30,21 @@ void main() {
       ),
     );
     repository.adapter.add(HeartRateAdapterStatus.on);
+    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pump();
 
-    expect(find.text('Fitness Challenge'), findsOneWidget);
-    expect(find.text('Heart rate'), findsOneWidget);
-    expect(find.text('Training'), findsOneWidget);
-    expect(find.text('Timer'), findsOneWidget);
+    expect(find.text('FITNESS CHALLENGE'), findsOneWidget);
+    expect(find.text('FITNESS CHALLENGE GOLD'), findsOneWidget);
+    expect(find.text('FITNESS CHALLENGE SILVER'), findsOneWidget);
+    expect(find.text('FITNESS CHALLENGE BRONZE'), findsOneWidget);
+    expect(find.text('EMOM'), findsNWidgets(2));
+    expect(find.text('SPEED FIT'), findsOneWidget);
+    expect(find.text('CARDIO INTERVALS'), findsOneWidget);
+    expect(find.text('Open'), findsNothing);
+    expect(find.text('START TRAINING'), findsNothing);
     expect(find.text('TRAINING'), findsOneWidget);
     expect(find.text('HISTORY'), findsOneWidget);
     expect(find.text('SETTINGS'), findsOneWidget);
@@ -47,7 +56,7 @@ void main() {
     expect(find.text('Sound'), findsOneWidget);
     await tester.tap(find.text('Light'));
     await tester.pumpAndSettle();
-    final settings = tester.element(find.text('Settings'));
+    final settings = tester.element(find.text('NASTAVENIA'));
     expect(Theme.of(settings).brightness, Brightness.light);
     expect(Theme.of(settings).scaffoldBackgroundColor, const Color(0xFFF8FAFC));
     expect(find.text('Vibration'), findsOneWidget);

@@ -1,4 +1,5 @@
 import 'package:fitness_challenge/app/theme/app_theme.dart';
+import 'package:fitness_challenge/app/theme/glass_bar.dart';
 import 'package:fitness_challenge/features/timer/domain/advanced_timer.dart';
 import 'package:fitness_challenge/features/timer/presentation/state/advanced_timer_controller.dart';
 import 'package:fitness_challenge/features/timer/presentation/widgets/timer_controls.dart';
@@ -14,9 +15,10 @@ class AdvancedTimerPage extends ConsumerWidget {
     final notifier = ref.read(advancedTimerProvider.notifier);
     final now = DateTime.now();
     return Scaffold(
-      appBar: AppBar(title: const Text('Timer')),
+      extendBodyBehindAppBar: true,
+      appBar: const GlassAppBar.page(darkTitle: 'Aktívny tréning'),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: glassContentPadding(context, const EdgeInsets.all(16)),
         children: <Widget>[
           SegmentedButton<AdvancedTimerMode>(
             segments: const <ButtonSegment<AdvancedTimerMode>>[

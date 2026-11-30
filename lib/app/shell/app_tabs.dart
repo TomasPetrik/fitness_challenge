@@ -1,4 +1,4 @@
-import 'package:fitness_challenge/app/theme/app_theme.dart';
+import 'package:fitness_challenge/app/theme/glass_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -10,15 +10,16 @@ class AppTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = AppPalette.of(context);
     return Scaffold(
+      extendBody: true,
       body: navigationShell,
-      bottomNavigationBar: DecoratedBox(
-        decoration: BoxDecoration(
-          color: palette.canvas,
-          border: Border(top: BorderSide(color: palette.outlineVariant)),
-        ),
+      bottomNavigationBar: GlassBackdrop(
+        edge: GlassEdge.top,
         child: NavigationBar(
+          backgroundColor: const Color(0x00000000),
+          elevation: 0,
+          shadowColor: const Color(0x00000000),
+          surfaceTintColor: const Color(0x00000000),
           selectedIndex: navigationShell.currentIndex,
           onDestinationSelected: (int index) {
             navigationShell.goBranch(
@@ -32,10 +33,7 @@ class AppTabs extends StatelessWidget {
               selectedIcon: Icon(Icons.timer),
               label: 'TRAINING',
             ),
-            NavigationDestination(
-              icon: Icon(Icons.history),
-              label: 'HISTORY',
-            ),
+            NavigationDestination(icon: Icon(Icons.history), label: 'HISTORY'),
             NavigationDestination(
               icon: Icon(Icons.settings_outlined),
               selectedIcon: Icon(Icons.settings),

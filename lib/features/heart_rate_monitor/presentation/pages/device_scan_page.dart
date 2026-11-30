@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fitness_challenge/app/theme/glass_bar.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/heart_rate_failure_text.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_monitor_controller.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_monitor_state.dart';
@@ -18,30 +19,38 @@ class DeviceScanPage extends ConsumerWidget {
         ? state.device.id
         : null;
     return Scaffold(
-      appBar: AppBar(title: const Text('Chest straps')),
+      extendBodyBehindAppBar: true,
+      appBar: const GlassAppBar.page(
+        darkTitle: 'Aktívny tréning',
+        lightTitle: 'Ble Scan',
+      ),
       body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Text(_statusText(state)),
-            if (state is HeartRateMonitorFailure)
-              Text(heartRateFailureText(state.failure)),
-            FilledButton(
-              onPressed: () {
-                final notifier = ref.read(heartRateMonitorProvider.notifier);
-                if (scanning) {
-                  unawaited(notifier.stopScan());
-                } else {
-                  unawaited(notifier.startScan());
-                }
-              },
-              child: Text(scanning ? 'Stop' : 'Scan'),
-            ),
-            if (scanning) const LinearProgressIndicator(),
-            Expanded(
-              child: _DeviceList(state: state, connectingId: connectingId),
-            ),
-          ],
+        top: false,
+        child: Padding(
+          padding: EdgeInsets.only(top: glassTopInset(context)),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Text(_statusText(state)),
+              if (state is HeartRateMonitorFailure)
+                Text(heartRateFailureText(state.failure)),
+              FilledButton(
+                onPressed: () {
+                  final notifier = ref.read(heartRateMonitorProvider.notifier);
+                  if (scanning) {
+                    unawaited(notifier.stopScan());
+                  } else {
+                    unawaited(notifier.startScan());
+                  }
+                },
+                child: Text(scanning ? 'Stop' : 'Scan'),
+              ),
+              if (scanning) const LinearProgressIndicator(),
+              Expanded(
+                child: _DeviceList(state: state, connectingId: connectingId),
+              ),
+            ],
+          ),
         ),
       ),
     );

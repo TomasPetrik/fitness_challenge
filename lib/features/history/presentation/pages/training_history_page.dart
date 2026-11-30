@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fitness_challenge/app/theme/glass_bar.dart';
 import 'package:fitness_challenge/features/backend/backend_providers.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_profile.dart';
 import 'package:fitness_challenge/features/history/data/training_history_sync.dart';
@@ -52,8 +53,10 @@ class _TrainingHistoryPageState extends ConsumerState<TrainingHistoryPage> {
   Widget build(BuildContext context) {
     final history = ref.watch(trainingHistoryProvider);
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('History'),
+      extendBodyBehindAppBar: true,
+      appBar: GlassAppBar.tabs(
+        darkSubtitle: 'Tréning',
+        lightTitle: 'História',
         bottom: _syncing
             ? const PreferredSize(
                 preferredSize: Size.fromHeight(2),
@@ -137,8 +140,10 @@ class TrainingHistoryDetailPage extends ConsumerWidget {
     final training = ref.watch(savedTrainingProvider(id));
     final saved = training.value;
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Training overview'),
+      extendBodyBehindAppBar: true,
+      appBar: GlassAppBar.page(
+        darkTitle: 'Aktívny tréning',
+        lightTitle: 'Detail',
         actions: <Widget>[
           if (saved != null) ...<Widget>[
             IconButton(
@@ -164,7 +169,7 @@ class TrainingHistoryDetailPage extends ConsumerWidget {
             );
           }
           return ListView(
-            padding: const EdgeInsets.all(16),
+            padding: glassContentPadding(context, const EdgeInsets.all(16)),
             children: <Widget>[
               Text(saved.name),
               Text('Time ${_clock(saved.duration)}'),

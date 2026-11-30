@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fitness_challenge/app/theme/glass_bar.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_device.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_measurement.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/heart_rate_failure_text.dart';
@@ -21,16 +22,22 @@ class HeartRatePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(heartRateMonitorProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Heart rate')),
+      extendBodyBehindAppBar: true,
+      appBar: const GlassAppBar.tabs(
+        darkSubtitle: 'Tréning',
+        lightTitle: 'Tep',
+        implyLeading: true,
+      ),
       body: SafeArea(
+        top: false,
         child: switch (state) {
           HeartRateMonitorChecking() ||
           HeartRateMonitorScanning() ||
-          HeartRateMonitorConnecting() => const HeartRateSkeleton(
-            showReadout: true,
+          HeartRateMonitorConnecting() => const _BelowGlass(
+            child: HeartRateSkeleton(showReadout: true),
           ),
           HeartRateMonitorLive(:final session) when session.latest == null =>
-            const HeartRateSkeleton(showReadout: true),
+            const _BelowGlass(child: HeartRateSkeleton(showReadout: true)),
           HeartRateMonitorBluetoothOff() => const _Message(
             text: 'Bluetooth is off. Turn it on to read a chest strap.',
           ),
@@ -65,6 +72,21 @@ class _PermissionMessage extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Pins a non-scrolling block under the glass action bar.
+class _BelowGlass extends StatelessWidget {
+  const _BelowGlass({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(top: glassTopInset(context)),
+      child: child,
     );
   }
 }

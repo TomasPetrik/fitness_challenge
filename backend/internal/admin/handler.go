@@ -552,6 +552,12 @@ func trainingName(kind string) string {
 		return "EMOM"
 	case "speedFit":
 		return "Speed Fit"
+	case "silver":
+		return "Fitness Challenge Silver"
+	case "bronze":
+		return "Fitness Challenge Bronze"
+	case "cardio":
+		return "Cardio intervals"
 	default:
 		return "Fitness Challenge Gold"
 	}

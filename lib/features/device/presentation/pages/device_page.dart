@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fitness_challenge/app/theme/glass_bar.dart';
 import 'package:fitness_challenge/app/theme/theme_mode_controller.dart';
 import 'package:fitness_challenge/core/config/app_config.dart';
 import 'package:fitness_challenge/features/device/device_providers.dart';
@@ -20,9 +21,16 @@ class DevicePage extends ConsumerWidget {
     final deviceId = ref.watch(installationIdProvider);
     final version = ref.watch(appVersionProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Settings')),
+      extendBodyBehindAppBar: true,
+      appBar: const GlassAppBar.tabs(
+        darkSubtitle: 'Nastavenia',
+        lightTitle: 'Nastavenia',
+      ),
       body: ListView(
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        padding: glassContentPadding(
+          context,
+          const EdgeInsets.symmetric(vertical: 8),
+        ),
         children: <Widget>[
           const _SectionTitle('Appearance'),
           Padding(

@@ -79,7 +79,9 @@ abstract final class AppTheme {
       textTheme: text,
       primaryTextTheme: text,
       appBarTheme: AppBarTheme(
-        backgroundColor: palette.canvas,
+        backgroundColor: const Color(0x00000000),
+        surfaceTintColor: const Color(0x00000000),
+        shadowColor: const Color(0x00000000),
         foregroundColor: palette.onSurface,
         elevation: 0,
         scrolledUnderElevation: 0,
@@ -239,7 +241,7 @@ abstract final class AppTheme {
       ),
       navigationBarTheme: NavigationBarThemeData(
         height: 64,
-        backgroundColor: palette.canvas,
+        backgroundColor: const Color(0x00000000),
         surfaceTintColor: const Color(0x00000000),
         indicatorColor: const Color(0x00000000),
         elevation: 0,

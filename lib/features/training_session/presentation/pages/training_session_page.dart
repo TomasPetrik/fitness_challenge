@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fitness_challenge/app/theme/app_theme.dart';
+import 'package:fitness_challenge/app/theme/glass_bar.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_measurement.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_monitor_controller.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_monitor_state.dart';
@@ -50,11 +51,21 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
       if (!timer.canEdit) {
         return;
       }
-      notifier.setMode(
-        widget.kind == TrainingKind.emom
-            ? AdvancedTimerMode.emom
-            : AdvancedTimerMode.interval,
-      );
+      if (widget.kind == TrainingKind.emom) {
+        notifier.setMode(AdvancedTimerMode.emom);
+        notifier.setExerciseCount(6);
+        return;
+      }
+      notifier.setMode(AdvancedTimerMode.interval);
+      if (widget.kind == TrainingKind.cardio) {
+        notifier.setWork(const Duration(seconds: 45));
+        notifier.setRest(const Duration(seconds: 15));
+        notifier.setRounds(8);
+        return;
+      }
+      notifier.setWork(const Duration(minutes: 2));
+      notifier.setRest(const Duration(minutes: 2));
+      notifier.setRounds(6);
     });
   }
 
@@ -104,16 +115,18 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
       );
     }
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Training'),
+      extendBodyBehindAppBar: true,
+      appBar: GlassAppBar.page(
+        darkTitle: _barTitle(widget.kind, night: true),
+        lightTitle: _barTitle(widget.kind, night: false),
         actions: <Widget>[_shareAction(finished)],
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: glassContentPadding(context, const EdgeInsets.all(16)),
         children: widget.kind == TrainingKind.speedFit
             ? <Widget>[
                 const Text(
-                  '3 exercises, 10 repetitions each. Finish as fast as you can.',
+                  'Angličáky, zhyby, and výpady. Ten repetitions each. Finish as fast as you can.',
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 24),
@@ -213,6 +226,13 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
               ],
       ),
     );
+  }
+
+  String _barTitle(TrainingKind kind, {required bool night}) {
+    if (kind == TrainingKind.gold && !night) {
+      return 'Fitness Gold';
+    }
+    return kind.label;
   }
 
   Widget _shareAction(TrainingSessionFinished? finished) {

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:fitness_challenge/app/theme/app_theme.dart';
+import 'package:fitness_challenge/app/theme/glass_bar.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_measurement.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_zones.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_monitor_state.dart';
@@ -108,12 +109,14 @@ class _EmomHeader extends StatelessWidget {
                 },
                 icon: const Icon(Icons.arrow_back),
               ),
-              Image.asset(
-                'brand/logo-v1.png',
-                height: 32,
-                semanticLabel: 'Fitness Challenge',
-              ),
-              const SizedBox(width: 8),
+              if (Theme.of(context).brightness == Brightness.dark) ...<Widget>[
+                Image.asset(
+                  'brand/logo-v1.png',
+                  height: 32,
+                  semanticLabel: 'Fitness Challenge crest',
+                ),
+                const SizedBox(width: 8),
+              ],
               Expanded(
                 child: Text(
                   'AKTÍVNY TRÉNING',
@@ -138,40 +141,11 @@ class _EmomHeader extends StatelessWidget {
                     samples: finished!.samples,
                   ),
                 ),
-              Padding(
-                padding: const EdgeInsets.only(right: 12),
-                child: _ProfileButton(
-                  onPressed: () => context.go('/settings'),
-                ),
+              const Padding(
+                padding: EdgeInsets.only(right: 12),
+                child: AppBarProfileButton(),
               ),
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ProfileButton extends StatelessWidget {
-  const _ProfileButton({required this.onPressed});
-
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: AppPalette.of(context).gold,
-      shape: const CircleBorder(),
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: onPressed,
-        child: SizedBox(
-          width: 32,
-          height: 32,
-          child: Icon(
-            Icons.person,
-            size: 18,
-            color: AppPalette.of(context).onAmber,
           ),
         ),
       ),

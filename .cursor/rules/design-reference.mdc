@@ -1,0 +1,29 @@
+---
+description: Dark and light Stitch designs are the visual source of truth
+alwaysApply: true
+---
+
+# Design reference
+
+When the user says **„podľa dizajnu“** (or „podla dizajnu“), follow these Stitch packs and no other look. Open the matching screen before changing UI.
+
+- Dark: `/Users/tomaspetrik/Downloads/stitch_fitness_challenge_dark` — Competition Precision Calisthenics. Tokens in `competition_precision_calisthenics/DESIGN.md`.
+- Light: `/Users/tomaspetrik/Downloads/stitch_fitness_challenge_light` — Competition Precision Calisthenics - Pro Light. Tokens in `competition_precision_calisthenics_pro_light/DESIGN.md`.
+
+Use the dark pack for dark mode and the light pack for light mode. Each screen folder has `screen.png` (the layout to match) and `code.html` (the Stitch export). Prefer the screenshot when they disagree.
+
+| # | Screen | Dark folder | Light folder |
+| --- | --- | --- | --- |
+| 1 | Dashboard | `1._dashboard_domov` | `1._dashboard_domov_light_mode` |
+| 2 | EMOM setup | `2._emom_nastavenie` | `2._emom_nastavenie_light_mode` |
+| 3 | EMOM live, work | `3._emom_live_pr_ca` | `3._emom_live_pr_ca_light_mode` |
+| 4 | EMOM live, paused | `4._emom_live_pauza` | `4._emom_live_pauza_light_mode` |
+| 5 | EMOM finished | `5._emom_finished` | `5._emom_finished_light_mode` |
+| 6 | Fitness Challenge Gold | `6._fitness_challenge_gold` | `6._fitness_challenge_gold_light_mode` |
+| 7 | Speed Fit | `7._speed_fit` | `7._speed_fit_light_mode` |
+| 8 | Training history | `8._hist_ria_tr_ningov` | `8._hist_ria_tr_ningov_light_mode` |
+| 9 | Training detail | `9._detail_tr_ningu` | `9._detail_tr_ningu_light_mode` |
+| 10 | Heart-rate telemetry | `10._tep_iv_telemetria` | `10._tep_iv_telemetria_light_mode` |
+| 11 | BLE strap search | `11._h_adanie_p_su_ble` | `11._h_adanie_p_su_ble_light_mode` |
+| 12 | Settings | `12._nastavenia` | `12._nastavenia_light_mode` |
+| 13 | Required update | `13._povinn_aktualiz_cia` | `13._povinn_aktualiz_cia_light_mode_v2` |
