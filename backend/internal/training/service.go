@@ -180,7 +180,7 @@ func validate(record Record) error {
 
 func normalizeKind(kind string) string {
 	switch kind {
-	case "emom", "speedFit", "silver", "bronze", "cardio":
+	case "emom", "speedFit", "silver", "bronze", "cardio", "lightCardio":
 		return kind
 	default:
 		return "gold"

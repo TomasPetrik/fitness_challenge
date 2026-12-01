@@ -23,6 +23,24 @@ final class IntervalPlanStore {
     return plans[kind.name];
   }
 
+  /// Gold, Silver, Bronze, and cardio. Other keys in the file are ignored.
+  Future<Map<TrainingKind, IntervalPlan>> loadAll() async {
+    final stored = await _read();
+    final plans = <TrainingKind, IntervalPlan>{};
+    for (final TrainingKind kind in const <TrainingKind>[
+      TrainingKind.gold,
+      TrainingKind.silver,
+      TrainingKind.bronze,
+      TrainingKind.cardio,
+    ]) {
+      final IntervalPlan? plan = stored[kind.name];
+      if (plan != null) {
+        plans[kind] = plan;
+      }
+    }
+    return plans;
+  }
+
   Future<void> save(TrainingKind kind, IntervalPlan plan) async {
     try {
       final plans = await _read();

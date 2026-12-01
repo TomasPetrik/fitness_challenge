@@ -1,0 +1,89 @@
+import 'package:fitness_challenge/features/history/domain/training_kind.dart';
+import 'package:fitness_challenge/features/training_session/domain/emom_plan.dart';
+import 'package:fitness_challenge/features/training_session/domain/interval_plan.dart';
+import 'package:fitness_challenge/features/training_session/domain/strength_plan.dart';
+
+/// The last setup of each training, as stored for one device.
+final class TrainingPlans {
+  const TrainingPlans({
+    this.emom,
+    this.strength,
+    this.intervals = const <TrainingKind, IntervalPlan>{},
+  });
+
+  final EmomPlan? emom;
+  final StrengthPlan? strength;
+
+  /// Gold, Silver, Bronze, and cardio. Each keeps its own intervals.
+  final Map<TrainingKind, IntervalPlan> intervals;
+
+  bool get isEmpty => emom == null && strength == null && intervals.isEmpty;
+
+  bool has(TrainingKind kind) {
+    return switch (kind) {
+      TrainingKind.emom => emom != null,
+      TrainingKind.strength => strength != null,
+      TrainingKind.gold ||
+      TrainingKind.silver ||
+      TrainingKind.bronze ||
+      TrainingKind.cardio => intervals.containsKey(kind),
+      TrainingKind.speedFit || TrainingKind.lightCardio => false,
+    };
+  }
+
+  Map<String, Object?> toJson() {
+    return <String, Object?>{
+      if (emom != null) 'emom': emom!.toJson(),
+      if (strength != null) 'strength': strength!.toJson(),
+      for (final MapEntry<TrainingKind, IntervalPlan> entry
+          in intervals.entries)
+        entry.key.name: entry.value.toJson(),
+    };
+  }
+
+  /// Drops a training whose JSON this app cannot use. The others stay.
+  static TrainingPlans fromApi(Object? raw) {
+    if (raw is! Map) {
+      return const TrainingPlans();
+    }
+    EmomPlan? emom;
+    StrengthPlan? strength;
+    final Map<TrainingKind, IntervalPlan> intervals =
+        <TrainingKind, IntervalPlan>{};
+    for (final MapEntry<Object?, Object?> entry in raw.entries) {
+      final Object? key = entry.key;
+      if (key is! String) {
+        continue;
+      }
+      switch (key) {
+        case 'emom':
+          emom = EmomPlan.tryParse(entry.value);
+        case 'strength':
+          strength = StrengthPlan.tryParse(entry.value);
+        case 'gold' || 'silver' || 'bronze' || 'cardio':
+          final IntervalPlan? plan = IntervalPlan.tryParse(entry.value);
+          if (plan != null) {
+            intervals[TrainingKindLabel.parse(key)] = plan;
+          }
+      }
+    }
+    return TrainingPlans(emom: emom, strength: strength, intervals: intervals);
+  }
+}
+
+/// A plan already chosen on this phone stays. A download only fills the
+/// trainings this phone has not saved yet.
+TrainingPlans plansToApply({
+  required TrainingPlans local,
+  required TrainingPlans remote,
+}) {
+  return TrainingPlans(
+    emom: local.emom == null ? remote.emom : null,
+    strength: local.strength == null ? remote.strength : null,
+    intervals: <TrainingKind, IntervalPlan>{
+      for (final MapEntry<TrainingKind, IntervalPlan> entry
+          in remote.intervals.entries)
+        if (!local.intervals.containsKey(entry.key)) entry.key: entry.value,
+    },
+  );
+}

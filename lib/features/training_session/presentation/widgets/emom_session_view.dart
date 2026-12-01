@@ -307,6 +307,7 @@ String sessionScreenTitle(AppLocalizations l10n, TrainingKind kind) {
     TrainingKind.silver => l10n.standardSilver,
     TrainingKind.bronze => l10n.standardBronze,
     TrainingKind.cardio => l10n.cardioSessionTitle,
+    TrainingKind.lightCardio => l10n.lightCardioSessionTitle,
     TrainingKind.emom => 'EMOM',
     TrainingKind.speedFit => 'Speed Fit',
     TrainingKind.strength => l10n.strengthTitle,

@@ -6,8 +6,8 @@ Nahrádza starý development plán, mobilný plán a anglický web plán. Kde sa
 
 ## Čo platí
 
-- Plán sa predáva jednorazovo. Pravidlo nákupu a rozdiel medzi PDF a appkou sú v [05-web-a-pdf-plany.md](05-web-a-pdf-plany.md).
-- Predplatné, premium katalóg, mesačný a ročný plán, stav premium, grace period a maily o obnove predplatného nie sú súčasť plánu.
+- PDF plán sa predáva jednorazovo. Pravidlo nákupu a rozdiel medzi PDF a appkou sú v [05-web-a-pdf-plany.md](05-web-a-pdf-plany.md).
+- Premium v appke má tri ceny: mesačne 7.99, ročne 39.00 a lifetime 99.00. Premium je bez reklám, s celou tréningovou históriou, s grafmi a štatistikami zlepšovania výkonu a so všetkými typmi tréningov. Zatiaľ je to len text na obrazovke. Nič sa tým nezamyká.
 - Appka sa viaže na telefón. Čo prežije preinštalovanie, je v [04-aplikacia.md](04-aplikacia.md). Prihlásenie e-mailom a cez Google, Apple, Facebook alebo TikTok nie je rozhodnutie.
 - Tep ide z hrudného pásu cez štandardný Bluetooth Heart Rate Service a na hodinkách zo senzora hodiniek. Cloudové API Polar a Garmin v pláne nie sú. Správanie je v `04`, implementácia pásu v [app/3_bluetooth_hearh_rate_belt.md](app/3_bluetooth_hearh_rate_belt.md).
 - Beží Flutter appka, Go API v `backend/` a statická stránka. Návrh Next.js, Supabase, Vercel, Cloudflare Stream, Firebase, Drift a rozdelenie repozitára na `apps/web` a `apps/mobile` nie je záväzok.
@@ -36,7 +36,7 @@ Ešte sa nestavia. Kým sa začne, platia tieto pravidlá a nič z nich sa nedop
 
 ## Appka, čo nie je dopísané
 
-Paywall ako obrazovka nie je špecifikovaný. Jediná veta, ktorá o ňom existovala: predplatné alebo jednorazový lifetime nákup, špeciálne kódy, v appke len free a premium. Tá veta sa bije s jednorazovým predajom plánu a obrazovku nepopisuje. Kým sa nedopíše, nestavia sa.
+Paywall ukazuje tri ceny a štyri vety o premium. Otvára sa v dev režime cez Nastavenia, kategória Pages. Nákup, kódy a zamykanie funkcií zatiaľ nie sú.
 
 Menu malo v starej vete vedieť zmeniť tréningový plán, otvoriť upgrade na pro verziu, odhlásiť a ukázať verziu appky. Upgrade aj odhlásenie visia na paywalle a účte, ktoré nie sú rozhodnuté. Samostatná špecifikácia menu nie je.
 

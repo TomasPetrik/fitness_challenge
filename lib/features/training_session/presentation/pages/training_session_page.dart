@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:fitness_challenge/app/theme/app_theme.dart';
 import 'package:fitness_challenge/app/theme/glass_bar.dart';
+import 'package:fitness_challenge/features/backend/data/training_plan_sync.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_monitor_controller.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_monitor_state.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_profile.dart';
@@ -69,6 +70,13 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
       }
       if (widget.kind == TrainingKind.speedFit) {
         unawaited(_showSpeedFitIntroOnce());
+      }
+      if (widget.kind == TrainingKind.lightCardio) {
+        final notifier = ref.read(advancedTimerProvider.notifier);
+        notifier.reset();
+        ref.read(trainingSessionProvider.notifier).discard();
+        notifier.setMode(AdvancedTimerMode.stopwatch);
+        return;
       }
       final timer = ref.read(advancedTimerProvider);
       final notifier = ref.read(advancedTimerProvider.notifier);
@@ -151,6 +159,13 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
           onBack: () => unawaited(_confirmLeave()),
           footer: _endFooter(finished),
         ),
+      );
+    }
+    if (widget.kind == TrainingKind.lightCardio) {
+      return _lightCardioScreen(
+        timer: timer,
+        heart: heart,
+        inProgress: inProgress,
       );
     }
     if (_sharesSessionScreen(widget.kind)) {
@@ -350,6 +365,10 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
   }
 
   Future<void> _restoreEmomPlan() async {
+    await ref.read(trainingPlanSyncProvider).ensurePresent(TrainingKind.emom);
+    if (!mounted) {
+      return;
+    }
     final saved = await ref.read(emomPlanStoreProvider).load();
     if (!mounted) {
       return;
@@ -407,6 +426,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
         .applyEmomPlan(counts: plan.counts, exerciseBreak: plan.exerciseBreak);
     setState(() => _emomPlan = plan);
     await ref.read(emomPlanStoreProvider).save(plan);
+    unawaited(ref.read(trainingPlanSyncProvider).push());
   }
 
   Future<void> _reopenSetup() {
@@ -418,6 +438,12 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
   }
 
   Future<void> _restoreStrengthPlan() async {
+    await ref
+        .read(trainingPlanSyncProvider)
+        .ensurePresent(TrainingKind.strength);
+    if (!mounted) {
+      return;
+    }
     final saved = await ref.read(strengthPlanStoreProvider).load();
     if (!mounted) {
       return;
@@ -471,6 +497,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     _applyStrength(ref.read(advancedTimerProvider.notifier), plan);
     setState(() => _strengthPlan = plan);
     await ref.read(strengthPlanStoreProvider).save(plan);
+    unawaited(ref.read(trainingPlanSyncProvider).push());
   }
 
   void _applyStrength(AdvancedTimerController notifier, StrengthPlan plan) {
@@ -483,6 +510,10 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
   }
 
   Future<void> _restoreIntervalPlan() async {
+    await ref.read(trainingPlanSyncProvider).ensurePresent(widget.kind);
+    if (!mounted) {
+      return;
+    }
     final saved = await ref.read(intervalPlanStoreProvider).load(widget.kind);
     if (!mounted) {
       return;
@@ -551,6 +582,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
       setState(() => _cardioModality = plan.modality);
     }
     await ref.read(intervalPlanStoreProvider).save(widget.kind, plan);
+    unawaited(ref.read(trainingPlanSyncProvider).push());
   }
 
   void _applyInterval(AdvancedTimerController notifier, IntervalPlan plan) {
@@ -567,7 +599,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
       TrainingKind.bronze ||
       TrainingKind.cardio ||
       TrainingKind.strength => true,
-      TrainingKind.speedFit => false,
+      TrainingKind.speedFit || TrainingKind.lightCardio => false,
     };
   }
 
@@ -713,6 +745,104 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
             .read(trainingSessionProvider.notifier)
             .saveExerciseReps(reps);
       },
+    );
+  }
+
+  Widget _lightCardioScreen({
+    required AdvancedTimer timer,
+    required HeartRateMonitorState heart,
+    required bool inProgress,
+  }) {
+    final l10n = context.l10n;
+    final palette = AppPalette.of(context);
+    final zones = ref.watch(heartRateZonesProvider);
+    final running = timer.running;
+    final live =
+        running ||
+        ref.watch(trainingSessionProvider) is TrainingSessionRecording;
+    final title = l10n.lightCardioSessionTitle.toUpperCase();
+    final actionColor = live ? palette.rest : palette.amber;
+    return _guardLeave(
+      inProgress: inProgress,
+      child: Scaffold(
+        extendBodyBehindAppBar: true,
+        backgroundColor: palette.canvas,
+        appBar: GlassAppBar.page(
+          darkTitle: title,
+          lightTitle: title,
+          showCrest: false,
+          showProfile: false,
+          onBack: () => unawaited(_confirmLeave()),
+        ),
+        body: ListView(
+          padding: glassContentPadding(
+            context,
+            const EdgeInsets.fromLTRB(16, 8, 16, 16),
+          ),
+          children: <Widget>[
+            Center(
+              child: SessionTelemetryChip(
+                deviceName: heart is HeartRateMonitorLive
+                    ? heart.device.name
+                    : null,
+                onTap: heart is HeartRateMonitorLive
+                    ? null
+                    : () => context.push('/heart-rate/devices'),
+              ),
+            ),
+            const SizedBox(height: 16),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: palette.surfaceLow,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: palette.outlineVariant),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(
+                  l10n.lightCardioIntro,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: palette.onSurface,
+                    height: 1.4,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              height: 56,
+              child: FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: actionColor,
+                  foregroundColor: palette.onPhase(actionColor),
+                  textStyle: const TextStyle(
+                    fontFamily: AppFonts.display,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.2,
+                  ),
+                ),
+                onPressed: live ? _stopSprint : _startSprint,
+                child: Text((live ? l10n.stop : l10n.start).toUpperCase()),
+              ),
+            ),
+            const SizedBox(height: 20),
+            WallClock(
+              active: timer.followsWallClock,
+              builder: (BuildContext context, DateTime now) {
+                return Text(
+                  _simpleClock(timer.shown(now)),
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.displayLarge,
+                );
+              },
+            ),
+            const SizedBox(height: 16),
+            SessionHeartCard(heart: heart, zones: zones, chartFrom: _openedAt),
+          ],
+        ),
+      ),
     );
   }
 
@@ -969,6 +1099,16 @@ class _SprintButton extends StatelessWidget {
       ),
     );
   }
+}
+
+String _simpleClock(Duration duration) {
+  final hours = duration.inHours;
+  final minutes = duration.inMinutes.remainder(60).toString().padLeft(2, '0');
+  final seconds = duration.inSeconds.remainder(60).toString().padLeft(2, '0');
+  if (hours > 0) {
+    return '$hours:$minutes:$seconds';
+  }
+  return '$minutes:$seconds';
 }
 
 String _sprintClock(Duration duration) {

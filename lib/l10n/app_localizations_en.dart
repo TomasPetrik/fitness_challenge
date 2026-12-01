@@ -166,6 +166,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cardioSpec => '8 rounds · 0:45 / 0:15';
 
   @override
+  String get lightCardioMode => 'Zone 2';
+
+  @override
+  String get lightCardioDetail =>
+      'Recovery in heart-rate zone 2. No progress target.';
+
+  @override
+  String get lightCardioSpec => '30–60 min · zone 2';
+
+  @override
+  String get durationLightCardio => '30-60 min';
+
+  @override
+  String get lightCardioIntro =>
+      'Go for 30–60 minutes in heart-rate zone 2. This is recovery, with no progress target. Start runs a timer and the heart-rate graph. Stop the training when you finish.';
+
+  @override
+  String get lightCardioSessionTitle => 'Light cardio';
+
+  @override
   String get standardGold => 'Gold';
 
   @override
@@ -1249,4 +1269,62 @@ class AppLocalizationsEn extends AppLocalizations {
   String detailZoneRange(int zone, int low, int high) {
     return 'Z$zone ($low–$high)';
   }
+
+  @override
+  String get pagesSection => 'Pages';
+
+  @override
+  String get paywallPage => 'Paywall';
+
+  @override
+  String get paywallTitle => 'Premium';
+
+  @override
+  String get paywallBenefitAds => 'No ads';
+
+  @override
+  String get paywallBenefitHistory => 'Full training history';
+
+  @override
+  String get paywallBenefitStats =>
+      'Charts and statistics of performance improvement';
+
+  @override
+  String get paywallBenefitTypes => 'All training types unlocked';
+
+  @override
+  String get paywallMonthly => 'Monthly';
+
+  @override
+  String get paywallYearly => 'Yearly';
+
+  @override
+  String get paywallLifetime => 'Lifetime';
+
+  @override
+  String get paywallPriceMonthly => '€7.99';
+
+  @override
+  String get paywallPriceYearly => '€39.00';
+
+  @override
+  String get paywallPriceLifetime => '€99.00';
+
+  @override
+  String get paywallPerMonth => 'per month';
+
+  @override
+  String get paywallPerYear => 'per year';
+
+  @override
+  String get paywallOnce => 'one-time';
+
+  @override
+  String get paywallContinue => 'Continue';
+
+  @override
+  String get paywallSkip => 'Skip';
+
+  @override
+  String get paywallClose => 'Close';
 }

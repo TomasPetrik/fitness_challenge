@@ -20,6 +20,7 @@ import (
 	"fitness_challenge/backend/internal/devicestate"
 	"fitness_challenge/backend/internal/httpapi"
 	"fitness_challenge/backend/internal/training"
+	"fitness_challenge/backend/internal/trainingplan"
 )
 
 func main() {
@@ -131,6 +132,7 @@ func runServe(log *slog.Logger) error {
 	deviceH := &device.Handler{Service: deviceSvc}
 	trainingH := &training.Handler{Service: &training.Service{DB: sqlDB}}
 	stateH := &devicestate.Handler{Service: &devicestate.Service{DB: sqlDB}}
+	planH := &trainingplan.Handler{Service: &trainingplan.Service{DB: sqlDB}}
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
@@ -151,6 +153,8 @@ func runServe(log *slog.Logger) error {
 	mux.Handle("PUT /api/v1/profile", auth(http.HandlerFunc(stateH.PutProfile)))
 	mux.Handle("GET /api/v1/settings", auth(http.HandlerFunc(stateH.GetSettings)))
 	mux.Handle("PUT /api/v1/settings", auth(http.HandlerFunc(stateH.PutSettings)))
+	mux.Handle("GET /api/v1/training-plans", auth(http.HandlerFunc(planH.Get)))
+	mux.Handle("PUT /api/v1/training-plans", auth(http.HandlerFunc(planH.Put)))
 
 	loginLimit := httpapi.NewIPRateLimiter(10, time.Minute)
 	mux.Handle("GET /admin/login", http.HandlerFunc(adminH.LoginForm))

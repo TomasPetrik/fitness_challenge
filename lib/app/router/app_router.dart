@@ -7,6 +7,7 @@ import 'package:fitness_challenge/features/heart_rate_monitor/presentation/pages
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/pages/heart_rate_page.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/history/presentation/pages/training_history_page.dart';
+import 'package:fitness_challenge/features/premium/presentation/pages/paywall_page.dart';
 import 'package:fitness_challenge/features/profile/presentation/pages/onboarding_page.dart';
 import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';
 import 'package:fitness_challenge/features/standards/presentation/pages/standards_page.dart';
@@ -172,6 +173,15 @@ GoRouter createAppRouter({
                 builder: (BuildContext context, GoRouterState state) {
                   return const DevicePage();
                 },
+                routes: <RouteBase>[
+                  GoRoute(
+                    path: 'paywall',
+                    parentNavigatorKey: rootNavigatorKey,
+                    builder: (BuildContext context, GoRouterState state) {
+                      return const PaywallPage();
+                    },
+                  ),
+                ],
               ),
             ],
           ),

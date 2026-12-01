@@ -8,6 +8,7 @@ import 'package:fitness_challenge/features/app_update/domain/update_policy.dart'
 import 'package:fitness_challenge/features/backend/data/app_settings.dart';
 import 'package:fitness_challenge/features/backend/data/device_state_payload.dart';
 import 'package:fitness_challenge/features/backend/data/training_payload.dart';
+import 'package:fitness_challenge/features/backend/data/training_plans.dart';
 import 'package:fitness_challenge/features/device/data/device_info_source.dart';
 import 'package:fitness_challenge/features/device/data/device_installation.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
@@ -199,6 +200,35 @@ class FitnessApi {
       token: await _bearer(),
       info: info,
       body: <String, Object?>{'settings': settings.toJson()},
+    );
+  }
+
+  Future<TrainingPlans?> downloadTrainingPlans() async {
+    final info = await _packageInfo();
+    final response = await _send(
+      method: 'GET',
+      path: '/api/v1/training-plans',
+      token: await _bearer(),
+      info: info,
+    );
+    final TrainingPlans plans = TrainingPlans.fromApi(response['plans']);
+    if (plans.isEmpty) {
+      return null;
+    }
+    return plans;
+  }
+
+  Future<void> uploadTrainingPlans(TrainingPlans plans) async {
+    if (plans.isEmpty) {
+      return;
+    }
+    final info = await _packageInfo();
+    await _send(
+      method: 'PUT',
+      path: '/api/v1/training-plans',
+      token: await _bearer(),
+      info: info,
+      body: <String, Object?>{'plans': plans.toJson()},
     );
   }
 

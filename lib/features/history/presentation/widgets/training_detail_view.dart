@@ -678,6 +678,7 @@ String _badge(TrainingKind kind) {
     TrainingKind.speedFit => 'SPEED FIT',
     TrainingKind.cardio => 'CARDIO',
     TrainingKind.strength => 'STRENGTH',
+    TrainingKind.lightCardio => 'LIGHT CARDIO',
   };
 }
 

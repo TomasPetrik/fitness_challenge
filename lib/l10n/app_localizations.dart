@@ -402,6 +402,42 @@ abstract class AppLocalizations {
   /// **'8 rounds · 0:45 / 0:15'**
   String get cardioSpec;
 
+  /// No description provided for @lightCardioMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Zone 2'**
+  String get lightCardioMode;
+
+  /// No description provided for @lightCardioDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery in heart-rate zone 2. No progress target.'**
+  String get lightCardioDetail;
+
+  /// No description provided for @lightCardioSpec.
+  ///
+  /// In en, this message translates to:
+  /// **'30–60 min · zone 2'**
+  String get lightCardioSpec;
+
+  /// No description provided for @durationLightCardio.
+  ///
+  /// In en, this message translates to:
+  /// **'30-60 min'**
+  String get durationLightCardio;
+
+  /// No description provided for @lightCardioIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Go for 30–60 minutes in heart-rate zone 2. This is recovery, with no progress target. Start runs a timer and the heart-rate graph. Stop the training when you finish.'**
+  String get lightCardioIntro;
+
+  /// No description provided for @lightCardioSessionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Light cardio'**
+  String get lightCardioSessionTitle;
+
   /// No description provided for @standardGold.
   ///
   /// In en, this message translates to:
@@ -2285,6 +2321,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Z{zone} ({low}–{high})'**
   String detailZoneRange(int zone, int low, int high);
+
+  /// No description provided for @pagesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages'**
+  String get pagesSection;
+
+  /// No description provided for @paywallPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Paywall'**
+  String get paywallPage;
+
+  /// No description provided for @paywallTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium'**
+  String get paywallTitle;
+
+  /// No description provided for @paywallBenefitAds.
+  ///
+  /// In en, this message translates to:
+  /// **'No ads'**
+  String get paywallBenefitAds;
+
+  /// No description provided for @paywallBenefitHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Full training history'**
+  String get paywallBenefitHistory;
+
+  /// No description provided for @paywallBenefitStats.
+  ///
+  /// In en, this message translates to:
+  /// **'Charts and statistics of performance improvement'**
+  String get paywallBenefitStats;
+
+  /// No description provided for @paywallBenefitTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'All training types unlocked'**
+  String get paywallBenefitTypes;
+
+  /// No description provided for @paywallMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get paywallMonthly;
+
+  /// No description provided for @paywallYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly'**
+  String get paywallYearly;
+
+  /// No description provided for @paywallLifetime.
+  ///
+  /// In en, this message translates to:
+  /// **'Lifetime'**
+  String get paywallLifetime;
+
+  /// No description provided for @paywallPriceMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'€7.99'**
+  String get paywallPriceMonthly;
+
+  /// No description provided for @paywallPriceYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'€39.00'**
+  String get paywallPriceYearly;
+
+  /// No description provided for @paywallPriceLifetime.
+  ///
+  /// In en, this message translates to:
+  /// **'€99.00'**
+  String get paywallPriceLifetime;
+
+  /// No description provided for @paywallPerMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'per month'**
+  String get paywallPerMonth;
+
+  /// No description provided for @paywallPerYear.
+  ///
+  /// In en, this message translates to:
+  /// **'per year'**
+  String get paywallPerYear;
+
+  /// No description provided for @paywallOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'one-time'**
+  String get paywallOnce;
+
+  /// No description provided for @paywallContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get paywallContinue;
+
+  /// No description provided for @paywallSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get paywallSkip;
+
+  /// No description provided for @paywallClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get paywallClose;
 }
 
 class _AppLocalizationsDelegate

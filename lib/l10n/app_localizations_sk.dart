@@ -166,6 +166,26 @@ class AppLocalizationsSk extends AppLocalizations {
   String get cardioSpec => '8 kôl · 0:45 / 0:15';
 
   @override
+  String get lightCardioMode => '2. zóna';
+
+  @override
+  String get lightCardioDetail =>
+      'Regenerácia v 2. srdcovej zóne. Bez cieľového progresu.';
+
+  @override
+  String get lightCardioSpec => '30–60 min · 2. zóna';
+
+  @override
+  String get durationLightCardio => '30-60 min';
+
+  @override
+  String get lightCardioIntro =>
+      'Ideš 30–60 minút v druhej srdcovej zóne. Je to regenerácia, bez cieľového progresu. Štart spustí časovač a graf tepu. Zastav tréning, keď skončíš.';
+
+  @override
+  String get lightCardioSessionTitle => 'Ľahké kardio';
+
+  @override
   String get standardGold => 'Zlato';
 
   @override
@@ -1248,4 +1268,61 @@ class AppLocalizationsSk extends AppLocalizations {
   String detailZoneRange(int zone, int low, int high) {
     return 'Z$zone ($low–$high)';
   }
+
+  @override
+  String get pagesSection => 'Pages';
+
+  @override
+  String get paywallPage => 'Paywall';
+
+  @override
+  String get paywallTitle => 'Premium';
+
+  @override
+  String get paywallBenefitAds => 'Žiadne reklamy';
+
+  @override
+  String get paywallBenefitHistory => 'Celá tréningová história';
+
+  @override
+  String get paywallBenefitStats => 'Grafy a štatistiky zlepšovania výkonu';
+
+  @override
+  String get paywallBenefitTypes => 'Odomknuté všetky typy tréningov';
+
+  @override
+  String get paywallMonthly => 'Mesačne';
+
+  @override
+  String get paywallYearly => 'Ročne';
+
+  @override
+  String get paywallLifetime => 'Lifetime';
+
+  @override
+  String get paywallPriceMonthly => '€7.99';
+
+  @override
+  String get paywallPriceYearly => '€39.00';
+
+  @override
+  String get paywallPriceLifetime => '€99.00';
+
+  @override
+  String get paywallPerMonth => 'za mesiac';
+
+  @override
+  String get paywallPerYear => 'za rok';
+
+  @override
+  String get paywallOnce => 'jednorazovo';
+
+  @override
+  String get paywallContinue => 'Pokračovať';
+
+  @override
+  String get paywallSkip => 'Preskočiť';
+
+  @override
+  String get paywallClose => 'Zavrieť';
 }

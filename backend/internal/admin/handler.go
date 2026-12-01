@@ -720,6 +720,8 @@ func trainingName(kind string) string {
 		return "Fitness Challenge Bronze"
 	case "cardio":
 		return "Cardio intervals"
+	case "lightCardio":
+		return "Light cardio"
 	default:
 		return "Fitness Challenge Gold"
 	}

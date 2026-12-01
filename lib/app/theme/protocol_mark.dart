@@ -10,7 +10,7 @@ Color protocolMarkColor(TrainingKind kind, AppPalette palette) {
     TrainingKind.bronze => _bronze,
     TrainingKind.emom => _emom,
     TrainingKind.speedFit => palette.zone2,
-    TrainingKind.cardio => palette.rest,
+    TrainingKind.cardio || TrainingKind.lightCardio => palette.rest,
     TrainingKind.strength => _strength,
   };
 }

@@ -166,6 +166,26 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cardioSpec => '8 جولات · 0:45 / 0:15';
 
   @override
+  String get lightCardioMode => 'المنطقة 2';
+
+  @override
+  String get lightCardioDetail =>
+      'استشفاء في المنطقة القلبية الثانية. بلا هدف تقدم.';
+
+  @override
+  String get lightCardioSpec => '30–60 د · المنطقة 2';
+
+  @override
+  String get durationLightCardio => '30-60 دقيقة';
+
+  @override
+  String get lightCardioIntro =>
+      'استمر 30–60 دقيقة في المنطقة القلبية الثانية. هذا استشفاء بلا هدف تقدم. يبدأ زر البدء المؤقت ورسم النبض. أوقف التدريب عند الانتهاء.';
+
+  @override
+  String get lightCardioSessionTitle => 'كارديو خفيف';
+
+  @override
   String get standardGold => 'ذهبي';
 
   @override
@@ -1239,4 +1259,61 @@ class AppLocalizationsAr extends AppLocalizations {
   String detailZoneRange(int zone, int low, int high) {
     return 'Z$zone ($low–$high)';
   }
+
+  @override
+  String get pagesSection => 'Pages';
+
+  @override
+  String get paywallPage => 'Paywall';
+
+  @override
+  String get paywallTitle => 'Premium';
+
+  @override
+  String get paywallBenefitAds => 'بدون إعلانات';
+
+  @override
+  String get paywallBenefitHistory => 'سجل التدريب كاملاً';
+
+  @override
+  String get paywallBenefitStats => 'رسوم وإحصاءات تحسن الأداء';
+
+  @override
+  String get paywallBenefitTypes => 'كل أنواع التدريب مفتوحة';
+
+  @override
+  String get paywallMonthly => 'شهري';
+
+  @override
+  String get paywallYearly => 'سنوي';
+
+  @override
+  String get paywallLifetime => 'Lifetime';
+
+  @override
+  String get paywallPriceMonthly => '€7.99';
+
+  @override
+  String get paywallPriceYearly => '€39.00';
+
+  @override
+  String get paywallPriceLifetime => '€99.00';
+
+  @override
+  String get paywallPerMonth => 'في الشهر';
+
+  @override
+  String get paywallPerYear => 'في السنة';
+
+  @override
+  String get paywallOnce => 'دفعة واحدة';
+
+  @override
+  String get paywallContinue => 'متابعة';
+
+  @override
+  String get paywallSkip => 'تخطي';
+
+  @override
+  String get paywallClose => 'إغلاق';
 }

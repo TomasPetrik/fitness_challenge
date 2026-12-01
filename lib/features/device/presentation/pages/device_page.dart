@@ -153,6 +153,20 @@ class DevicePage extends ConsumerWidget {
               ],
             ),
           ),
+          if (AppConfig.current.environment != AppEnvironment.prod) ...<Widget>[
+            _SectionTitle(l10n.pagesSection),
+            ListTile(
+              contentPadding: _inset,
+              title: Text(l10n.paywallPage),
+              trailing: Icon(
+                Icons.chevron_right,
+                color: AppPalette.of(context).gold,
+              ),
+              onTap: () {
+                unawaited(context.push('/settings/paywall'));
+              },
+            ),
+          ],
           _SectionTitle(l10n.deviceSection),
           if (AppConfig.current.environment != AppEnvironment.prod) ...<Widget>[
             ListTile(

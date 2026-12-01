@@ -121,7 +121,7 @@ double _fromHeartRate({
 /// heart more than it raises oxygen use, so those sessions are scaled down.
 double _heartRateCoefficient(TrainingKind kind) {
   return switch (kind) {
-    TrainingKind.cardio => 1,
+    TrainingKind.cardio || TrainingKind.lightCardio => 1,
     TrainingKind.gold || TrainingKind.silver || TrainingKind.bronze => 0.9,
     TrainingKind.emom || TrainingKind.strength || TrainingKind.speedFit => 0.8,
   };
@@ -140,6 +140,8 @@ double _metabolic(TrainingKind kind, CardioModality? modality) {
       CardioModality.jumpRope => 12,
       null => 11,
     },
+    // Steady zone-2 work, easier than the interval sessions.
+    TrainingKind.lightCardio => 6,
     // Five short sets and long rests.
     TrainingKind.strength => 4.2,
     TrainingKind.emom || TrainingKind.speedFit => 8,

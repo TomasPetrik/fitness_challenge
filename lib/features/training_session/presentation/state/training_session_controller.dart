@@ -60,16 +60,12 @@ class TrainingSessionController extends Notifier<TrainingSessionState> {
     final ask =
         persist &&
         trainingNeedsSaveChoice(endedAt.difference(current.startedAt));
-    await _measurements?.cancel();
+    final subscription = _measurements;
     _measurements = null;
-    final latest = state;
-    if (latest is! TrainingSessionRecording) {
-      return;
-    }
     state = TrainingSessionFinished(
-      startedAt: latest.startedAt,
+      startedAt: current.startedAt,
       endedAt: endedAt,
-      samples: latest.samples,
+      samples: current.samples,
       exerciseCount: exerciseCount,
       emomCounts: List<int>.unmodifiable(emomCounts),
       exerciseMoves: List<String>.unmodifiable(exerciseMoves),
@@ -79,6 +75,7 @@ class TrainingSessionController extends Notifier<TrainingSessionState> {
       kind: kind,
       awaitingSaveChoice: ask,
     );
+    unawaited(subscription?.cancel());
     if (persist && !ask) {
       await persistFinished();
     }

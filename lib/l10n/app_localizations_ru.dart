@@ -166,6 +166,26 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cardioSpec => '8 кругов · 0:45 / 0:15';
 
   @override
+  String get lightCardioMode => '2-я зона';
+
+  @override
+  String get lightCardioDetail =>
+      'Восстановление во 2-й пульсовой зоне. Без цели прогресса.';
+
+  @override
+  String get lightCardioSpec => '30–60 мин · 2-я зона';
+
+  @override
+  String get durationLightCardio => '30-60 мин';
+
+  @override
+  String get lightCardioIntro =>
+      'Иди 30–60 минут во второй пульсовой зоне. Это восстановление, без цели прогресса. Старт запускает таймер и график пульса. Останови тренировку, когда закончишь.';
+
+  @override
+  String get lightCardioSessionTitle => 'Лёгкое кардио';
+
+  @override
   String get standardGold => 'Золото';
 
   @override
@@ -1248,4 +1268,61 @@ class AppLocalizationsRu extends AppLocalizations {
   String detailZoneRange(int zone, int low, int high) {
     return 'З$zone ($low–$high)';
   }
+
+  @override
+  String get pagesSection => 'Pages';
+
+  @override
+  String get paywallPage => 'Paywall';
+
+  @override
+  String get paywallTitle => 'Premium';
+
+  @override
+  String get paywallBenefitAds => 'Без рекламы';
+
+  @override
+  String get paywallBenefitHistory => 'Вся история тренировок';
+
+  @override
+  String get paywallBenefitStats => 'Графики и статистика роста результата';
+
+  @override
+  String get paywallBenefitTypes => 'Открыты все типы тренировок';
+
+  @override
+  String get paywallMonthly => 'Ежемесячно';
+
+  @override
+  String get paywallYearly => 'Ежегодно';
+
+  @override
+  String get paywallLifetime => 'Lifetime';
+
+  @override
+  String get paywallPriceMonthly => '€7.99';
+
+  @override
+  String get paywallPriceYearly => '€39.00';
+
+  @override
+  String get paywallPriceLifetime => '€99.00';
+
+  @override
+  String get paywallPerMonth => 'в месяц';
+
+  @override
+  String get paywallPerYear => 'в год';
+
+  @override
+  String get paywallOnce => 'разово';
+
+  @override
+  String get paywallContinue => 'Продолжить';
+
+  @override
+  String get paywallSkip => 'Пропустить';
+
+  @override
+  String get paywallClose => 'Закрыть';
 }
