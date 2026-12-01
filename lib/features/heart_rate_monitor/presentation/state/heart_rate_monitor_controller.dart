@@ -14,12 +14,37 @@ final heartRateMonitorProvider =
       HeartRateMonitorController.new,
     );
 
+/// Whether a known strap should connect on its own. Off after a manual disconnect.
+final strapAutoConnectProvider =
+    NotifierProvider<StrapAutoConnectController, bool>(
+      StrapAutoConnectController.new,
+    );
+
+class StrapAutoConnectController extends Notifier<bool> {
+  @override
+  bool build() => true;
+
+  void setEnabled(bool enabled) {
+    state = enabled;
+  }
+}
+
 class HeartRateMonitorController extends Notifier<HeartRateMonitorState> {
   List<HeartRateDevice> _devices = const <HeartRateDevice>[];
   var _disconnecting = false;
-  var _autoConnect = true;
   var _autoAttempted = false;
   String? _preferredId;
+
+  bool get _autoConnect => ref.read(strapAutoConnectProvider);
+
+  void setAutoConnect(bool enabled) {
+    ref.read(strapAutoConnectProvider.notifier).setEnabled(enabled);
+    if (!enabled) {
+      return;
+    }
+    _autoAttempted = false;
+    _beginAutoConnect();
+  }
 
   @override
   HeartRateMonitorState build() {
@@ -111,6 +136,7 @@ class HeartRateMonitorController extends Notifier<HeartRateMonitorState> {
       _preferredId = connected.id;
       try {
         await ref.read(lastStrapStoreProvider).write(connected.id);
+        ref.invalidate(lastStrapIdProvider);
       } on Object {
         // The link still works for this launch if the id cannot be stored.
       }
@@ -121,7 +147,7 @@ class HeartRateMonitorController extends Notifier<HeartRateMonitorState> {
 
   Future<void> disconnect() async {
     _disconnecting = true;
-    _autoConnect = false;
+    ref.read(strapAutoConnectProvider.notifier).setEnabled(false);
     try {
       await ref.read(heartRateRepositoryProvider).disconnect();
       _emit(HeartRateMonitorReady(devices: _devices));

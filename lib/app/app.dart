@@ -8,6 +8,7 @@ import 'package:fitness_challenge/features/app_update/presentation/app_update_co
 import 'package:fitness_challenge/features/backend/app_startup.dart';
 import 'package:fitness_challenge/features/backend/backend_providers.dart';
 import 'package:fitness_challenge/features/device/device_providers.dart';
+import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';
 import 'package:fitness_challenge/features/timer/data/training_runtime.dart';
 import 'package:fitness_challenge/features/timer/presentation/state/advanced_timer_controller.dart';
 import 'package:fitness_challenge/features/training_session/presentation/state/training_session_controller.dart';
@@ -55,6 +56,7 @@ class _FitnessChallengeAppState extends ConsumerState<FitnessChallengeApp>
     final router = _router ??= createAppRouter(
       refresh: ref.read(routerRefreshProvider),
       updateState: () => ref.read(appUpdateControllerProvider),
+      profileState: () => ref.read(athleteProfileProvider),
     );
     if (!_started) {
       _started = true;

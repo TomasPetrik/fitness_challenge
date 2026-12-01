@@ -7,6 +7,9 @@ import 'package:fitness_challenge/features/heart_rate_monitor/presentation/pages
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/pages/heart_rate_page.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/history/presentation/pages/training_history_page.dart';
+import 'package:fitness_challenge/features/profile/presentation/pages/onboarding_page.dart';
+import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';
+import 'package:fitness_challenge/features/standards/presentation/pages/standards_page.dart';
 import 'package:fitness_challenge/features/timer/presentation/pages/advanced_timer_page.dart';
 import 'package:fitness_challenge/features/training_session/presentation/pages/training_session_page.dart';
 import 'package:flutter/material.dart';
@@ -19,17 +22,29 @@ final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>(
 GoRouter createAppRouter({
   required Listenable refresh,
   required AppUpdateState Function() updateState,
+  required AthleteProfileState Function() profileState,
 }) {
   return GoRouter(
     navigatorKey: rootNavigatorKey,
     refreshListenable: refresh,
     redirect: (BuildContext context, GoRouterState state) {
-      final blocked = updateState() is AppUpdateRequired;
-      final onPage = state.matchedLocation == '/update-required';
+      final bool blocked = updateState() is AppUpdateRequired;
+      final bool onUpdate = state.matchedLocation == '/update-required';
       if (blocked) {
-        return onPage ? null : '/update-required';
+        return onUpdate ? null : '/update-required';
       }
-      if (onPage) {
+      final AthleteProfileState profile = profileState();
+      final bool onboarding = state.matchedLocation == '/onboarding';
+      final bool editing =
+          onboarding && state.uri.queryParameters['edit'] == '1';
+      final bool needsOnboarding =
+          profile is AthleteProfileLoading ||
+          profile is AthleteProfileNeeded ||
+          (profile is AthleteProfileReady && profile.profile.weightKg == null);
+      if (needsOnboarding) {
+        return onboarding ? null : '/onboarding';
+      }
+      if (onUpdate || (onboarding && !editing)) {
         return '/';
       }
       return null;
@@ -39,6 +54,14 @@ GoRouter createAppRouter({
         path: '/update-required',
         builder: (BuildContext context, GoRouterState state) {
           return const UpdateRequiredPage();
+        },
+      ),
+      GoRoute(
+        path: '/onboarding',
+        builder: (BuildContext context, GoRouterState state) {
+          return OnboardingPage(
+            editing: state.uri.queryParameters['edit'] == '1',
+          );
         },
       ),
       StatefulShellRoute(
@@ -110,6 +133,16 @@ GoRouter createAppRouter({
                     },
                   ),
                 ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: <RouteBase>[
+              GoRoute(
+                path: '/standards',
+                builder: (BuildContext context, GoRouterState state) {
+                  return const StandardsPage();
+                },
               ),
             ],
           ),

@@ -9,6 +9,10 @@ final class SavedTraining {
     required this.endedAt,
     required this.samples,
     this.exerciseReps = const <int?>[],
+    this.exerciseWeights = const <String>[],
+    this.exerciseSetReps = const <List<int?>>[],
+    this.emomCounts = const <int>[],
+    this.exerciseMoves = const <String>[],
     this.kind = TrainingKind.gold,
     this.deletedAt,
   });
@@ -21,6 +25,20 @@ final class SavedTraining {
   /// Repetitions for each EMOM exercise, in exercise order.
   /// A null entry means that exercise was left blank.
   final List<int?> exerciseReps;
+
+  /// Weight written for each strength lift, in exercise order.
+  /// An empty entry means that lift was left blank.
+  final List<String> exerciseWeights;
+
+  /// Repetitions in each set, one row per strength lift.
+  /// A null entry means that set was left blank.
+  final List<List<int?>> exerciseSetReps;
+
+  /// EMOM minutes of each exercise, in the same order as [exerciseReps].
+  final List<int> emomCounts;
+
+  /// Standard move name for each EMOM exercise, in the same order.
+  final List<String> exerciseMoves;
   final TrainingKind kind;
   final DateTime? deletedAt;
 
@@ -30,6 +48,17 @@ final class SavedTraining {
 
   bool get hasExerciseReps => exerciseReps.any((int? reps) => reps != null);
 
+  bool get hasExerciseWeights =>
+      exerciseWeights.any((String weight) => weight.trim().isNotEmpty);
+
+  bool get hasExerciseSetReps => exerciseSetReps.any(
+    (List<int?> sets) => sets.any((int? reps) => reps != null),
+  );
+
+  bool get hasEmomCounts => emomCounts.isNotEmpty;
+
+  bool get hasExerciseMoves => exerciseMoves.isNotEmpty;
+
   SavedTraining markDeleted(DateTime deletedAt) {
     return SavedTraining(
       id: id,
@@ -37,6 +66,10 @@ final class SavedTraining {
       endedAt: endedAt,
       samples: samples,
       exerciseReps: exerciseReps,
+      exerciseWeights: exerciseWeights,
+      exerciseSetReps: exerciseSetReps,
+      emomCounts: emomCounts,
+      exerciseMoves: exerciseMoves,
       kind: kind,
       deletedAt: deletedAt,
     );
@@ -69,6 +102,10 @@ final class SavedTraining {
     required DateTime endedAt,
     required List<HeartRateMeasurement> samples,
     List<int?> exerciseReps = const <int?>[],
+    List<String> exerciseWeights = const <String>[],
+    List<List<int?>> exerciseSetReps = const <List<int?>>[],
+    List<int> emomCounts = const <int>[],
+    List<String> exerciseMoves = const <String>[],
     TrainingKind kind = TrainingKind.gold,
   }) {
     return SavedTraining(
@@ -77,6 +114,12 @@ final class SavedTraining {
       endedAt: endedAt,
       samples: List<HeartRateMeasurement>.unmodifiable(samples),
       exerciseReps: List<int?>.unmodifiable(exerciseReps),
+      exerciseWeights: List<String>.unmodifiable(exerciseWeights),
+      exerciseSetReps: List<List<int?>>.unmodifiable(<List<int?>>[
+        for (final sets in exerciseSetReps) List<int?>.unmodifiable(sets),
+      ]),
+      emomCounts: List<int>.unmodifiable(emomCounts),
+      exerciseMoves: List<String>.unmodifiable(exerciseMoves),
       kind: kind,
     );
   }

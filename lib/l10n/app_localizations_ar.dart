@@ -112,11 +112,29 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String emomDetail(String standard) {
-    return 'تمرين واحد كل دقيقة، باستخدام تمارين $standard الستة.';
+    return 'تمرين واحد كل دقيقة، باستخدام تمارين $standard الستة. يبني تحمل العضلات.';
   }
 
   @override
-  String get emomSpec => '6 تمارين · دقيقة لكل تمرين';
+  String get emomSpec => '1-6 تمارين · دقيقة لكل تمرين';
+
+  @override
+  String get emomBadge => 'تحمل';
+
+  @override
+  String get durationStandard => '11-22 دقيقة';
+
+  @override
+  String get durationEmom => '30-60 دقيقة';
+
+  @override
+  String get durationCardio => '15-30 دقيقة';
+
+  @override
+  String get durationStrength => '90 دقيقة';
+
+  @override
+  String get durationSpeedFit => '1 دقيقة';
 
   @override
   String get sprintProtocol => 'بروتوكول السرعة';
@@ -125,7 +143,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get forTime => 'على الوقت';
 
   @override
-  String get speedFitDetail => 'بيربي، عقلة، واندفاع. عشرة تكرارات لكل منها.';
+  String get speedFitDetail =>
+      'اختبار سرعة. بيربي، عقلة، واندفاع. عشرة تكرارات لكل منها.';
 
   @override
   String get speedFitSpec => '3 تمارين · 10 تكرارات';
@@ -138,7 +157,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get cardioDetail =>
-      'جهود قصيرة قوية وراحة قصيرة لرفع اللياقة وVO2Max.';
+      'لتحسين اللياقة. جهود قصيرة قوية وراحة قصيرة من أجل VO2Max.';
 
   @override
   String get cardioSpec => '8 جولات · 0:45 / 0:15';
@@ -399,6 +418,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get difficultyHint => 'الصعوبة. الفترة الأطول أصعب.';
 
   @override
+  String get emomSetupTitle => 'إعداد EMOM';
+
+  @override
+  String get intervalSetupTitle => 'إعداد التدريب';
+
+  @override
+  String get rounds => 'الجولات';
+
+  @override
+  String get emomSetupStandard => 'المعيار';
+
+  @override
+  String get emomSet => 'تعيين';
+
+  @override
   String get exercises => 'التمارين';
 
   @override
@@ -507,7 +541,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get repetitions => 'التكرارات';
 
   @override
-  String get repetitionsHint => 'اكتب عدد التكرارات التي أديتها في كل تمرين.';
+  String get repetitionsHint =>
+      'اكتب عدد التكرارات التي أديتها في دقيقة واحدة من كل تمرين.';
 
   @override
   String exerciseNumber(int index) {
@@ -529,6 +564,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String emomRoundOf(int current, int total) {
     return 'EMOM $current من $total';
   }
+
+  @override
+  String roundOf(int current, int total) {
+    return 'الجولة $current من $total';
+  }
+
+  @override
+  String pauseAfterRound(int round) {
+    return 'استراحة بعد الجولة $round';
+  }
+
+  @override
+  String prepareRound(int round) {
+    return 'استعد للجولة $round';
+  }
+
+  @override
+  String get cardioSessionTitle => 'فترات الكارديو';
 
   @override
   String get workIntervalEffort => 'فترة العمل · أقصى جهد';
@@ -638,7 +691,469 @@ class AppLocalizationsAr extends AppLocalizations {
   String get historyLoad => 'توزيع الجهد';
 
   @override
+  String get tabStandards => 'المعايير';
+
+  @override
+  String get appBarStandards => 'المعايير';
+
+  @override
+  String get stdGoldChinTitle => 'عقلة بقبضة علوية';
+
+  @override
+  String get stdGoldChinBody =>
+      'البداية بمرفقين ممدودين وقبضة علوية بلا أرجحة. اسحب حتى يتجاوز الذقن العارضة ثم عد إلى المد الكامل.';
+
+  @override
+  String get stdGoldSquatPullTitle => 'قرفصاء وسحب';
+
+  @override
+  String get stdGoldSquatPullBody =>
+      'انزل في قرفصاء واسحب الكيتل بل إلى الصدر ثم عد إلى البداية.';
+
+  @override
+  String get stdGoldDipsTitle => 'غطس على المتوازي';
+
+  @override
+  String get stdGoldDipsBody =>
+      'على المتوازي انزل من مد المرفقين إلى 90° مع إبقاء الرجلين أمامًا. ثبّت لثانية ثم عد إلى المد.';
+
+  @override
+  String get stdGoldLungeTitle => 'اندفاع بالمشي';
+
+  @override
+  String get stdGoldLungeBody =>
+      'بار على الكتفين. اخطُ في اندفاع حتى تنثني الركبة نحو 90°.';
+
+  @override
+  String get stdGoldToesTitle => 'أصابع القدم إلى العارضة';
+
+  @override
+  String get stdGoldToesBody =>
+      'من التعلق بذراعين ممدودتين ارفع الرجلين حتى تلمس أصابع القدم العارضة ثم عد إلى المد.';
+
+  @override
+  String get stdGoldBurpeeTitle => 'بيربي وضغط';
+
+  @override
+  String get stdGoldBurpeeBody =>
+      'بيربي مع دامبلز ثم اضغطهما فوق الرأس إلى وضع الوقوف.';
+
+  @override
+  String get stdSilverRowTitle => 'سحب من الاستلقاء';
+
+  @override
+  String get stdSilverRowBody =>
+      'الجسم معلق. في الأسفل الذراعان ممدودتان وفي الأعلى يلمس الصدر العارضة.';
+
+  @override
+  String get stdSilverHexTitle => 'قرفصاء ببار سداسي';
+
+  @override
+  String get stdSilverHexBody =>
+      'قرفصاء ببار سداسي عليه من كل جهة قرصان بوزن 20 كغ.';
+
+  @override
+  String get stdSilverBenchTitle => 'غطس على المقعد';
+
+  @override
+  String get stdSilverBenchBody =>
+      'اليدان على المقعد والمرفقان ممدودان. انزل حتى يصلا إلى 90° ثم ادفع للأعلى.';
+
+  @override
+  String get stdSilverLungeTitle => 'اندفاع';
+
+  @override
+  String get stdSilverLungeBody =>
+      'أبقِ الدامبلز في اليدين وانزل في اندفاع حتى تنثني الركبة إلى 90°.';
+
+  @override
+  String get stdSilverSitTitle => 'جلوس بوزن';
+
+  @override
+  String get stdSilverSitBody =>
+      'قرص 10 كغ على الصدر. اجلس حتى يصبح الجذع عموديًا.';
+
+  @override
+  String get stdSilverSnatchTitle => 'خطف الكيتل بل';
+
+  @override
+  String get stdSilverSnatchBody =>
+      'ارفع كيتل بل واحدًا من الأرض إلى المد الكامل فوق الرأس.';
+
+  @override
+  String get stdBronzeChinTitle => 'عقلة بقبضة سفلية';
+
+  @override
+  String get stdBronzeChinBody =>
+      'قبضة سفلية. اسحب حتى يلمس الصدر العارضة. الكعبان على الأرض بلا أرجحة.';
+
+  @override
+  String get stdBronzeSquatTitle => 'قرفصاء بالكيتل بل';
+
+  @override
+  String get stdBronzeSquatBody =>
+      'انزل حتى يلمس الكيتل بل الأرض ثم عد إلى الوقوف.';
+
+  @override
+  String get stdBronzePushTitle => 'ضغط أرضي';
+
+  @override
+  String get stdBronzePushBody =>
+      'انزل مع إبعاد المرفقين حتى يصلا إلى 90° والجسم في خط مستقيم.';
+
+  @override
+  String get stdBronzeLungeTitle => 'اندفاع للخلف';
+
+  @override
+  String get stdBronzeLungeBody =>
+      'دامبل عند الصدر. اخطُ للخلف حتى تلمس الركبة الخلفية الأرض عند 90°.';
+
+  @override
+  String get stdBronzeSitTitle => 'جلوس';
+
+  @override
+  String get stdBronzeSitBody =>
+      'الركبتان والوركان عند 90°. اجلس والمس القدمين بكلتا اليدين.';
+
+  @override
+  String get stdBronzeSwingTitle => 'أرجحة الكيتل بل';
+
+  @override
+  String get stdBronzeSwingBody =>
+      'أرجح الكيتل بل من بين الرجلين إلى رفع كامل فوق الرأس.';
+
+  @override
+  String get stdStrengthChinTitle => 'عقلة بوزن';
+
+  @override
+  String get stdStrengthChinBody =>
+      'قبضة علوية مع قرص على الحزام. اسحب حتى يتجاوز الذقن العارضة ثم عد إلى مد المرفقين.';
+
+  @override
+  String get stdStrengthDipTitle => 'غطس بوزن';
+
+  @override
+  String get stdStrengthDipBody =>
+      'على المتوازي مع قرص على الحزام. انزل حتى يصل المرفقان إلى 90° ثم ادفع إلى المد.';
+
+  @override
+  String get stdStrengthDeadliftTitle => 'رفعة ميتة';
+
+  @override
+  String get stdStrengthDeadliftBody =>
+      'انحنِ وارفع البار من الأرض إلى الوقوف. أبقِ الظهر مستقيماً والبار قريباً من الساقين.';
+
+  @override
+  String get stdStrengthSquatTitle => 'قرفصاء';
+
+  @override
+  String get stdStrengthSquatBody =>
+      'البار على الكتفين. انزل حتى تهبط الوركان تحت الركبتين ثم عد إلى الوقوف.';
+
+  @override
+  String get categoryCompetition => 'محاكاة المنافسة';
+
+  @override
+  String get categoryStrength => 'إعداد القوة';
+
+  @override
+  String get categoryEndurance => 'إعداد التحمل';
+
+  @override
+  String get categorySprint => 'سبرنت قصير (قدرة انفجارية)';
+
+  @override
+  String get categoryConditioning => 'إعداد الكارديو';
+
+  @override
+  String get strengthTitle => 'تدريب القوة';
+
+  @override
+  String get strengthBadge => 'قوة قصوى';
+
+  @override
+  String get strengthMode => 'ثقيل';
+
+  @override
+  String get strengthDetail =>
+      'ثلاثة تمارين لبناء القوة القصوى والحفاظ عليها: عقلة، غطس، ورفعة ميتة أو قرفصاء.';
+
+  @override
+  String get strengthSpec => '3 تمارين · عقلة، غطس، رفعة ميتة أو قرفصاء';
+
+  @override
+  String get strengthInstructions =>
+      'ابنِ القوة القصوى وحافظ عليها. عقلة، غطس، ورفعة ميتة أو قرفصاء. استرح بقدر ما تحتاجه المجموعة الثقيلة التالية.';
+
+  @override
   String historyHighZones(int percent) {
     return '$percent% في Z4 / Z5';
+  }
+
+  @override
+  String get profileSection => 'الملف';
+
+  @override
+  String get onboardingInfo =>
+      'هذه البيانات مطلوبة لعرض القيم بشكل صحيح في التطبيق، مثل التدريبات وأقصى معدل لضربات القلب.';
+
+  @override
+  String get onboardingSex => 'الجنس';
+
+  @override
+  String get onboardingMale => 'ذكر';
+
+  @override
+  String get onboardingFemale => 'أنثى';
+
+  @override
+  String get onboardingLevel => 'مستوى التدريب';
+
+  @override
+  String get onboardingLevelHint =>
+      'يمكنك اختيار أكثر من مستوى. من الأسهل إلى الأصعب.';
+
+  @override
+  String get onboardingEasier => 'أسهل';
+
+  @override
+  String get onboardingMedium => 'متوسط';
+
+  @override
+  String get onboardingHarder => 'أصعب';
+
+  @override
+  String get onboardingMaxHrLabel => 'أقصى معدل لضربات القلب (نبضة/د)';
+
+  @override
+  String onboardingAgeRange(int min, int max) {
+    return 'أدخل عمرًا من $min إلى $max.';
+  }
+
+  @override
+  String get onboardingContinue => 'متابعة';
+
+  @override
+  String get onboardingSave => 'حفظ';
+
+  @override
+  String get onboardingSaveFailed => 'تعذر حفظ الملف.';
+
+  @override
+  String get bleModuleActive => 'وحدة BLE نشطة';
+
+  @override
+  String get rescan => 'أعد البحث';
+
+  @override
+  String get scanRadarTitle => 'البحث عن مستشعرات BLE';
+
+  @override
+  String get scanRadarBody => 'جارٍ البحث عن أحزمة النبض القريبة…';
+
+  @override
+  String get scanProtocol => 'البروتوكول: GATT HR';
+
+  @override
+  String get scanLive => 'بحث مباشر';
+
+  @override
+  String get lastStrapSection => 'آخر حزام مستخدم (جهاز محفوظ)';
+
+  @override
+  String get autoSync => 'مزامنة تلقائية';
+
+  @override
+  String get strapReady => 'جاهز للاتصال';
+
+  @override
+  String get connectSensor => 'توصيل المستشعر';
+
+  @override
+  String foundStraps(int count) {
+    return 'أجهزة BLE التي تم العثور عليها ($count)';
+  }
+
+  @override
+  String get liveSignal => 'إشارة مباشرة';
+
+  @override
+  String get bleHr => 'BLE HR';
+
+  @override
+  String signalDbm(int dbm) {
+    return '$dbm dBm';
+  }
+
+  @override
+  String strapId(String id) {
+    return 'المعرّف: $id';
+  }
+
+  @override
+  String get autoConnectTitle => 'اتصال تلقائي';
+
+  @override
+  String get autoConnectBody => 'توصيل الحزام المعروف تلقائيًا عند بدء التطبيق';
+
+  @override
+  String get strapInstructionsTitle => 'تعليمات المستشعر';
+
+  @override
+  String get strapInstructionsBody =>
+      'لقياس أدق، بلّل أقطاب الحزام بالماء وثبّت المستشعر أسفل الصدر مباشرة.';
+
+  @override
+  String get strapInstructionsSupport =>
+      'يدعم التطبيق مستشعرات Bluetooth Low Energy (BLE) القياسية بملف Heart Rate.';
+
+  @override
+  String get strapFooterProfile => 'ملف Heart Rate القياسي';
+
+  @override
+  String get savedStrapWaiting => 'بانتظار الإشارة';
+
+  @override
+  String get savedStrapName => 'حزام محفوظ';
+
+  @override
+  String get strengthSetupTitle => 'إعداد تدريب القوة';
+
+  @override
+  String get strengthSets => 'مجموعات';
+
+  @override
+  String get strengthReps => '3-5 تكرارات';
+
+  @override
+  String get restBetweenSets => 'راحة بين المجموعات';
+
+  @override
+  String strengthSetOf(int current, int total) {
+    return 'مجموعة $current من $total';
+  }
+
+  @override
+  String pauseAfterSet(int set) {
+    return 'استراحة بعد المجموعة $set';
+  }
+
+  @override
+  String prepareSet(int set) {
+    return 'استعد للمجموعة $set';
+  }
+
+  @override
+  String get doneSet => 'المجموعة اكتملت';
+
+  @override
+  String get skipRest => 'تخطي الراحة';
+
+  @override
+  String get weightsTitle => 'الأوزان';
+
+  @override
+  String get weightsHint => 'اكتب الوزن والتكرارات في كل مجموعة.';
+
+  @override
+  String get weightUnit => 'كغ';
+
+  @override
+  String get saveWeights => 'حفظ الأوزان';
+
+  @override
+  String exerciseWeightLine(int index, String weight) {
+    return 'التمرين $index: $weight';
+  }
+
+  @override
+  String strengthSetArrow(int from, int to) {
+    return 'مجموعة $from → $to';
+  }
+
+  @override
+  String get cardioActivity => 'النشاط';
+
+  @override
+  String get cardioAirBike => 'دراجة هوائية';
+
+  @override
+  String get cardioSkiErg => 'SkiErg';
+
+  @override
+  String get cardioRowing => 'تجديف';
+
+  @override
+  String get cardioRunning => 'جري';
+
+  @override
+  String get cardioBike => 'دراجة';
+
+  @override
+  String get cardioCrossCountry => 'تزلج ريفي';
+
+  @override
+  String get cardioJumpRope => 'نط الحبل';
+
+  @override
+  String get units => 'الوحدات';
+
+  @override
+  String get metric => 'متري';
+
+  @override
+  String get imperial => 'إمبراطوري';
+
+  @override
+  String onboardingWeight(String unit) {
+    return 'الوزن ($unit)';
+  }
+
+  @override
+  String onboardingWeightRange(int min, int max, String unit) {
+    return 'أدخل وزنًا من $min إلى $max $unit.';
+  }
+
+  @override
+  String caloriesValue(int kcal) {
+    return '$kcal kcal';
+  }
+
+  @override
+  String get historyCalories => 'السعرات';
+
+  @override
+  String get chartFullScreen => 'ملء الشاشة';
+
+  @override
+  String get chartClose => 'إغلاق';
+
+  @override
+  String get detailHeartCourse => 'معدل النبض';
+
+  @override
+  String get detailZones => 'توزيع المناطق';
+
+  @override
+  String get detailReps => 'التكرارات';
+
+  @override
+  String get detailOutput => 'الأداء';
+
+  @override
+  String get detailOutputHint => 'تكرارات الدقيقة × EMOM';
+
+  @override
+  String get detailDuration => 'المدة';
+
+  @override
+  String get detailMaxHeart => 'أقصى نبض';
+
+  @override
+  String get detailTotal => 'المجموع';
+
+  @override
+  String detailZoneRange(int zone, int low, int high) {
+    return 'Z$zone ($low–$high)';
   }
 }

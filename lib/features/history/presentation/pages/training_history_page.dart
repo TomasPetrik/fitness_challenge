@@ -2,13 +2,12 @@ import 'dart:async';
 
 import 'package:fitness_challenge/app/theme/glass_bar.dart';
 import 'package:fitness_challenge/features/backend/backend_providers.dart';
-import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_profile.dart';
 import 'package:fitness_challenge/features/history/data/training_history_sync.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/history/history_providers.dart';
 import 'package:fitness_challenge/features/history/presentation/widgets/history_training_card.dart';
+import 'package:fitness_challenge/features/history/presentation/widgets/training_detail_view.dart';
 import 'package:fitness_challenge/features/history/presentation/widgets/training_export_menu.dart';
-import 'package:fitness_challenge/features/training_session/presentation/widgets/training_summary_chart.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -148,6 +147,7 @@ class TrainingHistoryDetailPage extends ConsumerWidget {
         darkTitle: l10n.appBarDetail,
         lightTitle: l10n.appBarDetail,
         showCrest: false,
+        showProfile: false,
         actions: <Widget>[
           if (saved != null) ...<Widget>[
             IconButton(
@@ -168,37 +168,7 @@ class TrainingHistoryDetailPage extends ConsumerWidget {
           if (saved == null) {
             return Center(child: Text(l10n.trainingMissing));
           }
-          return ListView(
-            padding: glassContentPadding(context, const EdgeInsets.all(16)),
-            children: <Widget>[
-              Text(saved.name),
-              Text(l10n.timeValue(_clock(saved.duration))),
-              Text(
-                l10n.averageMax(
-                  '${saved.averageBpm ?? '--'}',
-                  '${saved.maxBpm ?? '--'}',
-                ),
-              ),
-              if (saved.hasExerciseReps) ...<Widget>[
-                const SizedBox(height: 8),
-                for (var index = 0; index < saved.exerciseReps.length; index++)
-                  if (saved.exerciseReps[index] != null)
-                    Text(
-                      l10n.exerciseRepsLine(
-                        index + 1,
-                        saved.exerciseReps[index]!,
-                      ),
-                    ),
-              ],
-              const SizedBox(height: 12),
-              TrainingSummaryChart(
-                samples: saved.samples,
-                zones: ref.watch(heartRateZonesProvider),
-                startedAt: saved.startedAt,
-                endedAt: saved.endedAt,
-              ),
-            ],
-          );
+          return TrainingDetailView(training: saved);
         },
       ),
     );
@@ -239,11 +209,4 @@ Future<void> _deleteTraining(
   if (context.mounted) {
     context.pop();
   }
-}
-
-String _clock(Duration duration) {
-  final hours = duration.inHours;
-  final minutes = duration.inMinutes.remainder(60).toString().padLeft(2, '0');
-  final seconds = duration.inSeconds.remainder(60).toString().padLeft(2, '0');
-  return '$hours:$minutes:$seconds';
 }

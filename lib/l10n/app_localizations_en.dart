@@ -112,11 +112,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String emomDetail(String standard) {
-    return 'One exercise every minute, using the six $standard exercises.';
+    return 'One exercise every minute, using the six $standard exercises. Builds muscular endurance.';
   }
 
   @override
-  String get emomSpec => '6 exercises · 1:00 each';
+  String get emomSpec => '1-6 exercises · 1:00 each';
+
+  @override
+  String get emomBadge => 'Endurance';
+
+  @override
+  String get durationStandard => '11-22 min';
+
+  @override
+  String get durationEmom => '30-60 min';
+
+  @override
+  String get durationCardio => '15-30 min';
+
+  @override
+  String get durationStrength => '90 min';
+
+  @override
+  String get durationSpeedFit => '1 min';
 
   @override
   String get sprintProtocol => 'Sprint protocol';
@@ -126,7 +144,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get speedFitDetail =>
-      'Burpees, pull-ups, and lunges. Ten repetitions each.';
+      'A speed test. Burpees, pull-ups, and lunges. Ten repetitions each.';
 
   @override
   String get speedFitSpec => '3 exercises · 10 reps';
@@ -139,7 +157,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cardioDetail =>
-      'Short hard efforts and brief recoveries to raise conditioning and VO2Max.';
+      'Improves conditioning. Short hard efforts and brief recoveries for VO2Max.';
 
   @override
   String get cardioSpec => '8 rounds · 0:45 / 0:15';
@@ -403,6 +421,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get difficultyHint => 'Difficulty. A longer interval is harder.';
 
   @override
+  String get emomSetupTitle => 'Set up EMOM';
+
+  @override
+  String get intervalSetupTitle => 'Set up training';
+
+  @override
+  String get rounds => 'Rounds';
+
+  @override
+  String get emomSetupStandard => 'Standard';
+
+  @override
+  String get emomSet => 'Set';
+
+  @override
   String get exercises => 'Exercises';
 
   @override
@@ -514,7 +547,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get repetitionsHint =>
-      'Write how many repetitions you did in each exercise.';
+      'Write how many repetitions you managed in one minute of each exercise.';
 
   @override
   String exerciseNumber(int index) {
@@ -536,6 +569,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String emomRoundOf(int current, int total) {
     return 'EMOM $current of $total';
   }
+
+  @override
+  String roundOf(int current, int total) {
+    return 'Round $current of $total';
+  }
+
+  @override
+  String pauseAfterRound(int round) {
+    return 'Pause after round $round';
+  }
+
+  @override
+  String prepareRound(int round) {
+    return 'Get ready for round $round';
+  }
+
+  @override
+  String get cardioSessionTitle => 'Cardio intervals';
 
   @override
   String get workIntervalEffort => 'Work interval · maximum effort';
@@ -646,7 +697,470 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyLoad => 'Load distribution';
 
   @override
+  String get tabStandards => 'Standards';
+
+  @override
+  String get appBarStandards => 'Standards';
+
+  @override
+  String get stdGoldChinTitle => 'Chin-ups';
+
+  @override
+  String get stdGoldChinBody =>
+      'Elbows start fully extended in a pronated grip, with no swing. Pull until the chin clears the bar, then return to full extension.';
+
+  @override
+  String get stdGoldSquatPullTitle => 'Squat and pull';
+
+  @override
+  String get stdGoldSquatPullBody =>
+      'Squat and pull the kettlebell to the chest, then return to the start.';
+
+  @override
+  String get stdGoldDipsTitle => 'Dips';
+
+  @override
+  String get stdGoldDipsBody =>
+      'On parallel bars, lower from full elbow extension to a 90° bend with the legs kept forward. Hold for a second, then return to full extension.';
+
+  @override
+  String get stdGoldLungeTitle => 'Walking lunges';
+
+  @override
+  String get stdGoldLungeBody =>
+      'With a barbell on the shoulders, step into lunges until the knee bends to about 90°.';
+
+  @override
+  String get stdGoldToesTitle => 'Toes to bar';
+
+  @override
+  String get stdGoldToesBody =>
+      'From a dead hang with straight arms, lift the legs until the toes touch the bar, then return to full extension.';
+
+  @override
+  String get stdGoldBurpeeTitle => 'Burpee press';
+
+  @override
+  String get stdGoldBurpeeBody =>
+      'Perform a burpee with dumbbells and press them overhead to standing.';
+
+  @override
+  String get stdSilverRowTitle => 'Lying pull-ups';
+
+  @override
+  String get stdSilverRowBody =>
+      'The body stays suspended. Arms are straight at the bottom and the chest touches the bar at the top.';
+
+  @override
+  String get stdSilverHexTitle => 'Hex-bar squats';
+
+  @override
+  String get stdSilverHexBody =>
+      'Squat with a hex bar loaded with two 20 kg plates on each side.';
+
+  @override
+  String get stdSilverBenchTitle => 'Bench dips';
+
+  @override
+  String get stdSilverBenchBody =>
+      'Hands on a bench, elbows straight. Lower until the elbows reach 90°, then press back up.';
+
+  @override
+  String get stdSilverLungeTitle => 'Lunges';
+
+  @override
+  String get stdSilverLungeBody =>
+      'Hold the dumbbells without putting them down and lunge to a 90° knee bend.';
+
+  @override
+  String get stdSilverSitTitle => 'Weighted sit-ups';
+
+  @override
+  String get stdSilverSitBody =>
+      'Hold a 10 kg plate on the chest and sit up until the trunk is upright.';
+
+  @override
+  String get stdSilverSnatchTitle => 'Kettlebell snatch';
+
+  @override
+  String get stdSilverSnatchBody =>
+      'Lift one kettlebell from the ground to full extension overhead.';
+
+  @override
+  String get stdBronzeChinTitle => 'Chin-ups';
+
+  @override
+  String get stdBronzeChinBody =>
+      'Supine grip. Pull until the chest touches the bar. Heels stay on the ground and the body does not swing.';
+
+  @override
+  String get stdBronzeSquatTitle => 'Kettlebell squat';
+
+  @override
+  String get stdBronzeSquatBody =>
+      'Squat until the kettlebell touches the ground, then return to standing.';
+
+  @override
+  String get stdBronzePushTitle => 'Push-ups';
+
+  @override
+  String get stdBronzePushBody =>
+      'Lower with the elbows flared until they reach 90°, keeping a straight body line.';
+
+  @override
+  String get stdBronzeLungeTitle => 'Reverse lunges';
+
+  @override
+  String get stdBronzeLungeBody =>
+      'Hold a dumbbell at the chest. Step back until the rear knee touches the ground at 90°.';
+
+  @override
+  String get stdBronzeSitTitle => 'Sit-ups';
+
+  @override
+  String get stdBronzeSitBody =>
+      'Knees and hips stay at 90°. Sit up and touch the feet with both hands.';
+
+  @override
+  String get stdBronzeSwingTitle => 'Kettlebell swing';
+
+  @override
+  String get stdBronzeSwingBody =>
+      'Swing the kettlebell from between the legs to a full raise overhead.';
+
+  @override
+  String get stdStrengthChinTitle => 'Weighted pull-ups';
+
+  @override
+  String get stdStrengthChinBody =>
+      'A pronated pull-up with added weight. Start from a full hang and pull until the chin clears the bar.';
+
+  @override
+  String get stdStrengthDipTitle => 'Weighted dips';
+
+  @override
+  String get stdStrengthDipBody =>
+      'A dip with added weight. Lower until the shoulders pass the elbows, then press back to locked arms.';
+
+  @override
+  String get stdStrengthDeadliftTitle => 'Deadlift';
+
+  @override
+  String get stdStrengthDeadliftBody =>
+      'Lift the bar from the floor to a standing lockout with a flat back, then lower it under control.';
+
+  @override
+  String get stdStrengthSquatTitle => 'Barbell squat';
+
+  @override
+  String get stdStrengthSquatBody =>
+      'Squat until the hips pass the knees, then stand back up with the bar on the shoulders.';
+
+  @override
+  String get categoryCompetition => 'Competition simulation';
+
+  @override
+  String get categoryStrength => 'Strength preparation';
+
+  @override
+  String get categoryEndurance => 'Endurance preparation';
+
+  @override
+  String get categorySprint => 'Short sprint (power)';
+
+  @override
+  String get categoryConditioning => 'Cardio conditioning';
+
+  @override
+  String get strengthTitle => 'Strength';
+
+  @override
+  String get strengthBadge => 'Max strength';
+
+  @override
+  String get strengthMode => 'Heavy';
+
+  @override
+  String get strengthDetail =>
+      'Three lifts to build and keep maximum strength: a pull-up, a dip, and a deadlift or squat.';
+
+  @override
+  String get strengthSpec => '3 exercises · pull-up, dip, deadlift or squat';
+
+  @override
+  String get strengthInstructions =>
+      'Build and keep maximum strength. Pull-up, dip, and a deadlift or squat. Rest as long as the next heavy set needs.';
+
+  @override
   String historyHighZones(int percent) {
     return '$percent% in Z4 / Z5';
+  }
+
+  @override
+  String get profileSection => 'Profile';
+
+  @override
+  String get onboardingInfo =>
+      'These details are required so the app can show the right values, such as your trainings and your maximum heart rate.';
+
+  @override
+  String get onboardingSex => 'Sex';
+
+  @override
+  String get onboardingMale => 'Male';
+
+  @override
+  String get onboardingFemale => 'Female';
+
+  @override
+  String get onboardingLevel => 'Training level';
+
+  @override
+  String get onboardingLevelHint =>
+      'Choose one or more. Ordered from easier to harder.';
+
+  @override
+  String get onboardingEasier => 'Easier';
+
+  @override
+  String get onboardingMedium => 'Medium';
+
+  @override
+  String get onboardingHarder => 'Harder';
+
+  @override
+  String get onboardingMaxHrLabel => 'Maximum heart rate (bpm)';
+
+  @override
+  String onboardingAgeRange(int min, int max) {
+    return 'Enter an age from $min to $max.';
+  }
+
+  @override
+  String get onboardingContinue => 'Continue';
+
+  @override
+  String get onboardingSave => 'Save';
+
+  @override
+  String get onboardingSaveFailed => 'The profile could not be saved.';
+
+  @override
+  String get bleModuleActive => 'BLE module active';
+
+  @override
+  String get rescan => 'Scan again';
+
+  @override
+  String get scanRadarTitle => 'Searching for BLE sensors';
+
+  @override
+  String get scanRadarBody => 'Scanning for heart-rate straps nearby…';
+
+  @override
+  String get scanProtocol => 'Protocol: GATT HR';
+
+  @override
+  String get scanLive => 'Live scan';
+
+  @override
+  String get lastStrapSection => 'Last used strap (saved device)';
+
+  @override
+  String get autoSync => 'Auto-sync';
+
+  @override
+  String get strapReady => 'Ready to connect';
+
+  @override
+  String get connectSensor => 'Connect sensor';
+
+  @override
+  String foundStraps(int count) {
+    return 'Found BLE devices ($count)';
+  }
+
+  @override
+  String get liveSignal => 'Live signal';
+
+  @override
+  String get bleHr => 'BLE HR';
+
+  @override
+  String signalDbm(int dbm) {
+    return '$dbm dBm';
+  }
+
+  @override
+  String strapId(String id) {
+    return 'ID: $id';
+  }
+
+  @override
+  String get autoConnectTitle => 'Automatic connection';
+
+  @override
+  String get autoConnectBody =>
+      'Connect a known strap automatically when the app starts';
+
+  @override
+  String get strapInstructionsTitle => 'Strap instructions';
+
+  @override
+  String get strapInstructionsBody =>
+      'For an accurate reading, wet the strap electrodes and fasten the sensor just below the chest.';
+
+  @override
+  String get strapInstructionsSupport =>
+      'The app supports standard Bluetooth Low Energy (BLE) sensors with the Heart Rate profile.';
+
+  @override
+  String get strapFooterProfile => 'Standard Heart Rate profile';
+
+  @override
+  String get savedStrapWaiting => 'Waiting for a signal';
+
+  @override
+  String get savedStrapName => 'Saved strap';
+
+  @override
+  String get strengthSetupTitle => 'Set up strength';
+
+  @override
+  String get strengthSets => 'Sets';
+
+  @override
+  String get strengthReps => '3-5 reps';
+
+  @override
+  String get restBetweenSets => 'Rest between sets';
+
+  @override
+  String strengthSetOf(int current, int total) {
+    return 'Set $current of $total';
+  }
+
+  @override
+  String pauseAfterSet(int set) {
+    return 'Pause after set $set';
+  }
+
+  @override
+  String prepareSet(int set) {
+    return 'Get ready for set $set';
+  }
+
+  @override
+  String get doneSet => 'Done set';
+
+  @override
+  String get skipRest => 'Skip rest';
+
+  @override
+  String get weightsTitle => 'Weights';
+
+  @override
+  String get weightsHint => 'Write the weight and the reps in each set.';
+
+  @override
+  String get weightUnit => 'kg';
+
+  @override
+  String get saveWeights => 'Save weights';
+
+  @override
+  String exerciseWeightLine(int index, String weight) {
+    return 'Lift $index: $weight';
+  }
+
+  @override
+  String strengthSetArrow(int from, int to) {
+    return 'Set $from → $to';
+  }
+
+  @override
+  String get cardioActivity => 'Activity';
+
+  @override
+  String get cardioAirBike => 'Air bike';
+
+  @override
+  String get cardioSkiErg => 'SkiErg';
+
+  @override
+  String get cardioRowing => 'Rowing';
+
+  @override
+  String get cardioRunning => 'Running';
+
+  @override
+  String get cardioBike => 'Bike';
+
+  @override
+  String get cardioCrossCountry => 'Cross-country skiing';
+
+  @override
+  String get cardioJumpRope => 'Jump rope';
+
+  @override
+  String get units => 'Units';
+
+  @override
+  String get metric => 'Metric';
+
+  @override
+  String get imperial => 'Imperial';
+
+  @override
+  String onboardingWeight(String unit) {
+    return 'Weight ($unit)';
+  }
+
+  @override
+  String onboardingWeightRange(int min, int max, String unit) {
+    return 'Enter a weight from $min to $max $unit.';
+  }
+
+  @override
+  String caloriesValue(int kcal) {
+    return '$kcal kcal';
+  }
+
+  @override
+  String get historyCalories => 'Calories';
+
+  @override
+  String get chartFullScreen => 'Full screen';
+
+  @override
+  String get chartClose => 'Close';
+
+  @override
+  String get detailHeartCourse => 'Heart rate';
+
+  @override
+  String get detailZones => 'Time in zones';
+
+  @override
+  String get detailReps => 'Repetitions';
+
+  @override
+  String get detailOutput => 'Output';
+
+  @override
+  String get detailOutputHint => 'Repetitions in one minute × EMOMs';
+
+  @override
+  String get detailDuration => 'Duration';
+
+  @override
+  String get detailMaxHeart => 'Max HR';
+
+  @override
+  String get detailTotal => 'Total';
+
+  @override
+  String detailZoneRange(int zone, int low, int high) {
+    return 'Z$zone ($low–$high)';
   }
 }

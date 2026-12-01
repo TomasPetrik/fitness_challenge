@@ -47,6 +47,8 @@ class TrainingSessionController extends Notifier<TrainingSessionState> {
   Future<void> stop({
     int exerciseCount = 0,
     TrainingKind kind = TrainingKind.gold,
+    List<int> emomCounts = const <int>[],
+    List<String> exerciseMoves = const <String>[],
   }) async {
     final current = state;
     if (current is! TrainingSessionRecording) {
@@ -59,6 +61,8 @@ class TrainingSessionController extends Notifier<TrainingSessionState> {
       startedAt: current.startedAt,
       endedAt: endedAt,
       samples: current.samples,
+      emomCounts: emomCounts,
+      exerciseMoves: exerciseMoves,
       kind: kind,
     );
     await ref.read(trainingHistoryRepositoryProvider).save(saved);
@@ -68,6 +72,8 @@ class TrainingSessionController extends Notifier<TrainingSessionState> {
       endedAt: endedAt,
       samples: current.samples,
       exerciseCount: exerciseCount,
+      emomCounts: List<int>.unmodifiable(emomCounts),
+      exerciseMoves: List<String>.unmodifiable(exerciseMoves),
       kind: kind,
     );
   }
@@ -82,6 +88,28 @@ class TrainingSessionController extends Notifier<TrainingSessionState> {
       endedAt: current.endedAt,
       samples: current.samples,
       exerciseReps: exerciseReps,
+      emomCounts: current.emomCounts,
+      exerciseMoves: current.exerciseMoves,
+      kind: current.kind,
+    );
+    await ref.read(trainingHistoryRepositoryProvider).save(saved);
+    ref.invalidate(trainingHistoryProvider);
+  }
+
+  Future<void> saveExerciseWeights(
+    List<String> exerciseWeights,
+    List<List<int?>> exerciseSetReps,
+  ) async {
+    final current = state;
+    if (current is! TrainingSessionFinished) {
+      return;
+    }
+    final saved = SavedTraining.recorded(
+      startedAt: current.startedAt,
+      endedAt: current.endedAt,
+      samples: current.samples,
+      exerciseWeights: exerciseWeights,
+      exerciseSetReps: exerciseSetReps,
       kind: current.kind,
     );
     await ref.read(trainingHistoryRepositoryProvider).save(saved);

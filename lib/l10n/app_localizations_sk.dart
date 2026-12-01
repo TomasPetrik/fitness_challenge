@@ -112,11 +112,29 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String emomDetail(String standard) {
-    return 'Každú minútu jeden cvik, šesť cvikov úrovne $standard.';
+    return 'Každú minútu jeden cvik, šesť cvikov úrovne $standard. Buduje svalovú vytrvalosť.';
   }
 
   @override
-  String get emomSpec => '6 cvikov · 1:00 každý';
+  String get emomSpec => '1-6 cvikov · 1:00 každý';
+
+  @override
+  String get emomBadge => 'Vytrvalosť';
+
+  @override
+  String get durationStandard => '11-22 min';
+
+  @override
+  String get durationEmom => '30-60 min';
+
+  @override
+  String get durationCardio => '15-30 min';
+
+  @override
+  String get durationStrength => '90 min';
+
+  @override
+  String get durationSpeedFit => '1 min';
 
   @override
   String get sprintProtocol => 'Šprintový protokol';
@@ -126,7 +144,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get speedFitDetail =>
-      'Angličáky, zhyby a výpady. Desať opakovaní z každého.';
+      'Test rýchlosti. Angličáky, zhyby a výpady. Desať opakovaní z každého.';
 
   @override
   String get speedFitSpec => '3 cviky · 10 opakovaní';
@@ -139,7 +157,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get cardioDetail =>
-      'Krátke tvrdé úseky a krátky oddych na kondíciu a VO2Max.';
+      'Na zlepšenie kondície. Krátke tvrdé úseky a krátky oddych pre VO2Max.';
 
   @override
   String get cardioSpec => '8 kôl · 0:45 / 0:15';
@@ -403,6 +421,21 @@ class AppLocalizationsSk extends AppLocalizations {
   String get difficultyHint => 'Náročnosť. Dlhší interval je ťažší.';
 
   @override
+  String get emomSetupTitle => 'Nastav EMOM';
+
+  @override
+  String get intervalSetupTitle => 'Nastav tréning';
+
+  @override
+  String get rounds => 'Kolá';
+
+  @override
+  String get emomSetupStandard => 'Štandard';
+
+  @override
+  String get emomSet => 'Nastav';
+
+  @override
   String get exercises => 'Cviky';
 
   @override
@@ -514,7 +547,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get repetitionsHint =>
-      'Napíš, koľko opakovaní si spravil v každom cviku.';
+      'Napíš, koľko opakovaní si zvládol za jednu minútu každého cviku.';
 
   @override
   String exerciseNumber(int index) {
@@ -536,6 +569,24 @@ class AppLocalizationsSk extends AppLocalizations {
   String emomRoundOf(int current, int total) {
     return 'EMOM $current z $total';
   }
+
+  @override
+  String roundOf(int current, int total) {
+    return 'Kolo $current z $total';
+  }
+
+  @override
+  String pauseAfterRound(int round) {
+    return 'Pauza po kole $round';
+  }
+
+  @override
+  String prepareRound(int round) {
+    return 'Priprav sa na kolo $round';
+  }
+
+  @override
+  String get cardioSessionTitle => 'Kardio intervaly';
 
   @override
   String get workIntervalEffort => 'Pracovný interval · maximálne úsilie';
@@ -645,7 +696,470 @@ class AppLocalizationsSk extends AppLocalizations {
   String get historyLoad => 'Distribúcia záťaže';
 
   @override
+  String get tabStandards => 'Štandardy';
+
+  @override
+  String get appBarStandards => 'Štandardy';
+
+  @override
+  String get stdGoldChinTitle => 'Zhyby nadhmatom';
+
+  @override
+  String get stdGoldChinBody =>
+      'Štart s úplne vystretými lakťami a nadhmatom, bez švihu. Prítah, kým brada neprejde nad hrazdu, a návrat do vystretia.';
+
+  @override
+  String get stdGoldSquatPullTitle => 'Drep a príťah';
+
+  @override
+  String get stdGoldSquatPullBody =>
+      'Drep a príťah kettlebellu k hrudi, potom návrat do štartu.';
+
+  @override
+  String get stdGoldDipsTitle => 'Dipy';
+
+  @override
+  String get stdGoldDipsBody =>
+      'Na bradlách z úplného vystretia lakťov dole do 90° s nohami vpredu. Sekundová výdrž a návrat do vystretia.';
+
+  @override
+  String get stdGoldLungeTitle => 'Výpady v chôdzi';
+
+  @override
+  String get stdGoldLungeBody =>
+      'S činkou na pleciach krok do výpadu, kým koleno nie je asi v 90°.';
+
+  @override
+  String get stdGoldToesTitle => 'Špičky na hrazdu';
+
+  @override
+  String get stdGoldToesBody =>
+      'Z visu s vystretými rukami zdvih nôh, kým sa špičky nedotknú hrazdy, a návrat do vystretia.';
+
+  @override
+  String get stdGoldBurpeeTitle => 'Angličák a tlak';
+
+  @override
+  String get stdGoldBurpeeBody =>
+      'Angličák s jednoručkami a vytlačenie nad hlavu do stoja.';
+
+  @override
+  String get stdSilverRowTitle => 'Príťahy v ľahu';
+
+  @override
+  String get stdSilverRowBody =>
+      'Telo visí. Dole sú ruky vystreté, hore sa hrudník dotkne tyče.';
+
+  @override
+  String get stdSilverHexTitle => 'Drepy s hex osou';
+
+  @override
+  String get stdSilverHexBody =>
+      'Drep s hex osou, na ktorej sú z každej strany dve 20 kg kotúče.';
+
+  @override
+  String get stdSilverBenchTitle => 'Dipy na lavičke';
+
+  @override
+  String get stdSilverBenchBody =>
+      'Ruky na lavičke, lakte vystreté. Dole, kým lakte nie sú v 90°, a vytlačenie späť.';
+
+  @override
+  String get stdSilverLungeTitle => 'Výpady';
+
+  @override
+  String get stdSilverLungeBody =>
+      'Jednoručky sa nekladú na zem. Výpad s kolenom v 90°.';
+
+  @override
+  String get stdSilverSitTitle => 'Sed-ľah so záťažou';
+
+  @override
+  String get stdSilverSitBody =>
+      '10 kg kotúč na hrudi. Sed-ľah, kým trup nie je zvislo.';
+
+  @override
+  String get stdSilverSnatchTitle => 'Trh kettlebellom';
+
+  @override
+  String get stdSilverSnatchBody =>
+      'Jeden kettlebell zo zeme až do úplného vystretia nad hlavu.';
+
+  @override
+  String get stdBronzeChinTitle => 'Zhyby podhmatom';
+
+  @override
+  String get stdBronzeChinBody =>
+      'Podhmat. Prítah, kým sa hrudník nedotkne hrazdy. Päty ostávajú na zemi, bez švihu.';
+
+  @override
+  String get stdBronzeSquatTitle => 'Drep s kettlebellom';
+
+  @override
+  String get stdBronzeSquatBody =>
+      'Drep, kým sa kettlebell nedotkne zeme, a návrat do stoja.';
+
+  @override
+  String get stdBronzePushTitle => 'Kliky';
+
+  @override
+  String get stdBronzePushBody =>
+      'Dole s lakťami od tela, kým nie sú v 90°. Telo ostáva v priamke.';
+
+  @override
+  String get stdBronzeLungeTitle => 'Výpady vzad';
+
+  @override
+  String get stdBronzeLungeBody =>
+      'Jednoručka pri hrudi. Krok vzad, kým sa zadné koleno nedotkne zeme v 90°.';
+
+  @override
+  String get stdBronzeSitTitle => 'Sed-ľah';
+
+  @override
+  String get stdBronzeSitBody =>
+      'Kolená a bedrá v 90°. Sed-ľah a dotyk chodidiel oboma rukami.';
+
+  @override
+  String get stdBronzeSwingTitle => 'Švih kettlebellom';
+
+  @override
+  String get stdBronzeSwingBody =>
+      'Švih kettlebellu spomedzi nôh až do úplného zdvihu nad hlavu.';
+
+  @override
+  String get stdStrengthChinTitle => 'Zhyby so záťažou';
+
+  @override
+  String get stdStrengthChinBody =>
+      'Nadhmat s kotúčom na opasku. Prítah, kým brada neprejde nad hrazdu, a návrat do vystretých lakťov.';
+
+  @override
+  String get stdStrengthDipTitle => 'Dipy so záťažou';
+
+  @override
+  String get stdStrengthDipBody =>
+      'Na bradlách s kotúčom na opasku. Dole, kým lakte nie sú v 90°, a vytlačenie do vystretia.';
+
+  @override
+  String get stdStrengthDeadliftTitle => 'Mŕtvy ťah';
+
+  @override
+  String get stdStrengthDeadliftBody =>
+      'Predklon a zdvih tyče zo zeme do stoja. Chrbát ostáva rovný a tyč ide tesne pri nohách.';
+
+  @override
+  String get stdStrengthSquatTitle => 'Drep';
+
+  @override
+  String get stdStrengthSquatBody =>
+      'Tyč na pleciach. Drep, kým boky neklesnú pod kolená, a návrat do stoja.';
+
+  @override
+  String get categoryCompetition => 'Simulácia súťaže';
+
+  @override
+  String get categoryStrength => 'Silová príprava';
+
+  @override
+  String get categoryEndurance => 'Vytrvalostná príprava';
+
+  @override
+  String get categorySprint => 'Krátky sprint (výbušnosť)';
+
+  @override
+  String get categoryConditioning => 'Kondičná príprava';
+
+  @override
+  String get strengthTitle => 'Silový tréning';
+
+  @override
+  String get strengthBadge => 'Maximálna sila';
+
+  @override
+  String get strengthMode => 'Ťažko';
+
+  @override
+  String get strengthDetail =>
+      'Tri cviky na budovanie a udržiavanie maximálnej sily: zhyb, dip a mŕtvy ťah alebo drep.';
+
+  @override
+  String get strengthSpec => '3 cviky · zhyb, dip, mŕtvy ťah alebo drep';
+
+  @override
+  String get strengthInstructions =>
+      'Buduj a udržiavaj maximálnu silu. Zhyb, dip a mŕtvy ťah alebo drep. Oddychuj tak dlho, ako potrebuje ďalšia ťažká séria.';
+
+  @override
   String historyHighZones(int percent) {
     return '$percent% v Z4 / Z5';
+  }
+
+  @override
+  String get profileSection => 'Profil';
+
+  @override
+  String get onboardingInfo =>
+      'Tieto údaje sú potrebné na správne zobrazenie hodnôt v aplikácii, ako sú tréningy a maximálna srdcová frekvencia.';
+
+  @override
+  String get onboardingSex => 'Pohlavie';
+
+  @override
+  String get onboardingMale => 'Muž';
+
+  @override
+  String get onboardingFemale => 'Žena';
+
+  @override
+  String get onboardingLevel => 'Úroveň tréningov';
+
+  @override
+  String get onboardingLevelHint =>
+      'Môžeš vybrať aj viac. Zoradené od ľahšej po ťažšiu.';
+
+  @override
+  String get onboardingEasier => 'Ľahšia';
+
+  @override
+  String get onboardingMedium => 'Stredná';
+
+  @override
+  String get onboardingHarder => 'Ťažšia';
+
+  @override
+  String get onboardingMaxHrLabel => 'Maximálna srdcová frekvencia (bpm)';
+
+  @override
+  String onboardingAgeRange(int min, int max) {
+    return 'Zadaj vek od $min do $max.';
+  }
+
+  @override
+  String get onboardingContinue => 'Pokračovať';
+
+  @override
+  String get onboardingSave => 'Uložiť';
+
+  @override
+  String get onboardingSaveFailed => 'Profil sa nepodarilo uložiť.';
+
+  @override
+  String get bleModuleActive => 'BLE modul aktívny';
+
+  @override
+  String get rescan => 'Znova skenovať';
+
+  @override
+  String get scanRadarTitle => 'Hľadanie BLE snímačov';
+
+  @override
+  String get scanRadarBody => 'Skenujem hrudné pásy v okolí…';
+
+  @override
+  String get scanProtocol => 'Protokol: GATT HR';
+
+  @override
+  String get scanLive => 'Živé skenovanie';
+
+  @override
+  String get lastStrapSection => 'Naposledy použitý pás (uložené zariadenie)';
+
+  @override
+  String get autoSync => 'Auto-sync';
+
+  @override
+  String get strapReady => 'Pripravené na spojenie';
+
+  @override
+  String get connectSensor => 'Pripojiť snímač';
+
+  @override
+  String foundStraps(int count) {
+    return 'Nájdené BLE zariadenia ($count)';
+  }
+
+  @override
+  String get liveSignal => 'Živý signál';
+
+  @override
+  String get bleHr => 'BLE HR';
+
+  @override
+  String signalDbm(int dbm) {
+    return '$dbm dBm';
+  }
+
+  @override
+  String strapId(String id) {
+    return 'ID: $id';
+  }
+
+  @override
+  String get autoConnectTitle => 'Automatické pripojenie';
+
+  @override
+  String get autoConnectBody =>
+      'Automaticky pripojiť známy pás pri štarte aplikácie';
+
+  @override
+  String get strapInstructionsTitle => 'Inštrukcie pre snímač';
+
+  @override
+  String get strapInstructionsBody =>
+      'Pre presné meranie navlhči elektródy pásu vodou a upevnite snímač priamo pod hrudný kôš.';
+
+  @override
+  String get strapInstructionsSupport =>
+      'Aplikácia podporuje štandardné Bluetooth Low Energy (BLE) snímače s profilom Heart Rate.';
+
+  @override
+  String get strapFooterProfile => 'Štandardný profil Heart Rate';
+
+  @override
+  String get savedStrapWaiting => 'Čaká na signál';
+
+  @override
+  String get savedStrapName => 'Uložený pás';
+
+  @override
+  String get strengthSetupTitle => 'Nastav silový tréning';
+
+  @override
+  String get strengthSets => 'Série';
+
+  @override
+  String get strengthReps => '3-5 opakovaní';
+
+  @override
+  String get restBetweenSets => 'Prestávka medzi sériami';
+
+  @override
+  String strengthSetOf(int current, int total) {
+    return 'Séria $current z $total';
+  }
+
+  @override
+  String pauseAfterSet(int set) {
+    return 'Pauza po sérii $set';
+  }
+
+  @override
+  String prepareSet(int set) {
+    return 'Priprav sériu $set';
+  }
+
+  @override
+  String get doneSet => 'Hotová séria';
+
+  @override
+  String get skipRest => 'Preskočiť oddych';
+
+  @override
+  String get weightsTitle => 'Váhy';
+
+  @override
+  String get weightsHint => 'Napíš váhu a opakovania v každej sérii.';
+
+  @override
+  String get weightUnit => 'kg';
+
+  @override
+  String get saveWeights => 'Uložiť váhy';
+
+  @override
+  String exerciseWeightLine(int index, String weight) {
+    return 'Cvik $index: $weight';
+  }
+
+  @override
+  String strengthSetArrow(int from, int to) {
+    return 'Séria $from → $to';
+  }
+
+  @override
+  String get cardioActivity => 'Aktivita';
+
+  @override
+  String get cardioAirBike => 'Air bike';
+
+  @override
+  String get cardioSkiErg => 'SkiErg';
+
+  @override
+  String get cardioRowing => 'Veslovanie';
+
+  @override
+  String get cardioRunning => 'Beh';
+
+  @override
+  String get cardioBike => 'Bicykel';
+
+  @override
+  String get cardioCrossCountry => 'Bežky';
+
+  @override
+  String get cardioJumpRope => 'Švihadlo';
+
+  @override
+  String get units => 'Jednotky';
+
+  @override
+  String get metric => 'Metrické';
+
+  @override
+  String get imperial => 'Imperiálne';
+
+  @override
+  String onboardingWeight(String unit) {
+    return 'Hmotnosť ($unit)';
+  }
+
+  @override
+  String onboardingWeightRange(int min, int max, String unit) {
+    return 'Zadaj hmotnosť od $min do $max $unit.';
+  }
+
+  @override
+  String caloriesValue(int kcal) {
+    return '$kcal kcal';
+  }
+
+  @override
+  String get historyCalories => 'Kalórie';
+
+  @override
+  String get chartFullScreen => 'Na celú obrazovku';
+
+  @override
+  String get chartClose => 'Zavrieť';
+
+  @override
+  String get detailHeartCourse => 'Priebeh tepu';
+
+  @override
+  String get detailZones => 'Rozdelenie zón';
+
+  @override
+  String get detailReps => 'Opakovania';
+
+  @override
+  String get detailOutput => 'Výkon';
+
+  @override
+  String get detailOutputHint => 'Opakovania za minútu × EMOM';
+
+  @override
+  String get detailDuration => 'Trvanie';
+
+  @override
+  String get detailMaxHeart => 'Max. tep';
+
+  @override
+  String get detailTotal => 'Spolu';
+
+  @override
+  String detailZoneRange(int zone, int low, int high) {
+    return 'Z$zone ($low–$high)';
   }
 }

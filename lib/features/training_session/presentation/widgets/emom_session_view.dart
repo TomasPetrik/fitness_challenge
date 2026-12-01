@@ -1,19 +1,30 @@
+import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' show lerpDouble;
 
 import 'package:fitness_challenge/app/theme/app_theme.dart';
-import 'package:fitness_challenge/app/theme/glass_bar.dart';
+import 'package:fitness_challenge/app/theme/protocol_mark.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_measurement.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_zones.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_monitor_state.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_profile.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/widgets/heart_rate_chart.dart';
-import 'package:fitness_challenge/features/history/domain/saved_training.dart';
-import 'package:fitness_challenge/features/history/presentation/widgets/training_export_menu.dart';
+import 'package:fitness_challenge/features/history/domain/training_kind.dart';
+import 'package:fitness_challenge/features/standards/domain/standard_exercise.dart';
+import 'package:fitness_challenge/features/standards/presentation/exercise_figure.dart';
+import 'package:fitness_challenge/features/standards/presentation/standards_text.dart';
 import 'package:fitness_challenge/features/timer/domain/advanced_timer.dart';
-import 'package:fitness_challenge/features/timer/presentation/state/advanced_timer_controller.dart';
 import 'package:fitness_challenge/features/timer/presentation/widgets/timer_controls.dart';
+import 'package:fitness_challenge/features/profile/domain/athlete_profile.dart';
+import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';
+import 'package:fitness_challenge/features/training_session/domain/emom_plan.dart';
+import 'package:fitness_challenge/features/training_session/domain/energy_expenditure.dart';
+import 'package:fitness_challenge/features/training_session/domain/interval_plan.dart';
+import 'package:fitness_challenge/features/training_session/presentation/cardio_modality_name.dart';
+import 'package:fitness_challenge/features/training_session/domain/strength_plan.dart';
 import 'package:fitness_challenge/features/training_session/presentation/state/training_session_state.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/exercise_reps_form.dart';
+import 'package:fitness_challenge/features/training_session/presentation/widgets/exercise_weights_form.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/training_summary_chart.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -21,29 +32,47 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// Live EMOM screen: an amber work dial, and a red rest card with heart rate.
+/// Live session screen for EMOM, the standards, cardio, and strength.
+///
+/// The dial, heart readout, exercise figure, and pulse chart stay put.
+/// [kind] changes the lines under the clock.
 class EmomSessionView extends ConsumerWidget {
   const EmomSessionView({
     required this.timer,
+    this.plan,
+    this.strengthPlan,
+    this.cardioModality,
+    this.kind = TrainingKind.emom,
     required this.heart,
     required this.finished,
     required this.onStartOrPause,
     required this.onReset,
     required this.onSaveReps,
-    required this.onBack,
-    required this.onProfile,
+    this.onSaveWeights,
+    this.onDoneSet,
+    this.onSkipRest,
     required this.chartFrom,
     super.key,
   });
 
   final AdvancedTimer timer;
+  final EmomPlan? plan;
+  final StrengthPlan? strengthPlan;
+  final CardioModality? cardioModality;
+  final TrainingKind kind;
   final HeartRateMonitorState heart;
   final TrainingSessionFinished? finished;
   final VoidCallback onStartOrPause;
   final VoidCallback onReset;
   final Future<void> Function(List<int?> reps) onSaveReps;
-  final VoidCallback onBack;
-  final VoidCallback onProfile;
+  final Future<void> Function(List<String> weights, List<List<int?>> setReps)?
+  onSaveWeights;
+
+  /// Ends the open strength set and starts the rest countdown.
+  final VoidCallback? onDoneSet;
+
+  /// Leaves the strength rest before the countdown finishes.
+  final VoidCallback? onSkipRest;
 
   /// Heart-rate samples before this instant belong to an earlier session.
   final DateTime chartFrom;
@@ -53,100 +82,40 @@ class EmomSessionView extends ConsumerWidget {
     final resting = timer.segment == TimerSegment.rest;
     return ColoredBox(
       color: AppPalette.of(context).canvas,
-      child: Column(
-        children: <Widget>[
-          _EmomHeader(finished: finished, onBack: onBack, onProfile: onProfile),
-          Expanded(
-            child: resting
-                ? _RestPhase(
-                    timer: timer,
-                    heart: heart,
-                    chartFrom: chartFrom,
-                    onStartOrPause: onStartOrPause,
-                    onReset: onReset,
-                  )
-                : _WorkPhase(
-                    timer: timer,
-                    heart: heart,
-                    finished: finished,
-                    chartFrom: chartFrom,
-                    onStartOrPause: onStartOrPause,
-                    onReset: onReset,
-                    onSaveReps: onSaveReps,
-                  ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _EmomHeader extends StatelessWidget {
-  const _EmomHeader({
-    required this.finished,
-    required this.onBack,
-    required this.onProfile,
-  });
-
-  final TrainingSessionFinished? finished;
-  final VoidCallback onBack;
-  final VoidCallback onProfile;
-
-  @override
-  Widget build(BuildContext context) {
-    final recorded = finished != null && finished!.samples.isNotEmpty;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppPalette.of(context).canvas.withValues(alpha: 0.92),
-        boxShadow: const <BoxShadow>[
-          BoxShadow(
-            color: Color(0x59000000),
-            blurRadius: 8,
-            offset: Offset(0, 1),
-          ),
-        ],
-      ),
       child: Padding(
         padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
-        child: SizedBox(
-          height: 64,
-          child: Row(
-            children: <Widget>[
-              IconButton(
-                tooltip: context.l10n.back,
-                onPressed: onBack,
-                icon: const Icon(Icons.arrow_back),
-              ),
-              Expanded(
-                child: Text(
-                  'EMOM',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontFamily: AppFonts.display,
-                    fontSize: 18,
-                    height: 24 / 18,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 0.36,
-                    fontVariations: <FontVariation>[FontVariation('wght', 600)],
-                    color: AppPalette.of(context).onSurface,
-                  ),
-                ),
-              ),
-              if (recorded)
-                TrainingExportMenu(
-                  training: SavedTraining.recorded(
-                    startedAt: finished!.startedAt,
-                    endedAt: finished!.endedAt,
-                    samples: finished!.samples,
-                  ),
-                ),
-              Padding(
-                padding: const EdgeInsets.only(right: 12),
-                child: AppBarProfileButton(onPressed: onProfile),
-              ),
-            ],
-          ),
+        child: Column(
+          children: <Widget>[
+            Expanded(
+              child: resting
+                  ? _RestPhase(
+                      timer: timer,
+                      plan: plan,
+                      strengthPlan: strengthPlan,
+                      kind: kind,
+                      heart: heart,
+                      chartFrom: chartFrom,
+                      onStartOrPause: onStartOrPause,
+                      onReset: onReset,
+                      onSkipRest: onSkipRest,
+                    )
+                  : _WorkPhase(
+                      timer: timer,
+                      plan: plan,
+                      strengthPlan: strengthPlan,
+                      cardioModality: cardioModality,
+                      kind: kind,
+                      heart: heart,
+                      finished: finished,
+                      chartFrom: chartFrom,
+                      onStartOrPause: onStartOrPause,
+                      onReset: onReset,
+                      onSaveReps: onSaveReps,
+                      onSaveWeights: onSaveWeights,
+                      onDoneSet: onDoneSet,
+                    ),
+            ),
+          ],
         ),
       ),
     );
@@ -156,21 +125,34 @@ class _EmomHeader extends StatelessWidget {
 class _WorkPhase extends ConsumerWidget {
   const _WorkPhase({
     required this.timer,
+    required this.plan,
+    required this.strengthPlan,
+    required this.cardioModality,
+    required this.kind,
     required this.heart,
     required this.finished,
     required this.chartFrom,
     required this.onStartOrPause,
     required this.onReset,
     required this.onSaveReps,
+    required this.onSaveWeights,
+    required this.onDoneSet,
   });
 
   final AdvancedTimer timer;
+  final EmomPlan? plan;
+  final StrengthPlan? strengthPlan;
+  final CardioModality? cardioModality;
+  final TrainingKind kind;
   final HeartRateMonitorState heart;
   final TrainingSessionFinished? finished;
   final DateTime chartFrom;
   final VoidCallback onStartOrPause;
   final VoidCallback onReset;
   final Future<void> Function(List<int?> reps) onSaveReps;
+  final Future<void> Function(List<String> weights, List<List<int?>> setReps)?
+  onSaveWeights;
+  final VoidCallback? onDoneSet;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -191,68 +173,41 @@ class _WorkPhase extends ConsumerWidget {
         const SizedBox(height: 8),
         _PhaseDial(
           timer: timer,
-          label: _workLabel(context.l10n, timer),
-          color: AppPalette.of(context).amber,
+          color: _workAccent(context, kind),
+          lines: _workLines(
+            context,
+            timer,
+            plan,
+            strengthPlan,
+            cardioModality,
+            kind,
+          ),
           running: timer.running,
           idleLabel: context.l10n.start.toUpperCase(),
           onStartOrPause: onStartOrPause,
           onReset: onReset,
-        ),
-        const SizedBox(height: 8),
-        Text.rich(
-          TextSpan(
-            children: <InlineSpan>[
-              TextSpan(
-                text: context.l10n
-                    .emomExerciseOf(timer.exercise, timer.exerciseCount)
-                    .toUpperCase(),
-                style: _metaStyle.copyWith(color: AppPalette.of(context).gold),
-              ),
-              const TextSpan(text: '  ·  ', style: _metaStyle),
-              TextSpan(
-                text: context.l10n
-                    .emomRoundOf(timer.round, timer.emomsPerExercise)
-                    .toUpperCase(),
-                style: _metaStyle,
-              ),
-            ],
+          primaryLabel: _strengthDoneLabel(context, timer, onDoneSet),
+          onPrimary: onDoneSet,
+          hidePrimary:
+              onDoneSet != null && timer.segment == TimerSegment.finished,
+          showClock: kind != TrainingKind.strength,
+          aside: _HeartReadout(
+            heart: heart,
+            zones: zones,
+            chartFrom: chartFrom,
           ),
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: 4),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[
-            Container(
-              width: 6,
-              height: 6,
-              decoration: BoxDecoration(
-                color: AppPalette.of(context).amber,
-                shape: BoxShape.circle,
-              ),
-            ),
-            const SizedBox(width: 6),
-            Flexible(
-              child: Text(
-                context.l10n.workIntervalEffort.toUpperCase(),
-                textAlign: TextAlign.center,
-                style: _captionStyle,
-              ),
-            ),
-          ],
+          athlete: _sessionMove(kind, plan, strengthPlan, timer),
+          athleteColor: _figureColor(
+            context,
+            kind,
+            plan,
+            emomFallback: AppPalette.of(context).amber,
+          ),
+          mark: _SessionMark(timer: timer, kind: kind),
         ),
         if (finished == null) ...<Widget>[
           const SizedBox(height: 16),
-          _HeartCard(
-            heart: heart,
-            zones: zones,
-            nextExercise: timer.exercise,
-            chartFrom: chartFrom,
-          ),
-        ],
-        if (timer.canEdit) ...<Widget>[
-          const SizedBox(height: 20),
-          _SetupCard(timer: timer),
+          _HeartCard(heart: heart, zones: zones, chartFrom: chartFrom),
         ],
         if (finished != null) ...<Widget>[
           const SizedBox(height: 20),
@@ -262,6 +217,21 @@ class _WorkPhase extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
           Text(context.l10n.timeValue(timerClock(finished!.duration))),
+          if (caloriesForAthlete(
+                switch (ref.watch(athleteProfileProvider)) {
+                  AthleteProfileReady(:final profile) => profile,
+                  _ => null,
+                },
+                kind: kind,
+                modality: cardioModality,
+                startedAt: finished!.startedAt,
+                endedAt: finished!.endedAt,
+                samples: finished!.samples,
+              )
+              case final int kcal) ...<Widget>[
+            const SizedBox(height: 8),
+            Text(context.l10n.caloriesValue(kcal)),
+          ],
           const SizedBox(height: 12),
           TrainingSummaryChart(
             samples: finished!.samples,
@@ -269,7 +239,19 @@ class _WorkPhase extends ConsumerWidget {
             startedAt: finished!.startedAt,
             endedAt: finished!.endedAt,
           ),
-          if (finished!.exerciseCount > 0) ...<Widget>[
+          if (kind == TrainingKind.strength &&
+              onSaveWeights != null &&
+              strengthPlan != null) ...<Widget>[
+            const SizedBox(height: 16),
+            ExerciseWeightsForm(
+              labels: <String>[
+                for (final move in strengthPlan!.moves)
+                  standardMoveTitle(context.l10n, move),
+              ],
+              sets: strengthPlan!.sets,
+              onSave: onSaveWeights!,
+            ),
+          ] else if (finished!.exerciseCount > 0) ...<Widget>[
             const SizedBox(height: 16),
             ExerciseRepsForm(
               exerciseCount: finished!.exerciseCount,
@@ -282,100 +264,335 @@ class _WorkPhase extends ConsumerWidget {
   }
 }
 
-String _workLabel(AppLocalizations l10n, AdvancedTimer timer) {
+List<_DialLine> _workLines(
+  BuildContext context,
+  AdvancedTimer timer,
+  EmomPlan? plan,
+  StrengthPlan? strengthPlan,
+  CardioModality? cardioModality,
+  TrainingKind kind,
+) {
+  final l10n = context.l10n;
+  final accent = _workAccent(context, kind);
   return switch (timer.segment) {
-    TimerSegment.intro => l10n.preparation.toUpperCase(),
-    TimerSegment.finished => l10n.phaseFinished.toUpperCase(),
-    _ => l10n.seriesWork.toUpperCase(),
+    TimerSegment.intro => <_DialLine>[
+      _DialLine(l10n.preparation.toUpperCase(), accent),
+    ],
+    TimerSegment.finished => <_DialLine>[
+      _DialLine(l10n.phaseFinished.toUpperCase(), accent),
+    ],
+    _ => <_DialLine>[
+      _DialLine(
+        _activeLine(context, timer, plan, strengthPlan, cardioModality, kind),
+        accent,
+      ),
+      _DialLine(_roundLine(context, timer, kind), _roundInk(context)),
+    ],
   };
+}
+
+String _activeLine(
+  BuildContext context,
+  AdvancedTimer timer,
+  EmomPlan? plan,
+  StrengthPlan? strengthPlan,
+  CardioModality? cardioModality,
+  TrainingKind kind,
+) {
+  final l10n = context.l10n;
+  if (kind == TrainingKind.cardio) {
+    if (cardioModality != null) {
+      return cardioModalityName(l10n, cardioModality).toUpperCase();
+    }
+    return l10n.work.toUpperCase();
+  }
+  if (kind == TrainingKind.emom) {
+    return _exerciseLine(context, timer, plan);
+  }
+  if (kind == TrainingKind.strength) {
+    final move = strengthPlan?.moveAt(timer.exercise);
+    if (move != null) {
+      return standardMoveTitle(l10n, move).toUpperCase();
+    }
+    return l10n.strengthTitle.toUpperCase();
+  }
+  final move = _standardMove(kind, timer.round);
+  if (move == null) {
+    return l10n.emomExerciseOf(timer.round, timer.rounds).toUpperCase();
+  }
+  return standardMoveTitle(l10n, move).toUpperCase();
+}
+
+String? _strengthDoneLabel(
+  BuildContext context,
+  AdvancedTimer timer,
+  VoidCallback? onDoneSet,
+) {
+  if (onDoneSet == null) {
+    return null;
+  }
+  if (timer.segment != TimerSegment.ready &&
+      timer.segment != TimerSegment.work) {
+    return null;
+  }
+  return context.l10n.doneSet.toUpperCase();
+}
+
+String _strengthRestLine(
+  BuildContext context,
+  AdvancedTimer timer,
+  StrengthPlan? strengthPlan,
+  bool betweenExercises,
+) {
+  if (betweenExercises) {
+    final current = strengthPlan?.moveAt(timer.exercise);
+    final next = strengthPlan?.moveAt(timer.exercise + 1);
+    if (current != null && next != null) {
+      final l10n = context.l10n;
+      return '${standardMoveTitle(l10n, current)} → ${standardMoveTitle(l10n, next)}'
+          .toUpperCase();
+    }
+  }
+  final nextSet = timer.round >= timer.rounds ? 1 : timer.round + 1;
+  return context.l10n.strengthSetArrow(timer.round, nextSet).toUpperCase();
+}
+
+String _roundLine(
+  BuildContext context,
+  AdvancedTimer timer,
+  TrainingKind kind,
+) {
+  final l10n = context.l10n;
+  if (kind == TrainingKind.emom) {
+    return l10n
+        .emomRoundOf(timer.round, timer.emomsFor(timer.exercise))
+        .toUpperCase();
+  }
+  if (kind == TrainingKind.strength) {
+    return l10n.strengthSetOf(timer.round, timer.rounds).toUpperCase();
+  }
+  return l10n.roundOf(timer.round, timer.rounds).toUpperCase();
+}
+
+/// Cardio has no exercise list. The figure slot still loops one effort.
+const StandardMove _cardioFigure = StandardMove.goldBurpee;
+
+String sessionScreenTitle(AppLocalizations l10n, TrainingKind kind) {
+  return switch (kind) {
+    TrainingKind.gold => l10n.standardGold,
+    TrainingKind.silver => l10n.standardSilver,
+    TrainingKind.bronze => l10n.standardBronze,
+    TrainingKind.cardio => l10n.cardioSessionTitle,
+    TrainingKind.emom => 'EMOM',
+    TrainingKind.speedFit => 'Speed Fit',
+    TrainingKind.strength => l10n.strengthTitle,
+  };
+}
+
+Color _workAccent(BuildContext context, TrainingKind kind) {
+  final palette = AppPalette.of(context);
+  if (kind == TrainingKind.emom) {
+    return palette.amber;
+  }
+  return protocolMarkColor(kind, palette);
+}
+
+Color _figureColor(
+  BuildContext context,
+  TrainingKind kind,
+  EmomPlan? plan, {
+  required Color emomFallback,
+}) {
+  if (kind == TrainingKind.emom) {
+    if (plan == null) {
+      return emomFallback;
+    }
+    return protocolMarkColor(plan.level.kind, AppPalette.of(context));
+  }
+  return protocolMarkColor(kind, AppPalette.of(context));
+}
+
+StandardMove? _sessionMove(
+  TrainingKind kind,
+  EmomPlan? plan,
+  StrengthPlan? strengthPlan,
+  AdvancedTimer timer,
+) {
+  if (kind == TrainingKind.emom) {
+    return plan?.moveAt(timer.exercise);
+  }
+  if (kind == TrainingKind.strength) {
+    return strengthPlan?.moveAt(timer.exercise);
+  }
+  if (kind == TrainingKind.cardio) {
+    return _cardioFigure;
+  }
+  return _standardMove(kind, timer.round);
+}
+
+/// Sets already finished, including the one whose rest is on screen.
+int _strengthSetsDone(AdvancedTimer timer) {
+  final before = (timer.exercise - 1) * timer.rounds;
+  if (timer.segment == TimerSegment.rest) {
+    return before + timer.round;
+  }
+  return before + timer.round - 1;
+}
+
+StandardMove? _standardMove(TrainingKind kind, int round) {
+  final StandardLevel? level = switch (kind) {
+    TrainingKind.gold => StandardLevel.gold,
+    TrainingKind.silver => StandardLevel.silver,
+    TrainingKind.bronze => StandardLevel.bronze,
+    _ => null,
+  };
+  if (level == null) {
+    return null;
+  }
+  final moves = level.moves;
+  final index = round - 1;
+  if (index < 0 || index >= moves.length) {
+    return null;
+  }
+  return moves[index];
+}
+
+String _exerciseLine(
+  BuildContext context,
+  AdvancedTimer timer,
+  EmomPlan? plan,
+) {
+  final move = plan?.moveAt(timer.exercise);
+  if (move != null) {
+    return standardMoveTitle(context.l10n, move).toUpperCase();
+  }
+  return context.l10n
+      .emomExerciseOf(timer.exercise, timer.exerciseCount)
+      .toUpperCase();
+}
+
+Color _roundInk(BuildContext context) {
+  final palette = AppPalette.of(context);
+  return palette.brightness == Brightness.dark
+      ? const Color(0xFFCBD5E1)
+      : palette.onSurfaceVariant;
 }
 
 class _RestPhase extends ConsumerWidget {
   const _RestPhase({
     required this.timer,
+    required this.plan,
+    required this.strengthPlan,
+    required this.kind,
     required this.heart,
     required this.chartFrom,
     required this.onStartOrPause,
     required this.onReset,
+    required this.onSkipRest,
   });
 
   final AdvancedTimer timer;
+  final EmomPlan? plan;
+  final StrengthPlan? strengthPlan;
+  final TrainingKind kind;
   final HeartRateMonitorState heart;
   final DateTime chartFrom;
   final VoidCallback onStartOrPause;
   final VoidCallback onReset;
+  final VoidCallback? onSkipRest;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final zones = ref.watch(heartRateZonesProvider);
-    final nextExercise = timer.exercise + 1;
-    final totalMinutes = timer.exerciseCount * timer.emomsPerExercise;
-    final doneMinutes = timer.exercise * timer.emomsPerExercise;
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 24),
-      children: <Widget>[
-        _StatusStrip(done: doneMinutes, total: totalMinutes),
-        const SizedBox(height: 12),
-        DecoratedBox(
-          decoration: BoxDecoration(
-            color: AppPalette.of(context).surfaceLow,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-            child: Column(
-              children: <Widget>[
-                _PhaseDial(
-                  timer: timer,
-                  label: context.l10n.restPhase.toUpperCase(),
-                  color: AppPalette.of(context).rest,
-                  running: timer.running,
-                  idleLabel: context.l10n.continueLabel.toUpperCase(),
-                  onStartOrPause: onStartOrPause,
-                  onReset: onReset,
-                  diameter: 256,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  context.l10n.pauseAfterExercise(timer.exercise).toUpperCase(),
-                  textAlign: TextAlign.center,
-                  style: _metaStyle,
-                ),
-                if (nextExercise <= timer.exerciseCount) ...<Widget>[
-                  const SizedBox(height: 8),
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: AppPalette.of(context).surface,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
-                      ),
-                      child: Text(
-                        context.l10n
-                            .prepareExercise(nextExercise)
-                            .toUpperCase(),
-                        textAlign: TextAlign.center,
-                        style: _captionStyle.copyWith(
-                          color: AppPalette.of(context).gold,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ],
+    final betweenExercises =
+        kind == TrainingKind.strength && timer.strengthBetweenExercises;
+    final step = switch (kind) {
+      TrainingKind.emom => timer.exercise,
+      TrainingKind.strength when betweenExercises => timer.exercise,
+      _ => timer.round,
+    };
+    final steps = switch (kind) {
+      TrainingKind.emom => timer.exerciseCount,
+      TrainingKind.strength when betweenExercises => timer.exerciseCount,
+      _ => timer.rounds,
+    };
+    final nextStep = step + 1;
+    final l10n = context.l10n;
+    final pause = switch (kind) {
+      TrainingKind.cardio => l10n.pauseAfterRound(step),
+      TrainingKind.strength when !betweenExercises => l10n.pauseAfterSet(step),
+      _ => l10n.pauseAfterExercise(step),
+    };
+    final prepare = nextStep <= steps
+        ? switch (kind) {
+            TrainingKind.cardio => l10n.prepareRound(nextStep),
+            TrainingKind.strength when !betweenExercises => l10n.prepareSet(
+              nextStep,
             ),
+            _ => l10n.prepareExercise(nextStep),
+          }
+        : null;
+    final restInk = AppPalette.of(context).rest;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
+      children: <Widget>[
+        Center(
+          child: _TelemetryChip(
+            deviceName: heart is HeartRateMonitorLive
+                ? (heart as HeartRateMonitorLive).device.name
+                : null,
+            onTap: heart is HeartRateMonitorLive
+                ? null
+                : () => context.push('/heart-rate/devices'),
           ),
         ),
-        const SizedBox(height: 12),
-        _HeartCard(
-          heart: heart,
-          zones: zones,
-          nextExercise: nextExercise,
-          chartFrom: chartFrom,
+        const SizedBox(height: 8),
+        _PhaseDial(
+          timer: timer,
+          color: restInk,
+          lines: kind == TrainingKind.strength
+              ? <_DialLine>[
+                  _DialLine(
+                    _strengthRestLine(
+                      context,
+                      timer,
+                      strengthPlan,
+                      betweenExercises,
+                    ),
+                    restInk,
+                  ),
+                ]
+              : <_DialLine>[
+                  _DialLine(l10n.restPhase.toUpperCase(), restInk),
+                  _DialLine(pause.toUpperCase(), _roundInk(context)),
+                  if (prepare != null)
+                    _DialLine(
+                      prepare.toUpperCase(),
+                      AppPalette.of(context).gold,
+                    ),
+                ],
+          running: timer.running,
+          idleLabel: context.l10n.continueLabel.toUpperCase(),
+          onStartOrPause: onStartOrPause,
+          onReset: onReset,
+          primaryLabel: onSkipRest == null ? null : l10n.skipRest.toUpperCase(),
+          onPrimary: onSkipRest,
+          aside: _HeartReadout(
+            heart: heart,
+            zones: zones,
+            chartFrom: chartFrom,
+          ),
+          athlete: _sessionMove(kind, plan, strengthPlan, timer),
+          athleteColor: _figureColor(
+            context,
+            kind,
+            plan,
+            emomFallback: restInk,
+          ),
+          mark: _SessionMark(timer: timer, kind: kind),
         ),
+        const SizedBox(height: 16),
+        _HeartCard(heart: heart, zones: zones, chartFrom: chartFrom),
         const SizedBox(height: 12),
         const _CoachCue(),
       ],
@@ -383,76 +600,93 @@ class _RestPhase extends ConsumerWidget {
   }
 }
 
-class _StatusStrip extends StatelessWidget {
-  const _StatusStrip({required this.done, required this.total});
+class _SessionMark extends StatelessWidget {
+  const _SessionMark({required this.timer, required this.kind});
 
-  final int done;
-  final int total;
+  final AdvancedTimer timer;
+  final TrainingKind kind;
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppPalette.of(context).surfaceLow,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: SizedBox(
-        height: 44,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Row(
-            children: <Widget>[
-              Container(
-                width: 10,
-                height: 10,
-                decoration: BoxDecoration(
-                  color: AppPalette.of(context).rest,
-                  shape: BoxShape.circle,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  context.l10n.restPhaseTitle.toUpperCase(),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: _stripStyle,
-                ),
-              ),
-              Text(context.l10n.roundLabel.toUpperCase(), style: _captionStyle),
-              const SizedBox(width: 6),
-              Text(
-                '${_two(done)} / ${_two(total)}',
-                style: _metaStyle.copyWith(color: AppPalette.of(context).rest),
-              ),
-            ],
-          ),
+    final l10n = context.l10n;
+    final done = switch (kind) {
+      TrainingKind.emom => timer.emomMinutesThrough(timer.exercise),
+      TrainingKind.strength => _strengthSetsDone(timer),
+      _ => timer.round,
+    };
+    final total = switch (kind) {
+      TrainingKind.emom => timer.emomMinuteTotal,
+      TrainingKind.strength => timer.exerciseCount * timer.rounds,
+      _ => timer.rounds,
+    };
+    final label = kind == TrainingKind.strength
+        ? l10n.strengthSets
+        : l10n.roundLabel;
+    final ink = timer.segment == TimerSegment.rest
+        ? AppPalette.of(context).rest
+        : _workAccent(context, kind);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(
+          label.toUpperCase(),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: _captionStyle,
         ),
-      ),
+        Text(
+          '${_two(done)} / ${_two(total)}',
+          maxLines: 1,
+          style: _metaStyle.copyWith(color: ink),
+        ),
+      ],
     );
   }
+}
+
+class _DialLine {
+  const _DialLine(this.text, this.color);
+
+  final String text;
+  final Color color;
 }
 
 class _PhaseDial extends StatefulWidget {
   const _PhaseDial({
     required this.timer,
-    required this.label,
     required this.color,
+    required this.lines,
     required this.running,
     required this.idleLabel,
     required this.onStartOrPause,
     required this.onReset,
-    this.diameter,
+    this.primaryLabel,
+    this.onPrimary,
+    this.hidePrimary = false,
+    this.aside,
+    this.athlete,
+    this.athleteColor,
+    this.mark,
+    this.showClock = true,
   });
 
   final AdvancedTimer timer;
-  final String label;
   final Color color;
+  final List<_DialLine> lines;
   final bool running;
   final String idleLabel;
   final VoidCallback onStartOrPause;
   final VoidCallback onReset;
-  final double? diameter;
+
+  /// Replaces the start and pause button. Strength uses Done set.
+  final String? primaryLabel;
+  final VoidCallback? onPrimary;
+  final bool hidePrimary;
+  final Widget? aside;
+  final StandardMove? athlete;
+  final Color? athleteColor;
+  final Widget? mark;
+  final bool showClock;
 
   @override
   State<_PhaseDial> createState() => _PhaseDialState();
@@ -507,74 +741,161 @@ class _PhaseDialState extends State<_PhaseDial>
   @override
   Widget build(BuildContext context) {
     final timer = widget.timer;
-    final width = MediaQuery.sizeOf(context).width;
-    final size = widget.diameter ?? (width * 0.68).clamp(220.0, 260.0);
-    final actionFill = widget.running
-        ? widget.color
-        : AppPalette.of(context).surfaceBright;
-    final actionInk = widget.running
-        ? (widget.color == AppPalette.of(context).rest
-              ? AppPalette.of(context).onRest
-              : AppPalette.of(context).onAmber)
-        : widget.color;
-    final now = DateTime.now();
-    return Center(
-      child: SizedBox(
-        width: size,
-        height: size,
-        child: Stack(
-          alignment: Alignment.center,
-          children: <Widget>[
-            RepaintBoundary(
-              child: CustomPaint(
-                painter: _RingPainter(
-                  timer: timer,
-                  color: widget.color,
-                  track: AppPalette.of(context).ringTrack,
-                  frames: _frames,
+    final palette = AppPalette.of(context);
+    final night = palette.brightness == Brightness.dark;
+    final timeColor = night ? const Color(0xFFFFFFFF) : palette.onSurface;
+    final primaryInk = widget.color == palette.rest
+        ? palette.onRest
+        : (night ? const Color(0xFF020617) : palette.onAmber);
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final size = math.min(
+          MediaQuery.sizeOf(context).width * 3 / 5,
+          constraints.maxWidth,
+        );
+        final side = (constraints.maxWidth - size) / 2;
+        final ring = SizedBox(
+          width: size,
+          height: size,
+          child: Stack(
+            alignment: Alignment.center,
+            children: <Widget>[
+              RepaintBoundary(
+                child: CustomPaint(
+                  painter: _RingPainter(
+                    timer: timer,
+                    color: widget.color,
+                    track: night ? const Color(0xFF172033) : palette.shell,
+                    frames: _frames,
+                  ),
+                  child: const SizedBox.expand(),
                 ),
-                child: const SizedBox.expand(),
               ),
-            ),
-            Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: <Widget>[
-                Text(
-                  widget.label,
-                  style: _captionStyle.copyWith(color: widget.color),
-                ),
-                const SizedBox(height: 2),
-                Text(_minuteClock(timer.shown(now)), style: _timeStyle),
-                const SizedBox(height: 6),
-                Row(
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 36),
+                child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: <Widget>[
-                    _DialButton(
-                      label: widget.running
-                          ? context.l10n.pause.toUpperCase()
-                          : widget.idleLabel,
-                      icon: widget.running ? Icons.pause : Icons.play_arrow,
-                      background: actionFill,
-                      foreground: actionInk,
-                      onPressed: widget.onStartOrPause,
-                    ),
-                    const SizedBox(width: 6),
-                    _DialButton(
-                      label: context.l10n.stop.toUpperCase(),
-                      icon: widget.color == AppPalette.of(context).rest
-                          ? Icons.restart_alt
-                          : null,
-                      background: AppPalette.of(context).surfaceHigh,
-                      foreground: AppPalette.of(context).onSurfaceVariant,
-                      onPressed: widget.onReset,
-                    ),
+                    if (widget.showClock)
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          _minuteClock(timer.shown(DateTime.now())),
+                          style: _timeStyle.copyWith(color: timeColor),
+                        ),
+                      ),
+                    for (
+                      var index = 0;
+                      index < widget.lines.length;
+                      index++
+                    ) ...<Widget>[
+                      if (widget.showClock || index > 0)
+                        const SizedBox(height: 2),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          widget.lines[index].text,
+                          maxLines: 1,
+                          style: !widget.showClock && index == 0
+                              ? _dialTitleStyle(widget.lines[index].color)
+                              : _dialLineStyle(widget.lines[index].color),
+                        ),
+                      ),
+                    ],
                   ],
+                ),
+              ),
+            ],
+          ),
+        );
+        return Column(
+          children: <Widget>[
+            SizedBox(
+              width: constraints.maxWidth,
+              height: size,
+              child: Stack(
+                alignment: Alignment.center,
+                children: <Widget>[
+                  ring,
+                  if (widget.aside != null && side > 0)
+                    Positioned(
+                      left: 0,
+                      top: 4,
+                      width: side,
+                      child: Align(
+                        alignment: Alignment.topRight,
+                        child: widget.aside,
+                      ),
+                    ),
+                  if (widget.mark != null && side > 0)
+                    Positioned(
+                      right: 0,
+                      top: 4,
+                      width: side,
+                      child: Align(
+                        alignment: Alignment.topLeft,
+                        child: widget.mark,
+                      ),
+                    ),
+                  if (widget.athlete != null && side > 8)
+                    Positioned(
+                      left: 0,
+                      bottom: 4,
+                      width: side,
+                      child: Align(
+                        alignment: Alignment.bottomRight,
+                        child: ExerciseFigure(
+                          key: ValueKey<StandardMove>(widget.athlete!),
+                          color: widget.athleteColor ?? widget.color,
+                          moves: <StandardMove>[widget.athlete!],
+                          width: side - 4,
+                          height: (side - 4) * 132 / 120,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: <Widget>[
+                if (!widget.hidePrimary)
+                  Expanded(
+                    child: _TimerButton(
+                      label:
+                          widget.primaryLabel ??
+                          (widget.running
+                              ? context.l10n.pause.toUpperCase()
+                              : widget.idleLabel),
+                      icon: widget.primaryLabel != null
+                          ? Icons.check
+                          : widget.running
+                          ? Icons.pause
+                          : Icons.play_arrow,
+                      background: widget.color,
+                      foreground: primaryInk,
+                      glow: widget.color,
+                      onPressed: widget.primaryLabel != null
+                          ? widget.onPrimary!
+                          : widget.onStartOrPause,
+                    ),
+                  ),
+                if (!widget.hidePrimary) const SizedBox(width: 12),
+                Expanded(
+                  child: _TimerButton(
+                    label: context.l10n.stop.toUpperCase(),
+                    icon: Icons.stop_rounded,
+                    background: const Color(0xE60F172A),
+                    foreground: const Color(0xFFFB7185),
+                    border: const Color(0x66E11D48),
+                    onPressed: widget.onReset,
+                  ),
                 ),
               ],
             ),
           ],
-        ),
-      ),
+        );
+      },
     );
   }
 }
@@ -584,46 +905,51 @@ class _FramePulse extends ChangeNotifier {
   void ping() => notifyListeners();
 }
 
-class _DialButton extends StatelessWidget {
-  const _DialButton({
+class _TimerButton extends StatelessWidget {
+  const _TimerButton({
     required this.label,
+    required this.icon,
     required this.background,
     required this.foreground,
     required this.onPressed,
-    this.icon,
+    this.border,
+    this.glow,
   });
 
   final String label;
-  final IconData? icon;
+  final IconData icon;
   final Color background;
   final Color foreground;
   final VoidCallback onPressed;
+  final Color? border;
+  final Color? glow;
 
   @override
   Widget build(BuildContext context) {
-    return TextButton(
-      style: TextButton.styleFrom(
-        backgroundColor: background,
-        foregroundColor: foreground,
-        minimumSize: const Size(0, 32),
-        padding: const EdgeInsets.symmetric(horizontal: 10),
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        visualDensity: VisualDensity.compact,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(4)),
-        ),
-        textStyle: _actionStyle,
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: glow == null
+            ? null
+            : <BoxShadow>[
+                BoxShadow(color: glow!.withValues(alpha: 0.25), blurRadius: 16),
+              ],
       ),
-      onPressed: onPressed,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          if (icon != null) ...<Widget>[
-            Icon(icon, size: 16),
-            const SizedBox(width: 2),
-          ],
-          Text(label),
-        ],
+      child: FilledButton.icon(
+        style: FilledButton.styleFrom(
+          backgroundColor: background,
+          foregroundColor: foreground,
+          minimumSize: const Size(0, 44),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          shape: RoundedRectangleBorder(
+            borderRadius: const BorderRadius.all(Radius.circular(12)),
+            side: BorderSide(color: border ?? const Color(0x00000000)),
+          ),
+          textStyle: _timerButtonStyle,
+        ),
+        onPressed: onPressed,
+        icon: Icon(icon, size: 16),
+        label: Text(label),
       ),
     );
   }
@@ -644,7 +970,7 @@ class _RingPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     const stroke = 8.0;
-    final radius = (size.shortestSide - stroke) / 2 - 6;
+    final radius = (size.shortestSide - stroke) / 2 - 2;
     final center = size.center(Offset.zero);
     final rect = Rect.fromCircle(center: center, radius: radius);
     canvas.drawCircle(
@@ -744,17 +1070,172 @@ class _TelemetryChip extends StatelessWidget {
   }
 }
 
-class _HeartCard extends StatelessWidget {
+class _HeartCard extends StatefulWidget {
   const _HeartCard({
     required this.heart,
     required this.zones,
-    required this.nextExercise,
     required this.chartFrom,
   });
 
   final HeartRateMonitorState heart;
   final HeartRateZoneScale zones;
-  final int nextExercise;
+  final DateTime chartFrom;
+
+  @override
+  State<_HeartCard> createState() => _HeartCardState();
+}
+
+class _HeartCardState extends State<_HeartCard>
+    with SingleTickerProviderStateMixin {
+  static const double _frame = 16;
+  static const double _chartHeight = 160;
+  static const Duration _zoomDuration = Duration(milliseconds: 320);
+
+  late final AnimationController _zoom;
+  var _expanded = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _zoom = AnimationController(vsync: this, duration: _zoomDuration);
+  }
+
+  @override
+  void dispose() {
+    _zoom.dispose();
+    super.dispose();
+  }
+
+  void _toggle() {
+    _expanded = !_expanded;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _zoom.value = _expanded ? 1 : 0;
+      return;
+    }
+    if (_expanded) {
+      unawaited(_zoom.forward());
+    } else {
+      unawaited(_zoom.reverse());
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final heart = widget.heart;
+    final zones = widget.zones;
+    final chartFrom = widget.chartFrom;
+    final live = heart is HeartRateMonitorLive ? heart : null;
+    final samples = _samplesSince(live?.session.chartSamples, chartFrom);
+    final latest = live?.session.latest;
+    final bpm = latest != null && !latest.timestamp.isBefore(chartFrom)
+        ? latest.bpm
+        : null;
+    final zone = bpm == null ? null : zones.zoneFor(bpm);
+    final palette = AppPalette.of(context);
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: _toggle,
+      child: AnimatedBuilder(
+        animation: _zoom,
+        builder: (BuildContext context, Widget? child) {
+          final t = Curves.easeInOutCubic.transform(_zoom.value);
+          final pad = lerpDouble(_frame, 0, t)!;
+          final chartHeight = lerpDouble(
+            _chartHeight,
+            _chartHeight + _frame * 2,
+            t,
+          )!;
+          return DecoratedBox(
+            decoration: BoxDecoration(
+              color: Color.lerp(palette.surfaceLow, palette.canvas, t),
+              borderRadius: BorderRadius.circular(lerpDouble(12, 0, t)!),
+            ),
+            child: Padding(
+              padding: EdgeInsets.all(pad),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  child!,
+                  const SizedBox(height: 12),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(lerpDouble(8, 12, t)!),
+                    child: live == null
+                        ? _ChartStrapPrompt(
+                            zones: zones,
+                            chartHeight: chartHeight,
+                          )
+                        : ColoredBox(
+                            color: palette.canvas,
+                            child: HeartRateChart(
+                              samples: samples,
+                              zones: zones,
+                              startedAt: chartFrom,
+                              chartHeight: chartHeight,
+                            ),
+                          ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+        child: _ZoneStrip(active: zone?.number),
+      ),
+    );
+  }
+}
+
+class _ChartStrapPrompt extends StatelessWidget {
+  const _ChartStrapPrompt({required this.zones, required this.chartHeight});
+
+  final HeartRateZoneScale zones;
+  final double chartHeight;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      alignment: Alignment.center,
+      children: <Widget>[
+        IgnorePointer(
+          child: HeartRateChart(
+            samples: const <HeartRateMeasurement>[],
+            zones: zones,
+            style: HeartRateChartStyle.mask,
+            chartHeight: chartHeight,
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Text(
+                context.l10n.connectStrapHint,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: AppPalette.of(context).onSurface),
+              ),
+              const SizedBox(height: 12),
+              FilledButton(
+                onPressed: () => context.push('/heart-rate/devices'),
+                child: Text(context.l10n.findStrap),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _HeartReadout extends StatelessWidget {
+  const _HeartReadout({
+    required this.heart,
+    required this.zones,
+    required this.chartFrom,
+  });
+
+  final HeartRateMonitorState heart;
+  final HeartRateZoneScale zones;
   final DateTime chartFrom;
 
   @override
@@ -767,169 +1248,30 @@ class _HeartCard extends StatelessWidget {
     final bpm = latest != null && !latest.timestamp.isBefore(chartFrom)
         ? latest.bpm
         : null;
-    final zone = bpm == null ? null : zones.zoneFor(bpm);
     final delta = _bpmDelta(samples);
-    final target = zones.zones[1].upperBpm;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppPalette.of(context).surfaceLow,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Icon(
-                  Icons.favorite,
-                  color: AppPalette.of(context).rest,
-                  size: 20,
-                ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    context.l10n.currentHeartRate.toUpperCase(),
-                    style: _captionStyle,
-                  ),
-                ),
-                _StrapBeacon(
-                  name: live?.device.name,
-                  onFind: live == null
-                      ? () => context.push('/heart-rate/devices')
-                      : null,
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              children: <Widget>[
-                Text(bpm == null ? '--' : '$bpm', style: _bpmStyle),
-                const SizedBox(width: 6),
-                Text(context.l10n.bpm, style: _stripStyle),
-                if (delta != null && delta != 0) ...<Widget>[
-                  const SizedBox(width: 8),
-                  _DeltaChip(delta: delta),
-                ],
-              ],
-            ),
-            const SizedBox(height: 12),
-            _ZoneStrip(active: zone?.number),
-            const SizedBox(height: 12),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: ColoredBox(
-                color: AppPalette.of(context).canvas,
-                child: HeartRateChart(
-                  samples: samples,
-                  zones: zones,
-                  startedAt: chartFrom,
-                  chartHeight: 160,
-                ),
-              ),
-            ),
-            if (live == null) ...<Widget>[
-              const SizedBox(height: 12),
-              Text(context.l10n.connectStrapHint, textAlign: TextAlign.center),
-              const SizedBox(height: 8),
-              Center(
-                child: FilledButton(
-                  onPressed: () => context.push('/heart-rate/devices'),
-                  child: Text(context.l10n.findStrap),
-                ),
-              ),
-            ],
-            const SizedBox(height: 12),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: AppPalette.of(context).surface,
-                borderRadius: BorderRadius.circular(4),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    Row(
-                      children: <Widget>[
-                        Icon(
-                          Icons.flag,
-                          size: 16,
-                          color: AppPalette.of(context).gold,
-                        ),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            context.l10n
-                                .startTarget(nextExercise)
-                                .toUpperCase(),
-                            style: _captionStyle,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      context.l10n.startTargetZone(target).toUpperCase(),
-                      textAlign: TextAlign.end,
-                      style: _stripStyle.copyWith(
-                        color: AppPalette.of(context).onSurface,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _StrapBeacon extends StatelessWidget {
-  const _StrapBeacon({required this.name, this.onFind});
-
-  final String? name;
-  final VoidCallback? onFind;
-
-  @override
-  Widget build(BuildContext context) {
-    final connected = name != null && name!.trim().isNotEmpty;
-    return Material(
-      color: AppPalette.of(context).surface,
-      borderRadius: BorderRadius.circular(4),
-      child: InkWell(
-        onTap: onFind,
-        borderRadius: BorderRadius.circular(4),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Icon(Icons.favorite, color: AppPalette.of(context).rest, size: 22),
+        const SizedBox(height: 6),
+        FittedBox(
+          fit: BoxFit.scaleDown,
           child: Row(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
             children: <Widget>[
-              Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(
-                  color: connected
-                      ? AppPalette.of(context).live
-                      : AppPalette.of(context).outline,
-                  shape: BoxShape.circle,
-                ),
-              ),
-              const SizedBox(width: 6),
-              Text(
-                connected ? name!.trim() : context.l10n.findStrap.toUpperCase(),
-                style: _captionStyle,
-              ),
+              Text(bpm == null ? '--' : '$bpm', style: _bpmStyle),
+              const SizedBox(width: 4),
+              Text(context.l10n.bpm, style: _stripStyle),
             ],
           ),
         ),
-      ),
+        if (delta != null && delta != 0) ...<Widget>[
+          const SizedBox(height: 6),
+          _DeltaChip(delta: delta),
+        ],
+      ],
     );
   }
 }
@@ -1092,94 +1434,6 @@ class _CoachCue extends StatelessWidget {
   }
 }
 
-class _SetupCard extends ConsumerWidget {
-  const _SetupCard({required this.timer});
-
-  final AdvancedTimer timer;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final notifier = ref.read(advancedTimerProvider.notifier);
-    final breakOn = timer.exerciseBreak > Duration.zero;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppPalette.of(context).surfaceLow,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
-        child: Column(
-          children: <Widget>[
-            _CountRow(
-              label: context.l10n.exercises,
-              value: '${timer.exerciseCount}',
-              onDecrease: () =>
-                  notifier.setExerciseCount(timer.exerciseCount - 1),
-              onIncrease: () =>
-                  notifier.setExerciseCount(timer.exerciseCount + 1),
-            ),
-            _CountRow(
-              label: context.l10n.emomsPerExercise,
-              value: '${timer.emomsPerExercise}',
-              onDecrease: () =>
-                  notifier.setEmomsPerExercise(timer.emomsPerExercise - 1),
-              onIncrease: () =>
-                  notifier.setEmomsPerExercise(timer.emomsPerExercise + 1),
-            ),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              visualDensity: VisualDensity.compact,
-              title: Text(context.l10n.breakBetweenExercises),
-              value: breakOn,
-              onChanged: (bool enabled) {
-                notifier.setExerciseBreak(
-                  enabled ? const Duration(seconds: 15) : Duration.zero,
-                );
-              },
-            ),
-            if (breakOn)
-              _CountRow(
-                label: context.l10n.breakLabel,
-                value: timerClock(timer.exerciseBreak),
-                onDecrease: () => notifier.setExerciseBreak(
-                  timer.exerciseBreak - AdvancedTimer.step,
-                ),
-                onIncrease: () => notifier.setExerciseBreak(
-                  timer.exerciseBreak + AdvancedTimer.step,
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _CountRow extends StatelessWidget {
-  const _CountRow({
-    required this.label,
-    required this.value,
-    required this.onDecrease,
-    required this.onIncrease,
-  });
-
-  final String label;
-  final String value;
-  final VoidCallback onDecrease;
-  final VoidCallback onIncrease;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: <Widget>[
-        Expanded(child: Text('$label $value')),
-        IconButton(onPressed: onDecrease, icon: const Icon(Icons.remove)),
-        IconButton(onPressed: onIncrease, icon: const Icon(Icons.add)),
-      ],
-    );
-  }
-}
-
 List<HeartRateMeasurement> _samplesSince(
   List<HeartRateMeasurement>? samples,
   DateTime from,
@@ -1221,12 +1475,44 @@ String _two(int value) => value.toString().padLeft(2, '0');
 
 const TextStyle _timeStyle = TextStyle(
   fontFamily: AppFonts.display,
-  fontSize: 64,
+  fontSize: 88,
   height: 1,
   fontWeight: FontWeight.w700,
-  letterSpacing: -1.28,
+  letterSpacing: -1.76,
   fontVariations: <FontVariation>[FontVariation('wght', 700)],
   fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
+);
+
+TextStyle _dialLineStyle(Color color) {
+  return TextStyle(
+    fontFamily: AppFonts.display,
+    fontSize: 16,
+    height: 22 / 16,
+    fontWeight: FontWeight.w700,
+    letterSpacing: 1.6,
+    fontVariations: const <FontVariation>[FontVariation('wght', 700)],
+    color: color,
+  );
+}
+
+TextStyle _dialTitleStyle(Color color) {
+  return TextStyle(
+    fontFamily: AppFonts.display,
+    fontSize: 32,
+    height: 36 / 32,
+    fontWeight: FontWeight.w700,
+    letterSpacing: 0.64,
+    fontVariations: const <FontVariation>[FontVariation('wght', 700)],
+    color: color,
+  );
+}
+
+const TextStyle _timerButtonStyle = TextStyle(
+  fontFamily: AppFonts.display,
+  fontSize: 14,
+  fontWeight: FontWeight.w700,
+  letterSpacing: 0.8,
+  fontVariations: <FontVariation>[FontVariation('wght', 700)],
 );
 
 const TextStyle _metaStyle = TextStyle(
@@ -1254,14 +1540,6 @@ const TextStyle _stripStyle = TextStyle(
   fontWeight: FontWeight.w600,
   letterSpacing: 0.72,
   fontVariations: <FontVariation>[FontVariation('wght', 600)],
-);
-
-const TextStyle _actionStyle = TextStyle(
-  fontFamily: AppFonts.display,
-  fontSize: 12,
-  fontWeight: FontWeight.w700,
-  letterSpacing: 0.7,
-  fontVariations: <FontVariation>[FontVariation('wght', 700)],
 );
 
 const TextStyle _bpmStyle = TextStyle(

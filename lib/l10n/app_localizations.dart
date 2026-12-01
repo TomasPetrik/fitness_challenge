@@ -303,14 +303,50 @@ abstract class AppLocalizations {
   /// No description provided for @emomDetail.
   ///
   /// In en, this message translates to:
-  /// **'One exercise every minute, using the six {standard} exercises.'**
+  /// **'One exercise every minute, using the six {standard} exercises. Builds muscular endurance.'**
   String emomDetail(String standard);
 
   /// No description provided for @emomSpec.
   ///
   /// In en, this message translates to:
-  /// **'6 exercises · 1:00 each'**
+  /// **'1-6 exercises · 1:00 each'**
   String get emomSpec;
+
+  /// No description provided for @emomBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Endurance'**
+  String get emomBadge;
+
+  /// No description provided for @durationStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'11-22 min'**
+  String get durationStandard;
+
+  /// No description provided for @durationEmom.
+  ///
+  /// In en, this message translates to:
+  /// **'30-60 min'**
+  String get durationEmom;
+
+  /// No description provided for @durationCardio.
+  ///
+  /// In en, this message translates to:
+  /// **'15-30 min'**
+  String get durationCardio;
+
+  /// No description provided for @durationStrength.
+  ///
+  /// In en, this message translates to:
+  /// **'90 min'**
+  String get durationStrength;
+
+  /// No description provided for @durationSpeedFit.
+  ///
+  /// In en, this message translates to:
+  /// **'1 min'**
+  String get durationSpeedFit;
 
   /// No description provided for @sprintProtocol.
   ///
@@ -327,7 +363,7 @@ abstract class AppLocalizations {
   /// No description provided for @speedFitDetail.
   ///
   /// In en, this message translates to:
-  /// **'Burpees, pull-ups, and lunges. Ten repetitions each.'**
+  /// **'A speed test. Burpees, pull-ups, and lunges. Ten repetitions each.'**
   String get speedFitDetail;
 
   /// No description provided for @speedFitSpec.
@@ -351,7 +387,7 @@ abstract class AppLocalizations {
   /// No description provided for @cardioDetail.
   ///
   /// In en, this message translates to:
-  /// **'Short hard efforts and brief recoveries to raise conditioning and VO2Max.'**
+  /// **'Improves conditioning. Short hard efforts and brief recoveries for VO2Max.'**
   String get cardioDetail;
 
   /// No description provided for @cardioSpec.
@@ -810,6 +846,36 @@ abstract class AppLocalizations {
   /// **'Difficulty. A longer interval is harder.'**
   String get difficultyHint;
 
+  /// No description provided for @emomSetupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up EMOM'**
+  String get emomSetupTitle;
+
+  /// No description provided for @intervalSetupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up training'**
+  String get intervalSetupTitle;
+
+  /// No description provided for @rounds.
+  ///
+  /// In en, this message translates to:
+  /// **'Rounds'**
+  String get rounds;
+
+  /// No description provided for @emomSetupStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard'**
+  String get emomSetupStandard;
+
+  /// No description provided for @emomSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Set'**
+  String get emomSet;
+
   /// No description provided for @exercises.
   ///
   /// In en, this message translates to:
@@ -999,7 +1065,7 @@ abstract class AppLocalizations {
   /// No description provided for @repetitionsHint.
   ///
   /// In en, this message translates to:
-  /// **'Write how many repetitions you did in each exercise.'**
+  /// **'Write how many repetitions you managed in one minute of each exercise.'**
   String get repetitionsHint;
 
   /// No description provided for @exerciseNumber.
@@ -1031,6 +1097,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'EMOM {current} of {total}'**
   String emomRoundOf(int current, int total);
+
+  /// No description provided for @roundOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Round {current} of {total}'**
+  String roundOf(int current, int total);
+
+  /// No description provided for @pauseAfterRound.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause after round {round}'**
+  String pauseAfterRound(int round);
+
+  /// No description provided for @prepareRound.
+  ///
+  /// In en, this message translates to:
+  /// **'Get ready for round {round}'**
+  String prepareRound(int round);
+
+  /// No description provided for @cardioSessionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cardio intervals'**
+  String get cardioSessionTitle;
 
   /// No description provided for @workIntervalEffort.
   ///
@@ -1218,11 +1308,827 @@ abstract class AppLocalizations {
   /// **'Load distribution'**
   String get historyLoad;
 
+  /// No description provided for @tabStandards.
+  ///
+  /// In en, this message translates to:
+  /// **'Standards'**
+  String get tabStandards;
+
+  /// No description provided for @appBarStandards.
+  ///
+  /// In en, this message translates to:
+  /// **'Standards'**
+  String get appBarStandards;
+
+  /// No description provided for @stdGoldChinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Chin-ups'**
+  String get stdGoldChinTitle;
+
+  /// No description provided for @stdGoldChinBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Elbows start fully extended in a pronated grip, with no swing. Pull until the chin clears the bar, then return to full extension.'**
+  String get stdGoldChinBody;
+
+  /// No description provided for @stdGoldSquatPullTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Squat and pull'**
+  String get stdGoldSquatPullTitle;
+
+  /// No description provided for @stdGoldSquatPullBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Squat and pull the kettlebell to the chest, then return to the start.'**
+  String get stdGoldSquatPullBody;
+
+  /// No description provided for @stdGoldDipsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dips'**
+  String get stdGoldDipsTitle;
+
+  /// No description provided for @stdGoldDipsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'On parallel bars, lower from full elbow extension to a 90° bend with the legs kept forward. Hold for a second, then return to full extension.'**
+  String get stdGoldDipsBody;
+
+  /// No description provided for @stdGoldLungeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Walking lunges'**
+  String get stdGoldLungeTitle;
+
+  /// No description provided for @stdGoldLungeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'With a barbell on the shoulders, step into lunges until the knee bends to about 90°.'**
+  String get stdGoldLungeBody;
+
+  /// No description provided for @stdGoldToesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Toes to bar'**
+  String get stdGoldToesTitle;
+
+  /// No description provided for @stdGoldToesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'From a dead hang with straight arms, lift the legs until the toes touch the bar, then return to full extension.'**
+  String get stdGoldToesBody;
+
+  /// No description provided for @stdGoldBurpeeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Burpee press'**
+  String get stdGoldBurpeeTitle;
+
+  /// No description provided for @stdGoldBurpeeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Perform a burpee with dumbbells and press them overhead to standing.'**
+  String get stdGoldBurpeeBody;
+
+  /// No description provided for @stdSilverRowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lying pull-ups'**
+  String get stdSilverRowTitle;
+
+  /// No description provided for @stdSilverRowBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The body stays suspended. Arms are straight at the bottom and the chest touches the bar at the top.'**
+  String get stdSilverRowBody;
+
+  /// No description provided for @stdSilverHexTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hex-bar squats'**
+  String get stdSilverHexTitle;
+
+  /// No description provided for @stdSilverHexBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Squat with a hex bar loaded with two 20 kg plates on each side.'**
+  String get stdSilverHexBody;
+
+  /// No description provided for @stdSilverBenchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bench dips'**
+  String get stdSilverBenchTitle;
+
+  /// No description provided for @stdSilverBenchBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Hands on a bench, elbows straight. Lower until the elbows reach 90°, then press back up.'**
+  String get stdSilverBenchBody;
+
+  /// No description provided for @stdSilverLungeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lunges'**
+  String get stdSilverLungeTitle;
+
+  /// No description provided for @stdSilverLungeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold the dumbbells without putting them down and lunge to a 90° knee bend.'**
+  String get stdSilverLungeBody;
+
+  /// No description provided for @stdSilverSitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weighted sit-ups'**
+  String get stdSilverSitTitle;
+
+  /// No description provided for @stdSilverSitBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold a 10 kg plate on the chest and sit up until the trunk is upright.'**
+  String get stdSilverSitBody;
+
+  /// No description provided for @stdSilverSnatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Kettlebell snatch'**
+  String get stdSilverSnatchTitle;
+
+  /// No description provided for @stdSilverSnatchBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Lift one kettlebell from the ground to full extension overhead.'**
+  String get stdSilverSnatchBody;
+
+  /// No description provided for @stdBronzeChinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Chin-ups'**
+  String get stdBronzeChinTitle;
+
+  /// No description provided for @stdBronzeChinBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Supine grip. Pull until the chest touches the bar. Heels stay on the ground and the body does not swing.'**
+  String get stdBronzeChinBody;
+
+  /// No description provided for @stdBronzeSquatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Kettlebell squat'**
+  String get stdBronzeSquatTitle;
+
+  /// No description provided for @stdBronzeSquatBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Squat until the kettlebell touches the ground, then return to standing.'**
+  String get stdBronzeSquatBody;
+
+  /// No description provided for @stdBronzePushTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Push-ups'**
+  String get stdBronzePushTitle;
+
+  /// No description provided for @stdBronzePushBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower with the elbows flared until they reach 90°, keeping a straight body line.'**
+  String get stdBronzePushBody;
+
+  /// No description provided for @stdBronzeLungeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse lunges'**
+  String get stdBronzeLungeTitle;
+
+  /// No description provided for @stdBronzeLungeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold a dumbbell at the chest. Step back until the rear knee touches the ground at 90°.'**
+  String get stdBronzeLungeBody;
+
+  /// No description provided for @stdBronzeSitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sit-ups'**
+  String get stdBronzeSitTitle;
+
+  /// No description provided for @stdBronzeSitBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Knees and hips stay at 90°. Sit up and touch the feet with both hands.'**
+  String get stdBronzeSitBody;
+
+  /// No description provided for @stdBronzeSwingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Kettlebell swing'**
+  String get stdBronzeSwingTitle;
+
+  /// No description provided for @stdBronzeSwingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Swing the kettlebell from between the legs to a full raise overhead.'**
+  String get stdBronzeSwingBody;
+
+  /// No description provided for @stdStrengthChinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weighted pull-ups'**
+  String get stdStrengthChinTitle;
+
+  /// No description provided for @stdStrengthChinBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A pronated pull-up with added weight. Start from a full hang and pull until the chin clears the bar.'**
+  String get stdStrengthChinBody;
+
+  /// No description provided for @stdStrengthDipTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weighted dips'**
+  String get stdStrengthDipTitle;
+
+  /// No description provided for @stdStrengthDipBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A dip with added weight. Lower until the shoulders pass the elbows, then press back to locked arms.'**
+  String get stdStrengthDipBody;
+
+  /// No description provided for @stdStrengthDeadliftTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Deadlift'**
+  String get stdStrengthDeadliftTitle;
+
+  /// No description provided for @stdStrengthDeadliftBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Lift the bar from the floor to a standing lockout with a flat back, then lower it under control.'**
+  String get stdStrengthDeadliftBody;
+
+  /// No description provided for @stdStrengthSquatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Barbell squat'**
+  String get stdStrengthSquatTitle;
+
+  /// No description provided for @stdStrengthSquatBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Squat until the hips pass the knees, then stand back up with the bar on the shoulders.'**
+  String get stdStrengthSquatBody;
+
+  /// No description provided for @categoryCompetition.
+  ///
+  /// In en, this message translates to:
+  /// **'Competition simulation'**
+  String get categoryCompetition;
+
+  /// No description provided for @categoryStrength.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength preparation'**
+  String get categoryStrength;
+
+  /// No description provided for @categoryEndurance.
+  ///
+  /// In en, this message translates to:
+  /// **'Endurance preparation'**
+  String get categoryEndurance;
+
+  /// No description provided for @categorySprint.
+  ///
+  /// In en, this message translates to:
+  /// **'Short sprint (power)'**
+  String get categorySprint;
+
+  /// No description provided for @categoryConditioning.
+  ///
+  /// In en, this message translates to:
+  /// **'Cardio conditioning'**
+  String get categoryConditioning;
+
+  /// No description provided for @strengthTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength'**
+  String get strengthTitle;
+
+  /// No description provided for @strengthBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Max strength'**
+  String get strengthBadge;
+
+  /// No description provided for @strengthMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Heavy'**
+  String get strengthMode;
+
+  /// No description provided for @strengthDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Three lifts to build and keep maximum strength: a pull-up, a dip, and a deadlift or squat.'**
+  String get strengthDetail;
+
+  /// No description provided for @strengthSpec.
+  ///
+  /// In en, this message translates to:
+  /// **'3 exercises · pull-up, dip, deadlift or squat'**
+  String get strengthSpec;
+
+  /// No description provided for @strengthInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Build and keep maximum strength. Pull-up, dip, and a deadlift or squat. Rest as long as the next heavy set needs.'**
+  String get strengthInstructions;
+
   /// No description provided for @historyHighZones.
   ///
   /// In en, this message translates to:
   /// **'{percent}% in Z4 / Z5'**
   String historyHighZones(int percent);
+
+  /// No description provided for @profileSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get profileSection;
+
+  /// No description provided for @onboardingInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'These details are required so the app can show the right values, such as your trainings and your maximum heart rate.'**
+  String get onboardingInfo;
+
+  /// No description provided for @onboardingSex.
+  ///
+  /// In en, this message translates to:
+  /// **'Sex'**
+  String get onboardingSex;
+
+  /// No description provided for @onboardingMale.
+  ///
+  /// In en, this message translates to:
+  /// **'Male'**
+  String get onboardingMale;
+
+  /// No description provided for @onboardingFemale.
+  ///
+  /// In en, this message translates to:
+  /// **'Female'**
+  String get onboardingFemale;
+
+  /// No description provided for @onboardingLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Training level'**
+  String get onboardingLevel;
+
+  /// No description provided for @onboardingLevelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose one or more. Ordered from easier to harder.'**
+  String get onboardingLevelHint;
+
+  /// No description provided for @onboardingEasier.
+  ///
+  /// In en, this message translates to:
+  /// **'Easier'**
+  String get onboardingEasier;
+
+  /// No description provided for @onboardingMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get onboardingMedium;
+
+  /// No description provided for @onboardingHarder.
+  ///
+  /// In en, this message translates to:
+  /// **'Harder'**
+  String get onboardingHarder;
+
+  /// No description provided for @onboardingMaxHrLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum heart rate (bpm)'**
+  String get onboardingMaxHrLabel;
+
+  /// No description provided for @onboardingAgeRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an age from {min} to {max}.'**
+  String onboardingAgeRange(int min, int max);
+
+  /// No description provided for @onboardingContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get onboardingContinue;
+
+  /// No description provided for @onboardingSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get onboardingSave;
+
+  /// No description provided for @onboardingSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The profile could not be saved.'**
+  String get onboardingSaveFailed;
+
+  /// No description provided for @bleModuleActive.
+  ///
+  /// In en, this message translates to:
+  /// **'BLE module active'**
+  String get bleModuleActive;
+
+  /// No description provided for @rescan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan again'**
+  String get rescan;
+
+  /// No description provided for @scanRadarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching for BLE sensors'**
+  String get scanRadarTitle;
+
+  /// No description provided for @scanRadarBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanning for heart-rate straps nearby…'**
+  String get scanRadarBody;
+
+  /// No description provided for @scanProtocol.
+  ///
+  /// In en, this message translates to:
+  /// **'Protocol: GATT HR'**
+  String get scanProtocol;
+
+  /// No description provided for @scanLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Live scan'**
+  String get scanLive;
+
+  /// No description provided for @lastStrapSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Last used strap (saved device)'**
+  String get lastStrapSection;
+
+  /// No description provided for @autoSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-sync'**
+  String get autoSync;
+
+  /// No description provided for @strapReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to connect'**
+  String get strapReady;
+
+  /// No description provided for @connectSensor.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect sensor'**
+  String get connectSensor;
+
+  /// No description provided for @foundStraps.
+  ///
+  /// In en, this message translates to:
+  /// **'Found BLE devices ({count})'**
+  String foundStraps(int count);
+
+  /// No description provided for @liveSignal.
+  ///
+  /// In en, this message translates to:
+  /// **'Live signal'**
+  String get liveSignal;
+
+  /// No description provided for @bleHr.
+  ///
+  /// In en, this message translates to:
+  /// **'BLE HR'**
+  String get bleHr;
+
+  /// No description provided for @signalDbm.
+  ///
+  /// In en, this message translates to:
+  /// **'{dbm} dBm'**
+  String signalDbm(int dbm);
+
+  /// No description provided for @strapId.
+  ///
+  /// In en, this message translates to:
+  /// **'ID: {id}'**
+  String strapId(String id);
+
+  /// No description provided for @autoConnectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic connection'**
+  String get autoConnectTitle;
+
+  /// No description provided for @autoConnectBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect a known strap automatically when the app starts'**
+  String get autoConnectBody;
+
+  /// No description provided for @strapInstructionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Strap instructions'**
+  String get strapInstructionsTitle;
+
+  /// No description provided for @strapInstructionsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'For an accurate reading, wet the strap electrodes and fasten the sensor just below the chest.'**
+  String get strapInstructionsBody;
+
+  /// No description provided for @strapInstructionsSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'The app supports standard Bluetooth Low Energy (BLE) sensors with the Heart Rate profile.'**
+  String get strapInstructionsSupport;
+
+  /// No description provided for @strapFooterProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard Heart Rate profile'**
+  String get strapFooterProfile;
+
+  /// No description provided for @savedStrapWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for a signal'**
+  String get savedStrapWaiting;
+
+  /// No description provided for @savedStrapName.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved strap'**
+  String get savedStrapName;
+
+  /// No description provided for @strengthSetupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up strength'**
+  String get strengthSetupTitle;
+
+  /// No description provided for @strengthSets.
+  ///
+  /// In en, this message translates to:
+  /// **'Sets'**
+  String get strengthSets;
+
+  /// No description provided for @strengthReps.
+  ///
+  /// In en, this message translates to:
+  /// **'3-5 reps'**
+  String get strengthReps;
+
+  /// No description provided for @restBetweenSets.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest between sets'**
+  String get restBetweenSets;
+
+  /// No description provided for @strengthSetOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Set {current} of {total}'**
+  String strengthSetOf(int current, int total);
+
+  /// No description provided for @pauseAfterSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause after set {set}'**
+  String pauseAfterSet(int set);
+
+  /// No description provided for @prepareSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Get ready for set {set}'**
+  String prepareSet(int set);
+
+  /// No description provided for @doneSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Done set'**
+  String get doneSet;
+
+  /// No description provided for @skipRest.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip rest'**
+  String get skipRest;
+
+  /// No description provided for @weightsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weights'**
+  String get weightsTitle;
+
+  /// No description provided for @weightsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the weight and the reps in each set.'**
+  String get weightsHint;
+
+  /// No description provided for @weightUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'kg'**
+  String get weightUnit;
+
+  /// No description provided for @saveWeights.
+  ///
+  /// In en, this message translates to:
+  /// **'Save weights'**
+  String get saveWeights;
+
+  /// No description provided for @exerciseWeightLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Lift {index}: {weight}'**
+  String exerciseWeightLine(int index, String weight);
+
+  /// No description provided for @strengthSetArrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Set {from} → {to}'**
+  String strengthSetArrow(int from, int to);
+
+  /// No description provided for @cardioActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity'**
+  String get cardioActivity;
+
+  /// No description provided for @cardioAirBike.
+  ///
+  /// In en, this message translates to:
+  /// **'Air bike'**
+  String get cardioAirBike;
+
+  /// No description provided for @cardioSkiErg.
+  ///
+  /// In en, this message translates to:
+  /// **'SkiErg'**
+  String get cardioSkiErg;
+
+  /// No description provided for @cardioRowing.
+  ///
+  /// In en, this message translates to:
+  /// **'Rowing'**
+  String get cardioRowing;
+
+  /// No description provided for @cardioRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get cardioRunning;
+
+  /// No description provided for @cardioBike.
+  ///
+  /// In en, this message translates to:
+  /// **'Bike'**
+  String get cardioBike;
+
+  /// No description provided for @cardioCrossCountry.
+  ///
+  /// In en, this message translates to:
+  /// **'Cross-country skiing'**
+  String get cardioCrossCountry;
+
+  /// No description provided for @cardioJumpRope.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump rope'**
+  String get cardioJumpRope;
+
+  /// No description provided for @units.
+  ///
+  /// In en, this message translates to:
+  /// **'Units'**
+  String get units;
+
+  /// No description provided for @metric.
+  ///
+  /// In en, this message translates to:
+  /// **'Metric'**
+  String get metric;
+
+  /// No description provided for @imperial.
+  ///
+  /// In en, this message translates to:
+  /// **'Imperial'**
+  String get imperial;
+
+  /// No description provided for @onboardingWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight ({unit})'**
+  String onboardingWeight(String unit);
+
+  /// No description provided for @onboardingWeightRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a weight from {min} to {max} {unit}.'**
+  String onboardingWeightRange(int min, int max, String unit);
+
+  /// No description provided for @caloriesValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{kcal} kcal'**
+  String caloriesValue(int kcal);
+
+  /// No description provided for @historyCalories.
+  ///
+  /// In en, this message translates to:
+  /// **'Calories'**
+  String get historyCalories;
+
+  /// No description provided for @chartFullScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Full screen'**
+  String get chartFullScreen;
+
+  /// No description provided for @chartClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get chartClose;
+
+  /// No description provided for @detailHeartCourse.
+  ///
+  /// In en, this message translates to:
+  /// **'Heart rate'**
+  String get detailHeartCourse;
+
+  /// No description provided for @detailZones.
+  ///
+  /// In en, this message translates to:
+  /// **'Time in zones'**
+  String get detailZones;
+
+  /// No description provided for @detailReps.
+  ///
+  /// In en, this message translates to:
+  /// **'Repetitions'**
+  String get detailReps;
+
+  /// No description provided for @detailOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'Output'**
+  String get detailOutput;
+
+  /// No description provided for @detailOutputHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Repetitions in one minute × EMOMs'**
+  String get detailOutputHint;
+
+  /// No description provided for @detailDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get detailDuration;
+
+  /// No description provided for @detailMaxHeart.
+  ///
+  /// In en, this message translates to:
+  /// **'Max HR'**
+  String get detailMaxHeart;
+
+  /// No description provided for @detailTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get detailTotal;
+
+  /// No description provided for @detailZoneRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Z{zone} ({low}–{high})'**
+  String detailZoneRange(int zone, int low, int high);
 }
 
 class _AppLocalizationsDelegate

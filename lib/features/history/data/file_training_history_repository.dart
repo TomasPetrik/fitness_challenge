@@ -54,14 +54,33 @@ final class FileTrainingHistoryRepository implements TrainingHistoryRepository {
         stored = existing;
         break;
       }
-      if (!training.hasExerciseReps && existing.hasExerciseReps) {
+      final keepReps = !training.hasExerciseReps && existing.hasExerciseReps;
+      final keepWeights =
+          !training.hasExerciseWeights && existing.hasExerciseWeights;
+      final keepSets =
+          !training.hasExerciseSetReps && existing.hasExerciseSetReps;
+      final keepCounts = !training.hasEmomCounts && existing.hasEmomCounts;
+      final keepMoves = !training.hasExerciseMoves && existing.hasExerciseMoves;
+      if (keepReps || keepWeights || keepSets || keepCounts || keepMoves) {
         stored = SavedTraining(
           id: training.id,
           startedAt: training.startedAt,
           endedAt: training.endedAt,
           samples: training.samples,
           deletedAt: training.deletedAt ?? existing.deletedAt,
-          exerciseReps: existing.exerciseReps,
+          exerciseReps: keepReps
+              ? existing.exerciseReps
+              : training.exerciseReps,
+          exerciseWeights: keepWeights
+              ? existing.exerciseWeights
+              : training.exerciseWeights,
+          exerciseSetReps: keepSets
+              ? existing.exerciseSetReps
+              : training.exerciseSetReps,
+          emomCounts: keepCounts ? existing.emomCounts : training.emomCounts,
+          exerciseMoves: keepMoves
+              ? existing.exerciseMoves
+              : training.exerciseMoves,
           kind: training.kind,
         );
       }
@@ -131,6 +150,15 @@ Map<String, Object> _encode(SavedTraining training) {
       'deletedAt': training.deletedAt!.toUtc().toIso8601String(),
     if (training.hasExerciseReps)
       'exerciseReps': <Object?>[...training.exerciseReps],
+    if (training.hasExerciseWeights)
+      'exerciseWeights': <Object>[...training.exerciseWeights],
+    if (training.hasExerciseSetReps)
+      'exerciseSetReps': <Object>[
+        for (final sets in training.exerciseSetReps) <Object?>[...sets],
+      ],
+    if (training.hasEmomCounts) 'emomCounts': <int>[...training.emomCounts],
+    if (training.hasExerciseMoves)
+      'exerciseMoves': <String>[...training.exerciseMoves],
     'samples': <Map<String, Object>>[
       for (final sample in training.samples)
         <String, Object>{
@@ -166,9 +194,59 @@ SavedTraining _decode(Map<String, dynamic> json) {
         ? DateTime.parse(json['deletedAt'] as String)
         : null,
     exerciseReps: _reps(json['exerciseReps']),
+    exerciseWeights: _weights(json['exerciseWeights']),
+    exerciseSetReps: _setReps(json['exerciseSetReps']),
+    emomCounts: _counts(json['emomCounts']),
+    exerciseMoves: _moves(json['exerciseMoves']),
     kind: TrainingKindLabel.parse(json['kind']),
     samples: List<HeartRateMeasurement>.unmodifiable(samples),
   );
+}
+
+List<List<int?>> _setReps(Object? raw) {
+  if (raw is! List) {
+    return const <List<int?>>[];
+  }
+  return <List<int?>>[
+    for (final row in raw)
+      if (row is List)
+        <int?>[
+          for (final item in row)
+            if (item is int) item else null,
+        ]
+      else
+        const <int?>[],
+  ];
+}
+
+List<String> _weights(Object? raw) {
+  if (raw is! List) {
+    return const <String>[];
+  }
+  return <String>[
+    for (final item in raw)
+      if (item is String) item else '',
+  ];
+}
+
+List<int> _counts(Object? raw) {
+  if (raw is! List) {
+    return const <int>[];
+  }
+  return <int>[
+    for (final item in raw)
+      if (item is int && item > 0) item,
+  ];
+}
+
+List<String> _moves(Object? raw) {
+  if (raw is! List) {
+    return const <String>[];
+  }
+  return <String>[
+    for (final item in raw)
+      if (item is String && item.isNotEmpty) item,
+  ];
 }
 
 List<int?> _reps(Object? raw) {

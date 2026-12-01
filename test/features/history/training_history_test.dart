@@ -4,6 +4,7 @@ import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_
 import 'package:fitness_challenge/features/history/data/file_training_history_repository.dart';
 import 'package:fitness_challenge/features/history/data/training_export.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
+import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -40,6 +41,28 @@ void main() {
       null,
       8,
     ]);
+  });
+
+  test('emom counts stay when a later save omits them', () async {
+    final directory = await Directory.systemTemp.createTemp('history-emom');
+    addTearDown(() => directory.delete(recursive: true));
+    final repository = FileTrainingHistoryRepository(() async => directory);
+    final withCounts = SavedTraining(
+      id: training.id,
+      startedAt: training.startedAt,
+      endedAt: training.endedAt,
+      samples: training.samples,
+      kind: TrainingKind.emom,
+      emomCounts: const <int>[10, 8],
+      exerciseMoves: const <String>['goldChin', 'goldDips'],
+    );
+
+    await repository.save(withCounts);
+    await repository.save(training);
+
+    final loaded = await repository.load(training.id);
+    expect(loaded?.emomCounts, <int>[10, 8]);
+    expect(loaded?.exerciseMoves, <String>['goldChin', 'goldDips']);
   });
 
   test('saves a training and reads it back', () async {

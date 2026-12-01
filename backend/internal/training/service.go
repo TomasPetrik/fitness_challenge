@@ -42,28 +42,42 @@ type Service struct {
 	DB *sql.DB
 }
 
-func (s *Service) List(ctx context.Context, deviceID string) ([]Listed, error) {
-	rows, err := s.DB.QueryContext(ctx, `
-		SELECT client_id, started_at, ended_at, deleted_at, samples_json, reps_json, kind
-		FROM trainings
-		WHERE device_id = ?
-		ORDER BY started_at DESC`, deviceID)
+// List returns trainings for this device and, when the device belongs to an
+// account, every training on that account. limit 0 returns the whole set.
+// A positive limit walks newest-first and reports the cursor of the next page.
+func (s *Service) List(ctx context.Context, deviceID, accountID string, cursor PageCursor, limit int) ([]Listed, string, error) {
+	query, args := listQuery(deviceID, accountID, cursor, limit)
+	rows, err := s.DB.QueryContext(ctx, query, args...)
 	if err != nil {
-		return nil, err
+		return nil, "", err
 	}
 	defer rows.Close()
 	var list []Listed
 	for rows.Next() {
 		var item Listed
-		if err := rows.Scan(&item.ClientID, &item.StartedAt, &item.EndedAt, &item.DeletedAt, &item.Samples, &item.Reps, &item.Kind); err != nil {
-			return nil, err
+		// NULL reps cannot be scanned straight into json.RawMessage.
+		var samples, reps []byte
+		if err := rows.Scan(&item.ClientID, &item.StartedAt, &item.EndedAt, &item.DeletedAt, &samples, &reps, &item.Kind); err != nil {
+			return nil, "", err
 		}
-		if len(item.Samples) == 0 {
+		if len(samples) == 0 {
 			item.Samples = json.RawMessage("[]")
+		} else {
+			item.Samples = samples
+		}
+		if len(reps) > 0 {
+			item.Reps = reps
 		}
 		list = append(list, item)
 	}
-	return list, rows.Err()
+	if err := rows.Err(); err != nil {
+		return nil, "", err
+	}
+	if limit <= 0 || len(list) <= limit {
+		return list, "", nil
+	}
+	last := list[limit-1]
+	return list[:limit], EncodeCursor(last.StartedAt, last.ClientID), nil
 }
 
 func (s *Service) Save(ctx context.Context, deviceID, accountID string, records []Record) (int, error) {

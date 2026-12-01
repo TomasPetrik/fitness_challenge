@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:fitness_challenge/app/theme/app_theme.dart';
+import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -55,44 +56,43 @@ class GlassBackdrop extends StatelessWidget {
 /// Action bar whose background is transparent, slightly blurred glass.
 ///
 /// Tab screens use [GlassAppBar.tabs]. Pushed screens use [GlassAppBar.page].
-/// Dark and light copy follow the Stitch headers.
+/// Daylight uses the same header as night: a crest and wordmark on tabs, and
+/// a crest beside the title on pushed screens.
 class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
   const GlassAppBar.tabs({
     required this.darkSubtitle,
     required this.lightTitle,
-    this.lightWordmark = false,
     this.implyLeading = false,
-    this.onProfile,
     this.bottom,
     super.key,
   }) : darkTitle = null,
        lightPageTitle = null,
        actions = null,
-       showCrest = false;
+       onBack = null,
+       onProfile = null,
+       showCrest = false,
+       showProfile = false;
 
   const GlassAppBar.page({
     required this.darkTitle,
     String? lightTitle,
     this.actions,
     this.onProfile,
+    this.onBack,
     this.bottom,
     this.showCrest = true,
+    this.showProfile = true,
     super.key,
   }) : darkSubtitle = null,
        lightTitle = null,
-       lightWordmark = false,
        implyLeading = true,
        lightPageTitle = lightTitle;
 
-  /// Line under FITNESS CHALLENGE on a dark tab. Settings uses this too.
+  /// Line under FITNESS CHALLENGE on a tab. Settings uses this too.
   final String? darkSubtitle;
 
-  /// Light tab label. Under the wordmark when [lightWordmark] is set.
+  /// Daylight line under FITNESS CHALLENGE on a tab.
   final String? lightTitle;
-
-  /// Dashboard keeps the crest and wordmark in daylight. Other light tabs
-  /// use a status dot and [lightTitle] alone.
-  final bool lightWordmark;
 
   final bool implyLeading;
 
@@ -102,6 +102,10 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
   /// Crest beside a pushed title. Training screens leave this off.
   final bool showCrest;
 
+  /// Person mark at the end of a pushed screen. Tab screens leave this off,
+  /// because settings is already a bottom tab.
+  final bool showProfile;
+
   /// Pushed-screen title in daylight. Falls back to [darkTitle].
   final String? lightPageTitle;
 
@@ -109,6 +113,9 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   /// Replaces the default jump to Settings. Session screens confirm first.
   final VoidCallback? onProfile;
+
+  /// Replaces the default back pop. Session screens confirm before leaving.
+  final VoidCallback? onBack;
   final PreferredSizeWidget? bottom;
 
   static const double barHeight = 64;
@@ -122,37 +129,43 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     final night = Theme.of(context).brightness == Brightness.dark;
     final palette = AppPalette.of(context);
-    final wordmark = darkSubtitle != null && (night || lightWordmark);
+    final wordmark = darkSubtitle != null;
     final Widget title;
     if (wordmark) {
       title = _Wordmark(
         subtitle: (night ? darkSubtitle : lightTitle)!,
         subtitleColor: night ? palette.outline : palette.gold,
       );
-    } else if (darkSubtitle != null) {
-      title = _SectionTitle(label: lightTitle!);
     } else {
       title = _PageTitle(
         label: night ? darkTitle! : (lightPageTitle ?? darkTitle!),
-        showCrest: showCrest && night,
+        showCrest: showCrest,
       );
     }
     return AppBar(
       toolbarHeight: barHeight,
-      automaticallyImplyLeading: implyLeading,
+      automaticallyImplyLeading: onBack == null && implyLeading,
+      leading: onBack == null
+          ? null
+          : IconButton(
+              tooltip: context.l10n.back,
+              onPressed: onBack,
+              icon: const Icon(Icons.arrow_back),
+            ),
       titleSpacing: 12,
       title: title,
       actions: <Widget>[
         ...?actions,
-        Padding(
-          padding: const EdgeInsets.only(right: 12),
-          child: Center(
-            child: AppBarProfileButton(
-              soft: !night && wordmark,
-              onPressed: onProfile,
+        if (showProfile)
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: Center(
+              child: AppBarProfileButton(
+                soft: !night && wordmark,
+                onPressed: onProfile,
+              ),
             ),
           ),
-        ),
       ],
       bottom: bottom,
       backgroundColor: const Color(0x00000000),
@@ -200,30 +213,6 @@ class _Wordmark extends StatelessWidget {
                 style: _sectionLabel(subtitleColor),
               ),
             ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: <Widget>[
-        const _SignalDot(),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            label.toUpperCase(),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: _headline(AppPalette.of(context).onSurface),
           ),
         ),
       ],
@@ -282,8 +271,15 @@ class AppBarProfileButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppPalette.of(context);
     final router = GoRouter.maybeOf(context);
-    final onSettings =
-        router != null && GoRouterState.of(context).uri.path == '/settings';
+    var onSettings = false;
+    if (router != null) {
+      try {
+        onSettings = GoRouterState.of(context).uri.path == '/settings';
+      } on GoError {
+        // The header can rebuild while a redirect removes its route.
+        onSettings = false;
+      }
+    }
     final Color fill = soft ? const Color(0xFFFEF3C7) : palette.gold;
     final Color icon = soft ? palette.gold : palette.onAmber;
     return Material(
@@ -306,21 +302,6 @@ class AppBarProfileButton extends StatelessWidget {
           child: Icon(Icons.person, size: 18, color: icon),
         ),
       ),
-    );
-  }
-}
-
-class _SignalDot extends StatelessWidget {
-  const _SignalDot();
-
-  @override
-  Widget build(BuildContext context) {
-    return const DecoratedBox(
-      decoration: BoxDecoration(
-        color: Color(0xFFF59E0B),
-        shape: BoxShape.circle,
-      ),
-      child: SizedBox.square(dimension: 10),
     );
   }
 }

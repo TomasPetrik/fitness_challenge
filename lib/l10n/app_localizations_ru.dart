@@ -112,11 +112,29 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String emomDetail(String standard) {
-    return 'Одно упражнение каждую минуту, шесть упражнений уровня $standard.';
+    return 'Одно упражнение каждую минуту, шесть упражнений уровня $standard. Развивает мышечную выносливость.';
   }
 
   @override
-  String get emomSpec => '6 упражнений · по 1:00';
+  String get emomSpec => '1-6 упражнений · по 1:00';
+
+  @override
+  String get emomBadge => 'Выносливость';
+
+  @override
+  String get durationStandard => '11-22 мин';
+
+  @override
+  String get durationEmom => '30-60 мин';
+
+  @override
+  String get durationCardio => '15-30 мин';
+
+  @override
+  String get durationStrength => '90 мин';
+
+  @override
+  String get durationSpeedFit => '1 мин';
 
   @override
   String get sprintProtocol => 'Спринт-протокол';
@@ -126,7 +144,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get speedFitDetail =>
-      'Бёрпи, подтягивания и выпады. По десять повторений.';
+      'Тест скорости. Бёрпи, подтягивания и выпады. По десять повторений.';
 
   @override
   String get speedFitSpec => '3 упражнения · 10 повторений';
@@ -139,7 +157,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get cardioDetail =>
-      'Короткие тяжёлые отрезки и короткий отдых для кондиции и VO2Max.';
+      'Для улучшения кондиции. Короткие тяжёлые отрезки и короткий отдых для VO2Max.';
 
   @override
   String get cardioSpec => '8 кругов · 0:45 / 0:15';
@@ -403,6 +421,21 @@ class AppLocalizationsRu extends AppLocalizations {
   String get difficultyHint => 'Сложность. Более длинный интервал тяжелее.';
 
   @override
+  String get emomSetupTitle => 'Настройка EMOM';
+
+  @override
+  String get intervalSetupTitle => 'Настройка тренировки';
+
+  @override
+  String get rounds => 'Круги';
+
+  @override
+  String get emomSetupStandard => 'Стандарт';
+
+  @override
+  String get emomSet => 'Задать';
+
+  @override
   String get exercises => 'Упражнения';
 
   @override
@@ -513,7 +546,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get repetitionsHint =>
-      'Запишите, сколько повторений вы сделали в каждом упражнении.';
+      'Запишите, сколько повторений вы сделали за одну минуту каждого упражнения.';
 
   @override
   String exerciseNumber(int index) {
@@ -535,6 +568,24 @@ class AppLocalizationsRu extends AppLocalizations {
   String emomRoundOf(int current, int total) {
     return 'EMOM $current из $total';
   }
+
+  @override
+  String roundOf(int current, int total) {
+    return 'Круг $current из $total';
+  }
+
+  @override
+  String pauseAfterRound(int round) {
+    return 'Пауза после круга $round';
+  }
+
+  @override
+  String prepareRound(int round) {
+    return 'Приготовьтесь к кругу $round';
+  }
+
+  @override
+  String get cardioSessionTitle => 'Кардиоинтервалы';
 
   @override
   String get workIntervalEffort => 'Рабочий интервал · максимальное усилие';
@@ -645,7 +696,471 @@ class AppLocalizationsRu extends AppLocalizations {
   String get historyLoad => 'Распределение нагрузки';
 
   @override
+  String get tabStandards => 'Стандарты';
+
+  @override
+  String get appBarStandards => 'Стандарты';
+
+  @override
+  String get stdGoldChinTitle => 'Подтягивания';
+
+  @override
+  String get stdGoldChinBody =>
+      'Старт с прямыми локтями и хватом сверху, без раскачки. Подтянуться, пока подбородок не пройдёт над перекладиной, и вернуться в полное выпрямление.';
+
+  @override
+  String get stdGoldSquatPullTitle => 'Присед и тяга';
+
+  @override
+  String get stdGoldSquatPullBody =>
+      'Присед и тяга гири к груди, затем возврат в старт.';
+
+  @override
+  String get stdGoldDipsTitle => 'Брусья';
+
+  @override
+  String get stdGoldDipsBody =>
+      'На брусьях опуститься из прямых рук до 90° в локтях, ноги впереди. Пауза в секунду и возврат в выпрямление.';
+
+  @override
+  String get stdGoldLungeTitle => 'Выпады в ходьбе';
+
+  @override
+  String get stdGoldLungeBody =>
+      'Штанга на плечах. Шаг в выпад, пока колено не согнётся примерно до 90°.';
+
+  @override
+  String get stdGoldToesTitle => 'Носки к перекладине';
+
+  @override
+  String get stdGoldToesBody =>
+      'Из виса на прямых руках поднять ноги, пока носки не коснутся перекладины, и вернуться в полное выпрямление.';
+
+  @override
+  String get stdGoldBurpeeTitle => 'Бёрпи и жим';
+
+  @override
+  String get stdGoldBurpeeBody =>
+      'Бёрпи с гантелями и жим их над головой в положение стоя.';
+
+  @override
+  String get stdSilverRowTitle => 'Тяга лёжа';
+
+  @override
+  String get stdSilverRowBody =>
+      'Тело на весу. Внизу руки прямые, вверху грудь касается перекладины.';
+
+  @override
+  String get stdSilverHexTitle => 'Присед с гекс-грифом';
+
+  @override
+  String get stdSilverHexBody =>
+      'Присед с гекс-грифом, на котором с каждой стороны по два блина по 20 кг.';
+
+  @override
+  String get stdSilverBenchTitle => 'Отжимания на скамье';
+
+  @override
+  String get stdSilverBenchBody =>
+      'Руки на скамье, локти прямые. Опуститься до 90° в локтях и выжать себя обратно.';
+
+  @override
+  String get stdSilverLungeTitle => 'Выпады';
+
+  @override
+  String get stdSilverLungeBody =>
+      'Гантели не ставить на пол. Выпад с коленом около 90°.';
+
+  @override
+  String get stdSilverSitTitle => 'Скручивания с весом';
+
+  @override
+  String get stdSilverSitBody =>
+      'Блин 10 кг на груди. Сесть, пока корпус не станет вертикальным.';
+
+  @override
+  String get stdSilverSnatchTitle => 'Рывок гири';
+
+  @override
+  String get stdSilverSnatchBody =>
+      'Поднять одну гирю с пола до полного выпрямления над головой.';
+
+  @override
+  String get stdBronzeChinTitle => 'Подтягивания снизу';
+
+  @override
+  String get stdBronzeChinBody =>
+      'Хват снизу. Подтянуться, пока грудь не коснётся перекладины. Пятки на полу, без раскачки.';
+
+  @override
+  String get stdBronzeSquatTitle => 'Присед с гирей';
+
+  @override
+  String get stdBronzeSquatBody =>
+      'Присесть, пока гиря не коснётся пола, и вернуться в стойку.';
+
+  @override
+  String get stdBronzePushTitle => 'Отжимания';
+
+  @override
+  String get stdBronzePushBody =>
+      'Опуститься с локтями в стороны до 90°. Тело остаётся прямой линией.';
+
+  @override
+  String get stdBronzeLungeTitle => 'Выпады назад';
+
+  @override
+  String get stdBronzeLungeBody =>
+      'Гантель у груди. Шаг назад, пока заднее колено не коснётся пола в 90°.';
+
+  @override
+  String get stdBronzeSitTitle => 'Скручивания';
+
+  @override
+  String get stdBronzeSitBody =>
+      'Колени и бёдра под 90°. Сесть и коснуться стоп обеими руками.';
+
+  @override
+  String get stdBronzeSwingTitle => 'Мах гирей';
+
+  @override
+  String get stdBronzeSwingBody =>
+      'Мах гирей из положения между ног до полного подъёма над головой.';
+
+  @override
+  String get stdStrengthChinTitle => 'Подтягивания с весом';
+
+  @override
+  String get stdStrengthChinBody =>
+      'Хват сверху и блин на поясе. Подтягивание, пока подбородок не пройдёт над перекладиной, и возврат к прямым локтям.';
+
+  @override
+  String get stdStrengthDipTitle => 'Отжимания на брусьях с весом';
+
+  @override
+  String get stdStrengthDipBody =>
+      'На брусьях с блином на поясе. Опуститься, пока локти не будут под 90°, и выжать до прямых рук.';
+
+  @override
+  String get stdStrengthDeadliftTitle => 'Становая тяга';
+
+  @override
+  String get stdStrengthDeadliftBody =>
+      'Наклон и подъём штанги с пола до стойки. Спина остаётся прямой, гриф идёт близко к ногам.';
+
+  @override
+  String get stdStrengthSquatTitle => 'Присед';
+
+  @override
+  String get stdStrengthSquatBody =>
+      'Штанга на плечах. Присед, пока бёдра не опустятся ниже колен, и возврат в стойку.';
+
+  @override
+  String get categoryCompetition => 'Симуляция соревнования';
+
+  @override
+  String get categoryStrength => 'Силовая подготовка';
+
+  @override
+  String get categoryEndurance => 'Подготовка выносливости';
+
+  @override
+  String get categorySprint => 'Короткий спринт (взрывная сила)';
+
+  @override
+  String get categoryConditioning => 'Кондиционная подготовка';
+
+  @override
+  String get strengthTitle => 'Силовая тренировка';
+
+  @override
+  String get strengthBadge => 'Максимальная сила';
+
+  @override
+  String get strengthMode => 'Тяжело';
+
+  @override
+  String get strengthDetail =>
+      'Три упражнения для развития и поддержания максимальной силы: подтягивание, брусья и становая тяга или присед.';
+
+  @override
+  String get strengthSpec =>
+      '3 упражнения · подтягивание, брусья, тяга или присед';
+
+  @override
+  String get strengthInstructions =>
+      'Развивайте и сохраняйте максимальную силу. Подтягивание, брусья и становая тяга или присед. Отдыхайте столько, сколько нужно следующей тяжёлой серии.';
+
+  @override
   String historyHighZones(int percent) {
     return '$percent% в Z4 / Z5';
+  }
+
+  @override
+  String get profileSection => 'Профиль';
+
+  @override
+  String get onboardingInfo =>
+      'Эти данные нужны, чтобы приложение правильно показывало значения, например тренировки и максимальную частоту сердечных сокращений.';
+
+  @override
+  String get onboardingSex => 'Пол';
+
+  @override
+  String get onboardingMale => 'Мужчина';
+
+  @override
+  String get onboardingFemale => 'Женщина';
+
+  @override
+  String get onboardingLevel => 'Уровень тренировок';
+
+  @override
+  String get onboardingLevelHint =>
+      'Можно выбрать несколько. От более лёгкого к более тяжёлому.';
+
+  @override
+  String get onboardingEasier => 'Легче';
+
+  @override
+  String get onboardingMedium => 'Средний';
+
+  @override
+  String get onboardingHarder => 'Тяжелее';
+
+  @override
+  String get onboardingMaxHrLabel => 'Максимальная ЧСС (уд/мин)';
+
+  @override
+  String onboardingAgeRange(int min, int max) {
+    return 'Укажите возраст от $min до $max.';
+  }
+
+  @override
+  String get onboardingContinue => 'Продолжить';
+
+  @override
+  String get onboardingSave => 'Сохранить';
+
+  @override
+  String get onboardingSaveFailed => 'Не удалось сохранить профиль.';
+
+  @override
+  String get bleModuleActive => 'Модуль BLE активен';
+
+  @override
+  String get rescan => 'Сканировать снова';
+
+  @override
+  String get scanRadarTitle => 'Поиск BLE-датчиков';
+
+  @override
+  String get scanRadarBody => 'Ищу нагрудные датчики рядом…';
+
+  @override
+  String get scanProtocol => 'Протокол: GATT HR';
+
+  @override
+  String get scanLive => 'Живой поиск';
+
+  @override
+  String get lastStrapSection => 'Последний датчик (сохранённое устройство)';
+
+  @override
+  String get autoSync => 'Автосинхр.';
+
+  @override
+  String get strapReady => 'Готов к подключению';
+
+  @override
+  String get connectSensor => 'Подключить датчик';
+
+  @override
+  String foundStraps(int count) {
+    return 'Найденные BLE-устройства ($count)';
+  }
+
+  @override
+  String get liveSignal => 'Живой сигнал';
+
+  @override
+  String get bleHr => 'BLE HR';
+
+  @override
+  String signalDbm(int dbm) {
+    return '$dbm дБм';
+  }
+
+  @override
+  String strapId(String id) {
+    return 'ID: $id';
+  }
+
+  @override
+  String get autoConnectTitle => 'Автоподключение';
+
+  @override
+  String get autoConnectBody =>
+      'Автоматически подключать известный датчик при запуске приложения';
+
+  @override
+  String get strapInstructionsTitle => 'Инструкции для датчика';
+
+  @override
+  String get strapInstructionsBody =>
+      'Для точного измерения смочите электроды ремня водой и закрепите датчик прямо под грудью.';
+
+  @override
+  String get strapInstructionsSupport =>
+      'Приложение поддерживает стандартные датчики Bluetooth Low Energy (BLE) с профилем Heart Rate.';
+
+  @override
+  String get strapFooterProfile => 'Стандартный профиль Heart Rate';
+
+  @override
+  String get savedStrapWaiting => 'Ожидание сигнала';
+
+  @override
+  String get savedStrapName => 'Сохранённый датчик';
+
+  @override
+  String get strengthSetupTitle => 'Настройка силовой';
+
+  @override
+  String get strengthSets => 'Подходы';
+
+  @override
+  String get strengthReps => '3-5 повторений';
+
+  @override
+  String get restBetweenSets => 'Отдых между подходами';
+
+  @override
+  String strengthSetOf(int current, int total) {
+    return 'Подход $current из $total';
+  }
+
+  @override
+  String pauseAfterSet(int set) {
+    return 'Пауза после подхода $set';
+  }
+
+  @override
+  String prepareSet(int set) {
+    return 'Приготовьтесь к подходу $set';
+  }
+
+  @override
+  String get doneSet => 'Подход готов';
+
+  @override
+  String get skipRest => 'Пропустить отдых';
+
+  @override
+  String get weightsTitle => 'Веса';
+
+  @override
+  String get weightsHint => 'Напишите вес и повторения в каждом подходе.';
+
+  @override
+  String get weightUnit => 'кг';
+
+  @override
+  String get saveWeights => 'Сохранить веса';
+
+  @override
+  String exerciseWeightLine(int index, String weight) {
+    return 'Упражнение $index: $weight';
+  }
+
+  @override
+  String strengthSetArrow(int from, int to) {
+    return 'Подход $from → $to';
+  }
+
+  @override
+  String get cardioActivity => 'Нагрузка';
+
+  @override
+  String get cardioAirBike => 'Эйрбайк';
+
+  @override
+  String get cardioSkiErg => 'SkiErg';
+
+  @override
+  String get cardioRowing => 'Гребля';
+
+  @override
+  String get cardioRunning => 'Бег';
+
+  @override
+  String get cardioBike => 'Велосипед';
+
+  @override
+  String get cardioCrossCountry => 'Беговые лыжи';
+
+  @override
+  String get cardioJumpRope => 'Скакалка';
+
+  @override
+  String get units => 'Единицы';
+
+  @override
+  String get metric => 'Метрические';
+
+  @override
+  String get imperial => 'Имперские';
+
+  @override
+  String onboardingWeight(String unit) {
+    return 'Вес ($unit)';
+  }
+
+  @override
+  String onboardingWeightRange(int min, int max, String unit) {
+    return 'Укажите вес от $min до $max $unit.';
+  }
+
+  @override
+  String caloriesValue(int kcal) {
+    return '$kcal ккал';
+  }
+
+  @override
+  String get historyCalories => 'Калории';
+
+  @override
+  String get chartFullScreen => 'На весь экран';
+
+  @override
+  String get chartClose => 'Закрыть';
+
+  @override
+  String get detailHeartCourse => 'Пульс';
+
+  @override
+  String get detailZones => 'Зоны';
+
+  @override
+  String get detailReps => 'Повторения';
+
+  @override
+  String get detailOutput => 'Результат';
+
+  @override
+  String get detailOutputHint => 'Повторения за минуту × EMOM';
+
+  @override
+  String get detailDuration => 'Длительность';
+
+  @override
+  String get detailMaxHeart => 'Макс. пульс';
+
+  @override
+  String get detailTotal => 'Всего';
+
+  @override
+  String detailZoneRange(int zone, int low, int high) {
+    return 'З$zone ($low–$high)';
   }
 }

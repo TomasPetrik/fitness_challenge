@@ -3,7 +3,7 @@ import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-/// Training, history, and settings. The heart-rate screen stays inside training.
+/// Training, standards, history, and settings.
 class AppTabs extends StatelessWidget {
   const AppTabs({required this.navigationShell, super.key});
 
@@ -33,6 +33,11 @@ class AppTabs extends StatelessWidget {
               icon: const Icon(Icons.timer_outlined),
               selectedIcon: const Icon(Icons.timer),
               label: context.l10n.tabTraining.toUpperCase(),
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.accessibility_new_outlined),
+              selectedIcon: const Icon(Icons.accessibility_new),
+              label: context.l10n.tabStandards.toUpperCase(),
             ),
             NavigationDestination(
               icon: const Icon(Icons.history),

@@ -94,23 +94,14 @@ class FitnessApi {
       await register();
       token = await _secureStore.readDeviceToken();
     }
-    final response = await _send(
-      method: 'GET',
-      path: '/api/v1/trainings',
-      token: token,
-      info: info,
-    );
-    final raw = response['trainings'];
-    if (raw is! List) {
-      return const <SavedTraining>[];
-    }
-    return <SavedTraining>[
-      for (final item in raw)
-        if (item is Map)
-          if (trainingFromApi(Map<String, Object?>.from(item))
-              case final SavedTraining training)
-            training,
-    ];
+    return readAllTrainingPages((String? cursor) {
+      return _send(
+        method: 'GET',
+        path: trainingPagePath(cursor),
+        token: token,
+        info: info,
+      );
+    });
   }
 
   Future<void> upload(List<SavedTraining> trainings) async {
@@ -192,4 +183,62 @@ class FitnessApi {
 
 class ApiRejected implements Exception {
   const ApiRejected();
+}
+
+/// Page size for [readAllTrainingPages]. The server caps a page at 50.
+const int trainingPageSize = 20;
+
+/// Newest page first. [cursor] is the `next_cursor` from the previous page.
+String trainingPagePath(String? cursor) {
+  return Uri(
+    path: '/api/v1/trainings',
+    queryParameters: <String, String>{
+      'limit': '$trainingPageSize',
+      if (cursor != null && cursor.isNotEmpty) 'cursor': cursor,
+    },
+  ).toString();
+}
+
+/// Follows `next_cursor` until the server has no further page.
+///
+/// A later page that fails still keeps the pages already read, so a long
+/// history is not thrown away because the last call timed out.
+Future<List<SavedTraining>> readAllTrainingPages(
+  Future<Map<String, Object?>> Function(String? cursor) fetch,
+) async {
+  final collected = <SavedTraining>[];
+  final seen = <String>{};
+  String? cursor;
+  for (var page = 0; page < 1000; page++) {
+    final Map<String, Object?> response;
+    try {
+      response = await fetch(cursor);
+    } on Object {
+      if (collected.isEmpty) {
+        rethrow;
+      }
+      return collected;
+    }
+    collected.addAll(trainingsFromResponse(response));
+    final next = response['next_cursor'];
+    if (next is! String || next.isEmpty || !seen.add(next)) {
+      return collected;
+    }
+    cursor = next;
+  }
+  return collected;
+}
+
+List<SavedTraining> trainingsFromResponse(Map<String, Object?> response) {
+  final raw = response['trainings'];
+  if (raw is! List) {
+    return const <SavedTraining>[];
+  }
+  return <SavedTraining>[
+    for (final item in raw)
+      if (item is Map)
+        if (trainingFromApi(Map<String, Object?>.from(item))
+            case final SavedTraining training)
+          training,
+  ];
 }

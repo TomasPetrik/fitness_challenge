@@ -76,6 +76,7 @@ class AdvancedTimerController extends Notifier<AdvancedTimer>
         previous.rounds != next.rounds ||
         previous.exerciseCount != next.exerciseCount ||
         previous.emomsPerExercise != next.emomsPerExercise ||
+        !_sameCounts(previous.emomCounts, next.emomCounts) ||
         previous.exercise != next.exercise ||
         previous.exerciseBreak != next.exerciseBreak ||
         previous.leadSeconds != next.leadSeconds ||
@@ -123,6 +124,27 @@ class AdvancedTimerController extends Notifier<AdvancedTimer>
 
   void setEmomsPerExercise(int count) {
     state = state.changeEmomsPerExercise(count);
+  }
+
+  void applyStrengthPlan({
+    required int sets,
+    required Duration setLength,
+    required Duration setRest,
+    required Duration exerciseRest,
+  }) {
+    state = state.applyStrengthPlan(
+      sets: sets,
+      setLength: setLength,
+      setRest: setRest,
+      exerciseRest: exerciseRest,
+    );
+  }
+
+  void applyEmomPlan({
+    required List<int> counts,
+    required Duration exerciseBreak,
+  }) {
+    state = state.applyEmomPlan(counts: counts, exerciseBreak: exerciseBreak);
   }
 
   void setExerciseBreak(Duration breakLength) {
@@ -193,6 +215,26 @@ class AdvancedTimerController extends Notifier<AdvancedTimer>
     _syncRuntime();
   }
 
+  void completeStrengthSet() {
+    _apply(state.completeStrengthSet(DateTime.now()));
+  }
+
+  void skipStrengthRest() {
+    _apply(state.skipStrengthRest(DateTime.now()));
+  }
+
+  void _apply(TimerStep step) {
+    state = step.timer;
+    _speak(step.phrases);
+    if (!state.running) {
+      _ticker?.cancel();
+      _ticker = null;
+    } else {
+      _scheduleNextWake();
+    }
+    _syncRuntime();
+  }
+
   void reset() {
     _startToken++;
     _ticker?.cancel();
@@ -240,7 +282,7 @@ class AdvancedTimerController extends Notifier<AdvancedTimer>
   void _scheduleNextWake() {
     _ticker?.cancel();
     _ticker = null;
-    if (!state.running) {
+    if (!state.running || state.strengthSetOpen) {
       return;
     }
     final endsAt = state.segmentEndsAt;
@@ -264,6 +306,7 @@ class AdvancedTimerController extends Notifier<AdvancedTimer>
   /// whole second when the length is odd.
   Duration? _halfwayIn(DateTime now) {
     if (state.mode == AdvancedTimerMode.emom ||
+        state.mode == AdvancedTimerMode.strength ||
         state.segment != TimerSegment.work ||
         state.spokenCues.any((String id) => id.startsWith('half-'))) {
       return null;
@@ -289,4 +332,16 @@ class AdvancedTimerController extends Notifier<AdvancedTimer>
       unawaited(HapticFeedback.heavyImpact());
     }
   }
+}
+
+bool _sameCounts(List<int> left, List<int> right) {
+  if (left.length != right.length) {
+    return false;
+  }
+  for (var index = 0; index < left.length; index++) {
+    if (left[index] != right[index]) {
+      return false;
+    }
+  }
+  return true;
 }

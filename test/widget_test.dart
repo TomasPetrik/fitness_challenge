@@ -2,7 +2,11 @@ import 'package:fitness_challenge/app/app.dart';
 import 'package:fitness_challenge/features/backend/app_startup.dart';
 import 'package:fitness_challenge/features/device/device_providers.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_adapter_status.dart';
+import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_zones.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/heart_rate_providers.dart';
+import 'package:fitness_challenge/features/history/domain/training_kind.dart';
+import 'package:fitness_challenge/features/profile/domain/athlete_profile.dart';
+import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -25,6 +29,7 @@ void main() {
           ),
           appVersionProvider.overrideWith((Ref ref) async => '1.0.0 (1)'),
           appBootstrapProvider.overrideWith((Ref ref) => () async {}),
+          athleteProfileProvider.overrideWith(_ReadyAthleteProfile.new),
         ],
         child: const FitnessChallengeApp(),
       ),
@@ -40,7 +45,13 @@ void main() {
     expect(find.text('FITNESS CHALLENGE GOLD'), findsOneWidget);
     expect(find.text('FITNESS CHALLENGE SILVER'), findsOneWidget);
     expect(find.text('FITNESS CHALLENGE BRONZE'), findsOneWidget);
-    expect(find.text('EMOM'), findsNWidgets(2));
+    expect(find.text('EMOM'), findsOneWidget);
+    expect(find.text('ENDURANCE'), findsOneWidget);
+    expect(find.text('11-22 MIN'), findsNWidgets(3));
+    expect(find.text('30-60 MIN'), findsOneWidget);
+    expect(find.text('90 MIN'), findsOneWidget);
+    expect(find.text('1 MIN'), findsOneWidget);
+    expect(find.text('15-30 MIN'), findsOneWidget);
     expect(find.text('SPEED FIT'), findsOneWidget);
     expect(find.text('CARDIO INTERVALS'), findsOneWidget);
     expect(find.text('Open'), findsNothing);
@@ -53,6 +64,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('APPEARANCE'), findsOneWidget);
+    final appearanceBar = tester.getRect(find.text('APPEARANCE'));
+    final languageBar = tester.getRect(find.text('LANGUAGE'));
+    final themeSwitch = tester.getRect(find.byType(SegmentedButton<ThemeMode>));
+    final betweenHeaders =
+        (appearanceBar.bottom + 12 + languageBar.top - 12) / 2;
+    expect(themeSwitch.center.dy, closeTo(betweenHeaders, 1));
     expect(find.text('CHANGE'), findsOneWidget);
     expect(find.text('United Kingdom'), findsOneWidget);
     expect(find.text('Phone language'), findsOneWidget);
@@ -82,4 +99,22 @@ void main() {
     expect(find.text('App version'), findsOneWidget);
     expect(find.text('1.0.0 (1)'), findsOneWidget);
   });
+}
+
+class _ReadyAthleteProfile extends AthleteProfileController {
+  @override
+  AthleteProfileState build() {
+    return const AthleteProfileReady(
+      AthleteProfile(
+        ageYears: 30,
+        sex: Sex.male,
+        standards: <TrainingStandard>[
+          TrainingStandard.bronze,
+          TrainingStandard.silver,
+          TrainingStandard.gold,
+        ],
+        weightKg: 80,
+      ),
+    );
+  }
 }

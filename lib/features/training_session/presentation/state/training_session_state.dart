@@ -25,6 +25,8 @@ final class TrainingSessionFinished extends TrainingSessionState {
     required this.endedAt,
     required this.samples,
     this.exerciseCount = 0,
+    this.emomCounts = const <int>[],
+    this.exerciseMoves = const <String>[],
     this.kind = TrainingKind.gold,
   });
 
@@ -34,6 +36,12 @@ final class TrainingSessionFinished extends TrainingSessionState {
 
   /// EMOM exercises in the session that just ended. Zero for other trainings.
   final int exerciseCount;
+
+  /// Minutes of each EMOM exercise, in exercise order.
+  final List<int> emomCounts;
+
+  /// Standard move name for each EMOM exercise, in exercise order.
+  final List<String> exerciseMoves;
   final TrainingKind kind;
 
   Duration get duration => endedAt.difference(startedAt);

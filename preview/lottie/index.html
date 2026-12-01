@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="sk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Chin-up prone strict</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #121417;
+        --fg: #f4f1ea;
+        --muted: #a8b0bb;
+        --amber: #f59e0b;
+        --line: #2a3038;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        height: 100vh;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--fg);
+        font: 16px/1.45 ui-sans-serif, system-ui, sans-serif;
+        display: flex;
+        flex-direction: column;
+        padding: 20px 24px 12px;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 22px;
+        font-weight: 650;
+        letter-spacing: 0.01em;
+      }
+      .kicker {
+        margin: 0 0 16px;
+        color: var(--amber);
+        font-size: 13px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      p { margin: 0 0 12px; color: var(--muted); max-width: 62ch; }
+      .phase {
+        display: inline-block;
+        margin: 0 12px 0 0;
+        padding: 6px 10px;
+        border: 1px solid var(--line);
+        color: var(--fg);
+        font-size: 14px;
+      }
+      .controls { display: flex; gap: 8px; align-items: center; }
+      button, input[type="range"] { font: inherit; }
+      button {
+        background: transparent;
+        color: var(--fg);
+        border: 1px solid var(--line);
+        padding: 8px 14px;
+        cursor: pointer;
+      }
+      button:hover { border-color: var(--amber); }
+      input[type="range"] { width: 180px; accent-color: var(--amber); }
+      #stage {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      #stage svg {
+        height: 100%;
+        width: auto;
+        max-width: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <section>
+      <p class="kicker">Gold · náhľad Lottie</p>
+      <h1>Chin-ups, prone and strict</h1>
+      <p>
+        Štart s úplne vystretými lakťami a nadhmatom, bez švihu. Prítah, kým
+        brada neprejde nad hrazdu, potom návrat do úplného vystretia.
+      </p>
+      <div class="phase" id="phase">Úplné vystretie</div>
+      <div class="controls">
+        <button id="toggle" type="button">Pozastaviť</button>
+        <input id="scrub" type="range" min="0" max="119" value="0" />
+      </div>
+    </section>
+    <div id="stage"></div>
+    <script src="./lottie.min.js"></script>
+    <script>
+      const phase = document.getElementById("phase");
+      const toggle = document.getElementById("toggle");
+      const scrub = document.getElementById("scrub");
+      const anim = lottie.loadAnimation({
+        container: document.getElementById("stage"),
+        renderer: "svg",
+        loop: true,
+        autoplay: true,
+        path: "./chin-up-prone-strict.json?v=7",
+      });
+
+      function label(frame) {
+        if (frame < 12 || frame >= 112) return "Úplné vystretie";
+        if (frame < 52) return "Prítah";
+        if (frame < 72) return "Brada nad hrazdou";
+        return "Návrat";
+      }
+
+      anim.addEventListener("DOMLoaded", () => {
+        const svg = document.querySelector("#stage svg");
+        if (svg) svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+      });
+
+      anim.addEventListener("enterFrame", (event) => {
+        const frame = Math.round(event.currentTime);
+        phase.textContent = label(frame);
+        if (!scrub.matches(":active")) scrub.value = String(frame);
+      });
+
+      toggle.addEventListener("click", () => {
+        if (anim.isPaused) {
+          anim.play();
+          toggle.textContent = "Pozastaviť";
+        } else {
+          anim.pause();
+          toggle.textContent = "Prehrať";
+        }
+      });
+
+      scrub.addEventListener("input", () => {
+        anim.goToAndStop(Number(scrub.value), true);
+        toggle.textContent = "Prehrať";
+        phase.textContent = label(Number(scrub.value));
+      });
+    </script>
+  </body>
+</html>

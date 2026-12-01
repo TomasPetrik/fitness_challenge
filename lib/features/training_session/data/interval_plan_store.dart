@@ -1,0 +1,73 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:fitness_challenge/features/history/domain/training_kind.dart';
+import 'package:fitness_challenge/features/training_session/domain/interval_plan.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
+
+final intervalPlanStoreProvider = Provider<IntervalPlanStore>((Ref ref) {
+  return IntervalPlanStore(getApplicationDocumentsDirectory);
+});
+
+/// Remembers the last work, rest, and rounds for each interval training.
+final class IntervalPlanStore {
+  IntervalPlanStore(this._directory);
+
+  final Future<Directory> Function() _directory;
+
+  static const _fileName = 'interval_plans.json';
+
+  Future<IntervalPlan?> load(TrainingKind kind) async {
+    final plans = await _read();
+    return plans[kind.name];
+  }
+
+  Future<void> save(TrainingKind kind, IntervalPlan plan) async {
+    try {
+      final plans = await _read();
+      plans[kind.name] = plan;
+      final file = await _file();
+      final temporary = File('${file.path}.tmp');
+      await temporary.writeAsString(
+        jsonEncode(<String, Object?>{
+          for (final entry in plans.entries) entry.key: entry.value.toJson(),
+        }),
+        flush: true,
+      );
+      await temporary.rename(file.path);
+    } on FileSystemException {
+      // A failed write leaves the session on the plan chosen just now.
+    }
+  }
+
+  Future<Map<String, IntervalPlan>> _read() async {
+    final file = await _file();
+    if (!file.existsSync()) {
+      return <String, IntervalPlan>{};
+    }
+    try {
+      final raw = jsonDecode(await file.readAsString());
+      if (raw is! Map) {
+        return <String, IntervalPlan>{};
+      }
+      final plans = <String, IntervalPlan>{};
+      for (final entry in raw.entries) {
+        final plan = IntervalPlan.tryParse(entry.value);
+        if (entry.key is String && plan != null) {
+          plans[entry.key as String] = plan;
+        }
+      }
+      return plans;
+    } on FormatException {
+      return <String, IntervalPlan>{};
+    } on FileSystemException {
+      return <String, IntervalPlan>{};
+    }
+  }
+
+  Future<File> _file() async {
+    final directory = await _directory();
+    return File('${directory.path}/$_fileName');
+  }
+}

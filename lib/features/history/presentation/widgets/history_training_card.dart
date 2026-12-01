@@ -2,7 +2,10 @@ import 'package:fitness_challenge/app/theme/app_theme.dart';
 import 'package:fitness_challenge/app/theme/protocol_mark.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_zones.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_profile.dart';
+import 'package:fitness_challenge/features/profile/domain/athlete_profile.dart';
+import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
+import 'package:fitness_challenge/features/training_session/domain/energy_expenditure.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -113,6 +116,16 @@ class HistoryTrainingCard extends ConsumerWidget {
                   time: _duration(training),
                   average: training.averageBpm,
                   max: training.maxBpm,
+                  calories: caloriesForAthlete(
+                    switch (ref.watch(athleteProfileProvider)) {
+                      AthleteProfileReady(:final profile) => profile,
+                      _ => null,
+                    },
+                    kind: training.kind,
+                    samples: training.samples,
+                    startedAt: training.startedAt,
+                    endedAt: training.endedAt,
+                  ),
                 ),
                 if (shares != null) ...<Widget>[
                   const SizedBox(height: 8),
@@ -190,11 +203,13 @@ class _Metrics extends StatelessWidget {
     required this.time,
     required this.average,
     required this.max,
+    required this.calories,
   });
 
   final String time;
   final int? average;
   final int? max;
+  final int? calories;
 
   @override
   Widget build(BuildContext context) {
@@ -220,6 +235,13 @@ class _Metrics extends StatelessWidget {
         valueColor: palette.rest,
         icon: Icons.favorite,
       ),
+      if (calories != null)
+        _Metric(
+          label: l10n.historyCalories,
+          value: '$calories',
+          unit: 'kcal',
+          valueColor: palette.onSurface,
+        ),
     ];
     if (night) {
       return DecoratedBox(
@@ -336,6 +358,7 @@ String _badge(TrainingKind kind) {
     TrainingKind.bronze => 'FC BRONZE',
     TrainingKind.speedFit => 'SPEED FIT',
     TrainingKind.cardio => 'CARDIO',
+    TrainingKind.strength => 'STRENGTH',
   };
 }
 

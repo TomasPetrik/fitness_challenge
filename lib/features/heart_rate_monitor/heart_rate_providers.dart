@@ -27,3 +27,7 @@ final heartRateRepositoryProvider = Provider<HeartRateRepository>((Ref ref) {
 final lastStrapStoreProvider = Provider<LastStrapStore>((Ref ref) {
   return FileLastStrapStore(getApplicationDocumentsDirectory);
 });
+
+final lastStrapIdProvider = FutureProvider<String?>((Ref ref) {
+  return ref.watch(lastStrapStoreProvider).read();
+});

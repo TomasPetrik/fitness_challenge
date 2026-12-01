@@ -8,6 +8,7 @@ import 'package:fitness_challenge/features/app_update/presentation/app_update_co
 import 'package:fitness_challenge/features/backend/data/fitness_api.dart';
 import 'package:fitness_challenge/features/device/data/device_info_source.dart';
 import 'package:fitness_challenge/features/device/data/device_installation.dart';
+import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
@@ -44,9 +45,23 @@ final routerRefreshProvider = Provider<RouterRefresh>((Ref ref) {
   ) {
     refresh.ping();
   });
+  ref.listen(athleteProfileProvider, (
+    AthleteProfileState? previous,
+    AthleteProfileState next,
+  ) {
+    // Saving an existing profile stays on this side of the gate. Refreshing
+    // the router there rebuilds the open profile page instead of leaving it.
+    if (previous == null || _needsProfile(previous) != _needsProfile(next)) {
+      refresh.ping();
+    }
+  });
   return refresh;
 });
 
 class RouterRefresh extends ChangeNotifier {
   void ping() => notifyListeners();
+}
+
+bool _needsProfile(AthleteProfileState state) {
+  return state is AthleteProfileLoading || state is AthleteProfileNeeded;
 }

@@ -17,6 +17,12 @@ Map<String, Object> trainingPayload(SavedTraining training) {
     ],
     if (training.hasExerciseReps)
       'exercise_reps': <Object?>[...training.exerciseReps],
+    if (training.hasExerciseWeights)
+      'exercise_weights': <Object>[...training.exerciseWeights],
+    if (training.hasExerciseSetReps)
+      'exercise_set_reps': <Object>[
+        for (final sets in training.exerciseSetReps) <Object?>[...sets],
+      ],
     if (training.isDeleted) 'deleted': true,
   };
 }
@@ -57,9 +63,37 @@ SavedTraining? trainingFromApi(Map<String, Object?> json) {
     endedAt: DateTime.parse(ended),
     deletedAt: deletedAt,
     exerciseReps: _reps(json['exercise_reps']),
+    exerciseWeights: _weights(json['exercise_weights']),
+    exerciseSetReps: _setReps(json['exercise_set_reps']),
     kind: TrainingKindLabel.parse(json['kind']),
     samples: List<HeartRateMeasurement>.unmodifiable(samples),
   );
+}
+
+List<List<int?>> _setReps(Object? raw) {
+  if (raw is! List) {
+    return const <List<int?>>[];
+  }
+  return <List<int?>>[
+    for (final row in raw)
+      if (row is List)
+        <int?>[
+          for (final item in row)
+            if (item is int) item else null,
+        ]
+      else
+        const <int?>[],
+  ];
+}
+
+List<String> _weights(Object? raw) {
+  if (raw is! List) {
+    return const <String>[];
+  }
+  return <String>[
+    for (final item in raw)
+      if (item is String) item else '',
+  ];
 }
 
 List<int?> _reps(Object? raw) {

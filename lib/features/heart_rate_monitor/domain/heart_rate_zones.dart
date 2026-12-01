@@ -1,9 +1,30 @@
+/// Sex used by the maximum-heart-rate formula.
+enum Sex { male, female }
+
+/// Ages the formula and the profile accept.
+abstract final class HeartRateLimits {
+  static const int minimumAge = 15;
+  static const int maximumAge = 90;
+}
+
+/// Keeps an age inside [HeartRateLimits].
+int clampHeartRateAge(int ageYears) {
+  if (ageYears < HeartRateLimits.minimumAge) {
+    return HeartRateLimits.minimumAge;
+  }
+  if (ageYears > HeartRateLimits.maximumAge) {
+    return HeartRateLimits.maximumAge;
+  }
+  return ageYears;
+}
+
 /// Reference maximum and the five training zones derived from it.
 ///
-/// Maximum heart rate uses the Tanaka formula, 208 − 0.7 × age. Zone edges
-/// are fixed fractions of that maximum: 50, 60, 70, 80, 90 and 100 percent.
-/// A known resting heart rate switches the same fractions onto heart-rate
-/// reserve (Karvonen), while the top of zone 5 stays the reference maximum.
+/// Men use Tanaka, 208 − 0.7 × age. Women use Gulati, 206 − 0.88 × age,
+/// rounded to the nearest beat. Zone edges are fixed fractions of that
+/// maximum: 50, 60, 70, 80, 90 and 100 percent. A known resting heart rate
+/// switches the same fractions onto heart-rate reserve (Karvonen), while the
+/// top of zone 5 stays the reference maximum.
 final class HeartRateZoneScale {
   const HeartRateZoneScale({required this.maxBpm, required this.zones});
 
@@ -15,7 +36,7 @@ final class HeartRateZoneScale {
   HeartRateZone get zone1 => zones[0];
 
   factory HeartRateZoneScale.fromProfile(HeartRateProfile profile) {
-    final maxBpm = referenceMaxBpm(profile.ageYears);
+    final maxBpm = referenceMaxBpm(profile.ageYears, sex: profile.sex);
     final restingBpm = profile.restingBpm;
     final int reserveBase;
     final int reserveSpan;
@@ -79,15 +100,35 @@ final class HeartRateZone {
 }
 
 final class HeartRateProfile {
-  const HeartRateProfile({required this.ageYears, this.restingBpm});
+  const HeartRateProfile({
+    required this.ageYears,
+    this.sex = Sex.male,
+    this.restingBpm,
+  });
 
   final int ageYears;
+  final Sex sex;
   final int? restingBpm;
+
+  @override
+  bool operator ==(Object other) {
+    return other is HeartRateProfile &&
+        other.ageYears == ageYears &&
+        other.sex == sex &&
+        other.restingBpm == restingBpm;
+  }
+
+  @override
+  int get hashCode => Object.hash(ageYears, sex, restingBpm);
 }
 
-/// Tanaka, 2001. Tenths stay integer: 208.0 − 0.7 × age.
-int referenceMaxBpm(int ageYears) {
-  return (2080 - (7 * ageYears)) ~/ 10;
+/// Tanaka for men, Gulati for women. Tenths of the men's formula stay
+/// integer: 208.0 − 0.7 × age. The women's result rounds to the nearest beat.
+int referenceMaxBpm(int ageYears, {Sex sex = Sex.male}) {
+  return switch (sex) {
+    Sex.male => (2080 - (7 * ageYears)) ~/ 10,
+    Sex.female => (20600 - (88 * ageYears) + 50) ~/ 100,
+  };
 }
 
 const List<double> _fractions = <double>[0.5, 0.6, 0.7, 0.8, 0.9];

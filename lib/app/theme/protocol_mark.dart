@@ -11,9 +11,11 @@ Color protocolMarkColor(TrainingKind kind, AppPalette palette) {
     TrainingKind.emom => _emom,
     TrainingKind.speedFit => palette.zone2,
     TrainingKind.cardio => palette.rest,
+    TrainingKind.strength => _strength,
   };
 }
 
 const Color _silver = Color(0xFF8E99A8);
 const Color _bronze = Color(0xFFB87333);
 const Color _emom = Color(0xFFEA580C);
+const Color _strength = Color(0xFF818CF8);

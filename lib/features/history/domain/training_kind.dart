@@ -1,5 +1,5 @@
 /// The training a finished session belongs to.
-enum TrainingKind { gold, silver, bronze, emom, speedFit, cardio }
+enum TrainingKind { gold, silver, bronze, emom, speedFit, cardio, strength }
 
 extension TrainingKindLabel on TrainingKind {
   String get label => switch (this) {
@@ -9,6 +9,7 @@ extension TrainingKindLabel on TrainingKind {
     TrainingKind.emom => 'EMOM',
     TrainingKind.speedFit => 'Speed Fit',
     TrainingKind.cardio => 'Cardio intervals',
+    TrainingKind.strength => 'Strength',
   };
 
   static TrainingKind parse(Object? raw) {
@@ -18,6 +19,7 @@ extension TrainingKindLabel on TrainingKind {
       'emom' => TrainingKind.emom,
       'speedFit' => TrainingKind.speedFit,
       'cardio' => TrainingKind.cardio,
+      'strength' => TrainingKind.strength,
       _ => TrainingKind.gold,
     };
   }

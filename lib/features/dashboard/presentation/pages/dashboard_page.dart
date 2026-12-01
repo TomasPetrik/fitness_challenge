@@ -5,7 +5,8 @@ import 'package:fitness_challenge/app/theme/glass_bar.dart';
 import 'package:fitness_challenge/app/theme/protocol_mark.dart';
 import 'package:fitness_challenge/features/app_update/presentation/update_prompt.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
-import 'package:fitness_challenge/features/training/progression_goal.dart';
+import 'package:fitness_challenge/features/profile/presentation/standard_name.dart';
+import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,14 +18,19 @@ class DashboardPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final palette = AppPalette.of(context);
-    final goal = ref.watch(progressionGoalProvider);
+    final standards = switch (ref.watch(athleteProfileProvider)) {
+      AthleteProfileReady(:final profile) => profile.standards,
+      _ => const <TrainingStandard>[],
+    };
+    final emomStandards = standards.isEmpty
+        ? const <TrainingStandard>[TrainingStandard.gold]
+        : standards;
     final l10n = context.l10n;
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: GlassAppBar.tabs(
         darkSubtitle: l10n.appBarTraining,
         lightTitle: l10n.appBarTraining,
-        lightWordmark: true,
       ),
       body: ListView(
         padding: glassContentPadding(
@@ -33,65 +39,65 @@ class DashboardPage extends ConsumerWidget {
         ),
         children: <Widget>[
           const UpdateAvailableBanner(),
-          Text(
-            l10n.chooseProtocol.toUpperCase(),
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: palette.onSurfaceVariant,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.8,
-            ),
+          _CategoryHeading(l10n.categoryStrength),
+          _ProtocolCard(
+            accent: protocolMarkColor(TrainingKind.strength, palette),
+            badge: l10n.strengthBadge,
+            badgeColor: protocolMarkColor(TrainingKind.strength, palette),
+            mode: l10n.strengthMode,
+            title: l10n.strengthTitle.toUpperCase(),
+            detail: l10n.strengthDetail,
+            spec: l10n.strengthSpec,
+            specIcon: Icons.fitness_center,
+            duration: l10n.durationStrength,
+            icon: Icons.fitness_center,
+            onOpen: () => _open(context, TrainingKind.strength),
           ),
-          const SizedBox(height: 12),
-          for (final standard in TrainingStandard.values) ...<Widget>[
-            _ProtocolCard(
-              accent: protocolMarkColor(standard.kind, palette),
-              badge: l10n.tournamentMode,
-              badgeColor: protocolMarkColor(standard.kind, palette),
-              mode: l10n.intervals,
-              title: standard.label.toUpperCase(),
-              detail: l10n.standardDetail,
-              spec: l10n.standardSpec,
-              specIcon: Icons.timelapse,
-              icon: Icons.fitness_center,
-              onOpen: () => _open(context, standard.kind),
-            ),
-            const SizedBox(height: 16),
-          ],
+          const SizedBox(height: 16),
+          _CategoryHeading(l10n.categoryEndurance),
           _ProtocolCard(
             accent: protocolMarkColor(TrainingKind.emom, palette),
-            badge: 'EMOM',
+            badge: l10n.emomBadge,
             badgeColor: protocolMarkColor(TrainingKind.emom, palette),
-            mode: goal.shortLabel,
+            mode: emomStandards
+                .map((TrainingStandard standard) => standard.shortLabel)
+                .join(' · '),
             title: 'EMOM',
-            detail: l10n.emomDetail(_standardName(l10n, goal)),
+            detail: l10n.emomDetail(
+              emomStandards
+                  .map(
+                    (TrainingStandard standard) => standardName(l10n, standard),
+                  )
+                  .join(' · '),
+            ),
             spec: l10n.emomSpec,
             specIcon: Icons.timer,
-            icon: Icons.timer,
+            duration: l10n.durationEmom,
+            icon: Icons.bolt,
             onOpen: () => _open(context, TrainingKind.emom),
           ),
           const SizedBox(height: 16),
-          _ProtocolCard(
-            accent: protocolMarkColor(TrainingKind.speedFit, palette),
-            badge: l10n.sprintProtocol,
-            badgeColor: protocolMarkColor(TrainingKind.speedFit, palette),
-            mode: l10n.forTime,
-            title: 'SPEED FIT',
-            detail: l10n.speedFitDetail,
-            spec: l10n.speedFitSpec,
-            specIcon: Icons.speed,
-            icon: Icons.bolt,
-            onOpen: () => _open(context, TrainingKind.speedFit),
-          ),
-          const SizedBox(height: 28),
-          Text(
-            l10n.intervalTraining.toUpperCase(),
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: palette.onSurfaceVariant,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.8,
-            ),
-          ),
-          const SizedBox(height: 12),
+          if (standards.isNotEmpty) ...<Widget>[
+            _CategoryHeading(l10n.categoryCompetition),
+            for (final TrainingStandard standard in TrainingStandard.values)
+              if (standards.contains(standard)) ...<Widget>[
+                _ProtocolCard(
+                  accent: protocolMarkColor(standard.kind, palette),
+                  badge: l10n.tournamentMode,
+                  badgeColor: protocolMarkColor(standard.kind, palette),
+                  mode: l10n.intervals,
+                  title: standard.label.toUpperCase(),
+                  detail: l10n.standardDetail,
+                  spec: l10n.standardSpec,
+                  specIcon: Icons.timelapse,
+                  duration: l10n.durationStandard,
+                  icon: Icons.fitness_center,
+                  onOpen: () => _open(context, standard.kind),
+                ),
+                const SizedBox(height: 16),
+              ],
+          ],
+          _CategoryHeading(l10n.categoryConditioning),
           _ProtocolCard(
             accent: protocolMarkColor(TrainingKind.cardio, palette),
             badge: l10n.conditioning,
@@ -101,8 +107,24 @@ class DashboardPage extends ConsumerWidget {
             detail: l10n.cardioDetail,
             spec: l10n.cardioSpec,
             specIcon: Icons.monitor_heart_outlined,
+            duration: l10n.durationCardio,
             icon: Icons.monitor_heart_outlined,
             onOpen: () => _open(context, TrainingKind.cardio),
+          ),
+          const SizedBox(height: 16),
+          _CategoryHeading(l10n.categorySprint),
+          _ProtocolCard(
+            accent: protocolMarkColor(TrainingKind.speedFit, palette),
+            badge: l10n.sprintProtocol,
+            badgeColor: protocolMarkColor(TrainingKind.speedFit, palette),
+            mode: l10n.forTime,
+            title: 'SPEED FIT',
+            detail: l10n.speedFitDetail,
+            spec: l10n.speedFitSpec,
+            specIcon: Icons.speed,
+            duration: l10n.durationSpeedFit,
+            icon: Icons.timer,
+            onOpen: () => _open(context, TrainingKind.speedFit),
           ),
         ],
       ),
@@ -110,12 +132,25 @@ class DashboardPage extends ConsumerWidget {
   }
 }
 
-String _standardName(AppLocalizations l10n, TrainingStandard standard) {
-  return switch (standard) {
-    TrainingStandard.gold => l10n.standardGold,
-    TrainingStandard.silver => l10n.standardSilver,
-    TrainingStandard.bronze => l10n.standardBronze,
-  };
+class _CategoryHeading extends StatelessWidget {
+  const _CategoryHeading(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Text(
+        label.toUpperCase(),
+        style: Theme.of(context).textTheme.labelMedium?.copyWith(
+          color: AppPalette.of(context).onSurfaceVariant,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.8,
+        ),
+      ),
+    );
+  }
 }
 
 void _open(BuildContext context, TrainingKind kind) {
@@ -132,6 +167,7 @@ class _ProtocolCard extends StatelessWidget {
     required this.detail,
     required this.spec,
     required this.specIcon,
+    required this.duration,
     required this.icon,
     required this.onOpen,
   });
@@ -144,6 +180,7 @@ class _ProtocolCard extends StatelessWidget {
   final String detail;
   final String spec;
   final IconData specIcon;
+  final String duration;
   final IconData icon;
   final VoidCallback onOpen;
 
@@ -249,6 +286,17 @@ class _ProtocolCard extends StatelessWidget {
                                 spec.toUpperCase(),
                                 style: _label(palette.onSurface),
                               ),
+                            ),
+                            const SizedBox(width: 12),
+                            Icon(
+                              Icons.schedule,
+                              size: 16,
+                              color: palette.onSurfaceVariant,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              duration.toUpperCase(),
+                              style: _label(palette.onSurface),
                             ),
                           ],
                         ),

@@ -40,7 +40,7 @@
   "intervals": "Intervals",
   "standardDetail": "Work and rest in exact rounds. Six exercises at this standard.",
   "standardSpec": "6 exercises · 6 rounds · 2:00 / 2:00",
-  "emomDetail": "One exercise every minute, using the six {standard} exercises.",
+  "emomDetail": "One exercise every minute, using the six {standard} exercises. Builds muscular endurance.",
   "@emomDetail": {
     "placeholders": {
       "standard": {
@@ -48,14 +48,20 @@
       }
     }
   },
-  "emomSpec": "6 exercises · 1:00 each",
+  "emomSpec": "1-6 exercises · 1:00 each",
+  "emomBadge": "Endurance",
+  "durationStandard": "11-22 min",
+  "durationEmom": "30-60 min",
+  "durationCardio": "15-30 min",
+  "durationStrength": "90 min",
+  "durationSpeedFit": "1 min",
   "sprintProtocol": "Sprint protocol",
   "forTime": "For time",
-  "speedFitDetail": "Burpees, pull-ups, and lunges. Ten repetitions each.",
+  "speedFitDetail": "A speed test. Burpees, pull-ups, and lunges. Ten repetitions each.",
   "speedFitSpec": "3 exercises · 10 reps",
   "intervalTraining": "Interval training",
   "conditioning": "Conditioning",
-  "cardioDetail": "Short hard efforts and brief recoveries to raise conditioning and VO2Max.",
+  "cardioDetail": "Improves conditioning. Short hard efforts and brief recoveries for VO2Max.",
   "cardioSpec": "8 rounds · 0:45 / 0:15",
   "standardGold": "Gold",
   "standardSilver": "Silver",
@@ -242,6 +248,11 @@
     }
   },
   "difficultyHint": "Difficulty. A longer interval is harder.",
+  "emomSetupTitle": "Set up EMOM",
+  "intervalSetupTitle": "Set up training",
+  "rounds": "Rounds",
+  "emomSetupStandard": "Standard",
+  "emomSet": "Set",
   "exercises": "Exercises",
   "emomsEach": "EMOMs each",
   "breakBetweenExercises": "Break between exercises",
@@ -330,7 +341,7 @@
     }
   },
   "repetitions": "Repetitions",
-  "repetitionsHint": "Write how many repetitions you did in each exercise.",
+  "repetitionsHint": "Write how many repetitions you managed in one minute of each exercise.",
   "exerciseNumber": "Exercise {index}",
   "@exerciseNumber": {
     "placeholders": {
@@ -363,6 +374,34 @@
       }
     }
   },
+  "roundOf": "Round {current} of {total}",
+  "@roundOf": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "pauseAfterRound": "Pause after round {round}",
+  "@pauseAfterRound": {
+    "placeholders": {
+      "round": {
+        "type": "int"
+      }
+    }
+  },
+  "prepareRound": "Get ready for round {round}",
+  "@prepareRound": {
+    "placeholders": {
+      "round": {
+        "type": "int"
+      }
+    }
+  },
+  "cardioSessionTitle": "Cardio intervals",
   "workIntervalEffort": "Work interval · maximum effort",
   "seriesWork": "Set · work",
   "preparation": "Preparation",
@@ -443,11 +482,256 @@
   "historyAvgHeart": "Avg HR",
   "historyMax": "Max",
   "historyLoad": "Load distribution",
+  "tabStandards": "Standards",
+  "appBarStandards": "Standards",
+  "stdGoldChinTitle": "Chin-ups",
+  "stdGoldChinBody": "Elbows start fully extended in a pronated grip, with no swing. Pull until the chin clears the bar, then return to full extension.",
+  "stdGoldSquatPullTitle": "Squat and pull",
+  "stdGoldSquatPullBody": "Squat and pull the kettlebell to the chest, then return to the start.",
+  "stdGoldDipsTitle": "Dips",
+  "stdGoldDipsBody": "On parallel bars, lower from full elbow extension to a 90° bend with the legs kept forward. Hold for a second, then return to full extension.",
+  "stdGoldLungeTitle": "Walking lunges",
+  "stdGoldLungeBody": "With a barbell on the shoulders, step into lunges until the knee bends to about 90°.",
+  "stdGoldToesTitle": "Toes to bar",
+  "stdGoldToesBody": "From a dead hang with straight arms, lift the legs until the toes touch the bar, then return to full extension.",
+  "stdGoldBurpeeTitle": "Burpee press",
+  "stdGoldBurpeeBody": "Perform a burpee with dumbbells and press them overhead to standing.",
+  "stdSilverRowTitle": "Lying pull-ups",
+  "stdSilverRowBody": "The body stays suspended. Arms are straight at the bottom and the chest touches the bar at the top.",
+  "stdSilverHexTitle": "Hex-bar squats",
+  "stdSilverHexBody": "Squat with a hex bar loaded with two 20 kg plates on each side.",
+  "stdSilverBenchTitle": "Bench dips",
+  "stdSilverBenchBody": "Hands on a bench, elbows straight. Lower until the elbows reach 90°, then press back up.",
+  "stdSilverLungeTitle": "Lunges",
+  "stdSilverLungeBody": "Hold the dumbbells without putting them down and lunge to a 90° knee bend.",
+  "stdSilverSitTitle": "Weighted sit-ups",
+  "stdSilverSitBody": "Hold a 10 kg plate on the chest and sit up until the trunk is upright.",
+  "stdSilverSnatchTitle": "Kettlebell snatch",
+  "stdSilverSnatchBody": "Lift one kettlebell from the ground to full extension overhead.",
+  "stdBronzeChinTitle": "Chin-ups",
+  "stdBronzeChinBody": "Supine grip. Pull until the chest touches the bar. Heels stay on the ground and the body does not swing.",
+  "stdBronzeSquatTitle": "Kettlebell squat",
+  "stdBronzeSquatBody": "Squat until the kettlebell touches the ground, then return to standing.",
+  "stdBronzePushTitle": "Push-ups",
+  "stdBronzePushBody": "Lower with the elbows flared until they reach 90°, keeping a straight body line.",
+  "stdBronzeLungeTitle": "Reverse lunges",
+  "stdBronzeLungeBody": "Hold a dumbbell at the chest. Step back until the rear knee touches the ground at 90°.",
+  "stdBronzeSitTitle": "Sit-ups",
+  "stdBronzeSitBody": "Knees and hips stay at 90°. Sit up and touch the feet with both hands.",
+  "stdBronzeSwingTitle": "Kettlebell swing",
+  "stdBronzeSwingBody": "Swing the kettlebell from between the legs to a full raise overhead.",
+  "stdStrengthChinTitle": "Weighted pull-ups",
+  "stdStrengthChinBody": "A pronated pull-up with added weight. Start from a full hang and pull until the chin clears the bar.",
+  "stdStrengthDipTitle": "Weighted dips",
+  "stdStrengthDipBody": "A dip with added weight. Lower until the shoulders pass the elbows, then press back to locked arms.",
+  "stdStrengthDeadliftTitle": "Deadlift",
+  "stdStrengthDeadliftBody": "Lift the bar from the floor to a standing lockout with a flat back, then lower it under control.",
+  "stdStrengthSquatTitle": "Barbell squat",
+  "stdStrengthSquatBody": "Squat until the hips pass the knees, then stand back up with the bar on the shoulders.",
+  "categoryCompetition": "Competition simulation",
+  "categoryStrength": "Strength preparation",
+  "categoryEndurance": "Endurance preparation",
+  "categorySprint": "Short sprint (power)",
+  "categoryConditioning": "Cardio conditioning",
+  "strengthTitle": "Strength",
+  "strengthBadge": "Max strength",
+  "strengthMode": "Heavy",
+  "strengthDetail": "Three lifts to build and keep maximum strength: a pull-up, a dip, and a deadlift or squat.",
+  "strengthSpec": "3 exercises · pull-up, dip, deadlift or squat",
+  "strengthInstructions": "Build and keep maximum strength. Pull-up, dip, and a deadlift or squat. Rest as long as the next heavy set needs.",
   "historyHighZones": "{percent}% in Z4 / Z5",
   "@historyHighZones": {
     "placeholders": {
       "percent": {
         "type": "int"
+      }
+    }
+  },
+  "profileSection": "Profile",
+  "onboardingInfo": "These details are required so the app can show the right values, such as your trainings and your maximum heart rate.",
+  "onboardingSex": "Sex",
+  "onboardingMale": "Male",
+  "onboardingFemale": "Female",
+  "onboardingLevel": "Training level",
+  "onboardingLevelHint": "Choose one or more. Ordered from easier to harder.",
+  "onboardingEasier": "Easier",
+  "onboardingMedium": "Medium",
+  "onboardingHarder": "Harder",
+  "onboardingMaxHrLabel": "Maximum heart rate (bpm)",
+  "onboardingAgeRange": "Enter an age from {min} to {max}.",
+  "@onboardingAgeRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingContinue": "Continue",
+  "onboardingSave": "Save",
+  "onboardingSaveFailed": "The profile could not be saved.",
+  "bleModuleActive": "BLE module active",
+  "rescan": "Scan again",
+  "scanRadarTitle": "Searching for BLE sensors",
+  "scanRadarBody": "Scanning for heart-rate straps nearby…",
+  "scanProtocol": "Protocol: GATT HR",
+  "scanLive": "Live scan",
+  "lastStrapSection": "Last used strap (saved device)",
+  "autoSync": "Auto-sync",
+  "strapReady": "Ready to connect",
+  "connectSensor": "Connect sensor",
+  "foundStraps": "Found BLE devices ({count})",
+  "@foundStraps": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "liveSignal": "Live signal",
+  "bleHr": "BLE HR",
+  "signalDbm": "{dbm} dBm",
+  "@signalDbm": {
+    "placeholders": {
+      "dbm": {
+        "type": "int"
+      }
+    }
+  },
+  "strapId": "ID: {id}",
+  "@strapId": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "autoConnectTitle": "Automatic connection",
+  "autoConnectBody": "Connect a known strap automatically when the app starts",
+  "strapInstructionsTitle": "Strap instructions",
+  "strapInstructionsBody": "For an accurate reading, wet the strap electrodes and fasten the sensor just below the chest.",
+  "strapInstructionsSupport": "The app supports standard Bluetooth Low Energy (BLE) sensors with the Heart Rate profile.",
+  "strapFooterProfile": "Standard Heart Rate profile",
+  "savedStrapWaiting": "Waiting for a signal",
+  "savedStrapName": "Saved strap",
+  "strengthSetupTitle": "Set up strength",
+  "strengthSets": "Sets",
+  "strengthReps": "3-5 reps",
+  "restBetweenSets": "Rest between sets",
+  "strengthSetOf": "Set {current} of {total}",
+  "@strengthSetOf": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "pauseAfterSet": "Pause after set {set}",
+  "@pauseAfterSet": {
+    "placeholders": {
+      "set": {
+        "type": "int"
+      }
+    }
+  },
+  "prepareSet": "Get ready for set {set}",
+  "@prepareSet": {
+    "placeholders": {
+      "set": {
+        "type": "int"
+      }
+    }
+  },
+  "doneSet": "Done set",
+  "skipRest": "Skip rest",
+  "weightsTitle": "Weights",
+  "weightsHint": "Write the weight and the reps in each set.",
+  "weightUnit": "kg",
+  "saveWeights": "Save weights",
+  "exerciseWeightLine": "Lift {index}: {weight}",
+  "strengthSetArrow": "Set {from} → {to}",
+  "@strengthSetArrow": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "cardioActivity": "Activity",
+  "cardioAirBike": "Air bike",
+  "cardioSkiErg": "SkiErg",
+  "cardioRowing": "Rowing",
+  "cardioRunning": "Running",
+  "cardioBike": "Bike",
+  "cardioCrossCountry": "Cross-country skiing",
+  "cardioJumpRope": "Jump rope",
+  "units": "Units",
+  "metric": "Metric",
+  "imperial": "Imperial",
+  "onboardingWeight": "Weight ({unit})",
+  "@onboardingWeight": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingWeightRange": "Enter a weight from {min} to {max} {unit}.",
+  "@onboardingWeightRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "caloriesValue": "{kcal} kcal",
+  "@caloriesValue": {
+    "placeholders": {
+      "kcal": {
+        "type": "int"
+      }
+    }
+  },
+  "historyCalories": "Calories",
+  "chartFullScreen": "Full screen",
+  "chartClose": "Close",
+  "detailHeartCourse": "Heart rate",
+  "detailZones": "Time in zones",
+  "detailReps": "Repetitions",
+  "detailOutput": "Output",
+  "detailOutputHint": "Repetitions in one minute × EMOMs",
+  "detailDuration": "Duration",
+  "detailMaxHeart": "Max HR",
+  "detailTotal": "Total",
+  "detailZoneRange": "Z{zone} ({low}–{high})",
+  "@detailZoneRange": {
+    "placeholders": {
+      "zone": {"type": "int"},
+      "low": {"type": "int"},
+      "high": {"type": "int"}
+    }
+  },
+  "@exerciseWeightLine": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "weight": {
+        "type": "String"
       }
     }
   }

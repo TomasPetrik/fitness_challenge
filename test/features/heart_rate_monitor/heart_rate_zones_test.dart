@@ -28,6 +28,17 @@ void main() {
     expect(scale.zoneFor(119), isNull);
   });
 
+  test('women use the Gulati maximum', () {
+    final scale = HeartRateZoneScale.fromProfile(
+      const HeartRateProfile(ageYears: 40, sex: Sex.female),
+    );
+
+    expect(referenceMaxBpm(40, sex: Sex.female), 171);
+    expect(referenceMaxBpm(40), 180);
+    expect(scale.maxBpm, 171);
+    expect(scale.zones.last.upperBpm, 171);
+  });
+
   test('the trace fills a five minute axis, then jumps back to 75 percent', () {
     final startedAt = DateTime.utc(2026, 6, 1, 8);
     final filling = HeartRateChartWindow.resolve(

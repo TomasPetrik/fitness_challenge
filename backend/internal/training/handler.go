@@ -2,6 +2,7 @@ package training
 
 import (
 	"encoding/json"
+	"log/slog"
 	"net/http"
 	"time"
 
@@ -33,12 +34,24 @@ type batchBody struct {
 
 func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
 	deviceID, _ := r.Context().Value(httpapi.CtxDeviceID).(string)
+	accountID, _ := r.Context().Value(httpapi.CtxAccountID).(string)
 	if deviceID == "" {
 		httpapi.WriteError(w, http.StatusUnauthorized, "invalid_token", "unauthorized")
 		return
 	}
-	list, err := h.Service.List(r.Context(), deviceID)
+	limit, err := parseLimit(r.URL.Query().Get("limit"))
 	if err != nil {
+		httpapi.WriteError(w, http.StatusBadRequest, "invalid_request", "invalid limit")
+		return
+	}
+	cursor, err := DecodeCursor(r.URL.Query().Get("cursor"))
+	if err != nil {
+		httpapi.WriteError(w, http.StatusBadRequest, "invalid_request", "invalid cursor")
+		return
+	}
+	list, next, err := h.Service.List(r.Context(), deviceID, accountID, cursor, limit)
+	if err != nil {
+		slog.Error("list trainings", "err", err)
 		httpapi.WriteError(w, http.StatusInternalServerError, "internal", "could not load trainings")
 		return
 	}
@@ -58,7 +71,15 @@ func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
 			"samples":       json.RawMessage(item.Samples),
 		})
 	}
-	httpapi.WriteJSON(w, http.StatusOK, map[string]any{"trainings": payload})
+	body := map[string]any{"trainings": payload}
+	if limit > 0 {
+		if next == "" {
+			body["next_cursor"] = nil
+		} else {
+			body["next_cursor"] = next
+		}
+	}
+	httpapi.WriteJSON(w, http.StatusOK, body)
 }
 
 func (h *Handler) Save(w http.ResponseWriter, r *http.Request) {

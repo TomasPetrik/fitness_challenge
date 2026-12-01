@@ -265,6 +265,33 @@ void main() {
     expect(secondExercise.timer.round, 1);
   });
 
+  test('each exercise can keep its own EMOM count', () {
+    final timer = const AdvancedTimer()
+        .changeMode(AdvancedTimerMode.emom)
+        .applyEmomPlan(
+          counts: const <int>[1, 3],
+          exerciseBreak: const Duration(seconds: 15),
+        );
+    expect(timer.emomMinuteTotal, 4);
+    expect(timer.sessionLength, const Duration(minutes: 4, seconds: 15));
+    expect(timer.emomsFor(1), 1);
+    expect(timer.emomsFor(2), 3);
+
+    final started = timer.start(start).timer;
+    final secondExercise = started.tick(
+      start.add(Duration(seconds: timer.leadSeconds + 60)),
+    );
+    expect(secondExercise.timer.segment, TimerSegment.rest);
+
+    final work = secondExercise.timer.tick(
+      start.add(Duration(seconds: timer.leadSeconds + 75)),
+    );
+    expect(work.timer.segment, TimerSegment.work);
+    expect(work.timer.exercise, 2);
+    expect(work.timer.round, 1);
+    expect(work.timer.emomsFor(work.timer.exercise), 3);
+  });
+
   test('EMOM without a break goes straight to the next exercise', () {
     final timer = const AdvancedTimer()
         .changeMode(AdvancedTimerMode.emom)

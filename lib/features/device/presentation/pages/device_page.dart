@@ -1,16 +1,27 @@
 import 'dart:async';
 
+import 'package:fitness_challenge/app/theme/app_palette.dart';
+import 'package:fitness_challenge/app/units/measurement_system.dart';
+import 'package:fitness_challenge/app/units/measurement_system_controller.dart';
 import 'package:fitness_challenge/app/theme/glass_bar.dart';
 import 'package:fitness_challenge/app/theme/theme_mode_controller.dart';
 import 'package:fitness_challenge/core/config/app_config.dart';
 import 'package:fitness_challenge/features/device/device_providers.dart';
 import 'package:fitness_challenge/features/device/presentation/widgets/language_setting.dart';
+import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_zones.dart';
+import 'package:fitness_challenge/features/profile/domain/athlete_profile.dart';
+import 'package:fitness_challenge/features/profile/presentation/standard_name.dart';
+import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';
 import 'package:fitness_challenge/features/timer/presentation/state/advanced_timer_controller.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 const _inset = EdgeInsets.symmetric(horizontal: 16);
+
+/// Space between a section bar and the content that sits before the next bar.
+const _sectionGap = 20.0;
 
 class DevicePage extends ConsumerWidget {
   const DevicePage({super.key});
@@ -20,9 +31,11 @@ class DevicePage extends ConsumerWidget {
     final timer = ref.watch(advancedTimerProvider);
     final notifier = ref.read(advancedTimerProvider.notifier);
     final themeMode = ref.watch(themeModeProvider);
+    final units = ref.watch(measurementSystemProvider);
     final deviceId = ref.watch(installationIdProvider);
     final version = ref.watch(appVersionProvider);
     final l10n = context.l10n;
+    final athlete = ref.watch(athleteProfileProvider);
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: GlassAppBar.tabs(
@@ -35,9 +48,23 @@ class DevicePage extends ConsumerWidget {
           const EdgeInsets.symmetric(vertical: 8),
         ),
         children: <Widget>[
+          if (athlete case AthleteProfileReady(:final profile)) ...<Widget>[
+            _SectionTitle(l10n.profileSection),
+            ListTile(
+              contentPadding: _inset,
+              title: Text(_profileLine(l10n, profile, units)),
+              trailing: Icon(
+                Icons.chevron_right,
+                color: AppPalette.of(context).gold,
+              ),
+              onTap: () {
+                unawaited(context.push('/onboarding?edit=1'));
+              },
+            ),
+          ],
           _SectionTitle(l10n.appearance),
           Padding(
-            padding: _inset,
+            padding: _inset.add(const EdgeInsets.only(top: _sectionGap)),
             child: SegmentedButton<ThemeMode>(
               segments: <ButtonSegment<ThemeMode>>[
                 ButtonSegment<ThemeMode>(
@@ -55,6 +82,30 @@ class DevicePage extends ConsumerWidget {
               onSelectionChanged: (Set<ThemeMode> selected) {
                 unawaited(
                   ref.read(themeModeProvider.notifier).setMode(selected.first),
+                );
+              },
+            ),
+          ),
+          _SectionTitle(l10n.units),
+          Padding(
+            padding: _inset.add(const EdgeInsets.only(top: _sectionGap)),
+            child: SegmentedButton<MeasurementSystem>(
+              segments: <ButtonSegment<MeasurementSystem>>[
+                ButtonSegment<MeasurementSystem>(
+                  value: MeasurementSystem.metric,
+                  label: Text('${l10n.metric} · kg'),
+                ),
+                ButtonSegment<MeasurementSystem>(
+                  value: MeasurementSystem.imperial,
+                  label: Text('${l10n.imperial} · lb'),
+                ),
+              ],
+              selected: <MeasurementSystem>{units},
+              onSelectionChanged: (Set<MeasurementSystem> selected) {
+                unawaited(
+                  ref
+                      .read(measurementSystemProvider.notifier)
+                      .setSystem(selected.first),
                 );
               },
             ),
@@ -122,6 +173,24 @@ class DevicePage extends ConsumerWidget {
   }
 }
 
+String _profileLine(
+  AppLocalizations l10n,
+  AthleteProfile profile,
+  MeasurementSystem units,
+) {
+  final String sex = switch (profile.sex) {
+    Sex.male => l10n.onboardingMale,
+    Sex.female => l10n.onboardingFemale,
+  };
+  final String levels = profile.standards
+      .map((standard) => standardName(l10n, standard))
+      .join(', ');
+  final String weight = profile.weightKg == null
+      ? ''
+      : ' · ${BodyWeight.display(profile.weightKg!, units)} ${BodyWeight.unit(units)}';
+  return '${profile.ageYears}$weight · $sex · $levels';
+}
+
 class _SectionTitle extends StatelessWidget {
   const _SectionTitle(this.label);
 
@@ -131,7 +200,7 @@ class _SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.only(top: 20),
+      padding: const EdgeInsets.only(top: _sectionGap),
       child: ColoredBox(
         color: theme.colorScheme.surfaceContainerHighest,
         child: Padding(
