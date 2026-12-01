@@ -147,16 +147,18 @@ class DevicePage extends ConsumerWidget {
             ),
           ),
           _SectionTitle(l10n.deviceSection),
-          ListTile(
-            contentPadding: _inset,
-            title: Text(l10n.environment),
-            subtitle: Text(AppConfig.current.environment.name),
-          ),
-          ListTile(
-            contentPadding: _inset,
-            title: Text(l10n.api),
-            subtitle: SelectableText(AppConfig.current.apiBaseUrl),
-          ),
+          if (AppConfig.current.environment != AppEnvironment.prod) ...<Widget>[
+            ListTile(
+              contentPadding: _inset,
+              title: Text(l10n.environment),
+              subtitle: Text(AppConfig.current.environment.name),
+            ),
+            ListTile(
+              contentPadding: _inset,
+              title: Text(l10n.api),
+              subtitle: SelectableText(AppConfig.current.apiBaseUrl),
+            ),
+          ],
           ListTile(
             contentPadding: _inset,
             title: Text(l10n.deviceId),
