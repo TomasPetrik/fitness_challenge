@@ -27,6 +27,8 @@ Podľa stiahnutých plánov sa v nej trénuje:
 - sleduje sa progres,
 - dá sa pripojiť snímač srdcového tepu.
 
+Ten istý tréning, cvik, timer a tep, beží aj na hodinkách, so senzorom hodiniek alebo s pripojeným hrudným pásom.
+
 Web vysvetľuje a predáva plán. Appka je miesto, kde sa podľa plánu reálne cvičí a meria.
 
 ## Čo je v prvej verzii hlavné
@@ -37,6 +39,8 @@ Dve individuálne kategórie:
 2. **Individual Speed Fit** — rýchlostný test na troch stanovištiach.
 
 Okolo nich je tréning, ktorým sa k testu človek dopracuje: sila, EMOM, simulácia súťaže a ľahší blok (kardio, intervaly, mobilita).
+
+Na tom istom telefóne prežije preinštalovanie appky história tréningov, onboarding a používateľské nastavenia. Načítajú sa zo servera. Podrobnosti sú v [04-aplikacia.md](04-aplikacia.md).
 
 ## Čo do toho zatiaľ nepatrí
 

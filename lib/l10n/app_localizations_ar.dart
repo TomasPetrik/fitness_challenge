@@ -36,6 +36,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appBarDetail => 'التفاصيل';
 
   @override
+  String get appBarTrainingEnd => 'نهاية التدريب';
+
+  @override
   String get appBarActiveTraining => 'تدريب جارٍ';
 
   @override
@@ -333,6 +336,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get bluetoothOff => 'البلوتوث متوقف.';
 
   @override
+  String get bluetoothRequiredTitle => 'البلوتوث متوقف';
+
+  @override
+  String get bluetoothRequiredBody => 'شغّله للعثور على أحزمة الصدر.';
+
+  @override
+  String get turnOnBluetooth => 'تشغيل البلوتوث';
+
+  @override
   String get bluetoothPermissionRequired => 'إذن البلوتوث مطلوب.';
 
   @override
@@ -466,6 +478,49 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get speedFitInstructions =>
       'بيربي وعقلة واندفاع. عشرة تكرارات لكل منها. أنهِ بأسرع ما يمكن.';
+
+  @override
+  String get speedFitAbout => 'عن تمرين Speed Fit';
+
+  @override
+  String get speedFitCourseLead => 'نفّذ هذه التمارين الثلاثة بأسرع ما يمكن.';
+
+  @override
+  String get speedFitCourseBurpees => 'بيربي';
+
+  @override
+  String get speedFitCoursePullUps => 'عقلة';
+
+  @override
+  String get speedFitCourseLunges => 'اندفاع';
+
+  @override
+  String get speedFitCourseStep1 =>
+      'ابدأ بالبيربي. نفّذ 10 بيربي مع الدمبل في كل وضع.';
+
+  @override
+  String get speedFitCourseStep2 =>
+      'اجرِ 2 م إلى العقلة. نفّذ 10 عقلة بكامل الجسم، الذراعين والساقين.';
+
+  @override
+  String get speedFitCourseStep3 =>
+      'اجرِ 15 م إلى الاندفاع. نفّذ 10 اندفاعات والبار على الظهر.';
+
+  @override
+  String get speedFitCourseStep4 =>
+      'اجرِ 2 م عائدًا إلى الهاتف واضغط إيقاف. يُسجَّل الوقت.';
+
+  @override
+  String get speedFitCourseClose => 'فهمت';
+
+  @override
+  String get shortTrainingSaveTitle => 'حفظ هذا التدريب؟';
+
+  @override
+  String get shortTrainingSaveBody => 'استمر هذا التدريب أقل من دقيقتين.';
+
+  @override
+  String get shortTrainingSave => 'حفظ';
 
   @override
   String get trainingFinished => 'انتهى التدريب.';
@@ -691,10 +746,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get historyLoad => 'توزيع الجهد';
 
   @override
-  String get tabStandards => 'المعايير';
+  String get tabStandards => 'التمارين';
 
   @override
-  String get appBarStandards => 'المعايير';
+  String get appBarStandards => 'التمارين';
 
   @override
   String get stdGoldChinTitle => 'عقلة بقبضة علوية';
@@ -851,6 +906,16 @@ class AppLocalizationsAr extends AppLocalizations {
       'البار على الكتفين. انزل حتى تهبط الوركان تحت الركبتين ثم عد إلى الوقوف.';
 
   @override
+  String get stdSpeedFitBurpeeBody => 'نفّذ 10 بيربي مع الدمبل في كل وضع.';
+
+  @override
+  String get stdSpeedFitPullUpBody =>
+      'نفّذ 10 عقلة بكامل الجسم، الذراعين والساقين.';
+
+  @override
+  String get stdSpeedFitLungeBody => 'نفّذ 10 اندفاعات والبار على الظهر.';
+
+  @override
   String get categoryCompetition => 'محاكاة المنافسة';
 
   @override
@@ -946,6 +1011,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rescan => 'أعد البحث';
 
   @override
+  String get removePairing => 'إلغاء الاقتران';
+
+  @override
   String get scanRadarTitle => 'البحث عن مستشعرات BLE';
 
   @override
@@ -1015,6 +1083,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get savedStrapName => 'حزام محفوظ';
+
+  @override
+  String get connectedDevices => 'الأجهزة المتصلة';
+
+  @override
+  String get addDevice => 'إضافة جهاز';
+
+  @override
+  String get deviceConnected => 'متصل';
 
   @override
   String get strengthSetupTitle => 'إعداد تدريب القوة';
@@ -1136,6 +1213,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get detailReps => 'التكرارات';
+
+  @override
+  String get historyEditRepetitions => 'تعديل التكرارات';
+
+  @override
+  String get historyEditWeights => 'تعديل الأوزان';
 
   @override
   String get detailOutput => 'الأداء';

@@ -9,6 +9,12 @@ final strengthPlanStoreProvider = Provider<StrengthPlanStore>((Ref ref) {
   return StrengthPlanStore(getApplicationDocumentsDirectory);
 });
 
+/// The plan last chosen in setup. History uses it when a strength session
+/// was saved before each training kept its own lifts.
+final lastStrengthPlanProvider = FutureProvider<StrengthPlan?>((Ref ref) {
+  return ref.watch(strengthPlanStoreProvider).load();
+});
+
 /// Remembers the last strength lifts, set count, and rests.
 final class StrengthPlanStore {
   StrengthPlanStore(this._directory);

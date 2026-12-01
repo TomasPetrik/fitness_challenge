@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"fitness_challenge/backend/internal/appupdate"
+	"fitness_challenge/backend/internal/devicestate"
 )
 
 type Handler struct {
@@ -165,8 +166,19 @@ func (h *Handler) DeviceDetail(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
+	profile, err := h.onboarding(r.Context(), id)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	stored, saved, err := (&devicestate.Service{DB: h.DB}).LoadSettings(r.Context(), id)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
 	_ = h.Tmpl.ExecuteTemplate(w, "devices.html", map[string]any{
-		"Devices": list, "SelectedID": id, "Selected": device, "Trainings": trainings,
+		"Devices": list, "SelectedID": id, "Selected": device,
+		"Onboarding": profile, "Settings": settingsFrom(stored, saved), "Trainings": trainings,
 	})
 }
 
@@ -180,8 +192,19 @@ func (h *Handler) TrainingDetail(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
+	profile, err := h.onboarding(r.Context(), item.DeviceID)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	zones, err := profile.zonesJSON()
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
 	_ = h.Tmpl.ExecuteTemplate(w, "training.html", map[string]any{
 		"Training": item, "HasSamples": chart != "", "Chart": chart,
+		"Onboarding": profile, "Zones": zones,
 	})
 }
 
@@ -253,8 +276,8 @@ type accountView struct {
 }
 
 type deviceView struct {
-	ID, AccountID, Platform, Label, OS, Version, Status, LastSeen, Created string
-	Trainings                                                              int
+	ID, InstallationID, Environment, AccountID, Platform, Label, OS, Version, Status, LastSeen, Created string
+	Trainings                                                                                           int
 }
 
 type trainingView struct {
@@ -331,7 +354,7 @@ func (h *Handler) account(id string) (accountView, error) {
 
 func (h *Handler) listDevices() ([]deviceView, error) {
 	rows, err := h.DB.Query(`
-		SELECT d.id, COALESCE(d.account_id, ''), d.platform,
+		SELECT d.id, d.installation_id, COALESCE(d.environment, ''), COALESCE(d.account_id, ''), d.platform,
 			COALESCE(NULLIF(CONCAT_WS(' ', d.manufacturer, d.model), ''), d.installation_id),
 			COALESCE(d.os_version, ''), COALESCE(d.app_version, ''), d.app_build, d.status,
 			d.last_seen_at, d.created_at,
@@ -348,7 +371,7 @@ func (h *Handler) listDevices() ([]deviceView, error) {
 
 func (h *Handler) devicesForAccount(accountID string) ([]deviceView, error) {
 	rows, err := h.DB.Query(`
-		SELECT d.id, COALESCE(d.account_id, ''), d.platform,
+		SELECT d.id, d.installation_id, COALESCE(d.environment, ''), COALESCE(d.account_id, ''), d.platform,
 			COALESCE(NULLIF(CONCAT_WS(' ', d.manufacturer, d.model), ''), d.installation_id),
 			COALESCE(d.os_version, ''), COALESCE(d.app_version, ''), d.app_build, d.status,
 			d.last_seen_at, d.created_at,
@@ -370,7 +393,7 @@ func scanDevices(rows *sql.Rows) ([]deviceView, error) {
 		var build sql.NullInt64
 		var lastSeen sql.NullTime
 		var created time.Time
-		if err := rows.Scan(&item.ID, &item.AccountID, &item.Platform, &item.Label, &item.OS, &item.Version, &build, &item.Status, &lastSeen, &created, &item.Trainings); err != nil {
+		if err := rows.Scan(&item.ID, &item.InstallationID, &item.Environment, &item.AccountID, &item.Platform, &item.Label, &item.OS, &item.Version, &build, &item.Status, &lastSeen, &created, &item.Trainings); err != nil {
 			return nil, err
 		}
 		item.Version = versionLabel(item.Version, build)
@@ -387,13 +410,13 @@ func (h *Handler) device(id string) (deviceView, error) {
 	var lastSeen sql.NullTime
 	var created time.Time
 	err := h.DB.QueryRow(`
-		SELECT d.id, COALESCE(d.account_id, ''), d.platform,
+		SELECT d.id, d.installation_id, COALESCE(d.environment, ''), COALESCE(d.account_id, ''), d.platform,
 			COALESCE(NULLIF(CONCAT_WS(' ', d.manufacturer, d.model), ''), d.installation_id),
 			COALESCE(d.os_version, ''), COALESCE(d.app_version, ''), d.app_build, d.status,
 			d.last_seen_at, d.created_at,
 			(SELECT COUNT(*) FROM trainings t WHERE t.device_id = d.id)
 		FROM devices d WHERE d.id = ?`, id).
-		Scan(&item.ID, &item.AccountID, &item.Platform, &item.Label, &item.OS, &item.Version, &build, &item.Status, &lastSeen, &created, &item.Trainings)
+		Scan(&item.ID, &item.InstallationID, &item.Environment, &item.AccountID, &item.Platform, &item.Label, &item.OS, &item.Version, &build, &item.Status, &lastSeen, &created, &item.Trainings)
 	item.Version = versionLabel(item.Version, build)
 	item.LastSeen = formatNullTime(lastSeen)
 	item.Created = formatTime(created)

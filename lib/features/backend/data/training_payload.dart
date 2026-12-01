@@ -19,7 +19,7 @@ Map<String, Object> trainingPayload(SavedTraining training) {
       'exercise_reps': <Object?>[...training.exerciseReps],
     if (training.hasExerciseWeights)
       'exercise_weights': <Object>[...training.exerciseWeights],
-    if (training.hasExerciseSetReps)
+    if (training.exerciseSetReps.isNotEmpty)
       'exercise_set_reps': <Object>[
         for (final sets in training.exerciseSetReps) <Object?>[...sets],
       ],

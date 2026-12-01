@@ -65,6 +65,67 @@ void main() {
     expect(loaded?.exerciseMoves, <String>['goldChin', 'goldDips']);
   });
 
+  test('blank strength sets stay so history can fill them in', () async {
+    final directory = await Directory.systemTemp.createTemp('history-sets');
+    addTearDown(() => directory.delete(recursive: true));
+    final repository = FileTrainingHistoryRepository(() async => directory);
+    final withShape = SavedTraining(
+      id: training.id,
+      startedAt: training.startedAt,
+      endedAt: training.endedAt,
+      samples: training.samples,
+      kind: TrainingKind.strength,
+      exerciseMoves: const <String>[
+        'strengthChin',
+        'strengthDip',
+        'strengthDeadlift',
+      ],
+      exerciseSetReps: const <List<int?>>[
+        <int?>[null, null],
+        <int?>[null, null],
+        <int?>[null, null],
+      ],
+    );
+
+    await repository.save(withShape);
+    await repository.save(training);
+
+    final loaded = await repository.load(training.id);
+    expect(loaded?.exerciseMoves, hasLength(3));
+    expect(loaded?.exerciseSetReps, const <List<int?>>[
+      <int?>[null, null],
+      <int?>[null, null],
+      <int?>[null, null],
+    ]);
+  });
+
+  test('an edit replaces the logged repetitions', () async {
+    final directory = await Directory.systemTemp.createTemp('history-edit');
+    addTearDown(() => directory.delete(recursive: true));
+    final repository = FileTrainingHistoryRepository(() async => directory);
+    final withReps = SavedTraining(
+      id: training.id,
+      startedAt: training.startedAt,
+      endedAt: training.endedAt,
+      samples: training.samples,
+      kind: TrainingKind.emom,
+      exerciseReps: const <int?>[12, 8],
+      emomCounts: const <int>[5, 10],
+    );
+
+    await repository.save(withReps);
+    await repository.save(
+      withReps.withLoggedWork(exerciseReps: const <int?>[15, null]),
+      replaceLoggedWork: true,
+    );
+
+    expect((await repository.load(training.id))?.exerciseReps, <int?>[
+      15,
+      null,
+    ]);
+    expect((await repository.load(training.id))?.emomCounts, <int>[5, 10]);
+  });
+
   test('saves a training and reads it back', () async {
     final directory = await Directory.systemTemp.createTemp('history');
     addTearDown(() => directory.delete(recursive: true));

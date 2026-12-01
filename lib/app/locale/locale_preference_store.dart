@@ -10,6 +10,11 @@ final class LocalePreferenceStore {
   static const _fileName = 'locale.json';
   static const supported = <String>['en', 'sk', 'ru', 'ar'];
 
+  Future<bool> hasSaved() async {
+    final file = await _file();
+    return file.existsSync();
+  }
+
   Future<String?> load() async {
     final file = await _file();
     if (!file.existsSync()) {

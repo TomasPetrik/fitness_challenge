@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_zones.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/profile/data/athlete_profile_store.dart';
+import 'package:fitness_challenge/features/profile/data/athlete_profile_sync.dart';
 import 'package:fitness_challenge/features/profile/domain/athlete_profile.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
@@ -39,26 +40,112 @@ final class AthleteProfileReady extends AthleteProfileState {
 
 class AthleteProfileController extends Notifier<AthleteProfileState> {
   Future<void> _pending = Future<void>.value();
+  Future<void>? _restoreTask;
+  AthleteProfile? _local;
+  List<TrainingStandard> _suggested = const <TrainingStandard>[];
 
   @override
   AthleteProfileState build() {
-    unawaited(_restore());
+    _restoreTask = _restore();
     return const AthleteProfileLoading();
   }
 
+  /// Reads the server again after the device has registered.
+  ///
+  /// The first read can fail because it starts before registration. A profile
+  /// the server already has then replaces the loading screen. An explicit
+  /// empty answer is what opens onboarding.
+  Future<void> syncFromServer() async {
+    await (_restoreTask ?? Future<void>.value());
+    if (!ref.mounted || state is! AthleteProfileLoading) {
+      return;
+    }
+    await _pull(
+      ref.read(athleteProfileStoreProvider),
+      local: _local,
+      suggested: _suggested,
+      revealForm: true,
+    );
+  }
+
   Future<void> _restore() async {
-    final StoredAthleteProfile stored = await ref
-        .read(athleteProfileStoreProvider)
-        .load();
+    final AthleteProfileStore store = ref.read(athleteProfileStoreProvider);
+    final StoredAthleteProfile stored = await store.load();
     if (!ref.mounted) {
       return;
     }
-    state = switch (stored) {
-      StoredAthleteReady(:final profile) => AthleteProfileReady(profile),
-      StoredAthleteMissing(:final suggested) => AthleteProfileNeeded(
-        suggested: suggested,
-      ),
-    };
+    switch (stored) {
+      case StoredAthleteReady(:final profile):
+        _local = profile;
+        // The phone already finished onboarding. Show it, then send it.
+        // A copy without weight still asks the server first, so an older file
+        // does not cover a profile the server already has, and it is not
+        // uploaded over that profile.
+        if (profile.weightKg != null) {
+          state = AthleteProfileReady(profile);
+          unawaited(ref.read(athleteProfileSyncProvider).upload(profile));
+          return;
+        }
+        await _pull(
+          store,
+          local: profile,
+          suggested: const <TrainingStandard>[],
+          revealForm: false,
+        );
+      case StoredAthleteMissing(:final suggested):
+        _suggested = suggested;
+        await _pull(
+          store,
+          local: null,
+          suggested: suggested,
+          revealForm: false,
+        );
+    }
+  }
+
+  /// [revealForm] opens onboarding when the read fails and nothing is stored.
+  /// The startup retry sets it, so the first failed read can stay blank.
+  Future<void> _pull(
+    AthleteProfileStore store, {
+    required AthleteProfile? local,
+    required List<TrainingStandard> suggested,
+    required bool revealForm,
+  }) async {
+    final AthleteProfileSync sync = ref.read(athleteProfileSyncProvider);
+    final AthleteProfile? remote;
+    try {
+      remote = await sync.download();
+    } on Object {
+      if (!ref.mounted || !revealForm || state is AthleteProfileReady) {
+        return;
+      }
+      if (local != null) {
+        state = AthleteProfileReady(local);
+        return;
+      }
+      state = AthleteProfileNeeded(suggested: suggested);
+      return;
+    }
+    if (!ref.mounted || state is AthleteProfileReady) {
+      return;
+    }
+    if (remote != null) {
+      try {
+        await store.save(remote);
+      } on FileSystemException {
+        // The profile can still be shown for this launch.
+      }
+      if (!ref.mounted || state is AthleteProfileReady) {
+        return;
+      }
+      state = AthleteProfileReady(remote);
+      return;
+    }
+    if (local != null) {
+      state = AthleteProfileReady(local);
+      return;
+    }
+    state = AthleteProfileNeeded(suggested: suggested);
   }
 
   /// Writes a finished onboarding form. Empty standards are ignored.
@@ -72,6 +159,7 @@ class AthleteProfileController extends Notifier<AthleteProfileState> {
       return;
     }
     state = AthleteProfileReady(next);
+    unawaited(ref.read(athleteProfileSyncProvider).upload(next));
   }
 
   /// Keeps age, sex, and resting heart rate in step with the heart-rate page.
@@ -96,6 +184,7 @@ class AthleteProfileController extends Notifier<AthleteProfileState> {
     } on FileSystemException {
       return;
     }
+    unawaited(ref.read(athleteProfileSyncProvider).upload(next));
   }
 
   AthleteProfile? _validated(AthleteProfile profile) {

@@ -43,7 +43,10 @@ final class FileTrainingHistoryRepository implements TrainingHistoryRepository {
   }
 
   @override
-  Future<void> save(SavedTraining training) async {
+  Future<void> save(
+    SavedTraining training, {
+    bool replaceLoggedWork = false,
+  }) async {
     final current = await _readAll();
     var stored = training;
     for (final existing in current) {
@@ -54,11 +57,18 @@ final class FileTrainingHistoryRepository implements TrainingHistoryRepository {
         stored = existing;
         break;
       }
-      final keepReps = !training.hasExerciseReps && existing.hasExerciseReps;
+      final keepReps =
+          !replaceLoggedWork &&
+          !training.hasExerciseReps &&
+          existing.hasExerciseReps;
       final keepWeights =
-          !training.hasExerciseWeights && existing.hasExerciseWeights;
+          !replaceLoggedWork &&
+          !training.hasExerciseWeights &&
+          existing.hasExerciseWeights;
       final keepSets =
-          !training.hasExerciseSetReps && existing.hasExerciseSetReps;
+          !replaceLoggedWork &&
+          training.exerciseSetReps.isEmpty &&
+          existing.exerciseSetReps.isNotEmpty;
       final keepCounts = !training.hasEmomCounts && existing.hasEmomCounts;
       final keepMoves = !training.hasExerciseMoves && existing.hasExerciseMoves;
       if (keepReps || keepWeights || keepSets || keepCounts || keepMoves) {
@@ -152,7 +162,7 @@ Map<String, Object> _encode(SavedTraining training) {
       'exerciseReps': <Object?>[...training.exerciseReps],
     if (training.hasExerciseWeights)
       'exerciseWeights': <Object>[...training.exerciseWeights],
-    if (training.hasExerciseSetReps)
+    if (training.exerciseSetReps.isNotEmpty)
       'exerciseSetReps': <Object>[
         for (final sets in training.exerciseSetReps) <Object?>[...sets],
       ],

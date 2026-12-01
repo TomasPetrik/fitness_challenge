@@ -7,10 +7,19 @@ class ExerciseRepsForm extends StatefulWidget {
   const ExerciseRepsForm({
     required this.exerciseCount,
     required this.onSave,
+    this.labels = const <String>[],
+    this.initialReps = const <int?>[],
     super.key,
   });
 
   final int exerciseCount;
+
+  /// Exercise names, in the same order as the fields. Missing names use the
+  /// generic exercise number.
+  final List<String> labels;
+
+  /// Values already stored for this session. A null entry stays blank.
+  final List<int?> initialReps;
   final Future<void> Function(List<int?> reps) onSave;
 
   @override
@@ -25,10 +34,14 @@ class _ExerciseRepsFormState extends State<ExerciseRepsForm> {
   @override
   void initState() {
     super.initState();
-    _fields = List<TextEditingController>.generate(
-      widget.exerciseCount,
-      (_) => TextEditingController(),
-    );
+    _fields = List<TextEditingController>.generate(widget.exerciseCount, (
+      int index,
+    ) {
+      final reps = index < widget.initialReps.length
+          ? widget.initialReps[index]
+          : null;
+      return TextEditingController(text: reps == null ? '' : '$reps');
+    });
   }
 
   @override
@@ -58,9 +71,7 @@ class _ExerciseRepsFormState extends State<ExerciseRepsForm> {
             inputFormatters: <TextInputFormatter>[
               FilteringTextInputFormatter.digitsOnly,
             ],
-            decoration: InputDecoration(
-              labelText: context.l10n.exerciseNumber(index + 1),
-            ),
+            decoration: InputDecoration(labelText: _label(context, index)),
             onChanged: (_) {
               if (_saved) {
                 setState(() => _saved = false);
@@ -76,6 +87,13 @@ class _ExerciseRepsFormState extends State<ExerciseRepsForm> {
         ),
       ],
     );
+  }
+
+  String _label(BuildContext context, int index) {
+    if (index < widget.labels.length && widget.labels[index].isNotEmpty) {
+      return widget.labels[index];
+    }
+    return context.l10n.exerciseNumber(index + 1);
   }
 
   Future<void> _save() async {

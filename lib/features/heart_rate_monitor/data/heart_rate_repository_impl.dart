@@ -64,7 +64,10 @@ final class HeartRateRepositoryImpl implements HeartRateRepository {
   }
 
   @override
-  Future<void> stopScan() => _source.stopScan();
+  Future<void> stopScan() async {
+    await _source.stopScan();
+    _scanInProgress = false;
+  }
 
   @override
   Future<HeartRateDevice> connect(String deviceId) async {
@@ -93,6 +96,15 @@ final class HeartRateRepositoryImpl implements HeartRateRepository {
     await _source.disconnect();
     _connectedId = null;
     _connectedDevice = null;
+  }
+
+  @override
+  Future<void> unpair(String deviceId) async {
+    await _source.unpair(deviceId);
+    if (_connectedId == deviceId) {
+      _connectedId = null;
+      _connectedDevice = null;
+    }
   }
 
   @override

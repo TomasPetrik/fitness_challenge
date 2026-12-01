@@ -25,6 +25,9 @@ String standardMoveTitle(AppLocalizations l10n, StandardMove move) {
     StandardMove.strengthDip => l10n.stdStrengthDipTitle,
     StandardMove.strengthDeadlift => l10n.stdStrengthDeadliftTitle,
     StandardMove.strengthSquat => l10n.stdStrengthSquatTitle,
+    StandardMove.speedFitBurpee => l10n.speedFitCourseBurpees,
+    StandardMove.speedFitPullUp => l10n.speedFitCoursePullUps,
+    StandardMove.speedFitLunge => l10n.speedFitCourseLunges,
   };
 }
 
@@ -52,5 +55,8 @@ String standardMoveBody(AppLocalizations l10n, StandardMove move) {
     StandardMove.strengthDip => l10n.stdStrengthDipBody,
     StandardMove.strengthDeadlift => l10n.stdStrengthDeadliftBody,
     StandardMove.strengthSquat => l10n.stdStrengthSquatBody,
+    StandardMove.speedFitBurpee => l10n.stdSpeedFitBurpeeBody,
+    StandardMove.speedFitPullUp => l10n.stdSpeedFitPullUpBody,
+    StandardMove.speedFitLunge => l10n.stdSpeedFitLungeBody,
   };
 }

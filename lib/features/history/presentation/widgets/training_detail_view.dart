@@ -20,9 +20,12 @@ import 'package:intl/intl.dart';
 /// Finished-training detail. The summary and the heart-rate block are shared.
 /// The work block follows the kind: a named standard, recorded reps, or lifts.
 class TrainingDetailView extends ConsumerWidget {
-  const TrainingDetailView({required this.training, super.key});
+  const TrainingDetailView({required this.training, this.footer, super.key});
 
   final SavedTraining training;
+
+  /// Extra block under the shared summary, such as the rep entry form.
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -79,6 +82,7 @@ class TrainingDetailView extends ConsumerWidget {
           const SizedBox(height: 12),
           _WorkCard(kind: training.kind, rows: rows),
         ],
+        if (footer != null) ...<Widget>[const SizedBox(height: 12), footer!],
       ],
     );
   }

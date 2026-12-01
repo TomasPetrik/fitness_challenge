@@ -1,42 +1,88 @@
 {{template "header" .}}
 <div class="split">
-  <aside class="master">
-    <div class="master-head">
-      <h1>Devices</h1>
-      <p>Installations that have registered with the app.</p>
-    </div>
-    <div class="master-list">
+  <aside class="column">
+    <h1>Devices</h1>
+    <p class="page-intro">Installations that have registered with the app.</p>
+    <div class="stack tight">
       {{range .Devices}}
-      <a class="master-item{{if eq $.SelectedID .ID}} active{{end}}" href="/admin/devices/{{.ID}}">
-        <div class="title"><span>{{.Label}}</span><span>{{.Trainings}}</span></div>
-        <div class="meta">{{.Platform}} · {{.Version}}</div>
+      <a class="record{{if eq $.SelectedID .ID}} active{{end}}" href="/admin/devices/{{.ID}}">
+        <div class="eyebrow">{{.Trainings}} trainings</div>
+        <div class="name">{{.Label}}</div>
+        <div class="meta">{{.Platform}}{{if .Environment}} · {{.Environment}}{{end}} · {{.Version}}</div>
       </a>
       {{else}}
-      <div class="empty-detail"><strong>No devices yet</strong><span>A device appears after the app starts and registers.</span></div>
+      <div class="card"><div class="empty-detail"><strong>No devices yet</strong><span>A device appears after the app starts and registers.</span></div></div>
       {{end}}
     </div>
   </aside>
-  <section class="detail">
+  <section class="column">
     {{if .Selected}}
-    <div class="detail-head">
-      <h2>{{.Selected.Label}}</h2>
-      <p>{{.Selected.Platform}} · {{.Selected.Version}}</p>
-    </div>
-    <div class="detail-body">
-      <table class="kv">
-        <tr><th>App version</th><td>{{.Selected.Version}}</td></tr>
-        <tr><th>OS</th><td>{{if .Selected.OS}}{{.Selected.OS}}{{else}}—{{end}}</td></tr>
-        <tr><th>Status</th><td>{{.Selected.Status}}</td></tr>
-        <tr><th>Last seen</th><td>{{.Selected.LastSeen}}</td></tr>
-        <tr><th>Registered</th><td>{{.Selected.Created}}</td></tr>
-        <tr><th>Trainings</th><td>{{.Selected.Trainings}}</td></tr>
-        <tr><th>Account</th><td>{{if .Selected.AccountID}}<a href="/admin/accounts/{{.Selected.AccountID}}">{{.Selected.AccountID}}</a>{{else}}No account yet{{end}}</td></tr>
-      </table>
-      <h2>Training history</h2>
-      {{template "training-table" .Trainings}}
+    <div class="stack flush">
+      <div class="detail-title">
+        <h2>{{.Selected.Label}}</h2>
+        <p class="card-lead">{{.Selected.Platform}} · {{.Selected.Version}}</p>
+      </div>
+      <div class="pair">
+        <div class="card compact">
+          <h2>General info</h2>
+          <dl class="facts">
+            <div><dt>Status</dt><dd>{{.Selected.Status}}</dd></div>
+            <div><dt>Trainings</dt><dd>{{.Selected.Trainings}}</dd></div>
+            <div><dt>Last seen</dt><dd>{{.Selected.LastSeen}}</dd></div>
+            <div><dt>Registered</dt><dd>{{.Selected.Created}}</dd></div>
+            <div class="wide"><dt>Account</dt><dd>{{if .Selected.AccountID}}<a href="/admin/accounts/{{.Selected.AccountID}}">{{.Selected.AccountID}}</a>{{else}}No account yet{{end}}</dd></div>
+          </dl>
+        </div>
+        <div class="card compact">
+          <h2>Device info</h2>
+          <dl class="facts">
+            <div><dt>App version</dt><dd>{{.Selected.Version}}</dd></div>
+            <div><dt>Environment</dt><dd>{{if .Selected.Environment}}{{.Selected.Environment}}{{else}}—{{end}}</dd></div>
+            <div><dt>OS</dt><dd>{{if .Selected.OS}}{{.Selected.OS}}{{else}}—{{end}}</dd></div>
+            <div><dt>Platform</dt><dd>{{.Selected.Platform}}</dd></div>
+            <div class="wide"><dt>Device ID</dt><dd>{{if .Selected.InstallationID}}{{.Selected.InstallationID}}{{else}}—{{end}}</dd></div>
+          </dl>
+        </div>
+      </div>
+      <div class="pair">
+        <div class="card compact">
+          <h2>Onboarding</h2>
+          {{if .Onboarding.Saved}}
+          <dl class="facts">
+            <div><dt>Age</dt><dd>{{.Onboarding.Age}}</dd></div>
+            <div><dt>Sex</dt><dd>{{.Onboarding.Sex}}</dd></div>
+            <div><dt>Weight</dt><dd>{{.Onboarding.Weight}}</dd></div>
+            <div><dt>Resting heart rate</dt><dd>{{.Onboarding.Resting}}</dd></div>
+            <div class="wide"><dt>Standards</dt><dd>{{.Onboarding.Standards}}</dd></div>
+          </dl>
+          {{else}}
+          <p class="muted">This device has not saved onboarding.</p>
+          {{end}}
+        </div>
+        <div class="card compact">
+          <h2>Settings</h2>
+          {{if .Settings.Saved}}
+          <dl class="facts">
+            <div><dt>Theme</dt><dd>{{.Settings.Theme}}</dd></div>
+            <div><dt>Units</dt><dd>{{.Settings.Units}}</dd></div>
+            <div><dt>Language</dt><dd>{{.Settings.Language}}</dd></div>
+            <div><dt>Sound</dt><dd>{{.Settings.Sound}}</dd></div>
+            <div><dt>Vibration</dt><dd>{{.Settings.Vibrate}}</dd></div>
+            <div><dt>Countdown</dt><dd>{{.Settings.Lead}}</dd></div>
+            <div class="wide"><dt>Straps</dt><dd>{{.Settings.Straps}}</dd></div>
+          </dl>
+          {{else}}
+          <p class="muted">This device has not saved settings.</p>
+          {{end}}
+        </div>
+      </div>
+      <div class="card compact">
+        <h2>Training history</h2>
+        {{template "training-list" .Trainings}}
+      </div>
     </div>
     {{else}}
-    <div class="empty-detail"><strong>Select a device</strong><span>Version and training history are shown on the right.</span></div>
+    <div class="card"><div class="empty-detail"><strong>Select a device</strong><span>Version, onboarding, and training history are shown on the right.</span></div></div>
     {{end}}
   </section>
 </div>

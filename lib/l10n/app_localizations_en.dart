@@ -36,6 +36,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appBarDetail => 'Detail';
 
   @override
+  String get appBarTrainingEnd => 'End of training';
+
+  @override
   String get appBarActiveTraining => 'Active training';
 
   @override
@@ -334,6 +337,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bluetoothOff => 'Bluetooth is off.';
 
   @override
+  String get bluetoothRequiredTitle => 'Bluetooth is off';
+
+  @override
+  String get bluetoothRequiredBody => 'Turn it on to find chest straps.';
+
+  @override
+  String get turnOnBluetooth => 'Turn on Bluetooth';
+
+  @override
   String get bluetoothPermissionRequired => 'Bluetooth permission is required.';
 
   @override
@@ -470,6 +482,50 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get speedFitInstructions =>
       'Burpees, pull-ups, and lunges. Ten repetitions each. Finish as fast as you can.';
+
+  @override
+  String get speedFitAbout => 'About Speed Fit';
+
+  @override
+  String get speedFitCourseLead => 'Do these 3 exercises as fast as possible.';
+
+  @override
+  String get speedFitCourseBurpees => 'Burpees';
+
+  @override
+  String get speedFitCoursePullUps => 'Pull-ups';
+
+  @override
+  String get speedFitCourseLunges => 'Lunges';
+
+  @override
+  String get speedFitCourseStep1 =>
+      'Start with burpees. Do 10 burpees while holding dumbbells in every position.';
+
+  @override
+  String get speedFitCourseStep2 =>
+      'Run 2 m to the pull-up bar. Do 10 pull-ups with your whole body, arms and legs.';
+
+  @override
+  String get speedFitCourseStep3 =>
+      'Run 15 m to the lunges. Do 10 lunges with the barbell on your back.';
+
+  @override
+  String get speedFitCourseStep4 =>
+      'Run 2 m back to the phone and press stop. Your time is recorded.';
+
+  @override
+  String get speedFitCourseClose => 'Got it';
+
+  @override
+  String get shortTrainingSaveTitle => 'Save this training?';
+
+  @override
+  String get shortTrainingSaveBody =>
+      'This training lasted less than 2 minutes.';
+
+  @override
+  String get shortTrainingSave => 'Save';
 
   @override
   String get trainingFinished => 'Training finished.';
@@ -697,10 +753,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyLoad => 'Load distribution';
 
   @override
-  String get tabStandards => 'Standards';
+  String get tabStandards => 'Exercises';
 
   @override
-  String get appBarStandards => 'Standards';
+  String get appBarStandards => 'Exercises';
 
   @override
   String get stdGoldChinTitle => 'Chin-ups';
@@ -857,6 +913,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'Squat until the hips pass the knees, then stand back up with the bar on the shoulders.';
 
   @override
+  String get stdSpeedFitBurpeeBody =>
+      'Do 10 burpees while holding dumbbells in every position.';
+
+  @override
+  String get stdSpeedFitPullUpBody =>
+      'Do 10 pull-ups with your whole body, arms and legs.';
+
+  @override
+  String get stdSpeedFitLungeBody =>
+      'Do 10 lunges with the barbell on your back.';
+
+  @override
   String get categoryCompetition => 'Competition simulation';
 
   @override
@@ -952,6 +1020,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rescan => 'Scan again';
 
   @override
+  String get removePairing => 'Remove pairing';
+
+  @override
   String get scanRadarTitle => 'Searching for BLE sensors';
 
   @override
@@ -1022,6 +1093,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get savedStrapName => 'Saved strap';
+
+  @override
+  String get connectedDevices => 'Connected devices';
+
+  @override
+  String get addDevice => 'Add a device';
+
+  @override
+  String get deviceConnected => 'Connected';
 
   @override
   String get strengthSetupTitle => 'Set up strength';
@@ -1143,6 +1223,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get detailReps => 'Repetitions';
+
+  @override
+  String get historyEditRepetitions => 'Edit repetitions';
+
+  @override
+  String get historyEditWeights => 'Edit weights';
 
   @override
   String get detailOutput => 'Output';

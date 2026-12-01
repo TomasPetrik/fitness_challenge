@@ -7,9 +7,10 @@ Zdroj: hlasový report o vlastnej appke a webe. Štruktúrované súbory sú pra
 | [01-vizia-a-produkty.md](01-vizia-a-produkty.md) | Kto to robí, čo sa predáva, čo do systému patrí a čo nie |
 | [02-discipliny.md](02-discipliny.md) | Fitness Challenge Individual (Gold, Silver, Bronze) a Individual Speed Fit |
 | [03-treningovy-system.md](03-treningovy-system.md) | Ako často testovať a štyri typy tréningu okolo testu |
-| [04-aplikacia.md](04-aplikacia.md) | Čo má mobilná appka robiť počas tréningu |
+| [04-aplikacia.md](04-aplikacia.md) | Čo má mobilná appka a hodinky robiť počas tréningu a čo prežije preinštalovanie |
 | [05-web-a-pdf-plany.md](05-web-a-pdf-plany.md) | Web, jednorazový plán a čo má byť v PDF oproti appke |
 | [06-znacka-a-otvorene-otazky.md](06-znacka-a-otvorene-otazky.md) | Značka Fitness Challenge a veci, ktoré ešte nie sú rozhodnuté |
+| [07-priklady-planov.md](07-priklady-planov.md) | Tabuľky prípravy na 2, 4 a 6 mesiacov, podklad pre PDF |
 | [prepis-zdroj.md](prepis-zdroj.md) | Doslovný prepis |
 
 ## Ako to čítať neskôr

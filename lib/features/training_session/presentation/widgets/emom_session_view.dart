@@ -14,18 +14,11 @@ import 'package:fitness_challenge/features/standards/domain/standard_exercise.da
 import 'package:fitness_challenge/features/standards/presentation/exercise_figure.dart';
 import 'package:fitness_challenge/features/standards/presentation/standards_text.dart';
 import 'package:fitness_challenge/features/timer/domain/advanced_timer.dart';
-import 'package:fitness_challenge/features/timer/presentation/widgets/timer_controls.dart';
-import 'package:fitness_challenge/features/profile/domain/athlete_profile.dart';
-import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';
 import 'package:fitness_challenge/features/training_session/domain/emom_plan.dart';
-import 'package:fitness_challenge/features/training_session/domain/energy_expenditure.dart';
 import 'package:fitness_challenge/features/training_session/domain/interval_plan.dart';
-import 'package:fitness_challenge/features/training_session/presentation/cardio_modality_name.dart';
 import 'package:fitness_challenge/features/training_session/domain/strength_plan.dart';
-import 'package:fitness_challenge/features/training_session/presentation/state/training_session_state.dart';
-import 'package:fitness_challenge/features/training_session/presentation/widgets/exercise_reps_form.dart';
-import 'package:fitness_challenge/features/training_session/presentation/widgets/exercise_weights_form.dart';
-import 'package:fitness_challenge/features/training_session/presentation/widgets/training_summary_chart.dart';
+import 'package:fitness_challenge/features/training_session/presentation/cardio_modality_name.dart';
+import 'package:fitness_challenge/features/training_session/presentation/widgets/session_chart_frame.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -44,11 +37,8 @@ class EmomSessionView extends ConsumerWidget {
     this.cardioModality,
     this.kind = TrainingKind.emom,
     required this.heart,
-    required this.finished,
     required this.onStartOrPause,
     required this.onReset,
-    required this.onSaveReps,
-    this.onSaveWeights,
     this.onDoneSet,
     this.onSkipRest,
     required this.chartFrom,
@@ -61,12 +51,8 @@ class EmomSessionView extends ConsumerWidget {
   final CardioModality? cardioModality;
   final TrainingKind kind;
   final HeartRateMonitorState heart;
-  final TrainingSessionFinished? finished;
   final VoidCallback onStartOrPause;
   final VoidCallback onReset;
-  final Future<void> Function(List<int?> reps) onSaveReps;
-  final Future<void> Function(List<String> weights, List<List<int?>> setReps)?
-  onSaveWeights;
 
   /// Ends the open strength set and starts the rest countdown.
   final VoidCallback? onDoneSet;
@@ -106,12 +92,9 @@ class EmomSessionView extends ConsumerWidget {
                       cardioModality: cardioModality,
                       kind: kind,
                       heart: heart,
-                      finished: finished,
                       chartFrom: chartFrom,
                       onStartOrPause: onStartOrPause,
                       onReset: onReset,
-                      onSaveReps: onSaveReps,
-                      onSaveWeights: onSaveWeights,
                       onDoneSet: onDoneSet,
                     ),
             ),
@@ -130,12 +113,9 @@ class _WorkPhase extends ConsumerWidget {
     required this.cardioModality,
     required this.kind,
     required this.heart,
-    required this.finished,
     required this.chartFrom,
     required this.onStartOrPause,
     required this.onReset,
-    required this.onSaveReps,
-    required this.onSaveWeights,
     required this.onDoneSet,
   });
 
@@ -145,13 +125,9 @@ class _WorkPhase extends ConsumerWidget {
   final CardioModality? cardioModality;
   final TrainingKind kind;
   final HeartRateMonitorState heart;
-  final TrainingSessionFinished? finished;
   final DateTime chartFrom;
   final VoidCallback onStartOrPause;
   final VoidCallback onReset;
-  final Future<void> Function(List<int?> reps) onSaveReps;
-  final Future<void> Function(List<String> weights, List<List<int?>> setReps)?
-  onSaveWeights;
   final VoidCallback? onDoneSet;
 
   @override
@@ -161,7 +137,7 @@ class _WorkPhase extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
       children: <Widget>[
         Center(
-          child: _TelemetryChip(
+          child: SessionTelemetryChip(
             deviceName: heart is HeartRateMonitorLive
                 ? (heart as HeartRateMonitorLive).device.name
                 : null,
@@ -191,7 +167,7 @@ class _WorkPhase extends ConsumerWidget {
           hidePrimary:
               onDoneSet != null && timer.segment == TimerSegment.finished,
           showClock: kind != TrainingKind.strength,
-          aside: _HeartReadout(
+          aside: SessionHeartReadout(
             heart: heart,
             zones: zones,
             chartFrom: chartFrom,
@@ -205,60 +181,8 @@ class _WorkPhase extends ConsumerWidget {
           ),
           mark: _SessionMark(timer: timer, kind: kind),
         ),
-        if (finished == null) ...<Widget>[
-          const SizedBox(height: 16),
-          _HeartCard(heart: heart, zones: zones, chartFrom: chartFrom),
-        ],
-        if (finished != null) ...<Widget>[
-          const SizedBox(height: 20),
-          Text(
-            context.l10n.trainingFinished,
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          const SizedBox(height: 8),
-          Text(context.l10n.timeValue(timerClock(finished!.duration))),
-          if (caloriesForAthlete(
-                switch (ref.watch(athleteProfileProvider)) {
-                  AthleteProfileReady(:final profile) => profile,
-                  _ => null,
-                },
-                kind: kind,
-                modality: cardioModality,
-                startedAt: finished!.startedAt,
-                endedAt: finished!.endedAt,
-                samples: finished!.samples,
-              )
-              case final int kcal) ...<Widget>[
-            const SizedBox(height: 8),
-            Text(context.l10n.caloriesValue(kcal)),
-          ],
-          const SizedBox(height: 12),
-          TrainingSummaryChart(
-            samples: finished!.samples,
-            zones: ref.watch(heartRateZonesProvider),
-            startedAt: finished!.startedAt,
-            endedAt: finished!.endedAt,
-          ),
-          if (kind == TrainingKind.strength &&
-              onSaveWeights != null &&
-              strengthPlan != null) ...<Widget>[
-            const SizedBox(height: 16),
-            ExerciseWeightsForm(
-              labels: <String>[
-                for (final move in strengthPlan!.moves)
-                  standardMoveTitle(context.l10n, move),
-              ],
-              sets: strengthPlan!.sets,
-              onSave: onSaveWeights!,
-            ),
-          ] else if (finished!.exerciseCount > 0) ...<Widget>[
-            const SizedBox(height: 16),
-            ExerciseRepsForm(
-              exerciseCount: finished!.exerciseCount,
-              onSave: onSaveReps,
-            ),
-          ],
-        ],
+        const SizedBox(height: 16),
+        SessionHeartCard(heart: heart, zones: zones, chartFrom: chartFrom),
       ],
     );
   }
@@ -537,7 +461,7 @@ class _RestPhase extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
       children: <Widget>[
         Center(
-          child: _TelemetryChip(
+          child: SessionTelemetryChip(
             deviceName: heart is HeartRateMonitorLive
                 ? (heart as HeartRateMonitorLive).device.name
                 : null,
@@ -577,7 +501,7 @@ class _RestPhase extends ConsumerWidget {
           onReset: onReset,
           primaryLabel: onSkipRest == null ? null : l10n.skipRest.toUpperCase(),
           onPrimary: onSkipRest,
-          aside: _HeartReadout(
+          aside: SessionHeartReadout(
             heart: heart,
             zones: zones,
             chartFrom: chartFrom,
@@ -592,7 +516,7 @@ class _RestPhase extends ConsumerWidget {
           mark: _SessionMark(timer: timer, kind: kind),
         ),
         const SizedBox(height: 16),
-        _HeartCard(heart: heart, zones: zones, chartFrom: chartFrom),
+        SessionHeartCard(heart: heart, zones: zones, chartFrom: chartFrom),
         const SizedBox(height: 12),
         const _CoachCue(),
       ],
@@ -1018,8 +942,9 @@ class _RingPainter extends CustomPainter {
   }
 }
 
-class _TelemetryChip extends StatelessWidget {
-  const _TelemetryChip({required this.deviceName, this.onTap});
+/// Strap that is feeding the session, or the prompt to connect one.
+class SessionTelemetryChip extends StatelessWidget {
+  const SessionTelemetryChip({required this.deviceName, this.onTap, super.key});
 
   final String? deviceName;
   final VoidCallback? onTap;
@@ -1070,11 +995,13 @@ class _TelemetryChip extends StatelessWidget {
   }
 }
 
-class _HeartCard extends StatefulWidget {
-  const _HeartCard({
+/// Live pulse chart used on EMOM and Speed Fit: zone strip, then the trace.
+class SessionHeartCard extends StatefulWidget {
+  const SessionHeartCard({
     required this.heart,
     required this.zones,
     required this.chartFrom,
+    super.key,
   });
 
   final HeartRateMonitorState heart;
@@ -1082,13 +1009,13 @@ class _HeartCard extends StatefulWidget {
   final DateTime chartFrom;
 
   @override
-  State<_HeartCard> createState() => _HeartCardState();
+  State<SessionHeartCard> createState() => _SessionHeartCardState();
 }
 
-class _HeartCardState extends State<_HeartCard>
+class _SessionHeartCardState extends State<SessionHeartCard>
     with SingleTickerProviderStateMixin {
-  static const double _frame = 16;
-  static const double _chartHeight = 160;
+  static const double _frame = SessionChartFrame.inset;
+  static const double _chartHeight = SessionChartFrame.chartHeight;
   static const Duration _zoomDuration = Duration(milliseconds: 320);
 
   late final AnimationController _zoom;
@@ -1156,7 +1083,7 @@ class _HeartCardState extends State<_HeartCard>
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
                   child!,
-                  const SizedBox(height: 12),
+                  const SizedBox(height: SessionChartFrame.stripGap),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(lerpDouble(8, 12, t)!),
                     child: live == null
@@ -1179,7 +1106,10 @@ class _HeartCardState extends State<_HeartCard>
             ),
           );
         },
-        child: _ZoneStrip(active: zone?.number),
+        child: SizedBox(
+          height: SessionChartFrame.stripHeight,
+          child: _ZoneStrip(active: zone?.number),
+        ),
       ),
     );
   }
@@ -1227,11 +1157,13 @@ class _ChartStrapPrompt extends StatelessWidget {
   }
 }
 
-class _HeartReadout extends StatelessWidget {
-  const _HeartReadout({
+/// Heart icon and the latest BPM, beside the session control.
+class SessionHeartReadout extends StatelessWidget {
+  const SessionHeartReadout({
     required this.heart,
     required this.zones,
     required this.chartFrom,
+    super.key,
   });
 
   final HeartRateMonitorState heart;
@@ -1243,12 +1175,10 @@ class _HeartReadout extends StatelessWidget {
     final live = heart is HeartRateMonitorLive
         ? heart as HeartRateMonitorLive
         : null;
-    final samples = _samplesSince(live?.session.chartSamples, chartFrom);
     final latest = live?.session.latest;
     final bpm = latest != null && !latest.timestamp.isBefore(chartFrom)
         ? latest.bpm
         : null;
-    final delta = _bpmDelta(samples);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
@@ -1267,48 +1197,7 @@ class _HeartReadout extends StatelessWidget {
             ],
           ),
         ),
-        if (delta != null && delta != 0) ...<Widget>[
-          const SizedBox(height: 6),
-          _DeltaChip(delta: delta),
-        ],
       ],
-    );
-  }
-}
-
-class _DeltaChip extends StatelessWidget {
-  const _DeltaChip({required this.delta});
-
-  final int delta;
-
-  @override
-  Widget build(BuildContext context) {
-    final falling = delta < 0;
-    final color = falling
-        ? AppPalette.of(context).live
-        : AppPalette.of(context).rest;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppPalette.of(context).surface,
-        borderRadius: BorderRadius.circular(4),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Icon(
-              falling ? Icons.trending_down : Icons.trending_up,
-              size: 12,
-              color: color,
-            ),
-            Text(
-              context.l10n.bpmDelta('${falling ? '' : '+'}$delta'),
-              style: _captionStyle.copyWith(color: color),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
@@ -1445,24 +1334,6 @@ List<HeartRateMeasurement> _samplesSince(
     for (final sample in samples)
       if (!sample.timestamp.isBefore(from)) sample,
   ];
-}
-
-int? _bpmDelta(List<HeartRateMeasurement> samples) {
-  if (samples.length < 2) {
-    return null;
-  }
-  final latest = samples.last;
-  final cutoff = latest.timestamp.subtract(const Duration(seconds: 12));
-  HeartRateMeasurement? earlier;
-  for (final sample in samples) {
-    if (!sample.timestamp.isAfter(cutoff)) {
-      earlier = sample;
-    }
-  }
-  if (earlier == null) {
-    return null;
-  }
-  return latest.bpm - earlier.bpm;
 }
 
 String _minuteClock(Duration duration) {

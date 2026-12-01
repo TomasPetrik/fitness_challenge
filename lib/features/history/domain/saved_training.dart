@@ -59,6 +59,36 @@ final class SavedTraining {
 
   bool get hasExerciseMoves => exerciseMoves.isNotEmpty;
 
+  /// Same session, with the numbers written after the workout replaced.
+  SavedTraining withLoggedWork({
+    List<int?>? exerciseReps,
+    List<String>? exerciseWeights,
+    List<List<int?>>? exerciseSetReps,
+    List<int>? emomCounts,
+    List<String>? exerciseMoves,
+  }) {
+    final sets = exerciseSetReps ?? this.exerciseSetReps;
+    return SavedTraining(
+      id: id,
+      startedAt: startedAt,
+      endedAt: endedAt,
+      samples: samples,
+      exerciseReps: List<int?>.unmodifiable(exerciseReps ?? this.exerciseReps),
+      exerciseWeights: List<String>.unmodifiable(
+        exerciseWeights ?? this.exerciseWeights,
+      ),
+      exerciseSetReps: List<List<int?>>.unmodifiable(<List<int?>>[
+        for (final row in sets) List<int?>.unmodifiable(row),
+      ]),
+      emomCounts: List<int>.unmodifiable(emomCounts ?? this.emomCounts),
+      exerciseMoves: List<String>.unmodifiable(
+        exerciseMoves ?? this.exerciseMoves,
+      ),
+      kind: kind,
+      deletedAt: deletedAt,
+    );
+  }
+
   SavedTraining markDeleted(DateTime deletedAt) {
     return SavedTraining(
       id: id,

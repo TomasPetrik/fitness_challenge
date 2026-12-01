@@ -19,6 +19,8 @@
 Platforms:
 - iOS
 - Android
+- watchOS
+- Wear OS
 
 ## 2. Updated AI model responsibilities
 
@@ -252,11 +254,12 @@ Build these phases in order, one at a time. When a phase is done, check it off h
 Visual design is deferred. Build every phase with working behavior and the default Material widgets. Colors, spacing, typography, and layout are a separate pass after these phases, not part of the phase itself.
 
 - [ ] **1. Heart rate from a chest strap.** One feature, `heart_rate_monitor`, using the standard Bluetooth Heart Rate Service so Polar, Garmin, and other chest straps work through the same path. Show the live heart rate and a functional line chart. The screen stays on the default Material widgets until the design pass. See `docs/app/3_bluetooth_hearh_rate_belt.md`.
-- [ ] **2. Advanced timer.** Set an active interval and a rest interval, repeated across several rounds. The usual range is 2–6 rounds.
-- [ ] **3. Sign-in.** Email and password, then verification through a link sent to that email. Also Google, Apple, Facebook, and TikTok.
-- [ ] **4. Guided workout.** Play the exercise video the user follows. When the exercise ends, advance automatically to the next exercise and its video. Show heart rate under the video only when phase 1 works, and only for a workout that is a competition simulation.
-- [ ] **5. Dashboard.** Last completed workout, the next upcoming workout, and basic statistics. The exact statistics are still open and will be added to this plan later.
-- [ ] **6. Training history.**
-- [ ] **7. Onboarding.** The contents are still open and will be added to this plan later.
-- [ ] **8. Paywall.** Subscription or a lifetime purchase. Also accept special codes that unlock premium. The app has two tiers only: free and premium.
-- [ ] **9. Menu.** Change the training plan, open the upgrade to the pro version, log out, and show the app version.
+- [ ] **2. Watch app.** A standalone app on watchOS (with iOS) and Wear OS (with Android) for the active timer-led workout: the current exercise, the timer, and heart rate. Heart rate comes from the watch sensor, or from a connected chest strap when one is connected. The watch UI is built for the wrist. Plans, history, onboarding, and settings stay on the phone. Speed Fit with the course map stays on the phone. A workout recorded on the watch is the same workout the app stores.
+- [ ] **3. Advanced timer.** Set an active interval and a rest interval, repeated across several rounds. The usual range is 2–6 rounds.
+- [ ] **4. Sign-in.** Email and password, then verification through a link sent to that email. Also Google, Apple, Facebook, and TikTok.
+- [ ] **5. Guided workout.** Play the exercise video the user follows. When the exercise ends, advance automatically to the next exercise and its video. Show heart rate under the video only when phase 1 works, and only for a workout that is a competition simulation.
+- [ ] **6. Dashboard.** Last completed workout, the next upcoming workout, and basic statistics. The exact statistics are still open and will be added to this plan later.
+- [ ] **7. Training history.**
+- [ ] **8. Onboarding.** The contents are still open and will be added to this plan later.
+- [ ] **9. Paywall.** Subscription or a lifetime purchase. Also accept special codes that unlock premium. The app has two tiers only: free and premium.
+- [ ] **10. Menu.** Change the training plan, open the upgrade to the pro version, log out, and show the app version.

@@ -36,6 +36,9 @@ class AppLocalizationsSk extends AppLocalizations {
   String get appBarDetail => 'Detail';
 
   @override
+  String get appBarTrainingEnd => 'Koniec tréningu';
+
+  @override
   String get appBarActiveTraining => 'Aktívny tréning';
 
   @override
@@ -335,6 +338,16 @@ class AppLocalizationsSk extends AppLocalizations {
   String get bluetoothOff => 'Bluetooth je vypnutý.';
 
   @override
+  String get bluetoothRequiredTitle => 'Bluetooth je vypnutý';
+
+  @override
+  String get bluetoothRequiredBody =>
+      'Na nájdenie hrudných pásov ho treba zapnúť.';
+
+  @override
+  String get turnOnBluetooth => 'Zapnúť Bluetooth';
+
+  @override
   String get bluetoothPermissionRequired => 'Vyžaduje sa povolenie Bluetooth.';
 
   @override
@@ -470,6 +483,50 @@ class AppLocalizationsSk extends AppLocalizations {
   @override
   String get speedFitInstructions =>
       'Angličáky, zhyby a výpady. Desať opakovaní z každého. Dokonči čo najrýchlejšie.';
+
+  @override
+  String get speedFitAbout => 'O disciplíne Speed Fit';
+
+  @override
+  String get speedFitCourseLead => 'Sprav tieto 3 cviky čo najrýchlejšie.';
+
+  @override
+  String get speedFitCourseBurpees => 'Angličáky';
+
+  @override
+  String get speedFitCoursePullUps => 'Zhyby';
+
+  @override
+  String get speedFitCourseLunges => 'Výpady';
+
+  @override
+  String get speedFitCourseStep1 =>
+      'Začni angličákmi. Sprav 10 angličákov s jednoručkami v každej polohe.';
+
+  @override
+  String get speedFitCourseStep2 =>
+      'Bež 2 m k hrazde. Sprav 10 zhybov celým telom, rukami aj nohami.';
+
+  @override
+  String get speedFitCourseStep3 =>
+      'Bež 15 m k výpadom. Sprav 10 výpadov s činkou na chrbte.';
+
+  @override
+  String get speedFitCourseStep4 =>
+      'Bež 2 m späť k telefónu a stlač stop. Čas sa zaznamená.';
+
+  @override
+  String get speedFitCourseClose => 'Rozumiem';
+
+  @override
+  String get shortTrainingSaveTitle => 'Uložiť tento tréning?';
+
+  @override
+  String get shortTrainingSaveBody =>
+      'Tento tréning trval kratšie ako 2 minúty.';
+
+  @override
+  String get shortTrainingSave => 'Uložiť';
 
   @override
   String get trainingFinished => 'Tréning skončil.';
@@ -696,10 +753,10 @@ class AppLocalizationsSk extends AppLocalizations {
   String get historyLoad => 'Distribúcia záťaže';
 
   @override
-  String get tabStandards => 'Štandardy';
+  String get tabStandards => 'Cviky';
 
   @override
-  String get appBarStandards => 'Štandardy';
+  String get appBarStandards => 'Cviky';
 
   @override
   String get stdGoldChinTitle => 'Zhyby nadhmatom';
@@ -856,6 +913,17 @@ class AppLocalizationsSk extends AppLocalizations {
       'Tyč na pleciach. Drep, kým boky neklesnú pod kolená, a návrat do stoja.';
 
   @override
+  String get stdSpeedFitBurpeeBody =>
+      'Sprav 10 angličákov s jednoručkami v každej polohe.';
+
+  @override
+  String get stdSpeedFitPullUpBody =>
+      'Sprav 10 zhybov celým telom, rukami aj nohami.';
+
+  @override
+  String get stdSpeedFitLungeBody => 'Sprav 10 výpadov s činkou na chrbte.';
+
+  @override
   String get categoryCompetition => 'Simulácia súťaže';
 
   @override
@@ -951,6 +1019,9 @@ class AppLocalizationsSk extends AppLocalizations {
   String get rescan => 'Znova skenovať';
 
   @override
+  String get removePairing => 'Zrušiť párovanie';
+
+  @override
   String get scanRadarTitle => 'Hľadanie BLE snímačov';
 
   @override
@@ -1021,6 +1092,15 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get savedStrapName => 'Uložený pás';
+
+  @override
+  String get connectedDevices => 'Pripojené zariadenia';
+
+  @override
+  String get addDevice => 'Pridať zariadenie';
+
+  @override
+  String get deviceConnected => 'Pripojené';
 
   @override
   String get strengthSetupTitle => 'Nastav silový tréning';
@@ -1142,6 +1222,12 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get detailReps => 'Opakovania';
+
+  @override
+  String get historyEditRepetitions => 'Upraviť opakovania';
+
+  @override
+  String get historyEditWeights => 'Upraviť váhy';
 
   @override
   String get detailOutput => 'Výkon';

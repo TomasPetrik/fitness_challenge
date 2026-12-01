@@ -1,0 +1,20 @@
+---
+description: Deploy backend changes to the VPS without asking
+alwaysApply: true
+---
+
+# Deploy the API
+
+After a change under `backend/` that affects the running API or admin, deploy it in the same turn. Do not ask first.
+
+From the repo root, with full permissions:
+
+```bash
+./backend/deploy/deploy.sh dev && ./backend/deploy/promote.sh
+```
+
+Dev receives the new binary. Prod, which serves the admin at https://vorkaut.com, then runs that same binary. A dev-only deploy does not update the console.
+
+Run `migrate up` on the server only when this change adds a migration. Leave secrets in `/etc/fch-api` untouched.
+
+Static site edits under `web/` go out with `./web/deploy.sh`. App changes in `lib/` are not part of this deploy.

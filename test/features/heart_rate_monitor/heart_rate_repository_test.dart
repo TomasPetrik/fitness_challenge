@@ -133,5 +133,8 @@ final class _FakeSource implements HeartRateDataSource {
   }
 
   @override
+  Future<void> unpair(String deviceId) async {}
+
+  @override
   Future<void> dispose() async {}
 }

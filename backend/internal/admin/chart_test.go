@@ -7,6 +7,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"fitness_challenge/backend/internal/devicestate"
 )
 
 func TestHeartRateChartKeepsEverySample(t *testing.T) {
@@ -65,6 +67,11 @@ func TestTrainingPageRendersChart(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	profile := onboardingFrom(devicestate.Profile{}, false)
+	zones, err := profile.zonesJSON()
+	if err != nil {
+		t.Fatal(err)
+	}
 	var page bytes.Buffer
 	err = tmpl.ExecuteTemplate(&page, "training.html", map[string]any{
 		"Training": trainingView{
@@ -79,6 +86,8 @@ func TestTrainingPageRendersChart(t *testing.T) {
 		},
 		"HasSamples": true,
 		"Chart":      chart,
+		"Onboarding": profile,
+		"Zones":      zones,
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -89,6 +98,12 @@ func TestTrainingPageRendersChart(t *testing.T) {
 	}
 	if !strings.Contains(body, `id="hr-chart"`) || !strings.Contains(body, `"bpm":53`) {
 		t.Fatal("chart data missing")
+	}
+	if !strings.Contains(body, `"maxBpm":187`) {
+		t.Fatal("chart zones missing")
+	}
+	if strings.Contains(body, "only on the device") {
+		t.Fatal("chart still ignores the saved onboarding")
 	}
 	if strings.Contains(body, "&#34;") {
 		t.Fatal("chart json was html-escaped inside the script")

@@ -4,10 +4,12 @@ import 'package:fitness_challenge/app/theme/glass_bar.dart';
 import 'package:fitness_challenge/features/backend/backend_providers.dart';
 import 'package:fitness_challenge/features/history/data/training_history_sync.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
+import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/history/history_providers.dart';
 import 'package:fitness_challenge/features/history/presentation/widgets/history_training_card.dart';
 import 'package:fitness_challenge/features/history/presentation/widgets/training_detail_view.dart';
 import 'package:fitness_challenge/features/history/presentation/widgets/training_export_menu.dart';
+import 'package:fitness_challenge/features/history/presentation/widgets/training_work_editor.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -168,7 +170,13 @@ class TrainingHistoryDetailPage extends ConsumerWidget {
           if (saved == null) {
             return Center(child: Text(l10n.trainingMissing));
           }
-          return TrainingDetailView(training: saved);
+          final canEditWork =
+              saved.kind == TrainingKind.emom ||
+              saved.kind == TrainingKind.strength;
+          return TrainingDetailView(
+            training: saved,
+            footer: canEditWork ? TrainingWorkEditor(training: saved) : null,
+          );
         },
       ),
     );

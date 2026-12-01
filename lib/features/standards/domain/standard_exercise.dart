@@ -26,6 +26,9 @@ enum StandardMove {
   strengthDip,
   strengthDeadlift,
   strengthSquat,
+  speedFitBurpee,
+  speedFitPullUp,
+  speedFitLunge,
 }
 
 /// Heavy pulls, dips, and the lower-body lifts. Not an EMOM standard.
@@ -34,6 +37,13 @@ const List<StandardMove> strengthMoves = <StandardMove>[
   StandardMove.strengthDip,
   StandardMove.strengthDeadlift,
   StandardMove.strengthSquat,
+];
+
+/// The three stops on the Speed Fit course. Ten repetitions each.
+const List<StandardMove> speedFitMoves = <StandardMove>[
+  StandardMove.speedFitBurpee,
+  StandardMove.speedFitPullUp,
+  StandardMove.speedFitLunge,
 ];
 
 extension StandardLevelMoves on StandardLevel {

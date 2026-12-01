@@ -46,7 +46,60 @@ void main() {
     final finished = container.read(trainingSessionProvider);
     expect(finished, isA<TrainingSessionFinished>());
     expect((finished as TrainingSessionFinished).samples.single.bpm, 140);
+    expect(finished.awaitingSaveChoice, isTrue);
+    expect(history.items, isEmpty);
+
+    await container.read(trainingSessionProvider.notifier).persistFinished();
     expect(history.items.single.samples.single.bpm, 140);
+    final kept = container.read(trainingSessionProvider);
+    expect((kept as TrainingSessionFinished).awaitingSaveChoice, isFalse);
+  });
+
+  test('a training of at least 2 minutes is saved without asking', () async {
+    final repository = FakeHeartRateRepository();
+    final history = _MemoryHistory();
+    final container = ProviderContainer(
+      overrides: [
+        heartRateRepositoryProvider.overrideWithValue(repository),
+        trainingHistoryRepositoryProvider.overrideWithValue(history),
+      ],
+    );
+    addTearDown(() async {
+      container.dispose();
+      await repository.close();
+    });
+
+    container
+        .read(trainingSessionProvider.notifier)
+        .start(startedAt: DateTime.now().subtract(const Duration(minutes: 2)));
+    await container.read(trainingSessionProvider.notifier).stop();
+
+    final finished = container.read(trainingSessionProvider);
+    expect(finished, isA<TrainingSessionFinished>());
+    expect((finished as TrainingSessionFinished).awaitingSaveChoice, isFalse);
+    expect(history.items, hasLength(1));
+  });
+
+  test('deleting a short training writes nothing', () async {
+    final repository = FakeHeartRateRepository();
+    final history = _MemoryHistory();
+    final container = ProviderContainer(
+      overrides: [
+        heartRateRepositoryProvider.overrideWithValue(repository),
+        trainingHistoryRepositoryProvider.overrideWithValue(history),
+      ],
+    );
+    addTearDown(() async {
+      container.dispose();
+      await repository.close();
+    });
+
+    container.read(trainingSessionProvider.notifier).start();
+    await container.read(trainingSessionProvider.notifier).stop();
+    container.read(trainingSessionProvider.notifier).discard();
+
+    expect(container.read(trainingSessionProvider), isA<TrainingSessionIdle>());
+    expect(history.items, isEmpty);
   });
 }
 
@@ -80,7 +133,10 @@ final class _MemoryHistory implements TrainingHistoryRepository {
   }
 
   @override
-  Future<void> save(SavedTraining training) async {
+  Future<void> save(
+    SavedTraining training, {
+    bool replaceLoggedWork = false,
+  }) async {
     items.add(training);
   }
 

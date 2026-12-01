@@ -1,40 +1,41 @@
 {{template "header" .}}
 <a class="back" href="/admin/devices/{{.Training.DeviceID}}">Back to device</a>
-<h1>{{.Training.Name}}</h1>
-<p class="page-intro">{{.Training.Duration}}</p>
+<div class="stack">
 <div class="card">
-  <table class="kv">
-    <tr><th>Training</th><td>{{.Training.Name}}</td></tr>
-    <tr><th>Started</th><td>{{.Training.Started}}</td></tr>
-    <tr><th>Ended</th><td>{{.Training.Ended}}</td></tr>
-    <tr><th>Duration</th><td>{{.Training.Duration}}</td></tr>
-    <tr><th>Average BPM</th><td>{{.Training.Avg}}</td></tr>
-    <tr><th>Max BPM</th><td>{{.Training.Max}}</td></tr>
-    <tr><th>Samples</th><td>{{.Training.Samples}}</td></tr>
-    <tr><th>On device</th><td>{{if .Training.Deleted}}{{.Training.Deleted}}{{else}}Kept{{end}}</td></tr>
-    <tr><th>Device</th><td><a href="/admin/devices/{{.Training.DeviceID}}">{{.Training.DeviceID}}</a></td></tr>
-    <tr><th>Account</th><td>{{if .Training.AccountID}}<a href="/admin/accounts/{{.Training.AccountID}}">{{.Training.AccountID}}</a>{{else}}Recorded before an account existed{{end}}</td></tr>
-  </table>
+  <h2>{{.Training.Name}}</h2>
+  <div class="metrics">
+    <div class="metric"><span class="label">Duration</span><span class="value">{{.Training.Duration}}</span></div>
+    <div class="metric"><span class="label">Average</span><span class="value">{{.Training.Avg}}</span></div>
+    <div class="metric"><span class="label">Max</span><span class="value rest">{{.Training.Max}}</span></div>
+    <div class="metric"><span class="label">Samples</span><span class="value">{{.Training.Samples}}</span></div>
+  </div>
+  <dl class="rows">
+    <div class="row"><dt>Started</dt><dd>{{.Training.Started}}</dd></div>
+    <div class="row"><dt>Ended</dt><dd>{{.Training.Ended}}</dd></div>
+    <div class="row"><dt>On device</dt><dd>{{if .Training.Deleted}}{{.Training.Deleted}}{{else}}Kept{{end}}</dd></div>
+    <div class="row"><dt>Device</dt><dd><a href="/admin/devices/{{.Training.DeviceID}}">{{.Training.DeviceID}}</a></dd></div>
+    <div class="row"><dt>Account</dt><dd>{{if .Training.AccountID}}<a href="/admin/accounts/{{.Training.AccountID}}">{{.Training.AccountID}}</a>{{else}}Recorded before an account existed{{end}}</dd></div>
+  </dl>
 </div>
 <div class="card">
   <h2>Heart rate</h2>
+  <p class="muted">{{.Onboarding.Note}}</p>
   {{if .HasSamples}}
   <canvas id="hr-chart" class="hr-chart" width="640" height="280" aria-label="Heart rate chart"></canvas>
   <script>
   (function () {
     var canvas = document.getElementById("hr-chart");
     var data = {{.Chart}};
-    // Tanaka zones at age 30 with no resting heart rate: the app default.
-    // The phone keeps that profile only on the device, so the chart uses it here too.
-    var maxBpm = Math.floor((2080 - 7 * 30) / 10);
-    var fractions = [0.5, 0.6, 0.7, 0.8, 0.9];
-    var bounds = fractions.map(function (fraction) { return Math.round(maxBpm * fraction); });
-    bounds.push(maxBpm);
+    var spec = {{.Zones}};
+    var maxBpm = spec.maxBpm;
+    var bounds = spec.bounds;
     var zones = [];
     for (var index = 0; index < 5; index++) {
       zones.push({ number: index + 1, lowerBpm: bounds[index], upperBpm: bounds[index + 1] });
     }
-    var bands = { 5: "#E92F6F", 4: "#F8CA22", 3: "#7AD138", 2: "#52D0EF", 1: "#CBD4D5" };
+    function cssColor(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
     var marginLeft = 36, marginRight = 32, marginTop = 22, marginBottom = 28;
     var height = 280;
 
@@ -56,7 +57,14 @@
       canvas.height = Math.round(height * dpr);
       var ctx = canvas.getContext("2d");
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.fillStyle = "#ffffff";
+      var bands = {
+        5: cssColor("--zone5-band"),
+        4: cssColor("--zone4-band"),
+        3: cssColor("--zone3-band"),
+        2: cssColor("--zone2-band"),
+        1: cssColor("--zone1-band")
+      };
+      ctx.fillStyle = cssColor("--canvas");
       ctx.fillRect(0, 0, width, height);
 
       var plot = {
@@ -85,8 +93,8 @@
         ctx.fillRect(plot.l, yTop, plot.r - plot.l, yBot - yTop);
       }
 
-      ctx.fillStyle = "#111111";
-      ctx.font = "11px Inter, ui-sans-serif, system-ui, sans-serif";
+      ctx.fillStyle = cssColor("--on-surface");
+      ctx.font = "12px \"Plus Jakarta Sans\", ui-sans-serif, system-ui, sans-serif";
       ctx.textBaseline = "top";
       ctx.fillText("bpm", 0, 2);
       ctx.fillText("%", plot.r + 4, 2);
@@ -112,7 +120,7 @@
 
       if (!data.samples.length) return;
       ctx.beginPath();
-      ctx.strokeStyle = "#E02020";
+      ctx.strokeStyle = cssColor("--trace");
       ctx.lineWidth = 1.6;
       ctx.lineJoin = "round";
       for (var s = 0; s < data.samples.length; s++) {
@@ -129,9 +137,11 @@
     paint();
     if (window.ResizeObserver) new ResizeObserver(paint).observe(canvas);
     else window.addEventListener("resize", paint);
+    new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(paint);
   })();
   </script>
   {{else}}<p class="muted">This training has no heart-rate samples.</p>{{end}}
+</div>
 </div>
 {{template "footer" .}}

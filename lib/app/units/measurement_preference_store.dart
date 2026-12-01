@@ -11,6 +11,11 @@ final class MeasurementPreferenceStore {
 
   static const _fileName = 'units.json';
 
+  Future<bool> hasSaved() async {
+    final file = await _file();
+    return file.existsSync();
+  }
+
   Future<MeasurementSystem> load() async {
     final file = await _file();
     if (!file.existsSync()) {

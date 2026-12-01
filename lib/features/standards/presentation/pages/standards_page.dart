@@ -33,6 +33,15 @@ class StandardsPage extends StatelessWidget {
             const SizedBox(height: 20),
           ],
           _MoveRow(
+            name: 'Speed Fit',
+            color: protocolMarkColor(
+              TrainingKind.speedFit,
+              AppPalette.of(context),
+            ),
+            moves: speedFitMoves,
+          ),
+          const SizedBox(height: 20),
+          _MoveRow(
             name: l10n.strengthTitle,
             color: protocolMarkColor(
               TrainingKind.strength,
@@ -160,12 +169,7 @@ class _ExerciseCard extends StatelessWidget {
                 child: ColoredBox(
                   color: palette.canvas,
                   child: Center(
-                    child: ExerciseFigure(
-                      color: color,
-                      moves: <StandardMove>[move],
-                      width: 112,
-                      height: 120,
-                    ),
+                    child: _MoveArt(move: move, color: color, size: 112),
                   ),
                 ),
               ),
@@ -210,12 +214,7 @@ class _ExerciseCard extends StatelessWidget {
               Text(title, style: Theme.of(sheetContext).textTheme.titleLarge),
               const SizedBox(height: 12),
               Center(
-                child: ExerciseFigure(
-                  color: color,
-                  moves: <StandardMove>[move],
-                  width: 180,
-                  height: 180,
-                ),
+                child: _MoveArt(move: move, color: color, size: 180),
               ),
               const SizedBox(height: 12),
               Text(body),
@@ -223,6 +222,24 @@ class _ExerciseCard extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+}
+
+class _MoveArt extends StatelessWidget {
+  const _MoveArt({required this.move, required this.color, required this.size});
+
+  final StandardMove move;
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return ExerciseFigure(
+      color: color,
+      moves: <StandardMove>[move],
+      width: size,
+      height: size,
     );
   }
 }

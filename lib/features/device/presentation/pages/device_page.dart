@@ -1,14 +1,19 @@
 import 'dart:async';
 
 import 'package:fitness_challenge/app/theme/app_palette.dart';
-import 'package:fitness_challenge/app/units/measurement_system.dart';
-import 'package:fitness_challenge/app/units/measurement_system_controller.dart';
 import 'package:fitness_challenge/app/theme/glass_bar.dart';
 import 'package:fitness_challenge/app/theme/theme_mode_controller.dart';
+import 'package:fitness_challenge/app/units/measurement_system.dart';
+import 'package:fitness_challenge/app/units/measurement_system_controller.dart';
 import 'package:fitness_challenge/core/config/app_config.dart';
 import 'package:fitness_challenge/features/device/device_providers.dart';
 import 'package:fitness_challenge/features/device/presentation/widgets/language_setting.dart';
+import 'package:fitness_challenge/features/heart_rate_monitor/data/saved_straps_store.dart';
+import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_device.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_zones.dart';
+import 'package:fitness_challenge/features/heart_rate_monitor/heart_rate_providers.dart';
+import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_monitor_controller.dart';
+import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_monitor_state.dart';
 import 'package:fitness_challenge/features/profile/domain/athlete_profile.dart';
 import 'package:fitness_challenge/features/profile/presentation/standard_name.dart';
 import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';
@@ -62,6 +67,8 @@ class DevicePage extends ConsumerWidget {
               },
             ),
           ],
+          _SectionTitle(l10n.connectedDevices),
+          const _SavedStraps(),
           _SectionTitle(l10n.appearance),
           Padding(
             padding: _inset.add(const EdgeInsets.only(top: _sectionGap)),
@@ -191,6 +198,120 @@ String _profileLine(
       ? ''
       : ' · ${BodyWeight.display(profile.weightKg!, units)} ${BodyWeight.unit(units)}';
   return '${profile.ageYears}$weight · $sex · $levels';
+}
+
+class _SavedStraps extends ConsumerWidget {
+  const _SavedStraps();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AppLocalizations l10n = context.l10n;
+    final HeartRateMonitorState monitor = ref.watch(heartRateMonitorProvider);
+    final HeartRateDevice? live = switch (monitor) {
+      HeartRateMonitorLive(:final device) => device,
+      _ => null,
+    };
+    final List<SavedStrap> saved = switch (ref.watch(savedStrapsProvider)) {
+      AsyncData<List<SavedStrap>>(:final value) => value,
+      _ => const <SavedStrap>[],
+    };
+    final List<SavedStrap> straps = _withLive(saved, live);
+    return Column(
+      children: <Widget>[
+        for (final SavedStrap strap in straps)
+          ListTile(
+            contentPadding: _inset,
+            title: Text(_strapLabel(l10n, strap, live)),
+            subtitle: strap.id == live?.id ? Text(l10n.deviceConnected) : null,
+            trailing: Icon(
+              Icons.chevron_right,
+              color: AppPalette.of(context).gold,
+            ),
+            onTap: () => _openStrap(context, ref, strap, live),
+          ),
+        ListTile(
+          contentPadding: _inset,
+          leading: const Icon(Icons.add),
+          title: Text(l10n.addDevice),
+          onTap: () {
+            unawaited(context.push('/heart-rate/devices'));
+          },
+        ),
+      ],
+    );
+  }
+
+  void _openStrap(
+    BuildContext context,
+    WidgetRef ref,
+    SavedStrap strap,
+    HeartRateDevice? live,
+  ) {
+    final AppLocalizations l10n = context.l10n;
+    final AppPalette palette = AppPalette.of(context);
+    final String name = _strapLabel(l10n, strap, live);
+    unawaited(
+      showModalBottomSheet<void>(
+        context: context,
+        useRootNavigator: true,
+        showDragHandle: true,
+        backgroundColor: palette.surfaceLow,
+        builder: (BuildContext sheetContext) {
+          return SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                    child: Text(
+                      name,
+                      style: Theme.of(sheetContext).textTheme.titleLarge,
+                    ),
+                  ),
+                  ListTile(
+                    leading: Icon(Icons.link_off, color: palette.rest),
+                    title: Text(sheetContext.l10n.removePairing),
+                    onTap: () {
+                      Navigator.of(sheetContext).pop();
+                      unawaited(
+                        ref
+                            .read(heartRateMonitorProvider.notifier)
+                            .removePairing(strap.id),
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+List<SavedStrap> _withLive(List<SavedStrap> saved, HeartRateDevice? live) {
+  if (live == null || saved.any((SavedStrap strap) => strap.id == live.id)) {
+    return saved;
+  }
+  return <SavedStrap>[SavedStrap(id: live.id, name: live.name), ...saved];
+}
+
+String _strapLabel(
+  AppLocalizations l10n,
+  SavedStrap strap,
+  HeartRateDevice? live,
+) {
+  if (strap.name.isNotEmpty) {
+    return strap.name;
+  }
+  if (live != null && live.id == strap.id && live.name.isNotEmpty) {
+    return live.name;
+  }
+  return l10n.savedStrapName;
 }
 
 class _SectionTitle extends StatelessWidget {

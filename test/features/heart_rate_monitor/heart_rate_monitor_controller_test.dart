@@ -1,4 +1,5 @@
 import 'package:fitness_challenge/features/heart_rate_monitor/data/last_strap_store.dart';
+import 'package:fitness_challenge/features/heart_rate_monitor/data/saved_straps_store.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_adapter_status.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_device.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_failure.dart';
@@ -21,6 +22,7 @@ void main() {
       overrides: [
         heartRateRepositoryProvider.overrideWithValue(repository),
         lastStrapStoreProvider.overrideWithValue(MemoryLastStrapStore()),
+        savedStrapsStoreProvider.overrideWithValue(MemorySavedStrapsStore()),
       ],
     );
     container.read(heartRateMonitorProvider);
@@ -107,6 +109,7 @@ void main() {
         lastStrapStoreProvider.overrideWithValue(
           MemoryLastStrapStore('strap-1'),
         ),
+        savedStrapsStoreProvider.overrideWithValue(MemorySavedStrapsStore()),
       ],
     );
     addTearDown(() async {
@@ -127,6 +130,83 @@ void main() {
 
     expect(local.read(heartRateMonitorProvider), isA<HeartRateMonitorLive>());
   });
+
+  test(
+    'keeps every connected strap and drops one when it is unpaired',
+    () async {
+      final straps = MemorySavedStrapsStore();
+      final localRepository = FakeHeartRateRepository();
+      final local = ProviderContainer(
+        overrides: [
+          heartRateRepositoryProvider.overrideWithValue(localRepository),
+          lastStrapStoreProvider.overrideWithValue(MemoryLastStrapStore('old')),
+          savedStrapsStoreProvider.overrideWithValue(straps),
+        ],
+      );
+      addTearDown(() async {
+        local.dispose();
+        await localRepository.close();
+      });
+      local.read(heartRateMonitorProvider);
+      await pumpEventQueue();
+      final notifier = local.read(heartRateMonitorProvider.notifier);
+
+      await notifier.connect('strap-1');
+      await notifier.disconnect();
+      await notifier.connect('strap-2');
+
+      expect(straps.straps.map((SavedStrap strap) => strap.id), <String>[
+        'strap-2',
+        'strap-1',
+        'old',
+      ]);
+      expect(straps.straps.first.name, 'Polar H10');
+
+      await notifier.removePairing('strap-1');
+
+      expect(straps.straps.map((SavedStrap strap) => strap.id), <String>[
+        'strap-2',
+        'old',
+      ]);
+      expect(localRepository.unpaired, <String>['strap-1']);
+    },
+  );
+
+  test(
+    'shows an unpaired strap again on the next search without connecting it',
+    () async {
+      final notifier = container.read(heartRateMonitorProvider.notifier);
+      notifier.setAutoConnect(false);
+      repository.adapter.add(HeartRateAdapterStatus.on);
+      await notifier.startScan();
+      repository.devices.add(const <HeartRateDevice>[
+        HeartRateDevice(
+          id: 'strap-1',
+          name: 'Polar H10',
+          connectionStatus: HeartRateConnectionStatus.disconnected,
+        ),
+      ]);
+      await pumpEventQueue();
+
+      await notifier.removePairing('strap-1');
+      notifier.setAutoConnect(true);
+      repository.devices.add(const <HeartRateDevice>[
+        HeartRateDevice(
+          id: 'strap-1',
+          name: 'Polar H10',
+          connectionStatus: HeartRateConnectionStatus.disconnected,
+        ),
+      ]);
+      await pumpEventQueue();
+
+      final state = container.read(heartRateMonitorProvider);
+      expect(
+        state.devices.map((HeartRateDevice device) => device.id),
+        <String>['strap-1'],
+      );
+      expect(state, isA<HeartRateMonitorScanning>());
+    },
+  );
 
   test('returns to ready when the user disconnects', () async {
     final notifier = container.read(heartRateMonitorProvider.notifier);

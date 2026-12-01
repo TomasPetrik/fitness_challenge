@@ -36,6 +36,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get appBarDetail => 'Детали';
 
   @override
+  String get appBarTrainingEnd => 'Конец тренировки';
+
+  @override
   String get appBarActiveTraining => 'Активная тренировка';
 
   @override
@@ -335,6 +338,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get bluetoothOff => 'Bluetooth выключен.';
 
   @override
+  String get bluetoothRequiredTitle => 'Bluetooth выключен';
+
+  @override
+  String get bluetoothRequiredBody =>
+      'Включите его, чтобы найти нагрудные датчики.';
+
+  @override
+  String get turnOnBluetooth => 'Включить Bluetooth';
+
+  @override
   String get bluetoothPermissionRequired => 'Нужно разрешение Bluetooth.';
 
   @override
@@ -470,6 +483,49 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get speedFitInstructions =>
       'Бёрпи, подтягивания и выпады. По десять повторений. Закончите как можно быстрее.';
+
+  @override
+  String get speedFitAbout => 'О дисциплине Speed Fit';
+
+  @override
+  String get speedFitCourseLead => 'Сделай эти 3 упражнения как можно быстрее.';
+
+  @override
+  String get speedFitCourseBurpees => 'Бёрпи';
+
+  @override
+  String get speedFitCoursePullUps => 'Подтягивания';
+
+  @override
+  String get speedFitCourseLunges => 'Выпады';
+
+  @override
+  String get speedFitCourseStep1 =>
+      'Начни с бёрпи. Сделай 10 бёрпи с гантелями в каждом положении.';
+
+  @override
+  String get speedFitCourseStep2 =>
+      'Пробеги 2 м до турника. Сделай 10 подтягиваний всем телом, руками и ногами.';
+
+  @override
+  String get speedFitCourseStep3 =>
+      'Пробеги 15 м до выпадов. Сделай 10 выпадов со штангой на спине.';
+
+  @override
+  String get speedFitCourseStep4 =>
+      'Пробеги 2 м обратно к телефону и нажми стоп. Время записывается.';
+
+  @override
+  String get speedFitCourseClose => 'Понятно';
+
+  @override
+  String get shortTrainingSaveTitle => 'Сохранить эту тренировку?';
+
+  @override
+  String get shortTrainingSaveBody => 'Эта тренировка длилась меньше 2 минут.';
+
+  @override
+  String get shortTrainingSave => 'Сохранить';
 
   @override
   String get trainingFinished => 'Тренировка завершена.';
@@ -696,10 +752,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get historyLoad => 'Распределение нагрузки';
 
   @override
-  String get tabStandards => 'Стандарты';
+  String get tabStandards => 'Упражнения';
 
   @override
-  String get appBarStandards => 'Стандарты';
+  String get appBarStandards => 'Упражнения';
 
   @override
   String get stdGoldChinTitle => 'Подтягивания';
@@ -856,6 +912,17 @@ class AppLocalizationsRu extends AppLocalizations {
       'Штанга на плечах. Присед, пока бёдра не опустятся ниже колен, и возврат в стойку.';
 
   @override
+  String get stdSpeedFitBurpeeBody =>
+      'Сделай 10 бёрпи с гантелями в каждом положении.';
+
+  @override
+  String get stdSpeedFitPullUpBody =>
+      'Сделай 10 подтягиваний всем телом, руками и ногами.';
+
+  @override
+  String get stdSpeedFitLungeBody => 'Сделай 10 выпадов со штангой на спине.';
+
+  @override
   String get categoryCompetition => 'Симуляция соревнования';
 
   @override
@@ -952,6 +1019,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get rescan => 'Сканировать снова';
 
   @override
+  String get removePairing => 'Удалить сопряжение';
+
+  @override
   String get scanRadarTitle => 'Поиск BLE-датчиков';
 
   @override
@@ -1022,6 +1092,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get savedStrapName => 'Сохранённый датчик';
+
+  @override
+  String get connectedDevices => 'Подключённые устройства';
+
+  @override
+  String get addDevice => 'Добавить устройство';
+
+  @override
+  String get deviceConnected => 'Подключено';
 
   @override
   String get strengthSetupTitle => 'Настройка силовой';
@@ -1143,6 +1222,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get detailReps => 'Повторения';
+
+  @override
+  String get historyEditRepetitions => 'Изменить повторения';
+
+  @override
+  String get historyEditWeights => 'Изменить веса';
 
   @override
   String get detailOutput => 'Результат';

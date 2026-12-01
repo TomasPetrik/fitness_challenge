@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_measurement.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/heart_rate_providers.dart';
-import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/history/history_providers.dart';
+import 'package:fitness_challenge/features/training_session/domain/short_training.dart';
 import 'package:fitness_challenge/features/training_session/presentation/state/training_session_state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -24,11 +24,11 @@ class TrainingSessionController extends Notifier<TrainingSessionState> {
     return const TrainingSessionIdle();
   }
 
-  void start() {
+  void start({DateTime? startedAt}) {
     unawaited(_measurements?.cancel());
-    final startedAt = DateTime.now();
+    final started = startedAt ?? DateTime.now();
     state = TrainingSessionRecording(
-      startedAt: startedAt,
+      startedAt: started,
       samples: const <HeartRateMeasurement>[],
     );
     _measurements = ref
@@ -49,33 +49,55 @@ class TrainingSessionController extends Notifier<TrainingSessionState> {
     TrainingKind kind = TrainingKind.gold,
     List<int> emomCounts = const <int>[],
     List<String> exerciseMoves = const <String>[],
+    List<List<int?>> exerciseSetReps = const <List<int?>>[],
+    bool persist = true,
   }) async {
     final current = state;
     if (current is! TrainingSessionRecording) {
       return;
     }
+    final endedAt = DateTime.now();
+    final ask =
+        persist &&
+        trainingNeedsSaveChoice(endedAt.difference(current.startedAt));
     await _measurements?.cancel();
     _measurements = null;
-    final endedAt = DateTime.now();
-    final saved = SavedTraining.recorded(
-      startedAt: current.startedAt,
-      endedAt: endedAt,
-      samples: current.samples,
-      emomCounts: emomCounts,
-      exerciseMoves: exerciseMoves,
-      kind: kind,
-    );
-    await ref.read(trainingHistoryRepositoryProvider).save(saved);
-    ref.invalidate(trainingHistoryProvider);
+    final latest = state;
+    if (latest is! TrainingSessionRecording) {
+      return;
+    }
     state = TrainingSessionFinished(
-      startedAt: current.startedAt,
+      startedAt: latest.startedAt,
       endedAt: endedAt,
-      samples: current.samples,
+      samples: latest.samples,
       exerciseCount: exerciseCount,
       emomCounts: List<int>.unmodifiable(emomCounts),
       exerciseMoves: List<String>.unmodifiable(exerciseMoves),
+      exerciseSetReps: List<List<int?>>.unmodifiable(<List<int?>>[
+        for (final sets in exerciseSetReps) List<int?>.unmodifiable(sets),
+      ]),
       kind: kind,
+      awaitingSaveChoice: ask,
     );
+    if (persist && !ask) {
+      await persistFinished();
+    }
+  }
+
+  /// Writes the finished session.
+  ///
+  /// A training shorter than two minutes stays unsaved until the athlete
+  /// chooses to keep it, and this is called only after that choice.
+  Future<void> persistFinished() async {
+    final current = state;
+    if (current is! TrainingSessionFinished) {
+      return;
+    }
+    await ref.read(trainingHistoryRepositoryProvider).save(current.toSaved());
+    if (current.awaitingSaveChoice) {
+      state = current.copyWith(awaitingSaveChoice: false);
+    }
+    ref.invalidate(trainingHistoryProvider);
   }
 
   Future<void> saveExerciseReps(List<int?> exerciseReps) async {
@@ -83,16 +105,9 @@ class TrainingSessionController extends Notifier<TrainingSessionState> {
     if (current is! TrainingSessionFinished) {
       return;
     }
-    final saved = SavedTraining.recorded(
-      startedAt: current.startedAt,
-      endedAt: current.endedAt,
-      samples: current.samples,
-      exerciseReps: exerciseReps,
-      emomCounts: current.emomCounts,
-      exerciseMoves: current.exerciseMoves,
-      kind: current.kind,
-    );
-    await ref.read(trainingHistoryRepositoryProvider).save(saved);
+    final next = current.copyWith(exerciseReps: exerciseReps);
+    state = next;
+    await ref.read(trainingHistoryRepositoryProvider).save(next.toSaved());
     ref.invalidate(trainingHistoryProvider);
   }
 
@@ -104,15 +119,12 @@ class TrainingSessionController extends Notifier<TrainingSessionState> {
     if (current is! TrainingSessionFinished) {
       return;
     }
-    final saved = SavedTraining.recorded(
-      startedAt: current.startedAt,
-      endedAt: current.endedAt,
-      samples: current.samples,
+    final next = current.copyWith(
       exerciseWeights: exerciseWeights,
       exerciseSetReps: exerciseSetReps,
-      kind: current.kind,
     );
-    await ref.read(trainingHistoryRepositoryProvider).save(saved);
+    state = next;
+    await ref.read(trainingHistoryRepositoryProvider).save(next.toSaved());
     ref.invalidate(trainingHistoryProvider);
   }
 

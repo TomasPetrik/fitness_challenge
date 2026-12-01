@@ -25,6 +25,10 @@ void main() {
     expect(find.text('GOLD'), findsOneWidget);
     expect(find.text('SILVER'), findsOneWidget);
     expect(find.text('BRONZE'), findsOneWidget);
+    expect(find.text('SPEED FIT'), findsOneWidget);
+    expect(find.textContaining('1  Burpees'), findsOneWidget);
+    expect(find.textContaining('2  Pull-ups'), findsOneWidget);
+    expect(find.textContaining('3  Lunges'), findsOneWidget);
     expect(find.textContaining('Squat and pull'), findsOneWidget);
     await tester.tap(find.textContaining('Squat and pull'));
     await tester.pump();

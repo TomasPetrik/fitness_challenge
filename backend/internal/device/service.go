@@ -23,6 +23,7 @@ type RegisterRequest struct {
 	Manufacturer     string
 	Model            string
 	OSVersion        string
+	Environment      string
 	AppVersion       string
 	AppBuild         int
 	BearerToken      string
@@ -46,6 +47,11 @@ func (s *Service) Register(ctx context.Context, req RegisterRequest) (RegisterRe
 	if req.Platform != "android" && req.Platform != "ios" {
 		return RegisterResult{}, fmt.Errorf("invalid platform")
 	}
+	environment, err := NormalizeEnvironment(req.Environment)
+	if err != nil {
+		return RegisterResult{}, err
+	}
+	req.Environment = environment
 	if _, err := uuid.Parse(req.InstallationID); err != nil {
 		return RegisterResult{}, fmt.Errorf("invalid installation_id")
 	}
@@ -112,6 +118,7 @@ func (s *Service) Register(ctx context.Context, req RegisterRequest) (RegisterRe
 		_, err = tx.ExecContext(ctx, `
 			UPDATE devices SET
 				installation_id = ?,
+				environment = COALESCE(NULLIF(?, ''), environment),
 				manufacturer = COALESCE(NULLIF(?, ''), manufacturer),
 				model = COALESCE(NULLIF(?, ''), model),
 				os_version = COALESCE(NULLIF(?, ''), os_version),
@@ -122,7 +129,7 @@ func (s *Service) Register(ctx context.Context, req RegisterRequest) (RegisterRe
 				last_seen_at = ?,
 				updated_at = ?
 			WHERE id = ?`,
-			req.InstallationID, req.Manufacturer, req.Model, req.OSVersion,
+			req.InstallationID, req.Environment, req.Manufacturer, req.Model, req.OSVersion,
 			req.AppVersion, req.AppBuild, nullableBytes(idHash), newHash, now, now, deviceID)
 		if err != nil {
 			return RegisterResult{}, err
@@ -145,10 +152,10 @@ func (s *Service) Register(ctx context.Context, req RegisterRequest) (RegisterRe
 	}
 	_, err = tx.ExecContext(ctx, `
 		INSERT INTO devices (
-			id, platform, installation_id, identifier_hash, token_hash,
+			id, platform, environment, installation_id, identifier_hash, token_hash,
 			manufacturer, model, os_version, app_version, app_build, last_seen_at
-		) VALUES (?, ?, ?, ?, ?, NULLIF(?, ''), NULLIF(?, ''), NULLIF(?, ''), NULLIF(?, ''), NULLIF(?, 0), ?)`,
-		deviceID, req.Platform, req.InstallationID, nullableBytes(idHash), newHash,
+		) VALUES (?, ?, NULLIF(?, ''), ?, ?, ?, NULLIF(?, ''), NULLIF(?, ''), NULLIF(?, ''), NULLIF(?, ''), NULLIF(?, 0), ?)`,
+		deviceID, req.Platform, req.Environment, req.InstallationID, nullableBytes(idHash), newHash,
 		req.Manufacturer, req.Model, req.OSVersion, req.AppVersion, req.AppBuild, now)
 	if err != nil {
 		return RegisterResult{}, err
@@ -190,6 +197,17 @@ func (s *Service) TouchSeen(ctx context.Context, deviceID string, build int, ver
 			app_version = COALESCE(NULLIF(?, ''), app_version),
 			last_seen_at = UTC_TIMESTAMP(6)
 		WHERE id = ?`, build, version, deviceID)
+}
+
+func NormalizeEnvironment(value string) (string, error) {
+	switch strings.ToLower(strings.TrimSpace(value)) {
+	case "":
+		return "", nil
+	case "dev", "prod":
+		return strings.ToLower(strings.TrimSpace(value)), nil
+	default:
+		return "", fmt.Errorf("invalid environment")
+	}
 }
 
 func nullableBytes(value []byte) any {

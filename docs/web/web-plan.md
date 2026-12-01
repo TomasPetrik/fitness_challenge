@@ -66,15 +66,22 @@ Shorter simulations are complete sessions. The recommended test frequency is **o
 
 ### Individual Speed Fit
 
-A speed test. Three stations, 10 repetitions each, as fast as possible. The result is the time from start to stop.
+A speed test. Three stations, 10 repetitions each, as fast as possible. The result is the time from start to stop. The phone is both the start and the finish.
+
+Course the app draws:
+
+1. Start at the burpees, 2 m from the phone. Do 10 burpees with dumbbells in every position.
+2. Run 2 m to the bar and do 10 pull-ups with the whole body.
+3. Run 15 m to the lunges. Do 10 lunges with the barbell on the back. The map shows the same 15 m back toward the bar.
+4. Run 2 m back to the phone and press stop. That time is the result.
 
 The author’s 2026 world record, Santa Susanna, Spain: **1:01.98**. Use it as the author’s result, not as a target printed as if it were a standard.
 
 | Station | Movement | Load |
 | --- | --- | --- |
-| 1 | Working name from the transcript: „agličáky“. One rep is down, stand, press the dumbbells overhead, and repeat. Official exercise name is not confirmed. | Men 15 kg dumbbells, women 10 kg. 10 reps. |
-| 2 | Strict pull-ups, about 3 metres from station 1. Jump to the bar, arms fully straight at the bottom, chin above the bar at the top, then drop and sprint on. | 10 reps. |
-| 3 | Lunges. Lift the bar from the floor to the shoulders, lunge, then put the bar down. The clock stops there. | Men 50 kg, women 30 kg. 10 reps. |
+| A | Burpees, 2 m from the phone. Dumbbells stay in the hands in every position. One rep from the transcript: down, stand, press the dumbbells overhead, and repeat. | Men 15 kg dumbbells, women 10 kg. 10 reps. |
+| B | Pull-ups, 2 m from A, with the whole body. Strict standard from the transcript: jump to the bar, arms fully straight at the bottom, chin above the bar at the top, then drop and sprint on. | 10 reps. |
+| C | Lunges, 15 m from B. Lift the bar from the floor onto the back, lunge, then run the last 2 m to the phone and stop. | Men 50 kg, women 30 kg. 10 reps. |
 
 ### What sits inside a plan, around the test
 
@@ -377,7 +384,7 @@ Checks: the same version renders the same file. An edit to the draft does not ch
 Blocked on the author, not on engineering. Publish only after section 13 is filled for that program.
 
 - Fitness Challenge plan content for the levels he wants to sell
-- Speed Fit standards, with the station-1 exercise name confirmed or still clearly marked as provisional
+- Speed Fit standards for the course: burpees 2 m from the phone, 2 m to pull-ups, 15 m to lunges, then 2 m back to the phone
 - Simulation written as a plan
 - Strength, EMOM, and the lighter block, each only as far as he has specified
 
@@ -402,12 +409,11 @@ The app can ship later. The launch copy sells the PDF that exists. It mentions t
 
 Engineering can build the shell without these. A real plan cannot be published without them.
 
-- Exercise list and standards for Gold, Silver, and Bronze
-- Strength week: exercises and alternatives
+- Exercise standards written for the PDF (the app already names the Gold, Silver, and Bronze movements)
 - Exact EMOM, including the last set
-- Simulations written as a plan, not only the time ladder
-- Interval protocol for the bike and the rower
-- Stretching and mobility: what, and when
+- Stretching and mobility: which movements, and in what order
+
+Strength, the simulation ladders, the interval protocol, and the 2-, 4-, and 6-month example grids are drafted in `docs/03-treningovy-system.md` and `docs/07-priklady-planov.md`. Use those numbers. Do not replace them with a smoother ladder.
 - Official name of the first Speed Fit station
 - Which programs are separate products (one combined plan, one plan per discipline, or one plan per level) and what each costs
 - FAQ

@@ -2,53 +2,176 @@
 
 Test nie je tréning, ktorý sa robí stále. Odporúčaná frekvencia testu je **raz za týždeň alebo dvakrát do mesiaca**. Appka má mať na test vlastný tracking.
 
-Medzi testami sú štyri typy tréningu. Presné série, váhy a príklady ešte nie sú vypísané. V reporte je štruktúra a zámer.
+Príprava na súťaž trvá **2 až 6 mesiacov**. Plán vzniká kombináciou dvoch vecí, ktoré sa v Gold, Silver aj Bronze menia: počtu cvikov a pomeru práce a oddychu. Okolo simulácie beží stále ten istý týždenný cyklus. Konkrétne mriežky na 2, 4 a 6 mesiacov sú v [07-priklady-planov.md](07-priklady-planov.md). Tieto poznámky sú podklad pre PDF tréningového plánu.
+
+## Čo sa z tréningu ukladá
+
+EMOM má cviky a opakovania, takže na konci tréningu existuje objem: opakovania po cvikoch aj súčet za celý tréning. Appka si drží históriu týchto tréningov. Z jednotlivých tréningov sa dajú porovnať grafy a z nich vznikne samostatný graf progresu — ako sa cvičenec na cvikoch zlepšuje.
+
+V PDF plánu má byť veta, že tento progres sa zapisuje a v appke je na grafe progresu. PDF samo grafy nekreslí. Vysvetľuje, že sa zapisujú, a ukáže, na čo sa človek pozerá.
+
+Sila sa sleduje po váhe na cvik. Simulácia sa sleduje po dĺžke práce a po počte cvikov. Ľahké kardio v zóne 2 sa do grafu progresu nedáva.
+
+## Cyklus
+
+Na začiatku prípravy sa opakuje šesť dní:
+
+| Deň | Tréning |
+| --- | --- |
+| 1 | Sila + 15 minút šprint intervalov |
+| 2 | EMOM + 30 minút stredne ťažkých intervalov |
+| 3 | Active movement + ľahké kardio 30–60 minút |
+| 4 | Simulácia súťaže |
+| 5 | Voľno |
+| 6 | Voliteľné: active movement + ľahké kardio 30–60 minút, alebo masáž |
+
+Posledný mesiac pred súťažou sa opakujú štyri dni. Simulácia príde častejšie. Voľno a voliteľný šiesty deň v tomto cykle nie sú.
+
+| Deň | Tréning |
+| --- | --- |
+| 1 | Sila + 15 minút šprint intervalov |
+| 2 | EMOM + 30 minút stredne ťažkých intervalov |
+| 3 | Active movement + ľahké kardio 30–60 minút + masáž (stačí každý druhý cyklus) |
+| 4 | Simulácia súťaže |
+
+Váha v sile a krok simulácie sa menia **raz za týždeň**. Keď posledný mesiac prinesie tú istú jednotku dvakrát v jednom týždni, druhé opakovanie drží čísla toho týždňa.
+
+Dvojmesačný plán ide prvý mesiac šesťdňovým cyklom a druhý štvordňovým. Štvormesačný drží šesť dní prvé tri mesiace. Šesťmesačný drží šesť dní prvých päť mesiacov.
 
 ## 1. Silový tréning
 
-Jeden silový typ tréningu do týždňa.
+Tri cviky, 3–5 opakovaní, 3–5 sérií. Záťaž sedí s opakovaniami a je okolo **70–80 %** jednorazového maxima.
 
-- Odporúčané cviky, ktoré sa dajú použiť na cestu k Fitness Challenge.
-- Ku každému cviku aj alternatívy.
+Autorov vlastný tréning:
 
-Konkrétny zoznam cvikov v reporte nie je.
+| Cvik | Série | Opakovania |
+| --- | --- | --- |
+| Zhyby so záťažou | 5 | 4–5 |
+| Dipy so záťažou | 5 | 3–5 |
+| Mŕtvy ťah | 5 | 3–5 |
+
+Namiesto mŕtveho ťahu môže ísť drep. Oba používajú krok 2,5 kg.
+
+Autorov príklad, ako váha rastie: zhyb začína na 20 kg a po 2,5 kg týždenne končí na 40 kg. Dip začína na 50 kg a končí na 80 kg. Mŕtvy ťah začína na 140 kg a končí na 180 kg. Týždenné mriežky, ktoré z týchto štartov vzniknú, sú v [07-priklady-planov.md](07-priklady-planov.md). Krok je 1,25 až 2,5 kg. Po dosiahnutí cieľovej váhy sa váha drží a opakovania ostávajú v uvedenom rozsahu.
+
+Appka má vedieť ten istý prepočet. Opýta sa na maximum v každom cviku, vezme 70 % a zaokrúhli na povolený kotúč:
+
+- zhyby a dipy: deliteľ **1,25 kg**,
+- mŕtvy ťah a drep: deliteľ **2,5 kg**.
+
+Zaokrúhľuje sa na najbližší povolený kotúč. Keď surová hodnota padne presne medzi dva kotúče, berie sa nižší. Z tejto štartovacej váhy appka poskladá týždennú tabuľku s prírastkom 1,25 alebo 2,5 kg. Krok 1,25 kg je len pri zhyboch a dipoch. Mŕtvy ťah a drep idú po 2,5 kg.
 
 ## 2. EMOM
 
-Druhý spôsob tréningu.
+Druhý tréning v cykle. Väčšinou všetkých šesť cvikov danej úrovne. Posledná séria má vyšší počet opakovaní, prípadne ide na maximum.
 
-- Väčšinou všetkých šesť cvikov danej úrovne.
-- Posledná séria má vyšší počet opakovaní, prípadne ide na maximum.
+Presný recept opakovaní autor ešte doplní. Do PDF ho zatiaľ nedávať ako hotové číslo. Do PDF patrí vysvetlenie objemu a grafu progresu z odseku vyššie.
 
-Presný recept („koľko toho tréningu“) autor ešte doplní. Do appky a do PDF ho zatiaľ nedávať ako hotové číslo.
+Za EMOM idú 30-minútové intervaly z časti 4.
 
 ## 3. Simulácia súťaže
 
-Tretí typ. Rovnaká štruktúra ako Fitness Challenge Individual, ale s kratšou aktívnou fázou, kým na ňu človek nemá.
+Rovnaká stavba ako Fitness Challenge Individual na zvolenej úrovni. Počas simulácie appka drží človeka v jednom tréningu: timer, aktuálny cvik, pauza a hneď zápis opakovaní. Zápis nie je samostatná obrazovka po tréningu.
 
-- Začína sa na 1 minúte práce a 1 minúte oddychu (celá simulácia 11 minút).
-- Postupne 1:15, 1:30, 1:40, 1:50.
-- Až nakoniec plné 2 minúty práce a 2 minúty oddychu (22 minút).
+Menia sa dve veci.
 
-Počas simulácie appka drží človeka v jednom tréningu: timer, aktuálny cvik, pauza, a hneď zápis opakovaní. Zápis nie je samostatná obrazovka po tréningu.
+**Počet cvikov.** Na začiatku prípravy idú 3 cviky zo 6. Potom 4, potom 5, nakoniec 6. Zmysel je pridávať záťaž, nie začať plným testom.
 
-## 4. Kardio, intervaly a fyzioterapia
+**Práca a oddych.** Štart je 1:00 / 1:00. Ďalej sa obe čísla dvíhajú po 5 sekundách: 1:05 / 1:05, 1:10 / 1:10, až po 2:00 / 2:00. Práca a oddych ostávajú rovnako dlhé. Trvanie je `(2 × počet cvikov - 1) × dĺžka úseku`. Tri cviky po 1:00 trvajú 5:00. Šesť cvikov po 2:00 trvá 22:00.
 
-Štvrtý typ je zámerne ľahší blok vedľa ťažkých silových tréningov.
+Keď sa pridá cvik, hodiny sa ten týždeň nepredlžujú. Nový cvik a dlhší úsek neprídu naraz. Výnimka je dvojmesačný plán: ten zámerne skáče po 15 sekundách, lebo osem týždňov nestihne každý päťsekundový stupeň aj štyri počty cvikov.
 
-Patrí sem:
+### Nohy v príprave
 
-- kardio,
-- fyzioterapia: strečing a mobilita,
-- intervaly, keď človek nestíha dýchať cez silové úseky.
+Dva cviky v úrovni sú veľká záťaž nôh a veľká spotreba kyslíka. V príprave sa má trénovať pravidelne, a preto tieto dva cviky nie sú v simulácii spolu od začiatku. Na začiatku je v zostave len jeden z nich. Oba sú až v plnej šestici, teda v závere prípravy.
 
-Intervaly sa trackujú. Nástroje, ktoré autor spomína: bicykel a veslovanie (rowing). Appka má odporučiť, ako s intervalmi začať.
+| Úroveň | Jeden z tejto dvojice na začiatku | Druhý príde až so šiestimi cvikmi |
+| --- | --- | --- |
+| Gold | Drep a príťah, alebo výpady v chôdzi | ten, ktorý na začiatku chýbal |
+| Silver | Drepy s hex osou, alebo výpady | ten, ktorý na začiatku chýbal |
+| Bronze | Drep s kettlebellom, alebo výpady vzad | ten, ktorý na začiatku chýbal |
 
-Autor k intervalom ešte potrebuje vlastnú prípravu. Protokol (dĺžky úsekov, intenzita, postup) v reporte nie je a nemá sa vymyslieť namiesto neho.
+Gold to má povedané priamo: druhý cvik je drep a príťah, a v príprave ho možno nahradiť výpadmi. Silver a Bronze používajú tú istú zásadu na svoje dve nožné stanovištia.
 
-## Čo appka pri tréningu zohľadňuje
+Zostava rastie v súťažnom poradí. Chýbajúci nožný cvik sa do neho vráti, až keď idú všetky stanovištia.
 
-- Test sa nerobí ako jediná aktivita.
-- Plné dvojminútovky sú cieľ, nie štart.
-- Kratšie simulácie sú plnohodnotný tréning, nie nedokončený test.
-- Počet opakovaní sa píše priebežne do toho istého tréningu.
+| Počet | Gold |
+| --- | --- |
+| 3 | Zhyby nadhmatom, jeden nožný cvik, dipy |
+| 4 | k tomu špičky na hrazdu |
+| 5 | k tomu angličák a tlak |
+| 6 | doplní sa druhý nožný cvik, poradie je súťažné |
+
+| Počet | Silver |
+| --- | --- |
+| 3 | Príťahy v ľahu, jeden nožný cvik, dipy na lavičke |
+| 4 | k tomu sed-ľah so záťažou |
+| 5 | k tomu trh kettlebellom |
+| 6 | doplní sa druhý nožný cvik |
+
+| Počet | Bronze |
+| --- | --- |
+| 3 | Zhyby podhmatom, jeden nožný cvik, kliky |
+| 4 | k tomu sed-ľah |
+| 5 | k tomu švih kettlebellom |
+| 6 | doplní sa druhý nožný cvik |
+
+Hodiny sú pre všetky tri úrovne tie isté. Líšia sa cviky.
+
+## 4. Kardio, active movement a fyzioterapia
+
+Intervaly sa robia na bicykli alebo na veslovaní. Sú tri rôzne práce. Prvé dve majú progres. Tretia nie.
+
+### 15 minút hneď po sile
+
+Maximálny šprint okolo 10 sekúnd, potom oddych do konca okna. Okno sa skracuje z 3:00 na 2:00. Cvičenec po sile nie je kondične vybitý a na tieto šprinty mu ešte ostáva sila. Progres tohto bloku je kratší oddych, nie dlhší šprint.
+
+V 15 minútach sa počítajú len celé okná:
+
+| Okno | Šprint | Oddych | Šprintov |
+| --- | --- | --- | --- |
+| 3:00 | 10 s na maximum | 2:50 | 5 |
+| 2:45 | 10 s na maximum | 2:35 | 5 |
+| 2:30 | 10 s na maximum | 2:20 | 6 |
+| 2:15 | 10 s na maximum | 2:05 | 6 |
+| 2:00 | 10 s na maximum | 1:50 | 7 |
+
+### 30 minút po EMOM
+
+Stredne ťažké intervaly. Každých 1:30 až 3:00 ide 15–30 sekúnd na **80–90 %** maxima. Nie je to šprint na doraz. Cvičenec už má za sebou EMOM.
+
+Postup, ktorý sa v pláne strieda: najprv sa predĺži práca, potom sa skráti okno. Štart je 15 sekúnd na 80–90 % každé 3:00. O týždeň 20 sekúnd každé 3:00. Ďalší týždeň 20 sekúnd každé 2:45. Takto sa dôjde na 30 sekúnd práce a 1:30 oddychu.
+
+| Krok | Práca 80–90 % | Každé | Oddych | Plných úsekov v 30 min |
+| --- | --- | --- | --- | --- |
+| 1 | 15 s | 3:00 | 2:45 | 10 |
+| 2 | 20 s | 3:00 | 2:40 | 10 |
+| 3 | 20 s | 2:45 | 2:25 | 10 |
+| 4 | 25 s | 2:45 | 2:20 | 10 |
+| 5 | 25 s | 2:30 | 2:05 | 12 |
+| 6 | 30 s | 2:30 | 2:00 | 12 |
+| 7 | 30 s | 2:15 | 1:45 | 13 |
+| 8 | 30 s | 2:00 | 1:30 | 15 |
+
+Pri 2:45 a 2:15 ostane na konci polminúty zvyšok. Ďalší úsek sa už nespúšťa.
+
+### Active movement + LIGHT CARDIO
+
+Ľahký blok na pohyb: rozcvička, mobilizácia, aktivácia a strečing, okolo 30 minút. Pred ním alebo po ňom ide 30–60 minút kardia v **2. srdcovej zóne**. V appke je kardio časť typ tréningu **LIGHT CARDIO**. Zobrazí sa vysvetlenie, že sa ide 30–60 minút v druhej zóne, a tlačidlo Štart. Štart pustí jednoduchý timer a pod ním graf tepu.
+
+Pri tomto karde sa nehľadá žiadny progres. Slúži regenerácii. Zoznam konkrétnych mobilizačných cvikov autor ešte doplní.
+
+## Dve rýchlosti prípravy
+
+PDF má ukázať oba póly a povedať rozdiel.
+
+Dvojmesačná príprava je agresívnejšia a náročnejšia. Simulácia skáče po 15 sekundách a plných 6 × 2:00 je až v ôsmom týždni. Sila ide po 2,5 kg. Intervaly prejdú celý rebríček za osem týždňov.
+
+Šesťmesačná príprava trvá dlhšie a je kvalitnejšia na postupné rozvinutie sily, vytrvalosti a objemu. Simulácia ide po 5 sekundách, nový cvik nepríde spolu s novým časom a plný formát má niekoľko týždňov na opakovanie. Sila ide po menšom kroku a po dosiahnutí cieľovej váhy sa drží.
+
+Štyri mesiace sú stred. Simulácia stihne každý päťsekundový stupeň presne raz. Tabuľky všetkých troch sú v [07-priklady-planov.md](07-priklady-planov.md).
+
+## Čo ešte nie je číslo
+
+- Presný počet opakovaní v EMOM, vrátane poslednej série.
+- Zoznam cvikov v active movement: rozcvička, mobilizácia, aktivácia, strečing.

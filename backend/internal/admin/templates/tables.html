@@ -1,42 +1,34 @@
-{{define "device-table"}}
+{{define "device-list"}}
 {{if .}}
-<div class="table-wrap">
-  <table>
-    <thead><tr><th>Device</th><th>Platform</th><th>App version</th><th>Trainings</th><th>Last seen</th></tr></thead>
-    <tbody>
-      {{range .}}
-      <tr>
-        <td><a href="/admin/devices/{{.ID}}">{{.Label}}</a></td>
-        <td>{{.Platform}}</td>
-        <td>{{.Version}}</td>
-        <td>{{.Trainings}}</td>
-        <td>{{.LastSeen}}</td>
-      </tr>
-      {{end}}
-    </tbody>
-  </table>
+<div class="links">
+  {{range .}}
+  <a class="link-row" href="/admin/devices/{{.ID}}">
+    <span>
+      <span class="link-title">{{.Label}}</span>
+      <span class="link-meta">{{.Platform}} · {{.Version}}</span>
+    </span>
+    <span class="link-side">
+      <span class="link-meta">{{.Trainings}} trainings</span>
+      <span class="link-meta">{{.LastSeen}}</span>
+    </span>
+  </a>
+  {{end}}
 </div>
 {{else}}<p class="muted">No devices linked to this account.</p>{{end}}
 {{end}}
 
-{{define "training-table"}}
+{{define "training-list"}}
 {{if .}}
-<div class="table-wrap">
-  <table>
-    <thead><tr><th>Training</th><th>Duration</th><th>Avg</th><th>Max</th><th>Samples</th><th>On device</th></tr></thead>
-    <tbody>
-      {{range .}}
-      <tr class="hit">
-        <td><a href="/admin/trainings/{{.ID}}">{{.Name}}</a></td>
-        <td><a href="/admin/trainings/{{.ID}}">{{.Duration}}</a></td>
-        <td><a href="/admin/trainings/{{.ID}}">{{.Avg}}</a></td>
-        <td><a href="/admin/trainings/{{.ID}}">{{.Max}}</a></td>
-        <td><a href="/admin/trainings/{{.ID}}">{{.Samples}}</a></td>
-        <td><a href="/admin/trainings/{{.ID}}">{{if .Deleted}}{{.Deleted}}{{else}}Kept{{end}}</a></td>
-      </tr>
-      {{end}}
-    </tbody>
-  </table>
+<div class="links">
+  {{range .}}
+  <a class="link-row" href="/admin/trainings/{{.ID}}">
+    <span>
+      <span class="link-title">{{.Name}}</span>
+      <span class="link-meta">{{.Duration}} · avg {{.Avg}} · max {{.Max}} · {{.Samples}} samples</span>
+    </span>
+    <span class="link-meta">{{if .Deleted}}{{.Deleted}}{{else}}Kept{{end}}</span>
+  </a>
+  {{end}}
 </div>
 {{else}}<p class="muted">No trainings recorded.</p>{{end}}
 {{end}}

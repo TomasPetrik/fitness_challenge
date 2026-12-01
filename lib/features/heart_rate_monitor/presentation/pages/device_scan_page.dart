@@ -11,13 +11,132 @@ import 'package:fitness_challenge/features/heart_rate_monitor/presentation/widge
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:universal_ble/universal_ble.dart';
 
-class DeviceScanPage extends ConsumerWidget {
+class DeviceScanPage extends ConsumerStatefulWidget {
   const DeviceScanPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DeviceScanPage> createState() => _DeviceScanPageState();
+}
+
+class _DeviceScanPageState extends ConsumerState<DeviceScanPage> {
+  NavigatorState? _navigator;
+  Route<void>? _promptRoute;
+  var _promptDismissed = false;
+  var _scanOnOpenDone = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _scheduleBluetoothPrompt();
+    _scheduleOpenScan();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _navigator = Navigator.of(context, rootNavigator: true);
+  }
+
+  @override
+  void dispose() {
+    final route = _promptRoute;
+    final navigator = _navigator;
+    _promptRoute = null;
+    if (route != null && route.isActive && navigator != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (route.isActive) {
+          navigator.removeRoute(route);
+        }
+      });
+    }
+    super.dispose();
+  }
+
+  void _scheduleBluetoothPrompt() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      if (ref.read(heartRateMonitorProvider) is HeartRateMonitorBluetoothOff) {
+        _openBluetoothPrompt();
+        return;
+      }
+      _promptDismissed = false;
+      _closeBluetoothPrompt();
+    });
+  }
+
+  void _openBluetoothPrompt() {
+    if (_promptDismissed || _promptRoute != null || !mounted) {
+      return;
+    }
+    final navigator = _navigator;
+    if (navigator == null) {
+      return;
+    }
+    final route = DialogRoute<void>(
+      context: context,
+      builder: (BuildContext context) => const _BluetoothRequiredDialog(),
+    );
+    _promptRoute = route;
+    unawaited(
+      navigator.push(route).whenComplete(() {
+        if (!identical(_promptRoute, route)) {
+          return;
+        }
+        _promptRoute = null;
+        _promptDismissed = true;
+      }),
+    );
+  }
+
+  void _closeBluetoothPrompt() {
+    final route = _promptRoute;
+    final navigator = _navigator;
+    if (route == null || navigator == null || !route.isActive) {
+      return;
+    }
+    _promptRoute = null;
+    navigator.removeRoute(route);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final state = ref.watch(heartRateMonitorProvider);
+    ref.listen<HeartRateMonitorState>(heartRateMonitorProvider, (
+      HeartRateMonitorState? previous,
+      HeartRateMonitorState next,
+    ) {
+      final wasOff = previous is HeartRateMonitorBluetoothOff;
+      final isOff = next is HeartRateMonitorBluetoothOff;
+      if (wasOff != isOff) {
+        _scheduleBluetoothPrompt();
+      }
+      _scheduleOpenScan();
+    });
+    final palette = AppPalette.of(context);
+    final l10n = context.l10n;
+    final appBar = GlassAppBar.page(
+      darkTitle: l10n.appBarBleScan,
+      showProfile: false,
+      actions: <Widget>[
+        IconButton(
+          tooltip: l10n.strapInstructionsTitle,
+          onPressed: _openInstructions,
+          icon: const Icon(Icons.info_outline),
+        ),
+      ],
+    );
+    if (state is HeartRateMonitorBluetoothOff) {
+      return Scaffold(
+        backgroundColor: palette.shell,
+        extendBodyBehindAppBar: true,
+        appBar: appBar,
+        body: const _BluetoothOffMessage(),
+      );
+    }
     final remembered = switch (ref.watch(lastStrapIdProvider)) {
       AsyncData<String?>(:final value) => value,
       _ => null,
@@ -25,8 +144,6 @@ class DeviceScanPage extends ConsumerWidget {
     final autoConnect = ref.watch(strapAutoConnectProvider);
     final board = _board(state, remembered);
     final scanning = state is HeartRateMonitorScanning;
-    final palette = AppPalette.of(context);
-    final l10n = context.l10n;
     final others = board.others;
     final showEmpty =
         others.isEmpty &&
@@ -35,15 +152,12 @@ class DeviceScanPage extends ConsumerWidget {
     return Scaffold(
       backgroundColor: palette.shell,
       extendBodyBehindAppBar: true,
-      appBar: GlassAppBar.page(
-        darkTitle: l10n.appBarBleScan,
-        showProfile: false,
-      ),
+      appBar: appBar,
       body: RefreshIndicator(
         edgeOffset: glassTopInset(context),
         color: palette.amber,
         backgroundColor: palette.surfaceHigh,
-        onRefresh: () => _rescan(ref),
+        onRefresh: _rescan,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.only(
@@ -54,9 +168,8 @@ class DeviceScanPage extends ConsumerWidget {
             _ModuleBar(
               label: _moduleLabel(l10n, state),
               scanning: scanning,
-              onRescan: () => unawaited(_rescan(ref)),
+              onRescan: () => unawaited(_rescan()),
             ),
-            if (scanning) const LinearProgressIndicator(),
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 16, 12, 0),
               child: Column(
@@ -83,6 +196,7 @@ class DeviceScanPage extends ConsumerWidget {
                           state is HeartRateMonitorConnecting &&
                           state.device.id == board.featured!.id,
                       connected: state is HeartRateMonitorLive,
+                      onOpen: () => _openDevice(board.featured!),
                       onConnect: () => unawaited(
                         ref
                             .read(heartRateMonitorProvider.notifier)
@@ -132,10 +246,6 @@ class DeviceScanPage extends ConsumerWidget {
                           .setAutoConnect(enabled);
                     },
                   ),
-                  const SizedBox(height: 24),
-                  const _InstructionsCard(),
-                  const SizedBox(height: 16),
-                  const _ScanFooter(),
                 ],
               ),
             ),
@@ -144,14 +254,124 @@ class DeviceScanPage extends ConsumerWidget {
       ),
     );
   }
-}
 
-Future<void> _rescan(WidgetRef ref) async {
-  final notifier = ref.read(heartRateMonitorProvider.notifier);
-  if (ref.read(heartRateMonitorProvider) is HeartRateMonitorScanning) {
-    await notifier.stopScan();
+  void _scheduleOpenScan() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      _scanOnOpen();
+    });
   }
-  await notifier.startScan();
+
+  /// Starts a search as soon as this screen is open and Bluetooth is on.
+  void _scanOnOpen() {
+    final state = ref.read(heartRateMonitorProvider);
+    if (state is HeartRateMonitorChecking ||
+        state is HeartRateMonitorBluetoothOff ||
+        state is HeartRateMonitorPermissionDenied) {
+      _scanOnOpenDone = false;
+      return;
+    }
+    if (_scanOnOpenDone) {
+      return;
+    }
+    _scanOnOpenDone = true;
+    if (state is HeartRateMonitorScanning ||
+        state is HeartRateMonitorConnecting ||
+        state is HeartRateMonitorLive) {
+      return;
+    }
+    unawaited(ref.read(heartRateMonitorProvider.notifier).startScan());
+  }
+
+  Future<void> _rescan() async {
+    if (ref.read(heartRateMonitorProvider) is HeartRateMonitorBluetoothOff) {
+      _promptDismissed = false;
+      _openBluetoothPrompt();
+      return;
+    }
+    await ref.read(heartRateMonitorProvider.notifier).restartScan();
+  }
+
+  void _openInstructions() {
+    final palette = AppPalette.of(context);
+    unawaited(
+      showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: palette.surfaceLow,
+        elevation: 0,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        ),
+        clipBehavior: Clip.antiAlias,
+        builder: (BuildContext sheetContext) {
+          final bottom = MediaQuery.viewPaddingOf(sheetContext).bottom;
+          return Padding(
+            padding: EdgeInsets.fromLTRB(20, 12, 20, 12 + bottom),
+            child: const Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                _SheetHandle(),
+                SizedBox(height: 16),
+                _InstructionsCard(),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  void _openDevice(HeartRateDevice device) {
+    final l10n = context.l10n;
+    final palette = AppPalette.of(context);
+    final name = device.name.isEmpty ? l10n.savedStrapName : device.name;
+    unawaited(
+      showModalBottomSheet<void>(
+        context: context,
+        showDragHandle: true,
+        backgroundColor: palette.surfaceLow,
+        builder: (BuildContext sheetContext) {
+          return SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                    child: Text(
+                      name,
+                      style: Theme.of(sheetContext).textTheme.titleLarge,
+                    ),
+                  ),
+                  ListTile(
+                    leading: Icon(Icons.link_off, color: palette.rest),
+                    title: Text(sheetContext.l10n.removePairing),
+                    onTap: () {
+                      Navigator.of(sheetContext).pop();
+                      unawaited(
+                        ref
+                            .read(heartRateMonitorProvider.notifier)
+                            .removePairing(device.id),
+                      );
+                    },
+                  ),
+                  ListTile(
+                    title: Text(sheetContext.l10n.cancel),
+                    onTap: () => Navigator.of(sheetContext).pop(),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
 }
 
 class _Board {
@@ -342,23 +562,33 @@ class _RescanButtonState extends State<_RescanButton>
     final palette = AppPalette.of(context);
     return Material(
       color: palette.surfaceHigh,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(10),
       child: InkWell(
         onTap: widget.onPressed,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(10),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               RotationTransition(
                 turns: _spin,
-                child: Icon(Icons.sync, size: 16, color: palette.gold),
+                child: Icon(Icons.sync, size: 22, color: palette.gold),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: 8),
               Text(
                 context.l10n.rescan.toUpperCase(),
-                style: _label(palette.gold),
+                style: TextStyle(
+                  fontFamily: AppFonts.body,
+                  fontSize: 13,
+                  height: 18 / 13,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.6,
+                  fontVariations: const <FontVariation>[
+                    FontVariation('wght', 700),
+                  ],
+                  color: palette.gold,
+                ),
               ),
             ],
           ),
@@ -386,61 +616,72 @@ class _RadarCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppPalette.of(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(8),
+      child: ColoredBox(
         color: palette.canvas,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            _ScanRadar(active: scanning),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
                 children: <Widget>[
-                  Text(
-                    title.toUpperCase(),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: _headline(palette.onSurface),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(body, style: _body(palette.onSurfaceVariant)),
-                  const SizedBox(height: 4),
-                  Wrap(
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 8,
-                    children: <Widget>[
-                      if (scanning)
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
+                  _ScanRadar(active: scanning),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          title.toUpperCase(),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: _headline(palette.onSurface),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(body, style: _body(palette.onSurfaceVariant)),
+                        const SizedBox(height: 4),
+                        Wrap(
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 8,
                           children: <Widget>[
-                            DecoratedBox(
-                              decoration: BoxDecoration(
-                                color: palette.gold,
-                                shape: BoxShape.circle,
+                            if (scanning)
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: <Widget>[
+                                  DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      color: palette.gold,
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: const SizedBox(width: 6, height: 6),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    live.toUpperCase(),
+                                    style: _label(palette.gold),
+                                  ),
+                                ],
                               ),
-                              child: const SizedBox(width: 6, height: 6),
-                            ),
-                            const SizedBox(width: 4),
                             Text(
-                              live.toUpperCase(),
-                              style: _label(palette.gold),
+                              protocol.toUpperCase(),
+                              style: _label(palette.onSurfaceVariant),
                             ),
                           ],
                         ),
-                      Text(
-                        protocol.toUpperCase(),
-                        style: _label(palette.onSurfaceVariant),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ],
               ),
             ),
+            if (scanning)
+              LinearProgressIndicator(
+                minHeight: 6,
+                color: palette.amber,
+                backgroundColor: palette.surfaceHigh,
+              ),
           ],
         ),
       ),
@@ -690,6 +931,21 @@ class _AutoConnectCard extends StatelessWidget {
   }
 }
 
+class _SheetHandle extends StatelessWidget {
+  const _SheetHandle();
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppPalette.of(context).onSurfaceVariant.withValues(alpha: 0.45),
+        borderRadius: BorderRadius.circular(2),
+      ),
+      child: const SizedBox(width: 32, height: 4),
+    );
+  }
+}
+
 class _InstructionsCard extends StatelessWidget {
   const _InstructionsCard();
 
@@ -697,88 +953,32 @@ class _InstructionsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppPalette.of(context);
     final l10n = context.l10n;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: palette.canvas,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: palette.surfaceHigh,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: SizedBox(
-                width: 40,
-                height: 40,
-                child: Icon(Icons.bluetooth, color: palette.gold, size: 24),
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    l10n.strapInstructionsTitle.toUpperCase(),
-                    style: _compact(
-                      palette.onSurface,
-                    ).copyWith(fontWeight: FontWeight.w700, letterSpacing: 0.7),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    l10n.strapInstructionsBody,
-                    style: _body(palette.onSurfaceVariant),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    l10n.strapInstructionsSupport,
-                    style: _body(palette.outline),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ScanFooter extends StatelessWidget {
-  const _ScanFooter();
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = AppPalette.of(context);
-    final ink = palette.onSurfaceVariant.withValues(alpha: 0.6);
     return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Icon(Icons.bluetooth, size: 14, color: ink),
-        const SizedBox(width: 4),
-        Flexible(
-          child: Text(
-            context.l10n.bleHr.toUpperCase(),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: _label(ink),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          child: Text('•', style: _label(palette.outline)),
-        ),
-        Flexible(
-          child: Text(
-            context.l10n.strapFooterProfile.toUpperCase(),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: _label(ink),
+        Icon(Icons.bluetooth, color: palette.gold, size: 24),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                l10n.strapInstructionsTitle.toUpperCase(),
+                style: _compact(
+                  palette.onSurface,
+                ).copyWith(fontWeight: FontWeight.w700, letterSpacing: 0.7),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                l10n.strapInstructionsBody,
+                style: _body(palette.onSurfaceVariant),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                l10n.strapInstructionsSupport,
+                style: _body(palette.outline),
+              ),
+            ],
           ),
         ),
       ],
@@ -895,4 +1095,82 @@ TextStyle _body(Color color) {
     height: 18 / 13,
     color: color,
   );
+}
+
+class _BluetoothOffMessage extends StatelessWidget {
+  const _BluetoothOffMessage();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final palette = AppPalette.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 32),
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Icon(Icons.bluetooth_disabled, color: palette.gold, size: 40),
+            const SizedBox(height: 16),
+            Text(
+              l10n.bluetoothRequiredTitle,
+              textAlign: TextAlign.center,
+              style: _headline(palette.onSurface),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              l10n.bluetoothRequiredBody,
+              textAlign: TextAlign.center,
+              style: _body(palette.onSurfaceVariant),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Asks for Bluetooth, and lets the user leave the screen.
+class _BluetoothRequiredDialog extends StatelessWidget {
+  const _BluetoothRequiredDialog();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final palette = AppPalette.of(context);
+    final canRequest = switch (Theme.of(context).platform) {
+      TargetPlatform.android ||
+      TargetPlatform.linux ||
+      TargetPlatform.windows => true,
+      TargetPlatform.iOS ||
+      TargetPlatform.macOS ||
+      TargetPlatform.fuchsia => false,
+    };
+    return AlertDialog(
+      icon: Icon(Icons.bluetooth_disabled, color: palette.gold, size: 40),
+      title: Text(l10n.bluetoothRequiredTitle, textAlign: TextAlign.center),
+      content: Text(l10n.bluetoothRequiredBody, textAlign: TextAlign.center),
+      actionsAlignment: MainAxisAlignment.center,
+      actionsOverflowAlignment: OverflowBarAlignment.center,
+      actions: <Widget>[
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.chartClose),
+        ),
+        if (canRequest)
+          FilledButton(
+            onPressed: () => unawaited(_requestBluetooth()),
+            child: Text(l10n.turnOnBluetooth),
+          ),
+      ],
+    );
+  }
+}
+
+Future<void> _requestBluetooth() async {
+  try {
+    await UniversalBle.enableBluetooth();
+  } on Object {
+    // The prompt stays until the adapter reports that Bluetooth is on.
+  }
 }

@@ -5,6 +5,8 @@ abstract interface class LastStrapStore {
   Future<String?> read();
 
   Future<void> write(String id);
+
+  Future<void> clear();
 }
 
 final class FileLastStrapStore implements LastStrapStore {
@@ -35,6 +37,14 @@ final class FileLastStrapStore implements LastStrapStore {
     await temporary.rename(file.path);
   }
 
+  @override
+  Future<void> clear() async {
+    final file = await _file();
+    if (file.existsSync()) {
+      await file.delete();
+    }
+  }
+
   Future<File> _file() async {
     final directory = await _directory();
     return File('${directory.path}/$_fileName');
@@ -52,5 +62,10 @@ final class MemoryLastStrapStore implements LastStrapStore {
   @override
   Future<void> write(String id) async {
     this.id = id;
+  }
+
+  @override
+  Future<void> clear() async {
+    id = null;
   }
 }

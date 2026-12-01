@@ -1,40 +1,43 @@
 {{template "header" .}}
 <div class="split">
-  <aside class="master">
-    <div class="master-head">
-      <h1>Accounts</h1>
-      <p>Created in the app. Empty until someone signs up.</p>
-    </div>
-    <div class="master-list">
+  <aside class="column">
+    <h1>Accounts</h1>
+    <p class="page-intro">Created in the app. Empty until someone signs up.</p>
+    <div class="stack tight">
       {{range .Accounts}}
-      <a class="master-item{{if eq $.SelectedID .ID}} active{{end}}" href="/admin/accounts/{{.ID}}">
-        <div class="title"><span>{{.Name}}</span><span>{{.Trainings}}</span></div>
+      <a class="record{{if eq $.SelectedID .ID}} active{{end}}" href="/admin/accounts/{{.ID}}">
+        <div class="eyebrow">{{.Trainings}} trainings</div>
+        <div class="name">{{if .Name}}{{.Name}}{{else}}Account{{end}}</div>
         <div class="meta">{{.Email}} · {{.Devices}} devices</div>
       </a>
       {{else}}
-      <div class="empty-detail"><strong>No accounts yet</strong><span>An account appears here after the app creates one.</span></div>
+      <div class="card"><div class="empty-detail"><strong>No accounts yet</strong><span>An account appears here after the app creates one.</span></div></div>
       {{end}}
     </div>
   </aside>
-  <section class="detail">
+  <section class="column">
     {{if .Selected}}
-    <div class="detail-head">
-      <h2>{{if .Selected.Name}}{{.Selected.Name}}{{else}}Account{{end}}</h2>
-      <p>{{.Selected.Email}} · {{.Selected.Status}}</p>
-    </div>
-    <div class="detail-body">
-      <table class="kv">
-        <tr><th>Created</th><td>{{.Selected.Created}}</td></tr>
-        <tr><th>Devices</th><td>{{.Selected.Devices}}</td></tr>
-        <tr><th>Trainings</th><td>{{.Selected.Trainings}}</td></tr>
-      </table>
-      <h2>Devices</h2>
-      {{template "device-table" .Devices}}
-      <h2>Training history</h2>
-      {{template "training-table" .Trainings}}
+    <div class="stack">
+      <div class="card">
+        <h2>{{if .Selected.Name}}{{.Selected.Name}}{{else}}Account{{end}}</h2>
+        <p class="card-lead">{{.Selected.Email}} · {{.Selected.Status}}</p>
+        <dl class="rows">
+          <div class="row"><dt>Created</dt><dd>{{.Selected.Created}}</dd></div>
+          <div class="row"><dt>Devices</dt><dd>{{.Selected.Devices}}</dd></div>
+          <div class="row"><dt>Trainings</dt><dd>{{.Selected.Trainings}}</dd></div>
+        </dl>
+      </div>
+      <div class="card">
+        <h2>Devices</h2>
+        {{template "device-list" .Devices}}
+      </div>
+      <div class="card">
+        <h2>Training history</h2>
+        {{template "training-list" .Trainings}}
+      </div>
     </div>
     {{else}}
-    <div class="empty-detail"><strong>Select an account</strong><span>Training history for that person is listed on the right.</span></div>
+    <div class="card"><div class="empty-detail"><strong>Select an account</strong><span>Training history for that person is listed on the right.</span></div></div>
     {{end}}
   </section>
 </div>

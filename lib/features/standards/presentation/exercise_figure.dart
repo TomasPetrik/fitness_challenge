@@ -206,6 +206,9 @@ List<_Pose> _frames(StandardMove move) {
     StandardMove.strengthDip => _weightedDip(),
     StandardMove.strengthDeadlift => _deadlift(),
     StandardMove.strengthSquat => _barbellSquat(),
+    StandardMove.speedFitBurpee => _speedFitBurpee(),
+    StandardMove.speedFitPullUp => _speedFitPullUp(),
+    StandardMove.speedFitLunge => _speedFitLunge(),
   };
 }
 
@@ -327,6 +330,113 @@ List<_Pose> _barbellSquat() {
     dots: const <(double, double)>[(0.20, 0.44), (0.80, 0.44)],
   );
   return <_Pose>[stand, squat];
+}
+
+/// Dumbbells stay in the hands: squat, plank, then standing.
+List<_Pose> _speedFitBurpee() {
+  final squat = _p(
+    head: (0.50, 0.30),
+    hip: (0.50, 0.58),
+    handL: (0.30, 0.78),
+    handR: (0.70, 0.78),
+    footL: (0.34, 0.92),
+    footR: (0.66, 0.92),
+    kneeL: (0.26, 0.74),
+    kneeR: (0.74, 0.74),
+    shoulderL: (0.40, 0.42),
+    shoulderR: (0.60, 0.42),
+    dots: const <(double, double)>[(0.28, 0.84), (0.72, 0.84)],
+  );
+  final plank = _p(
+    head: (0.16, 0.40),
+    hip: (0.56, 0.48),
+    handL: (0.26, 0.62),
+    handR: (0.38, 0.62),
+    footL: (0.84, 0.50),
+    footR: (0.94, 0.52),
+    shoulderL: (0.22, 0.46),
+    shoulderR: (0.32, 0.46),
+    dots: const <(double, double)>[(0.24, 0.68), (0.40, 0.68)],
+  );
+  final stand = _p(
+    head: (0.50, 0.12),
+    hip: (0.50, 0.46),
+    handL: (0.34, 0.60),
+    handR: (0.66, 0.60),
+    footL: (0.42, 0.92),
+    footR: (0.58, 0.92),
+    kneeL: (0.44, 0.70),
+    kneeR: (0.56, 0.70),
+    dots: const <(double, double)>[(0.32, 0.66), (0.68, 0.66)],
+  );
+  return <_Pose>[squat, plank, stand];
+}
+
+/// Dead hang, then the chin clears the bar.
+List<_Pose> _speedFitPullUp() {
+  final hang = _p(
+    head: (0.50, 0.34),
+    hip: (0.50, 0.62),
+    handL: (0.36, 0.12),
+    handR: (0.64, 0.12),
+    footL: (0.46, 0.92),
+    footR: (0.56, 0.92),
+    kneeL: (0.46, 0.78),
+    kneeR: (0.56, 0.78),
+    lines: _bar,
+  );
+  final chin = _p(
+    head: (0.50, 0.06),
+    hip: (0.50, 0.38),
+    handL: (0.36, 0.16),
+    handR: (0.64, 0.16),
+    footL: (0.44, 0.68),
+    footR: (0.58, 0.68),
+    kneeL: (0.42, 0.54),
+    kneeR: (0.60, 0.54),
+    shoulderL: (0.38, 0.22),
+    shoulderR: (0.62, 0.22),
+    flareL: (-0.06, 0.04),
+    flareR: (0.06, 0.04),
+    lines: _bar,
+  );
+  return <_Pose>[hang, chin];
+}
+
+/// Barbell stays on the shoulders through the lunge.
+List<_Pose> _speedFitLunge() {
+  const bar = <((double, double), (double, double))>[
+    ((0.28, 0.26), (0.72, 0.26)),
+  ];
+  final stand = _p(
+    head: (0.50, 0.12),
+    hip: (0.50, 0.48),
+    handL: (0.34, 0.26),
+    handR: (0.66, 0.26),
+    footL: (0.44, 0.92),
+    footR: (0.56, 0.92),
+    kneeL: (0.45, 0.70),
+    kneeR: (0.55, 0.70),
+    lines: bar,
+    dots: const <(double, double)>[(0.28, 0.26), (0.72, 0.26)],
+  );
+  final lunge = _p(
+    head: (0.54, 0.22),
+    hip: (0.50, 0.58),
+    handL: (0.36, 0.34),
+    handR: (0.68, 0.34),
+    footL: (0.28, 0.92),
+    footR: (0.76, 0.92),
+    kneeL: (0.34, 0.80),
+    kneeR: (0.66, 0.72),
+    shoulderL: (0.42, 0.34),
+    shoulderR: (0.62, 0.34),
+    lines: const <((double, double), (double, double))>[
+      ((0.30, 0.34), (0.74, 0.34)),
+    ],
+    dots: const <(double, double)>[(0.30, 0.34), (0.74, 0.34)],
+  );
+  return <_Pose>[stand, lunge];
 }
 
 List<_Pose> _chinUp({required bool prone}) {

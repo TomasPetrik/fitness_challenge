@@ -21,50 +21,63 @@ class HeartRateDeviceTile extends StatelessWidget {
     final l10n = context.l10n;
     return DecoratedBox(
       decoration: _cardDecoration(palette),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: <Widget>[
-            _SensorGlyph(icon: Icons.favorite, color: palette.onSurfaceVariant),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    device.name.toUpperCase(),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: _headline(palette.onSurface),
-                  ),
-                  const SizedBox(height: 2),
-                  Text.rich(
-                    TextSpan(
-                      children: <InlineSpan>[
-                        TextSpan(text: l10n.strapId(device.id)),
-                        TextSpan(text: '  •  ', style: _body(palette.outline)),
+      child: Material(
+        color: const Color(0x00000000),
+        child: InkWell(
+          onTap: onConnect,
+          borderRadius: BorderRadius.circular(8),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: <Widget>[
+                _SensorGlyph(
+                  icon: Icons.favorite,
+                  color: palette.onSurfaceVariant,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        device.name.toUpperCase(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: _headline(palette.onSurface),
+                      ),
+                      const SizedBox(height: 2),
+                      Text.rich(
                         TextSpan(
-                          text: l10n.bleHr.toUpperCase(),
-                          style: _label(palette.onSurfaceVariant),
+                          children: <InlineSpan>[
+                            TextSpan(text: l10n.strapId(device.id)),
+                            TextSpan(
+                              text: '  •  ',
+                              style: _body(palette.outline),
+                            ),
+                            TextSpan(
+                              text: l10n.bleHr.toUpperCase(),
+                              style: _label(palette.onSurfaceVariant),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: _id(palette.onSurfaceVariant),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: _id(palette.onSurfaceVariant),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+                const SizedBox(width: 8),
+                HeartRateSignalMeter(dbm: device.signalStrength),
+                const SizedBox(width: 8),
+                StrapActionButton(
+                  label: l10n.connect,
+                  busy: isConnecting,
+                  onPressed: onConnect,
+                ),
+              ],
             ),
-            const SizedBox(width: 8),
-            HeartRateSignalMeter(dbm: device.signalStrength),
-            const SizedBox(width: 8),
-            StrapActionButton(
-              label: l10n.connect,
-              busy: isConnecting,
-              onPressed: onConnect,
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -78,6 +91,7 @@ class SavedStrapCard extends StatelessWidget {
     required this.connecting,
     required this.connected,
     required this.onConnect,
+    required this.onOpen,
     super.key,
   });
 
@@ -86,6 +100,7 @@ class SavedStrapCard extends StatelessWidget {
   final bool connecting;
   final bool connected;
   final VoidCallback? onConnect;
+  final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -101,95 +116,109 @@ class SavedStrapCard extends StatelessWidget {
         : l10n.savedStrapWaiting;
     return DecoratedBox(
       decoration: _cardDecoration(palette),
-      child: Stack(
-        children: <Widget>[
-          const Positioned(left: 0, top: 0, bottom: 0, child: _AmberStripe()),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(22, 16, 16, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+      child: Material(
+        color: const Color(0x00000000),
+        child: InkWell(
+          onTap: onOpen,
+          borderRadius: BorderRadius.circular(8),
+          child: Stack(
+            children: <Widget>[
+              const Positioned(
+                left: 0,
+                top: 0,
+                bottom: 0,
+                child: _AmberStripe(),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(22, 16, 16, 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
-                    _SensorGlyph(
-                      icon: Icons.monitor_heart,
-                      color: palette.rest,
-                      large: true,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Text(
-                            name.toUpperCase(),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: _headline(palette.onSurface),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            l10n.strapId(device.id),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: _id(palette.onSurfaceVariant),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    HeartRateSignalMeter(dbm: device.signalStrength),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: palette.surface,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
-                    ),
-                    child: Row(
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: inRange || connected
-                                ? palette.amber
-                                : palette.outline,
-                            shape: BoxShape.circle,
-                          ),
-                          child: const SizedBox(width: 8, height: 8),
+                        _SensorGlyph(
+                          icon: Icons.monitor_heart,
+                          color: palette.rest,
+                          large: true,
                         ),
                         const SizedBox(width: 8),
                         Expanded(
-                          child: Text(
-                            status.toUpperCase(),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: _compact(palette.onSurface),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(
+                                name.toUpperCase(),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: _headline(palette.onSurface),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                l10n.strapId(device.id),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: _id(palette.onSurfaceVariant),
+                              ),
+                            ],
                           ),
                         ),
+                        const SizedBox(width: 8),
+                        HeartRateSignalMeter(dbm: device.signalStrength),
                       ],
                     ),
-                  ),
+                    const SizedBox(height: 16),
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: palette.surface,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
+                        child: Row(
+                          children: <Widget>[
+                            DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: inRange || connected
+                                    ? palette.amber
+                                    : palette.outline,
+                                shape: BoxShape.circle,
+                              ),
+                              child: const SizedBox(width: 8, height: 8),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                status.toUpperCase(),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: _compact(palette.onSurface),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    if (!connected && (inRange || connecting)) ...<Widget>[
+                      const SizedBox(height: 16),
+                      StrapActionButton(
+                        label: connecting
+                            ? l10n.connecting
+                            : l10n.connectSensor,
+                        prominent: true,
+                        busy: connecting,
+                        onPressed: inRange && !connecting ? onConnect : null,
+                      ),
+                    ],
+                  ],
                 ),
-                if (!connected && (inRange || connecting)) ...<Widget>[
-                  const SizedBox(height: 16),
-                  StrapActionButton(
-                    label: connecting ? l10n.connecting : l10n.connectSensor,
-                    prominent: true,
-                    busy: connecting,
-                    onPressed: inRange && !connecting ? onConnect : null,
-                  ),
-                ],
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -302,21 +331,8 @@ class StrapActionButton extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 mainAxisSize: prominent ? MainAxisSize.max : MainAxisSize.min,
                 children: <Widget>[
-                  if (busy)
-                    SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: foreground,
-                      ),
-                    )
-                  else if (prominent) ...<Widget>[
-                    Icon(
-                      Icons.bluetooth_connected,
-                      size: 20,
-                      color: foreground,
-                    ),
+                  if (!busy && prominent) ...<Widget>[
+                    Icon(Icons.bluetooth, size: 20, color: foreground),
                     const SizedBox(width: 8),
                   ],
                   Flexible(

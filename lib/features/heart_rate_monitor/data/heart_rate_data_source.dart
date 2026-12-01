@@ -21,5 +21,7 @@ abstract interface class HeartRateDataSource {
 
   Future<void> disconnect();
 
+  Future<void> unpair(String deviceId);
+
   Future<void> dispose();
 }

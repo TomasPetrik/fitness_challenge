@@ -8,14 +8,24 @@ import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_device.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_failure.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_measurement.dart';
+import 'package:flutter/foundation.dart';
 import 'package:universal_ble/universal_ble.dart';
 
 /// Standard Heart Rate Service. Polar, Garmin, and other straps that
-/// advertise 180D are found by this filter. Straps that hide the service
-/// from the advertisement are not listed.
+/// advertise 180D are found by this filter.
 const String heartRateServiceUuid = '180d';
 const String heartRateMeasurementUuid = '2a37';
 const String bodySensorLocationUuid = '2a38';
+
+/// Polar Measurement Data service. The official Polar app holds the strap on
+/// this service, and the strap then stops advertising 180D. The system
+/// connected-device list still returns it when asked for this service.
+const String polarPmdServiceUuid = 'fb005c80-02e7-f387-1cad-8acd2d8df0c8';
+
+const List<String> _connectedStrapServices = <String>[
+  heartRateServiceUuid,
+  polarPmdServiceUuid,
+];
 
 const Duration heartRateScanLimit = Duration(seconds: 15);
 const Duration heartRateConnectTimeout = Duration(seconds: 15);
@@ -211,6 +221,27 @@ final class BleHeartRateDataSource implements HeartRateDataSource {
   }
 
   @override
+  Future<void> unpair(String deviceId) async {
+    if (_connectedId == deviceId) {
+      await disconnect();
+    }
+    // iOS 18+ `unpair` activates AccessorySetupKit. Without
+    // NSAccessorySetupKitSupports the system aborts the process, and those
+    // keys also suppress the normal Bluetooth permission this scan needs.
+    // A strap found by scanning has no AccessorySetupKit bond to remove.
+    if (defaultTargetPlatform != TargetPlatform.iOS) {
+      try {
+        await UniversalBle.unpair(deviceId);
+      } on UniversalBleException {
+        // The phone may already have dropped the bond.
+      }
+    }
+    _peripherals.remove(deviceId);
+    _discovered.remove(deviceId);
+    _emitDevices();
+  }
+
+  @override
   Future<void> dispose() async {
     _disposed = true;
     await stopScan();
@@ -262,7 +293,7 @@ final class BleHeartRateDataSource implements HeartRateDataSource {
   Future<void> _rememberSystemDevices() async {
     try {
       final devices = await UniversalBle.getSystemDevices(
-        withServices: <String>[heartRateServiceUuid],
+        withServices: _connectedStrapServices,
       );
       for (final device in devices) {
         _rememberAdvertisement(device);

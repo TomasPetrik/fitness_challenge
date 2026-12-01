@@ -1,29 +1,27 @@
 {{template "header" .}}
 <div class="split">
-  <aside class="master">
-    <div class="master-head">
-      <h1>App versions</h1>
-      <p>Force upgrade and the normal update prompt.</p>
-    </div>
-    <div class="master-list">
-      <a class="master-item{{if eq .SelectedPlatform "android"}} active{{end}}" href="/admin/app-versions/android">
-        <div class="title"><span>android</span></div>
+  <aside class="column">
+    <h1>App versions</h1>
+    <p class="page-intro">Force upgrade and the normal update prompt.</p>
+    <div class="stack tight">
+      <a class="record{{if eq .SelectedPlatform "android"}} active{{end}}" href="/admin/app-versions/android">
+        <div class="eyebrow">Android</div>
+        <div class="name">Android</div>
         <div class="meta">min {{.Android.MinSupportedBuild}} · latest {{.Android.LatestBuild}}</div>
       </a>
-      <a class="master-item{{if eq .SelectedPlatform "ios"}} active{{end}}" href="/admin/app-versions/ios">
-        <div class="title"><span>ios</span></div>
+      <a class="record{{if eq .SelectedPlatform "ios"}} active{{end}}" href="/admin/app-versions/ios">
+        <div class="eyebrow">iOS</div>
+        <div class="name">iOS</div>
         <div class="meta">min {{.IOS.MinSupportedBuild}} · latest {{.IOS.LatestBuild}}</div>
       </a>
     </div>
   </aside>
-  <section class="detail">
+  <section class="column">
     {{if .Selected}}
-    <div class="detail-head">
-      <h2>{{.SelectedPlatform}}</h2>
-      <p>Builds below the minimum are blocked. Builds below latest get a dismissible prompt.</p>
-    </div>
-    <div class="detail-body">
+    <div class="stack">
       <div class="card">
+        <h2>{{.SelectedPlatform}}</h2>
+        <p class="card-lead">Builds below the minimum are blocked. Builds below latest get a dismissible prompt.</p>
         <form method="post" action="/admin/app-versions">
           <input type="hidden" name="csrf" value="{{.CSRF}}">
           <input type="hidden" name="platform" value="{{.SelectedPlatform}}">
@@ -44,7 +42,7 @@
       </div>
     </div>
     {{else}}
-    <div class="empty-detail"><strong>Select a platform</strong><span>Choose android or ios to edit the update policy.</span></div>
+    <div class="card"><div class="empty-detail"><strong>Select a platform</strong><span>Choose android or ios to edit the update policy.</span></div></div>
     {{end}}
   </section>
 </div>

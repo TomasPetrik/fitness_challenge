@@ -14,11 +14,15 @@ class ExerciseWeightsForm extends ConsumerStatefulWidget {
     required this.labels,
     required this.sets,
     required this.onSave,
+    this.initialWeights = const <String>[],
+    this.initialSetReps = const <List<int?>>[],
     super.key,
   });
 
   final List<String> labels;
   final int sets;
+  final List<String> initialWeights;
+  final List<List<int?>> initialSetReps;
   final Future<void> Function(List<String> weights, List<List<int?>> setReps)
   onSave;
 
@@ -36,16 +40,24 @@ class _ExerciseWeightsFormState extends ConsumerState<ExerciseWeightsForm> {
   @override
   void initState() {
     super.initState();
-    _weights = List<TextEditingController>.generate(
-      widget.labels.length,
-      (_) => TextEditingController(),
-    );
+    final system = ref.read(measurementSystemProvider);
+    _weights = List<TextEditingController>.generate(widget.labels.length, (
+      int lift,
+    ) {
+      final stored = lift < widget.initialWeights.length
+          ? widget.initialWeights[lift]
+          : '';
+      return TextEditingController(text: _editableWeight(stored, system));
+    });
     _reps = <List<TextEditingController>>[
       for (var lift = 0; lift < widget.labels.length; lift++)
-        List<TextEditingController>.generate(
-          widget.sets,
-          (_) => TextEditingController(),
-        ),
+        List<TextEditingController>.generate(widget.sets, (int set) {
+          final rows = widget.initialSetReps;
+          final reps = lift < rows.length && set < rows[lift].length
+              ? rows[lift][set]
+              : null;
+          return TextEditingController(text: reps == null ? '' : '$reps');
+        }),
     ];
   }
 
@@ -398,6 +410,16 @@ class _SetBar extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Drops a trailing unit so the field shows the number the athlete typed.
+String _editableWeight(String stored, MeasurementSystem system) {
+  final trimmed = stored.trim();
+  final suffix = ' ${BodyWeight.unit(system)}';
+  if (trimmed.endsWith(suffix)) {
+    return trimmed.substring(0, trimmed.length - suffix.length);
+  }
+  return trimmed;
 }
 
 TextStyle _weightStyle(BuildContext context) {

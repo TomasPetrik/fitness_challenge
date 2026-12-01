@@ -1,4 +1,5 @@
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_measurement.dart';
+import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 
 sealed class TrainingSessionState {
@@ -27,7 +28,11 @@ final class TrainingSessionFinished extends TrainingSessionState {
     this.exerciseCount = 0,
     this.emomCounts = const <int>[],
     this.exerciseMoves = const <String>[],
+    this.exerciseReps = const <int?>[],
+    this.exerciseWeights = const <String>[],
+    this.exerciseSetReps = const <List<int?>>[],
     this.kind = TrainingKind.gold,
+    this.awaitingSaveChoice = false,
   });
 
   final DateTime startedAt;
@@ -42,7 +47,54 @@ final class TrainingSessionFinished extends TrainingSessionState {
 
   /// Standard move name for each EMOM exercise, in exercise order.
   final List<String> exerciseMoves;
+
+  /// Repetitions written after the session, in exercise order.
+  final List<int?> exerciseReps;
+
+  /// Weight written for each strength lift, in exercise order.
+  final List<String> exerciseWeights;
+
+  /// Repetitions in each set, one row per strength lift.
+  final List<List<int?>> exerciseSetReps;
   final TrainingKind kind;
 
+  /// The session is shorter than two minutes and is not in history yet.
+  final bool awaitingSaveChoice;
+
   Duration get duration => endedAt.difference(startedAt);
+
+  TrainingSessionFinished copyWith({
+    List<int?>? exerciseReps,
+    List<String>? exerciseWeights,
+    List<List<int?>>? exerciseSetReps,
+    bool? awaitingSaveChoice,
+  }) {
+    return TrainingSessionFinished(
+      startedAt: startedAt,
+      endedAt: endedAt,
+      samples: samples,
+      exerciseCount: exerciseCount,
+      emomCounts: emomCounts,
+      exerciseMoves: exerciseMoves,
+      exerciseReps: exerciseReps ?? this.exerciseReps,
+      exerciseWeights: exerciseWeights ?? this.exerciseWeights,
+      exerciseSetReps: exerciseSetReps ?? this.exerciseSetReps,
+      kind: kind,
+      awaitingSaveChoice: awaitingSaveChoice ?? this.awaitingSaveChoice,
+    );
+  }
+
+  SavedTraining toSaved() {
+    return SavedTraining.recorded(
+      startedAt: startedAt,
+      endedAt: endedAt,
+      samples: samples,
+      exerciseReps: exerciseReps,
+      exerciseWeights: exerciseWeights,
+      exerciseSetReps: exerciseSetReps,
+      emomCounts: emomCounts,
+      exerciseMoves: exerciseMoves,
+      kind: kind,
+    );
+  }
 }

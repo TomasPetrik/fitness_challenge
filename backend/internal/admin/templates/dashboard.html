@@ -1,17 +1,22 @@
 {{template "header" .}}
 <h1>Status</h1>
 <p class="page-intro">Accounts, devices, recorded trainings and the app versions in use.</p>
-<div class="stat-grid">
-  <div class="stat"><p class="label">Accounts</p><p class="value">{{.Accounts}}</p></div>
-  <div class="stat"><p class="label">Devices</p><p class="value">{{.Devices}}</p></div>
-  <div class="stat"><p class="label">Trainings</p><p class="value">{{.Trainings}}</p></div>
-</div>
-<div class="card" style="margin-top:1rem">
-  <h2>App versions in use</h2>
-  {{if .Versions}}
-  <div class="chips">
-    {{range .Versions}}<span class="chip">{{.Label}} <span>{{.Count}}</span></span>{{end}}
+<div class="stack">
+  <div class="card">
+    <h2>Overview</h2>
+    <div class="metrics">
+      <a class="metric" href="/admin/accounts"><span class="label">Accounts</span><span class="value">{{.Accounts}}</span></a>
+      <a class="metric" href="/admin/devices"><span class="label">Devices</span><span class="value">{{.Devices}}</span></a>
+      <a class="metric" href="/admin/devices"><span class="label">Trainings</span><span class="value">{{.Trainings}}</span></a>
+    </div>
   </div>
-  {{else}}<p class="muted">No device has reported a version yet.</p>{{end}}
+  <div class="card">
+    <h2>App versions in use</h2>
+    {{if .Versions}}
+    <div class="chips">
+      {{range .Versions}}<span class="chip">{{.Label}} <span>{{.Count}}</span></span>{{end}}
+    </div>
+    {{else}}<p class="muted">No device has reported a version yet.</p>{{end}}
+  </div>
 </div>
 {{template "footer" .}}

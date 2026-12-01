@@ -156,6 +156,12 @@ abstract class AppLocalizations {
   /// **'Detail'**
   String get appBarDetail;
 
+  /// No description provided for @appBarTrainingEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End of training'**
+  String get appBarTrainingEnd;
+
   /// No description provided for @appBarActiveTraining.
   ///
   /// In en, this message translates to:
@@ -684,6 +690,24 @@ abstract class AppLocalizations {
   /// **'Bluetooth is off.'**
   String get bluetoothOff;
 
+  /// No description provided for @bluetoothRequiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth is off'**
+  String get bluetoothRequiredTitle;
+
+  /// No description provided for @bluetoothRequiredBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn it on to find chest straps.'**
+  String get bluetoothRequiredBody;
+
+  /// No description provided for @turnOnBluetooth.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on Bluetooth'**
+  String get turnOnBluetooth;
+
   /// No description provided for @bluetoothPermissionRequired.
   ///
   /// In en, this message translates to:
@@ -941,6 +965,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Burpees, pull-ups, and lunges. Ten repetitions each. Finish as fast as you can.'**
   String get speedFitInstructions;
+
+  /// No description provided for @speedFitAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About Speed Fit'**
+  String get speedFitAbout;
+
+  /// No description provided for @speedFitCourseLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Do these 3 exercises as fast as possible.'**
+  String get speedFitCourseLead;
+
+  /// No description provided for @speedFitCourseBurpees.
+  ///
+  /// In en, this message translates to:
+  /// **'Burpees'**
+  String get speedFitCourseBurpees;
+
+  /// No description provided for @speedFitCoursePullUps.
+  ///
+  /// In en, this message translates to:
+  /// **'Pull-ups'**
+  String get speedFitCoursePullUps;
+
+  /// No description provided for @speedFitCourseLunges.
+  ///
+  /// In en, this message translates to:
+  /// **'Lunges'**
+  String get speedFitCourseLunges;
+
+  /// No description provided for @speedFitCourseStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with burpees. Do 10 burpees while holding dumbbells in every position.'**
+  String get speedFitCourseStep1;
+
+  /// No description provided for @speedFitCourseStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Run 2 m to the pull-up bar. Do 10 pull-ups with your whole body, arms and legs.'**
+  String get speedFitCourseStep2;
+
+  /// No description provided for @speedFitCourseStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'Run 15 m to the lunges. Do 10 lunges with the barbell on your back.'**
+  String get speedFitCourseStep3;
+
+  /// No description provided for @speedFitCourseStep4.
+  ///
+  /// In en, this message translates to:
+  /// **'Run 2 m back to the phone and press stop. Your time is recorded.'**
+  String get speedFitCourseStep4;
+
+  /// No description provided for @speedFitCourseClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get speedFitCourseClose;
+
+  /// No description provided for @shortTrainingSaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save this training?'**
+  String get shortTrainingSaveTitle;
+
+  /// No description provided for @shortTrainingSaveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This training lasted less than 2 minutes.'**
+  String get shortTrainingSaveBody;
+
+  /// No description provided for @shortTrainingSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get shortTrainingSave;
 
   /// No description provided for @trainingFinished.
   ///
@@ -1311,13 +1413,13 @@ abstract class AppLocalizations {
   /// No description provided for @tabStandards.
   ///
   /// In en, this message translates to:
-  /// **'Standards'**
+  /// **'Exercises'**
   String get tabStandards;
 
   /// No description provided for @appBarStandards.
   ///
   /// In en, this message translates to:
-  /// **'Standards'**
+  /// **'Exercises'**
   String get appBarStandards;
 
   /// No description provided for @stdGoldChinTitle.
@@ -1584,6 +1686,24 @@ abstract class AppLocalizations {
   /// **'Squat until the hips pass the knees, then stand back up with the bar on the shoulders.'**
   String get stdStrengthSquatBody;
 
+  /// No description provided for @stdSpeedFitBurpeeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Do 10 burpees while holding dumbbells in every position.'**
+  String get stdSpeedFitBurpeeBody;
+
+  /// No description provided for @stdSpeedFitPullUpBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Do 10 pull-ups with your whole body, arms and legs.'**
+  String get stdSpeedFitPullUpBody;
+
+  /// No description provided for @stdSpeedFitLungeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Do 10 lunges with the barbell on your back.'**
+  String get stdSpeedFitLungeBody;
+
   /// No description provided for @categoryCompetition.
   ///
   /// In en, this message translates to:
@@ -1758,6 +1878,12 @@ abstract class AppLocalizations {
   /// **'Scan again'**
   String get rescan;
 
+  /// No description provided for @removePairing.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove pairing'**
+  String get removePairing;
+
   /// No description provided for @scanRadarTitle.
   ///
   /// In en, this message translates to:
@@ -1883,6 +2009,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saved strap'**
   String get savedStrapName;
+
+  /// No description provided for @connectedDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected devices'**
+  String get connectedDevices;
+
+  /// No description provided for @addDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a device'**
+  String get addDevice;
+
+  /// No description provided for @deviceConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get deviceConnected;
 
   /// No description provided for @strengthSetupTitle.
   ///
@@ -2093,6 +2237,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Repetitions'**
   String get detailReps;
+
+  /// No description provided for @historyEditRepetitions.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit repetitions'**
+  String get historyEditRepetitions;
+
+  /// No description provided for @historyEditWeights.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit weights'**
+  String get historyEditWeights;
 
   /// No description provided for @detailOutput.
   ///

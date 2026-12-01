@@ -38,9 +38,7 @@ GoRouter createAppRouter({
       final bool editing =
           onboarding && state.uri.queryParameters['edit'] == '1';
       final bool needsOnboarding =
-          profile is AthleteProfileLoading ||
-          profile is AthleteProfileNeeded ||
-          (profile is AthleteProfileReady && profile.profile.weightKg == null);
+          profile is AthleteProfileLoading || profile is AthleteProfileNeeded;
       if (needsOnboarding) {
         return onboarding ? null : '/onboarding';
       }

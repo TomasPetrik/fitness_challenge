@@ -1,0 +1,250 @@
+import 'package:fitness_challenge/features/history/domain/saved_training.dart';
+import 'package:fitness_challenge/features/history/domain/training_kind.dart';
+import 'package:fitness_challenge/features/history/history_providers.dart';
+import 'package:fitness_challenge/features/standards/domain/standard_exercise.dart';
+import 'package:fitness_challenge/features/standards/presentation/standards_text.dart';
+import 'package:fitness_challenge/features/training_session/data/emom_plan_store.dart';
+import 'package:fitness_challenge/features/training_session/data/strength_plan_store.dart';
+import 'package:fitness_challenge/features/training_session/domain/emom_plan.dart';
+import 'package:fitness_challenge/features/training_session/domain/strength_plan.dart';
+import 'package:fitness_challenge/features/training_session/presentation/widgets/exercise_reps_form.dart';
+import 'package:fitness_challenge/features/training_session/presentation/widgets/exercise_weights_form.dart';
+import 'package:fitness_challenge/l10n/l10n.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// Repetitions or weights the athlete can still fill in from history.
+class TrainingWorkEditor extends ConsumerStatefulWidget {
+  const TrainingWorkEditor({required this.training, super.key});
+
+  final SavedTraining training;
+
+  @override
+  ConsumerState<TrainingWorkEditor> createState() => _TrainingWorkEditorState();
+}
+
+class _TrainingWorkEditorState extends ConsumerState<TrainingWorkEditor> {
+  var _editing = false;
+
+  @override
+  void didUpdateWidget(TrainingWorkEditor oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.training.id != widget.training.id) {
+      _editing = false;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final training = widget.training;
+    return switch (training.kind) {
+      TrainingKind.emom => _emom(context, training),
+      TrainingKind.strength => _strength(context, training),
+      _ => const SizedBox.shrink(),
+    };
+  }
+
+  Widget _emom(BuildContext context, SavedTraining training) {
+    final plan = ref.watch(lastEmomPlanProvider).asData?.value;
+    final count = _emomCount(training, plan);
+    if (count == 0) {
+      return const SizedBox.shrink();
+    }
+    if (training.hasExerciseReps && !_editing) {
+      return _editButton(context.l10n.historyEditRepetitions);
+    }
+    return ExerciseRepsForm(
+      exerciseCount: count,
+      labels: _emomLabels(context, training, plan, count),
+      initialReps: training.exerciseReps,
+      onSave: (List<int?> reps) => _saveReps(training, plan, reps),
+    );
+  }
+
+  Widget _strength(BuildContext context, SavedTraining training) {
+    final fallback =
+        ref.watch(lastStrengthPlanProvider).asData?.value ??
+        StrengthPlan.standard();
+    final shape = _strengthShape(context.l10n, training, fallback);
+    if (shape.labels.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    final missing =
+        !training.hasExerciseWeights && !training.hasExerciseSetReps;
+    if (!missing && !_editing) {
+      return _editButton(context.l10n.historyEditWeights);
+    }
+    return ExerciseWeightsForm(
+      labels: shape.labels,
+      sets: shape.sets,
+      initialWeights: training.exerciseWeights,
+      initialSetReps: training.exerciseSetReps,
+      onSave: (List<String> weights, List<List<int?>> setReps) {
+        return _saveWeights(training, shape.moves, weights, setReps);
+      },
+    );
+  }
+
+  Widget _editButton(String label) {
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: TextButton(
+        onPressed: () => setState(() => _editing = true),
+        child: Text(label),
+      ),
+    );
+  }
+
+  Future<void> _saveReps(
+    SavedTraining training,
+    EmomPlan? plan,
+    List<int?> reps,
+  ) async {
+    final counts = training.hasEmomCounts
+        ? training.emomCounts
+        : plan != null && plan.counts.length == reps.length
+        ? plan.counts
+        : training.emomCounts;
+    await _persist(
+      training.withLoggedWork(
+        exerciseReps: reps,
+        exerciseMoves: _emomMoveNames(training, plan, reps.length),
+        emomCounts: counts.length == reps.length ? counts : training.emomCounts,
+      ),
+    );
+  }
+
+  Future<void> _saveWeights(
+    SavedTraining training,
+    List<String> moves,
+    List<String> weights,
+    List<List<int?>> setReps,
+  ) async {
+    final named =
+        moves.length == weights.length &&
+        moves.every((String name) => name.isNotEmpty);
+    await _persist(
+      training.withLoggedWork(
+        exerciseWeights: weights,
+        exerciseSetReps: setReps,
+        exerciseMoves: named ? moves : training.exerciseMoves,
+      ),
+    );
+  }
+
+  Future<void> _persist(SavedTraining training) async {
+    await ref
+        .read(trainingHistoryRepositoryProvider)
+        .save(training, replaceLoggedWork: true);
+    ref.invalidate(savedTrainingProvider(training.id));
+    ref.invalidate(trainingHistoryProvider);
+  }
+}
+
+int _emomCount(SavedTraining training, EmomPlan? plan) {
+  var count = training.exerciseReps.length;
+  if (training.emomCounts.length > count) {
+    count = training.emomCounts.length;
+  }
+  if (training.exerciseMoves.length > count) {
+    count = training.exerciseMoves.length;
+  }
+  if (count == 0 && plan != null) {
+    return plan.slots.length;
+  }
+  return count;
+}
+
+List<String> _emomLabels(
+  BuildContext context,
+  SavedTraining training,
+  EmomPlan? plan,
+  int count,
+) {
+  final names = training.hasExerciseMoves
+      ? training.exerciseMoves
+      : plan == null
+      ? const <String>[]
+      : <String>[for (final slot in plan.slots) slot.move.name];
+  return <String>[
+    for (var index = 0; index < count; index++)
+      _moveTitle(context.l10n, index < names.length ? names[index] : null) ??
+          context.l10n.exerciseNumber(index + 1),
+  ];
+}
+
+List<String> _emomMoveNames(SavedTraining training, EmomPlan? plan, int count) {
+  if (training.hasExerciseMoves || plan == null || plan.slots.length != count) {
+    return training.exerciseMoves;
+  }
+  return <String>[for (final slot in plan.slots) slot.move.name];
+}
+
+class _StrengthShape {
+  const _StrengthShape({
+    required this.labels,
+    required this.sets,
+    required this.moves,
+  });
+
+  final List<String> labels;
+  final int sets;
+  final List<String> moves;
+}
+
+_StrengthShape _strengthShape(
+  AppLocalizations l10n,
+  SavedTraining training,
+  StrengthPlan fallback,
+) {
+  final stored = <StandardMove>[];
+  for (final name in training.exerciseMoves) {
+    final move = StandardMove.values.asNameMap()[name];
+    if (move != null) {
+      stored.add(move);
+    }
+  }
+  final moves = stored.length >= StrengthPlan.exerciseCount
+      ? stored
+      : fallback.moves;
+  var lifts = training.exerciseWeights.length;
+  if (training.exerciseSetReps.length > lifts) {
+    lifts = training.exerciseSetReps.length;
+  }
+  if (moves.length > lifts) {
+    lifts = moves.length;
+  }
+  var sets = 0;
+  for (final row in training.exerciseSetReps) {
+    if (row.length > sets) {
+      sets = row.length;
+    }
+  }
+  if (sets == 0) {
+    sets = fallback.sets;
+  }
+  return _StrengthShape(
+    labels: <String>[
+      for (var index = 0; index < lifts; index++)
+        index < moves.length
+            ? standardMoveTitle(l10n, moves[index])
+            : l10n.exerciseNumber(index + 1),
+    ],
+    sets: sets,
+    moves: <String>[
+      for (var index = 0; index < lifts; index++)
+        index < moves.length ? moves[index].name : '',
+    ],
+  );
+}
+
+String? _moveTitle(AppLocalizations l10n, String? name) {
+  if (name == null) {
+    return null;
+  }
+  final move = StandardMove.values.asNameMap()[name];
+  if (move == null) {
+    return null;
+  }
+  return standardMoveTitle(l10n, move);
+}

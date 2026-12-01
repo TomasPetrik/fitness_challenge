@@ -6,6 +6,7 @@ import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_
 import 'package:fitness_challenge/features/heart_rate_monitor/heart_rate_providers.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/profile/data/athlete_profile_store.dart';
+import 'package:fitness_challenge/features/profile/data/athlete_profile_sync.dart';
 import 'package:fitness_challenge/features/profile/domain/athlete_profile.dart';
 import 'package:fitness_challenge/features/profile/presentation/pages/onboarding_page.dart';
 import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';
@@ -98,11 +99,35 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('a profile stored for this device opens the four tabs', (
+    WidgetTester tester,
+  ) async {
+    const AthleteProfile remote = AthleteProfile(
+      ageYears: 34,
+      sex: Sex.female,
+      standards: <TrainingStandard>[TrainingStandard.gold],
+      weightKg: 61,
+    );
+    final _MemoryAthleteStore store = _MemoryAthleteStore();
+    final _FixedSync sync = _FixedSync(remote);
+    await _pumpApp(tester, store: store, sync: sync);
+
+    expect(sync.downloads, 1);
+    expect(store.profile, remote);
+    expect(find.text('CONTINUE').hitTestable(), findsNothing);
+    expect(find.text('TRAINING').hitTestable(), findsWidgets);
+    expect(find.text('EXERCISES').hitTestable(), findsWidgets);
+    expect(find.text('HISTORY').hitTestable(), findsWidgets);
+    expect(find.text('SETTINGS').hitTestable(), findsWidgets);
+    expect(find.text('FITNESS CHALLENGE GOLD').hitTestable(), findsOneWidget);
+  });
 }
 
 Future<void> _pumpApp(
   WidgetTester tester, {
   required _MemoryAthleteStore store,
+  AthleteProfileSync? sync,
 }) async {
   final repository = FakeHeartRateRepository();
   addTearDown(repository.close);
@@ -120,6 +145,7 @@ Future<void> _pumpApp(
         appBootstrapProvider.overrideWith((Ref ref) => () async {}),
         localeProvider.overrideWith(_EnglishLocale.new),
         athleteProfileStoreProvider.overrideWithValue(store),
+        if (sync != null) athleteProfileSyncProvider.overrideWithValue(sync),
       ],
       child: const FitnessChallengeApp(),
     ),
@@ -148,6 +174,22 @@ class _MemoryAthleteStore extends AthleteProfileStore {
   Future<void> save(AthleteProfile profile) async {
     initial = profile;
   }
+}
+
+class _FixedSync implements AthleteProfileSync {
+  _FixedSync(this.profile);
+
+  final AthleteProfile? profile;
+  int downloads = 0;
+
+  @override
+  Future<AthleteProfile?> download() async {
+    downloads++;
+    return profile;
+  }
+
+  @override
+  Future<void> upload(AthleteProfile profile) async {}
 }
 
 class _EnglishLocale extends LocaleController {

@@ -13,9 +13,12 @@ void main() {
     expect(fresh.sound, isTrue);
     expect(fresh.vibrate, isFalse);
 
-    await store.save(const TimerCuePreferences(sound: false, vibrate: true));
+    await store.save(
+      const TimerCuePreferences(sound: false, vibrate: true, leadSeconds: 8),
+    );
     final stored = await store.load();
     expect(stored.sound, isFalse);
     expect(stored.vibrate, isTrue);
+    expect(stored.leadSeconds, 8);
   });
 }

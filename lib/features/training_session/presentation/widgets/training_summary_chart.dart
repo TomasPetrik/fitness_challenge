@@ -145,15 +145,16 @@ class _TrainingSummaryChartState extends State<TrainingSummaryChart> {
         );
       },
     );
+    final toolbar = _ChartToolbar(
+      sample: selected,
+      startedAt: widget.startedAt,
+      expanded: widget.expanded,
+      onFullScreen: _openFullScreen,
+    );
     return Column(
       mainAxisSize: widget.expanded ? MainAxisSize.max : MainAxisSize.min,
       children: <Widget>[
-        _ChartToolbar(
-          sample: selected,
-          startedAt: widget.startedAt,
-          expanded: widget.expanded,
-          onFullScreen: _openFullScreen,
-        ),
+        toolbar,
         if (widget.expanded)
           Expanded(child: plot)
         else

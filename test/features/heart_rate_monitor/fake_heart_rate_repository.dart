@@ -19,6 +19,8 @@ final class FakeHeartRateRepository implements HeartRateRepository {
 
   HeartRateFailure? scanFailure;
   int startScanCount = 0;
+  final List<String> connected = <String>[];
+  final List<String> unpaired = <String>[];
 
   @override
   Stream<HeartRateAdapterStatus> watchAdapterStatus() => adapter.stream;
@@ -52,6 +54,7 @@ final class FakeHeartRateRepository implements HeartRateRepository {
 
   @override
   Future<HeartRateDevice> connect(String deviceId) async {
+    connected.add(deviceId);
     final device = HeartRateDevice(
       id: deviceId,
       name: 'Polar H10',
@@ -65,6 +68,11 @@ final class FakeHeartRateRepository implements HeartRateRepository {
       ),
     );
     return device;
+  }
+
+  @override
+  Future<void> unpair(String deviceId) async {
+    unpaired.add(deviceId);
   }
 
   @override

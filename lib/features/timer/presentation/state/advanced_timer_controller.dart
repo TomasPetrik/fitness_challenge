@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fitness_challenge/app/locale/locale_controller.dart';
+import 'package:fitness_challenge/features/backend/data/app_settings.dart';
 import 'package:fitness_challenge/features/timer/data/timer_cue_preference_store.dart';
 import 'package:fitness_challenge/features/timer/data/training_runtime.dart';
 import 'package:fitness_challenge/features/timer/domain/advanced_timer.dart';
@@ -28,6 +29,9 @@ class AdvancedTimerController extends Notifier<AdvancedTimer>
   Timer? _ticker;
   final TimerVoice _voice = TimerVoice();
   var _cueChoiceMade = false;
+  var _cueFileReady = false;
+  var _cueFileSaved = false;
+  TimerCuePreferences? _pendingCues;
   var _startToken = 0;
 
   @override
@@ -55,17 +59,65 @@ class AdvancedTimerController extends Notifier<AdvancedTimer>
   }
 
   Future<void> _restoreCuePreferences() async {
-    final stored = await ref.read(timerCuePreferenceStoreProvider).load();
+    final store = ref.read(timerCuePreferenceStoreProvider);
+    final saved = await store.hasSaved();
+    final stored = await store.load();
     if (!ref.mounted || _cueChoiceMade) {
+      _cueFileSaved = saved;
+      _cueFileReady = true;
       return;
     }
-    state = state.copyWith(sound: stored.sound, vibrate: stored.vibrate);
+    _cueFileSaved = saved;
+    _cueFileReady = true;
+    final TimerCuePreferences? pending = _pendingCues;
+    if (!saved && pending != null) {
+      _cueFileSaved = true;
+      _applyCues(pending);
+      await store.save(pending);
+      return;
+    }
+    _applyCues(stored);
+  }
+
+  /// Applies timer switches that arrived from the server before this phone saved any.
+  Future<void> adoptRemote(TimerCuePreferences preferences) async {
+    _pendingCues = preferences;
+    if (_cueChoiceMade || !_cueFileReady || _cueFileSaved) {
+      return;
+    }
+    _cueFileSaved = true;
+    _applyCues(preferences);
+    await ref.read(timerCuePreferenceStoreProvider).save(preferences);
+  }
+
+  void _applyCues(TimerCuePreferences preferences) {
+    state = state.copyWith(
+      sound: preferences.sound,
+      vibrate: preferences.vibrate,
+      leadSeconds: preferences.leadSeconds,
+    );
   }
 
   Future<void> _rememberCuePreferences() {
     return ref
         .read(timerCuePreferenceStoreProvider)
-        .save(TimerCuePreferences(sound: state.sound, vibrate: state.vibrate));
+        .save(
+          TimerCuePreferences(
+            sound: state.sound,
+            vibrate: state.vibrate,
+            leadSeconds: state.leadSeconds,
+          ),
+        );
+  }
+
+  void _publishCues() {
+    ref.read(appSettingsPublisherProvider)(
+      AppSettings(
+        sound: state.sound,
+        vibrate: state.vibrate,
+        leadSeconds: state.leadSeconds,
+      ),
+    );
   }
 
   @override
@@ -115,7 +167,12 @@ class AdvancedTimerController extends Notifier<AdvancedTimer>
   }
 
   void setLead(int seconds) {
+    _cueChoiceMade = true;
+    _cueFileSaved = true;
+    _cueFileReady = true;
     state = state.changeLead(seconds);
+    unawaited(_rememberCuePreferences());
+    _publishCues();
   }
 
   void setExerciseCount(int count) {
@@ -160,8 +217,11 @@ class AdvancedTimerController extends Notifier<AdvancedTimer>
       return;
     }
     _cueChoiceMade = true;
+    _cueFileSaved = true;
+    _cueFileReady = true;
     state = state.toggleSound();
     unawaited(_rememberCuePreferences());
+    _publishCues();
   }
 
   void setVibrate(bool enabled) {
@@ -169,8 +229,11 @@ class AdvancedTimerController extends Notifier<AdvancedTimer>
       return;
     }
     _cueChoiceMade = true;
+    _cueFileSaved = true;
+    _cueFileReady = true;
     state = state.toggleVibrate();
     unawaited(_rememberCuePreferences());
+    _publishCues();
   }
 
   void start({bool immediate = false}) {

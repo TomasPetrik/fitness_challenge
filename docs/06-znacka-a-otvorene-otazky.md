@@ -39,8 +39,10 @@ Supplementy a opasky: skôr nie predaj. Možno odporúčanie, aké vybavenie je 
 
 ## Čo autor ešte doplní
 
-- Konkrétne cviky a štandardy Gold, Silver, Bronze.
+- Texty štandardov prevedenia, ak sa majú v PDF líšiť od toho, čo už je v appke.
 - Presný obsah EMOM, vrátane poslednej série.
-- Ako začať intervaly a ako ich dávkovať. Autor si to chce najprv naštudovať.
+- Ktoré cviky idú do active movement a v akom poradí.
 - FAQ. Smer je známy (ťažký, komplexný tréning, výkon a postava, kontakt kvôli súťažiam), otázky nie.
 - Oficiálny názov cviku, ktorý prepis zachytil ako „agličáky“.
+
+Intervaly, silový týždeň, postup simulácie a príklady na 2, 4 a 6 mesiacov sú zapísané v [03-treningovy-system.md](03-treningovy-system.md) a [07-priklady-planov.md](07-priklady-planov.md).

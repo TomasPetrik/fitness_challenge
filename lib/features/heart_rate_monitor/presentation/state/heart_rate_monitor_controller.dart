@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:fitness_challenge/features/backend/data/app_settings.dart';
+import 'package:fitness_challenge/features/heart_rate_monitor/data/saved_straps_store.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_adapter_status.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_device.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_failure.dart';
@@ -31,7 +33,12 @@ class StrapAutoConnectController extends Notifier<bool> {
 
 class HeartRateMonitorController extends Notifier<HeartRateMonitorState> {
   List<HeartRateDevice> _devices = const <HeartRateDevice>[];
+
+  /// Unpaired in this launch. A later search can list them; they do not connect
+  /// on their own until the user chooses one.
+  final Set<String> _noAutoConnect = <String>{};
   var _disconnecting = false;
+  var _holdingScan = false;
   var _autoAttempted = false;
   String? _preferredId;
 
@@ -92,10 +99,25 @@ class HeartRateMonitorController extends Notifier<HeartRateMonitorState> {
   }
 
   Future<void> startScan() async {
+    _showSearching();
     try {
       await ref.read(heartRateRepositoryProvider).startScan();
     } on HeartRateFailure catch (failure) {
       _showFailure(failure);
+    }
+  }
+
+  /// Stops the current search and starts another, keeping the progress visible.
+  Future<void> restartScan() async {
+    _holdingScan = true;
+    _showSearching();
+    try {
+      await stopScan();
+      await startScan();
+    } on HeartRateFailure catch (failure) {
+      _showFailure(failure);
+    } finally {
+      _holdingScan = false;
     }
   }
 
@@ -104,6 +126,7 @@ class HeartRateMonitorController extends Notifier<HeartRateMonitorState> {
   }
 
   Future<void> connect(String deviceId) async {
+    _noAutoConnect.remove(deviceId);
     final current = state;
     if (current is HeartRateMonitorConnecting) {
       return;
@@ -133,6 +156,7 @@ class HeartRateMonitorController extends Notifier<HeartRateMonitorState> {
           connectedAt: DateTime.now(),
         ),
       );
+      final String? previous = _preferredId;
       _preferredId = connected.id;
       try {
         await ref.read(lastStrapStoreProvider).write(connected.id);
@@ -140,9 +164,90 @@ class HeartRateMonitorController extends Notifier<HeartRateMonitorState> {
       } on Object {
         // The link still works for this launch if the id cannot be stored.
       }
+      try {
+        await _saveConnected(connected, previous);
+        ref.invalidate(savedStrapsProvider);
+      } on Object {
+        // A missed write only hides the strap from Settings until the next link.
+      }
     } on HeartRateFailure catch (failure) {
       _showFailure(failure);
     }
+  }
+
+  Future<void> _saveConnected(
+    HeartRateDevice device,
+    String? previousId,
+  ) async {
+    final SavedStrapsStore store = ref.read(savedStrapsStoreProvider);
+    final List<SavedStrap> current = await store.read();
+    final List<SavedStrap> next = <SavedStrap>[
+      SavedStrap(id: device.id, name: device.name),
+      for (final SavedStrap strap in current)
+        if (strap.id != device.id) strap,
+    ];
+    if (current.isEmpty && previousId != null && previousId != device.id) {
+      next.add(SavedStrap(id: previousId, name: ''));
+    }
+    await store.write(next);
+    _publishStraps(next);
+  }
+
+  Future<void> removePairing(String deviceId) async {
+    _noAutoConnect.add(deviceId);
+    _disconnecting = true;
+    final bool restartSearch = state is HeartRateMonitorScanning;
+    if (_preferredId == deviceId) {
+      _preferredId = null;
+    }
+    try {
+      try {
+        final SavedStrapsStore store = ref.read(savedStrapsStoreProvider);
+        final List<SavedStrap> current = await store.read();
+        final List<SavedStrap> remaining = <SavedStrap>[
+          for (final SavedStrap strap in current)
+            if (strap.id != deviceId) strap,
+        ];
+        await store.write(remaining);
+        _publishStraps(remaining);
+        ref.invalidate(savedStrapsProvider);
+      } on Object {
+        // Removing the saved strap failed. The phone bond is still cleared.
+      }
+      final stored = await ref.read(lastStrapStoreProvider).read();
+      if (stored == deviceId) {
+        await ref.read(lastStrapStoreProvider).clear();
+        ref.invalidate(lastStrapIdProvider);
+      }
+      try {
+        await ref.read(heartRateRepositoryProvider).unpair(deviceId);
+      } on Object {
+        // The bond may already be gone.
+      }
+      _devices = <HeartRateDevice>[
+        for (final HeartRateDevice device in _devices)
+          if (device.id != deviceId) device,
+      ];
+      final current = state;
+      if (current is HeartRateMonitorLive && current.device.id == deviceId ||
+          current is HeartRateMonitorConnecting &&
+              current.device.id == deviceId) {
+        _emit(HeartRateMonitorReady(devices: _devices));
+        return;
+      }
+      _republish(_devices);
+      if (restartSearch) {
+        await restartScan();
+      }
+    } finally {
+      _disconnecting = false;
+    }
+  }
+
+  void _publishStraps(List<SavedStrap> straps) {
+    ref.read(appSettingsPublisherProvider)(
+      AppSettings(straps: strapListText(straps)),
+    );
   }
 
   Future<void> disconnect() async {
@@ -186,6 +291,9 @@ class HeartRateMonitorController extends Notifier<HeartRateMonitorState> {
       }
       return;
     }
+    if (_holdingScan) {
+      return;
+    }
     if (state is HeartRateMonitorScanning) {
       _emit(HeartRateMonitorReady(devices: _devices));
     }
@@ -193,22 +301,8 @@ class HeartRateMonitorController extends Notifier<HeartRateMonitorState> {
 
   void _onDevices(List<HeartRateDevice> devices) {
     _devices = devices;
-    switch (state) {
-      case HeartRateMonitorScanning():
-        _emit(HeartRateMonitorScanning(devices: devices));
-      case HeartRateMonitorReady():
-        _emit(HeartRateMonitorReady(devices: devices));
-      case HeartRateMonitorConnecting(:final device):
-        _emit(HeartRateMonitorConnecting(device: device, devices: devices));
-      case HeartRateMonitorFailure(:final failure):
-        _emit(HeartRateMonitorFailure(failure, devices: devices));
-      case HeartRateMonitorChecking() ||
-          HeartRateMonitorBluetoothOff() ||
-          HeartRateMonitorPermissionDenied() ||
-          HeartRateMonitorLive():
-        break;
-    }
-    unawaited(_connectRemembered(devices));
+    _republish(_devices);
+    unawaited(_connectRemembered(_devices));
   }
 
   void _onMeasurement(HeartRateMeasurement measurement) {
@@ -263,6 +357,39 @@ class HeartRateMonitorController extends Notifier<HeartRateMonitorState> {
     }
   }
 
+  void _showSearching() {
+    switch (state) {
+      case HeartRateMonitorLive() ||
+          HeartRateMonitorConnecting() ||
+          HeartRateMonitorBluetoothOff() ||
+          HeartRateMonitorPermissionDenied():
+        return;
+      case HeartRateMonitorChecking() ||
+          HeartRateMonitorReady() ||
+          HeartRateMonitorScanning() ||
+          HeartRateMonitorFailure():
+        _emit(HeartRateMonitorScanning(devices: _devices));
+    }
+  }
+
+  void _republish(List<HeartRateDevice> devices) {
+    switch (state) {
+      case HeartRateMonitorScanning():
+        _emit(HeartRateMonitorScanning(devices: devices));
+      case HeartRateMonitorReady():
+        _emit(HeartRateMonitorReady(devices: devices));
+      case HeartRateMonitorConnecting(:final device):
+        _emit(HeartRateMonitorConnecting(device: device, devices: devices));
+      case HeartRateMonitorFailure(:final failure):
+        _emit(HeartRateMonitorFailure(failure, devices: devices));
+      case HeartRateMonitorLive() ||
+          HeartRateMonitorChecking() ||
+          HeartRateMonitorBluetoothOff() ||
+          HeartRateMonitorPermissionDenied():
+        break;
+    }
+  }
+
   void _emit(HeartRateMonitorState next) {
     if (!ref.mounted) {
       return;
@@ -299,7 +426,7 @@ class HeartRateMonitorController extends Notifier<HeartRateMonitorState> {
     } else {
       target = null;
     }
-    if (target == null) {
+    if (target == null || _noAutoConnect.contains(target.id)) {
       return;
     }
     _autoAttempted = true;

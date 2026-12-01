@@ -31,39 +31,37 @@ Konkrétne názvy cvikov, záťaže, štandardy prevedenia a rozdiely medzi úro
 
 Plné dvojminútovky sa nemajú robiť stále. Sú príliš ťažké na to, aby boli jediný režim.
 
-Postupnosť aktívnej fázy:
+Príprava mení dve veci: počet cvikov (najprv 3 zo 6, potom 4, 5 a nakoniec 6) a dĺžku úseku. Štart je 1:00 práce a 1:00 oddychu. Obe čísla potom rastú po 5 sekundách až po 2:00 / 2:00. Pri šiestich cvikoch trvá 1:00 / 1:00 **11 minút** a 2:00 / 2:00 **22 minút**. Pri troch cvikoch trvá 1:00 / 1:00 **5 minút**.
 
-1. 1:00
-2. 1:15
-3. 1:30
-4. 1:40
-5. 1:50
-6. 2:00
-
-Keď je aktívna fáza 1 minúta a oddych 1 minúta, simulácia trvá **11 minút** (6 × 1 minúta práce a 5 × 1 minúta prestávok). Je to ľahší vstup než 2 + 2.
+Konkrétny postup, nožné cviky a tabuľky na 2, 4 a 6 mesiacov sú v [03-treningovy-system.md](03-treningovy-system.md) a [07-priklady-planov.md](07-priklady-planov.md).
 
 Appka má tento postup zohľadniť. Timer ukazuje práve bežiaci cvik aj pauzu. Nie je to len stopky na plných 22 minút.
 
 ## 2. Individual Speed Fit
 
-Rýchlostný test. Tri stanovištia, na každom 10 opakovaní, čo najrýchlejšie. Čas od štartu po stop je výsledok.
+Rýchlostný test na čas. Tri stanovištia, na každom 10 opakovaní. Výsledok je čas od štartu po stop.
 
-Používateľ má telefón. Klepne na Štart, appka mu ukáže, ako má test prebehnúť, a on sa medzi stanovišťami rozostaví. Po poslednom cviku položí činku, klepne na Stop a čas sa zaznamená.
+Telefón je štart aj cieľ. Trať na mape v dialógu:
+
+1. Štart je pri angličákoch. 10 angličákov s jednoručkami v každej polohe. Telefón je 2 metre pod nimi.
+2. Beh 2 metre na hrazdu. 10 zhybov celým telom.
+3. Beh 15 metrov na výpady. Činka na chrbte, 10 výpadov. Rovnakých 15 metrov vedie späť k hrazde.
+4. Beh 2 metre späť k telefónu a Stop. Tento čas sa zaznamená.
 
 Autorov svetový rekord 2026, Santa Susanna, Španielsko: **1 minúta 1 sekunda 98 stotín**.
 
-### Stanovište 1 — agličáky s jednoručkami
+### Stanovište A — angličáky (burpees)
 
-Pracovný názov z prepisu je „agličáky“. Oficiálny názov cviku treba ešte potvrdiť.
+V prepise aj „agličáky“. 2 metre od telefónu. Jednoručky ostávajú v rukách v každej polohe.
 
 - Muži: 15 kg jednoručky.
 - Ženy: 10 kg jednoručky.
 - 10 opakovaní, čo najrýchlejšie.
 - Pohyb podľa prepisu: dole jeden klik, postaviť sa a vytlačiť jednoručky nad hlavu, hneď znova dole a znova tlak nad hlavu.
 
-### Stanovište 2 — prísne príťahy
+### Stanovište B — prísne príťahy
 
-Asi 3 metre od prvého stanovišťa. Človek tam dobehne.
+2 metre od stanovišťa A. Zhyb ide celým telom, rukami aj nohami.
 
 - Výskok na hrazdu.
 - 10 čistých príťahov.
@@ -71,14 +69,16 @@ Asi 3 metre od prvého stanovišťa. Človek tam dobehne.
 - Hore je brada vyššie ako hrazda.
 - Potom zoskok a šprint na ďalšie stanovište.
 
-### Stanovište 3 — výpady s činkou
+### Stanovište C — výpady s činkou
+
+15 metrov od stanovišťa B. Výpady idú smerom späť k časovaču.
 
 - Muži: 50 kg.
 - Ženy: 30 kg.
-- Činku zdvihnúť zo zeme a položiť na ramená, ako pri výpadoch alebo drepoch.
-- 10 výpadov, čo najrýchlejšie.
+- Činku zdvihnúť zo zeme a položiť na chrbát, ako pri výpadoch alebo drepoch.
+- 10 výpadov smerom k časovaču, čo najrýchlejšie.
 - Činku zložiť a položiť na zem.
-- Hneď stlačiť Stop. Tento čas sa zaznamená.
+- Dobehnúť 2 metre k telefónu a stlačiť Stop. Tento čas sa zaznamená.
 
 ## Spoločné merania
 

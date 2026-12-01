@@ -11,6 +11,11 @@ final class ThemePreferenceStore {
 
   static const _fileName = 'theme.json';
 
+  Future<bool> hasSaved() async {
+    final file = await _file();
+    return file.existsSync();
+  }
+
   Future<ThemeMode> load() async {
     final file = await _file();
     if (!file.existsSync()) {

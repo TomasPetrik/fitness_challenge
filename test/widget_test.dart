@@ -1,6 +1,7 @@
 import 'package:fitness_challenge/app/app.dart';
 import 'package:fitness_challenge/features/backend/app_startup.dart';
 import 'package:fitness_challenge/features/device/device_providers.dart';
+import 'package:fitness_challenge/features/heart_rate_monitor/data/saved_straps_store.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_adapter_status.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_zones.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/heart_rate_providers.dart';
@@ -24,6 +25,7 @@ void main() {
       ProviderScope(
         overrides: [
           heartRateRepositoryProvider.overrideWithValue(repository),
+          savedStrapsStoreProvider.overrideWithValue(MemorySavedStrapsStore()),
           installationIdProvider.overrideWith(
             (Ref ref) async => 'installation',
           ),

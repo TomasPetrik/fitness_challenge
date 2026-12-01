@@ -1,8 +1,10 @@
 import 'package:fitness_challenge/features/app_update/domain/update_policy.dart';
 import 'package:fitness_challenge/features/app_update/presentation/app_update_controller.dart';
 import 'package:fitness_challenge/features/backend/backend_providers.dart';
+import 'package:fitness_challenge/features/backend/data/settings_sync.dart';
 import 'package:fitness_challenge/features/history/data/training_history_sync.dart';
 import 'package:fitness_challenge/features/history/history_providers.dart';
+import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final appBootstrapProvider = Provider<Future<void> Function()>((Ref ref) {
@@ -21,6 +23,16 @@ final appBootstrapProvider = Provider<Future<void> Function()>((Ref ref) {
       );
     } on Object {
       // Registration and history upload retry on the next start.
+    }
+    try {
+      await syncAppSettings(ref);
+    } on Object {
+      // Settings upload and download retry on the next start.
+    }
+    try {
+      await ref.read(athleteProfileProvider.notifier).syncFromServer();
+    } on Object {
+      // A profile that could not be read stays until the next start.
     }
     try {
       final policy = await api.fetchUpdate();

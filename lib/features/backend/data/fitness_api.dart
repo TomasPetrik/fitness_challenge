@@ -2,12 +2,16 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:fitness_challenge/core/config/app_config.dart';
 import 'package:fitness_challenge/core/storage/secure_store.dart';
 import 'package:fitness_challenge/features/app_update/domain/update_policy.dart';
+import 'package:fitness_challenge/features/backend/data/app_settings.dart';
+import 'package:fitness_challenge/features/backend/data/device_state_payload.dart';
 import 'package:fitness_challenge/features/backend/data/training_payload.dart';
 import 'package:fitness_challenge/features/device/data/device_info_source.dart';
 import 'package:fitness_challenge/features/device/data/device_installation.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
+import 'package:fitness_challenge/features/profile/domain/athlete_profile.dart';
 import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
 
@@ -34,8 +38,33 @@ class FitnessApi {
   final DeviceInfoSource _deviceInfo;
   final Future<PackageInfo> Function() _packageInfo;
   final void Function(UpdatePolicy policy) _onUpdateRequired;
+  Future<void>? _registering;
+  var _deviceKnown = false;
 
-  Future<void> register() async {
+  /// True after registration when this device id already existed on the server.
+  ///
+  /// The first launch creates the row and this stays false. A later launch,
+  /// including a reinstall of the same phone, is the moment settings can load.
+  Future<bool> deviceAlreadyKnown() async {
+    await register();
+    return _deviceKnown;
+  }
+
+  Future<void> register() {
+    final Future<void>? pending = _registering;
+    if (pending != null) {
+      return pending;
+    }
+    final Future<void> run = _register();
+    _registering = run;
+    return run.whenComplete(() {
+      if (identical(_registering, run)) {
+        _registering = null;
+      }
+    });
+  }
+
+  Future<void> _register() async {
     final info = await _packageInfo();
     final device = await _deviceInfo.collect();
     final installationId = await _installation.resolve();
@@ -49,6 +78,7 @@ class FitnessApi {
         'installation_id': installationId,
         'device_identifier': device.deviceIdentifier,
         'platform': device.platform,
+        'environment': AppConfig.current.environment.name,
         'device': <String, Object>{
           'manufacturer': device.manufacturer ?? '',
           'model': device.model ?? '',
@@ -64,6 +94,7 @@ class FitnessApi {
     if (issued is String && issued.isNotEmpty) {
       await _secureStore.writeDeviceToken(issued);
     }
+    _deviceKnown = response['created'] == false;
   }
 
   Future<UpdatePolicy> fetchUpdate() async {
@@ -89,11 +120,7 @@ class FitnessApi {
 
   Future<List<SavedTraining>> download() async {
     final info = await _packageInfo();
-    var token = await _secureStore.readDeviceToken();
-    if (token == null || token.isEmpty) {
-      await register();
-      token = await _secureStore.readDeviceToken();
-    }
+    final token = await _bearer();
     return readAllTrainingPages((String? cursor) {
       return _send(
         method: 'GET',
@@ -109,11 +136,7 @@ class FitnessApi {
       return;
     }
     final info = await _packageInfo();
-    var token = await _secureStore.readDeviceToken();
-    if (token == null || token.isEmpty) {
-      await register();
-      token = await _secureStore.readDeviceToken();
-    }
+    final token = await _bearer();
     for (var start = 0; start < trainings.length; start += 20) {
       final end = start + 20 > trainings.length ? trainings.length : start + 20;
       await _send(
@@ -129,6 +152,63 @@ class FitnessApi {
         },
       );
     }
+  }
+
+  Future<AthleteProfile?> downloadProfile() async {
+    await register();
+    final info = await _packageInfo();
+    final response = await _send(
+      method: 'GET',
+      path: '/api/v1/profile',
+      token: await _bearer(),
+      info: info,
+    );
+    return profileFromApi(response['profile']);
+  }
+
+  Future<void> uploadProfile(AthleteProfile profile) async {
+    final info = await _packageInfo();
+    await _send(
+      method: 'PUT',
+      path: '/api/v1/profile',
+      token: await _bearer(),
+      info: info,
+      body: <String, Object?>{'profile': profileToApi(profile)},
+    );
+  }
+
+  Future<AppSettings?> downloadSettings() async {
+    final info = await _packageInfo();
+    final response = await _send(
+      method: 'GET',
+      path: '/api/v1/settings',
+      token: await _bearer(),
+      info: info,
+    );
+    return AppSettings.fromApi(response['settings']);
+  }
+
+  Future<void> uploadSettings(AppSettings settings) async {
+    if (settings.isEmpty) {
+      return;
+    }
+    final info = await _packageInfo();
+    await _send(
+      method: 'PUT',
+      path: '/api/v1/settings',
+      token: await _bearer(),
+      info: info,
+      body: <String, Object?>{'settings': settings.toJson()},
+    );
+  }
+
+  Future<String?> _bearer() async {
+    var token = await _secureStore.readDeviceToken();
+    if (token == null || token.isEmpty) {
+      await register();
+      token = await _secureStore.readDeviceToken();
+    }
+    return token;
   }
 
   Future<Map<String, Object?>> _send({
@@ -150,6 +230,7 @@ class FitnessApi {
     final uri = Uri.parse('$baseUrl$path');
     final Future<http.Response> request = switch (method) {
       'POST' => _client.post(uri, headers: headers, body: jsonEncode(body)),
+      'PUT' => _client.put(uri, headers: headers, body: jsonEncode(body)),
       _ => _client.get(uri, headers: headers),
     };
     final response = await request.timeout(const Duration(seconds: 20));

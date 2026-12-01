@@ -18,6 +18,7 @@ type registerBody struct {
 	InstallationID   string `json:"installation_id"`
 	DeviceIdentifier string `json:"device_identifier"`
 	Platform         string `json:"platform"`
+	Environment      string `json:"environment"`
 	Device           struct {
 		Manufacturer string `json:"manufacturer"`
 		Model        string `json:"model"`
@@ -52,6 +53,7 @@ func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 		InstallationID:   body.InstallationID,
 		DeviceIdentifier: body.DeviceIdentifier,
 		Platform:         platform,
+		Environment:      body.Environment,
 		Manufacturer:     body.Device.Manufacturer,
 		Model:            body.Device.Model,
 		OSVersion:        body.Device.OSVersion,
@@ -63,7 +65,7 @@ func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 		switch err.Error() {
 		case "device_blocked":
 			httpapi.WriteError(w, http.StatusForbidden, "device_blocked", "device blocked")
-		case "invalid platform", "invalid installation_id":
+		case "invalid platform", "invalid installation_id", "invalid environment":
 			httpapi.WriteError(w, http.StatusBadRequest, "invalid_request", err.Error())
 		default:
 			httpapi.WriteError(w, http.StatusInternalServerError, "internal", "registration failed")

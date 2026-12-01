@@ -40,8 +40,11 @@ final class UploadingTrainingHistoryRepository
   }
 
   @override
-  Future<void> save(SavedTraining training) async {
-    await _inner.save(training);
+  Future<void> save(
+    SavedTraining training, {
+    bool replaceLoggedWork = false,
+  }) async {
+    await _inner.save(training, replaceLoggedWork: replaceLoggedWork);
     try {
       await _upload(training);
     } on Object {
