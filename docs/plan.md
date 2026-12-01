@@ -1,0 +1,52 @@
+# Celkový plán
+
+Jeden plán stavby. Produkt je v poznámkach `01` až `06`. Tréningový systém a tabuľky prípravy sa nemenia: [03-treningovy-system.md](03-treningovy-system.md) a [07-priklady-planov.md](07-priklady-planov.md). Tento súbor ich obsah neopakuje.
+
+Nahrádza starý development plán, mobilný plán a anglický web plán. Kde sa tie tri bili s poznámkami alebo medzi sebou, platí text nižšie.
+
+## Čo platí
+
+- Plán sa predáva jednorazovo. Pravidlo nákupu a rozdiel medzi PDF a appkou sú v [05-web-a-pdf-plany.md](05-web-a-pdf-plany.md).
+- Predplatné, premium katalóg, mesačný a ročný plán, stav premium, grace period a maily o obnove predplatného nie sú súčasť plánu.
+- Appka sa viaže na telefón. Čo prežije preinštalovanie, je v [04-aplikacia.md](04-aplikacia.md). Prihlásenie e-mailom a cez Google, Apple, Facebook alebo TikTok nie je rozhodnutie.
+- Tep ide z hrudného pásu cez štandardný Bluetooth Heart Rate Service a na hodinkách zo senzora hodiniek. Cloudové API Polar a Garmin v pláne nie sú. Správanie je v `04`, implementácia pásu v [app/3_bluetooth_hearh_rate_belt.md](app/3_bluetooth_hearh_rate_belt.md).
+- Beží Flutter appka, Go API v `backend/` a statická stránka. Návrh Next.js, Supabase, Vercel, Cloudflare Stream, Firebase, Drift a rozdelenie repozitára na `apps/web` a `apps/mobile` nie je záväzok.
+
+## Systém
+
+- Appka je Flutter. Navigácia je GoRouter, stav je Riverpod. Obal je v `lib/app`, spoločná infraštruktúra v `lib/core`, produktové časti v `lib/features`. Každá časť má vrstvy data, domain a presentation. Obrazovka nevolá sieť ani databázu priamo. Pravidlá kódu sú v [app/flutter_senior_developer_code_standards.md](app/flutter_senior_developer_code_standards.md).
+- API je Go. Databáza je Postgres. Zmena schémy ide migráciou. Tajomstvá ostávajú na serveri.
+- Konzola v tom istom API spravuje zariadenia, tréningy, účty zariadení a verzie appky. Správa predávaných programov a PDF v nej nie je.
+- Verejná stránka je statický súbor `web/index.html`. Je to predstavenie, nie obchod. Text, farby a to, čo na nej nemá byť, sú v [web/obsah-stranky.md](web/obsah-stranky.md).
+
+`vorkaut.com` a `www.vorkaut.com` smerujú na `72.61.158.103`. Overené 28. novembra 2026. Nameservery ostávajú na Websupporte. Pošta ostáva tam: `MX` na `mailin1.vorkaut.com` a `mailin2.vorkaut.com`. `NS`, `MX`, `TXT` a záznamy pošty sa pri webe neriašia. Ten istý VPS servíruje aj RadarCut, Vorkaut má vlastný vhost a vlastný certifikát. Súbory stránky sú v `/var/www/vorkaut`.
+
+Neskorší názov typu `app.vorkaut.com` potrebuje vlastný A záznam na tento VPS.
+
+## Neskorší obchod
+
+Ešte sa nestavia. Kým sa začne, platia tieto pravidlá a nič z nich sa nedopĺňa vymyslenou cenou, FAQ ani číslom, ktoré nie je v `03` alebo `07`.
+
+- Účet existuje preto, aby sa dalo zaplatiť, dostať doklad, stiahnuť súbor znova, exportovať údaje a účet zmazať. Stav premium na ňom nie je.
+- Platba na webe ide cez Stripe. Potvrdí ju server. Samotná stránka po úspechu súbor neodomkne.
+- Záznam platby a oprávnenie na stiahnutie sú dve veci. Vrátenie platby oprávnenie zruší. Opakované hlásenie o tej istej platbe druhé oprávnenie nevytvorí.
+- Nákup ukazuje na jednu verziu PDF. Úprava živého programu už predaný súbor neprepíše. Nová verzia vznikne zámerne. Formát je A4, obrázky len s právom ich použiť. Šablóna je jedna, pre túto metódu.
+- Právne texty sú hotové pred prvou skutočnou platbou. Kupujúci má kam napísať. Databáza v produkcii má zálohu.
+- Majiteľ vie program založiť, upraviť, archivovať, publikovať a oceniť bez zmeny kódu. Verzie ostávajú. Cviky sa dajú použiť vo viacerých programoch. Prístup sa dá udeliť a vziať, so záznamom kto a prečo.
+
+## Appka, čo nie je dopísané
+
+Paywall ako obrazovka nie je špecifikovaný. Jediná veta, ktorá o ňom existovala: predplatné alebo jednorazový lifetime nákup, špeciálne kódy, v appke len free a premium. Tá veta sa bije s jednorazovým predajom plánu a obrazovku nepopisuje. Kým sa nedopíše, nestavia sa.
+
+Menu malo v starej vete vedieť zmeniť tréningový plán, otvoriť upgrade na pro verziu, odhlásiť a ukázať verziu appky. Upgrade aj odhlásenie visia na paywalle a účte, ktoré nie sú rozhodnuté. Samostatná špecifikácia menu nie je.
+
+## Zo starých plánov, čo sa neprebralo
+
+Toto nie sú úlohy. Je to záznam, aby sa tie nápady nevrátili ako keby už boli schválené.
+
+- Referencie na webe.
+- Hárok progresu vo vnútri PDF. Zápis patrí appke.
+- Ďalšie PDF šablóny pre beh, všeobecnú silu a všeobecnú kondíciu.
+- Knižnica videí cvičení a automatický prechod na ďalšie video.
+- Pripomienky tréningu, oznámenia o obnove predplatného, o zlyhaní platby a o novom programe.
+- Rozdelenie práce medzi konkrétne AI modely.

@@ -2,7 +2,7 @@
 {{if .}}
 <div class="links">
   {{range .}}
-  <a class="link-row" href="/admin/devices/{{.ID}}">
+  <a class="link-row{{if .Selected}} active{{end}}" href="{{.Href}}">
     <span>
       <span class="link-title">{{.Label}}</span>
       <span class="link-meta">{{.Platform}} · {{.Version}}</span>
@@ -21,12 +21,11 @@
 {{if .}}
 <div class="links">
   {{range .}}
-  <a class="link-row" href="/admin/trainings/{{.ID}}">
+  <a class="link-row{{if .Selected}} active{{end}}" href="{{.Href}}">
     <span>
       <span class="link-title">{{.Name}}</span>
-      <span class="link-meta">{{.Duration}} · avg {{.Avg}} · max {{.Max}} · {{.Samples}} samples</span>
+      <span class="link-meta">{{.Started}} · {{.Duration}}</span>
     </span>
-    <span class="link-meta">{{if .Deleted}}{{.Deleted}}{{else}}Kept{{end}}</span>
   </a>
   {{end}}
 </div>

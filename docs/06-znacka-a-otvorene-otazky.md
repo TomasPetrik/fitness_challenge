@@ -1,6 +1,6 @@
 # Značka a otvorené otázky
 
-Toto nie sú rozhodnutia. Sú to veci, ktoré report výslovne necháva otvorené. Pri stavbe appky sa nemajú doplniť ako fakty.
+Toto nie sú rozhodnutia. Sú to veci, ktoré ostávajú otvorené. Pri stavbe sa nemajú doplniť ako fakty. Čo už do prvej verzie nepatrí, je v [01-vizia-a-produkty.md](01-vizia-a-produkty.md). Tep a sľub podpory zariadení sú v [04-aplikacia.md](04-aplikacia.md).
 
 ## Značka Fitness Challenge
 
@@ -14,16 +14,14 @@ Jeho vlastná domnienka:
 
 Zároveň hovorí, že to treba zistiť, lebo to značka byť môže. Kým sa neoveria podmienky a ochrana názvu, texty nemajú tvrdiť, že produkt je oficiálna súťaž, oficiálna metóda ani vlastný šampionát.
 
-Čo overiť, než sa názov použije v storoch, v doméne a v marketingu:
+Čo overiť, než sa názov použije v storoch a v marketingu:
 
 - či je „Fitness Challenge“ chránená značka a v ktorých krajinách,
 - či existujú podmienky použitia názvu, formátu alebo štandardov,
 - ako odlíšiť vlastnú tréningovú appku od organizátora súťaže,
 - či Speed Fit je súčasť toho istého názvu, alebo samostatný názov s rovnakým rizikom.
 
-## Zariadenia na tep
-
-Garmin a Polar sú príklady, nie sľub podpory. Treba vyskúšať, či sa dajú pripojiť a či appka vie ich tep zobraziť.
+Doména `vorkaut.com` názov Fitness Challenge neobsahuje. Overenie značky ju neblokuje. Blokuje vety, ktoré produkt vydávajú za oficiálnu súťaž alebo oficiálnu metódu. Podrobnosti o doméne sú v [plan.md](plan.md).
 
 ## Zdieľanie výsledkov
 
@@ -42,7 +40,10 @@ Supplementy a opasky: skôr nie predaj. Možno odporúčanie, aké vybavenie je 
 - Texty štandardov prevedenia, ak sa majú v PDF líšiť od toho, čo už je v appke.
 - Presný obsah EMOM, vrátane poslednej série.
 - Ktoré cviky idú do active movement a v akom poradí.
-- FAQ. Smer je známy (ťažký, komplexný tréning, výkon a postava, kontakt kvôli súťažiam), otázky nie.
+- FAQ. Smer je v `01`, otázky nie.
 - Oficiálny názov cviku, ktorý prepis zachytil ako „agličáky“.
+- Ktoré programy sú samostatné produkty a čo stoja.
+- Či kupujúci staršej verzie neskôr dostane novšiu.
+- Právne texty: súkromie, podmienky, vrátenie platby.
 
 Intervaly, silový týždeň, postup simulácie a príklady na 2, 4 a 6 mesiacov sú zapísané v [03-treningovy-system.md](03-treningovy-system.md) a [07-priklady-planov.md](07-priklady-planov.md).

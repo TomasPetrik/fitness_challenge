@@ -2,6 +2,7 @@ package admin
 
 import (
 	"bytes"
+	"context"
 	"database/sql"
 	"encoding/json"
 	"fmt"
@@ -103,7 +104,87 @@ func (h *Handler) Accounts(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) AccountDetail(w http.ResponseWriter, r *http.Request) {
-	id := r.PathValue("id")
+	h.renderAccount(w, r, r.PathValue("id"), "", "")
+}
+
+func (h *Handler) AccountDevice(w http.ResponseWriter, r *http.Request) {
+	h.renderAccount(w, r, r.PathValue("id"), r.PathValue("deviceID"), "")
+}
+
+func (h *Handler) AccountDeviceTraining(w http.ResponseWriter, r *http.Request) {
+	h.renderAccount(w, r, r.PathValue("id"), r.PathValue("deviceID"), r.PathValue("trainingID"))
+}
+
+func (h *Handler) AccountTraining(w http.ResponseWriter, r *http.Request) {
+	h.renderAccount(w, r, r.PathValue("id"), "", r.PathValue("trainingID"))
+}
+
+func (h *Handler) Devices(w http.ResponseWriter, r *http.Request) {
+	list, err := h.listDevices()
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	_ = h.Tmpl.ExecuteTemplate(w, "devices.html", map[string]any{
+		"Devices": list, "SelectedID": "",
+	})
+}
+
+func (h *Handler) DeviceDetail(w http.ResponseWriter, r *http.Request) {
+	h.renderDevice(w, r, r.PathValue("id"), "")
+}
+
+func (h *Handler) DeviceTraining(w http.ResponseWriter, r *http.Request) {
+	h.renderDevice(w, r, r.PathValue("id"), r.PathValue("trainingID"))
+}
+
+func (h *Handler) TrainingDetail(w http.ResponseWriter, r *http.Request) {
+	item, _, err := h.training(r.PathValue("id"))
+	if err == sql.ErrNoRows {
+		http.NotFound(w, r)
+		return
+	}
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	http.Redirect(w, r, "/admin/devices/"+item.DeviceID+"/trainings/"+item.ID, http.StatusSeeOther)
+}
+
+func (h *Handler) renderDevice(w http.ResponseWriter, r *http.Request, id, trainingID string) {
+	list, err := h.listDevices()
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	pane, err := h.devicePaneData(r.Context(), id, "/admin/devices/"+id+"/trainings", trainingID)
+	if err == sql.ErrNoRows {
+		http.NotFound(w, r)
+		return
+	}
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	data := map[string]any{
+		"Devices": list, "SelectedID": id,
+		"Selected": pane["Selected"], "Onboarding": pane["Onboarding"],
+		"Settings": pane["Settings"], "Trainings": pane["Trainings"],
+	}
+	if trainingID != "" {
+		if err := h.attachTraining(r.Context(), data, trainingID, id, "/admin/devices/"+id); err != nil {
+			if err == sql.ErrNoRows {
+				http.NotFound(w, r)
+				return
+			}
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+	}
+	_ = h.Tmpl.ExecuteTemplate(w, "devices.html", data)
+}
+
+func (h *Handler) renderAccount(w http.ResponseWriter, r *http.Request, id, deviceID, trainingID string) {
 	list, err := h.listAccounts()
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
@@ -123,89 +204,143 @@ func (h *Handler) AccountDetail(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
+	if deviceID != "" && !ownsDevice(devices, deviceID) {
+		http.NotFound(w, r)
+		return
+	}
 	trainings, err := h.trainingsForAccount(id)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
-	_ = h.Tmpl.ExecuteTemplate(w, "accounts.html", map[string]any{
+	if trainingID != "" {
+		ok, err := h.trainingBelongsToAccount(trainingID, id)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		if !ok {
+			http.NotFound(w, r)
+			return
+		}
+	}
+	data := map[string]any{
 		"Accounts": list, "SelectedID": id, "Selected": account,
-		"Devices": devices, "Trainings": trainings,
-	})
+		"Devices":   markDevices(devices, "/admin/accounts/"+id+"/devices", deviceID),
+		"Trainings": markTrainings(trainings, "/admin/accounts/"+id+"/trainings", trainingID),
+	}
+	if deviceID != "" {
+		pane, err := h.devicePaneData(r.Context(), deviceID, "/admin/accounts/"+id+"/devices/"+deviceID+"/trainings", trainingID)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		data["DevicePane"] = pane
+	}
+	if trainingID != "" {
+		deviceHref := "/admin/accounts/" + id + "/devices/" + deviceID
+		if err := h.attachTraining(r.Context(), data, trainingID, deviceID, deviceHref); err != nil {
+			if err == sql.ErrNoRows {
+				http.NotFound(w, r)
+				return
+			}
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		if deviceID == "" {
+			if item, ok := data["Training"].(trainingView); ok {
+				data["DeviceHref"] = "/admin/accounts/" + id + "/devices/" + item.DeviceID
+			}
+		}
+	}
+	_ = h.Tmpl.ExecuteTemplate(w, "accounts.html", data)
 }
 
-func (h *Handler) Devices(w http.ResponseWriter, r *http.Request) {
-	list, err := h.listDevices()
+func (h *Handler) devicePaneData(ctx context.Context, deviceID, trainingBase, trainingID string) (map[string]any, error) {
+	device, err := h.device(deviceID)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
-		return
+		return nil, err
 	}
-	_ = h.Tmpl.ExecuteTemplate(w, "devices.html", map[string]any{
-		"Devices": list, "SelectedID": "",
-	})
+	trainings, err := h.trainingsForDevice(deviceID)
+	if err != nil {
+		return nil, err
+	}
+	profile, err := h.onboarding(ctx, deviceID)
+	if err != nil {
+		return nil, err
+	}
+	stored, saved, err := (&devicestate.Service{DB: h.DB}).LoadSettings(ctx, deviceID)
+	if err != nil {
+		return nil, err
+	}
+	return map[string]any{
+		"Selected": device, "Onboarding": profile, "Settings": settingsFrom(stored, saved),
+		"Trainings": markTrainings(trainings, trainingBase, trainingID),
+		"Narrow":    trainingID != "",
+	}, nil
 }
 
-func (h *Handler) DeviceDetail(w http.ResponseWriter, r *http.Request) {
-	id := r.PathValue("id")
-	list, err := h.listDevices()
+func (h *Handler) attachTraining(ctx context.Context, data map[string]any, trainingID, deviceID, deviceHref string) error {
+	item, chart, err := h.training(trainingID)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
-		return
+		return err
 	}
-	device, err := h.device(id)
-	if err == sql.ErrNoRows {
-		http.NotFound(w, r)
-		return
+	if deviceID != "" && item.DeviceID != deviceID {
+		return sql.ErrNoRows
 	}
+	profile, err := h.onboarding(ctx, item.DeviceID)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
-		return
-	}
-	trainings, err := h.trainingsForDevice(id)
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
-		return
-	}
-	profile, err := h.onboarding(r.Context(), id)
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
-		return
-	}
-	stored, saved, err := (&devicestate.Service{DB: h.DB}).LoadSettings(r.Context(), id)
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
-		return
-	}
-	_ = h.Tmpl.ExecuteTemplate(w, "devices.html", map[string]any{
-		"Devices": list, "SelectedID": id, "Selected": device,
-		"Onboarding": profile, "Settings": settingsFrom(stored, saved), "Trainings": trainings,
-	})
-}
-
-func (h *Handler) TrainingDetail(w http.ResponseWriter, r *http.Request) {
-	item, chart, err := h.training(r.PathValue("id"))
-	if err == sql.ErrNoRows {
-		http.NotFound(w, r)
-		return
-	}
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
-		return
-	}
-	profile, err := h.onboarding(r.Context(), item.DeviceID)
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
-		return
+		return err
 	}
 	zones, err := profile.zonesJSON()
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
-		return
+		return err
 	}
-	_ = h.Tmpl.ExecuteTemplate(w, "training.html", map[string]any{
-		"Training": item, "HasSamples": chart != "", "Chart": chart,
-		"Onboarding": profile, "Zones": zones,
-	})
+	data["Training"] = item
+	data["HasSamples"] = chart != ""
+	data["Chart"] = chart
+	data["Zones"] = zones
+	data["Onboarding"] = profile
+	data["DeviceHref"] = deviceHref
+	return nil
+}
+
+func (h *Handler) trainingBelongsToAccount(trainingID, accountID string) (bool, error) {
+	var one int
+	err := h.DB.QueryRow(`
+		SELECT 1 FROM trainings t
+		WHERE t.id = ? AND (
+			t.account_id = ? OR t.device_id IN (SELECT id FROM devices WHERE account_id = ?)
+		)`, trainingID, accountID, accountID).Scan(&one)
+	if err == sql.ErrNoRows {
+		return false, nil
+	}
+	return err == nil, err
+}
+
+func ownsDevice(devices []deviceView, deviceID string) bool {
+	for _, item := range devices {
+		if item.ID == deviceID {
+			return true
+		}
+	}
+	return false
+}
+
+func markDevices(items []deviceView, base, selected string) []deviceView {
+	for i := range items {
+		items[i].Href = base + "/" + items[i].ID
+		items[i].Selected = items[i].ID == selected
+	}
+	return items
+}
+
+func markTrainings(items []trainingView, base, selected string) []trainingView {
+	for i := range items {
+		items[i].Href = base + "/" + items[i].ID
+		items[i].Selected = items[i].ID == selected && selected != ""
+	}
+	return items
 }
 
 func (h *Handler) AppVersionsGet(w http.ResponseWriter, r *http.Request) {
@@ -278,12 +413,16 @@ type accountView struct {
 type deviceView struct {
 	ID, InstallationID, Environment, AccountID, Platform, Label, OS, Version, Status, LastSeen, Created string
 	Trainings                                                                                           int
+	Href                                                                                                string
+	Selected                                                                                            bool
 }
 
 type trainingView struct {
 	ID, ClientID, DeviceID, AccountID, Name, Started, Ended, Duration, Deleted string
 	Avg, Max, Samples                                                          string
 	SampleTotal                                                                int
+	Href                                                                       string
+	Selected                                                                   bool
 }
 
 // heartRateChart is the payload for the same summary chart the app paints
@@ -603,7 +742,7 @@ func formatTime(value time.Time) string {
 	if value.IsZero() {
 		return "—"
 	}
-	return value.UTC().Format("2006-01-02 15:04") + " UTC"
+	return value.UTC().Format("02.01.2006 15:04")
 }
 
 func formatNullTime(value sql.NullTime) string {

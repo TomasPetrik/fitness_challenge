@@ -1,21 +1,25 @@
 # Fitness Challenge — poznámky k produktu
 
-Zdroj: hlasový report o vlastnej appke a webe. Štruktúrované súbory sú pracovný podklad na neskorší návrh systému. Pôvodný prepis je v [`prepis-zdroj.md`](prepis-zdroj.md) a nič z neho sa sem nedopĺňalo naslepo.
+Zdroj produktových poznámok je hlasový report. Pôvodný prepis je v [`prepis-zdroj.md`](prepis-zdroj.md) a nič z neho sa sem nedopĺňalo naslepo. Každá vec má jedno miesto. Odkaz vedie naň, text sa neopakuje.
 
 | Súbor | Čo v ňom je |
 | --- | --- |
-| [01-vizia-a-produkty.md](01-vizia-a-produkty.md) | Kto to robí, čo sa predáva, čo do systému patrí a čo nie |
-| [02-discipliny.md](02-discipliny.md) | Fitness Challenge Individual (Gold, Silver, Bronze) a Individual Speed Fit |
+| [01-vizia-a-produkty.md](01-vizia-a-produkty.md) | Kto to robí, dva produkty, čo je v prvej verzii a ako to hovoriť |
+| [02-discipliny.md](02-discipliny.md) | Fitness Challenge Individual a Individual Speed Fit |
 | [03-treningovy-system.md](03-treningovy-system.md) | Ako často testovať a štyri typy tréningu okolo testu |
-| [04-aplikacia.md](04-aplikacia.md) | Čo má mobilná appka a hodinky robiť počas tréningu a čo prežije preinštalovanie |
-| [05-web-a-pdf-plany.md](05-web-a-pdf-plany.md) | Web, jednorazový plán a čo má byť v PDF oproti appke |
-| [06-znacka-a-otvorene-otazky.md](06-znacka-a-otvorene-otazky.md) | Značka Fitness Challenge a veci, ktoré ešte nie sú rozhodnuté |
-| [07-priklady-planov.md](07-priklady-planov.md) | Tabuľky prípravy na 2, 4 a 6 mesiacov, podklad pre PDF |
+| [04-aplikacia.md](04-aplikacia.md) | Čo robí telefón a hodinky, tep a čo prežije preinštalovanie |
+| [05-web-a-pdf-plany.md](05-web-a-pdf-plany.md) | Jednorazový nákup a čo je v PDF oproti appke |
+| [06-znacka-a-otvorene-otazky.md](06-znacka-a-otvorene-otazky.md) | Značka a veci, ktoré ešte nie sú rozhodnuté |
+| [07-priklady-planov.md](07-priklady-planov.md) | Tabuľky prípravy na 2, 4 a 6 mesiacov |
+| [plan.md](plan.md) | Celkový plán stavby, bežiaci systém a čo staršie plány neplatí |
+| [web/obsah-stranky.md](web/obsah-stranky.md) | Text, farby a skladba verejnej stránky |
+| [app/3_bluetooth_hearh_rate_belt.md](app/3_bluetooth_hearh_rate_belt.md) | Implementácia hrudného pásu |
+| [app/flutter_senior_developer_code_standards.md](app/flutter_senior_developer_code_standards.md) | Pravidlá Flutter kódu |
 | [prepis-zdroj.md](prepis-zdroj.md) | Doslovný prepis |
 
-## Ako to čítať neskôr
+## Ako to čítať
 
-Najprv vízia a disciplíny, potom tréningový systém, potom appka a PDF. Otvorené otázky sú zámerne oddelené, aby sa pri stavbe appky nezobrali ako hotové rozhodnutia.
+Najprv vízia a disciplíny, potom tréningový systém, potom appka a PDF. Otvorené otázky sú oddelené, aby sa pri stavbe nezobrali ako hotové rozhodnutia. Plán stavby je až potom. Tabuľky v `07` sa nemenia, keď sa upravuje plán stavby.
 
 ## Čo prepis pokazil a ako je to v poznámkach
 

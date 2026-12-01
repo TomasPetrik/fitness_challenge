@@ -25,17 +25,11 @@ Trvanie plnej verzie je **22 minút**: 6 × 2 minúty práce a 5 × 2 minúty pr
 | Silver | 6 cvikov, ľahších oproti Gold. |
 | Bronze | 6 cvikov, ešte ľahších oproti Silver. |
 
-Konkrétne názvy cvikov, záťaže, štandardy prevedenia a rozdiely medzi úrovňami v tomto reporte nie sú. V appke aj v PDF majú byť vysvetlené všetky cviky a štandardy Gold, Silver a Bronze.
+Názvy cvikov v príprave, nohy v zostave a rozdiely záťaže medzi úrovňami sú v [03-treningovy-system.md](03-treningovy-system.md). Štandardy prevedenia, ak sa majú v PDF líšiť od appky, sú otvorené v [06-znacka-a-otvorene-otazky.md](06-znacka-a-otvorene-otazky.md).
 
-### Ako sa k plným dvom minútam dopracovať
+### Príprava
 
-Plné dvojminútovky sa nemajú robiť stále. Sú príliš ťažké na to, aby boli jediný režim.
-
-Príprava mení dve veci: počet cvikov (najprv 3 zo 6, potom 4, 5 a nakoniec 6) a dĺžku úseku. Štart je 1:00 práce a 1:00 oddychu. Obe čísla potom rastú po 5 sekundách až po 2:00 / 2:00. Pri šiestich cvikoch trvá 1:00 / 1:00 **11 minút** a 2:00 / 2:00 **22 minút**. Pri troch cvikoch trvá 1:00 / 1:00 **5 minút**.
-
-Konkrétny postup, nožné cviky a tabuľky na 2, 4 a 6 mesiacov sú v [03-treningovy-system.md](03-treningovy-system.md) a [07-priklady-planov.md](07-priklady-planov.md).
-
-Appka má tento postup zohľadniť. Timer ukazuje práve bežiaci cvik aj pauzu. Nie je to len stopky na plných 22 minút.
+Plné dvojminútovky sa nemajú robiť stále. Príprava mení počet cvikov a dĺžku úseku. Postup, cyklus a tabuľky sú v [03-treningovy-system.md](03-treningovy-system.md) a [07-priklady-planov.md](07-priklady-planov.md).
 
 ## 2. Individual Speed Fit
 

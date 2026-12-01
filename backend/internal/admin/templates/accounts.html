@@ -1,6 +1,12 @@
 {{template "header" .}}
-<div class="split">
-  <aside class="column">
+<nav class="crumb" aria-label="Path">
+  {{if .Selected}}<a href="/admin/accounts">Accounts</a>{{else}}<span>Accounts</span>{{end}}
+  {{if .Selected}}{{if or .DevicePane .Training}}<a href="/admin/accounts/{{.Selected.ID}}">{{if .Selected.Name}}{{.Selected.Name}}{{else}}Account{{end}}</a>{{else}}<span>{{if .Selected.Name}}{{.Selected.Name}}{{else}}Account{{end}}</span>{{end}}{{end}}
+  {{if .DevicePane}}{{if .Training}}<a href="/admin/accounts/{{.Selected.ID}}/devices/{{.DevicePane.Selected.ID}}">{{.DevicePane.Selected.Label}}</a>{{else}}<span>{{.DevicePane.Selected.Label}}</span>{{end}}{{end}}
+  {{if .Training}}<span>{{.Training.Name}}</span>{{end}}
+</nav>
+<div class="drill{{if and .DevicePane .Training}} deep{{else if or .DevicePane .Training}} with-detail{{end}}">
+  <aside class="column list">
     <h1>Accounts</h1>
     <p class="page-intro">Created in the app. Empty until someone signs up.</p>
     <div class="stack tight">
@@ -15,30 +21,78 @@
       {{end}}
     </div>
   </aside>
-  <section class="column">
-    {{if .Selected}}
-    <div class="stack">
-      <div class="card">
+  {{if .Selected}}
+  <section class="column {{if or .DevicePane .Training}}rail{{else}}pane{{end}}">
+    <div class="stack flush">
+      {{if or .DevicePane .Training}}
+      <div class="card compact">
+        {{if .DevicePane}}
+        <h2>Devices</h2>
+        {{template "device-list" .Devices}}
+        {{else}}
+        <h2>Trainings</h2>
+        {{template "training-list" .Trainings}}
+        {{end}}
+      </div>
+      <details class="fold">
+        <summary>Account details</summary>
+        <div class="fold-body">
+          {{template "account-facts" .}}
+          {{if .DevicePane}}
+          <div class="card compact">
+            <h2>Training history</h2>
+            {{template "training-list" .Trainings}}
+          </div>
+          {{else}}
+          <div class="card compact">
+            <h2>Devices</h2>
+            {{template "device-list" .Devices}}
+          </div>
+          {{end}}
+        </div>
+      </details>
+      {{else}}
+      <div class="detail-title">
         <h2>{{if .Selected.Name}}{{.Selected.Name}}{{else}}Account{{end}}</h2>
         <p class="card-lead">{{.Selected.Email}} · {{.Selected.Status}}</p>
-        <dl class="rows">
-          <div class="row"><dt>Created</dt><dd>{{.Selected.Created}}</dd></div>
-          <div class="row"><dt>Devices</dt><dd>{{.Selected.Devices}}</dd></div>
-          <div class="row"><dt>Trainings</dt><dd>{{.Selected.Trainings}}</dd></div>
-        </dl>
       </div>
-      <div class="card">
+      {{template "account-facts" .}}
+      <div class="card compact">
         <h2>Devices</h2>
         {{template "device-list" .Devices}}
       </div>
-      <div class="card">
+      <div class="card compact">
         <h2>Training history</h2>
         {{template "training-list" .Trainings}}
       </div>
+      {{end}}
     </div>
-    {{else}}
-    <div class="card"><div class="empty-detail"><strong>Select an account</strong><span>Training history for that person is listed on the right.</span></div></div>
-    {{end}}
   </section>
+  {{else}}
+  <section class="column pane">
+    <div class="card"><div class="empty-detail"><strong>Select an account</strong><span>Training history for that person is listed on the right.</span></div></div>
+  </section>
+  {{end}}
+  {{if .DevicePane}}
+  <section class="column {{if .DevicePane.Narrow}}rail{{else}}pane{{end}}">
+    {{template "device-pane" .DevicePane}}
+  </section>
+  {{end}}
+  {{if .Training}}
+  <section class="column pane">
+    {{template "training-pane" .}}
+  </section>
+  {{end}}
 </div>
 {{template "footer" .}}
+
+{{define "account-facts"}}
+<div class="card compact">
+  <h2>Account</h2>
+  <dl class="facts">
+    <div><dt>Created</dt><dd>{{.Selected.Created}}</dd></div>
+    <div><dt>Devices</dt><dd>{{.Selected.Devices}}</dd></div>
+    <div class="wide"><dt>Trainings</dt><dd>{{.Selected.Trainings}}</dd></div>
+  </dl>
+</div>
+{{end}}

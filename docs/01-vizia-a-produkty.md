@@ -7,47 +7,27 @@ Vlastná appka a k nej web. Zameranie je fitness, konkrétne Fitness Challenge a
 - Autor je Slovák.
 - Vo Fitness Challenge získal tri tituly majstra sveta a stanovil tri svetové rekordy.
 - Dva tituly sú individuálne, jeden je v páre muž–žena s Elenou Masarykovou zo Slovenska.
-- V Individual Speed Fit vytvoril svetový rekord 2026 v Santa Susanna v Španielsku: **1:01.98**.
+- Rekord v Individual Speed Fit je pri trati v [02-discipliny.md](02-discipliny.md).
 
 Páry a tímy sa v produkte neriešia. Všetko v appke je individuálne. Vlastné výsledky v páre sú súčasťou predstavenia autora, nie funkcií appky.
 
 ## Dva produkty
 
-### Web
+Web predáva tréningový plán. Človek ho jednorazovo zaplatí a stiahne. Čo je v súbore a čo ostáva v appke, je v [05-web-a-pdf-plany.md](05-web-a-pdf-plany.md).
 
-Ľudia prídu, jednorazovo zaplatia, stiahnu si tréningový plán a podľa neho trénujú.
-
-### Mobilná appka
-
-Podľa stiahnutých plánov sa v nej trénuje:
-
-- zobrazujú sa cvičenia,
-- beží timer,
-- zapisujú sa opakovania a výkony,
-- sleduje sa progres,
-- dá sa pripojiť snímač srdcového tepu.
-
-Ten istý tréning, cvik, timer a tep, beží aj na hodinkách, so senzorom hodiniek alebo s pripojeným hrudným pásom.
-
-Web vysvetľuje a predáva plán. Appka je miesto, kde sa podľa plánu reálne cvičí a meria.
+Appka je miesto, kde sa podľa plánu cvičí a meria, na telefóne aj na hodinkách. Správanie je v [04-aplikacia.md](04-aplikacia.md).
 
 ## Čo je v prvej verzii hlavné
 
-Dve individuálne kategórie:
+Dve individuálne kategórie z [02-discipliny.md](02-discipliny.md): Fitness Challenge (Gold, Silver, Bronze) a Individual Speed Fit.
 
-1. **Fitness Challenge** — silovo-vytrvalostný test, úrovne Gold, Silver, Bronze.
-2. **Individual Speed Fit** — rýchlostný test na troch stanovištiach.
+Okolo nich je tréning, ktorým sa k testu človek dopracuje. Systém je v [03-treningovy-system.md](03-treningovy-system.md), tabuľky v [07-priklady-planov.md](07-priklady-planov.md).
 
-Okolo nich je tréning, ktorým sa k testu človek dopracuje: sila, EMOM, simulácia súťaže a ľahší blok (kardio, intervaly, mobilita).
+Na tom istom telefóne prežije preinštalovanie história tréningov, onboarding a používateľské nastavenia. Podrobnosti sú v `04`.
 
-Na tom istom telefóne prežije preinštalovanie appky história tréningov, onboarding a používateľské nastavenia. Načítajú sa zo servera. Podrobnosti sú v [04-aplikacia.md](04-aplikacia.md).
+## Čo do prvej verzie nepatrí
 
-## Čo do toho zatiaľ nepatrí
-
-- Páry a tímy.
-- Samostatná kategória kalisteniky alebo všeobecného cvičenia. Nemiešať štýly. Appka má ostať o Fitness Challenge.
-- Predaj supplementov a opaskov. Skôr odporúčanie podporovaného vybavenia, a aj to je otvorené.
-- Zdieľanie výsledkov. Možno neskôr, zatiaľ nie je isté, či to má zmysel.
+Páry a tímy ako produkt. Ďalšie kategórie, predaj doplnkov a zdieľanie výsledkov. Čo je na nich otvorené, je v [06-znacka-a-otvorene-otazky.md](06-znacka-a-otvorene-otazky.md).
 
 ## Ako sa to má prezentovať
 
@@ -57,4 +37,4 @@ Text na webe a v appke má hovoriť toto:
 - Výsledok má byť výnimočná výkonnosť a postava.
 - Kto má záujem o súťaže, nech autora kontaktuje. Autor poradí, kde sa zapísať.
 
-Presné znenie, FAQ a tón ešte nie sú napísané. Smer je daný.
+Presné znenie a FAQ ešte nie sú napísané. Smer je daný. Značka a vety, ktoré sa zatiaľ nesmú povedať, sú v `06`.
