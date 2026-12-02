@@ -167,10 +167,10 @@ Scenáre, zatiaľ cez API, kým nie sú obrazovky:
 
 Majiteľ nastaví katalóg bez zmeny kódu. Verejná stránka zatiaľ nepredáva.
 
-- [ ] Stránky v konzole na vytvorenie produktu, úpravu názvu a opisu, nastavenie ceny v EUR, zverejnenie a skrytie.
-- [ ] Nahrať PDF plánu do úložiska mimo `/var/www/vorkaut`. Verejná stránka tú cestu neprečíta.
-- [ ] `GET /api/v1/products` vráti aktívne produkty a cenu z databázy.
-- [ ] Záznam v audite pri každej zmene ceny a zverejnenia.
+- [x] Stránky v konzole na vytvorenie produktu, úpravu názvu a opisu, nastavenie ceny v EUR, zverejnenie a skrytie.
+- [x] Nahrať PDF plánu do úložiska mimo `/var/www/vorkaut`. Verejná stránka tú cestu neprečíta.
+- [x] `GET /api/v1/products` vráti aktívne produkty a cenu z databázy.
+- [x] Záznam v audite pri každej zmene ceny a zverejnenia.
 
 Scenáre:
 

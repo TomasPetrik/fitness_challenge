@@ -1,0 +1,51 @@
+{{template "header" .}}
+<div class="split">
+  <aside class="column">
+    <h1>Programs</h1>
+    <p class="page-intro">Website training plans. The public list shows published ones only.</p>
+    <div class="stack tight">
+      <a class="record{{if not .Selected}} active{{end}}" href="/admin/products">
+        <div class="name">New program</div>
+      </a>
+      {{range .Products}}
+      <a class="record{{if and $.Selected (eq $.Selected.ID .ID)}} active{{end}}" href="/admin/products/{{.ID}}">
+        <div class="eyebrow">{{if .Active}}Published{{else}}Hidden{{end}}{{if .IncludesPremium}} · includes premium{{end}}</div>
+        <div class="name">{{.Name}}</div>
+        <div class="meta">{{.Currency}} {{.PriceLabel}}{{if .PDFPath}} · PDF{{end}}</div>
+      </a>
+      {{else}}
+      <div class="card"><div class="empty-detail"><strong>No programs yet</strong><span>Create one to set its price.</span></div></div>
+      {{end}}
+    </div>
+  </aside>
+  <section class="column">
+    <div class="card">
+      {{if .Selected}}
+      <h2>{{.Selected.Name}}</h2>
+      <form method="post" action="/admin/products/{{.Selected.ID}}" enctype="multipart/form-data">
+      {{else}}
+      <h2>New program</h2>
+      <form method="post" action="/admin/products" enctype="multipart/form-data">
+      {{end}}
+        <input type="hidden" name="csrf" value="{{.CSRF}}">
+        <label>Name
+          <input name="name" required maxlength="200" value="{{if .Selected}}{{.Selected.Name}}{{end}}">
+        </label>
+        <label>Description
+          <textarea name="description" rows="4">{{if .Selected}}{{.Selected.Description}}{{end}}</textarea>
+        </label>
+        <label>Price in EUR
+          <input name="price" required inputmode="decimal" placeholder="29.00" value="{{.Price}}">
+        </label>
+        <label class="check"><input type="checkbox" name="includes_premium" value="1" {{if and .Selected .Selected.IncludesPremium}}checked{{end}}> This plan includes Premium in the app</label>
+        <label class="check"><input type="checkbox" name="is_active" value="1" {{if and .Selected .Selected.Active}}checked{{end}}> Published</label>
+        <label>PDF plan
+          <input name="pdf" type="file" accept="application/pdf,.pdf">
+        </label>
+        {{if and .Selected .Selected.PDFPath}}<p class="card-lead">A PDF is stored. It is not on the public website.</p>{{end}}
+        <button type="submit">Save</button>
+      </form>
+    </div>
+  </section>
+</div>
+{{template "footer" .}}

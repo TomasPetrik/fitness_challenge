@@ -25,6 +25,7 @@ type Config struct {
 	EmailFrom       string
 	EmailFromName   string
 	EmailReplyTo    string
+	ProgramsDir     string
 }
 
 func Load() (Config, error) {
@@ -61,6 +62,7 @@ func Load() (Config, error) {
 	cfg.EmailFrom = getenv("EMAIL_FROM_ADDRESS", "verification@vorkaut.com")
 	cfg.EmailFromName = getenv("EMAIL_FROM_NAME", "Vorkaut")
 	cfg.EmailReplyTo = os.Getenv("EMAIL_REPLY_TO")
+	cfg.ProgramsDir = getenv("PROGRAMS_DIR", "/var/lib/fch-api/programs")
 	return cfg, nil
 }
 

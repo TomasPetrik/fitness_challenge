@@ -14,6 +14,7 @@ import (
 
 	"fitness_challenge/backend/internal/accesspreview"
 	"fitness_challenge/backend/internal/appupdate"
+	"fitness_challenge/backend/internal/catalog"
 	"fitness_challenge/backend/internal/devicestate"
 )
 
@@ -22,6 +23,7 @@ type Handler struct {
 	DB      *sql.DB
 	Updates *appupdate.Service
 	Access  *accesspreview.Service
+	Catalog *catalog.Service
 	Tmpl    *template.Template
 }
 
