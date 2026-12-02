@@ -107,18 +107,19 @@ Nie je to ešte nákup. Rozhoduje, či appka beží ako voľná, alebo ako verzi
 
 Jedna nová goose migrácia, `0012`. Existujúce tabuľky ostávajú, ako sú. Žiadne ukážkové ceny a žiadna zmena synchronizácie zariadenia.
 
-- [ ] Pridať `users` s jedinečným normalizovaným e-mailom, časom overenia, stavom a posledným prihlásením.
-- [ ] Pridať `customers` s jedinečným normalizovaným e-mailom a nulovateľným jedinečným `user_id`.
-- [ ] Pridať `user_profiles` pre meno a obrázok zákazníka. `device_profiles` ostáva profil športovca na telefóne.
-- [ ] Pridať `otp_challenges` s hashom kódu, účelom, počtom pokusov, expiráciou a časom spotrebovania.
-- [ ] Pridať `user_sessions` s SHA-256 hashom obnovovacieho tokenu, poľami zariadenia, expiráciou a zrušením.
-- [ ] Pridať `products` len pre PDF programy na webe: cena v najmenších jednotkách, mena, umiestnenie PDF a príznak aktivity. Produkty z obchodov nie sú riadky v tomto katalógu.
-- [ ] Pridať `orders` so zákazníkom, produktom, sumou, menou, referenciou poskytovateľa a stavom platby.
-- [ ] Pridať `entitlements` pre `purchased_program`, `premium` a `subscription`, zo zdrojov `gopay`, `apple`, `google` alebo `admin`. Objednávka cez GoPay môže vložiť `purchased_program` a `premium`. Predaj cez Apple alebo Google môže vložiť len `premium` alebo `subscription`.
-- [ ] Pridať `payment_events` s jedinečným identifikátorom udalosti poskytovateľa.
-- [ ] Pridať `audit_logs`.
-- [ ] Použiť `CHAR(36)` UUID v7, `DATETIME(6)`, InnoDB a tú istú znakovú sadu ako `0001_init.sql`.
-- [ ] Spustiť `migrate up` na spoločnej databáze a overiť goose verziu `0012`.
+- [x] Pridať `users` s jedinečným normalizovaným e-mailom, časom overenia, stavom, posledným prihlásením a hashom hesla.
+- [x] Pridať `customers` s jedinečným normalizovaným e-mailom a nulovateľným jedinečným `user_id`.
+- [x] Pridať `user_profiles` pre meno a obrázok zákazníka. `device_profiles` ostáva profil športovca na telefóne.
+- [x] Pridať `otp_challenges` s hashom kódu, účelom, počtom pokusov, expiráciou a časom spotrebovania.
+- [x] Pridať `user_sessions` s SHA-256 hashom obnovovacieho tokenu, rodinou tokenu, poľami zariadenia, expiráciou a zrušením.
+- [x] Pridať `password_resets` pre jednorazovú obnovu hesla.
+- [x] Pridať `products` len pre PDF programy na webe: cena v najmenších jednotkách, mena, umiestnenie PDF, príznak aktivity a príznak `includes_premium`. Produkty z obchodov nie sú riadky v tomto katalógu.
+- [x] Pridať `orders` so zákazníkom, produktom, sumou, menou, referenciou poskytovateľa a stavom platby.
+- [x] Pridať `entitlements` pre `purchased_program`, `premium` a `subscription`, zo zdrojov `gopay`, `apple`, `google` alebo `admin`. Premium z GoPay vznikne len pri produkte s `includes_premium`. Predaj cez Apple alebo Google zapisuje `premium` alebo `subscription`.
+- [x] Pridať `payment_events` s jedinečným identifikátorom udalosti poskytovateľa.
+- [x] Pridať `audit_logs`.
+- [x] Použiť `CHAR(36)` UUID v7, `DATETIME(6)`, InnoDB a tú istú znakovú sadu ako `0001_init.sql`.
+- [x] Spustiť `migrate up` na spoločnej databáze a overiť goose verziu `0012`.
 
 ## Fáza 3 — Účet e-mailom a heslom
 
