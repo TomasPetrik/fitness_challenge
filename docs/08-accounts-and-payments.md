@@ -383,7 +383,15 @@ E-mail, kým fáza 3 má poslať overovací kód alebo obnovu hesla. Všetko ide
 
 ## Neskôr — odomknutie v appke
 
-Nie je súčasť fáz 2–12. Stavia sa, keď paywall už vie zobraziť ponuku a server overí potvrdenie z obchodu.
+Nie je súčasť fáz 2–12. Stavia sa, keď paywall už vie zobraziť ponuku a server overí potvrdenie z obchodu. RevenueCat sa nepoužíva. Server sám overí nákup u Apple a u Google a zapíše oprávnenie.
+
+Pred prvým skutočným nákupom v appke sa v oboch obchodoch založia tri produkty. Ceny na paywalle sú len úvodné, kým ich obchody nevrátia.
+
+- Mesačne 7,99 €: automaticky obnovované predplatné.
+- Ročne 39 €: automaticky obnovované predplatné.
+- Lifetime 99 €: jednorazový nenakupovateľný produkt, nie predplatné.
+
+V App Store Connect pri aplikácii `com.petrixon.fch` a v Google Play Console pri tej istej aplikácii. Identifikátory produktov sa potom zapíšu do prostredia servera. Samotné nákupy PDF na webe cez GoPay tieto produkty nepotrebujú.
 
 - [ ] Predplatné Apple a jednorazové odomknutie Apple, overené serverom z potvrdenia obchodu.
 - [ ] Predplatné Google Play a jednorazové odomknutie Google Play, overené rovnako.
