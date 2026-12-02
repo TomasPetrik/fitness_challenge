@@ -3,6 +3,8 @@ package config
 import (
 	"fmt"
 	"os"
+	"strconv"
+	"time"
 )
 
 type Config struct {
@@ -11,6 +13,18 @@ type Config struct {
 	DatabaseDSN     string
 	PublicBaseURL   string
 	DeviceIDHMACKey []byte
+	JWTSecret       []byte
+	AccessTTL       time.Duration
+	RefreshTTL      time.Duration
+	OTPTTL          time.Duration
+	ResetTTL        time.Duration
+	OTPMaxAttempts  int
+	OTPCooldown     time.Duration
+	EmailProvider   string
+	EmailAPIKey     string
+	EmailFrom       string
+	EmailFromName   string
+	EmailReplyTo    string
 }
 
 func Load() (Config, error) {
@@ -32,7 +46,46 @@ func Load() (Config, error) {
 		return Config{}, fmt.Errorf("DATABASE_DSN is required")
 	}
 	cfg.DeviceIDHMACKey = []byte(key)
+	if secret := os.Getenv("JWT_ACCESS_SECRET"); secret != "" {
+		cfg.JWTSecret = []byte(secret)
+	}
+	cfg.AccessTTL = durationEnv("JWT_ACCESS_EXPIRATION", 15*time.Minute)
+	days := intEnv("REFRESH_TOKEN_EXPIRATION_DAYS", 30)
+	cfg.RefreshTTL = time.Duration(days) * 24 * time.Hour
+	cfg.OTPTTL = time.Duration(intEnv("OTP_EXPIRATION_MINUTES", 5)) * time.Minute
+	cfg.ResetTTL = 30 * time.Minute
+	cfg.OTPMaxAttempts = intEnv("OTP_MAX_ATTEMPTS", 5)
+	cfg.OTPCooldown = time.Duration(intEnv("OTP_RESEND_COOLDOWN_SECONDS", 60)) * time.Second
+	cfg.EmailProvider = getenv("EMAIL_PROVIDER", "log")
+	cfg.EmailAPIKey = os.Getenv("EMAIL_API_KEY")
+	cfg.EmailFrom = getenv("EMAIL_FROM_ADDRESS", "verification@vorkaut.com")
+	cfg.EmailFromName = getenv("EMAIL_FROM_NAME", "Vorkaut")
+	cfg.EmailReplyTo = os.Getenv("EMAIL_REPLY_TO")
 	return cfg, nil
+}
+
+func durationEnv(key string, fallback time.Duration) time.Duration {
+	raw := os.Getenv(key)
+	if raw == "" {
+		return fallback
+	}
+	parsed, err := time.ParseDuration(raw)
+	if err != nil || parsed <= 0 {
+		return fallback
+	}
+	return parsed
+}
+
+func intEnv(key string, fallback int) int {
+	raw := os.Getenv(key)
+	if raw == "" {
+		return fallback
+	}
+	parsed, err := strconv.Atoi(raw)
+	if err != nil || parsed <= 0 {
+		return fallback
+	}
+	return parsed
 }
 
 func getenv(key, fallback string) string {

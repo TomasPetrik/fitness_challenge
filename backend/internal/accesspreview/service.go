@@ -3,6 +3,7 @@ package accesspreview
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"net/http"
 	"strings"
@@ -81,14 +82,14 @@ func (s *Service) ForRequest(r *http.Request) string {
 }
 
 func (s *Service) SetDevice(ctx context.Context, id, mode string) error {
-	return s.setScope(ctx, `UPDATE devices SET access_mode = ? WHERE id = ?`, id, mode)
+	return s.setScope(ctx, `UPDATE devices SET access_mode = ? WHERE id = ?`, `SELECT 1 FROM devices WHERE id = ?`, id, mode)
 }
 
 func (s *Service) SetAccount(ctx context.Context, id, mode string) error {
-	return s.setScope(ctx, `UPDATE accounts SET access_mode = ? WHERE id = ?`, id, mode)
+	return s.setScope(ctx, `UPDATE accounts SET access_mode = ? WHERE id = ?`, `SELECT 1 FROM accounts WHERE id = ?`, id, mode)
 }
 
-func (s *Service) setScope(ctx context.Context, query, id, mode string) error {
+func (s *Service) setScope(ctx context.Context, update, exists, id, mode string) error {
 	var value any
 	if mode == "" || mode == "inherit" {
 		value = nil
@@ -99,7 +100,7 @@ func (s *Service) setScope(ctx context.Context, query, id, mode string) error {
 		}
 		value = parsed
 	}
-	result, err := s.DB.ExecContext(ctx, query, value, id)
+	result, err := s.DB.ExecContext(ctx, update, value, id)
 	if err != nil {
 		return err
 	}
@@ -107,10 +108,16 @@ func (s *Service) setScope(ctx context.Context, query, id, mode string) error {
 	if err != nil {
 		return err
 	}
-	if affected == 0 {
+	if affected > 0 {
+		return nil
+	}
+	// MySQL reports zero when the stored value is already the one being saved.
+	var one int
+	err = s.DB.QueryRowContext(ctx, exists, id).Scan(&one)
+	if errors.Is(err, sql.ErrNoRows) {
 		return sql.ErrNoRows
 	}
-	return nil
+	return err
 }
 
 func (s *Service) Mode() string {

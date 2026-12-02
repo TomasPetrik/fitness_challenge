@@ -249,21 +249,19 @@ abstract final class AppTheme {
         labelTextStyle: WidgetStateProperty.resolveWith((
           Set<WidgetState> states,
         ) {
-          final selected = states.contains(WidgetState.selected);
           return TextStyle(
             fontFamily: AppFonts.body,
             fontSize: 10,
             height: 14 / 10,
             fontWeight: FontWeight.w700,
             letterSpacing: 0.8,
-            color: selected ? palette.amber : palette.onSurfaceVariant,
+            color: _navigationBarColor(palette, states),
           );
         }),
         iconTheme: WidgetStateProperty.resolveWith((Set<WidgetState> states) {
-          final selected = states.contains(WidgetState.selected);
           return IconThemeData(
             size: 22,
-            color: selected ? palette.amber : palette.onSurfaceVariant,
+            color: _navigationBarColor(palette, states),
           );
         }),
       ),
@@ -276,6 +274,16 @@ abstract final class AppTheme {
       ),
     );
   }
+}
+
+Color _navigationBarColor(AppPalette palette, Set<WidgetState> states) {
+  if (states.contains(WidgetState.disabled)) {
+    return palette.onSurfaceVariant.withValues(alpha: 0.38);
+  }
+  if (states.contains(WidgetState.selected)) {
+    return palette.amber;
+  }
+  return palette.onSurfaceVariant;
 }
 
 TextTheme _textTheme(ColorScheme scheme) {

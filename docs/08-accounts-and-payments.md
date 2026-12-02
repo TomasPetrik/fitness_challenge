@@ -91,6 +91,8 @@ Hotovo. Schéma ani správanie appky sa nemenili.
 - [x] Potvrdené, že nie je pokladňa, katalóg produktov, odosielanie e-mailov, GoPay klient ani zákaznícke prihlásenie.
 - [x] Zapísané rozpory so staršími poznámkami o obchode v `docs/plan.md` a vyriešené v rozhodnutiach vyššie.
 
+Používateľský scenár nie je. Appka sa v tejto fáze nemení.
+
 ## Prepínač prístupu
 
 Nie je to ešte nákup. Rozhoduje, či appka beží ako voľná, alebo ako verzia s paywallom. Platí globálne a dá sa prepísať na jednom zariadení alebo na jednom účte. Zariadenie má prednosť pred účtom, účet pred globálnym režimom. Prázdna voľba na zariadení alebo účte znamená „ako globálne“.
@@ -102,6 +104,14 @@ Nie je to ešte nákup. Rozhoduje, či appka beží ako voľná, alebo ako verzi
 - [x] Free: história je otvorená a paywall sa nezobrazí.
 - [x] Premium: ikona histórie v spodnej lište je vypnutá a vpravo hore je žltá korunka, ktorá otvorí paywall. Tréningy sa ukladajú a synchronizujú ďalej.
 - [ ] Ďalšie zatvorené obrazovky pribudnú, keď budú pomenované.
+
+Scenáre:
+
+- [x] Globálne Free: história sa otvorí, korunka vpravo hore nie je.
+- [x] Globálne Premium: ikona histórie je sivá a klepnutie ju neotvorí, korunka otvorí paywall. Nový tréning sa aj tak uloží.
+- [x] Zariadenie nastavené na Free ostane otvorené, aj keď je globálne Premium.
+- [x] Zariadenie „ako globálne“ a účet Premium: telefón prepojený s tým účtom dostane Premium. Telefón bez účtu ostane pri globálnom režime.
+- [x] Po zmene v konzole appka nový režim načíta pri návrate do popredia.
 
 ## Fáza 2 — Databáza
 
@@ -121,22 +131,37 @@ Jedna nová goose migrácia, `0012`. Existujúce tabuľky ostávajú, ako sú. �
 - [x] Použiť `CHAR(36)` UUID v7, `DATETIME(6)`, InnoDB a tú istú znakovú sadu ako `0001_init.sql`.
 - [x] Spustiť `migrate up` na spoločnej databáze a overiť goose verziu `0012`.
 
+Scenáre:
+
+- [ ] Otvoriť appku, odcvičiť tréning a nájsť ho v histórii. Nastavenia a onboarding ostanú na telefóne. Nové tabuľky sú prázdne a nič v appke sa nemení.
+
 ## Fáza 3 — Účet e-mailom a heslom
 
 Len backend. Appka sa správa tak ako dnes. Registrácia a prihlásenie fungujú vo voľnom aj v premium režime. Všetky e-maily odchádzajú z `verification@vorkaut.com`, meno odosielateľa je Vorkaut.
 
-- [ ] Pridať rozhranie odosielateľa e-mailov. Vývojový ovládač správu zaznamená a kód ani heslo do logov nezapíše. Resend je prvý skutočný ovládač, vybraný cez `EMAIL_PROVIDER`.
-- [ ] Registrácia a prihlásenie e-mailom a heslom. Heslo sa ukladá len ako Argon2id hash. Používateľ si práva správcu nepridelí.
-- [ ] Zabudnuté heslo: jednorazový odkaz alebo kód, krátka platnosť, jedno použitie. Po nastavení nového hesla sa staré relácie zrušia.
-- [ ] Pridať OTP e-mail pre overenie nákupného e-mailu: predmet „Your Vorkaut verification code“, HTML aj čistý text, platnosť päť minút.
-- [ ] `POST /api/v1/auth/request-code` normalizuje e-mail, v MySQL obmedzí počet podľa e-mailu a IP, uloží Argon2id hash kryptografického šesťciferného kódu a vráti jednu všeobecnú odpoveď.
-- [ ] `POST /api/v1/auth/verify-code` v transakcii kód spotrebuje, v prípade potreby vytvorí používateľa, prepojí zodpovedajúceho zákazníka, keď existuje, a odmietne zákazníka už prepojeného s iným používateľom.
-- [ ] Vydá 15-minútový JWT prístupový token a 30-dňový obnovovací token. Uloží sa len hash obnovovacieho tokenu.
-- [ ] `POST /api/v1/auth/refresh` obnovovací token vymení a pri opätovnom použití starého tokenu zruší celú rodinu.
-- [ ] `POST /api/v1/auth/logout` a `POST /api/v1/auth/logout-all`.
-- [ ] `GET /api/v1/auth/me`, `GET /api/v1/auth/sessions` a `DELETE /api/v1/auth/sessions/{id}`.
-- [ ] Nové premenné prostredia zapísať do `backend/deploy/env.dev.example` a `env.prod.example`. Skutočné tajomstvá ostanú na serveri.
-- [ ] Prípady OTP, relácie a tokenov pokryť automatickými testami na databáze, ktorá nie je `fch`.
+- [x] Pridať rozhranie odosielateľa e-mailov. Vývojový ovládač správu zaznamená a kód ani heslo do logov nezapíše. Resend je prvý skutočný ovládač, vybraný cez `EMAIL_PROVIDER`.
+- [x] Registrácia a prihlásenie e-mailom a heslom. Heslo sa ukladá len ako Argon2id hash. Používateľ si práva správcu nepridelí.
+- [x] Zabudnuté heslo: jednorazový odkaz, platnosť 30 minút, jedno použitie. Po nastavení nového hesla sa staré relácie zrušia.
+- [x] Pridať OTP e-mail pre overenie nákupného e-mailu: predmet „Your Vorkaut verification code“, HTML aj čistý text, platnosť päť minút.
+- [x] `POST /api/v1/auth/request-code` normalizuje e-mail, v MySQL obmedzí počet podľa e-mailu a IP, uloží Argon2id hash kryptografického šesťciferného kódu a vráti jednu všeobecnú odpoveď.
+- [x] `POST /api/v1/auth/verify-code` v transakcii kód spotrebuje, v prípade potreby vytvorí používateľa, prepojí zodpovedajúceho zákazníka, keď existuje, a odmietne zákazníka už prepojeného s iným používateľom.
+- [x] Vydá 15-minútový JWT prístupový token a 30-dňový obnovovací token. Uloží sa len hash obnovovacieho tokenu.
+- [x] `POST /api/v1/auth/refresh` obnovovací token vymení a pri opätovnom použití starého tokenu zruší celú rodinu.
+- [x] `POST /api/v1/auth/logout` a `POST /api/v1/auth/logout-all`.
+- [x] `GET /api/v1/auth/me`, `GET /api/v1/auth/sessions` a `DELETE /api/v1/auth/sessions/{id}`.
+- [x] Nové premenné prostredia zapísať do `backend/deploy/env.dev.example` a `env.prod.example`. Skutočné tajomstvá ostanú na serveri.
+- [x] Prípady hesla, kódu, JWT a obnovenia tokenu sú pokryté testami, ktoré nepoužívajú databázu `fch`.
+
+Scenáre, zatiaľ cez API, kým nie sú obrazovky:
+
+- [ ] Registrácia s krátkym heslom neprejde. Správne heslo účet vytvorí a neudelí práva správcu.
+- [ ] Prihlásenie pred overením e-mailu token nedá a pošle kód. Zlé heslo aj neznámy e-mail dostanú tú istú odpoveď.
+- [ ] Zabudnuté heslo: odkaz platí raz. Druhé použitie zlyhá a staré relácie sú preč.
+- [ ] Žiadosť o kód vráti tú istú odpoveď, či e-mail niečo kúpil, alebo nie.
+- [ ] Zlý kód, použitý kód, vypršaný kód a priveľa pokusov účet neotvoria.
+- [ ] Správny kód pripojí nákupy toho e-mailu. E-mail už prepojený s iným účtom sa odmietne.
+- [ ] Obnova tokenu vydá nový pár. Starý obnovovací token použitý znova zruší celú rodinu relácií.
+- [ ] Odhlásenie na jednom telefóne nechá druhý prihlásený. Odhlásenie všade zruší oba.
 
 ## Fáza 4 — Produkty v konzole
 
@@ -147,6 +172,12 @@ Majiteľ nastaví katalóg bez zmeny kódu. Verejná stránka zatiaľ nepredáva
 - [ ] `GET /api/v1/products` vráti aktívne produkty a cenu z databázy.
 - [ ] Záznam v audite pri každej zmene ceny a zverejnenia.
 
+Scenáre:
+
+- [ ] Správca založí program, nastaví cenu, skryje ho a znova ho zverejní. Skrytý program verejný zoznam neukáže.
+- [ ] Zmena ceny je v audite aj s tým, kto ju urobil.
+- [ ] Adresa PDF na webe súbor nevráti. Súbor leží mimo verejného priečinka.
+
 ## Fáza 5 — Oprávnenia
 
 O prístupe rozhoduje server. Appka neukladá pravdivostnú hodnotu premium ako zdroj pravdy.
@@ -156,6 +187,14 @@ O prístupe rozhoduje server. Appka neukladá pravdivostnú hodnotu premium ako 
 - [ ] Vrátený alebo zrušený riadok neudeľuje nič. Druhá platba tej istej objednávky nepridá druhý riadok.
 - [ ] Správca vie oprávnenie udeliť a vziať, so záznamom v audite.
 - [ ] Používateľ číta len svoje programy.
+
+Scenáre:
+
+- [ ] Účet s programom a bez premium vidí program a premium má vypnuté.
+- [ ] Skončené, odobraté alebo vrátené oprávnenie prístup nedá.
+- [ ] Druhá platba tej istej objednávky druhé oprávnenie nevytvorí.
+- [ ] Jeden účet neprečíta program iného účtu.
+- [ ] Správca oprávnenie udelí a potom ho vezme. Oba kroky sú v audite.
 
 ## Fáza 6 — GoPay
 
@@ -170,6 +209,17 @@ Len platby na webe. Najprv skúšobné prostredie.
 - [ ] Poslať potvrdenie nákupu. Správa nesie názov programu, referenciu objednávky a bezpečný odkaz na stiahnutie.
 - [ ] Návratová adresa v prehliadači zmení len stránku. Premium neudelí.
 
+Scenáre, najprv v skúšobnom GoPay:
+
+- [ ] Zaplatený program bez `includes_premium` dá len ten program.
+- [ ] Zaplatený balík s `includes_premium` dá program aj premium.
+- [ ] Zrušená a vypršaná platba oprávnenie nevytvorí.
+- [ ] Vrátená platba prístup vezme.
+- [ ] Návrat prehliadača na stránku úspechu sám nič neodomkne.
+- [ ] Hlásenie s inou sumou alebo menou oprávnenie nevytvorí.
+- [ ] Druhé hlásenie tej istej platby druhú objednávku nevytvorí.
+- [ ] Kupujúci dostane e-mail s názvom programu a odkazom na stiahnutie.
+
 ## Fáza 7 — Pokladňa na webe
 
 Statická stránka platbu začne. O úspechu platby nerozhoduje.
@@ -178,6 +228,13 @@ Statická stránka platbu začne. O úspechu platby nerozhoduje.
 - [ ] Stránka ukáže cenu, ktorú vráti `GET /api/v1/products`.
 - [ ] Stránky úspechu a neúspechu vysvetlia ďalší krok: stiahnuť appku a overiť ten istý e-mail.
 - [ ] Právne stránky ostávajú prepojené pred prvou ostrou platbou.
+
+Scenáre:
+
+- [ ] Človek vyberie zverejnený program, napíše e-mail a dostane sa na GoPay. Cena je tá z konzoly.
+- [ ] Skrytý program sa kúpiť nedá.
+- [ ] Stránka po návrate z GoPay povie stiahnuť appku a overiť ten istý e-mail. Sama nič neodomkne.
+- [ ] Neúspešná platba tiež nič neodomkne.
 
 ## Fáza 8 — Dio a Retrofit
 
@@ -188,6 +245,11 @@ V existujúcej appke nahradiť `package:http`. Správanie registrácie zariadeni
 - [ ] Presunúť dnešné volania `FitnessApi` na rozhranie Retrofit a vygenerovaného klienta.
 - [ ] Token zariadenia držať vo Flutter Secure Storage.
 - [ ] Spustiť existujúce Flutter testy a opraviť miesta, kde sa klient skladá.
+
+Scenáre:
+
+- [ ] Nová inštalácia aj preinštalovanie na tom istom telefóne načíta nastavenia, onboarding a tréningy. Prihlásenie sa nepýta.
+- [ ] Tréning odcvičený offline sa po pripojení odošle ako doteraz.
 
 ## Fáza 9 — Voliteľné prihlásenie v appke
 
@@ -204,6 +266,16 @@ Vstupom ostáva nástenka. Registrácia a prihlásenie e-mailom a heslom sú dos
 - [ ] Ten istý e-mail na ďalšom telefóne otvorí druhú reláciu a načíta to isté premium a tie isté programy. Odhlásenie na jednom telefóne nechá druhý prihlásený.
 - [ ] Odhlásenie zruší reláciu na serveri pre tento telefón.
 
+Scenáre:
+
+- [ ] Prvý štart bez účtu nechá človeka vojsť ako hosťa. Prihlásenie sa nevynúti.
+- [ ] Registrácia, prihlásenie a zabudnuté heslo sa dajú prejsť vo Free aj v Premium režime.
+- [ ] Druhé spustenie appky s platnou reláciou kód znova nepýta.
+- [ ] Z paywallu „UNLOCK MY PURCHASE“: e-mail z webu, vloženie kódu, odpočet pred novým kódom, zlý kód a vypršaný kód.
+- [ ] Správny kód otvorí nástenku a ukáže programy toho e-mailu. Premium je zapnuté len vtedy, keď ho nákup obsahuje.
+- [ ] Ten istý účet na druhom telefóne dostane tie isté programy. Odhlásenie na jednom nechá druhý prihlásený.
+- [ ] Keď obnova relácie zlyhá, telefón ostane ako hosť a tréningy na zariadení ostanú.
+
 ## Fáza 10 — Brána premium
 
 Jedna politika rozhoduje, čo smie voľný telefón otvoriť. Prvá zatvorená sada je história, analytika a progres.
@@ -216,6 +288,15 @@ Jedna politika rozhoduje, čo smie voľný telefón otvoriť. Prvá zatvorená s
 - [ ] Paywall ukáže mesačne 7,99 €, ročne 39 € a lifetime 99 € ako úvodné ceny. Skutočné ceny neskôr prídu z App Store a Google Play. Dá sa zavrieť. Neotvorí GoPay. Človeku, ktorý už má potrebné oprávnenie, sa neukáže znova.
 - [ ] V politike nechať pomenovaný zoznam pre neskoršie rozhodnutia o voľných funkciách.
 
+Scenáre:
+
+- [ ] Hosť klepne na históriu, otvorí sa paywall a dá sa zavrieť. História ostane zatvorená. Tréning sa uloží.
+- [ ] Po onboardingu sa paywall dá zavrieť a appka pokračuje.
+- [ ] Prihlásený bez oprávnenia pri histórii uvidí ten istý paywall.
+- [ ] Účet, ktorý má len program bez premium, históriu neotvorí.
+- [ ] Účet s premium paywall znova neuvidí a história sa otvorí.
+- [ ] Korunka v profile otvorí paywall. GoPay sa v appke neotvorí.
+
 ## Fáza 11 — Programy, PDF a účet
 
 Prihlásený kupujúci vidí, čo predaj na webe pridelil.
@@ -226,9 +307,47 @@ Prihlásený kupujúci vidí, čo predaj na webe pridelil.
 - [ ] Aktívne relácie, zrušenie jednej relácie a odhlásenie všade.
 - [ ] Vrátenie platby alebo odobratie oprávnenia skryje PDF pri najbližšom obnovení oprávnení.
 
+Scenáre:
+
+- [ ] Prihlásený kupujúci vidí len svoje programy a stiahne PDF.
+- [ ] Cudzí program v zozname nie je a jeho odkaz súbor nevráti.
+- [ ] Po vrátení platby PDF pri ďalšom obnovení zmizne.
+- [ ] Účet ukáže e-mail, stav premium, relácie, odhlásenie jedného telefónu a odhlásenie všade.
+
 ## Fáza 12 — Správa v konzole a kontroly pred vydaním
 
-Konzola po spustení obchod prevádzkuje. Produkčné tajomstvá ostávajú ručné.
+Konzola po spustení obchod prevádzkuje. Produkčné tajomstvá ostávajú ručné. Dnešný stav ukazuje zariadenia, tréningy, verzie appky a prepínač Free / Premium. Nižšie je to, čo má správca vidieť navyše, keď kontroluje, či systém drží pokope.
+
+Na úvodnej stránke, v jednom pohľade:
+
+- [ ] Nové účty, neoverené e-maily a posledné prihlásenia.
+- [ ] Zákazníci, ktorí zaplatili na webe a ešte nemajú pripojený účet v appke.
+- [ ] Objednávky podľa stavu: čaká, zaplatené, zrušené, vypršané, vrátené.
+- [ ] Aktívne, skončené a odobraté oprávnenia, oddelene program a premium.
+- [ ] Zlyhané alebo nezpracované hlásenia z GoPay.
+- [ ] Počet zariadení vo Free, v Premium a v režime „ako globálne“.
+- [ ] E-maily, ktoré sa nepodarilo odoslať. V zozname nie je kód ani heslo.
+
+Na detaile človeka:
+
+- [ ] E-mail, či je overený, posledné prihlásenie a prepojený zákazník z webu.
+- [ ] Jeho zariadenia a režim prístupu.
+- [ ] Objednávky so sumou z databázy, menou, stavom a referenciou GoPay.
+- [ ] Oprávnenia: typ, zdroj (`gopay`, `apple`, `google`, `admin`), platnosť a či ide o program alebo premium.
+- [ ] Aktívne relácie a tlačidlo na zrušenie jednej alebo všetkých.
+- [ ] Záznam, kto oprávnenie udelil alebo vzal a prečo.
+
+Na kontrole platieb:
+
+- [ ] Objednávka, pri ktorej suma alebo mena z GoPay nesedí s databázou, je označená a premium z nej nevzniklo.
+- [ ] Opakované hlásenie tej istej platby je vidno raz, so stavom spracované.
+- [ ] Vrátená platba ukáže, ktoré oprávnenie sa zobralo.
+
+Na kontrole bezpečnosti:
+
+- [ ] Počty zlých prihlásení, vyčerpaných pokusov o kód a zrušených rodín obnovovacích tokenov. Samotné kódy a tokeny sa nezobrazujú.
+- [ ] Zablokované účty.
+- [ ] Kto zmenil cenu programu, príznak `includes_premium` alebo režim Free / Premium.
 
 - [ ] Zobrazenia v konzole pre zákazníkov, objednávky, stav platby, používateľov, relácie, oprávnenia a zlyhané platobné udalosti.
 - [ ] Správca vie zrušiť reláciu zákazníka.
@@ -236,6 +355,14 @@ Konzola po spustení obchod prevádzkuje. Produkčné tajomstvá ostávajú ruč
 - [ ] Testy na nesprávnu sumu, duplicitný webhook, vrátenie platby a druhého používateľa, ktorý sa snaží program prečítať.
 - [ ] Napísať zoznam pre majiteľa: hodnoty obchodníka GoPay, doména Resend a DNS na Websupporte a súbor prostredia na serveri.
 - [ ] Nasadiť API a spustiť `migrate up` až keď je migrácia tej fázy pripravená. Statická pokladňa ide von cez `./web/deploy.sh`.
+
+Scenáre:
+
+- [ ] Správca nájde zákazníka, ktorý zaplatil a ešte nemá účet v appke.
+- [ ] Správca nájde zlyhané hlásenie z GoPay a vidí, že z neho oprávnenie nevzniklo.
+- [ ] Správca zruší reláciu a ten telefón sa vráti medzi hostí.
+- [ ] V konzole nie je vidno overovací kód, heslo ani obnovovací token.
+- [ ] Zmena ceny a zmena Free / Premium je v audite aj s menom správcu.
 
 ## Ručné nastavenie, keď ho daná fáza potrebuje
 
@@ -265,3 +392,10 @@ Nie je súčasť fáz 2–12. Stavia sa, keď paywall už vie zobraziť ponuku a
 - [ ] Obrazovka premium spustí nákup v obchode. GoPay stále neotvorí.
 - [ ] Obnovenie nákupov ide cez Apple a Google, oddelene od e-mailového kódu. Server potvrdenie overí a zapíše oprávnenie.
 - [ ] Tomu, kto už má platné premium, sa ten istý odomyk nekúpi znova.
+
+Scenáre:
+
+- [ ] Predplatné alebo jednorazový nákup v obchode odomkne premium a PDF nepridá.
+- [ ] Skončené predplatné premium vezme. Jednorazové odomknutie ostane.
+- [ ] Obnovenie nákupov nežiada e-mailový kód.
+- [ ] Účet, ktorý premium už má, paywall na ten istý nákup znova neponúkne.

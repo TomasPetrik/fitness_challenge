@@ -1,0 +1,643 @@
+package auth
+
+import (
+	"context"
+	"crypto/rand"
+	"database/sql"
+	"errors"
+	"fmt"
+	"math/big"
+	"strings"
+	"time"
+
+	"fitness_challenge/backend/internal/mail"
+
+	"github.com/google/uuid"
+)
+
+const (
+	purposeLogin         = "login"
+	purposePurchaseLink  = "purchase_link"
+	purposePasswordReset = "password_reset"
+)
+
+type Config struct {
+	JWTSecret      []byte
+	AccessTTL      time.Duration
+	RefreshTTL     time.Duration
+	OTPTTL         time.Duration
+	ResetTTL       time.Duration
+	OTPMaxAttempts int
+	OTPCooldown    time.Duration
+	PublicBaseURL  string
+	ReplyTo        string
+}
+
+type Service struct {
+	DB   *sql.DB
+	Mail mail.Sender
+	Cfg  Config
+	Now  func() time.Time
+}
+
+type SessionInput struct {
+	DeviceID   string
+	DeviceName string
+	Platform   string
+	IP         string
+	UserAgent  string
+}
+
+type Tokens struct {
+	AccessToken  string `json:"access_token"`
+	RefreshToken string `json:"refresh_token"`
+	ExpiresIn    int    `json:"expires_in"`
+	User         User   `json:"user"`
+}
+
+type User struct {
+	ID            string `json:"id"`
+	Email         string `json:"email"`
+	EmailVerified bool   `json:"email_verified"`
+	Status        string `json:"status"`
+	FullName      string `json:"full_name,omitempty"`
+}
+
+type SessionView struct {
+	ID         string    `json:"id"`
+	DeviceName string    `json:"device_name,omitempty"`
+	Platform   string    `json:"platform,omitempty"`
+	CreatedAt  time.Time `json:"created_at"`
+	LastUsedAt time.Time `json:"last_used_at"`
+	ExpiresAt  time.Time `json:"expires_at"`
+	Current    bool      `json:"current"`
+}
+
+func (s *Service) now() time.Time {
+	if s.Now != nil {
+		return s.Now().UTC()
+	}
+	return time.Now().UTC()
+}
+
+func (s *Service) enabled() bool {
+	return len(s.Cfg.JWTSecret) > 0
+}
+
+func (s *Service) Register(ctx context.Context, email, password, ip string) error {
+	if !s.enabled() {
+		return errNotConfigured
+	}
+	normalized, err := NormalizeEmail(email)
+	if err != nil {
+		return errInvalidEmail
+	}
+	if len(password) < 10 || len(password) > 200 {
+		return errInvalidPassword
+	}
+	var existing string
+	err = s.DB.QueryRowContext(ctx, `SELECT id FROM users WHERE email_normalized = ?`, normalized).Scan(&existing)
+	if err == nil {
+		return nil
+	}
+	if !errors.Is(err, sql.ErrNoRows) {
+		return err
+	}
+	hash, err := HashPassword(password)
+	if err != nil {
+		return err
+	}
+	id := uuid.Must(uuid.NewV7()).String()
+	_, err = s.DB.ExecContext(ctx, `
+		INSERT INTO users (id, email, email_normalized, password_hash, status)
+		VALUES (?, ?, ?, ?, 'active')`, id, normalized, normalized, hash)
+	if err != nil {
+		return err
+	}
+	return s.issueCode(ctx, normalized, purposeLogin, ip)
+}
+
+func (s *Service) Login(ctx context.Context, email, password string, session SessionInput) (Tokens, error) {
+	if !s.enabled() {
+		return Tokens{}, errNotConfigured
+	}
+	normalized, err := NormalizeEmail(email)
+	if err != nil {
+		return Tokens{}, errInvalidEmail
+	}
+	var id, hash, status string
+	var verified sql.NullTime
+	err = s.DB.QueryRowContext(ctx, `
+		SELECT id, COALESCE(password_hash, ''), status, email_verified_at
+		FROM users WHERE email_normalized = ?`, normalized).Scan(&id, &hash, &status, &verified)
+	if errors.Is(err, sql.ErrNoRows) || !VerifyPassword(hash, password) {
+		return Tokens{}, errCredentials
+	}
+	if err != nil {
+		return Tokens{}, err
+	}
+	if status == "blocked" {
+		return Tokens{}, errBlocked
+	}
+	if !verified.Valid {
+		if err := s.issueCode(ctx, normalized, purposeLogin, session.IP); err != nil && !errors.Is(err, errRateLimited) {
+			return Tokens{}, err
+		}
+		return Tokens{}, errUnverified
+	}
+	return s.openSession(ctx, id, normalized, true, session)
+}
+
+func (s *Service) ForgotPassword(ctx context.Context, email, ip string) error {
+	if !s.enabled() {
+		return errNotConfigured
+	}
+	normalized, err := NormalizeEmail(email)
+	if err != nil {
+		return errInvalidEmail
+	}
+	var id string
+	err = s.DB.QueryRowContext(ctx, `SELECT id FROM users WHERE email_normalized = ? AND status = 'active'`, normalized).Scan(&id)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	plain, sum, err := newRefreshToken()
+	if err != nil {
+		return err
+	}
+	now := s.now()
+	_, _ = s.DB.ExecContext(ctx, `UPDATE password_resets SET consumed_at = ? WHERE user_id = ? AND consumed_at IS NULL`, now, id)
+	_, err = s.DB.ExecContext(ctx, `
+		INSERT INTO password_resets (id, user_id, token_hash, expires_at, ip_address)
+		VALUES (?, ?, ?, ?, ?)`,
+		uuid.Must(uuid.NewV7()).String(), id, sum, now.Add(s.Cfg.ResetTTL), nullIfEmpty(ip))
+	if err != nil {
+		return err
+	}
+	link := strings.TrimRight(s.Cfg.PublicBaseURL, "/") + "/reset-password?token=" + plain
+	minutes := int(s.Cfg.ResetTTL.Minutes())
+	if minutes < 1 {
+		minutes = 1
+	}
+	msg := mail.PasswordReset(link, minutes)
+	msg.To = normalized
+	msg.ReplyTo = s.Cfg.ReplyTo
+	return s.Mail.Send(ctx, msg)
+}
+
+func (s *Service) ResetPassword(ctx context.Context, token, password string) error {
+	if !s.enabled() {
+		return errNotConfigured
+	}
+	if len(password) < 10 || len(password) > 200 {
+		return errInvalidPassword
+	}
+	now := s.now()
+	var id, userID string
+	var expires time.Time
+	var consumed sql.NullTime
+	err := s.DB.QueryRowContext(ctx, `
+		SELECT id, user_id, expires_at, consumed_at FROM password_resets WHERE token_hash = ?`,
+		hashRefresh(token)).Scan(&id, &userID, &expires, &consumed)
+	if errors.Is(err, sql.ErrNoRows) || consumed.Valid || !expires.After(now) {
+		return errInvalidCode
+	}
+	if err != nil {
+		return err
+	}
+	hash, err := HashPassword(password)
+	if err != nil {
+		return err
+	}
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback() }()
+	res, err := tx.ExecContext(ctx, `UPDATE password_resets SET consumed_at = ? WHERE id = ? AND consumed_at IS NULL`, now, id)
+	if err != nil {
+		return err
+	}
+	n, _ := res.RowsAffected()
+	if n == 0 {
+		return errInvalidCode
+	}
+	if _, err := tx.ExecContext(ctx, `UPDATE users SET password_hash = ?, updated_at = ? WHERE id = ?`, hash, now, userID); err != nil {
+		return err
+	}
+	if _, err := tx.ExecContext(ctx, `UPDATE user_sessions SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL`, now, userID); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+func (s *Service) RequestCode(ctx context.Context, email, purpose, ip string) error {
+	if !s.enabled() {
+		return errNotConfigured
+	}
+	normalized, err := NormalizeEmail(email)
+	if err != nil {
+		return errInvalidEmail
+	}
+	purpose = normalizePurpose(purpose)
+	return s.issueCode(ctx, normalized, purpose, ip)
+}
+
+func (s *Service) VerifyCode(ctx context.Context, email, code, purpose string, session SessionInput) (Tokens, error) {
+	if !s.enabled() {
+		return Tokens{}, errNotConfigured
+	}
+	normalized, err := NormalizeEmail(email)
+	if err != nil {
+		return Tokens{}, errInvalidEmail
+	}
+	purpose = normalizePurpose(purpose)
+	code = strings.TrimSpace(code)
+	if len(code) != 6 {
+		return Tokens{}, errInvalidCode
+	}
+	var id, hash string
+	var attempts, maxAttempts int
+	var expires time.Time
+	var consumed sql.NullTime
+	err = s.DB.QueryRowContext(ctx, `
+		SELECT id, code_hash, attempts, max_attempts, expires_at, consumed_at
+		FROM otp_challenges
+		WHERE email_normalized = ? AND purpose = ?
+		ORDER BY created_at DESC LIMIT 1`, normalized, purpose).
+		Scan(&id, &hash, &attempts, &maxAttempts, &expires, &consumed)
+	if errors.Is(err, sql.ErrNoRows) || consumed.Valid {
+		return Tokens{}, errInvalidCode
+	}
+	if err != nil {
+		return Tokens{}, err
+	}
+	now := s.now()
+	if !expires.After(now) {
+		return Tokens{}, errExpiredCode
+	}
+	if attempts >= maxAttempts {
+		return Tokens{}, errTooManyAttempts
+	}
+	if _, err := s.DB.ExecContext(ctx, `UPDATE otp_challenges SET attempts = attempts + 1 WHERE id = ? AND consumed_at IS NULL`, id); err != nil {
+		return Tokens{}, err
+	}
+	attempts++
+	if !VerifyCode(hash, code) {
+		if attempts >= maxAttempts {
+			_, _ = s.DB.ExecContext(ctx, `UPDATE otp_challenges SET consumed_at = ? WHERE id = ?`, now, id)
+			return Tokens{}, errTooManyAttempts
+		}
+		return Tokens{}, errInvalidCode
+	}
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return Tokens{}, err
+	}
+	defer func() { _ = tx.Rollback() }()
+	res, err := tx.ExecContext(ctx, `UPDATE otp_challenges SET consumed_at = ? WHERE id = ? AND consumed_at IS NULL`, now, id)
+	if err != nil {
+		return Tokens{}, err
+	}
+	n, _ := res.RowsAffected()
+	if n == 0 {
+		return Tokens{}, errInvalidCode
+	}
+	userID, err := s.upsertVerifiedUser(ctx, tx, normalized, now)
+	if err != nil {
+		return Tokens{}, err
+	}
+	if err := s.linkCustomer(ctx, tx, normalized, userID); err != nil {
+		return Tokens{}, err
+	}
+	tokens, err := s.insertSession(ctx, tx, userID, normalized, true, session, now)
+	if err != nil {
+		return Tokens{}, err
+	}
+	if err := tx.Commit(); err != nil {
+		return Tokens{}, err
+	}
+	_, _ = s.DB.ExecContext(ctx, `UPDATE users SET last_login_at = ? WHERE id = ?`, now, userID)
+	return tokens, nil
+}
+
+func (s *Service) Refresh(ctx context.Context, refreshToken, ip string) (Tokens, error) {
+	if !s.enabled() {
+		return Tokens{}, errNotConfigured
+	}
+	now := s.now()
+	var sessionID, userID, familyID, email, status string
+	var expires time.Time
+	var revoked sql.NullTime
+	var verified sql.NullTime
+	err := s.DB.QueryRowContext(ctx, `
+		SELECT s.id, s.user_id, s.family_id, s.expires_at, s.revoked_at, u.email, u.status, u.email_verified_at
+		FROM user_sessions s
+		JOIN users u ON u.id = s.user_id
+		WHERE s.refresh_token_hash = ?`, hashRefresh(refreshToken)).
+		Scan(&sessionID, &userID, &familyID, &expires, &revoked, &email, &status, &verified)
+	found := err == nil
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return Tokens{}, err
+	}
+	switch classifyRefresh(found, revoked.Valid, expires, now) {
+	case refreshMissing, refreshExpired:
+		return Tokens{}, errCredentials
+	case refreshReuse:
+		_, _ = s.DB.ExecContext(ctx, `UPDATE user_sessions SET revoked_at = ? WHERE family_id = ? AND revoked_at IS NULL`, now, familyID)
+		return Tokens{}, errCredentials
+	}
+	if status == "blocked" {
+		return Tokens{}, errBlocked
+	}
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return Tokens{}, err
+	}
+	defer func() { _ = tx.Rollback() }()
+	res, err := tx.ExecContext(ctx, `UPDATE user_sessions SET revoked_at = ? WHERE id = ? AND revoked_at IS NULL`, now, sessionID)
+	if err != nil {
+		return Tokens{}, err
+	}
+	n, _ := res.RowsAffected()
+	if n == 0 {
+		_, _ = tx.ExecContext(ctx, `UPDATE user_sessions SET revoked_at = ? WHERE family_id = ? AND revoked_at IS NULL`, now, familyID)
+		return Tokens{}, errCredentials
+	}
+	var deviceID, deviceName, platform, ua sql.NullString
+	_ = tx.QueryRowContext(ctx, `SELECT device_id, device_name, platform, user_agent FROM user_sessions WHERE id = ?`, sessionID).
+		Scan(&deviceID, &deviceName, &platform, &ua)
+	session := SessionInput{
+		DeviceID: deviceID.String, DeviceName: deviceName.String, Platform: platform.String,
+		IP: ip, UserAgent: ua.String,
+	}
+	tokens, err := s.insertSessionFamily(ctx, tx, userID, email, verified.Valid, familyID, session, now)
+	if err != nil {
+		return Tokens{}, err
+	}
+	if err := tx.Commit(); err != nil {
+		return Tokens{}, err
+	}
+	return tokens, nil
+}
+
+func (s *Service) Logout(ctx context.Context, userID, sessionID string) error {
+	now := s.now()
+	_, err := s.DB.ExecContext(ctx, `UPDATE user_sessions SET revoked_at = ? WHERE id = ? AND user_id = ? AND revoked_at IS NULL`, now, sessionID, userID)
+	return err
+}
+
+func (s *Service) LogoutAll(ctx context.Context, userID string) error {
+	now := s.now()
+	_, err := s.DB.ExecContext(ctx, `UPDATE user_sessions SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL`, now, userID)
+	return err
+}
+
+func (s *Service) Me(ctx context.Context, userID string) (User, error) {
+	var user User
+	var verified sql.NullTime
+	var name sql.NullString
+	err := s.DB.QueryRowContext(ctx, `
+		SELECT u.id, u.email, u.status, u.email_verified_at, p.full_name
+		FROM users u
+		LEFT JOIN user_profiles p ON p.user_id = u.id
+		WHERE u.id = ?`, userID).Scan(&user.ID, &user.Email, &user.Status, &verified, &name)
+	if errors.Is(err, sql.ErrNoRows) {
+		return User{}, errNotFound
+	}
+	if err != nil {
+		return User{}, err
+	}
+	user.EmailVerified = verified.Valid
+	user.FullName = name.String
+	return user, nil
+}
+
+func (s *Service) Sessions(ctx context.Context, userID, currentID string) ([]SessionView, error) {
+	now := s.now()
+	rows, err := s.DB.QueryContext(ctx, `
+		SELECT id, COALESCE(device_name, ''), COALESCE(platform, ''), created_at, last_used_at, expires_at
+		FROM user_sessions
+		WHERE user_id = ? AND revoked_at IS NULL AND expires_at > ?
+		ORDER BY last_used_at DESC`, userID, now)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var list []SessionView
+	for rows.Next() {
+		var item SessionView
+		if err := rows.Scan(&item.ID, &item.DeviceName, &item.Platform, &item.CreatedAt, &item.LastUsedAt, &item.ExpiresAt); err != nil {
+			return nil, err
+		}
+		item.Current = item.ID == currentID
+		list = append(list, item)
+	}
+	if list == nil {
+		list = []SessionView{}
+	}
+	return list, rows.Err()
+}
+
+func (s *Service) RevokeSession(ctx context.Context, userID, sessionID string) error {
+	now := s.now()
+	res, err := s.DB.ExecContext(ctx, `UPDATE user_sessions SET revoked_at = ? WHERE id = ? AND user_id = ? AND revoked_at IS NULL`, now, sessionID, userID)
+	if err != nil {
+		return err
+	}
+	n, _ := res.RowsAffected()
+	if n == 0 {
+		return errNotFound
+	}
+	return nil
+}
+
+func (s *Service) issueCode(ctx context.Context, email, purpose, ip string) error {
+	now := s.now()
+	var recent int
+	if err := s.DB.QueryRowContext(ctx, `
+		SELECT COUNT(*) FROM otp_challenges
+		WHERE email_normalized = ? AND created_at > ?`, email, now.Add(-time.Hour)).Scan(&recent); err != nil {
+		return err
+	}
+	if recent >= 5 {
+		return errRateLimited
+	}
+	if ip != "" {
+		var byIP int
+		if err := s.DB.QueryRowContext(ctx, `
+			SELECT COUNT(*) FROM otp_challenges
+			WHERE ip_address = ? AND created_at > ?`, ip, now.Add(-time.Hour)).Scan(&byIP); err != nil {
+			return err
+		}
+		if byIP >= 20 {
+			return errRateLimited
+		}
+	}
+	var last time.Time
+	err := s.DB.QueryRowContext(ctx, `
+		SELECT created_at FROM otp_challenges
+		WHERE email_normalized = ? AND purpose = ? AND consumed_at IS NULL
+		ORDER BY created_at DESC LIMIT 1`, email, purpose).Scan(&last)
+	if err == nil && now.Sub(last) < s.Cfg.OTPCooldown {
+		return errRateLimited
+	}
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return err
+	}
+	code, err := newCode()
+	if err != nil {
+		return err
+	}
+	hash, err := HashCode(code)
+	if err != nil {
+		return err
+	}
+	_, _ = s.DB.ExecContext(ctx, `
+		UPDATE otp_challenges SET consumed_at = ?
+		WHERE email_normalized = ? AND purpose = ? AND consumed_at IS NULL`, now, email, purpose)
+	maxAttempts := s.Cfg.OTPMaxAttempts
+	if maxAttempts <= 0 {
+		maxAttempts = 5
+	}
+	_, err = s.DB.ExecContext(ctx, `
+		INSERT INTO otp_challenges (id, email_normalized, code_hash, purpose, max_attempts, expires_at, ip_address)
+		VALUES (?, ?, ?, ?, ?, ?, ?)`,
+		uuid.Must(uuid.NewV7()).String(), email, hash, purpose, maxAttempts, now.Add(s.Cfg.OTPTTL), nullIfEmpty(ip))
+	if err != nil {
+		return err
+	}
+	msg := mail.VerificationCode(code, int(s.Cfg.OTPTTL.Minutes()))
+	msg.To = email
+	msg.ReplyTo = s.Cfg.ReplyTo
+	return s.Mail.Send(ctx, msg)
+}
+
+func (s *Service) openSession(ctx context.Context, userID, email string, verified bool, session SessionInput) (Tokens, error) {
+	now := s.now()
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return Tokens{}, err
+	}
+	defer func() { _ = tx.Rollback() }()
+	tokens, err := s.insertSession(ctx, tx, userID, email, verified, session, now)
+	if err != nil {
+		return Tokens{}, err
+	}
+	if err := tx.Commit(); err != nil {
+		return Tokens{}, err
+	}
+	_, _ = s.DB.ExecContext(ctx, `UPDATE users SET last_login_at = ? WHERE id = ?`, now, userID)
+	return tokens, nil
+}
+
+func (s *Service) insertSession(ctx context.Context, tx *sql.Tx, userID, email string, verified bool, session SessionInput, now time.Time) (Tokens, error) {
+	return s.insertSessionFamily(ctx, tx, userID, email, verified, uuid.Must(uuid.NewV7()).String(), session, now)
+}
+
+func (s *Service) insertSessionFamily(ctx context.Context, tx *sql.Tx, userID, email string, verified bool, familyID string, session SessionInput, now time.Time) (Tokens, error) {
+	plain, sum, err := newRefreshToken()
+	if err != nil {
+		return Tokens{}, err
+	}
+	sessionID := uuid.Must(uuid.NewV7()).String()
+	_, err = tx.ExecContext(ctx, `
+		INSERT INTO user_sessions (
+			id, user_id, family_id, refresh_token_hash, device_id, device_name, platform,
+			ip_address, user_agent, expires_at
+		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		sessionID, userID, familyID, sum,
+		nullIfEmpty(session.DeviceID), nullIfEmpty(session.DeviceName), nullIfEmpty(session.Platform),
+		nullIfEmpty(session.IP), nullIfEmpty(session.UserAgent), now.Add(s.Cfg.RefreshTTL))
+	if err != nil {
+		return Tokens{}, err
+	}
+	access, err := signAccess(s.Cfg.JWTSecret, userID, email, sessionID, s.Cfg.AccessTTL, now)
+	if err != nil {
+		return Tokens{}, err
+	}
+	return Tokens{
+		AccessToken:  access,
+		RefreshToken: plain,
+		ExpiresIn:    int(s.Cfg.AccessTTL.Seconds()),
+		User: User{
+			ID: userID, Email: email, EmailVerified: verified, Status: "active",
+		},
+	}, nil
+}
+
+func (s *Service) upsertVerifiedUser(ctx context.Context, tx *sql.Tx, email string, now time.Time) (string, error) {
+	var id, status string
+	err := tx.QueryRowContext(ctx, `SELECT id, status FROM users WHERE email_normalized = ? FOR UPDATE`, email).Scan(&id, &status)
+	if errors.Is(err, sql.ErrNoRows) {
+		id = uuid.Must(uuid.NewV7()).String()
+		_, err = tx.ExecContext(ctx, `
+			INSERT INTO users (id, email, email_normalized, email_verified_at, status)
+			VALUES (?, ?, ?, ?, 'active')`, id, email, email, now)
+		return id, err
+	}
+	if err != nil {
+		return "", err
+	}
+	if status == "blocked" {
+		return "", errBlocked
+	}
+	_, err = tx.ExecContext(ctx, `UPDATE users SET email_verified_at = COALESCE(email_verified_at, ?) WHERE id = ?`, now, id)
+	return id, err
+}
+
+func (s *Service) linkCustomer(ctx context.Context, tx *sql.Tx, email, userID string) error {
+	var customerID string
+	var linked sql.NullString
+	err := tx.QueryRowContext(ctx, `SELECT id, user_id FROM customers WHERE email_normalized = ? FOR UPDATE`, email).Scan(&customerID, &linked)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	if linked.Valid && linked.String != userID {
+		return errLinkConflict
+	}
+	if !linked.Valid {
+		if _, err := tx.ExecContext(ctx, `UPDATE customers SET user_id = ? WHERE id = ?`, userID, customerID); err != nil {
+			return err
+		}
+	}
+	_, err = tx.ExecContext(ctx, `UPDATE entitlements SET user_id = ? WHERE customer_id = ? AND user_id IS NULL`, userID, customerID)
+	return err
+}
+
+func (s *Service) Authenticate(raw string, now time.Time) (accessClaims, error) {
+	if !s.enabled() {
+		return accessClaims{}, errNotConfigured
+	}
+	return parseAccess(s.Cfg.JWTSecret, raw, now)
+}
+
+func normalizePurpose(purpose string) string {
+	switch strings.TrimSpace(purpose) {
+	case purposeLogin, purposePasswordReset:
+		return strings.TrimSpace(purpose)
+	default:
+		return purposePurchaseLink
+	}
+}
+
+func newCode() (string, error) {
+	n, err := rand.Int(rand.Reader, big.NewInt(1000000))
+	if err != nil {
+		return "", err
+	}
+	return fmt.Sprintf("%06d", n.Int64()), nil
+}
+
+func nullIfEmpty(value string) any {
+	if strings.TrimSpace(value) == "" {
+		return nil
+	}
+	return value
+}

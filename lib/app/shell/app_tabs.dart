@@ -1,4 +1,3 @@
-import 'package:fitness_challenge/app/theme/app_palette.dart';
 import 'package:fitness_challenge/app/theme/glass_bar.dart';
 import 'package:fitness_challenge/features/access/domain/access_mode.dart';
 import 'package:fitness_challenge/features/access/presentation/access_preview_controller.dart';
@@ -18,12 +17,6 @@ class AppTabs extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final bool historyOpen = historyIsVisible(ref.watch(accessPreviewProvider));
-    final Color disabled = AppPalette.of(
-      context,
-    ).onSurfaceVariant.withValues(alpha: 0.38);
-    final Widget historyIcon = historyOpen
-        ? const Icon(Icons.history)
-        : Icon(Icons.history, color: disabled);
     return Scaffold(
       extendBody: true,
       body: navigationShell,
@@ -56,8 +49,9 @@ class AppTabs extends ConsumerWidget {
               label: context.l10n.tabStandards.toUpperCase(),
             ),
             NavigationDestination(
-              icon: historyIcon,
-              selectedIcon: historyIcon,
+              enabled: historyOpen,
+              icon: const Icon(Icons.history),
+              selectedIcon: const Icon(Icons.history),
               label: context.l10n.tabHistory.toUpperCase(),
             ),
             NavigationDestination(

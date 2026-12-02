@@ -15,11 +15,13 @@ import (
 	"fitness_challenge/backend/internal/accesspreview"
 	"fitness_challenge/backend/internal/admin"
 	"fitness_challenge/backend/internal/appupdate"
+	"fitness_challenge/backend/internal/auth"
 	"fitness_challenge/backend/internal/config"
 	"fitness_challenge/backend/internal/db"
 	"fitness_challenge/backend/internal/device"
 	"fitness_challenge/backend/internal/devicestate"
 	"fitness_challenge/backend/internal/httpapi"
+	"fitness_challenge/backend/internal/mail"
 	"fitness_challenge/backend/internal/training"
 	"fitness_challenge/backend/internal/trainingplan"
 )
@@ -138,6 +140,31 @@ func runServe(log *slog.Logger) error {
 	trainingH := &training.Handler{Service: &training.Service{DB: sqlDB}}
 	stateH := &devicestate.Handler{Service: &devicestate.Service{DB: sqlDB}}
 	planH := &trainingplan.Handler{Service: &trainingplan.Service{DB: sqlDB}}
+	var sender mail.Sender = mail.LogSender{Log: log, FromName: cfg.EmailFromName, FromEmail: cfg.EmailFrom}
+	if cfg.EmailProvider == "resend" && cfg.EmailAPIKey != "" {
+		sender = mail.ResendSender{APIKey: cfg.EmailAPIKey, FromName: cfg.EmailFromName, FromEmail: cfg.EmailFrom}
+	} else if cfg.EmailProvider == "resend" {
+		log.Warn("email provider resend has no API key; codes will not be delivered")
+	}
+	if len(cfg.JWTSecret) == 0 {
+		log.Warn("JWT_ACCESS_SECRET is empty; account routes stay unavailable")
+	}
+	authH := &auth.Handler{Service: &auth.Service{
+		DB:   sqlDB,
+		Mail: sender,
+		Cfg: auth.Config{
+			JWTSecret:      cfg.JWTSecret,
+			AccessTTL:      cfg.AccessTTL,
+			RefreshTTL:     cfg.RefreshTTL,
+			OTPTTL:         cfg.OTPTTL,
+			OTPMaxAttempts: cfg.OTPMaxAttempts,
+			OTPCooldown:    cfg.OTPCooldown,
+			PublicBaseURL:  cfg.PublicBaseURL,
+			ReplyTo:        cfg.EmailReplyTo,
+		},
+	}}
+	// Password reset uses a longer window than the six-digit code.
+	authH.Service.Cfg.ResetTTL = cfg.ResetTTL
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
@@ -150,6 +177,20 @@ func runServe(log *slog.Logger) error {
 
 	registerLimit := httpapi.NewIPRateLimiter(30, time.Minute)
 	mux.Handle("POST /api/v1/devices/register", registerLimit.Middleware(http.HandlerFunc(deviceH.Register)))
+
+	codeLimit := httpapi.NewIPRateLimiter(10, time.Minute)
+	mux.Handle("POST /api/v1/auth/register", codeLimit.Middleware(http.HandlerFunc(authH.Register)))
+	mux.Handle("POST /api/v1/auth/login", codeLimit.Middleware(http.HandlerFunc(authH.Login)))
+	mux.Handle("POST /api/v1/auth/forgot-password", codeLimit.Middleware(http.HandlerFunc(authH.ForgotPassword)))
+	mux.Handle("POST /api/v1/auth/reset-password", codeLimit.Middleware(http.HandlerFunc(authH.ResetPassword)))
+	mux.Handle("POST /api/v1/auth/request-code", codeLimit.Middleware(http.HandlerFunc(authH.RequestCode)))
+	mux.Handle("POST /api/v1/auth/verify-code", codeLimit.Middleware(http.HandlerFunc(authH.VerifyCode)))
+	mux.Handle("POST /api/v1/auth/refresh", http.HandlerFunc(authH.Refresh))
+	mux.Handle("POST /api/v1/auth/logout", http.HandlerFunc(authH.Logout))
+	mux.Handle("POST /api/v1/auth/logout-all", http.HandlerFunc(authH.LogoutAll))
+	mux.Handle("GET /api/v1/auth/me", http.HandlerFunc(authH.Me))
+	mux.Handle("GET /api/v1/auth/sessions", http.HandlerFunc(authH.Sessions))
+	mux.Handle("DELETE /api/v1/auth/sessions/{id}", http.HandlerFunc(authH.DeleteSession))
 
 	auth := device.AuthMiddleware(deviceSvc)
 	mux.Handle("GET /api/v1/trainings", auth(http.HandlerFunc(trainingH.List)))
