@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"fitness_challenge/backend/internal/accesspreview"
 	"fitness_challenge/backend/internal/appupdate"
 	"fitness_challenge/backend/internal/devicestate"
 )
@@ -20,6 +21,7 @@ type Handler struct {
 	Store   *Store
 	DB      *sql.DB
 	Updates *appupdate.Service
+	Access  *accesspreview.Service
 	Tmpl    *template.Template
 }
 
@@ -157,7 +159,7 @@ func (h *Handler) renderDevice(w http.ResponseWriter, r *http.Request, id, train
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
-	pane, err := h.devicePaneData(r.Context(), id, "/admin/devices/"+id+"/trainings", trainingID)
+	pane, err := h.devicePaneData(r.Context(), id, "/admin/devices/"+id+"/trainings", trainingID, "/admin/devices/"+id, csrfFrom(r))
 	if err == sql.ErrNoRows {
 		http.NotFound(w, r)
 		return
@@ -170,6 +172,7 @@ func (h *Handler) renderDevice(w http.ResponseWriter, r *http.Request, id, train
 		"Devices": list, "SelectedID": id,
 		"Selected": pane["Selected"], "Onboarding": pane["Onboarding"],
 		"Settings": pane["Settings"], "Trainings": pane["Trainings"],
+		"CSRF": csrfFrom(r), "AccessNext": "/admin/devices/" + id,
 	}
 	if trainingID != "" {
 		if err := h.attachTraining(r.Context(), data, trainingID, id, "/admin/devices/"+id); err != nil {
@@ -226,11 +229,13 @@ func (h *Handler) renderAccount(w http.ResponseWriter, r *http.Request, id, devi
 	}
 	data := map[string]any{
 		"Accounts": list, "SelectedID": id, "Selected": account,
-		"Devices":   markDevices(devices, "/admin/accounts/"+id+"/devices", deviceID),
-		"Trainings": markTrainings(trainings, "/admin/accounts/"+id+"/trainings", trainingID),
+		"Devices":    markDevices(devices, "/admin/accounts/"+id+"/devices", deviceID),
+		"Trainings":  markTrainings(trainings, "/admin/accounts/"+id+"/trainings", trainingID),
+		"CSRF":       csrfFrom(r),
+		"AccessNext": "/admin/accounts/" + id,
 	}
 	if deviceID != "" {
-		pane, err := h.devicePaneData(r.Context(), deviceID, "/admin/accounts/"+id+"/devices/"+deviceID+"/trainings", trainingID)
+		pane, err := h.devicePaneData(r.Context(), deviceID, "/admin/accounts/"+id+"/devices/"+deviceID+"/trainings", trainingID, "/admin/accounts/"+id+"/devices/"+deviceID, csrfFrom(r))
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
@@ -256,7 +261,7 @@ func (h *Handler) renderAccount(w http.ResponseWriter, r *http.Request, id, devi
 	_ = h.Tmpl.ExecuteTemplate(w, "accounts.html", data)
 }
 
-func (h *Handler) devicePaneData(ctx context.Context, deviceID, trainingBase, trainingID string) (map[string]any, error) {
+func (h *Handler) devicePaneData(ctx context.Context, deviceID, trainingBase, trainingID, accessNext, csrf string) (map[string]any, error) {
 	device, err := h.device(deviceID)
 	if err != nil {
 		return nil, err
@@ -277,6 +282,7 @@ func (h *Handler) devicePaneData(ctx context.Context, deviceID, trainingBase, tr
 		"Selected": device, "Onboarding": profile, "Settings": settingsFrom(stored, saved),
 		"Trainings": markTrainings(trainings, trainingBase, trainingID),
 		"Narrow":    trainingID != "",
+		"CSRF":      csrf, "AccessNext": accessNext,
 	}, nil
 }
 
@@ -343,6 +349,66 @@ func markTrainings(items []trainingView, base, selected string) []trainingView {
 	return items
 }
 
+func (h *Handler) AccessGet(w http.ResponseWriter, r *http.Request) {
+	h.renderAccess(w, r, r.URL.Query().Get("saved") == "1")
+}
+
+func (h *Handler) DeviceAccessPost(w http.ResponseWriter, r *http.Request) {
+	h.saveScope(w, r, func() error {
+		return h.Access.SetDevice(r.Context(), r.PathValue("id"), r.Form.Get("mode"))
+	}, "/admin/devices/"+r.PathValue("id"))
+}
+
+func (h *Handler) AccountAccessPost(w http.ResponseWriter, r *http.Request) {
+	h.saveScope(w, r, func() error {
+		return h.Access.SetAccount(r.Context(), r.PathValue("id"), r.Form.Get("mode"))
+	}, "/admin/accounts/"+r.PathValue("id"))
+}
+
+func (h *Handler) saveScope(w http.ResponseWriter, r *http.Request, save func() error, fallback string) {
+	_ = r.ParseForm()
+	if r.Form.Get("csrf") != csrfFrom(r) {
+		http.Error(w, "csrf", http.StatusForbidden)
+		return
+	}
+	if err := save(); err != nil {
+		if err == sql.ErrNoRows {
+			http.NotFound(w, r)
+			return
+		}
+		http.Error(w, "mode", http.StatusBadRequest)
+		return
+	}
+	next := r.Form.Get("next")
+	if !strings.HasPrefix(next, "/admin/") && next != "/admin" {
+		next = fallback
+	}
+	http.Redirect(w, r, next, http.StatusSeeOther)
+}
+
+func (h *Handler) AccessPost(w http.ResponseWriter, r *http.Request) {
+	_ = r.ParseForm()
+	if r.Form.Get("csrf") != csrfFrom(r) {
+		http.Error(w, "csrf", http.StatusForbidden)
+		return
+	}
+	if err := h.Access.Set(r.Context(), r.Form.Get("mode")); err != nil {
+		http.Error(w, "mode", http.StatusBadRequest)
+		return
+	}
+	http.Redirect(w, r, "/admin/access?saved=1", http.StatusSeeOther)
+}
+
+func (h *Handler) renderAccess(w http.ResponseWriter, r *http.Request, saved bool) {
+	mode := accesspreview.Premium
+	if h.Access != nil {
+		mode = h.Access.Mode()
+	}
+	_ = h.Tmpl.ExecuteTemplate(w, "access.html", map[string]any{
+		"Mode": mode, "CSRF": csrfFrom(r), "Saved": saved,
+	})
+}
+
 func (h *Handler) AppVersionsGet(w http.ResponseWriter, r *http.Request) {
 	platform := r.PathValue("platform")
 	if platform != "android" && platform != "ios" {
@@ -406,15 +472,15 @@ func (h *Handler) renderVersions(w http.ResponseWriter, r *http.Request, platfor
 }
 
 type accountView struct {
-	ID, Email, Name, Status, Created string
-	Devices, Trainings               int
+	ID, Email, Name, Status, AccessMode, Created string
+	Devices, Trainings                           int
 }
 
 type deviceView struct {
-	ID, InstallationID, Environment, AccountID, Platform, Label, OS, Version, Status, LastSeen, Created string
-	Trainings                                                                                           int
-	Href                                                                                                string
-	Selected                                                                                            bool
+	ID, InstallationID, Environment, AccountID, Platform, Label, OS, Version, Status, AccessMode, LastSeen, Created string
+	Trainings                                                                                                       int
+	Href                                                                                                            string
+	Selected                                                                                                        bool
 }
 
 type trainingView struct {
@@ -445,7 +511,7 @@ type versionView struct {
 
 func (h *Handler) listAccounts() ([]accountView, error) {
 	rows, err := h.DB.Query(`
-		SELECT a.id, COALESCE(a.email, ''), COALESCE(a.display_name, ''), a.status, a.created_at,
+		SELECT a.id, COALESCE(a.email, ''), COALESCE(a.display_name, ''), a.status, COALESCE(a.access_mode, ''), a.created_at,
 			(SELECT COUNT(*) FROM devices d WHERE d.account_id = a.id),
 			(SELECT COUNT(*) FROM trainings t
 			 WHERE t.account_id = a.id
@@ -461,7 +527,7 @@ func (h *Handler) listAccounts() ([]accountView, error) {
 	for rows.Next() {
 		var item accountView
 		var created time.Time
-		if err := rows.Scan(&item.ID, &item.Email, &item.Name, &item.Status, &created, &item.Devices, &item.Trainings); err != nil {
+		if err := rows.Scan(&item.ID, &item.Email, &item.Name, &item.Status, &item.AccessMode, &created, &item.Devices, &item.Trainings); err != nil {
 			return nil, err
 		}
 		item.Created = formatTime(created)
@@ -480,13 +546,13 @@ func (h *Handler) account(id string) (accountView, error) {
 	var item accountView
 	var created time.Time
 	err := h.DB.QueryRow(`
-		SELECT a.id, COALESCE(a.email, ''), COALESCE(a.display_name, ''), a.status, a.created_at,
+		SELECT a.id, COALESCE(a.email, ''), COALESCE(a.display_name, ''), a.status, COALESCE(a.access_mode, ''), a.created_at,
 			(SELECT COUNT(*) FROM devices d WHERE d.account_id = a.id),
 			(SELECT COUNT(*) FROM trainings t
 			 WHERE t.account_id = a.id
 			    OR t.device_id IN (SELECT id FROM devices WHERE account_id = a.id))
 		FROM accounts a WHERE a.id = ?`, id).
-		Scan(&item.ID, &item.Email, &item.Name, &item.Status, &created, &item.Devices, &item.Trainings)
+		Scan(&item.ID, &item.Email, &item.Name, &item.Status, &item.AccessMode, &created, &item.Devices, &item.Trainings)
 	item.Created = formatTime(created)
 	return item, err
 }
@@ -495,7 +561,7 @@ func (h *Handler) listDevices() ([]deviceView, error) {
 	rows, err := h.DB.Query(`
 		SELECT d.id, d.installation_id, COALESCE(d.environment, ''), COALESCE(d.account_id, ''), d.platform,
 			COALESCE(NULLIF(CONCAT_WS(' ', d.manufacturer, d.model), ''), d.installation_id),
-			COALESCE(d.os_version, ''), COALESCE(d.app_version, ''), d.app_build, d.status,
+			COALESCE(d.os_version, ''), COALESCE(d.app_version, ''), d.app_build, d.status, COALESCE(d.access_mode, ''),
 			d.last_seen_at, d.created_at,
 			(SELECT COUNT(*) FROM trainings t WHERE t.device_id = d.id)
 		FROM devices d
@@ -512,7 +578,7 @@ func (h *Handler) devicesForAccount(accountID string) ([]deviceView, error) {
 	rows, err := h.DB.Query(`
 		SELECT d.id, d.installation_id, COALESCE(d.environment, ''), COALESCE(d.account_id, ''), d.platform,
 			COALESCE(NULLIF(CONCAT_WS(' ', d.manufacturer, d.model), ''), d.installation_id),
-			COALESCE(d.os_version, ''), COALESCE(d.app_version, ''), d.app_build, d.status,
+			COALESCE(d.os_version, ''), COALESCE(d.app_version, ''), d.app_build, d.status, COALESCE(d.access_mode, ''),
 			d.last_seen_at, d.created_at,
 			(SELECT COUNT(*) FROM trainings t WHERE t.device_id = d.id)
 		FROM devices d
@@ -532,7 +598,7 @@ func scanDevices(rows *sql.Rows) ([]deviceView, error) {
 		var build sql.NullInt64
 		var lastSeen sql.NullTime
 		var created time.Time
-		if err := rows.Scan(&item.ID, &item.InstallationID, &item.Environment, &item.AccountID, &item.Platform, &item.Label, &item.OS, &item.Version, &build, &item.Status, &lastSeen, &created, &item.Trainings); err != nil {
+		if err := rows.Scan(&item.ID, &item.InstallationID, &item.Environment, &item.AccountID, &item.Platform, &item.Label, &item.OS, &item.Version, &build, &item.Status, &item.AccessMode, &lastSeen, &created, &item.Trainings); err != nil {
 			return nil, err
 		}
 		item.Version = versionLabel(item.Version, build)
@@ -551,11 +617,11 @@ func (h *Handler) device(id string) (deviceView, error) {
 	err := h.DB.QueryRow(`
 		SELECT d.id, d.installation_id, COALESCE(d.environment, ''), COALESCE(d.account_id, ''), d.platform,
 			COALESCE(NULLIF(CONCAT_WS(' ', d.manufacturer, d.model), ''), d.installation_id),
-			COALESCE(d.os_version, ''), COALESCE(d.app_version, ''), d.app_build, d.status,
+			COALESCE(d.os_version, ''), COALESCE(d.app_version, ''), d.app_build, d.status, COALESCE(d.access_mode, ''),
 			d.last_seen_at, d.created_at,
 			(SELECT COUNT(*) FROM trainings t WHERE t.device_id = d.id)
 		FROM devices d WHERE d.id = ?`, id).
-		Scan(&item.ID, &item.InstallationID, &item.Environment, &item.AccountID, &item.Platform, &item.Label, &item.OS, &item.Version, &build, &item.Status, &lastSeen, &created, &item.Trainings)
+		Scan(&item.ID, &item.InstallationID, &item.Environment, &item.AccountID, &item.Platform, &item.Label, &item.OS, &item.Version, &build, &item.Status, &item.AccessMode, &lastSeen, &created, &item.Trainings)
 	item.Version = versionLabel(item.Version, build)
 	item.LastSeen = formatNullTime(lastSeen)
 	item.Created = formatTime(created)

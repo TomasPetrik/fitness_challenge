@@ -7,8 +7,13 @@ import (
 	"fitness_challenge/backend/internal/httpapi"
 )
 
+type ModeSource interface {
+	ForRequest(r *http.Request) string
+}
+
 type Handler struct {
 	Service *Service
+	Access  ModeSource
 }
 
 func (h *Handler) Config(w http.ResponseWriter, r *http.Request) {
@@ -24,8 +29,13 @@ func (h *Handler) Config(w http.ResponseWriter, r *http.Request) {
 			build = value
 		}
 	}
+	mode := "free"
+	if h.Access != nil {
+		mode = h.Access.ForRequest(r)
+	}
 	httpapi.WriteJSON(w, http.StatusOK, map[string]any{
 		"update": h.Service.Evaluate(platform, build),
+		"access": map[string]string{"mode": mode},
 	})
 }
 

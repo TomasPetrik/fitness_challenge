@@ -12,6 +12,7 @@ Zdroj produktových poznámok je hlasový report. Pôvodný prepis je v [`prepis
 | [06-znacka-a-otvorene-otazky.md](06-znacka-a-otvorene-otazky.md) | Značka a veci, ktoré ešte nie sú rozhodnuté |
 | [07-priklady-planov.md](07-priklady-planov.md) | Tabuľky prípravy na 2, 4 a 6 mesiacov |
 | [plan.md](plan.md) | Celkový plán stavby, bežiaci systém a čo staršie plány neplatí |
+| [08-accounts-and-payments.md](08-accounts-and-payments.md) | Účty, GoPay, premium a poradie fáz |
 | [web/obsah-stranky.md](web/obsah-stranky.md) | Text, farby a skladba verejnej stránky |
 | [app/3_bluetooth_hearh_rate_belt.md](app/3_bluetooth_hearh_rate_belt.md) | Implementácia hrudného pásu |
 | [app/flutter_senior_developer_code_standards.md](app/flutter_senior_developer_code_standards.md) | Pravidlá Flutter kódu |

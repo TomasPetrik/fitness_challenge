@@ -12,6 +12,7 @@ import (
 	"syscall"
 	"time"
 
+	"fitness_challenge/backend/internal/accesspreview"
 	"fitness_challenge/backend/internal/admin"
 	"fitness_challenge/backend/internal/appupdate"
 	"fitness_challenge/backend/internal/config"
@@ -128,7 +129,11 @@ func runServe(log *slog.Logger) error {
 	}
 	deviceSvc := &device.Service{DB: sqlDB, HMACKey: cfg.DeviceIDHMACKey}
 	updateSvc := appupdate.New(sqlDB)
-	adminH := &admin.Handler{Store: &admin.Store{DB: sqlDB}, DB: sqlDB, Updates: updateSvc, Tmpl: tmpl}
+	accessSvc := accesspreview.New(sqlDB)
+	if err := accessSvc.Reload(context.Background()); err != nil {
+		log.Warn("access preview unavailable", "err", err)
+	}
+	adminH := &admin.Handler{Store: &admin.Store{DB: sqlDB}, DB: sqlDB, Updates: updateSvc, Access: accessSvc, Tmpl: tmpl}
 	deviceH := &device.Handler{Service: deviceSvc}
 	trainingH := &training.Handler{Service: &training.Service{DB: sqlDB}}
 	stateH := &devicestate.Handler{Service: &devicestate.Service{DB: sqlDB}}
@@ -141,7 +146,7 @@ func runServe(log *slog.Logger) error {
 			"env":    cfg.Environment,
 		})
 	})
-	mux.HandleFunc("GET /api/v1/app/config", (&appupdate.Handler{Service: updateSvc}).Config)
+	mux.HandleFunc("GET /api/v1/app/config", (&appupdate.Handler{Service: updateSvc, Access: accessSvc}).Config)
 
 	registerLimit := httpapi.NewIPRateLimiter(30, time.Minute)
 	mux.Handle("POST /api/v1/devices/register", registerLimit.Middleware(http.HandlerFunc(deviceH.Register)))
@@ -168,8 +173,12 @@ func runServe(log *slog.Logger) error {
 	mux.Handle("GET /admin/accounts/{id}/trainings/{trainingID}", adminH.RequireAuth(http.HandlerFunc(adminH.AccountTraining)))
 	mux.Handle("GET /admin/devices", adminH.RequireAuth(http.HandlerFunc(adminH.Devices)))
 	mux.Handle("GET /admin/devices/{id}", adminH.RequireAuth(http.HandlerFunc(adminH.DeviceDetail)))
+	mux.Handle("POST /admin/devices/{id}/access", adminH.RequireAuth(http.HandlerFunc(adminH.DeviceAccessPost)))
+	mux.Handle("POST /admin/accounts/{id}/access", adminH.RequireAuth(http.HandlerFunc(adminH.AccountAccessPost)))
 	mux.Handle("GET /admin/devices/{id}/trainings/{trainingID}", adminH.RequireAuth(http.HandlerFunc(adminH.DeviceTraining)))
 	mux.Handle("GET /admin/trainings/{id}", adminH.RequireAuth(http.HandlerFunc(adminH.TrainingDetail)))
+	mux.Handle("GET /admin/access", adminH.RequireAuth(http.HandlerFunc(adminH.AccessGet)))
+	mux.Handle("POST /admin/access", adminH.RequireAuth(http.HandlerFunc(adminH.AccessPost)))
 	mux.Handle("GET /admin/app-versions", adminH.RequireAuth(http.HandlerFunc(adminH.AppVersionsGet)))
 	mux.Handle("GET /admin/app-versions/{platform}", adminH.RequireAuth(http.HandlerFunc(adminH.AppVersionsGet)))
 	mux.Handle("POST /admin/app-versions", adminH.RequireAuth(http.HandlerFunc(adminH.AppVersionsPost)))

@@ -23,12 +23,13 @@ Nahrádza starý development plán, mobilný plán a anglický web plán. Kde sa
 
 Neskorší názov typu `app.vorkaut.com` potrebuje vlastný A záznam na tento VPS.
 
-## Neskorší obchod
+## Obchod
 
-Ešte sa nestavia. Kým sa začne, platia tieto pravidlá a nič z nich sa nedopĺňa vymyslenou cenou, FAQ ani číslom, ktoré nie je v `03` alebo `07`.
+Postup stavby je v [08-accounts-and-payments.md](08-accounts-and-payments.md). Na webe sa cez GoPay predáva PDF plán. Ten plán dá prístup k programu. Premium v appke vznikne len vtedy, keď ho balík výslovne obsahuje, alebo keď ho človek kúpi v App Store či v Obchode Play. Appka GoPay neotvára. Ceny programov sa nastavujú v konzole.
 
-- Účet existuje preto, aby sa dalo zaplatiť, dostať doklad, stiahnuť súbor znova, exportovať údaje a účet zmazať. Stav premium na ňom nie je.
-- Platba na webe ide cez Stripe. Potvrdí ju server. Samotná stránka po úspechu súbor neodomkne.
+Kým sa obchod dopĺňa, nič z neho sa nedopĺňa vymyslenou cenou, FAQ ani číslom, ktoré nie je v `03` alebo `07`.
+
+- Účet existuje preto, aby sa dalo zaplatiť, dostať doklad, stiahnuť súbor znova, overiť e-mail v appke, odomknúť premium a ten istý účet používať na viacerých telefónoch. Každý telefón má vlastné prihlásenie. Premium a zakúpené programy patria účtu, takže ich dostane každý prihlásený telefón. Samotné overenie e-mailu premium neudelí. História tréningu, nastavenia a onboarding ostávajú na telefóne, ktorý ich uložil.
 - Záznam platby a oprávnenie na stiahnutie sú dve veci. Vrátenie platby oprávnenie zruší. Opakované hlásenie o tej istej platbe druhé oprávnenie nevytvorí.
 - Nákup ukazuje na jednu verziu PDF. Úprava živého programu už predaný súbor neprepíše. Nová verzia vznikne zámerne. Formát je A4, obrázky len s právom ich použiť. Šablóna je jedna, pre túto metódu.
 - Právne texty sú hotové pred prvou skutočnou platbou. Kupujúci má kam napísať. Databáza v produkcii má zálohu.
@@ -36,7 +37,7 @@ Ešte sa nestavia. Kým sa začne, platia tieto pravidlá a nič z nich sa nedop
 
 ## Appka, čo nie je dopísané
 
-Paywall ukazuje tri ceny a štyri vety o premium. Otvára sa v dev režime cez Nastavenia, kategória Pages. Nákup, kódy a zamykanie funkcií zatiaľ nie sú.
+Paywall ukazuje tri ceny a štyri vety o premium. Otvára sa v dev režime cez Nastavenia, kategória Pages. Ako sa premium odomkne, je v [08-accounts-and-payments.md](08-accounts-and-payments.md).
 
 Menu malo v starej vete vedieť zmeniť tréningový plán, otvoriť upgrade na pro verziu, odhlásiť a ukázať verziu appky. Upgrade aj odhlásenie visia na paywalle a účte, ktoré nie sú rozhodnuté. Samostatná špecifikácia menu nie je.
 

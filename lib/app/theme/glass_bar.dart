@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:fitness_challenge/app/theme/app_theme.dart';
+import 'package:fitness_challenge/features/premium/presentation/widgets/premium_header_button.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -156,6 +157,7 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
       title: title,
       actions: <Widget>[
         ...?actions,
+        if (wordmark) const PremiumHeaderButton(),
         if (showProfile)
           Padding(
             padding: const EdgeInsets.only(right: 12),

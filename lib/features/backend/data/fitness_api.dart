@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:fitness_challenge/core/config/app_config.dart';
 import 'package:fitness_challenge/core/storage/secure_store.dart';
+import 'package:fitness_challenge/features/access/domain/access_mode.dart';
 import 'package:fitness_challenge/features/app_update/domain/update_policy.dart';
 import 'package:fitness_challenge/features/backend/data/app_settings.dart';
 import 'package:fitness_challenge/features/backend/data/device_state_payload.dart';
@@ -15,6 +16,13 @@ import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/profile/domain/athlete_profile.dart';
 import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
+
+class RemoteAppConfig {
+  const RemoteAppConfig({required this.update, required this.access});
+
+  final UpdatePolicy update;
+  final AccessMode access;
+}
 
 class FitnessApi {
   FitnessApi({
@@ -98,25 +106,29 @@ class FitnessApi {
     _deviceKnown = response['created'] == false;
   }
 
-  Future<UpdatePolicy> fetchUpdate() async {
+  Future<RemoteAppConfig> fetchRemoteConfig() async {
     final info = await _packageInfo();
     final platform = Platform.isIOS ? 'ios' : 'android';
     final build = int.tryParse(info.buildNumber) ?? 0;
     final response = await _send(
       method: 'GET',
       path: '/api/v1/app/config?platform=$platform&build=$build',
-      token: null,
+      token: await _bearer(),
       info: info,
     );
     final update = response['update'];
-    if (update is! Map) {
-      return UpdatePolicy(
-        status: UpdateStatus.none,
-        minSupportedBuild: 0,
-        latestBuild: build,
-      );
-    }
-    return UpdatePolicy.fromJson(Map<String, Object?>.from(update));
+    final policy = update is Map
+        ? UpdatePolicy.fromJson(Map<String, Object?>.from(update))
+        : UpdatePolicy(
+            status: UpdateStatus.none,
+            minSupportedBuild: 0,
+            latestBuild: build,
+          );
+    final access = response['access'];
+    final mode = access is Map
+        ? accessModeFromJson(access['mode'])
+        : AccessMode.free;
+    return RemoteAppConfig(update: policy, access: mode);
   }
 
   Future<List<SavedTraining>> download() async {

@@ -54,7 +54,6 @@ class _TrainingHistoryPageState extends ConsumerState<TrainingHistoryPage> {
 
   @override
   Widget build(BuildContext context) {
-    final history = ref.watch(trainingHistoryProvider);
     final l10n = context.l10n;
     return Scaffold(
       extendBodyBehindAppBar: true,
@@ -68,44 +67,58 @@ class _TrainingHistoryPageState extends ConsumerState<TrainingHistoryPage> {
               )
             : null,
       ),
-      body: history.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (Object error, StackTrace stackTrace) {
+      body: _HistoryList(syncing: _syncing, onRefresh: _sync),
+    );
+  }
+}
+
+class _HistoryList extends ConsumerWidget {
+  const _HistoryList({required this.syncing, required this.onRefresh});
+
+  final bool syncing;
+  final Future<void> Function() onRefresh;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final history = ref.watch(trainingHistoryProvider);
+    final l10n = context.l10n;
+    return history.when(
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (Object error, StackTrace stackTrace) {
+        return _RefreshableMessage(
+          onRefresh: onRefresh,
+          message: l10n.historyLoadFailed,
+        );
+      },
+      data: (List<SavedTraining> trainings) {
+        if (trainings.isEmpty && syncing) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (trainings.isEmpty) {
           return _RefreshableMessage(
-            onRefresh: _sync,
-            message: l10n.historyLoadFailed,
+            onRefresh: onRefresh,
+            message: l10n.historyEmpty,
           );
-        },
-        data: (List<SavedTraining> trainings) {
-          if (trainings.isEmpty && _syncing) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (trainings.isEmpty) {
-            return _RefreshableMessage(
-              onRefresh: _sync,
-              message: l10n.historyEmpty,
-            );
-          }
-          return RefreshIndicator(
-            onRefresh: _sync,
-            child: ListView.builder(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: glassContentPadding(
-                context,
-                const EdgeInsets.only(top: 8, bottom: 24),
-              ),
-              itemCount: trainings.length,
-              itemBuilder: (BuildContext context, int index) {
-                final training = trainings[index];
-                return HistoryTrainingCard(
-                  training: training,
-                  onTap: () => context.push('/history/${training.id}'),
-                );
-              },
+        }
+        return RefreshIndicator(
+          onRefresh: onRefresh,
+          child: ListView.builder(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: glassContentPadding(
+              context,
+              const EdgeInsets.only(top: 8, bottom: 24),
             ),
-          );
-        },
-      ),
+            itemCount: trainings.length,
+            itemBuilder: (BuildContext context, int index) {
+              final training = trainings[index];
+              return HistoryTrainingCard(
+                training: training,
+                onTap: () => context.push('/history/${training.id}'),
+              );
+            },
+          ),
+        );
+      },
     );
   }
 }

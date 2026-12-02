@@ -1,3 +1,4 @@
+import 'package:fitness_challenge/features/access/presentation/access_preview_controller.dart';
 import 'package:fitness_challenge/features/app_update/domain/update_policy.dart';
 import 'package:fitness_challenge/features/app_update/presentation/app_update_controller.dart';
 import 'package:fitness_challenge/features/backend/backend_providers.dart';
@@ -15,6 +16,10 @@ final appBootstrapProvider = Provider<Future<void> Function()>((Ref ref) {
     final cached = await store.read();
     if (cached != null && cached.status == UpdateStatus.required) {
       updates.apply(cached);
+    }
+    final cachedAccess = await ref.read(accessModeStoreProvider).read();
+    if (cachedAccess != null) {
+      ref.read(accessPreviewProvider.notifier).apply(cachedAccess);
     }
     final api = ref.read(fitnessApiProvider);
     try {
@@ -41,9 +46,11 @@ final appBootstrapProvider = Provider<Future<void> Function()>((Ref ref) {
       // A profile that could not be read stays until the next start.
     }
     try {
-      final policy = await api.fetchUpdate();
-      await store.write(policy);
-      updates.apply(policy);
+      final remote = await api.fetchRemoteConfig();
+      await store.write(remote.update);
+      updates.apply(remote.update);
+      await ref.read(accessModeStoreProvider).write(remote.access);
+      ref.read(accessPreviewProvider.notifier).apply(remote.access);
     } on Object {
       // A cached required update stays in place.
     }

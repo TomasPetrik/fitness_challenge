@@ -11,7 +11,7 @@
       {{range .Devices}}
       <a class="record{{if eq $.SelectedID .ID}} active{{end}}" href="/admin/devices/{{.ID}}">
         <div class="name">{{.Label}}</div>
-        <div class="meta">{{.Platform}}{{if .Environment}} · {{.Environment}}{{end}} · {{.Version}} · {{.Trainings}} trainings</div>
+        <div class="meta">{{.Platform}}{{if .Environment}} · {{.Environment}}{{end}} · {{.Version}} · {{if .AccessMode}}{{.AccessMode}}{{else}}global{{end}} · {{.Trainings}} trainings</div>
       </a>
       {{else}}
       <div class="card"><div class="empty-detail"><strong>No devices yet</strong><span>A device appears after the app starts and registers.</span></div></div>
@@ -34,6 +34,17 @@
   {{end}}
 </div>
 {{template "footer" .}}
+
+{{define "access-choice"}}
+<form class="choice-row" method="post" action="/admin/devices/{{.Selected.ID}}/access">
+  <input type="hidden" name="csrf" value="{{.CSRF}}">
+  <input type="hidden" name="next" value="{{.AccessNext}}">
+  <label><input type="radio" name="mode" value="inherit" {{if eq .Selected.AccessMode ""}}checked{{end}}> Same as global</label>
+  <label><input type="radio" name="mode" value="free" {{if eq .Selected.AccessMode "free"}}checked{{end}}> Free</label>
+  <label><input type="radio" name="mode" value="premium" {{if eq .Selected.AccessMode "premium"}}checked{{end}}> Premium</label>
+  <button type="submit">Save</button>
+</form>
+{{end}}
 
 {{define "device-pane"}}
 <div class="stack flush">
@@ -68,6 +79,7 @@
       <h2>General info</h2>
       <dl class="facts">
         <div><dt>Status</dt><dd>{{.Selected.Status}}</dd></div>
+        <div class="wide"><dt>Access</dt><dd>{{template "access-choice" .}}</dd></div>
         <div><dt>Trainings</dt><dd>{{.Selected.Trainings}}</dd></div>
         <div><dt>Last seen</dt><dd>{{.Selected.LastSeen}}</dd></div>
         <div><dt>Registered</dt><dd>{{.Selected.Created}}</dd></div>

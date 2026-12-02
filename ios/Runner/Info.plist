@@ -48,6 +48,12 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Fitness Challenge uses the local network so the debugger can connect to the app while it runs on this iPhone.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_dartVmService._tcp</string>
+	</array>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>Fitness Challenge uses Bluetooth to read your heart rate from a chest strap during training.</string>
 	<key>NSHealthShareUsageDescription</key>

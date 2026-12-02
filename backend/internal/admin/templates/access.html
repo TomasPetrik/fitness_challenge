@@ -1,0 +1,21 @@
+{{template "header" .}}
+<div class="split">
+  <aside class="column">
+    <h1>Access</h1>
+    <p class="page-intro">Global mode for every device and account that does not set its own.</p>
+  </aside>
+  <section class="column">
+    <div class="card">
+      <h2>{{if eq .Mode "premium"}}Premium{{else}}Free{{end}}</h2>
+      <p class="card-lead">Free shows the open app and hides the paywall. Premium shows the paywall and closes history behind the PREMIUM strap. Trainings are still saved. A device or an account can override this.</p>
+      <form method="post" action="/admin/access">
+        <input type="hidden" name="csrf" value="{{.CSRF}}">
+        <label><input type="radio" name="mode" value="free" {{if ne .Mode "premium"}}checked{{end}}> Free</label>
+        <label><input type="radio" name="mode" value="premium" {{if eq .Mode "premium"}}checked{{end}}> Premium</label>
+        <button type="submit">Save</button>
+      </form>
+      {{if .Saved}}<p class="card-lead">Saved.</p>{{end}}
+    </div>
+  </section>
+</div>
+{{template "footer" .}}

@@ -293,6 +293,18 @@
     .theme-switch button[aria-pressed="true"]:hover { background: var(--amber); color: var(--on-amber); }
     .theme-switch button[aria-pressed="false"]:hover { background: var(--surface-high); color: var(--on-surface); }
     .btn-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: .85rem; }
+    form.choice-row {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
+    }
+    form.choice-row label {
+      display: inline-flex; align-items: center; gap: 6px; margin: 0;
+      font-size: 13px; font-weight: 600; white-space: nowrap;
+    }
+    form.choice-row input[type="radio"] {
+      display: inline-block; width: 16px; height: 16px; margin: 0; padding: 0;
+      accent-color: var(--amber);
+    }
+    form.choice-row button { margin: 0; min-height: 32px; height: 32px; padding: 0 .8rem; }
     form button { margin-top: .85rem; }
     .btn-row button, .topbar button, .menu-btn, .theme-switch button { margin-top: 0; }
     .back { display: inline-flex; color: var(--on-surface-variant); font-weight: 600; font-size: 14px; }
@@ -357,6 +369,7 @@
         <div class="nav-group">
           <p class="nav-label">App</p>
           <a href="/admin/app-versions" data-match="^/admin/app-versions">App versions</a>
+          <a href="/admin/access" data-match="^/admin/access">Access preview</a>
         </div>
       </nav>
     </div>

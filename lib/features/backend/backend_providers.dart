@@ -2,6 +2,9 @@ import 'dart:async';
 
 import 'package:fitness_challenge/core/config/app_config.dart';
 import 'package:fitness_challenge/core/storage/secure_store.dart';
+import 'package:fitness_challenge/features/access/data/access_mode_store.dart';
+import 'package:fitness_challenge/features/access/domain/access_mode.dart';
+import 'package:fitness_challenge/features/access/presentation/access_preview_controller.dart';
 import 'package:fitness_challenge/features/app_update/data/update_policy_store.dart';
 import 'package:fitness_challenge/features/app_update/domain/update_policy.dart';
 import 'package:fitness_challenge/features/app_update/presentation/app_update_controller.dart';
@@ -17,6 +20,10 @@ import 'package:path_provider/path_provider.dart';
 
 final updatePolicyStoreProvider = Provider<UpdatePolicyStore>((Ref ref) {
   return UpdatePolicyStore(getApplicationDocumentsDirectory);
+});
+
+final accessModeStoreProvider = Provider<AccessModeStore>((Ref ref) {
+  return AccessModeStore(getApplicationDocumentsDirectory);
 });
 
 final fitnessApiProvider = Provider<FitnessApi>((Ref ref) {
@@ -39,6 +46,11 @@ final fitnessApiProvider = Provider<FitnessApi>((Ref ref) {
 final routerRefreshProvider = Provider<RouterRefresh>((Ref ref) {
   final refresh = RouterRefresh();
   ref.onDispose(refresh.dispose);
+  ref.listen(accessPreviewProvider, (AccessMode? previous, AccessMode next) {
+    if (previous != next) {
+      refresh.ping();
+    }
+  });
   ref.listen(appUpdateControllerProvider, (
     AppUpdateState? previous,
     AppUpdateState next,
