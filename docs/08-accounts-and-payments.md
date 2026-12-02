@@ -93,6 +93,8 @@ Hotovo. Schéma ani správanie appky sa nemenili.
 
 Používateľský scenár nie je. Appka sa v tejto fáze nemení.
 
+Ručne: nič.
+
 ## Prepínač prístupu
 
 Nie je to ešte nákup. Rozhoduje, či appka beží ako voľná, alebo ako verzia s paywallom. Platí globálne a dá sa prepísať na jednom zariadení alebo na jednom účte. Zariadenie má prednosť pred účtom, účet pred globálnym režimom. Prázdna voľba na zariadení alebo účte znamená „ako globálne“.
@@ -112,6 +114,13 @@ Scenáre:
 - [x] Zariadenie nastavené na Free ostane otvorené, aj keď je globálne Premium.
 - [x] Zariadenie „ako globálne“ a účet Premium: telefón prepojený s tým účtom dostane Premium. Telefón bez účtu ostane pri globálnom režime.
 - [x] Po zmene v konzole appka nový režim načíta pri návrate do popredia.
+
+Ručne, v konzole na `https://vorkaut.com/admin`:
+
+- Globálny režim je na `/admin/access`.
+- Jedno zariadenie sa prepíše na jeho detaile, jeden účet na detaile účtu.
+- Prázdna voľba na zariadení alebo účte znamená „ako globálne“.
+- Po uložení stačí appku vrátiť do popredia. Nový build netreba, kým je v telefóne už verzia, ktorá korunku a vypnutú históriu pozná.
 
 ## Fáza 2 — Databáza
 
@@ -134,6 +143,8 @@ Jedna nová goose migrácia, `0012`. Existujúce tabuľky ostávajú, ako sú. �
 Scenáre:
 
 - [ ] Otvoriť appku, odcvičiť tréning a nájsť ho v histórii. Nastavenia a onboarding ostanú na telefóne. Nové tabuľky sú prázdne a nič v appke sa nemení.
+
+Ručne: migrácia `0012` je na spoločnej databáze `fch` spustená. Ďalší príkaz ani údaj v prostredí táto fáza nepýta.
 
 ## Fáza 3 — Účet e-mailom a heslom
 
@@ -163,6 +174,19 @@ Scenáre, zatiaľ cez API, kým nie sú obrazovky:
 - [ ] Obnova tokenu vydá nový pár. Starý obnovovací token použitý znova zruší celú rodinu relácií.
 - [ ] Odhlásenie na jednom telefóne nechá druhý prihlásený. Odhlásenie všade zruší oba.
 
+Ručne, kým má e-mail naozaj odísť. Dnes je `EMAIL_PROVIDER=log`, takže správa ostane v logu API. Kód a heslo sa do logu nezapisujú.
+
+Na [Resend](https://resend.com/) overiť doménu `vorkaut.com` a odosielateľa `verification@vorkaut.com`. Do `/etc/fch-api/prod.env` dopísať:
+
+- `EMAIL_PROVIDER=resend`
+- `EMAIL_API_KEY` z Resend
+- `EMAIL_FROM_ADDRESS=verification@vorkaut.com` a `EMAIL_FROM_NAME=Vorkaut` nechať
+- `EMAIL_REPLY_TO` len vtedy, keď má odpoveď chodiť na inú schránku
+
+DNS ostáva na Websupporte. Podľa Resend doplniť SPF, DKIM a DMARC. MX nechať na `mailin1.vorkaut.com` a `mailin2.vorkaut.com`.
+
+`JWT_ACCESS_SECRET` je na serveri doplnený a do gitu nepatrí. Odkaz na nové heslo mieri na `https://vorkaut.com/reset-password?token=...`. Stránka, ktorá heslo nastaví, príde vo fáze 7. Po úprave súboru reštartovať `fch-api-prod`.
+
 ## Fáza 4 — Produkty v konzole
 
 Majiteľ nastaví katalóg bez zmeny kódu. Verejná stránka zatiaľ nepredáva.
@@ -177,6 +201,13 @@ Scenáre:
 - [ ] Správca založí program, nastaví cenu, skryje ho a znova ho zverejní. Skrytý program verejný zoznam neukáže.
 - [ ] Zmena ceny je v audite aj s tým, kto ju urobil.
 - [ ] Adresa PDF na webe súbor nevráti. Súbor leží mimo verejného priečinka.
+
+Ručne, v konzole na `https://vorkaut.com/admin/products`:
+
+- Založiť program, cenu v EUR, opis a PDF. Príznak „includes Premium“ zapnúť len na balíku, ktorý má v appke odomknúť aj premium.
+- Program zverejniť. Skrytý sa v `GET /api/v1/products` neobjaví a kúpiť sa nedá.
+- PDF sa uloží na server do `/var/lib/fch-api/programs`, mimo `/var/www/vorkaut`.
+- Ceny na marketingovej stránke katalóg nie sú. Pokladňa berie cenu z tohto formulára.
 
 ## Fáza 5 — Oprávnenia
 
@@ -196,18 +227,20 @@ Scenáre:
 - [ ] Jeden účet neprečíta program iného účtu.
 - [ ] Správca oprávnenie udelí a potom ho vezme. Oba kroky sú v audite.
 
+Ručne, na `https://vorkaut.com/admin/entitlements`: podľa e-mailu udeliť alebo vziať program alebo premium. Záznam dostane zdroj `admin`. Platba z toho nevznikne a GoPay sa tu nenastavuje.
+
 ## Fáza 6 — GoPay
 
 Len platby na webe. Najprv skúšobné prostredie.
 
-- [ ] Serverový klient aktuálneho GoPay REST API. Prihlasovacie údaje ostávajú v prostredí servera.
-- [ ] `POST /api/v1/payments/gopay/create` načíta cenu produktu z MySQL, nájde alebo vytvorí zákazníka, otvorí čakajúcu objednávku a vráti presmerovanie na GoPay.
-- [ ] `POST /api/v1/payments/gopay/webhook` načíta platbu z GoPay, skontroluje objednávku, sumu a menu a uloží riadok do `payment_events`.
-- [ ] Pri `PAID` označí objednávku ako zaplatenú a zákazníkovi udelí `purchased_program`. `premium` pridá len vtedy, keď produkt má príznak, že premium obsahuje. Samotný tréningový plán doživotné premium nevytvorí.
-- [ ] Pri `CANCELED`, `TIMEOUTED`, `REFUNDED` a `PARTIALLY_REFUNDED` aktualizuje objednávku a vezme prístup, keď platba už neplatí.
-- [ ] Opakované hlásenia nechajú jednu objednávku a jeden pár oprávnení.
-- [ ] Poslať potvrdenie nákupu. Správa nesie názov programu, referenciu objednávky a bezpečný odkaz na stiahnutie.
-- [ ] Návratová adresa v prehliadači zmení len stránku. Premium neudelí.
+- [x] Serverový klient aktuálneho GoPay REST API. Prihlasovacie údaje ostávajú v prostredí servera.
+- [x] `POST /api/v1/payments/gopay/create` načíta cenu produktu z MySQL, nájde alebo vytvorí zákazníka, otvorí čakajúcu objednávku a vráti presmerovanie na GoPay.
+- [x] `POST /api/v1/payments/gopay/webhook` načíta platbu z GoPay, skontroluje objednávku, sumu a menu a uloží riadok do `payment_events`.
+- [x] Pri `PAID` označí objednávku ako zaplatenú a zákazníkovi udelí `purchased_program`. `premium` pridá len vtedy, keď produkt má príznak, že premium obsahuje. Samotný tréningový plán doživotné premium nevytvorí.
+- [x] Pri `CANCELED`, `TIMEOUTED`, `REFUNDED` a `PARTIALLY_REFUNDED` aktualizuje objednávku a vezme prístup, keď platba už neplatí.
+- [x] Opakované hlásenia nechajú jednu objednávku a jeden pár oprávnení.
+- [x] Poslať potvrdenie nákupu. Správa nesie názov programu, referenciu objednávky a bezpečný odkaz na stiahnutie.
+- [x] Návratová adresa v prehliadači zmení len stránku. Premium neudelí.
 
 Scenáre, najprv v skúšobnom GoPay:
 
@@ -219,6 +252,18 @@ Scenáre, najprv v skúšobnom GoPay:
 - [ ] Hlásenie s inou sumou alebo menou oprávnenie nevytvorí.
 - [ ] Druhé hlásenie tej istej platby druhú objednávku nevytvorí.
 - [ ] Kupujúci dostane e-mail s názvom programu a odkazom na stiahnutie.
+
+Ručne, kým má vzniknúť skutočná platba. Bez údajov obchodníka `POST /api/v1/payments/gopay/create` vracia 503 a prístup neudeľuje.
+
+Na [GoPay](https://www.gopay.com/) založiť obchodnícky účet. Do `/etc/fch-api/prod.env` dopísať:
+
+- `GOPAY_GOID`, `GOPAY_CLIENT_ID`, `GOPAY_CLIENT_SECRET`
+- `GOPAY_GATEWAY_URL=https://gw.sandbox.gopay.com/api`, kým beží skúška
+- pri ostrej platbe tú istú adresu vymeniť za `https://gate.gopay.cz/api` a použiť produkčné údaje, nie skúšobné
+
+V GoPay nastaviť adresu hlásení na `https://vorkaut.com/api/v1/payments/gopay/webhook` a zapnúť spôsoby platby vrátane karty. Návrat prehliadača smeruje na `https://vorkaut.com`. Stránky úspechu a neúspechu stavia fáza 7. Hlásenie program pridelí aj bez nich.
+
+Po úprave súboru reštartovať `fch-api-prod`. Skúšku zaplatiť kartou zo skúšobnej dokumentácie GoPay, na zverejnenom programe z fázy 4. E-mail s odkazom na PDF odíde až keď je doplnený Resend z fázy 3.
 
 ## Fáza 7 — Pokladňa na webe
 
@@ -236,6 +281,13 @@ Scenáre:
 - [ ] Stránka po návrate z GoPay povie stiahnuť appku a overiť ten istý e-mail. Sama nič neodomkne.
 - [ ] Neúspešná platba tiež nič neodomkne.
 
+Ručne, pred prvou ostrou platbou:
+
+- Doplniť text pokladne a stránok po návrate z GoPay: stiahnuť appku a overiť ten istý e-mail.
+- Na pokladňu napojiť obchodné podmienky, súkromie a odstúpenie od zmluvy.
+- Skúšobnú platbu z fázy 6 nechať prejsť skôr, než sa `GOPAY_GATEWAY_URL` prepne na `https://gate.gopay.cz/api`.
+- Stránka ide von cez `./web/deploy.sh`. Cenu píše konzola, nie HTML.
+
 ## Fáza 8 — Dio a Retrofit
 
 V existujúcej appke nahradiť `package:http`. Správanie registrácie zariadenia, synchronizácie tréningov, nastavení a plánov ostáva rovnaké.
@@ -250,6 +302,8 @@ Scenáre:
 
 - [ ] Nová inštalácia aj preinštalovanie na tom istom telefóne načíta nastavenia, onboarding a tréningy. Prihlásenie sa nepýta.
 - [ ] Tréning odcvičený offline sa po pripojení odošle ako doteraz.
+
+Ručne: nič. Kľúče, DNS ani konzola sa nemenia.
 
 ## Fáza 9 — Voliteľné prihlásenie v appke
 
@@ -276,6 +330,8 @@ Scenáre:
 - [ ] Ten istý účet na druhom telefóne dostane tie isté programy. Odhlásenie na jednom nechá druhý prihlásený.
 - [ ] Keď obnova relácie zlyhá, telefón ostane ako hosť a tréningy na zariadení ostanú.
 
+Ručne: nová premenná prostredia nie je. Kód a obnova hesla odídu len vtedy, keď je v `/etc/fch-api/prod.env` Resend z fázy 3. Stránka `https://vorkaut.com/reset-password` musí stáť z fázy 7, lebo odkaz v e-maile mieri tam.
+
 ## Fáza 10 — Brána premium
 
 Jedna politika rozhoduje, čo smie voľný telefón otvoriť. Prvá zatvorená sada je história, analytika a progres.
@@ -297,6 +353,8 @@ Scenáre:
 - [ ] Účet s premium paywall znova neuvidí a história sa otvorí.
 - [ ] Korunka v profile otvorí paywall. GoPay sa v appke neotvorí.
 
+Ručne: v App Store ani v Obchode Play sa zatiaľ nič nezakladá. Sumy 7,99 €, 39 € a 99 € sú text na paywalle. Produkty v obchodoch a ich identifikátory sú v časti „Neskôr“.
+
 ## Fáza 11 — Programy, PDF a účet
 
 Prihlásený kupujúci vidí, čo predaj na webe pridelil.
@@ -313,6 +371,8 @@ Scenáre:
 - [ ] Cudzí program v zozname nie je a jeho odkaz súbor nevráti.
 - [ ] Po vrátení platby PDF pri ďalšom obnovení zmizne.
 - [ ] Účet ukáže e-mail, stav premium, relácie, odhlásenie jedného telefónu a odhlásenie všade.
+
+Ručne: pri programe vo fáze 4 musí byť nahraté PDF. Bez súboru odkaz na stiahnutie súbor nevráti. Nový kľúč táto fáza nepýta.
 
 ## Fáza 12 — Správa v konzole a kontroly pred vydaním
 
@@ -353,7 +413,7 @@ Na kontrole bezpečnosti:
 - [ ] Správca vie zrušiť reláciu zákazníka.
 - [ ] Automatické testy cesty zaplatenej objednávky: webhook, zákazník, OTP, prepojenie, oprávnenia, premium.
 - [ ] Testy na nesprávnu sumu, duplicitný webhook, vrátenie platby a druhého používateľa, ktorý sa snaží program prečítať.
-- [ ] Napísať zoznam pre majiteľa: hodnoty obchodníka GoPay, doména Resend a DNS na Websupporte a súbor prostredia na serveri.
+- [x] Napísať zoznam pre majiteľa: hodnoty obchodníka GoPay, doména Resend a DNS na Websupporte a súbor prostredia na serveri.
 - [ ] Nasadiť API a spustiť `migrate up` až keď je migrácia tej fázy pripravená. Statická pokladňa ide von cez `./web/deploy.sh`.
 
 Scenáre:
@@ -364,22 +424,9 @@ Scenáre:
 - [ ] V konzole nie je vidno overovací kód, heslo ani obnovovací token.
 - [ ] Zmena ceny a zmena Free / Premium je v audite aj s menom správcu.
 
-## Ručné nastavenie, keď ho daná fáza potrebuje
+Ručne, pred vydaním skontrolovať, že sú doplnené kroky z fáz 3, 4, 6 a 7: Resend, aspoň jeden zverejnený program s PDF, produkčné GoPay (`GOPAY_GATEWAY_URL=https://gate.gopay.cz/api`) a právne stránky. Všetko patrí do `/etc/fch-api/prod.env` na serveri. Po zmene reštartovať `fch-api-prod`.
 
-Tieto hodnoty sa tu nevymýšľajú. Každá sa skopíruje do `/etc/fch-api/prod.env` na serveri.
-
-GoPay, kým fáza 6 má vziať skutočnú platbu:
-
-- Obchodnícky účet na [GoPay](https://www.gopay.com/). Skúšobná brána `https://gw.sandbox.gopay.com/api`, produkčná brána `https://gate.gopay.cz/api`.
-- Skopírovať GoID, Client ID a Client Secret do `GOPAY_GOID`, `GOPAY_CLIENT_ID` a `GOPAY_CLIENT_SECRET`.
-- Adresu hlásení nastaviť na `https://vorkaut.com/api/v1/payments/gopay/webhook`.
-- Na tom obchodníkovi zapnúť spôsoby platby vrátane karty. Apple Pay a Google Pay sa objavia, až keď ich obchodník má.
-
-E-mail, kým fáza 3 má poslať overovací kód alebo obnovu hesla. Všetko ide z `verification@vorkaut.com`:
-
-- Účet Resend, doména `vorkaut.com`, odosielateľ `verification@vorkaut.com`.
-- SPF, DKIM a DMARC na Websupporte. Existujúce MX nechať na `mailin1.vorkaut.com` a `mailin2.vorkaut.com`.
-- API kľúč skopírovať do `EMAIL_API_KEY`.
+Súbor na serveri sa do gitu nekopíruje. Vzor mien premenných je v `backend/deploy/env.prod.example`.
 
 ## Neskôr — odomknutie v appke
 
@@ -392,6 +439,25 @@ Pred prvým skutočným nákupom v appke sa v oboch obchodoch založia tri produ
 - Lifetime 99 €: jednorazový nenakupovateľný produkt, nie predplatné.
 
 V App Store Connect pri aplikácii `com.petrixon.fch` a v Google Play Console pri tej istej aplikácii. Identifikátory produktov sa potom zapíšu do prostredia servera. Samotné nákupy PDF na webe cez GoPay tieto produkty nepotrebujú.
+
+Ručne, až keď sa táto časť začne stavať. GoPay a Resend sa tu nemenia.
+
+V App Store Connect, aplikácia `com.petrixon.fch`:
+
+- Dohoda Paid Applications, bankový účet a daň.
+- Skupina predplatných a dve automaticky obnovované predplatné: mesačne 7,99 € a ročne 39 €.
+- Jednorazový nenakupovateľný produkt lifetime za 99 €.
+- Kľúč App Store Server API (Issuer ID, Key ID a súbor `.p8`) uložiť na server, do `/etc/fch-api/prod.env`.
+- Sandbox tester pre skúšobný nákup.
+
+V Google Play Console, tá istá aplikácia:
+
+- Platobný profil a povolené nákupy v appke.
+- Dve predplatné, mesačné a ročné, a jeden jednorazový produkt lifetime.
+- Účet služby pre Play Developer API. JSON kľúč ostane na serveri, v tom istom súbore prostredia.
+- Licenční testeri pre skúšobný nákup.
+
+Identifikátor z každého obchodu sa zapíše do prostredia servera v tej fáze, ktorá overenie potvrdenia pridá. Mena premenných vznikne s tým kódom. Paywall potom ukáže cenu, ktorú vráti obchod.
 
 - [ ] Predplatné Apple a jednorazové odomknutie Apple, overené serverom z potvrdenia obchodu.
 - [ ] Predplatné Google Play a jednorazové odomknutie Google Play, overené rovnako.

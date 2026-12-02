@@ -1,0 +1,268 @@
+package payment
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"net/url"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"time"
+
+	"fitness_challenge/backend/internal/entitlement"
+	"fitness_challenge/backend/internal/gopay"
+	"fitness_challenge/backend/internal/mail"
+
+	"github.com/google/uuid"
+)
+
+type Service struct {
+	DB            *sql.DB
+	GoPay         *gopay.Client
+	Entitlements  *entitlement.Service
+	Mail          mail.Sender
+	ProgramsDir   string
+	LinkSecret    []byte
+	PublicBaseURL string
+	Now           func() time.Time
+}
+
+type Created struct {
+	OrderID     string `json:"order_id"`
+	RedirectURL string `json:"redirect_url"`
+}
+
+func (s *Service) now() time.Time {
+	if s.Now != nil {
+		return s.Now().UTC()
+	}
+	return time.Now().UTC()
+}
+
+func (s *Service) Create(ctx context.Context, productID, email, returnURL string) (Created, error) {
+	if s.GoPay == nil || !s.GoPay.Enabled() {
+		return Created{}, errors.New("gopay not configured")
+	}
+	email = strings.TrimSpace(strings.ToLower(email))
+	if !strings.Contains(email, "@") || len(email) > 255 {
+		return Created{}, errors.New("invalid email")
+	}
+	returnURL, err := s.returnURL(returnURL)
+	if err != nil {
+		return Created{}, err
+	}
+	var name string
+	var amount int
+	var currency string
+	var active int
+	err = s.DB.QueryRowContext(ctx, `
+		SELECT name, price_minor, currency, is_active FROM products WHERE id = ?`, productID).
+		Scan(&name, &amount, &currency, &active)
+	if errors.Is(err, sql.ErrNoRows) || active != 1 {
+		return Created{}, errors.New("product unavailable")
+	}
+	if err != nil {
+		return Created{}, err
+	}
+	customerID, err := s.customer(ctx, email)
+	if err != nil {
+		return Created{}, err
+	}
+	orderID := uuid.Must(uuid.NewV7()).String()
+	_, err = s.DB.ExecContext(ctx, `
+		INSERT INTO orders (id, customer_id, product_id, email, amount_minor, currency, payment_provider, payment_status)
+		VALUES (?, ?, ?, ?, ?, ?, 'gopay', 'pending')`,
+		orderID, customerID, productID, email, amount, currency)
+	if err != nil {
+		return Created{}, err
+	}
+	notify := strings.TrimRight(s.PublicBaseURL, "/") + "/api/v1/payments/gopay/webhook"
+	created, err := s.GoPay.Create(ctx, orderID, email, name, returnURL, notify, amount, currency)
+	if err != nil {
+		return Created{}, err
+	}
+	_, err = s.DB.ExecContext(ctx, `
+		UPDATE orders SET payment_provider_reference = ? WHERE id = ?`,
+		strconv.FormatInt(created.ID, 10), orderID)
+	if err != nil {
+		return Created{}, err
+	}
+	return Created{OrderID: orderID, RedirectURL: created.GatewayURL}, nil
+}
+
+func (s *Service) HandleNotification(ctx context.Context, gopayID string) error {
+	id, err := strconv.ParseInt(gopayID, 10, 64)
+	if err != nil || id <= 0 {
+		return errors.New("invalid payment")
+	}
+	payment, err := s.GoPay.Payment(ctx, id)
+	if err != nil {
+		return err
+	}
+	var orderID, productID, email, currency, status, reference, name string
+	var amount, includes int
+	var pdf string
+	err = s.DB.QueryRowContext(ctx, `
+		SELECT o.id, o.product_id, o.email, o.amount_minor, o.currency, o.payment_status,
+			COALESCE(o.payment_provider_reference, ''), p.name, p.includes_premium, COALESCE(p.pdf_path, '')
+		FROM orders o
+		JOIN products p ON p.id = o.product_id
+		WHERE o.id = ?`, payment.OrderNumber).
+		Scan(&orderID, &productID, &email, &amount, &currency, &status, &reference, &name, &includes, &pdf)
+	if err != nil {
+		return err
+	}
+	if reference != "" && reference != strconv.FormatInt(payment.ID, 10) {
+		return s.finish(ctx, payment, orderID, "failed")
+	}
+	outcome := Decide(payment.State, payment.Amount, payment.Currency, amount, currency)
+	if outcome == OutcomeReject {
+		return s.finish(ctx, payment, orderID, "failed")
+	}
+	next := OrderStatus(outcome, payment.State)
+	switch outcome {
+	case OutcomeGrant:
+		if _, err := s.DB.ExecContext(ctx, `
+			UPDATE orders SET payment_status = 'paid', paid_at = ? WHERE id = ? AND payment_status = 'pending'`,
+			s.now(), orderID); err != nil {
+			return err
+		}
+		ref := strconv.FormatInt(payment.ID, 10)
+		if _, err := s.Entitlements.Grant(ctx, entitlement.Grant{
+			Email: email, Type: "purchased_program", ProductID: productID,
+			Source: "gopay", OrderID: orderID, ExternalRef: ref + ":program",
+		}); err != nil {
+			return err
+		}
+		if includes == 1 {
+			if _, err := s.Entitlements.Grant(ctx, entitlement.Grant{
+				Email: email, Type: "premium", ProductID: productID,
+				Source: "gopay", OrderID: orderID, ExternalRef: ref + ":premium",
+			}); err != nil {
+				return err
+			}
+		}
+		s.sendReady(ctx, email, name, orderID)
+		return s.finish(ctx, payment, orderID, "processed")
+	case OutcomeCancel:
+		if _, err := s.DB.ExecContext(ctx, `UPDATE orders SET payment_status = ? WHERE id = ? AND payment_status = 'pending'`, next, orderID); err != nil {
+			return err
+		}
+		return s.finish(ctx, payment, orderID, "processed")
+	case OutcomeRevoke:
+		if _, err := s.DB.ExecContext(ctx, `UPDATE orders SET payment_status = ? WHERE id = ?`, next, orderID); err != nil {
+			return err
+		}
+		_, err = s.DB.ExecContext(ctx, `UPDATE entitlements SET status = 'refunded' WHERE order_id = ? AND status = 'active'`, orderID)
+		if err != nil {
+			return err
+		}
+		return s.finish(ctx, payment, orderID, "processed")
+	case OutcomePending:
+		return s.finish(ctx, payment, orderID, "processed")
+	}
+	return nil
+}
+
+func (s *Service) finish(ctx context.Context, payment gopay.Payment, orderID, status string) error {
+	err := s.record(ctx, payment, orderID, status)
+	if errors.Is(err, errDuplicate) {
+		return nil
+	}
+	return err
+}
+
+func (s *Service) OpenPDF(ctx context.Context, orderID, exp, sig string) (*os.File, string, error) {
+	if !ValidDownload(s.LinkSecret, orderID, exp, sig, s.now()) {
+		return nil, "", errors.New("invalid link")
+	}
+	var pdf string
+	err := s.DB.QueryRowContext(ctx, `
+		SELECT COALESCE(p.pdf_path, '')
+		FROM orders o
+		JOIN products p ON p.id = o.product_id
+		JOIN entitlements e ON e.order_id = o.id AND e.entitlement_type = 'purchased_program' AND e.status = 'active'
+		WHERE o.id = ? AND o.payment_status = 'paid'`, orderID).Scan(&pdf)
+	if err != nil {
+		return nil, "", errors.New("unavailable")
+	}
+	name := filepath.Base(pdf)
+	if name == "" || name == "." {
+		return nil, "", errors.New("unavailable")
+	}
+	file, err := os.Open(filepath.Join(s.ProgramsDir, name))
+	if err != nil {
+		return nil, "", err
+	}
+	return file, name, nil
+}
+
+func (s *Service) customer(ctx context.Context, email string) (string, error) {
+	var id string
+	err := s.DB.QueryRowContext(ctx, `SELECT id FROM customers WHERE email_normalized = ?`, email).Scan(&id)
+	if err == nil {
+		return id, nil
+	}
+	if !errors.Is(err, sql.ErrNoRows) {
+		return "", err
+	}
+	id = uuid.Must(uuid.NewV7()).String()
+	_, err = s.DB.ExecContext(ctx, `INSERT INTO customers (id, email, email_normalized) VALUES (?, ?, ?)`, id, email, email)
+	return id, err
+}
+
+var errDuplicate = errors.New("duplicate event")
+
+func (s *Service) record(ctx context.Context, payment gopay.Payment, orderID, status string) error {
+	res, err := s.DB.ExecContext(ctx, `
+		INSERT INTO payment_events (id, provider, external_event_id, order_id, event_type, processing_status, processed_at)
+		VALUES (?, 'gopay', ?, ?, ?, ?, ?)`,
+		uuid.Must(uuid.NewV7()).String(),
+		fmtEvent(payment),
+		orderID,
+		payment.State,
+		status,
+		s.now())
+	if err != nil {
+		if strings.Contains(strings.ToLower(err.Error()), "duplicate") {
+			return errDuplicate
+		}
+		return err
+	}
+	_ = res
+	return nil
+}
+
+func fmtEvent(payment gopay.Payment) string {
+	return strconv.FormatInt(payment.ID, 10) + ":" + payment.State
+}
+
+func (s *Service) sendReady(ctx context.Context, email, name, orderID string) {
+	if s.Mail == nil {
+		return
+	}
+	exp := s.now().Add(7 * 24 * time.Hour)
+	sig := SignDownload(s.LinkSecret, orderID, exp)
+	link := strings.TrimRight(s.PublicBaseURL, "/") + "/api/v1/orders/" + orderID + "/download?exp=" +
+		strconv.FormatInt(exp.Unix(), 10) + "&sig=" + sig
+	msg := mail.PurchaseReady(name, orderID, link)
+	msg.To = email
+	_ = s.Mail.Send(ctx, msg)
+}
+
+func (s *Service) returnURL(raw string) (string, error) {
+	if strings.TrimSpace(raw) == "" {
+		return strings.TrimRight(s.PublicBaseURL, "/"), nil
+	}
+	parsed, err := url.Parse(raw)
+	if err != nil || parsed.Scheme != "https" {
+		return "", errors.New("invalid return url")
+	}
+	base, err := url.Parse(s.PublicBaseURL)
+	if err != nil || !strings.EqualFold(parsed.Host, base.Host) {
+		return "", errors.New("invalid return url")
+	}
+	return raw, nil
+}

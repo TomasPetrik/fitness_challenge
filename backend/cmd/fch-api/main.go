@@ -22,8 +22,10 @@ import (
 	"fitness_challenge/backend/internal/device"
 	"fitness_challenge/backend/internal/devicestate"
 	"fitness_challenge/backend/internal/entitlement"
+	"fitness_challenge/backend/internal/gopay"
 	"fitness_challenge/backend/internal/httpapi"
 	"fitness_challenge/backend/internal/mail"
+	"fitness_challenge/backend/internal/payment"
 	"fitness_challenge/backend/internal/training"
 	"fitness_challenge/backend/internal/trainingplan"
 )
@@ -181,6 +183,24 @@ func runServe(log *slog.Logger) error {
 	})
 	mux.HandleFunc("GET /api/v1/app/config", (&appupdate.Handler{Service: updateSvc, Access: accessSvc}).Config)
 	mux.HandleFunc("GET /api/v1/products", (&catalog.Handler{Service: adminH.Catalog}).List)
+	payH := &payment.Handler{Service: &payment.Service{
+		DB: sqlDB,
+		GoPay: &gopay.Client{
+			GatewayURL:   cfg.GoPayGatewayURL,
+			GoID:         cfg.GoPayGoID,
+			ClientID:     cfg.GoPayClientID,
+			ClientSecret: cfg.GoPayClientSecret,
+		},
+		Entitlements:  adminH.Entitlements,
+		Mail:          sender,
+		ProgramsDir:   cfg.ProgramsDir,
+		LinkSecret:    cfg.DeviceIDHMACKey,
+		PublicBaseURL: cfg.PublicBaseURL,
+	}}
+	mux.HandleFunc("POST /api/v1/payments/gopay/create", payH.Create)
+	mux.HandleFunc("GET /api/v1/payments/gopay/webhook", payH.Webhook)
+	mux.HandleFunc("POST /api/v1/payments/gopay/webhook", payH.Webhook)
+	mux.HandleFunc("GET /api/v1/orders/{id}/download", payH.Download)
 
 	registerLimit := httpapi.NewIPRateLimiter(30, time.Minute)
 	mux.Handle("POST /api/v1/devices/register", registerLimit.Middleware(http.HandlerFunc(deviceH.Register)))

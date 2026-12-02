@@ -8,24 +8,28 @@ import (
 )
 
 type Config struct {
-	Environment     string
-	HTTPAddr        string
-	DatabaseDSN     string
-	PublicBaseURL   string
-	DeviceIDHMACKey []byte
-	JWTSecret       []byte
-	AccessTTL       time.Duration
-	RefreshTTL      time.Duration
-	OTPTTL          time.Duration
-	ResetTTL        time.Duration
-	OTPMaxAttempts  int
-	OTPCooldown     time.Duration
-	EmailProvider   string
-	EmailAPIKey     string
-	EmailFrom       string
-	EmailFromName   string
-	EmailReplyTo    string
-	ProgramsDir     string
+	Environment       string
+	HTTPAddr          string
+	DatabaseDSN       string
+	PublicBaseURL     string
+	DeviceIDHMACKey   []byte
+	JWTSecret         []byte
+	AccessTTL         time.Duration
+	RefreshTTL        time.Duration
+	OTPTTL            time.Duration
+	ResetTTL          time.Duration
+	OTPMaxAttempts    int
+	OTPCooldown       time.Duration
+	EmailProvider     string
+	EmailAPIKey       string
+	EmailFrom         string
+	EmailFromName     string
+	EmailReplyTo      string
+	ProgramsDir       string
+	GoPayGoID         string
+	GoPayClientID     string
+	GoPayClientSecret string
+	GoPayGatewayURL   string
 }
 
 func Load() (Config, error) {
@@ -63,6 +67,10 @@ func Load() (Config, error) {
 	cfg.EmailFromName = getenv("EMAIL_FROM_NAME", "Vorkaut")
 	cfg.EmailReplyTo = os.Getenv("EMAIL_REPLY_TO")
 	cfg.ProgramsDir = getenv("PROGRAMS_DIR", "/var/lib/fch-api/programs")
+	cfg.GoPayGoID = os.Getenv("GOPAY_GOID")
+	cfg.GoPayClientID = os.Getenv("GOPAY_CLIENT_ID")
+	cfg.GoPayClientSecret = os.Getenv("GOPAY_CLIENT_SECRET")
+	cfg.GoPayGatewayURL = getenv("GOPAY_GATEWAY_URL", "https://gw.sandbox.gopay.com/api")
 	return cfg, nil
 }
 

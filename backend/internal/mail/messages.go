@@ -63,6 +63,19 @@ Vorkaut Team
 	}
 }
 
+func PurchaseReady(name, orderID, link string) Message {
+	text := "Hello,\n\nYour Vorkaut training program is ready.\n\nProgram: " + name + "\nOrder: " + orderID + "\n\nDownload: " + link + "\n\nOpen the Vorkaut app and verify this email address to unlock what this purchase includes.\n\nVorkaut Team\n"
+	html := `<!DOCTYPE html><html><body style="font-family:sans-serif;line-height:1.5;color:#111">
+<p>Hello,</p>
+<p>Your Vorkaut training program is ready.</p>
+<p><strong>Program:</strong> ` + name + `<br><strong>Order:</strong> ` + orderID + `</p>
+<p><a href="` + link + `">Download the program</a></p>
+<p>Open the Vorkaut app and verify this email address to unlock what this purchase includes.</p>
+<p>Vorkaut Team</p>
+</body></html>`
+	return Message{Subject: "Your Vorkaut training program is ready", Text: text, HTML: html}
+}
+
 func ContainsSecret(msg Message, secret string) bool {
 	if secret == "" {
 		return false
