@@ -272,7 +272,7 @@ Statická stránka platbu začne. O úspechu platby nerozhoduje.
 - [ ] Krok pokladne na `vorkaut.com`: vybrať aktívny program, zadať e-mail a pokračovať na GoPay.
 - [ ] Stránka ukáže cenu, ktorú vráti `GET /api/v1/products`.
 - [ ] Stránky úspechu a neúspechu vysvetlia ďalší krok: stiahnuť appku a overiť ten istý e-mail.
-- [ ] Právne stránky ostávajú prepojené pred prvou ostrou platbou.
+- [ ] Právne stránky ostávajú prepojené pred prvou ostrou platbou. Texty sú na `/obchodne-podmienky.html`, `/ochrana-udajov.html` a `/odstupenie-od-zmluvy.html`. Predávajúci je Petrik IT Solutions s. r. o.
 
 Scenáre:
 
@@ -284,7 +284,7 @@ Scenáre:
 Ručne, pred prvou ostrou platbou:
 
 - Doplniť text pokladne a stránok po návrate z GoPay: stiahnuť appku a overiť ten istý e-mail.
-- Na pokladňu napojiť obchodné podmienky, súkromie a odstúpenie od zmluvy.
+- Pokladňa odkáže na obchodné podmienky, ochranu údajov a odstúpenie od zmluvy. Pred platbou bude súhlas s dodaním PDF pred koncom lehoty na odstúpenie, vo znení z týchto podmienok. Predávajúci na stránkach je Petrik IT Solutions s. r. o.
 - Skúšobnú platbu z fázy 6 nechať prejsť skôr, než sa `GOPAY_GATEWAY_URL` prepne na `https://gate.gopay.cz/api`.
 - Stránka ide von cez `./web/deploy.sh`. Cenu píše konzola, nie HTML.
 
