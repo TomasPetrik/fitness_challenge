@@ -9,9 +9,9 @@ type Program struct {
 }
 
 type Summary struct {
-	Premium          bool       `json:"premium"`
+	Premium           bool       `json:"premium"`
 	PremiumValidUntil *time.Time `json:"premium_valid_until"`
-	PurchasedPrograms []Program `json:"purchased_programs"`
+	PurchasedPrograms []Program  `json:"purchased_programs"`
 }
 
 type Row struct {

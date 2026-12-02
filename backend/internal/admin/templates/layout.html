@@ -259,14 +259,14 @@
     .record .meta { margin-top: 2px; font-size: 12px; line-height: 16px; color: var(--on-surface-variant); }
     label { display: block; font-size: 14px; font-weight: 600; letter-spacing: 0.02em; margin-top: .85rem; color: var(--on-surface); }
     .card label:first-child, .card form > label:first-of-type { margin-top: 0; }
-    input, textarea {
+    input, textarea, select {
       display: block; width: 100%; margin-top: .35rem; padding: .55rem .75rem;
       border: 1px solid var(--outline-variant); border-radius: var(--radius-control);
       background: var(--shell); font: inherit; color: var(--on-surface);
     }
     textarea { min-height: 5rem; }
     input::placeholder, textarea::placeholder { color: var(--on-surface-variant); }
-    input:focus, textarea:focus { outline: none; border-color: var(--amber); box-shadow: 0 0 0 1px var(--amber); }
+    input:focus, textarea:focus, select:focus { outline: none; border-color: var(--amber); box-shadow: 0 0 0 1px var(--amber); }
     button, .btn {
       display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 1rem;
       border: 1px solid transparent; border-radius: var(--radius-control); background: var(--amber); color: var(--on-amber);
@@ -373,6 +373,7 @@
           <a href="/admin/app-versions" data-match="^/admin/app-versions">App versions</a>
           <a href="/admin/access" data-match="^/admin/access">Access preview</a>
           <a href="/admin/products" data-match="^/admin/products">Programs</a>
+          <a href="/admin/entitlements" data-match="^/admin/entitlements">Entitlements</a>
         </div>
       </nav>
     </div>

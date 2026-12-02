@@ -21,6 +21,7 @@ import (
 	"fitness_challenge/backend/internal/db"
 	"fitness_challenge/backend/internal/device"
 	"fitness_challenge/backend/internal/devicestate"
+	"fitness_challenge/backend/internal/entitlement"
 	"fitness_challenge/backend/internal/httpapi"
 	"fitness_challenge/backend/internal/mail"
 	"fitness_challenge/backend/internal/training"
@@ -138,7 +139,8 @@ func runServe(log *slog.Logger) error {
 	}
 	adminH := &admin.Handler{
 		Store: &admin.Store{DB: sqlDB}, DB: sqlDB, Updates: updateSvc, Access: accessSvc,
-		Catalog: &catalog.Service{DB: sqlDB, Dir: cfg.ProgramsDir}, Tmpl: tmpl,
+		Catalog:      &catalog.Service{DB: sqlDB, Dir: cfg.ProgramsDir},
+		Entitlements: &entitlement.Service{DB: sqlDB}, Tmpl: tmpl,
 	}
 	deviceH := &device.Handler{Service: deviceSvc}
 	trainingH := &training.Handler{Service: &training.Service{DB: sqlDB}}
@@ -194,6 +196,14 @@ func runServe(log *slog.Logger) error {
 	mux.Handle("POST /api/v1/auth/logout", http.HandlerFunc(authH.Logout))
 	mux.Handle("POST /api/v1/auth/logout-all", http.HandlerFunc(authH.LogoutAll))
 	mux.Handle("GET /api/v1/auth/me", http.HandlerFunc(authH.Me))
+	entH := &entitlement.Handler{Service: adminH.Entitlements}
+	mux.HandleFunc("GET /api/v1/me/entitlements", func(w http.ResponseWriter, r *http.Request) {
+		userID, ok := authH.UserID(w, r)
+		if !ok {
+			return
+		}
+		entH.Mine(w, r, userID)
+	})
 	mux.Handle("GET /api/v1/auth/sessions", http.HandlerFunc(authH.Sessions))
 	mux.Handle("DELETE /api/v1/auth/sessions/{id}", http.HandlerFunc(authH.DeleteSession))
 
@@ -223,6 +233,9 @@ func runServe(log *slog.Logger) error {
 	mux.Handle("POST /admin/accounts/{id}/access", adminH.RequireAuth(http.HandlerFunc(adminH.AccountAccessPost)))
 	mux.Handle("GET /admin/devices/{id}/trainings/{trainingID}", adminH.RequireAuth(http.HandlerFunc(adminH.DeviceTraining)))
 	mux.Handle("GET /admin/trainings/{id}", adminH.RequireAuth(http.HandlerFunc(adminH.TrainingDetail)))
+	mux.Handle("GET /admin/entitlements", adminH.RequireAuth(http.HandlerFunc(adminH.EntitlementsGet)))
+	mux.Handle("POST /admin/entitlements", adminH.RequireAuth(http.HandlerFunc(adminH.EntitlementGrant)))
+	mux.Handle("POST /admin/entitlements/{id}/revoke", adminH.RequireAuth(http.HandlerFunc(adminH.EntitlementRevoke)))
 	mux.Handle("GET /admin/products", adminH.RequireAuth(http.HandlerFunc(adminH.ProductsGet)))
 	mux.Handle("POST /admin/products", adminH.RequireAuth(http.HandlerFunc(adminH.ProductCreate)))
 	mux.Handle("GET /admin/products/{id}", adminH.RequireAuth(http.HandlerFunc(adminH.ProductDetail)))

@@ -224,6 +224,14 @@ func (h *Handler) ready(w http.ResponseWriter) bool {
 	return false
 }
 
+func (h *Handler) UserID(w http.ResponseWriter, r *http.Request) (string, bool) {
+	claims, ok := h.claims(w, r)
+	if !ok {
+		return "", false
+	}
+	return claims.Subject, true
+}
+
 func (h *Handler) claims(w http.ResponseWriter, r *http.Request) (accessClaims, bool) {
 	if !h.ready(w) {
 		return accessClaims{}, false

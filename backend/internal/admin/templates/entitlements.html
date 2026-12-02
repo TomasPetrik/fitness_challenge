@@ -1,0 +1,54 @@
+{{template "header" .}}
+<div class="split">
+  <aside class="column">
+    <h1>Entitlements</h1>
+    <p class="page-intro">Access granted to a customer. A program and Premium are separate.</p>
+    <div class="stack tight">
+      {{range .Entitlements}}
+      <div class="record">
+        <div class="eyebrow">{{.Status}} · {{.Source}}</div>
+        <div class="name">{{.Type}}</div>
+        <div class="meta">{{.Email}}{{if .ProductName}} · {{.ProductName}}{{end}}{{if .ValidUntil}} · until {{.ValidUntil}}{{end}}</div>
+        {{if eq .Status "active"}}
+        <form method="post" action="/admin/entitlements/{{.ID}}/revoke">
+          <input type="hidden" name="csrf" value="{{$.CSRF}}">
+          <button type="submit">Revoke</button>
+        </form>
+        {{end}}
+      </div>
+      {{else}}
+      <div class="card"><div class="empty-detail"><strong>No entitlements yet</strong><span>Grant one for a customer email.</span></div></div>
+      {{end}}
+    </div>
+  </aside>
+  <section class="column">
+    <div class="card">
+      <h2>Grant</h2>
+      <form method="post" action="/admin/entitlements">
+        <input type="hidden" name="csrf" value="{{.CSRF}}">
+        <label>Email
+          <input name="email" type="email" required>
+        </label>
+        <label>Type
+          <select name="type" required>
+            <option value="purchased_program">Purchased program</option>
+            <option value="premium">Premium</option>
+            <option value="subscription">Subscription</option>
+          </select>
+        </label>
+        <label>Program
+          <select name="product_id">
+            <option value="">None</option>
+            {{range .Products}}<option value="{{.ID}}">{{.Name}}</option>{{end}}
+          </select>
+        </label>
+        <label>Valid until
+          <input name="valid_until" type="datetime-local">
+        </label>
+        <p class="card-lead">Leave the end empty for access that does not expire. A purchased program needs a program.</p>
+        <button type="submit">Grant</button>
+      </form>
+    </div>
+  </section>
+</div>
+{{template "footer" .}}

@@ -1,0 +1,88 @@
+package admin
+
+import (
+	"database/sql"
+	"errors"
+	"net/http"
+	"time"
+
+	"fitness_challenge/backend/internal/auth"
+	"fitness_challenge/backend/internal/entitlement"
+	"fitness_challenge/backend/internal/httpapi"
+)
+
+func (h *Handler) EntitlementsGet(w http.ResponseWriter, r *http.Request) {
+	h.renderEntitlements(w, r, "")
+}
+
+func (h *Handler) EntitlementGrant(w http.ResponseWriter, r *http.Request) {
+	if err := r.ParseForm(); err != nil || r.Form.Get("csrf") != csrfFrom(r) {
+		http.Error(w, "csrf", http.StatusForbidden)
+		return
+	}
+	email, err := auth.NormalizeEmail(r.Form.Get("email"))
+	if err != nil {
+		http.Error(w, "email", http.StatusBadRequest)
+		return
+	}
+	var until *time.Time
+	if raw := r.Form.Get("valid_until"); raw != "" {
+		parsed, err := time.Parse("2006-01-02T15:04", raw)
+		if err != nil {
+			http.Error(w, "valid_until", http.StatusBadRequest)
+			return
+		}
+		value := parsed.UTC()
+		until = &value
+	}
+	_, err = h.Entitlements.Grant(r.Context(), entitlement.Grant{
+		Email:      email,
+		Type:       r.Form.Get("type"),
+		ProductID:  r.Form.Get("product_id"),
+		ValidUntil: until,
+		Source:     "admin",
+		AdminID:    adminIDFrom(r),
+		IP:         httpapi.ClientIP(r),
+	})
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	http.Redirect(w, r, "/admin/entitlements", http.StatusSeeOther)
+}
+
+func (h *Handler) EntitlementRevoke(w http.ResponseWriter, r *http.Request) {
+	if err := r.ParseForm(); err != nil || r.Form.Get("csrf") != csrfFrom(r) {
+		http.Error(w, "csrf", http.StatusForbidden)
+		return
+	}
+	err := h.Entitlements.Revoke(r.Context(), r.PathValue("id"), adminIDFrom(r), httpapi.ClientIP(r))
+	if errors.Is(err, sql.ErrNoRows) {
+		http.NotFound(w, r)
+		return
+	}
+	if err != nil {
+		http.Error(w, "could not revoke", http.StatusBadRequest)
+		return
+	}
+	http.Redirect(w, r, "/admin/entitlements", http.StatusSeeOther)
+}
+
+func (h *Handler) renderEntitlements(w http.ResponseWriter, r *http.Request, flash string) {
+	list, err := h.Entitlements.AdminList(r.Context())
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	products, err := h.Catalog.List(r.Context())
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	_ = h.Tmpl.ExecuteTemplate(w, "entitlements.html", map[string]any{
+		"Entitlements": list,
+		"Products":     products,
+		"CSRF":         csrfFrom(r),
+		"Flash":        flash,
+	})
+}

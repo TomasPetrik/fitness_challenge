@@ -16,15 +16,17 @@ import (
 	"fitness_challenge/backend/internal/appupdate"
 	"fitness_challenge/backend/internal/catalog"
 	"fitness_challenge/backend/internal/devicestate"
+	"fitness_challenge/backend/internal/entitlement"
 )
 
 type Handler struct {
-	Store   *Store
-	DB      *sql.DB
-	Updates *appupdate.Service
-	Access  *accesspreview.Service
-	Catalog *catalog.Service
-	Tmpl    *template.Template
+	Store        *Store
+	DB           *sql.DB
+	Updates      *appupdate.Service
+	Access       *accesspreview.Service
+	Catalog      *catalog.Service
+	Entitlements *entitlement.Service
+	Tmpl         *template.Template
 }
 
 func (h *Handler) LoginForm(w http.ResponseWriter, r *http.Request) {

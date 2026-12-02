@@ -182,11 +182,11 @@ Scenáre:
 
 O prístupe rozhoduje server. Appka neukladá pravdivostnú hodnotu premium ako zdroj pravdy.
 
-- [ ] Služba oprávnení: udeliť, vziať, expirovať a čítať aktívne riadky používateľa.
-- [ ] `GET /api/v1/me/entitlements` vráti premium, `premium_valid_until` a zakúpené programy. Premium môže byť pravda aj pri prázdnom zozname programov.
-- [ ] Vrátený alebo zrušený riadok neudeľuje nič. Druhá platba tej istej objednávky nepridá druhý riadok.
-- [ ] Správca vie oprávnenie udeliť a vziať, so záznamom v audite.
-- [ ] Používateľ číta len svoje programy.
+- [x] Služba oprávnení: udeliť, vziať, expirovať a čítať aktívne riadky používateľa.
+- [x] `GET /api/v1/me/entitlements` vráti premium, `premium_valid_until` a zakúpené programy. Premium môže byť pravda aj pri prázdnom zozname programov.
+- [x] Vrátený alebo zrušený riadok neudeľuje nič. Druhá platba tej istej objednávky nepridá druhý riadok.
+- [x] Správca vie oprávnenie udeliť a vziať, so záznamom v audite.
+- [x] Používateľ číta len svoje programy.
 
 Scenáre:
 
