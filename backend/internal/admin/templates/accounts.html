@@ -91,11 +91,12 @@
   <h2>Account</h2>
   <dl class="facts">
     <div><dt>Created</dt><dd>{{.Selected.Created}}</dd></div>
-    <div class="wide"><dt>Access</dt><dd>
+    <div><dt>Real entitlement</dt><dd>{{if .AccessNow.Real}}{{.AccessNow.Real}}{{else}}Free{{end}}</dd></div>
+    <div class="wide"><dt>Forced access</dt><dd>
       <form class="choice-row" method="post" action="/admin/accounts/{{.Selected.ID}}/access">
         <input type="hidden" name="csrf" value="{{.CSRF}}">
         <input type="hidden" name="next" value="{{.AccessNext}}">
-        <label><input type="radio" name="mode" value="inherit" {{if eq .Selected.AccessMode ""}}checked{{end}}> Same as global</label>
+        <label><input type="radio" name="mode" value="inherit" {{if eq .Selected.AccessMode ""}}checked{{end}}> Same as global ({{if eq .GlobalMode "premium"}}Premium{{else}}Free{{end}})</label>
         <label><input type="radio" name="mode" value="free" {{if eq .Selected.AccessMode "free"}}checked{{end}}> Free</label>
         <label><input type="radio" name="mode" value="premium" {{if eq .Selected.AccessMode "premium"}}checked{{end}}> Premium</label>
         <button type="submit">Save</button>

@@ -7,8 +7,8 @@
   <section class="column">
     <div class="card">
       <h2>{{if eq .Mode "premium"}}Premium{{else}}Free{{end}}</h2>
-      <p class="card-lead">Free shows the open app and hides the paywall. Premium shows the paywall and closes history behind the PREMIUM strap. Trainings are still saved. A device or an account can override this.</p>
-      <form method="post" action="/admin/access">
+      <p class="card-lead">Free leaves every phone on the premium it actually has. Premium gives the premium app to every phone that does not set its own mode. A device or an account can still force Free or Premium for itself.</p>
+      <form class="choice-row" method="post" action="/admin/access">
         <input type="hidden" name="csrf" value="{{.CSRF}}">
         <label><input type="radio" name="mode" value="free" {{if ne .Mode "premium"}}checked{{end}}> Free</label>
         <label><input type="radio" name="mode" value="premium" {{if eq .Mode "premium"}}checked{{end}}> Premium</label>

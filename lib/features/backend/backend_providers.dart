@@ -53,7 +53,7 @@ final fitnessApiProvider = Provider<FitnessApi>((Ref ref) {
 final routerRefreshProvider = Provider<RouterRefresh>((Ref ref) {
   final refresh = RouterRefresh();
   ref.onDispose(refresh.dispose);
-  ref.listen(accessPreviewProvider, (AccessMode? previous, AccessMode next) {
+  ref.listen(accessPreviewProvider, (AccessForce? previous, AccessForce next) {
     if (previous != next) {
       refresh.ping();
     }

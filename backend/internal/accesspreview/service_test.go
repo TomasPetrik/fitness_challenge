@@ -38,6 +38,26 @@ func TestResolvePrefersDeviceThenAccountThenGlobal(t *testing.T) {
 	}
 }
 
+func TestPictureNamesTheForceAndTheRealEntitlement(t *testing.T) {
+	global := PictureOf("", "", Premium, false)
+	if global.Entitled || !global.Forced || global.Mode != Premium || global.By != "global" {
+		t.Fatalf("global premium: %+v", global)
+	}
+	open := PictureOf("", "", Free, true)
+	if !open.Entitled || open.Forced {
+		t.Fatalf("global free leaves the entitlement: %+v", open)
+	}
+	device := PictureOf(Free, Premium, Premium, true)
+	if !device.Entitled || !device.Forced || device.Mode != Free || device.By != "device" {
+		t.Fatalf("device override: %+v", device)
+	}
+	account := PictureOf("", Premium, Free, false)
+	if account.Forced && account.Mode == Premium && account.By == "account" {
+		return
+	}
+	t.Fatalf("account override: %+v", account)
+}
+
 func TestModeDefaultsToPremium(t *testing.T) {
 	svc := New(nil)
 	if svc.Mode() != Premium {

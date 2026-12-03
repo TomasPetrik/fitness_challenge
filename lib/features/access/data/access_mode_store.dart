@@ -9,22 +9,24 @@ class AccessModeStore {
 
   static const _fileName = 'access_mode.txt';
 
-  Future<AccessMode?> read() async {
+  Future<AccessForce?> read() async {
     final file = await _file();
     if (!file.existsSync()) {
       return null;
     }
     final raw = (await file.readAsString()).trim();
-    if (raw.isEmpty) {
-      return null;
-    }
-    return accessModeFromJson(raw);
+    return switch (raw) {
+      'free' => AccessForce.free,
+      'premium' => AccessForce.premium,
+      'none' => AccessForce.none,
+      _ => null,
+    };
   }
 
-  Future<void> write(AccessMode mode) async {
+  Future<void> write(AccessForce force) async {
     final file = await _file();
     final temporary = File('${file.path}.tmp');
-    await temporary.writeAsString(mode.name, flush: true);
+    await temporary.writeAsString(force.name, flush: true);
     await temporary.rename(file.path);
   }
 

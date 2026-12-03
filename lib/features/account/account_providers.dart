@@ -1,4 +1,5 @@
 import 'package:fitness_challenge/core/config/app_config.dart';
+import 'package:fitness_challenge/features/access/presentation/access_preview_controller.dart';
 import 'package:fitness_challenge/core/network/api_dio.dart';
 import 'package:fitness_challenge/core/network/auth_rest_client.dart';
 import 'package:fitness_challenge/core/network/user_dio.dart';
@@ -60,7 +61,10 @@ final featurePolicyProvider = Provider<FeaturePolicy>((Ref ref) {
       .watch(accountControllerProvider)
       .asData
       ?.value;
-  return FeaturePolicy.fromSession(session);
+  return FeaturePolicy.resolve(
+    session: session,
+    force: ref.watch(accessPreviewProvider),
+  );
 });
 
 final accountControllerProvider =

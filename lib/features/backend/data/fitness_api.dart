@@ -24,7 +24,7 @@ class RemoteAppConfig {
   const RemoteAppConfig({required this.update, required this.access});
 
   final UpdatePolicy update;
-  final AccessMode access;
+  final AccessForce access;
 }
 
 class FitnessApi {
@@ -115,10 +115,7 @@ class FitnessApi {
             minSupportedBuild: 0,
             latestBuild: build,
           );
-    final access = response['access'];
-    final mode = access is Map
-        ? accessModeFromJson(access['mode'])
-        : AccessMode.free;
+    final mode = accessForceFromJson(response['access']);
     return RemoteAppConfig(update: policy, access: mode);
   }
 

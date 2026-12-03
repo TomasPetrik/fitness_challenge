@@ -39,7 +39,7 @@
 <form class="choice-row" method="post" action="/admin/devices/{{.Selected.ID}}/access">
   <input type="hidden" name="csrf" value="{{.CSRF}}">
   <input type="hidden" name="next" value="{{.AccessNext}}">
-  <label><input type="radio" name="mode" value="inherit" {{if eq .Selected.AccessMode ""}}checked{{end}}> Same as global</label>
+  <label><input type="radio" name="mode" value="inherit" {{if eq .Selected.AccessMode ""}}checked{{end}}> Same as global ({{if eq .GlobalMode "premium"}}Premium{{else}}Free{{end}})</label>
   <label><input type="radio" name="mode" value="free" {{if eq .Selected.AccessMode "free"}}checked{{end}}> Free</label>
   <label><input type="radio" name="mode" value="premium" {{if eq .Selected.AccessMode "premium"}}checked{{end}}> Premium</label>
   <button type="submit">Save</button>
@@ -79,7 +79,8 @@
       <h2>General info</h2>
       <dl class="facts">
         <div><dt>Status</dt><dd>{{.Selected.Status}}</dd></div>
-        <div class="wide"><dt>Access</dt><dd>{{template "access-choice" .}}</dd></div>
+        <div><dt>Real entitlement</dt><dd>{{if .AccessNow.Real}}{{.AccessNow.Real}}{{else}}Free{{end}}</dd></div>
+        <div class="wide"><dt>Forced access</dt><dd>{{template "access-choice" .}}</dd></div>
         <div><dt>Trainings</dt><dd>{{.Selected.Trainings}}</dd></div>
         <div><dt>Last seen</dt><dd>{{.Selected.LastSeen}}</dd></div>
         <div><dt>Registered</dt><dd>{{.Selected.Created}}</dd></div>

@@ -5,6 +5,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"html/template"
 	"net/http"
@@ -176,6 +177,7 @@ func (h *Handler) renderDevice(w http.ResponseWriter, r *http.Request, id, train
 		"Devices": list, "SelectedID": id,
 		"Selected": pane["Selected"], "Onboarding": pane["Onboarding"],
 		"Settings": pane["Settings"], "Trainings": pane["Trainings"],
+		"AccessNow": pane["AccessNow"], "GlobalMode": h.globalMode(),
 		"CSRF": csrfFrom(r), "AccessNext": "/admin/devices/" + id,
 	}
 	if trainingID != "" {
@@ -231,10 +233,17 @@ func (h *Handler) renderAccount(w http.ResponseWriter, r *http.Request, id, devi
 			return
 		}
 	}
+	entitled, err := h.accountHasPremium(r.Context(), id)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
 	data := map[string]any{
 		"Accounts": list, "SelectedID": id, "Selected": account,
 		"Devices":    markDevices(devices, "/admin/accounts/"+id+"/devices", deviceID),
 		"Trainings":  markTrainings(trainings, "/admin/accounts/"+id+"/trainings", trainingID),
+		"AccessNow":  accessViewFrom(accesspreview.PictureOf("", account.AccessMode, h.globalMode(), entitled)),
+		"GlobalMode": h.globalMode(),
 		"CSRF":       csrfFrom(r),
 		"AccessNext": "/admin/accounts/" + id,
 	}
@@ -282,12 +291,96 @@ func (h *Handler) devicePaneData(ctx context.Context, deviceID, trainingBase, tr
 	if err != nil {
 		return nil, err
 	}
+	entitled, err := h.deviceHasPremium(ctx, deviceID)
+	if err != nil {
+		return nil, err
+	}
+	accountMode, err := h.accountMode(ctx, device.AccountID)
+	if err != nil {
+		return nil, err
+	}
 	return map[string]any{
 		"Selected": device, "Onboarding": profile, "Settings": settingsFrom(stored, saved),
-		"Trainings": markTrainings(trainings, trainingBase, trainingID),
-		"Narrow":    trainingID != "",
-		"CSRF":      csrf, "AccessNext": accessNext,
+		"Trainings":  markTrainings(trainings, trainingBase, trainingID),
+		"Narrow":     trainingID != "",
+		"AccessNow":  accessViewFrom(accesspreview.PictureOf(device.AccessMode, accountMode, h.globalMode(), entitled)),
+		"GlobalMode": h.globalMode(),
+		"CSRF":       csrf, "AccessNext": accessNext,
 	}, nil
+}
+
+func (h *Handler) globalMode() string {
+	if h.Access == nil {
+		return accesspreview.Premium
+	}
+	return h.Access.Mode()
+}
+
+func (h *Handler) accountMode(ctx context.Context, accountID string) (string, error) {
+	if accountID == "" {
+		return "", nil
+	}
+	var mode string
+	err := h.DB.QueryRowContext(ctx, `SELECT COALESCE(access_mode, '') FROM accounts WHERE id = ?`, accountID).Scan(&mode)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", nil
+	}
+	return mode, err
+}
+
+func (h *Handler) deviceHasPremium(ctx context.Context, deviceID string) (bool, error) {
+	var has int
+	err := h.DB.QueryRowContext(ctx, `
+		SELECT EXISTS (
+			SELECT 1
+			FROM user_sessions s
+			JOIN entitlements e ON e.status = 'active'
+				AND e.entitlement_type IN ('premium', 'subscription', 'purchased_program')
+				AND (e.valid_until IS NULL OR e.valid_until > UTC_TIMESTAMP(6))
+				AND (
+					e.user_id = s.user_id
+					OR e.customer_id IN (SELECT id FROM customers WHERE user_id = s.user_id)
+				)
+			WHERE s.device_id = ? AND s.revoked_at IS NULL
+		)`, deviceID).Scan(&has)
+	return has == 1, err
+}
+
+func (h *Handler) accountHasPremium(ctx context.Context, accountID string) (bool, error) {
+	var has int
+	err := h.DB.QueryRowContext(ctx, `
+		SELECT EXISTS (
+			SELECT 1 FROM entitlements e
+			WHERE e.status = 'active'
+				AND e.entitlement_type IN ('premium', 'subscription', 'purchased_program')
+				AND (e.valid_until IS NULL OR e.valid_until > UTC_TIMESTAMP(6))
+				AND (
+					e.user_id IN (
+						SELECT u.id FROM users u
+						JOIN accounts a ON a.email = u.email
+						WHERE a.id = ? AND a.email IS NOT NULL AND a.email <> ''
+					)
+					OR e.user_id IN (
+						SELECT s.user_id FROM user_sessions s
+						JOIN devices d ON d.id = s.device_id
+						WHERE d.account_id = ? AND s.revoked_at IS NULL AND s.user_id IS NOT NULL
+					)
+					OR e.customer_id IN (
+						SELECT c.id FROM customers c
+						WHERE c.user_id IN (
+							SELECT u.id FROM users u
+							JOIN accounts a ON a.email = u.email
+							WHERE a.id = ? AND a.email IS NOT NULL AND a.email <> ''
+						)
+						OR c.user_id IN (
+							SELECT s.user_id FROM user_sessions s
+							JOIN devices d ON d.id = s.device_id
+							WHERE d.account_id = ? AND s.revoked_at IS NULL AND s.user_id IS NOT NULL
+						)
+					)
+				)
+		)`, accountID, accountID, accountID, accountID).Scan(&has)
+	return has == 1, err
 }
 
 func (h *Handler) attachTraining(ctx context.Context, data map[string]any, trainingID, deviceID, deviceHref string) error {

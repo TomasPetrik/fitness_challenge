@@ -4,11 +4,13 @@ import (
 	"net/http"
 	"strconv"
 
+	"fitness_challenge/backend/internal/accesspreview"
 	"fitness_challenge/backend/internal/httpapi"
 )
 
 type ModeSource interface {
 	ForRequest(r *http.Request) string
+	DecisionFor(r *http.Request) accesspreview.Decision
 }
 
 type Handler struct {
@@ -29,13 +31,17 @@ func (h *Handler) Config(w http.ResponseWriter, r *http.Request) {
 			build = value
 		}
 	}
-	mode := "free"
+	access := map[string]any{"forced": false}
 	if h.Access != nil {
-		mode = h.Access.ForRequest(r)
+		decision := h.Access.DecisionFor(r)
+		access["forced"] = decision.Forced
+		if decision.Forced {
+			access["mode"] = decision.Mode
+		}
 	}
 	httpapi.WriteJSON(w, http.StatusOK, map[string]any{
 		"update": h.Service.Evaluate(platform, build),
-		"access": map[string]string{"mode": mode},
+		"access": access,
 	})
 }
 
