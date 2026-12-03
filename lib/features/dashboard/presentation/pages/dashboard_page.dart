@@ -377,7 +377,7 @@ class _PaywallOfferState extends ConsumerState<_PaywallOffer> {
       return;
     }
     ref.read(offerPaywallProvider.notifier).clear();
-    unawaited(context.push('/paywall'));
+    unawaited(context.push('/paywall?delay=1'));
   }
 
   @override

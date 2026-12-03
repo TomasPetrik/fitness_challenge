@@ -1339,11 +1339,11 @@ class AppLocalizationsSk extends AppLocalizations {
   String get alreadyPurchased => 'Už mám kúpený tréningový plán';
 
   @override
-  String get unlockPurchase => 'Odomknúť nákup';
+  String get unlockPurchase => 'Už mám tréningový plán';
 
   @override
   String get unlockPurchaseBody =>
-      'Máš už tréningový plán Vorkaut? Odomkni nákupy e-mailom, ktorým si platil.';
+      'Už vlastníš zakúpený tréningový plán? Odomkni nákupy e-mailom, ktorým si platil.';
 
   @override
   String get email => 'E-mail';

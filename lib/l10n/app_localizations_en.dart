@@ -1341,11 +1341,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alreadyPurchased => 'I already purchased a training plan';
 
   @override
-  String get unlockPurchase => 'Unlock my purchase';
+  String get unlockPurchase => 'I already have a training plan';
 
   @override
   String get unlockPurchaseBody =>
-      'Already have a Vorkaut training plan? Unlock your purchases using your email address.';
+      'Already own a purchased training plan? Unlock your purchases using your email address.';
 
   @override
   String get email => 'Email';

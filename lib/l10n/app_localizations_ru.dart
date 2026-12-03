@@ -1339,11 +1339,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get alreadyPurchased => 'У меня уже есть тренировочный план';
 
   @override
-  String get unlockPurchase => 'Открыть покупку';
+  String get unlockPurchase => 'У меня уже есть план тренировок';
 
   @override
   String get unlockPurchaseBody =>
-      'Уже есть план Vorkaut? Открой покупки по email, которым платил.';
+      'Уже владеешь купленным планом тренировок? Открой покупки по email, которым платил.';
 
   @override
   String get email => 'Эл. почта';

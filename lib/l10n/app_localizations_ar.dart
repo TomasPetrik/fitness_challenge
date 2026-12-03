@@ -1330,11 +1330,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get alreadyPurchased => 'لدي خطة تدريب مشتراة';
 
   @override
-  String get unlockPurchase => 'فتح الشراء';
+  String get unlockPurchase => 'لدي خطة تدريب بالفعل';
 
   @override
   String get unlockPurchaseBody =>
-      'هل لديك خطة Vorkaut؟ افتح مشترياتك بالبريد الذي دفعت به.';
+      'هل تمتلك خطة تدريب مشتراة بالفعل؟ افتح مشترياتك بالبريد الذي دفعت به.';
 
   @override
   String get email => 'البريد';

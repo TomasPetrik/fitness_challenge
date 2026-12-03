@@ -2463,13 +2463,13 @@ abstract class AppLocalizations {
   /// No description provided for @unlockPurchase.
   ///
   /// In en, this message translates to:
-  /// **'Unlock my purchase'**
+  /// **'I already have a training plan'**
   String get unlockPurchase;
 
   /// No description provided for @unlockPurchaseBody.
   ///
   /// In en, this message translates to:
-  /// **'Already have a Vorkaut training plan? Unlock your purchases using your email address.'**
+  /// **'Already own a purchased training plan? Unlock your purchases using your email address.'**
   String get unlockPurchaseBody;
 
   /// No description provided for @email.

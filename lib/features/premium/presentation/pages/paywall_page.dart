@@ -10,7 +10,10 @@ enum PaywallPlan { monthly, yearly, lifetime }
 
 /// Premium offer. It does not buy anything and it does not lock features.
 class PaywallPage extends StatefulWidget {
-  const PaywallPage({super.key});
+  const PaywallPage({super.key, this.delayClose = false});
+
+  /// Locks close and skip for five seconds. Only the offer at app start sets this.
+  final bool delayClose;
 
   @override
   State<PaywallPage> createState() => _PaywallPageState();
@@ -22,13 +25,18 @@ class _PaywallPageState extends State<PaywallPage>
 
   PaywallPlan _plan = PaywallPlan.yearly;
   late final AnimationController _closeGate;
-  late final Timer _closeTimer;
+  Timer? _closeTimer;
   var _canClose = false;
 
   @override
   void initState() {
     super.initState();
     _closeGate = AnimationController(vsync: this, duration: _closeDelay);
+    if (!widget.delayClose) {
+      _closeGate.value = 1;
+      _canClose = true;
+      return;
+    }
     unawaited(_closeGate.forward());
     _closeTimer = Timer(_closeDelay, () {
       if (mounted) {
@@ -39,7 +47,7 @@ class _PaywallPageState extends State<PaywallPage>
 
   @override
   void dispose() {
-    _closeTimer.cancel();
+    _closeTimer?.cancel();
     _closeGate.dispose();
     super.dispose();
   }
@@ -52,47 +60,56 @@ class _PaywallPageState extends State<PaywallPage>
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
     final AppPalette palette = AppPalette.of(context);
+    final bool short = MediaQuery.sizeOf(context).height <= 700;
+    final double benefitGap = short ? 6 : 10;
+    final double cardPad = short ? 10 : 14;
     return Scaffold(
       body: SafeArea(
         child: Column(
           children: <Widget>[
-            Align(
-              alignment: Alignment.centerRight,
-              child: AnimatedBuilder(
-                animation: _closeGate,
-                builder: (BuildContext context, Widget? child) {
-                  return _CloseGate(
-                    progress: _closeGate.value,
-                    onPressed: _canClose ? _close : null,
-                  );
-                },
+            Padding(
+              padding: const EdgeInsets.only(left: 16, top: 16),
+              child: Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Text(
+                      l10n.paywallTitle.toUpperCase(),
+                      style: TextStyle(
+                        fontFamily: AppFonts.display,
+                        fontSize: 32,
+                        height: 1.1,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.6,
+                        color: palette.onSurface,
+                      ),
+                    ),
+                  ),
+                  AnimatedBuilder(
+                    animation: _closeGate,
+                    builder: (BuildContext context, Widget? child) {
+                      return _CloseGate(
+                        progress: _closeGate.value,
+                        onPressed: _canClose ? _close : null,
+                      );
+                    },
+                  ),
+                ],
               ),
             ),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                padding: EdgeInsets.fromLTRB(16, short ? 4 : 12, 16, 8),
                 children: <Widget>[
-                  Text(
-                    l10n.paywallTitle.toUpperCase(),
-                    style: TextStyle(
-                      fontFamily: AppFonts.display,
-                      fontSize: 32,
-                      height: 1.1,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.6,
-                      color: palette.onSurface,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  _Benefit(l10n.paywallBenefitAds),
-                  _Benefit(l10n.paywallBenefitHistory),
-                  _Benefit(l10n.paywallBenefitStats),
-                  _Benefit(l10n.paywallBenefitTypes),
-                  const SizedBox(height: 20),
+                  _Benefit(l10n.paywallBenefitAds, gap: benefitGap),
+                  _Benefit(l10n.paywallBenefitHistory, gap: benefitGap),
+                  _Benefit(l10n.paywallBenefitStats, gap: benefitGap),
+                  _Benefit(l10n.paywallBenefitTypes, gap: benefitGap),
+                  SizedBox(height: short ? 8 : 12),
                   _PlanCard(
                     title: l10n.paywallMonthly,
                     price: l10n.paywallPriceMonthly,
                     period: l10n.paywallPerMonth,
+                    vertical: cardPad,
                     selected: _plan == PaywallPlan.monthly,
                     onTap: () => setState(() => _plan = PaywallPlan.monthly),
                   ),
@@ -101,6 +118,7 @@ class _PaywallPageState extends State<PaywallPage>
                     title: l10n.paywallYearly,
                     price: l10n.paywallPriceYearly,
                     period: l10n.paywallPerYear,
+                    vertical: cardPad,
                     selected: _plan == PaywallPlan.yearly,
                     onTap: () => setState(() => _plan = PaywallPlan.yearly),
                   ),
@@ -109,6 +127,7 @@ class _PaywallPageState extends State<PaywallPage>
                     title: l10n.paywallLifetime,
                     price: l10n.paywallPriceLifetime,
                     period: l10n.paywallOnce,
+                    vertical: cardPad,
                     selected: _plan == PaywallPlan.lifetime,
                     onTap: () => setState(() => _plan = PaywallPlan.lifetime),
                   ),
@@ -119,16 +138,29 @@ class _PaywallPageState extends State<PaywallPage>
               animation: _closeGate,
               builder: (BuildContext context, Widget? child) {
                 return Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
                       child!,
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 16),
                       TextButton(
+                        style: TextButton.styleFrom(
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          visualDensity: VisualDensity.compact,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 8,
+                          ),
+                          minimumSize: Size.zero,
+                        ),
                         onPressed: () => context.push('/settings/unlock'),
-                        child: Text(l10n.unlockPurchase.toUpperCase()),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(l10n.unlockPurchase.toUpperCase()),
+                        ),
                       ),
+                      const SizedBox(height: 12),
                       _SkipLabel(enabled: _canClose, onPressed: _close),
                     ],
                   ),
@@ -160,10 +192,12 @@ class _SkipLabel extends StatelessWidget {
         onTap: enabled ? onPressed : null,
         behavior: HitTestBehavior.opaque,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           child: Text(
             context.l10n.paywallSkip,
-            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              fontSize: 13,
+              height: 1.2,
               color: ink.withValues(alpha: enabled ? 0.72 : 0.32),
             ),
           ),
@@ -210,15 +244,16 @@ class _CloseGate extends StatelessWidget {
 }
 
 class _Benefit extends StatelessWidget {
-  const _Benefit(this.label);
+  const _Benefit(this.label, {required this.gap});
 
   final String label;
+  final double gap;
 
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: EdgeInsets.only(bottom: gap),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -243,6 +278,7 @@ class _PlanCard extends StatelessWidget {
     required this.title,
     required this.price,
     required this.period,
+    required this.vertical,
     required this.selected,
     required this.onTap,
   });
@@ -250,6 +286,7 @@ class _PlanCard extends StatelessWidget {
   final String title;
   final String price;
   final String period;
+  final double vertical;
   final bool selected;
   final VoidCallback onTap;
 
@@ -279,9 +316,9 @@ class _PlanCard extends StatelessWidget {
                 ),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
+                  padding: EdgeInsets.symmetric(
                     horizontal: 12,
-                    vertical: 14,
+                    vertical: vertical,
                   ),
                   child: Row(
                     children: <Widget>[

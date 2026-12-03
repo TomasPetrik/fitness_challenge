@@ -68,7 +68,9 @@ GoRouter createAppRouter({
       GoRoute(
         path: '/paywall',
         builder: (BuildContext context, GoRouterState state) {
-          return const PaywallPage();
+          return PaywallPage(
+            delayClose: state.uri.queryParameters['delay'] == '1',
+          );
         },
       ),
       GoRoute(
