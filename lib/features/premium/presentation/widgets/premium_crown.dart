@@ -1,3 +1,4 @@
+import 'package:fitness_challenge/app/theme/app_palette.dart';
 import 'package:flutter/material.dart';
 
 /// Yellow crown from the premium mark. The word PREMIUM is not part of it.
@@ -6,20 +7,33 @@ class PremiumCrown extends StatelessWidget {
 
   final double size;
 
+  static const Color _ink = Color(0xFF2C2C2C);
+
   @override
   Widget build(BuildContext context) {
+    final Color gold = AppPalette.of(context).amber;
+    final bool dark = Theme.of(context).brightness == Brightness.dark;
     return CustomPaint(
       size: Size.square(size),
-      painter: const _PremiumCrownPainter(),
+      painter: _PremiumCrownPainter(
+        fill: gold,
+        stroke: dark ? gold : _ink,
+        detail: _ink,
+      ),
     );
   }
 }
 
 class _PremiumCrownPainter extends CustomPainter {
-  const _PremiumCrownPainter();
+  const _PremiumCrownPainter({
+    required this.fill,
+    required this.stroke,
+    required this.detail,
+  });
 
-  static const Color _fill = Color(0xFFF6C431);
-  static const Color _stroke = Color(0xFF2C2C2C);
+  final Color fill;
+  final Color stroke;
+  final Color detail;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -41,17 +55,23 @@ class _PremiumCrownPainter extends CustomPainter {
       ..lineTo(p(0.10, 0.50).dx, p(0.10, 0.50).dy)
       ..close();
 
-    final Paint fill = Paint()
-      ..color = _fill
+    final Paint fillPaint = Paint()
+      ..color = fill
       ..style = PaintingStyle.fill;
-    final Paint stroke = Paint()
-      ..color = _stroke
+    final Paint outline = Paint()
+      ..color = stroke
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth
+      ..strokeJoin = StrokeJoin.round
+      ..strokeCap = StrokeCap.round;
+    final Paint marksPaint = Paint()
+      ..color = detail
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth
       ..strokeJoin = StrokeJoin.round
       ..strokeCap = StrokeCap.round;
 
-    canvas.drawPath(body, fill);
+    canvas.drawPath(body, fillPaint);
 
     const List<(double, double)> tips = <(double, double)>[
       (0.20, 0.24),
@@ -60,12 +80,12 @@ class _PremiumCrownPainter extends CustomPainter {
     ];
     final double radius = s * 0.075;
     for (final (double x, double y) in tips) {
-      canvas.drawCircle(p(x, y), radius, fill);
+      canvas.drawCircle(p(x, y), radius, fillPaint);
     }
 
-    canvas.drawPath(body, stroke);
+    canvas.drawPath(body, outline);
     for (final (double x, double y) in tips) {
-      canvas.drawCircle(p(x, y), radius, stroke);
+      canvas.drawCircle(p(x, y), radius, outline);
     }
 
     final Path marks = Path()
@@ -73,9 +93,13 @@ class _PremiumCrownPainter extends CustomPainter {
       ..lineTo(p(0.42, 0.68).dx, p(0.42, 0.68).dy)
       ..moveTo(p(0.22, 0.76).dx, p(0.22, 0.76).dy)
       ..lineTo(p(0.78, 0.76).dx, p(0.78, 0.76).dy);
-    canvas.drawPath(marks, stroke);
+    canvas.drawPath(marks, marksPaint);
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _PremiumCrownPainter oldDelegate) {
+    return oldDelegate.fill != fill ||
+        oldDelegate.stroke != stroke ||
+        oldDelegate.detail != detail;
+  }
 }

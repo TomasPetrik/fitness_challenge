@@ -11,6 +11,7 @@ import 'package:fitness_challenge/features/backend/data/fitness_api.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/data/saved_straps_store.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/heart_rate_providers.dart';
 import 'package:fitness_challenge/features/timer/data/timer_cue_preference_store.dart';
+import 'package:fitness_challenge/features/timer/domain/advanced_timer.dart';
 import 'package:fitness_challenge/features/timer/presentation/state/advanced_timer_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -20,7 +21,8 @@ enum SettingsSyncPlan { upload, download, skip }
 
 /// A phone that already chose settings sends them. Settings are loaded only
 /// when this launch found a device the server already knew and the phone
-/// itself has not chosen any yet. The first registration has nothing to load.
+/// itself has not chosen any yet. A first registration still sends the
+/// defaults the settings screen is already showing.
 SettingsSyncPlan settingsSyncPlan({
   required bool deviceKnown,
   required bool localEmpty,
@@ -44,14 +46,12 @@ Future<void> syncAppSettings(Ref ref) async {
   } on Object {
     return;
   }
-  final AppSettings local = await _localSettings(ref);
-  switch (settingsSyncPlan(deviceKnown: known, localEmpty: local.isEmpty)) {
+  final AppSettings chosen = await _chosenSettings(ref);
+  final AppSettings effective = await _effectiveSettings(ref);
+  switch (settingsSyncPlan(deviceKnown: known, localEmpty: chosen.isEmpty)) {
     case SettingsSyncPlan.upload:
-      try {
-        await api.uploadSettings(local.withStraps(await _strapNote(ref)));
-      } on Object {
-        // The files stay on the phone and upload on the next start.
-      }
+    case SettingsSyncPlan.skip:
+      await _upload(api, effective.withStraps(await _strapNote(ref)));
       return;
     case SettingsSyncPlan.download:
       final AppSettings? remote;
@@ -61,11 +61,18 @@ Future<void> syncAppSettings(Ref ref) async {
         return;
       }
       if (remote == null || remote.isEmpty) {
+        await _upload(api, effective.withStraps(await _strapNote(ref)));
         return;
       }
       await _apply(ref, remote);
-    case SettingsSyncPlan.skip:
-      return;
+  }
+}
+
+Future<void> _upload(FitnessApi api, AppSettings settings) async {
+  try {
+    await api.uploadSettings(settings);
+  } on Object {
+    // The files stay on the phone and upload on the next start.
   }
 }
 
@@ -78,7 +85,44 @@ Future<String?> _strapNote(Ref ref) async {
   }
 }
 
-Future<AppSettings> _localSettings(Ref ref) async {
+/// Values the settings screen is showing, including defaults that were never
+/// written to a file. A missing language means the phone language.
+AppSettings effectiveAppSettings({
+  required ThemeMode theme,
+  required MeasurementSystem units,
+  required String? language,
+  required TimerCuePreferences cues,
+}) {
+  const AdvancedTimer defaults = AdvancedTimer();
+  return AppSettings(
+    theme: theme == ThemeMode.light ? 'light' : 'dark',
+    units: units == MeasurementSystem.imperial ? 'imperial' : 'metric',
+    language: language,
+    languageChosen: true,
+    sound: cues.sound,
+    vibrate: cues.vibrate,
+    leadSeconds: cues.leadSeconds ?? defaults.leadSeconds,
+  );
+}
+
+Future<AppSettings> _effectiveSettings(Ref ref) async {
+  final ThemeMode theme = await ref.read(themePreferenceStoreProvider).load();
+  final MeasurementSystem units = await ref
+      .read(measurementPreferenceStoreProvider)
+      .load();
+  final String? language = await ref.read(localePreferenceStoreProvider).load();
+  final TimerCuePreferences cues = await ref
+      .read(timerCuePreferenceStoreProvider)
+      .load();
+  return effectiveAppSettings(
+    theme: theme,
+    units: units,
+    language: language,
+    cues: cues,
+  );
+}
+
+Future<AppSettings> _chosenSettings(Ref ref) async {
   final ThemePreferenceStore themes = ref.read(themePreferenceStoreProvider);
   final MeasurementPreferenceStore units = ref.read(
     measurementPreferenceStoreProvider,
