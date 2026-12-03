@@ -104,5 +104,9 @@
     <div><dt>Devices</dt><dd>{{.Selected.Devices}}</dd></div>
     <div class="wide"><dt>Trainings</dt><dd>{{.Selected.Trainings}}</dd></div>
   </dl>
+  <form method="post" action="/admin/accounts/{{.Selected.ID}}/delete">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <button type="submit" class="danger">Delete account permanently</button>
+  </form>
 </div>
 {{end}}

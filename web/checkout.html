@@ -25,10 +25,10 @@
 <a class="font-label-caps text-label-caps uppercase tracking-widest text-primary" href="/">Späť</a>
 <h1 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg uppercase text-on-surface">Pokladňa</h1>
 <p class="font-body-md text-body-md text-on-surface-variant">Cena je z katalógu. Táto stránka platbu nepotvrdí a prístup neudeľuje. Po odoslaní pokračuješ na GoPay.</p>
-<p id="catalog-status" class="font-body-md text-body-md text-on-surface-variant">Načítavam zverejnené programy.</p>
+<p id="catalog-status" class="font-body-md text-body-md text-on-surface-variant">Načítavam zverejnené tréningové plány.</p>
 <form id="checkout" class="hidden flex-col gap-space-lg" method="post" action="/api/v1/payments/gopay/create">
 <fieldset class="flex flex-col gap-space-sm">
-<legend class="font-label-caps text-label-caps uppercase tracking-widest text-on-surface-variant">Program</legend>
+<legend class="font-label-caps text-label-caps uppercase tracking-widest text-on-surface-variant">Tréningový plán</legend>
 <div id="products" class="flex flex-col gap-space-sm"></div>
 </fieldset>
 <label class="flex flex-col gap-space-xs" for="email">
@@ -67,8 +67,9 @@ function money(product) {
 
 function showProducts(list) {
   const wanted = new URLSearchParams(location.search).get("product");
-  const known = list.some(function (product) { return product.id === wanted; });
-  list.forEach(function (product, index) {
+  const chosen = list.filter(function (product) { return product.id === wanted; });
+  const visible = chosen.length ? chosen : list;
+  visible.forEach(function (product, index) {
     const label = document.createElement("label");
     label.className = "flex items-start gap-space-sm bg-surface-container-low rounded p-space-md";
     const input = document.createElement("input");
@@ -77,7 +78,8 @@ function showProducts(list) {
     input.value = product.id;
     input.required = true;
     input.className = "mt-1";
-    input.checked = product.id === wanted || (!known && index === 0);
+    input.checked = visible.length === 1 || index === 0;
+    if (visible.length === 1) input.hidden = true;
     const text = document.createElement("span");
     text.className = "flex flex-col gap-space-xs";
     const title = document.createElement("span");
@@ -113,13 +115,13 @@ fetch("/api/v1/products")
   .then(function (body) {
     const list = body.products || [];
     if (!list.length) {
-      catalogStatus.textContent = "Zverejnený program zatiaľ nie je. Skrytý program sa kúpiť nedá.";
+      catalogStatus.textContent = "Zverejnený tréningový plán zatiaľ nie je. Skrytý plán sa kúpiť nedá.";
       return;
     }
     showProducts(list);
   })
   .catch(function () {
-    catalogStatus.textContent = "Programy sa nepodarilo načítať. Objednávka nevznikla.";
+    catalogStatus.textContent = "Tréningové plány sa nepodarilo načítať. Objednávka nevznikla.";
   });
 
 form.addEventListener("submit", function (event) {
@@ -151,7 +153,7 @@ form.addEventListener("submit", function (event) {
       if (result.response.status === 503) {
         payStatus.textContent = "GoPay ešte nie je zapnutý. Platba nevznikla a prístup sa neudeľuje.";
       } else if (result.response.status === 400) {
-        payStatus.textContent = "Tento program sa kúpiť nedá alebo e-mail nesedí. Skrytý program pokladňa nepredá.";
+        payStatus.textContent = "Tento tréningový plán sa kúpiť nedá alebo e-mail nesedí. Skrytý plán pokladňa nepredá.";
       } else {
         payStatus.textContent = "Platbu sa nepodarilo otvoriť. Nič sa neodomklo.";
       }

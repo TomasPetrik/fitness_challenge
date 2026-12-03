@@ -33,6 +33,14 @@
     {{end}}
   </section>
   <section class="card">
+    <h2>Delete</h2>
+    <p class="muted">Removes this sign-in and every phone that signed in with it. Orders stay. The email can be registered again, and each removed phone registers as a new device the next time the app opens.</p>
+    <form method="post" action="/admin/users/{{.ID}}/delete">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <button type="submit" class="danger">Delete customer permanently</button>
+    </form>
+  </section>
+  <section class="card">
     <h2>Changes</h2>
     {{range .Audit}}<div class="meta">{{.When}} · {{.Admin}} · {{.Action}} · {{.Detail}}</div>{{else}}<p>None.</p>{{end}}
   </section>

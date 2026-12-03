@@ -279,6 +279,10 @@
       font-family: var(--font-body); letter-spacing: 0.02em;
     }
     button.outline:hover, .btn.outline:hover { background: var(--surface-high); color: var(--on-surface); }
+    button.danger {
+      background: var(--rest); color: #fff;
+    }
+    button.danger:hover { background: color-mix(in srgb, var(--rest) 86%, white); color: #fff; }
     .theme-switch {
       display: inline-flex; border: 1px solid var(--outline-variant); border-radius: var(--radius-control);
       overflow: hidden; background: var(--surface);
@@ -380,7 +384,7 @@
           <p class="nav-label">App</p>
           <a href="/admin/app-versions" data-match="^/admin/app-versions">App versions</a>
           <a href="/admin/access" data-match="^/admin/access">Access preview</a>
-          <a href="/admin/products" data-match="^/admin/products">Programs</a>
+          <a href="/admin/products" data-match="^/admin/products">Training plans</a>
           <a href="/admin/entitlements" data-match="^/admin/entitlements">Entitlements</a>
         </div>
       </nav>

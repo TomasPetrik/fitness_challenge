@@ -1338,7 +1338,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createAccount => 'Create account';
 
   @override
-  String get alreadyPurchased => 'I already purchased a training program';
+  String get alreadyPurchased => 'I already purchased a training plan';
 
   @override
   String get unlockPurchase => 'Unlock my purchase';
@@ -1409,10 +1409,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get premiumOff => 'Premium is off';
 
   @override
-  String get noPrograms => 'No purchased programs yet';
+  String get noPrograms => 'No purchased training plans yet';
 
   @override
-  String get myPrograms => 'My programs';
+  String get myPrograms => 'My training plans';
 
   @override
   String get downloadPdf => 'Download PDF';

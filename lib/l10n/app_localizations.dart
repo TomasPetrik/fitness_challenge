@@ -2457,7 +2457,7 @@ abstract class AppLocalizations {
   /// No description provided for @alreadyPurchased.
   ///
   /// In en, this message translates to:
-  /// **'I already purchased a training program'**
+  /// **'I already purchased a training plan'**
   String get alreadyPurchased;
 
   /// No description provided for @unlockPurchase.
@@ -2589,13 +2589,13 @@ abstract class AppLocalizations {
   /// No description provided for @noPrograms.
   ///
   /// In en, this message translates to:
-  /// **'No purchased programs yet'**
+  /// **'No purchased training plans yet'**
   String get noPrograms;
 
   /// No description provided for @myPrograms.
   ///
   /// In en, this message translates to:
-  /// **'My programs'**
+  /// **'My training plans'**
   String get myPrograms;
 
   /// No description provided for @downloadPdf.

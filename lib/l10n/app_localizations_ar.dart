@@ -1398,10 +1398,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get premiumOff => 'بريميوم غير مفعّل';
 
   @override
-  String get noPrograms => 'لا برامج مشتراة بعد';
+  String get noPrograms => 'لا توجد خطط تدريب مشتراة بعد';
 
   @override
-  String get myPrograms => 'برامجي';
+  String get myPrograms => 'خطط التدريب';
 
   @override
   String get downloadPdf => 'تنزيل PDF';

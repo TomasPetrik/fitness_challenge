@@ -389,7 +389,9 @@ func (h *Handler) userDevices(ctx context.Context, userID string) []shopDevice {
 		FROM devices d
 		WHERE d.id IN (
 			SELECT device_id FROM user_sessions WHERE user_id = ? AND device_id IS NOT NULL
-		)`, userID)
+		) OR d.installation_id IN (
+			SELECT device_id FROM user_sessions WHERE user_id = ? AND device_id IS NOT NULL
+		)`, userID, userID)
 	if err != nil {
 		return nil
 	}

@@ -1,11 +1,11 @@
 {{template "header" .}}
 <div class="split">
   <aside class="column">
-    <h1>Programs</h1>
-    <p class="page-intro">Website training plans. The public list shows published ones only.</p>
+    <h1>Training plans</h1>
+    <p class="page-intro">These published plans are the cards on the website. A hidden plan stays off the page and cannot be bought.</p>
     <div class="stack tight">
       <a class="record{{if not .Selected}} active{{end}}" href="/admin/products">
-        <div class="name">New program</div>
+        <div class="name">New training plan</div>
       </a>
       {{range .Products}}
       <a class="record{{if and $.Selected (eq $.Selected.ID .ID)}} active{{end}}" href="/admin/products/{{.ID}}">
@@ -14,7 +14,7 @@
         <div class="meta">{{.Currency}} {{.PriceLabel}}{{if .PDFPath}} · PDF{{end}}</div>
       </a>
       {{else}}
-      <div class="card"><div class="empty-detail"><strong>No programs yet</strong><span>Create one to set its price.</span></div></div>
+      <div class="card"><div class="empty-detail"><strong>No training plans yet</strong><span>Create one to set its price.</span></div></div>
       {{end}}
     </div>
   </aside>
@@ -24,7 +24,7 @@
       <h2>{{.Selected.Name}}</h2>
       <form method="post" action="/admin/products/{{.Selected.ID}}" enctype="multipart/form-data">
       {{else}}
-      <h2>New program</h2>
+      <h2>New training plan</h2>
       <form method="post" action="/admin/products" enctype="multipart/form-data">
       {{end}}
         <input type="hidden" name="csrf" value="{{.CSRF}}">

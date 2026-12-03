@@ -1406,10 +1406,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get premiumOff => 'Premium выключен';
 
   @override
-  String get noPrograms => 'Купленных программ пока нет';
+  String get noPrograms => 'Купленных тренировочных планов пока нет';
 
   @override
-  String get myPrograms => 'Мои программы';
+  String get myPrograms => 'Мои тренировочные планы';
 
   @override
   String get downloadPdf => 'Скачать PDF';

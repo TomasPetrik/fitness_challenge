@@ -1406,10 +1406,10 @@ class AppLocalizationsSk extends AppLocalizations {
   String get premiumOff => 'Premium je vypnuté';
 
   @override
-  String get noPrograms => 'Zatiaľ žiadny zakúpený program';
+  String get noPrograms => 'Zatiaľ žiadny zakúpený tréningový plán';
 
   @override
-  String get myPrograms => 'Moje programy';
+  String get myPrograms => 'Moje tréningové plány';
 
   @override
   String get downloadPdf => 'Stiahnuť PDF';

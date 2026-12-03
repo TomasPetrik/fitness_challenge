@@ -2,7 +2,7 @@
 <div class="split">
   <aside class="column">
     <h1>Entitlements</h1>
-    <p class="page-intro">Access granted to a customer. A program and Premium are separate.</p>
+    <p class="page-intro">Access granted to a customer. A training plan and Premium are separate.</p>
     <div class="stack tight">
       {{range .Entitlements}}
       <div class="record">
@@ -31,12 +31,12 @@
         </label>
         <label>Type
           <select name="type" required>
-            <option value="purchased_program">Purchased program</option>
+            <option value="purchased_program">Purchased training plan</option>
             <option value="premium">Premium</option>
             <option value="subscription">Subscription</option>
           </select>
         </label>
-        <label>Program
+        <label>Training plan
           <select name="product_id">
             <option value="">None</option>
             {{range .Products}}<option value="{{.ID}}">{{.Name}}</option>{{end}}
@@ -45,7 +45,7 @@
         <label>Valid until
           <input name="valid_until" type="datetime-local">
         </label>
-        <p class="card-lead">Leave the end empty for access that does not expire. A purchased program needs a program.</p>
+        <p class="card-lead">Leave the end empty for access that does not expire. A purchased training plan needs a training plan.</p>
         <button type="submit">Grant</button>
       </form>
     </div>

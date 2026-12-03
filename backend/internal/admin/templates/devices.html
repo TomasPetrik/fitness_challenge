@@ -129,4 +129,12 @@
       {{end}}
     </div>
   </div>
+  <div class="card compact">
+    <h2>Delete</h2>
+    <p class="muted">Removes this phone from the server, including trainings, onboarding and settings. The next time the app opens, it registers as a new device.</p>
+    <form method="post" action="/admin/devices/{{.Selected.ID}}/delete">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <button type="submit" class="danger">Delete device permanently</button>
+    </form>
+  </div>
 {{end}}
