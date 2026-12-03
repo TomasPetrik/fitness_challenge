@@ -94,6 +94,7 @@ final class FileTrainingHistoryRepository implements TrainingHistoryRepository {
           kind: training.kind,
         );
       }
+      stored = _keepingKind(stored, existing.kind);
       break;
     }
     final next = <SavedTraining>[
@@ -150,6 +151,26 @@ final class FileTrainingHistoryRepository implements TrainingHistoryRepository {
   }
 }
 
+SavedTraining _keepingKind(SavedTraining incoming, TrainingKind stored) {
+  final kind = TrainingKindLabel.keepSpecific(stored, incoming.kind);
+  if (kind == incoming.kind) {
+    return incoming;
+  }
+  return SavedTraining(
+    id: incoming.id,
+    startedAt: incoming.startedAt,
+    endedAt: incoming.endedAt,
+    samples: incoming.samples,
+    deletedAt: incoming.deletedAt,
+    exerciseReps: incoming.exerciseReps,
+    exerciseWeights: incoming.exerciseWeights,
+    exerciseSetReps: incoming.exerciseSetReps,
+    emomCounts: incoming.emomCounts,
+    exerciseMoves: incoming.exerciseMoves,
+    kind: kind,
+  );
+}
+
 Map<String, Object> _encode(SavedTraining training) {
   return <String, Object>{
     'id': training.id,
@@ -196,6 +217,9 @@ SavedTraining _decode(Map<String, dynamic> json) {
       );
     }
   }
+  final weights = _weights(json['exerciseWeights']);
+  final setReps = _setReps(json['exerciseSetReps']);
+  final moves = _moves(json['exerciseMoves']);
   return SavedTraining(
     id: json['id'] as String,
     startedAt: DateTime.parse(json['startedAt'] as String),
@@ -204,11 +228,16 @@ SavedTraining _decode(Map<String, dynamic> json) {
         ? DateTime.parse(json['deletedAt'] as String)
         : null,
     exerciseReps: _reps(json['exerciseReps']),
-    exerciseWeights: _weights(json['exerciseWeights']),
-    exerciseSetReps: _setReps(json['exerciseSetReps']),
+    exerciseWeights: weights,
+    exerciseSetReps: setReps,
     emomCounts: _counts(json['emomCounts']),
-    exerciseMoves: _moves(json['exerciseMoves']),
-    kind: TrainingKindLabel.parse(json['kind']),
+    exerciseMoves: moves,
+    kind: TrainingKindLabel.parseStored(
+      json['kind'],
+      weights: weights,
+      setReps: setReps,
+      moves: moves,
+    ),
     samples: List<HeartRateMeasurement>.unmodifiable(samples),
   );
 }

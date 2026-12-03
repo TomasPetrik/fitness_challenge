@@ -1167,10 +1167,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get weightsHint => 'Напишите вес и повторения в каждом подходе.';
 
   @override
+  String get setRepsMark => 'повт.';
+
+  @override
   String get weightUnit => 'кг';
 
   @override
   String get saveWeights => 'Сохранить веса';
+
+  @override
+  String get keyboardDone => 'Готово';
 
   @override
   String exerciseWeightLine(int index, String weight) {

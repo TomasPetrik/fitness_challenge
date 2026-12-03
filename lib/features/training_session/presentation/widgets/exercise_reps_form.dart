@@ -1,3 +1,4 @@
+import 'package:fitness_challenge/app/keyboard_dismiss.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -45,6 +46,13 @@ class _ExerciseRepsFormState extends State<ExerciseRepsForm> {
   }
 
   @override
+  void deactivate() {
+    // The number pad survives a focused field leaving the tree.
+    dismissKeyboard();
+    super.deactivate();
+  }
+
+  @override
   void dispose() {
     for (final field in _fields) {
       field.dispose();
@@ -68,6 +76,9 @@ class _ExerciseRepsFormState extends State<ExerciseRepsForm> {
           TextField(
             controller: _fields[index],
             keyboardType: TextInputType.number,
+            textInputAction: TextInputAction.done,
+            onTapOutside: (_) => dismissKeyboard(),
+            onSubmitted: (_) => dismissKeyboard(),
             inputFormatters: <TextInputFormatter>[
               FilteringTextInputFormatter.digitsOnly,
             ],

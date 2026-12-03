@@ -1,3 +1,4 @@
+import 'package:fitness_challenge/app/app_orientation.dart';
 import 'package:fitness_challenge/app/theme/app_theme.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_measurement.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_zones.dart';
@@ -21,8 +22,9 @@ void main() {
   );
 
   setUp(() {
-    addTearDown(() {
-      return SystemChrome.setPreferredOrientations(<DeviceOrientation>[
+    addTearDown(() async {
+      await AppOrientation.lockPortrait();
+      await SystemChrome.setPreferredOrientations(<DeviceOrientation>[
         DeviceOrientation.portraitUp,
         DeviceOrientation.landscapeLeft,
         DeviceOrientation.landscapeRight,

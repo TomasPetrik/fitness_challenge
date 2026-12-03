@@ -2,12 +2,12 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:fitness_challenge/app/app_orientation.dart';
 import 'package:fitness_challenge/app/theme/app_theme.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_measurement.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_zones.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 /// Full-session chart: time across the bottom, bpm on the left, load on the right.
 ///
@@ -259,31 +259,22 @@ class _FullScreenSummaryChart extends StatefulWidget {
 }
 
 class _FullScreenSummaryChartState extends State<_FullScreenSummaryChart> {
-  static const List<DeviceOrientation> _landscape = <DeviceOrientation>[
-    DeviceOrientation.landscapeLeft,
-    DeviceOrientation.landscapeRight,
-  ];
-
-  static const List<DeviceOrientation> _portrait = <DeviceOrientation>[
-    DeviceOrientation.portraitUp,
-  ];
-
   @override
   void initState() {
     super.initState();
-    unawaited(SystemChrome.setPreferredOrientations(_landscape));
+    unawaited(AppOrientation.enterChart());
   }
 
   @override
   void dispose() {
-    unawaited(SystemChrome.setPreferredOrientations(_portrait));
+    unawaited(AppOrientation.leaveChart());
     super.dispose();
   }
 
-  /// Back to the detail screen, then lock portrait so it cannot stay sideways.
+  /// Lock portrait before the detail screen underneath is visible again.
   void _leave() {
+    unawaited(AppOrientation.leaveChart());
     Navigator.pop(context);
-    unawaited(SystemChrome.setPreferredOrientations(_portrait));
   }
 
   @override

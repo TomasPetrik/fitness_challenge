@@ -146,7 +146,7 @@ func (h *Handler) DeviceTraining(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) TrainingDetail(w http.ResponseWriter, r *http.Request) {
-	item, _, err := h.training(r.PathValue("id"))
+	item, _, _, err := h.training(r.PathValue("id"))
 	if err == sql.ErrNoRows {
 		http.NotFound(w, r)
 		return
@@ -384,7 +384,7 @@ func (h *Handler) accountHasPremium(ctx context.Context, accountID string) (bool
 }
 
 func (h *Handler) attachTraining(ctx context.Context, data map[string]any, trainingID, deviceID, deviceHref string) error {
-	item, chart, err := h.training(trainingID)
+	item, chart, samples, err := h.training(trainingID)
 	if err != nil {
 		return err
 	}
@@ -399,6 +399,7 @@ func (h *Handler) attachTraining(ctx context.Context, data map[string]any, train
 	if err != nil {
 		return err
 	}
+	item.Zones = zoneLines(samples, profile.Bounds, item.duration)
 	data["Training"] = item
 	data["HasSamples"] = chart != ""
 	data["Chart"] = chart
@@ -592,6 +593,9 @@ type trainingView struct {
 	SampleTotal                                                                int
 	Href                                                                       string
 	Selected                                                                   bool
+	Zones                                                                      []zoneLine
+	Reps                                                                       []repLine
+	duration                                                                   time.Duration
 }
 
 // heartRateChart is the payload for the same summary chart the app paints
@@ -761,57 +765,64 @@ func (h *Handler) trainingList(where string, args ...any) ([]trainingView, error
 	return list, rows.Err()
 }
 
-func (h *Handler) training(id string) (trainingView, template.JS, error) {
+func (h *Handler) training(id string) (trainingView, template.JS, []heartRatePoint, error) {
 	var item trainingView
 	var started, ended time.Time
 	var avg, maxBPM sql.NullInt64
-	var raw []byte
+	var raw, repsRaw []byte
 	var deletedAt sql.NullTime
 	var kind string
 	err := h.DB.QueryRow(`
 		SELECT id, client_id, device_id, COALESCE(account_id, ''),
-			started_at, ended_at, avg_bpm, max_bpm, sample_count, samples_json, kind, deleted_at
+			started_at, ended_at, avg_bpm, max_bpm, sample_count, samples_json, reps_json, kind, deleted_at
 		FROM trainings WHERE id = ?`, id).
-		Scan(&item.ID, &item.ClientID, &item.DeviceID, &item.AccountID, &started, &ended, &avg, &maxBPM, &item.SampleTotal, &raw, &kind, &deletedAt)
+		Scan(&item.ID, &item.ClientID, &item.DeviceID, &item.AccountID, &started, &ended, &avg, &maxBPM, &item.SampleTotal, &raw, &repsRaw, &kind, &deletedAt)
 	if err != nil {
-		return trainingView{}, "", err
+		return trainingView{}, "", nil, err
 	}
 	item.Started = formatTime(started)
 	item.Ended = formatTime(ended)
-	item.Duration = formatDuration(ended.Sub(started))
+	item.duration = ended.Sub(started)
+	item.Duration = formatDuration(item.duration)
 	item.Avg = formatNullInt(avg)
 	item.Max = formatNullInt(maxBPM)
 	item.Samples = strconv.Itoa(item.SampleTotal)
 	item.Name = trainingName(kind)
 	item.Deleted = deletedLabel(deletedAt)
-	chart, err := heartRateChartJSON(started, ended, raw)
+	item.Reps = repetitionLines(kind, repsRaw)
+	chart, points, err := buildHeartRateChart(started, ended, raw)
 	if err != nil {
-		return item, "", err
+		return item, "", nil, err
 	}
-	return item, chart, nil
+	return item, chart, points, nil
 }
 
 func heartRateChartJSON(started, ended time.Time, raw []byte) (template.JS, error) {
+	chart, _, err := buildHeartRateChart(started, ended, raw)
+	return chart, err
+}
+
+func buildHeartRateChart(started, ended time.Time, raw []byte) (template.JS, []heartRatePoint, error) {
 	if len(raw) == 0 {
-		return "", nil
+		return "", nil, nil
 	}
 	var decoded []struct {
 		At  string `json:"t"`
 		BPM int    `json:"bpm"`
 	}
 	if err := json.Unmarshal(raw, &decoded); err != nil {
-		return "", err
+		return "", nil, err
 	}
 	points := make([]heartRatePoint, 0, len(decoded))
 	for _, sample := range decoded {
 		at, err := time.Parse(time.RFC3339Nano, sample.At)
 		if err != nil {
-			return "", fmt.Errorf("sample time: %w", err)
+			return "", nil, fmt.Errorf("sample time: %w", err)
 		}
 		points = append(points, heartRatePoint{T: at.UnixMicro(), BPM: sample.BPM})
 	}
 	if len(points) == 0 {
-		return "", nil
+		return "", nil, nil
 	}
 	payload, err := json.Marshal(heartRateChart{
 		Started: started.UnixMicro(),
@@ -819,11 +830,11 @@ func heartRateChartJSON(started, ended time.Time, raw []byte) (template.JS, erro
 		Samples: points,
 	})
 	if err != nil {
-		return "", err
+		return "", nil, err
 	}
 	var buf bytes.Buffer
 	json.HTMLEscape(&buf, payload)
-	return template.JS(buf.String()), nil
+	return template.JS(buf.String()), points, nil
 }
 
 func (h *Handler) versionMix() ([]versionView, error) {
@@ -891,6 +902,8 @@ func trainingName(kind string) string {
 		return "Cardio intervals"
 	case "lightCardio":
 		return "Light cardio"
+	case "strength":
+		return "Strength"
 	default:
 		return "Fitness Challenge Gold"
 	}

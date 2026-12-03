@@ -61,6 +61,7 @@ void main() {
     await repository.save(training);
 
     final loaded = await repository.load(training.id);
+    expect(loaded?.kind, TrainingKind.emom);
     expect(loaded?.emomCounts, <int>[10, 8]);
     expect(loaded?.exerciseMoves, <String>['goldChin', 'goldDips']);
   });
@@ -97,6 +98,71 @@ void main() {
       <int?>[null, null],
       <int?>[null, null],
     ]);
+    expect(loaded?.kind, TrainingKind.strength);
+  });
+
+  test('a gold echo keeps the strength lifts', () async {
+    final directory = await Directory.systemTemp.createTemp(
+      'history-gold-echo',
+    );
+    addTearDown(() => directory.delete(recursive: true));
+    final repository = FileTrainingHistoryRepository(() async => directory);
+    final strength = SavedTraining(
+      id: training.id,
+      startedAt: training.startedAt,
+      endedAt: training.endedAt,
+      samples: training.samples,
+      kind: TrainingKind.strength,
+      exerciseWeights: const <String>['24 kg', '10 kg', ''],
+      exerciseSetReps: const <List<int?>>[
+        <int?>[6, 5, 5],
+        <int?>[8, 8, 6],
+        <int?>[null, null, null],
+      ],
+      exerciseMoves: const <String>[
+        'strengthChin',
+        'strengthDip',
+        'strengthDeadlift',
+      ],
+    );
+
+    await repository.save(strength);
+    await repository.save(training);
+
+    final loaded = await repository.load(training.id);
+    expect(loaded?.kind, TrainingKind.strength);
+    expect(loaded?.exerciseWeights, <String>['24 kg', '10 kg', '']);
+    expect(loaded?.exerciseSetReps.first, <int?>[6, 5, 5]);
+  });
+
+  test('strength lifts stored under gold are read back as strength', () async {
+    final directory = await Directory.systemTemp.createTemp('history-relabel');
+    addTearDown(() => directory.delete(recursive: true));
+    final repository = FileTrainingHistoryRepository(() async => directory);
+    await repository.save(
+      SavedTraining(
+        id: training.id,
+        startedAt: training.startedAt,
+        endedAt: training.endedAt,
+        samples: training.samples,
+        exerciseWeights: const <String>['24 kg', '', ''],
+        exerciseSetReps: const <List<int?>>[
+          <int?>[6, 5, 5],
+          <int?>[],
+          <int?>[],
+        ],
+        exerciseMoves: const <String>[
+          'strengthChin',
+          'strengthDip',
+          'strengthDeadlift',
+        ],
+      ),
+    );
+
+    final loaded = await repository.load(training.id);
+    expect(loaded?.kind, TrainingKind.strength);
+    expect(loaded?.exerciseWeights.first, '24 kg');
+    expect(loaded?.exerciseSetReps.first, <int?>[6, 5, 5]);
   });
 
   test('an edit replaces the logged repetitions', () async {

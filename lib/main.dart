@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fitness_challenge/app/app.dart';
+import 'package:fitness_challenge/app/app_orientation.dart';
 import 'package:fitness_challenge/features/backend/backend_providers.dart';
 import 'package:fitness_challenge/features/backend/data/api_athlete_profile_sync.dart';
 import 'package:fitness_challenge/features/backend/data/app_settings.dart';
@@ -9,7 +10,9 @@ import 'package:fitness_challenge/features/profile/data/athlete_profile_sync.dar
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await AppOrientation.lockPortrait();
   runApp(
     ProviderScope(
       overrides: [

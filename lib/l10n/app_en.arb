@@ -692,8 +692,13 @@
   "skipRest": "Skip rest",
   "weightsTitle": "Weights",
   "weightsHint": "Write the weight and the reps in each set.",
+  "setRepsMark": "reps",
   "weightUnit": "kg",
   "saveWeights": "Save weights",
+  "keyboardDone": "Done",
+  "@keyboardDone": {
+    "description": "Closes the number keyboard, which has no dismiss key."
+  },
   "exerciseWeightLine": "Lift {index}: {weight}",
   "strengthSetArrow": "Set {from} → {to}",
   "@strengthSetArrow": {

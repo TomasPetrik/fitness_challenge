@@ -1158,10 +1158,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get weightsHint => 'اكتب الوزن والتكرارات في كل مجموعة.';
 
   @override
+  String get setRepsMark => 'تكرار';
+
+  @override
   String get weightUnit => 'كغ';
 
   @override
   String get saveWeights => 'حفظ الأوزان';
+
+  @override
+  String get keyboardDone => 'تم';
 
   @override
   String exerciseWeightLine(int index, String weight) {

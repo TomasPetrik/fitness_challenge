@@ -3,8 +3,10 @@ import 'package:fitness_challenge/app/theme/glass_bar.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_monitor_state.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/widgets/heart_rate_chart.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
+import 'package:fitness_challenge/features/standards/domain/standard_exercise.dart';
 import 'package:fitness_challenge/features/standards/presentation/exercise_figure.dart';
 import 'package:fitness_challenge/features/timer/domain/advanced_timer.dart';
+import 'package:fitness_challenge/features/training_session/domain/strength_plan.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/emom_session_view.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -219,11 +221,88 @@ void main() {
     expect(find.byType(ExerciseFigure), findsOneWidget);
     expect(find.byType(HeartRateChart), findsOneWidget);
   });
+
+  testWidgets('strength rest between lifts names only the next lift', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(
+        kind: TrainingKind.strength,
+        strengthPlan: StrengthPlan.standard(),
+        timer: const AdvancedTimer(
+          mode: AdvancedTimerMode.strength,
+          exerciseCount: 3,
+          rounds: 4,
+          exercise: 1,
+          round: 4,
+          segment: TimerSegment.rest,
+          running: true,
+          held: Duration(minutes: 2, seconds: 47),
+        ),
+      ),
+    );
+
+    expect(find.text('DIPY SO ZÁŤAŽOU'), findsOneWidget);
+    expect(find.textContaining('ZHYBY'), findsNothing);
+    expect(find.textContaining('→'), findsNothing);
+    final label = tester.widget<Text>(find.text('DIPY SO ZÁŤAŽOU'));
+    expect(label.style?.fontSize, 30);
+    expect(
+      tester.widget<ExerciseFigure>(find.byType(ExerciseFigure)).moves,
+      <StandardMove>[StandardMove.strengthDip],
+    );
+  });
+
+  testWidgets('strength set labels match the next-lift caption size', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(
+        kind: TrainingKind.strength,
+        strengthPlan: StrengthPlan.standard(),
+        timer: const AdvancedTimer(
+          mode: AdvancedTimerMode.strength,
+          exerciseCount: 3,
+          rounds: 4,
+          exercise: 1,
+          round: 1,
+          segment: TimerSegment.rest,
+          running: true,
+          held: Duration(minutes: 2, seconds: 41),
+        ),
+      ),
+    );
+
+    final restLabel = tester.widget<Text>(find.text('SÉRIA 1 → 2'));
+    expect(restLabel.style?.fontSize, 30);
+
+    await tester.pumpWidget(
+      _host(
+        kind: TrainingKind.strength,
+        strengthPlan: StrengthPlan.standard(),
+        timer: const AdvancedTimer(
+          mode: AdvancedTimerMode.strength,
+          exerciseCount: 3,
+          rounds: 4,
+          exercise: 2,
+          round: 4,
+          segment: TimerSegment.work,
+          running: true,
+        ),
+      ),
+    );
+
+    final lift = tester.widget<Text>(find.text('DIPY SO ZÁŤAŽOU'));
+    final set = tester.widget<Text>(find.text('SÉRIA 4 Z 4'));
+    expect(lift.style?.fontSize, 30);
+    expect(set.style?.fontSize, restLabel.style?.fontSize);
+  });
 }
 
 Widget _host({
   required AdvancedTimer timer,
   TrainingKind kind = TrainingKind.emom,
+  StrengthPlan? strengthPlan,
 }) {
   return ProviderScope(
     child: MaterialApp(
@@ -242,6 +321,7 @@ Widget _host({
           child: EmomSessionView(
             timer: timer,
             kind: kind,
+            strengthPlan: strengthPlan,
             heart: const HeartRateMonitorReady(),
             onStartOrPause: () {},
             onReset: () {},

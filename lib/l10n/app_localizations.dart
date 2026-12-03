@@ -2136,6 +2136,12 @@ abstract class AppLocalizations {
   /// **'Write the weight and the reps in each set.'**
   String get weightsHint;
 
+  /// No description provided for @setRepsMark.
+  ///
+  /// In en, this message translates to:
+  /// **'reps'**
+  String get setRepsMark;
+
   /// No description provided for @weightUnit.
   ///
   /// In en, this message translates to:
@@ -2147,6 +2153,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save weights'**
   String get saveWeights;
+
+  /// Closes the number keyboard, which has no dismiss key.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get keyboardDone;
 
   /// No description provided for @exerciseWeightLine.
   ///

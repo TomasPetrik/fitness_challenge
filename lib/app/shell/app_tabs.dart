@@ -22,9 +22,6 @@ class AppTabs extends ConsumerWidget {
     final bool historyOpen = ref
         .watch(featurePolicyProvider)
         .allows(PremiumFeature.history);
-    final Color historyColor = historyOpen
-        ? AppPalette.of(context).onSurface
-        : AppPalette.of(context).onSurfaceVariant;
     return Scaffold(
       extendBody: true,
       body: navigationShell,
@@ -58,8 +55,13 @@ class AppTabs extends ConsumerWidget {
               label: context.l10n.tabStandards.toUpperCase(),
             ),
             NavigationDestination(
-              icon: Icon(Icons.history, color: historyColor),
-              selectedIcon: Icon(Icons.history, color: historyColor),
+              icon: Icon(
+                Icons.history,
+                color: historyOpen
+                    ? null
+                    : AppPalette.of(context).onSurfaceVariant,
+              ),
+              selectedIcon: const Icon(Icons.history),
               label: context.l10n.tabHistory.toUpperCase(),
             ),
             NavigationDestination(

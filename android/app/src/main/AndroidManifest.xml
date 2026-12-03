@@ -30,6 +30,8 @@
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:localeConfig="@xml/locales_config">
+        <!-- screenOrientation stays unset. Portrait is locked in code so the
+             full-screen chart can still request landscape. -->
         <activity
             android:name=".MainActivity"
             android:exported="true"

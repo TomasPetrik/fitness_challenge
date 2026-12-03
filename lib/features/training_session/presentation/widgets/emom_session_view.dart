@@ -198,19 +198,25 @@ List<_DialLine> _workLines(
 ) {
   final l10n = context.l10n;
   final accent = _workAccent(context, kind);
+  final large = kind == TrainingKind.strength;
   return switch (timer.segment) {
     TimerSegment.intro => <_DialLine>[
-      _DialLine(l10n.preparation.toUpperCase(), accent),
+      _DialLine(l10n.preparation.toUpperCase(), accent, large: large),
     ],
     TimerSegment.finished => <_DialLine>[
-      _DialLine(l10n.phaseFinished.toUpperCase(), accent),
+      _DialLine(l10n.phaseFinished.toUpperCase(), accent, large: large),
     ],
     _ => <_DialLine>[
       _DialLine(
         _activeLine(context, timer, plan, strengthPlan, cardioModality, kind),
         accent,
+        large: large,
       ),
-      _DialLine(_roundLine(context, timer, kind), _roundInk(context)),
+      _DialLine(
+        _roundLine(context, timer, kind),
+        _roundInk(context),
+        large: large,
+      ),
     ],
   };
 }
@@ -262,23 +268,22 @@ String? _strengthDoneLabel(
   return context.l10n.doneSet.toUpperCase();
 }
 
-String _strengthRestLine(
+String _strengthRestLine(BuildContext context, AdvancedTimer timer) {
+  final nextSet = timer.round >= timer.rounds ? 1 : timer.round + 1;
+  return context.l10n.strengthSetArrow(timer.round, nextSet).toUpperCase();
+}
+
+/// The lift that starts when this between-exercise rest ends.
+String? _nextStrengthLift(
   BuildContext context,
   AdvancedTimer timer,
   StrengthPlan? strengthPlan,
-  bool betweenExercises,
 ) {
-  if (betweenExercises) {
-    final current = strengthPlan?.moveAt(timer.exercise);
-    final next = strengthPlan?.moveAt(timer.exercise + 1);
-    if (current != null && next != null) {
-      final l10n = context.l10n;
-      return '${standardMoveTitle(l10n, current)} → ${standardMoveTitle(l10n, next)}'
-          .toUpperCase();
-    }
+  final next = strengthPlan?.moveAt(timer.exercise + 1);
+  if (next == null) {
+    return null;
   }
-  final nextSet = timer.round >= timer.rounds ? 1 : timer.round + 1;
-  return context.l10n.strengthSetArrow(timer.round, nextSet).toUpperCase();
+  return standardMoveTitle(context.l10n, next).toUpperCase();
 }
 
 String _roundLine(
@@ -458,6 +463,12 @@ class _RestPhase extends ConsumerWidget {
           }
         : null;
     final restInk = AppPalette.of(context).rest;
+    final nextLift = betweenExercises
+        ? _nextStrengthLift(context, timer, strengthPlan)
+        : null;
+    final nextMove = betweenExercises
+        ? strengthPlan?.moveAt(timer.exercise + 1)
+        : null;
     return ListView(
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
       children: <Widget>[
@@ -478,13 +489,9 @@ class _RestPhase extends ConsumerWidget {
           lines: kind == TrainingKind.strength
               ? <_DialLine>[
                   _DialLine(
-                    _strengthRestLine(
-                      context,
-                      timer,
-                      strengthPlan,
-                      betweenExercises,
-                    ),
+                    nextLift ?? _strengthRestLine(context, timer),
                     restInk,
+                    large: true,
                   ),
                 ]
               : <_DialLine>[
@@ -507,7 +514,7 @@ class _RestPhase extends ConsumerWidget {
             zones: zones,
             chartFrom: chartFrom,
           ),
-          athlete: _sessionMove(kind, plan, strengthPlan, timer),
+          athlete: nextMove ?? _sessionMove(kind, plan, strengthPlan, timer),
           athleteColor: _figureColor(
             context,
             kind,
@@ -570,10 +577,13 @@ class _SessionMark extends StatelessWidget {
 }
 
 class _DialLine {
-  const _DialLine(this.text, this.color);
+  const _DialLine(this.text, this.color, {this.large = false});
 
   final String text;
   final Color color;
+
+  /// Same size as the next-lift caption under the clock.
+  final bool large;
 }
 
 class _PhaseDial extends StatefulWidget {
@@ -697,7 +707,11 @@ class _PhaseDialState extends State<_PhaseDial>
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 36),
+                padding: EdgeInsets.symmetric(
+                  horizontal: widget.lines.any((_DialLine line) => line.large)
+                      ? 16
+                      : 36,
+                ),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: <Widget>[
@@ -715,17 +729,26 @@ class _PhaseDialState extends State<_PhaseDial>
                       index++
                     ) ...<Widget>[
                       if (widget.showClock || index > 0)
-                        const SizedBox(height: 2),
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
+                        SizedBox(height: widget.lines[index].large ? 8 : 2),
+                      if (widget.lines[index].large)
+                        Text(
                           widget.lines[index].text,
-                          maxLines: 1,
-                          style: !widget.showClock && index == 0
-                              ? _dialTitleStyle(widget.lines[index].color)
-                              : _dialLineStyle(widget.lines[index].color),
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: _nextLiftStyle(widget.lines[index].color),
+                        )
+                      else
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            widget.lines[index].text,
+                            maxLines: 1,
+                            style: !widget.showClock && index == 0
+                                ? _dialTitleStyle(widget.lines[index].color)
+                                : _dialLineStyle(widget.lines[index].color),
+                          ),
                         ),
-                      ),
                     ],
                   ],
                 ),
@@ -1362,6 +1385,18 @@ TextStyle _dialLineStyle(Color color) {
     height: 22 / 16,
     fontWeight: FontWeight.w700,
     letterSpacing: 1.6,
+    fontVariations: const <FontVariation>[FontVariation('wght', 700)],
+    color: color,
+  );
+}
+
+TextStyle _nextLiftStyle(Color color) {
+  return TextStyle(
+    fontFamily: AppFonts.display,
+    fontSize: 30,
+    height: 34 / 30,
+    fontWeight: FontWeight.w700,
+    letterSpacing: 1.1,
     fontVariations: const <FontVariation>[FontVariation('wght', 700)],
     color: color,
   );

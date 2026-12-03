@@ -34,7 +34,7 @@ type Record struct {
 	EndedAt   time.Time
 	Deleted   bool
 	Samples   []Sample
-	Reps      json.RawMessage
+	Work      Work
 	Kind      string
 }
 
@@ -111,11 +111,11 @@ func (s *Service) Save(ctx context.Context, deviceID, accountID string, records 
 			deletedAt = time.Now().UTC()
 		}
 		var reps any
-		if len(record.Reps) > 0 {
-			encoded, err := json.Marshal(record.Reps)
-			if err != nil {
-				return 0, err
-			}
+		encoded, err := EncodeStored(record.Work)
+		if err != nil {
+			return 0, err
+		}
+		if len(encoded) > 0 {
 			reps = encoded
 		}
 		res, err := tx.ExecContext(ctx, `
@@ -133,7 +133,7 @@ func (s *Service) Save(ctx context.Context, deviceID, accountID string, records 
 				samples_json = new.samples_json,
 				deleted_at = COALESCE(trainings.deleted_at, new.deleted_at),
 				reps_json = COALESCE(new.reps_json, trainings.reps_json),
-				kind = new.kind`,
+				kind = IF(new.kind = 'gold' AND trainings.kind <> 'gold', trainings.kind, new.kind)`,
 			uuid.Must(uuid.NewV7()).String(), record.ClientID, deviceID, account,
 			record.StartedAt.UTC(), record.EndedAt.UTC(), avg, maxBPM, len(record.Samples), payload, deletedAt, reps, normalizeKind(record.Kind))
 		if err != nil {
@@ -164,23 +164,15 @@ func validate(record Record) error {
 			return fmt.Errorf("invalid_training")
 		}
 	}
-	if len(record.Reps) > 0 {
-		var reps []*int
-		if err := json.Unmarshal(record.Reps, &reps); err != nil || len(reps) > 12 {
-			return fmt.Errorf("invalid_training")
-		}
-		for _, value := range reps {
-			if value != nil && (*value < 0 || *value > 999) {
-				return fmt.Errorf("invalid_training")
-			}
-		}
+	if err := record.Work.validate(); err != nil {
+		return err
 	}
 	return nil
 }
 
 func normalizeKind(kind string) string {
 	switch kind {
-	case "emom", "speedFit", "silver", "bronze", "cardio", "lightCardio":
+	case "emom", "speedFit", "silver", "bronze", "cardio", "strength", "lightCardio":
 		return kind
 	default:
 		return "gold"

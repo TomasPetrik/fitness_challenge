@@ -57,15 +57,21 @@ SavedTraining? trainingFromApi(Map<String, Object?> json) {
   if (rawDeleted is String && rawDeleted.isNotEmpty) {
     deletedAt = DateTime.parse(rawDeleted);
   }
+  final weights = _weights(json['exercise_weights']);
+  final setReps = _setReps(json['exercise_set_reps']);
   return SavedTraining(
     id: id,
     startedAt: DateTime.parse(started),
     endedAt: DateTime.parse(ended),
     deletedAt: deletedAt,
     exerciseReps: _reps(json['exercise_reps']),
-    exerciseWeights: _weights(json['exercise_weights']),
-    exerciseSetReps: _setReps(json['exercise_set_reps']),
-    kind: TrainingKindLabel.parse(json['kind']),
+    exerciseWeights: weights,
+    exerciseSetReps: setReps,
+    kind: TrainingKindLabel.parseStored(
+      json['kind'],
+      weights: weights,
+      setReps: setReps,
+    ),
     samples: List<HeartRateMeasurement>.unmodifiable(samples),
   );
 }

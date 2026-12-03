@@ -34,6 +34,44 @@ extension TrainingKindLabel on TrainingKind {
       _ => TrainingKind.gold,
     };
   }
+
+  /// A strength session the server once stored as gold still carries its lifts.
+  static TrainingKind parseStored(
+    Object? raw, {
+    List<String> weights = const <String>[],
+    List<List<int?>> setReps = const <List<int?>>[],
+    List<String> moves = const <String>[],
+  }) {
+    final parsed = parse(raw);
+    if (parsed != TrainingKind.gold ||
+        !_hasStrengthWork(weights, setReps, moves)) {
+      return parsed;
+    }
+    return TrainingKind.strength;
+  }
+
+  /// A later copy that only carries the gold default must not replace a
+  /// specific kind already stored for the same session.
+  static TrainingKind keepSpecific(TrainingKind stored, TrainingKind incoming) {
+    if (incoming == TrainingKind.gold && stored != TrainingKind.gold) {
+      return stored;
+    }
+    return incoming;
+  }
+}
+
+bool _hasStrengthWork(
+  List<String> weights,
+  List<List<int?>> setReps,
+  List<String> moves,
+) {
+  if (weights.any((String weight) => weight.trim().isNotEmpty)) {
+    return true;
+  }
+  if (setReps.isNotEmpty) {
+    return true;
+  }
+  return moves.any((String move) => move.startsWith('strength'));
 }
 
 /// The standard a person wants to progress in. EMOM uses its six exercises.

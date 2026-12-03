@@ -1168,10 +1168,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get weightsHint => 'Write the weight and the reps in each set.';
 
   @override
+  String get setRepsMark => 'reps';
+
+  @override
   String get weightUnit => 'kg';
 
   @override
   String get saveWeights => 'Save weights';
+
+  @override
+  String get keyboardDone => 'Done';
 
   @override
   String exerciseWeightLine(int index, String weight) {

@@ -24,6 +24,8 @@ type recordBody struct {
 	EndedAt   string          `json:"ended_at"`
 	Deleted   bool            `json:"deleted"`
 	Reps      json.RawMessage `json:"exercise_reps"`
+	Weights   json.RawMessage `json:"exercise_weights"`
+	Sets      json.RawMessage `json:"exercise_set_reps"`
 	Kind      string          `json:"kind"`
 	Samples   []sampleBody    `json:"samples"`
 }
@@ -61,15 +63,7 @@ func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
 		if item.DeletedAt.Valid {
 			deletedAt = item.DeletedAt.Time.UTC().Format(time.RFC3339Nano)
 		}
-		payload = append(payload, map[string]any{
-			"id":            item.ClientID,
-			"started_at":    item.StartedAt.UTC().Format(time.RFC3339Nano),
-			"ended_at":      item.EndedAt.UTC().Format(time.RFC3339Nano),
-			"deleted_at":    deletedAt,
-			"exercise_reps": json.RawMessage(item.Reps),
-			"kind":          item.Kind,
-			"samples":       json.RawMessage(item.Samples),
-		})
+		payload = append(payload, trainingJSON(item, deletedAt))
 	}
 	body := map[string]any{"trainings": payload}
 	if limit > 0 {
@@ -80,6 +74,37 @@ func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	httpapi.WriteJSON(w, http.StatusOK, body)
+}
+
+func trainingJSON(item Listed, deletedAt any) map[string]any {
+	work, err := DecodeStored(item.Reps)
+	if err != nil {
+		slog.Error("decode training work", "client_id", item.ClientID, "err", err)
+		work = Work{}
+	}
+	row := map[string]any{
+		"id":            item.ClientID,
+		"started_at":    item.StartedAt.UTC().Format(time.RFC3339Nano),
+		"ended_at":      item.EndedAt.UTC().Format(time.RFC3339Nano),
+		"deleted_at":    deletedAt,
+		"exercise_reps": jsonReps(work.Reps),
+		"kind":          item.Kind,
+		"samples":       json.RawMessage(item.Samples),
+	}
+	if len(work.Weights) > 0 {
+		row["exercise_weights"] = work.Weights
+	}
+	if len(work.Sets) > 0 {
+		row["exercise_set_reps"] = work.Sets
+	}
+	return row
+}
+
+func jsonReps(reps []*int) any {
+	if reps == nil {
+		return nil
+	}
+	return reps
 }
 
 func (h *Handler) Save(w http.ResponseWriter, r *http.Request) {
@@ -120,12 +145,17 @@ func (h *Handler) Save(w http.ResponseWriter, r *http.Request) {
 			}
 			samples = append(samples, Sample{At: at, BPM: sample.BPM})
 		}
+		work, err := ParseWork(item.Reps, item.Weights, item.Sets)
+		if err != nil {
+			httpapi.WriteError(w, http.StatusBadRequest, "invalid_training", "invalid training")
+			return
+		}
 		records = append(records, Record{
 			ClientID:  item.ID,
 			StartedAt: started,
 			EndedAt:   ended,
 			Deleted:   item.Deleted,
-			Reps:      item.Reps,
+			Work:      work,
 			Kind:      item.Kind,
 			Samples:   samples,
 		})

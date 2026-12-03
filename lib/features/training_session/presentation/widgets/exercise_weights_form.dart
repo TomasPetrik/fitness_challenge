@@ -1,7 +1,8 @@
+import 'package:fitness_challenge/app/keyboard_dismiss.dart';
 import 'package:fitness_challenge/app/theme/app_theme.dart';
+import 'package:fitness_challenge/app/theme/protocol_mark.dart';
 import 'package:fitness_challenge/app/units/measurement_system.dart';
 import 'package:fitness_challenge/app/units/measurement_system_controller.dart';
-import 'package:fitness_challenge/app/theme/protocol_mark.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -34,6 +35,11 @@ class ExerciseWeightsForm extends ConsumerStatefulWidget {
 class _ExerciseWeightsFormState extends ConsumerState<ExerciseWeightsForm> {
   late final List<TextEditingController> _weights;
   late final List<List<TextEditingController>> _reps;
+
+  /// Set that is still copying into the others. `-1` after a later edit stays
+  /// on that set alone. Null until the first digit, and again once every set
+  /// is empty.
+  late final List<int?> _repSeed;
   var _saving = false;
   var _saved = false;
 
@@ -59,6 +65,23 @@ class _ExerciseWeightsFormState extends ConsumerState<ExerciseWeightsForm> {
           return TextEditingController(text: reps == null ? '' : '$reps');
         }),
     ];
+    _repSeed = List<int?>.generate(widget.labels.length, (int lift) {
+      final rows = widget.initialSetReps;
+      if (lift >= rows.length) {
+        return null;
+      }
+      final started = rows[lift]
+          .take(widget.sets)
+          .any((int? reps) => reps != null);
+      return started ? -1 : null;
+    });
+  }
+
+  @override
+  void deactivate() {
+    // The number pad survives a focused field leaving the tree.
+    dismissKeyboard();
+    super.deactivate();
   }
 
   @override
@@ -92,7 +115,9 @@ class _ExerciseWeightsFormState extends ConsumerState<ExerciseWeightsForm> {
             weight: _weights[lift],
             unit: unit,
             reps: _reps[lift],
-            onChanged: _dirty,
+            mark: l10n.setRepsMark,
+            onWeightChanged: _dirty,
+            onSetChanged: (int index) => _onSetChanged(lift, index),
           ),
         ],
         const SizedBox(height: 12),
@@ -108,6 +133,26 @@ class _ExerciseWeightsFormState extends ConsumerState<ExerciseWeightsForm> {
     if (_saved) {
       setState(() => _saved = false);
     }
+  }
+
+  void _onSetChanged(int lift, int index) {
+    final fields = _reps[lift];
+    final source = _repSeed[lift];
+    if (source != -1 && (source == null || source == index)) {
+      final value = fields[index].text;
+      for (var i = 0; i < fields.length; i++) {
+        if (i != index && fields[i].text != value) {
+          fields[i].text = value;
+        }
+      }
+      _repSeed[lift] = value.isEmpty ? null : index;
+    } else {
+      _repSeed[lift] = -1;
+    }
+    if (fields.every((TextEditingController field) => field.text.isEmpty)) {
+      _repSeed[lift] = null;
+    }
+    _dirty();
   }
 
   Future<void> _save() async {
@@ -156,7 +201,11 @@ class StrengthLiftSummary extends StatelessWidget {
           : Text(weight, style: _weightStyle(context)),
       sets: <Widget>[
         for (var index = 0; index < reps.length; index++)
-          _SetMark(number: index + 1, reps: reps[index]),
+          _SetMark(
+            number: index + 1,
+            reps: reps[index],
+            mark: index == 0 ? context.l10n.setRepsMark : null,
+          ),
       ],
     );
   }
@@ -168,14 +217,18 @@ class _LiftCard extends StatelessWidget {
     required this.weight,
     required this.unit,
     required this.reps,
-    required this.onChanged,
+    required this.mark,
+    required this.onWeightChanged,
+    required this.onSetChanged,
   });
 
   final String label;
   final TextEditingController weight;
   final String unit;
   final List<TextEditingController> reps;
-  final VoidCallback onChanged;
+  final String mark;
+  final VoidCallback onWeightChanged;
+  final ValueChanged<int> onSetChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -186,7 +239,9 @@ class _LiftCard extends StatelessWidget {
         child: TextField(
           controller: weight,
           textAlign: TextAlign.end,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
           textInputAction: TextInputAction.next,
+          onTapOutside: (_) => dismissKeyboard(),
           style: _weightStyle(context),
           decoration: InputDecoration(
             isDense: true,
@@ -196,7 +251,7 @@ class _LiftCard extends StatelessWidget {
               vertical: 8,
             ),
           ),
-          onChanged: (_) => onChanged(),
+          onChanged: (_) => onWeightChanged(),
         ),
       ),
       sets: <Widget>[
@@ -204,7 +259,8 @@ class _LiftCard extends StatelessWidget {
           _RepField(
             number: index + 1,
             controller: reps[index],
-            onChanged: onChanged,
+            mark: index == 0 ? mark : null,
+            onChanged: () => onSetChanged(index),
           ),
       ],
     );
@@ -273,11 +329,13 @@ class _RepField extends StatefulWidget {
     required this.number,
     required this.controller,
     required this.onChanged,
+    this.mark,
   });
 
   final int number;
   final TextEditingController controller;
   final VoidCallback onChanged;
+  final String? mark;
 
   @override
   State<_RepField> createState() => _RepFieldState();
@@ -314,71 +372,113 @@ class _RepFieldState extends State<_RepField> {
   @override
   Widget build(BuildContext context) {
     final reps = int.tryParse(widget.controller.text);
-    return Column(
-      children: <Widget>[
-        _SetBar(reps: reps),
-        const SizedBox(height: 4),
-        SizedBox(
-          width: 40,
-          child: TextField(
-            controller: widget.controller,
-            textAlign: TextAlign.center,
-            keyboardType: TextInputType.number,
-            inputFormatters: <TextInputFormatter>[
-              FilteringTextInputFormatter.digitsOnly,
-            ],
-            style: _repStyle(context),
-            decoration: InputDecoration(
-              isDense: true,
-              filled: true,
-              fillColor: AppPalette.of(context).surface,
-              counterText: '',
-              contentPadding: const EdgeInsets.symmetric(vertical: 8),
-              border: const OutlineInputBorder(
-                borderRadius: BorderRadius.all(Radius.circular(6)),
-                borderSide: BorderSide.none,
-              ),
+    return _SetColumn(
+      reps: reps,
+      number: '${widget.number}',
+      mark: widget.mark,
+      field: SizedBox(
+        width: 40,
+        child: TextField(
+          controller: widget.controller,
+          textAlign: TextAlign.center,
+          keyboardType: TextInputType.number,
+          textInputAction: TextInputAction.done,
+          onTapOutside: (_) => dismissKeyboard(),
+          onSubmitted: (_) => dismissKeyboard(),
+          inputFormatters: <TextInputFormatter>[
+            FilteringTextInputFormatter.digitsOnly,
+          ],
+          style: _repStyle(context),
+          decoration: InputDecoration(
+            isDense: true,
+            filled: true,
+            fillColor: AppPalette.of(context).surface,
+            counterText: '',
+            contentPadding: const EdgeInsets.symmetric(vertical: 8),
+            border: const OutlineInputBorder(
+              borderRadius: BorderRadius.all(Radius.circular(6)),
+              borderSide: BorderSide.none,
             ),
-            onChanged: (_) => widget.onChanged(),
           ),
+          onChanged: (_) => widget.onChanged(),
         ),
-        const SizedBox(height: 2),
-        Text('${widget.number}', style: _indexStyle(context)),
-      ],
+      ),
     );
   }
 }
 
 class _SetMark extends StatelessWidget {
-  const _SetMark({required this.number, required this.reps});
+  const _SetMark({required this.number, required this.reps, this.mark});
 
   final int number;
   final int? reps;
+  final String? mark;
+
+  @override
+  Widget build(BuildContext context) {
+    return _SetColumn(
+      reps: reps,
+      number: '$number',
+      mark: mark,
+      field: DecoratedBox(
+        decoration: BoxDecoration(
+          color: AppPalette.of(context).surface,
+          borderRadius: BorderRadius.circular(6),
+        ),
+        child: SizedBox(
+          width: 40,
+          height: 32,
+          child: Center(
+            child: Text(
+              reps == null ? '–' : '$reps',
+              style: _repStyle(context),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SetColumn extends StatelessWidget {
+  const _SetColumn({
+    required this.reps,
+    required this.number,
+    required this.field,
+    this.mark,
+  });
+
+  final int? reps;
+  final String number;
+  final Widget field;
+  final String? mark;
 
   @override
   Widget build(BuildContext context) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
       children: <Widget>[
         _SetBar(reps: reps),
         const SizedBox(height: 4),
-        DecoratedBox(
-          decoration: BoxDecoration(
-            color: AppPalette.of(context).surface,
-            borderRadius: BorderRadius.circular(6),
-          ),
-          child: SizedBox(
-            width: 40,
-            height: 32,
-            child: Center(
-              child: Text(
-                reps == null ? '–' : '$reps',
-                style: _repStyle(context),
-              ),
-            ),
-          ),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            if (mark != null) ...<Widget>[
+              Text(mark!, style: _indexStyle(context)),
+              const SizedBox(width: 6),
+            ],
+            field,
+          ],
         ),
         const SizedBox(height: 2),
-        Text('$number', style: _indexStyle(context)),
+        SizedBox(
+          width: 40,
+          child: Text(
+            number,
+            textAlign: TextAlign.center,
+            style: _indexStyle(context),
+          ),
+        ),
       ],
     );
   }

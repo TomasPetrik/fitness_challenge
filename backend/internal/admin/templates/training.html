@@ -153,5 +153,36 @@
     </script>
     {{else}}<p class="muted">This training has no heart-rate samples.</p>{{end}}
   </div>
+  {{if .Training.Zones}}
+  <div class="card compact">
+    <h2>Time in zones</h2>
+    <div class="zones">
+      {{range .Training.Zones}}
+      <div class="zone-row">
+        <span class="zone-badge zone-{{.Number}}">{{.Number}}</span>
+        <span class="zone-track"><span class="zone-fill zone-{{.Number}}" style="width: {{.Width}}%"></span></span>
+        <span class="zone-time">{{.Time}}</span>
+      </div>
+      {{end}}
+    </div>
+  </div>
+  {{end}}
+  {{if .Training.Reps}}
+  <div class="card compact">
+    <h2>Repetitions</h2>
+    <div class="reps">
+      {{range .Training.Reps}}
+      <div class="rep">
+        <div class="rep-head">
+          <span class="rep-index">{{.Index}}</span>
+          <span class="rep-title">{{.Title}}</span>
+          <span class="rep-total">{{.Total}}<small>Total</small></span>
+        </div>
+        {{if .Marks}}<div class="chips">{{range .Marks}}<span class="chip">{{.}}</span>{{end}}</div>{{end}}
+      </div>
+      {{end}}
+    </div>
+  </div>
+  {{end}}
 </div>
 {{end}}

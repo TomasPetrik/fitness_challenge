@@ -104,6 +104,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('WEIGHTED PULL-UPS'), findsOneWidget);
+    expect(
+      tester.widget<TextField>(find.byType(TextField).first).keyboardType,
+      const TextInputType.numberWithOptions(decimal: true),
+    );
+    expect(find.text('reps'), findsNWidgets(3));
     expect(find.text('Save weights'), findsOneWidget);
     await tester.enterText(find.byType(TextField).first, '24');
     await tester.tap(find.text('Save weights'));

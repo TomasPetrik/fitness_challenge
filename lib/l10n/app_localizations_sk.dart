@@ -1167,10 +1167,16 @@ class AppLocalizationsSk extends AppLocalizations {
   String get weightsHint => 'Napíš váhu a opakovania v každej sérii.';
 
   @override
+  String get setRepsMark => 'opak.';
+
+  @override
   String get weightUnit => 'kg';
 
   @override
   String get saveWeights => 'Uložiť váhy';
+
+  @override
+  String get keyboardDone => 'Hotovo';
 
   @override
   String exerciseWeightLine(int index, String weight) {

@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:fitness_challenge/app/app_orientation.dart';
+import 'package:fitness_challenge/app/keyboard_dismiss.dart';
 import 'package:fitness_challenge/app/locale/locale_controller.dart';
 import 'package:fitness_challenge/app/router/app_router.dart';
 import 'package:fitness_challenge/app/theme/app_theme.dart';
@@ -49,6 +51,7 @@ class _FitnessChallengeAppState extends ConsumerState<FitnessChallengeApp>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
+      unawaited(AppOrientation.reapply());
       unawaited(ref.read(appBootstrapProvider)());
     }
   }
@@ -95,6 +98,9 @@ class _FitnessChallengeAppState extends ConsumerState<FitnessChallengeApp>
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       localeResolutionCallback: (Locale? locale, Iterable<Locale> supported) {
         return resolveAppLocale(locale);
+      },
+      builder: (BuildContext context, Widget? child) {
+        return KeyboardDismiss(child: child ?? const SizedBox.shrink());
       },
       routerConfig: router,
     );

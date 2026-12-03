@@ -4,11 +4,13 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"html/template"
 	"strings"
 	"testing"
 	"time"
 
 	"fitness_challenge/backend/internal/devicestate"
+	"fitness_challenge/backend/internal/training"
 )
 
 func TestFormatTimeUsesDayMonthYear(t *testing.T) {
@@ -114,6 +116,54 @@ func TestTrainingPageRendersChart(t *testing.T) {
 	}
 	if strings.Contains(body, "&#34;") {
 		t.Fatal("chart json was html-escaped inside the script")
+	}
+}
+
+func TestTrainingPageShowsZonesAndRepetitions(t *testing.T) {
+	tmpl, err := LoadTemplates()
+	if err != nil {
+		t.Fatal(err)
+	}
+	bounds := onboardingFrom(devicestate.Profile{AgeYears: 30, Sex: "male"}, true).Bounds
+	started := time.Date(2026, 11, 29, 15, 23, 0, 0, time.UTC)
+	ended := started.Add(50 * time.Minute)
+	lines := zoneLines([]heartRatePoint{
+		{BPM: 140},
+		{BPM: 178},
+	}, bounds, ended.Sub(started))
+	if len(lines) != 5 || lines[0].Time != "00:25:00" || lines[2].Time != "00:25:00" {
+		t.Fatalf("zones = %+v", lines)
+	}
+	five, four, three := 5, 4, 3
+	raw, err := training.EncodeStored(training.Work{
+		Weights: []string{"24", ""},
+		Sets:    [][]*int{{&five, &four, &three}, {}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	reps := repetitionLines("strength", raw)
+	var page bytes.Buffer
+	err = tmpl.ExecuteTemplate(&page, "training.html", map[string]any{
+		"Training": trainingView{
+			Name: "Strength", Started: "now", Duration: "50 min",
+			Zones: lines, Reps: reps,
+		},
+		"HasSamples": false,
+		"Onboarding": onboardingView{Note: "profile"},
+		"Zones":      template.JS(`{"maxBpm":187,"bounds":[94,112,131,150,168,187]}`),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := page.String()
+	for _, text := range []string{"Time in zones", "00:25:00", "Repetitions", "Exercise 1", "24", "Total"} {
+		if !strings.Contains(body, text) {
+			t.Fatalf("training page missing %q", text)
+		}
+	}
+	if strings.Contains(body, "Exercise 2") {
+		t.Fatal("an empty lift is on the page")
 	}
 }
 

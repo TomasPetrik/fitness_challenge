@@ -52,6 +52,7 @@ class TrainingDetailView extends ConsumerWidget {
         : null;
     final output = emomOutputBars(training, l10n, plan: plan);
     return ListView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: glassContentPadding(
         context,
         const EdgeInsets.fromLTRB(16, 8, 16, 24),
