@@ -102,15 +102,14 @@ func (s *Service) HandleNotification(ctx context.Context, gopayID string) error 
 		return err
 	}
 	var orderID, productID, email, currency, status, reference, name string
-	var amount, includes int
-	var pdf string
+	var amount int
 	err = s.DB.QueryRowContext(ctx, `
 		SELECT o.id, o.product_id, o.email, o.amount_minor, o.currency, o.payment_status,
-			COALESCE(o.payment_provider_reference, ''), p.name, p.includes_premium, COALESCE(p.pdf_path, '')
+			COALESCE(o.payment_provider_reference, ''), p.name
 		FROM orders o
 		JOIN products p ON p.id = o.product_id
 		WHERE o.id = ?`, payment.OrderNumber).
-		Scan(&orderID, &productID, &email, &amount, &currency, &status, &reference, &name, &includes, &pdf)
+		Scan(&orderID, &productID, &email, &amount, &currency, &status, &reference, &name)
 	if err != nil {
 		return err
 	}
@@ -136,13 +135,11 @@ func (s *Service) HandleNotification(ctx context.Context, gopayID string) error 
 		}); err != nil {
 			return err
 		}
-		if includes == 1 {
-			if _, err := s.Entitlements.Grant(ctx, entitlement.Grant{
-				Email: email, Type: "premium", ProductID: productID,
-				Source: "gopay", OrderID: orderID, ExternalRef: ref + ":premium",
-			}); err != nil {
-				return err
-			}
+		if _, err := s.Entitlements.Grant(ctx, entitlement.Grant{
+			Email: email, Type: "premium", ProductID: productID,
+			Source: "gopay", OrderID: orderID, ExternalRef: ref + ":premium",
+		}); err != nil {
+			return err
 		}
 		s.sendReady(ctx, email, name, orderID)
 		return s.finish(ctx, payment, orderID, "processed")

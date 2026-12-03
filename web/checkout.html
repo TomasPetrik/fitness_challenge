@@ -86,16 +86,22 @@ function showProducts(list) {
     title.className = "font-headline-sm text-headline-sm uppercase";
     title.textContent = product.name + " — " + money(product);
     text.appendChild(title);
+    if (product.subtitle) {
+      const subtitle = document.createElement("span");
+      subtitle.className = "text-on-surface-variant";
+      subtitle.textContent = product.subtitle;
+      text.appendChild(subtitle);
+    }
     if (product.description) {
       const description = document.createElement("span");
       description.className = "text-on-surface-variant";
       description.textContent = product.description;
       text.appendChild(description);
     }
-    if (product.includes_premium) {
+    if (product.footnote) {
       const premium = document.createElement("span");
       premium.className = "text-on-surface-variant";
-      premium.textContent = "Po zaplatení a overení tohto e-mailu v appke obsahuje aj premium.";
+      premium.textContent = product.footnote;
       text.appendChild(premium);
     }
     label.appendChild(input);

@@ -299,29 +299,62 @@ function addText(parent, className, text) {
 }
 
 function showPlans(list) {
-  const featured = list.length === 1 ? 0 : Math.floor((list.length - 1) / 2);
-  list.forEach(function (product, index) {
-    const lead = index === featured;
+  list.forEach(function (product) {
+    const lead = product.featured === true;
     const card = document.createElement("div");
     card.className = lead
-      ? "flex flex-col justify-between bg-surface-container-high p-space-lg lg:p-space-xl rounded-lg shadow-2xl"
-      : "flex flex-col justify-between bg-surface-container-low p-space-lg lg:p-space-xl rounded-lg shadow-lg transition-all duration-300 hover:bg-surface-container";
+      ? "flex flex-col justify-between bg-surface-container-high p-space-lg lg:p-space-xl rounded-lg shadow-2xl relative group transition-all duration-300"
+      : "flex flex-col justify-between bg-surface-container-low p-space-lg lg:p-space-xl rounded-lg shadow-lg relative group transition-all duration-300 hover:bg-surface-container";
     const body = document.createElement("div");
-    addText(body, lead
-      ? "font-label-caps text-label-caps text-primary uppercase tracking-wider mb-space-md"
-      : "font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider mb-space-md", "Tréningový plán");
+    if (product.label) {
+      const row = document.createElement("div");
+      row.className = "flex items-center justify-between gap-space-sm mb-space-md";
+      addText(row, lead
+        ? "font-label-caps text-label-caps text-primary uppercase tracking-wider"
+        : "font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider", product.label);
+      body.appendChild(row);
+    }
     const title = document.createElement("h3");
-    title.className = "font-headline-md text-headline-md uppercase text-on-surface mb-space-md";
+    title.className = "font-headline-md text-headline-md uppercase text-on-surface mb-space-xs";
     title.textContent = product.name;
     body.appendChild(title);
+    if (product.subtitle) {
+      const subtitle = document.createElement("span");
+      subtitle.className = "inline-block font-label-md text-label-md text-primary tracking-wide uppercase mb-space-md";
+      subtitle.textContent = product.subtitle;
+      body.appendChild(subtitle);
+    }
     if (product.description) {
       const description = document.createElement("p");
       description.className = "font-body-md text-body-md text-on-surface-variant mb-space-lg leading-relaxed";
       description.textContent = product.description;
       body.appendChild(description);
     }
-    if (product.includes_premium) {
-      addText(body, "font-body-md text-body-md text-on-surface", "Obsahuje aj premium v appke.");
+    const points = product.points || [];
+    if (points.length) {
+      const listNode = document.createElement("ul");
+      listNode.className = "flex flex-col gap-space-sm mb-space-lg";
+      points.forEach(function (point) {
+        const item = document.createElement("li");
+        item.className = "flex items-center gap-space-sm font-body-md text-body-md text-on-surface";
+        const icon = document.createElement("span");
+        icon.className = lead
+          ? "material-symbols-outlined text-primary-container text-[18px]"
+          : "material-symbols-outlined text-primary text-[18px]";
+        icon.textContent = lead ? "verified" : "check_circle";
+        const text = document.createElement("span");
+        text.textContent = point;
+        item.appendChild(icon);
+        item.appendChild(text);
+        listNode.appendChild(item);
+      });
+      body.appendChild(listNode);
+    }
+    if (product.footnote) {
+      const note = document.createElement("p");
+      note.className = "font-body-md text-body-md text-on-surface-variant mb-space-lg";
+      note.textContent = product.footnote;
+      body.appendChild(note);
     }
     const foot = document.createElement("div");
     const priceRow = document.createElement("div");
@@ -329,13 +362,15 @@ function showPlans(list) {
     addText(priceRow, lead
       ? "font-headline-lg text-headline-lg text-primary-container font-bold"
       : "font-headline-lg text-headline-lg text-on-surface font-bold", money(product));
-    addText(priceRow, "font-body-md text-body-md text-on-surface-variant", "/ jednorazovo");
+    if (product.price_suffix) {
+      addText(priceRow, "font-body-md text-body-md text-on-surface-variant", product.price_suffix);
+    }
     const buy = document.createElement("a");
     buy.className = lead
       ? "w-full inline-flex items-center justify-center bg-primary-container text-on-primary font-label-caps text-label-caps uppercase py-space-md rounded shadow-[0_0_24px_rgba(245,158,11,0.35)] hover:bg-primary transition-all duration-300"
       : "w-full inline-flex items-center justify-center bg-surface-bright text-on-surface hover:text-on-primary hover:bg-primary-container font-label-caps text-label-caps uppercase py-space-md rounded transition-colors duration-300";
     buy.href = "/checkout.html?product=" + encodeURIComponent(product.id);
-    buy.textContent = "KÚPIŤ PLÁN";
+    buy.textContent = product.button_label || "KÚPIŤ PLÁN";
     foot.appendChild(priceRow);
     foot.appendChild(buy);
     card.appendChild(body);

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"io"
 	"net/http"
+	"strconv"
 	"strings"
 
 	"fitness_challenge/backend/internal/catalog"
@@ -90,12 +91,58 @@ func (h *Handler) productForm(w http.ResponseWriter, r *http.Request) (catalog.S
 		}
 		pdf = bytes.NewReader(data)
 	}
+	label, ok := formText(w, r.FormValue("card_label"), "label", 80)
+	if !ok {
+		return catalog.SaveInput{}, nil, false
+	}
+	subtitle, ok := formText(w, r.FormValue("subtitle"), "subtitle", 200)
+	if !ok {
+		return catalog.SaveInput{}, nil, false
+	}
+	point1, ok := formText(w, r.FormValue("point_1"), "point", 200)
+	if !ok {
+		return catalog.SaveInput{}, nil, false
+	}
+	point2, ok := formText(w, r.FormValue("point_2"), "point", 200)
+	if !ok {
+		return catalog.SaveInput{}, nil, false
+	}
+	point3, ok := formText(w, r.FormValue("point_3"), "point", 200)
+	if !ok {
+		return catalog.SaveInput{}, nil, false
+	}
+	priceSuffix, ok := formText(w, r.FormValue("price_suffix"), "price_suffix", 40)
+	if !ok {
+		return catalog.SaveInput{}, nil, false
+	}
+	buttonLabel, ok := formText(w, r.FormValue("button_label"), "button", 80)
+	if !ok {
+		return catalog.SaveInput{}, nil, false
+	}
+	footnote, ok := formText(w, r.FormValue("footnote"), "footnote", 300)
+	if !ok {
+		return catalog.SaveInput{}, nil, false
+	}
+	sortOrder, ok := formSort(w, r.FormValue("sort_order"))
+	if !ok {
+		return catalog.SaveInput{}, nil, false
+	}
 	return catalog.SaveInput{
 		Name:            name,
 		Description:     r.FormValue("description"),
+		CardLabel:       label,
+		Subtitle:        subtitle,
+		Point1:          point1,
+		Point2:          point2,
+		Point3:          point3,
+		PriceSuffix:     priceSuffix,
+		ButtonLabel:     buttonLabel,
+		Footnote:        footnote,
 		PriceMinor:      price,
-		IncludesPremium: r.FormValue("includes_premium") == "1",
+		IncludesPremium: true,
+		Featured:        r.FormValue("is_featured") == "1",
 		Active:          r.FormValue("is_active") == "1",
+		SortOrder:       sortOrder,
 		AdminID:         adminIDFrom(r),
 		IP:              httpapi.ClientIP(r),
 	}, pdf, true
@@ -138,4 +185,26 @@ func priceOf(item *catalog.Product) string {
 		return ""
 	}
 	return catalog.FormatEUR(item.PriceMinor)
+}
+
+func formText(w http.ResponseWriter, raw, field string, max int) (string, bool) {
+	value := strings.TrimSpace(raw)
+	if len([]rune(value)) > max {
+		http.Error(w, field, http.StatusBadRequest)
+		return "", false
+	}
+	return value, true
+}
+
+func formSort(w http.ResponseWriter, raw string) (int, bool) {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return 0, true
+	}
+	n, err := strconv.Atoi(raw)
+	if err != nil || n < 0 || n > 999 {
+		http.Error(w, "order", http.StatusBadRequest)
+		return 0, false
+	}
+	return n, true
 }

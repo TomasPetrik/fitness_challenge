@@ -8,7 +8,7 @@ Obhliadka je hotová. Beží Go API v `backend/`, MySQL 8.0 databáza `fch`, sta
 
 Sú to rôzne predaje. Platba v appke neobsahuje PDF. Platba na webe neprechádza cez Apple ani Google.
 
-**Tréningový program na webe.** Kupujúci zaplatí raz cez GoPay a dostane to PDF a prístup k tomu programu. Premium z toho vznikne len vtedy, keď daný balík premium výslovne obsahuje. Nevznikne z nej predplatné v App Store ani v Obchode Play.
+**Tréningový program na webe.** Kupujúci zaplatí raz cez GoPay a dostane to PDF a premium v appke bez dátumu konca. Nevznikne z nej predplatné v App Store ani v Obchode Play.
 
 **Odomknutie v appke.** Pre toho, kto PDF nikdy nekúpil. Buď zaplatí v appke, alebo ostane pri voľných funkciách. Predaj v appke je predplatné alebo jednorazová platba cez Apple a Google. Odomkne len premium. Neobsahuje tréningový program a nedodá PDF.
 
@@ -22,7 +22,7 @@ Platby v obchodoch sú neskoršia fáza. Táto stavba rozdelenie zapíše a prem
 - Ten istý účet funguje na viacerých telefónoch. Každý telefón má vlastnú reláciu. Premium a zakúpené programy patria účtu, takže ich dostane každý prihlásený telefón. História tréningu, nastavenia a onboarding ostávajú na telefóne, ktorý ich uložil.
 - Voľný telefón môže trénovať. História, analytika a progres čakajú na premium. Vo voľnej verzii sa tréningy ukladajú a synchronizujú, používateľ ich len nevidí. Ďalšie voľné limity sa pomenujú neskôr a pridajú sa do jednej politiky, nie roztrúsene po obrazovkách.
 - Tréningy, nastavenia a onboarding sa naďalej synchronizujú tokenom zariadenia na každom telefóne. Neskorší nákup vie ukázať históriu, ktorá sa už zaznamenala. Samotná obrazovka histórie ostáva zatvorená, kým nie je premium.
-- GoPay beží na webe pre jednorazový tréningový plán. Server sa GoPay opýta na stav platby skôr, než pridelí program. Premium pridá len vtedy, keď ho balík obsahuje. Aplikácie pre iOS a Android nikoho na GoPay neposielajú.
+- GoPay beží na webe pre jednorazový tréningový plán. Server sa GoPay opýta na stav platby skôr, než pridelí plán a premium. Každý zaplatený plán dá premium bez dátumu konca. Aplikácie pre iOS a Android nikoho na GoPay neposielajú.
 - Kým kupujúci z webu v appke neoverí ten istý e-mail, telefón ostáva pri voľných funkciách.
 - Názov produktu, opis, PDF a cena sa upravujú v existujúcej konzole. Pokladňa číta cenu z MySQL.
 - Dev aj prod držia jednu spoločnú databázu `fch`.
@@ -46,7 +46,7 @@ Otvorí sa:
 
 Na paywalle je blok „Already purchased?“. Text: „Already have a Vorkaut training plan? Unlock your purchases using your email address.“ Tlačidlo „UNLOCK MY PURCHASE“ otvorí e-mail, pošle šesťciferný kód cez `POST /api/v1/auth/request-code`, overí ho cez `POST /api/v1/auth/verify-code`, vytvorí alebo nájde účet, prepojí nákupy z webu a načíta oprávnenia. Ten istý program sa nekupuje znova.
 
-Program a premium sú dve oprávnenia. Nákup programu dá ten program. Plné premium vznikne len z balíka, ktorý premium obsahuje, z aktívneho predplatného, z lifetime premium alebo z ručného udelenia správcom.
+Nákup ktoréhokoľvek tréningového plánu dá ten plán a premium bez dátumu konca. Ďalšie premium vznikne z aktívneho predplatného, z lifetime premium alebo z ručného udelenia správcom.
 
 „Restore Purchases“ obnoví nákupy z App Store a Google Play. Nie je to ten istý krok ako e-mailový kód. Server potvrdenie z obchodu overí a zapíše oprávnenie.
 
@@ -134,7 +134,7 @@ Jedna nová goose migrácia, `0012`. Existujúce tabuľky ostávajú, ako sú. �
 - [x] Pridať `password_resets` pre jednorazovú obnovu hesla.
 - [x] Pridať `products` len pre PDF programy na webe: cena v najmenších jednotkách, mena, umiestnenie PDF, príznak aktivity a príznak `includes_premium`. Produkty z obchodov nie sú riadky v tomto katalógu.
 - [x] Pridať `orders` so zákazníkom, produktom, sumou, menou, referenciou poskytovateľa a stavom platby.
-- [x] Pridať `entitlements` pre `purchased_program`, `premium` a `subscription`, zo zdrojov `gopay`, `apple`, `google` alebo `admin`. Premium z GoPay vznikne len pri produkte s `includes_premium`. Predaj cez Apple alebo Google zapisuje `premium` alebo `subscription`.
+- [x] Pridať `entitlements` pre `purchased_program`, `premium` a `subscription`, zo zdrojov `gopay`, `apple`, `google` alebo `admin`. Každá zaplatená objednávka z GoPay zapíše plán aj premium bez dátumu konca. Predaj cez Apple alebo Google zapisuje `premium` alebo `subscription`.
 - [x] Pridať `payment_events` s jedinečným identifikátorom udalosti poskytovateľa.
 - [x] Pridať `audit_logs`.
 - [x] Použiť `CHAR(36)` UUID v7, `DATETIME(6)`, InnoDB a tú istú znakovú sadu ako `0001_init.sql`.
@@ -204,7 +204,7 @@ Scenáre:
 
 Ručne, v konzole na `https://vorkaut.com/admin/products`:
 
-- Založiť program, cenu v EUR, opis a PDF. Príznak „includes Premium“ zapnúť len na balíku, ktorý má v appke odomknúť aj premium.
+- Založiť tréningový plán, cenu v EUR, opis a PDF. Zaplatený plán sám odomkne premium v appke bez dátumu konca.
 - Program zverejniť. Skrytý sa v `GET /api/v1/products` neobjaví a kúpiť sa nedá.
 - PDF sa uloží na server do `/var/lib/fch-api/programs`, mimo `/var/www/vorkaut`.
 - Ceny na marketingovej stránke katalóg nie sú. Pokladňa berie cenu z tohto formulára.
@@ -236,7 +236,7 @@ Len platby na webe. Najprv skúšobné prostredie.
 - [x] Serverový klient aktuálneho GoPay REST API. Prihlasovacie údaje ostávajú v prostredí servera.
 - [x] `POST /api/v1/payments/gopay/create` načíta cenu produktu z MySQL, nájde alebo vytvorí zákazníka, otvorí čakajúcu objednávku a vráti presmerovanie na GoPay.
 - [x] `POST /api/v1/payments/gopay/webhook` načíta platbu z GoPay, skontroluje objednávku, sumu a menu a uloží riadok do `payment_events`.
-- [x] Pri `PAID` označí objednávku ako zaplatenú a zákazníkovi udelí `purchased_program`. `premium` pridá len vtedy, keď produkt má príznak, že premium obsahuje. Samotný tréningový plán doživotné premium nevytvorí.
+- [x] Pri `PAID` označí objednávku ako zaplatenú a zákazníkovi udelí plán aj premium bez dátumu konca. Každý zaplatený plán premium obsahuje.
 - [x] Pri `CANCELED`, `TIMEOUTED`, `REFUNDED` a `PARTIALLY_REFUNDED` aktualizuje objednávku a vezme prístup, keď platba už neplatí.
 - [x] Opakované hlásenia nechajú jednu objednávku a jeden pár oprávnení.
 - [x] Poslať potvrdenie nákupu. Správa nesie názov programu, referenciu objednávky a bezpečný odkaz na stiahnutie.
@@ -244,8 +244,8 @@ Len platby na webe. Najprv skúšobné prostredie.
 
 Scenáre, najprv v skúšobnom GoPay:
 
-- [ ] Zaplatený program bez `includes_premium` dá len ten program.
-- [ ] Zaplatený balík s `includes_premium` dá program aj premium.
+- [x] Zaplatený plán dá ten plán aj premium bez dátumu konca.
+- [x] Prepínač `includes_premium` sa v konzole nenastavuje. Každý plán sa ukladá s premium.
 - [ ] Zrušená a vypršaná platba oprávnenie nevytvorí.
 - [ ] Vrátená platba prístup vezme.
 - [ ] Návrat prehliadača na stránku úspechu sám nič neodomkne.

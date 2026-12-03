@@ -9,7 +9,7 @@
       </a>
       {{range .Products}}
       <a class="record{{if and $.Selected (eq $.Selected.ID .ID)}} active{{end}}" href="/admin/products/{{.ID}}">
-        <div class="eyebrow">{{if .Active}}Published{{else}}Hidden{{end}}{{if .IncludesPremium}} · includes premium{{end}}</div>
+        <div class="eyebrow">{{if .Active}}Published{{else}}Hidden{{end}}</div>
         <div class="name">{{.Name}}</div>
         <div class="meta">{{.Currency}} {{.PriceLabel}}{{if .PDFPath}} · PDF{{end}}</div>
       </a>
@@ -28,16 +28,44 @@
       <form method="post" action="/admin/products" enctype="multipart/form-data">
       {{end}}
         <input type="hidden" name="csrf" value="{{.CSRF}}">
+        <label>Card label
+          <input name="card_label" maxlength="80" placeholder="ÚROVEŇ 01" value="{{if .Selected}}{{.Selected.CardLabel}}{{end}}">
+        </label>
         <label>Name
           <input name="name" required maxlength="200" value="{{if .Selected}}{{.Selected.Name}}{{end}}">
+        </label>
+        <label>Subtitle
+          <input name="subtitle" maxlength="200" value="{{if .Selected}}{{.Selected.Subtitle}}{{end}}">
         </label>
         <label>Description
           <textarea name="description" rows="4">{{if .Selected}}{{.Selected.Description}}{{end}}</textarea>
         </label>
+        <label>Point 1
+          <input name="point_1" maxlength="200" value="{{if .Selected}}{{.Selected.Point1}}{{end}}">
+        </label>
+        <label>Point 2
+          <input name="point_2" maxlength="200" value="{{if .Selected}}{{.Selected.Point2}}{{end}}">
+        </label>
+        <label>Point 3
+          <input name="point_3" maxlength="200" value="{{if .Selected}}{{.Selected.Point3}}{{end}}">
+        </label>
         <label>Price in EUR
           <input name="price" required inputmode="decimal" placeholder="29.00" value="{{.Price}}">
         </label>
-        <label class="check"><input type="checkbox" name="includes_premium" value="1" {{if and .Selected .Selected.IncludesPremium}}checked{{end}}> This plan includes Premium in the app</label>
+        <label>Text beside the price
+          <input name="price_suffix" maxlength="40" placeholder="/ jednorazovo" value="{{if .Selected}}{{.Selected.PriceSuffix}}{{end}}">
+        </label>
+        <label>Button label
+          <input name="button_label" maxlength="80" placeholder="KÚPIŤ PLÁN" value="{{if .Selected}}{{.Selected.ButtonLabel}}{{end}}">
+        </label>
+        <label>Note on the card
+          <textarea name="footnote" rows="2" maxlength="300">{{if .Selected}}{{.Selected.Footnote}}{{end}}</textarea>
+        </label>
+        <label>Order on the page
+          <input name="sort_order" inputmode="numeric" value="{{if .Selected}}{{.Selected.SortOrder}}{{end}}">
+        </label>
+        <p class="card-lead">These fields are the card on the website. A paid plan still includes Premium in the app, with no end date.</p>
+        <label class="check"><input type="checkbox" name="is_featured" value="1" {{if and .Selected .Selected.Featured}}checked{{end}}> Highlight this card</label>
         <label class="check"><input type="checkbox" name="is_active" value="1" {{if and .Selected .Selected.Active}}checked{{end}}> Published</label>
         <label>PDF plan
           <input name="pdf" type="file" accept="application/pdf,.pdf">
