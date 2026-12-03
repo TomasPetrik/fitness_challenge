@@ -7,6 +7,7 @@ import 'package:fitness_challenge/features/account/data/account_api.dart';
 import 'package:fitness_challenge/features/account/domain/account_state.dart';
 import 'package:fitness_challenge/features/device/data/device_info_source.dart';
 import 'package:fitness_challenge/features/device/data/device_installation.dart';
+import 'package:fitness_challenge/features/premium/domain/feature_policy.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
@@ -38,6 +39,27 @@ final accountApiProvider = Provider<AccountApi>((Ref ref) {
     installation: DeviceInstallation(),
     deviceInfo: DeviceInfoSource(),
   );
+});
+
+final offerPaywallProvider = NotifierProvider<OfferPaywall, bool>(
+  OfferPaywall.new,
+);
+
+class OfferPaywall extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void offer() => state = true;
+
+  void clear() => state = false;
+}
+
+final featurePolicyProvider = Provider<FeaturePolicy>((Ref ref) {
+  final AccountSession? session = ref
+      .watch(accountControllerProvider)
+      .asData
+      ?.value;
+  return FeaturePolicy.fromSession(session);
 });
 
 final accountControllerProvider =
@@ -94,5 +116,22 @@ class AccountController extends AsyncNotifier<AccountSession?> {
   Future<void> signOut() async {
     await ref.read(accountApiProvider).logout();
     state = const AsyncData<AccountSession?>(null);
+  }
+
+  Future<void> refresh() async {
+    final String? refreshToken = await ref
+        .read(secureStoreProvider)
+        .readRefreshToken();
+    if (refreshToken == null || refreshToken.isEmpty) {
+      state = const AsyncData<AccountSession?>(null);
+      return;
+    }
+    try {
+      state = AsyncData<AccountSession?>(
+        await ref.read(accountApiProvider).current(),
+      );
+    } on Object {
+      // A network miss keeps the session already on the phone.
+    }
   }
 }

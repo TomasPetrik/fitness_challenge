@@ -166,7 +166,7 @@ class DevicePage extends ConsumerWidget {
                 color: AppPalette.of(context).gold,
               ),
               onTap: () {
-                unawaited(context.push('/settings/paywall'));
+                unawaited(context.push('/paywall'));
               },
             ),
           ],

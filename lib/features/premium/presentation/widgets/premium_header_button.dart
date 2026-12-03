@@ -1,5 +1,5 @@
-import 'package:fitness_challenge/features/access/domain/access_mode.dart';
-import 'package:fitness_challenge/features/access/presentation/access_preview_controller.dart';
+import 'package:fitness_challenge/features/account/account_providers.dart';
+import 'package:fitness_challenge/features/premium/domain/feature_policy.dart';
 import 'package:fitness_challenge/features/premium/presentation/widgets/premium_crown.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -12,7 +12,7 @@ class PremiumHeaderButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (!paywallIsShown(ref.watch(accessPreviewProvider))) {
+    if (ref.watch(featurePolicyProvider).allows(PremiumFeature.history)) {
       return const SizedBox.shrink();
     }
     final String location = GoRouter.of(context).state.matchedLocation;
@@ -21,7 +21,7 @@ class PremiumHeaderButton extends ConsumerWidget {
     }
     return IconButton(
       tooltip: context.l10n.paywallTitle,
-      onPressed: () => context.push('/settings/paywall'),
+      onPressed: () => context.push('/paywall'),
       icon: const PremiumCrown(size: 26),
     );
   }

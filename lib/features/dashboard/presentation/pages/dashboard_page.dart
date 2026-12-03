@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fitness_challenge/app/theme/app_theme.dart';
 import 'package:fitness_challenge/app/theme/glass_bar.dart';
 import 'package:fitness_challenge/app/theme/protocol_mark.dart';
+import 'package:fitness_challenge/features/account/account_providers.dart';
 import 'package:fitness_challenge/features/app_update/presentation/update_prompt.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/profile/presentation/standard_name.dart';
@@ -38,6 +39,7 @@ class DashboardPage extends ConsumerWidget {
           const EdgeInsets.fromLTRB(16, 8, 16, 24),
         ),
         children: <Widget>[
+          const _PaywallOffer(),
           const UpdateAvailableBanner(),
           _CategoryHeading(l10n.categoryStrength),
           _ProtocolCard(
@@ -353,6 +355,39 @@ class _Chip extends StatelessWidget {
         child: Text(label.toUpperCase(), style: _label(foreground)),
       ),
     );
+  }
+}
+
+class _PaywallOffer extends ConsumerStatefulWidget {
+  const _PaywallOffer();
+
+  @override
+  ConsumerState<_PaywallOffer> createState() => _PaywallOfferState();
+}
+
+class _PaywallOfferState extends ConsumerState<_PaywallOffer> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _open());
+  }
+
+  void _open() {
+    if (!mounted || !ref.read(offerPaywallProvider)) {
+      return;
+    }
+    ref.read(offerPaywallProvider.notifier).clear();
+    unawaited(context.push('/paywall'));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen<bool>(offerPaywallProvider, (bool? previous, bool next) {
+      if (next) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => _open());
+      }
+    });
+    return const SizedBox.shrink();
   }
 }
 

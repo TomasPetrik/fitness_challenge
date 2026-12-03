@@ -14,6 +14,7 @@ import 'package:fitness_challenge/features/app_update/presentation/app_update_co
 import 'package:fitness_challenge/features/backend/data/fitness_api.dart';
 import 'package:fitness_challenge/features/device/data/device_info_source.dart';
 import 'package:fitness_challenge/features/device/data/device_installation.dart';
+import 'package:fitness_challenge/features/premium/domain/feature_policy.dart';
 import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -54,6 +55,14 @@ final routerRefreshProvider = Provider<RouterRefresh>((Ref ref) {
   ref.onDispose(refresh.dispose);
   ref.listen(accessPreviewProvider, (AccessMode? previous, AccessMode next) {
     if (previous != next) {
+      refresh.ping();
+    }
+  });
+  ref.listen(featurePolicyProvider, (
+    FeaturePolicy? previous,
+    FeaturePolicy next,
+  ) {
+    if (previous?.premium != next.premium) {
       refresh.ping();
     }
   });

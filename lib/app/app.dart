@@ -4,11 +4,12 @@ import 'package:fitness_challenge/app/locale/locale_controller.dart';
 import 'package:fitness_challenge/app/router/app_router.dart';
 import 'package:fitness_challenge/app/theme/app_theme.dart';
 import 'package:fitness_challenge/app/theme/theme_mode_controller.dart';
-import 'package:fitness_challenge/features/access/presentation/access_preview_controller.dart';
+import 'package:fitness_challenge/features/account/account_providers.dart';
 import 'package:fitness_challenge/features/app_update/presentation/app_update_controller.dart';
 import 'package:fitness_challenge/features/backend/app_startup.dart';
 import 'package:fitness_challenge/features/backend/backend_providers.dart';
 import 'package:fitness_challenge/features/device/device_providers.dart';
+import 'package:fitness_challenge/features/premium/domain/feature_policy.dart';
 import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';
 import 'package:fitness_challenge/features/timer/data/training_runtime.dart';
 import 'package:fitness_challenge/features/timer/presentation/state/advanced_timer_controller.dart';
@@ -58,7 +59,10 @@ class _FitnessChallengeAppState extends ConsumerState<FitnessChallengeApp>
       refresh: ref.read(routerRefreshProvider),
       updateState: () => ref.read(appUpdateControllerProvider),
       profileState: () => ref.read(athleteProfileProvider),
-      accessMode: () => ref.read(accessPreviewProvider),
+      historyOpen: () =>
+          ref.read(featurePolicyProvider).allows(PremiumFeature.history),
+      paywallOffered: () =>
+          !ref.read(featurePolicyProvider).allows(PremiumFeature.history),
     );
     if (!_started) {
       _started = true;

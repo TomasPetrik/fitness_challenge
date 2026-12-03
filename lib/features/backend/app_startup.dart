@@ -1,4 +1,5 @@
 import 'package:fitness_challenge/features/access/presentation/access_preview_controller.dart';
+import 'package:fitness_challenge/features/account/account_providers.dart';
 import 'package:fitness_challenge/features/app_update/domain/update_policy.dart';
 import 'package:fitness_challenge/features/app_update/presentation/app_update_controller.dart';
 import 'package:fitness_challenge/features/backend/backend_providers.dart';
@@ -44,6 +45,11 @@ final appBootstrapProvider = Provider<Future<void> Function()>((Ref ref) {
       await ref.read(athleteProfileProvider.notifier).syncFromServer();
     } on Object {
       // A profile that could not be read stays until the next start.
+    }
+    try {
+      await ref.read(accountControllerProvider.notifier).refresh();
+    } on Object {
+      // The phone stays a guest when the account cannot be read.
     }
     try {
       final remote = await api.fetchRemoteConfig();

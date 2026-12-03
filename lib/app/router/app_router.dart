@@ -1,5 +1,4 @@
 import 'package:fitness_challenge/app/shell/app_tabs.dart';
-import 'package:fitness_challenge/features/access/domain/access_mode.dart';
 import 'package:fitness_challenge/features/account/presentation/account_pages.dart';
 import 'package:fitness_challenge/features/app_update/presentation/app_update_controller.dart';
 import 'package:fitness_challenge/features/app_update/presentation/update_prompt.dart';
@@ -26,7 +25,8 @@ GoRouter createAppRouter({
   required Listenable refresh,
   required AppUpdateState Function() updateState,
   required AthleteProfileState Function() profileState,
-  required AccessMode Function() accessMode,
+  required bool Function() historyOpen,
+  required bool Function() paywallOffered,
 }) {
   return GoRouter(
     navigatorKey: rootNavigatorKey,
@@ -49,13 +49,10 @@ GoRouter createAppRouter({
       if (onUpdate || (onboarding && !editing)) {
         return '/';
       }
-      final AccessMode access = accessMode();
-      if (!historyIsVisible(access) &&
-          state.matchedLocation.startsWith('/history')) {
+      if (!historyOpen() && state.matchedLocation.startsWith('/history')) {
         return '/';
       }
-      if (!paywallIsShown(access) &&
-          state.matchedLocation == '/settings/paywall') {
+      if (!paywallOffered() && state.matchedLocation == '/paywall') {
         return '/';
       }
       return null;
@@ -65,6 +62,12 @@ GoRouter createAppRouter({
         path: '/update-required',
         builder: (BuildContext context, GoRouterState state) {
           return const UpdateRequiredPage();
+        },
+      ),
+      GoRoute(
+        path: '/paywall',
+        builder: (BuildContext context, GoRouterState state) {
+          return const PaywallPage();
         },
       ),
       GoRoute(

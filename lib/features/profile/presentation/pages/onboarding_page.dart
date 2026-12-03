@@ -2,12 +2,14 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:fitness_challenge/app/theme/app_theme.dart';
-import 'package:fitness_challenge/app/units/measurement_system.dart';
-import 'package:fitness_challenge/app/units/measurement_system_controller.dart';
 import 'package:fitness_challenge/app/theme/glass_bar.dart';
 import 'package:fitness_challenge/app/theme/protocol_mark.dart';
+import 'package:fitness_challenge/app/units/measurement_system.dart';
+import 'package:fitness_challenge/app/units/measurement_system_controller.dart';
+import 'package:fitness_challenge/features/account/account_providers.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_zones.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
+import 'package:fitness_challenge/features/premium/domain/feature_policy.dart';
 import 'package:fitness_challenge/features/profile/domain/athlete_profile.dart';
 import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
@@ -199,6 +201,9 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     if (widget.editing) {
       context.go('/settings');
       return;
+    }
+    if (!ref.read(featurePolicyProvider).allows(PremiumFeature.history)) {
+      ref.read(offerPaywallProvider.notifier).offer();
     }
     context.go('/');
   }

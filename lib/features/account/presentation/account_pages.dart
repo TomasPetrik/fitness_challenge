@@ -404,11 +404,26 @@ class _VerificationCodePageState extends ConsumerState<VerificationCodePage> {
   }
 }
 
-class AccountSection extends ConsumerWidget {
+class AccountSection extends ConsumerStatefulWidget {
   const AccountSection({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AccountSection> createState() => _AccountSectionState();
+}
+
+class _AccountSectionState extends ConsumerState<AccountSection> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        unawaited(ref.read(accountControllerProvider.notifier).refresh());
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
     final AsyncValue<AccountSession?> account = ref.watch(
       accountControllerProvider,

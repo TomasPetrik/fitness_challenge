@@ -336,13 +336,13 @@ Ručne: nová premenná prostredia nie je. Kód a obnova hesla odídu len vtedy,
 
 Jedna politika rozhoduje, čo smie voľný telefón otvoriť. Prvá zatvorená sada je história, analytika a progres.
 
-- [ ] Pridať jednu politiku funkcií čítanú z `GET /api/v1/me/entitlements`. Odhlásený telefón používa voľnú politiku.
-- [ ] Za túto politiku zatvoriť kartu histórie a detail histórie, s krátkym vysvetlením a cestou na overenie nákupu.
-- [ ] Za tú istú politiku zatvoriť analytiku a zobrazenia progresu.
-- [ ] Nechať dostupné tréning, štandardy, časovač, tep, onboarding a nastavenia.
-- [ ] Obnoviť oprávnenia po prihlásení, pri návrate appky do popredia a z obrazovky účtu.
-- [ ] Paywall ukáže mesačne 7,99 €, ročne 39 € a lifetime 99 € ako úvodné ceny. Skutočné ceny neskôr prídu z App Store a Google Play. Dá sa zavrieť. Neotvorí GoPay. Človeku, ktorý už má potrebné oprávnenie, sa neukáže znova.
-- [ ] V politike nechať pomenovaný zoznam pre neskoršie rozhodnutia o voľných funkciách.
+- [x] Pridať jednu politiku funkcií čítanú z `GET /api/v1/me/entitlements`. Odhlásený telefón používa voľnú politiku.
+- [x] Za túto politiku zatvoriť kartu histórie a detail histórie, s krátkym vysvetlením a cestou na overenie nákupu.
+- [x] Za tú istú politiku zatvoriť analytiku a zobrazenia progresu.
+- [x] Nechať dostupné tréning, štandardy, časovač, tep, onboarding a nastavenia.
+- [x] Obnoviť oprávnenia po prihlásení, pri návrate appky do popredia a z obrazovky účtu.
+- [x] Paywall ukáže mesačne 7,99 €, ročne 39 € a lifetime 99 € ako úvodné ceny. Skutočné ceny neskôr prídu z App Store a Google Play. Dá sa zavrieť. Neotvorí GoPay. Človeku, ktorý už má potrebné oprávnenie, sa neukáže znova.
+- [x] V politike nechať pomenovaný zoznam pre neskoršie rozhodnutia o voľných funkciách.
 
 Scenáre:
 
