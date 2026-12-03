@@ -400,6 +400,7 @@ func (h *Handler) AccessPost(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "mode", http.StatusBadRequest)
 		return
 	}
+	h.audit(r, "access.mode", "access_preview", "1", map[string]string{"mode": r.Form.Get("mode")})
 	http.Redirect(w, r, "/admin/access?saved=1", http.StatusSeeOther)
 }
 

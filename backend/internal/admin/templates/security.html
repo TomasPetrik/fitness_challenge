@@ -1,0 +1,16 @@
+{{template "header" .}}
+<nav class="crumb"><span>Security</span></nav>
+<h1>Security</h1>
+<p class="page-intro">Wrong passwords and failed mail are not stored. A used or stolen refresh token revokes that sign-in family. An exhausted code is a six-digit code that ran out of attempts.</p>
+<div class="metrics">
+  <div class="metric"><span class="label">Exhausted codes</span><span class="value">{{.ExhaustedCodes}}</span></div>
+  <div class="metric"><span class="label">Revoked sign-in families</span><span class="value">{{.RevokedFamilies}}</span></div>
+  <div class="metric"><span class="label">Blocked accounts</span><span class="value">{{.Blocked}}</span></div>
+</div>
+<section class="card">
+  <h2>Price, access, and entitlement changes</h2>
+  {{range .Audit}}
+  <div class="meta">{{.When}} · {{if .Admin}}{{.Admin}}{{else}}system{{end}} · {{.Action}} · {{.Detail}}</div>
+  {{else}}<p>None yet. A price or Free/Premium change appears here after it is saved.</p>{{end}}
+</section>
+{{template "footer" .}}

@@ -1,0 +1,40 @@
+{{template "header" .}}
+<nav class="crumb"><a href="/admin/users">Customers</a><span>{{.Email}}</span></nav>
+<h1>{{.Email}}</h1>
+<p class="page-intro">{{.Status}}{{if .Verified}} · email confirmed{{else}} · email not confirmed{{end}}{{if .LastLogin}} · last sign-in {{.LastLogin}}{{end}}{{if .CustomerID}} · web customer {{.CustomerID}}{{end}}</p>
+<div class="stack">
+  <section class="card">
+    <h2>Phones</h2>
+    <p class="page-intro">A phone appears here when a sign-in stored its device id. Training history stays on that phone.</p>
+    {{range .Devices}}<div class="meta">{{.Label}} · {{.Mode}}</div>{{else}}<p>None linked yet.</p>{{end}}
+  </section>
+  <section class="card">
+    <h2>Orders</h2>
+    {{range .Orders}}<div class="meta">{{.Product}} · {{.Amount}} {{.Currency}} · {{.Status}}{{if .Reference}} · {{.Reference}}{{end}}</div>{{else}}<p>None.</p>{{end}}
+  </section>
+  <section class="card">
+    <h2>Entitlements</h2>
+    {{range .Entitlements}}<div class="meta">{{.Type}} · {{.Status}} · {{.Source}}{{if .Product}} · {{.Product}}{{end}}{{if .Until}} · until {{.Until}}{{end}}</div>{{else}}<p>None.</p>{{end}}
+  </section>
+  <section class="card">
+    <h2>Sessions</h2>
+    {{range .Sessions}}
+    <form method="post" action="/admin/users/{{$.ID}}/sessions/{{.ID}}/revoke">
+      <input type="hidden" name="csrf" value="{{$.CSRF}}">
+      <div class="meta">{{if .Label}}{{.Label}}{{else}}This phone{{end}}{{if .Platform}} · {{.Platform}}{{end}}</div>
+      <button type="submit">Sign out this phone</button>
+    </form>
+    {{else}}<p>No active sessions.</p>{{end}}
+    {{if .Sessions}}
+    <form method="post" action="/admin/users/{{.ID}}/sessions/revoke-all">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <button type="submit">Sign out every phone</button>
+    </form>
+    {{end}}
+  </section>
+  <section class="card">
+    <h2>Changes</h2>
+    {{range .Audit}}<div class="meta">{{.When}} · {{.Admin}} · {{.Action}} · {{.Detail}}</div>{{else}}<p>None.</p>{{end}}
+  </section>
+</div>
+{{template "footer" .}}

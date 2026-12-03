@@ -380,41 +380,41 @@ Konzola po spustení obchod prevádzkuje. Produkčné tajomstvá ostávajú ruč
 
 Na úvodnej stránke, v jednom pohľade:
 
-- [ ] Nové účty, neoverené e-maily a posledné prihlásenia.
-- [ ] Zákazníci, ktorí zaplatili na webe a ešte nemajú pripojený účet v appke.
-- [ ] Objednávky podľa stavu: čaká, zaplatené, zrušené, vypršané, vrátené.
-- [ ] Aktívne, skončené a odobraté oprávnenia, oddelene program a premium.
-- [ ] Zlyhané alebo nezpracované hlásenia z GoPay.
-- [ ] Počet zariadení vo Free, v Premium a v režime „ako globálne“.
-- [ ] E-maily, ktoré sa nepodarilo odoslať. V zozname nie je kód ani heslo.
+- [x] Nové účty, neoverené e-maily a posledné prihlásenia.
+- [x] Zákazníci, ktorí zaplatili na webe a ešte nemajú pripojený účet v appke.
+- [x] Objednávky podľa stavu: čaká, zaplatené, zrušené, vypršané, vrátené.
+- [x] Aktívne, skončené a odobraté oprávnenia, oddelene program a premium.
+- [x] Zlyhané alebo nezpracované hlásenia z GoPay.
+- [x] Počet zariadení vo Free, v Premium a v režime „ako globálne“.
+- [ ] E-maily, ktoré sa nepodarilo odoslať. V zozname nie je kód ani heslo. Poštový ovládač zlyhanie neukladá, preto ich konzola nevie ukázať.
 
 Na detaile človeka:
 
-- [ ] E-mail, či je overený, posledné prihlásenie a prepojený zákazník z webu.
-- [ ] Jeho zariadenia a režim prístupu.
-- [ ] Objednávky so sumou z databázy, menou, stavom a referenciou GoPay.
-- [ ] Oprávnenia: typ, zdroj (`gopay`, `apple`, `google`, `admin`), platnosť a či ide o program alebo premium.
-- [ ] Aktívne relácie a tlačidlo na zrušenie jednej alebo všetkých.
-- [ ] Záznam, kto oprávnenie udelil alebo vzal a prečo.
+- [x] E-mail, či je overený, posledné prihlásenie a prepojený zákazník z webu.
+- [x] Jeho zariadenia a režim prístupu. Telefón sa ukáže, keď prihlásenie uložilo id zariadenia.
+- [x] Objednávky so sumou z databázy, menou, stavom a referenciou GoPay.
+- [x] Oprávnenia: typ, zdroj (`gopay`, `apple`, `google`, `admin`), platnosť a či ide o program alebo premium.
+- [x] Aktívne relácie a tlačidlo na zrušenie jednej alebo všetkých.
+- [x] Záznam, kto oprávnenie udelil alebo vzal a prečo.
 
 Na kontrole platieb:
 
-- [ ] Objednávka, pri ktorej suma alebo mena z GoPay nesedí s databázou, je označená a premium z nej nevzniklo.
-- [ ] Opakované hlásenie tej istej platby je vidno raz, so stavom spracované.
-- [ ] Vrátená platba ukáže, ktoré oprávnenie sa zobralo.
+- [x] Objednávka, pri ktorej suma alebo mena z GoPay nesedí s databázou, je označená a premium z nej nevzniklo.
+- [x] Opakované hlásenie tej istej platby je vidno raz, so stavom spracované.
+- [x] Vrátená platba ukáže, ktoré oprávnenie sa zobralo.
 
 Na kontrole bezpečnosti:
 
-- [ ] Počty zlých prihlásení, vyčerpaných pokusov o kód a zrušených rodín obnovovacích tokenov. Samotné kódy a tokeny sa nezobrazujú.
-- [ ] Zablokované účty.
-- [ ] Kto zmenil cenu programu, príznak `includes_premium` alebo režim Free / Premium.
+- [x] Počty vyčerpaných pokusov o kód a zrušených rodín obnovovacích tokenov. Samotné kódy a tokeny sa nezobrazujú. Počet zlých hesiel sa neukladá.
+- [x] Zablokované účty.
+- [x] Kto zmenil cenu programu, príznak `includes_premium` alebo režim Free / Premium. Zmena režimu sa zapisuje od tohto nasadenia.
 
-- [ ] Zobrazenia v konzole pre zákazníkov, objednávky, stav platby, používateľov, relácie, oprávnenia a zlyhané platobné udalosti.
-- [ ] Správca vie zrušiť reláciu zákazníka.
-- [ ] Automatické testy cesty zaplatenej objednávky: webhook, zákazník, OTP, prepojenie, oprávnenia, premium.
-- [ ] Testy na nesprávnu sumu, duplicitný webhook, vrátenie platby a druhého používateľa, ktorý sa snaží program prečítať.
+- [x] Zobrazenia v konzole pre zákazníkov, objednávky, stav platby, používateľov, relácie, oprávnenia a zlyhané platobné udalosti.
+- [x] Správca vie zrušiť reláciu zákazníka.
+- [ ] Automatické testy cesty zaplatenej objednávky: webhook, zákazník, OTP, prepojenie, oprávnenia, premium. Rozhodnutie o sume, vrátení a duplicitnom hlásení je pokryté. Celá cesta cez MySQL sa nespúšťa, lebo test nesmie siahať na databázu `fch`.
+- [x] Testy na nesprávnu sumu, duplicitný webhook, vrátenie platby a druhého používateľa, ktorý sa snaží program prečítať.
 - [x] Napísať zoznam pre majiteľa: hodnoty obchodníka GoPay, doména Resend a DNS na Websupporte a súbor prostredia na serveri.
-- [ ] Nasadiť API a spustiť `migrate up` až keď je migrácia tej fázy pripravená. Statická pokladňa ide von cez `./web/deploy.sh`.
+- [x] Nasadiť API. Migrácia v tejto fáze nie je, `migrate up` sa nespúšťa. Statická pokladňa sa nemení.
 
 Scenáre:
 

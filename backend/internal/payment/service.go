@@ -199,9 +199,7 @@ func (s *Service) OpenPDF(ctx context.Context, orderID, exp, sig string) (*os.Fi
 	return file, name, nil
 }
 
-func (s *Service) OpenForUser(ctx context.Context, userID, productID string) (*os.File, string, error) {
-	var pdf string
-	err := s.DB.QueryRowContext(ctx, `
+const openForUserSQL = `
 		SELECT COALESCE(p.pdf_path, '')
 		FROM entitlements e
 		JOIN products p ON p.id = e.product_id
@@ -209,8 +207,11 @@ func (s *Service) OpenForUser(ctx context.Context, userID, productID string) (*o
 		  AND e.status = 'active'
 		  AND (e.valid_until IS NULL OR e.valid_until > ?)
 		  AND e.product_id = ?
-		  AND (e.user_id = ? OR e.customer_id IN (SELECT id FROM customers WHERE user_id = ?))`,
-		s.now(), productID, userID, userID).Scan(&pdf)
+		  AND (e.user_id = ? OR e.customer_id IN (SELECT id FROM customers WHERE user_id = ?))`
+
+func (s *Service) OpenForUser(ctx context.Context, userID, productID string) (*os.File, string, error) {
+	var pdf string
+	err := s.DB.QueryRowContext(ctx, openForUserSQL, s.now(), productID, userID, userID).Scan(&pdf)
 	if err != nil {
 		return nil, "", errors.New("unavailable")
 	}

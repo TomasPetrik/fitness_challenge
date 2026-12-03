@@ -1,0 +1,15 @@
+{{template "header" .}}
+<nav class="crumb"><span>Orders</span></nav>
+<h1>Orders</h1>
+<p class="page-intro">Latest one hundred orders. The amount is the catalog price stored with the order.</p>
+<div class="stack tight">
+  {{range .Orders}}
+  <div class="record">
+    <div class="name">{{.Email}} · {{.Amount}} {{.Currency}} · {{.Status}}</div>
+    <div class="meta">{{.Product}}{{if .Reference}} · {{.Reference}}{{end}}{{if .UserID}} · <a href="/admin/users/{{.UserID}}">account</a>{{end}}</div>
+  </div>
+  {{else}}
+  <div class="card"><p>No orders yet.</p></div>
+  {{end}}
+</div>
+{{template "footer" .}}

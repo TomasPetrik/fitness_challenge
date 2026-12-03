@@ -1,0 +1,32 @@
+{{template "header" .}}
+<nav class="crumb"><span>Operations</span></nav>
+<h1>Operations</h1>
+<p class="page-intro">New accounts, paid customers without an app login, orders, entitlements, and device modes. Mail that fails to send is not stored, so this page does not list it.</p>
+<div class="metrics">
+  <div class="metric"><span class="label">New users, 7 days</span><span class="value">{{.NewUsers}}</span></div>
+  <div class="metric"><span class="label">Email not confirmed</span><span class="value">{{.Unverified}}</span></div>
+  <div class="metric"><span class="label">Failed GoPay events</span><span class="value">{{.FailedEvents}}</span></div>
+  <div class="metric"><span class="label">Devices free / premium / global</span><span class="value">{{.FreeDevices}} / {{.PremiumDevices}} / {{.GlobalDevices}}</span></div>
+</div>
+<div class="stack">
+  <section class="card">
+    <h2>Orders by status</h2>
+    {{range .OrderCounts}}<div class="meta">{{.Label}} · {{.Count}}</div>{{else}}<p>No orders yet.</p>{{end}}
+  </section>
+  <section class="card">
+    <h2>Entitlements</h2>
+    {{range .EntitlementMix}}<div class="meta">{{.Label}} · {{.Count}}</div>{{else}}<p>No entitlements yet.</p>{{end}}
+  </section>
+  <section class="card">
+    <h2>Recent sign-ins</h2>
+    {{range .RecentLogins}}
+    <a class="record" href="/admin/users/{{.ID}}"><div class="name">{{.Email}}</div><div class="meta">{{if .Verified}}confirmed{{else}}unconfirmed{{end}}{{if .LastLogin}} · {{.LastLogin}}{{end}}</div></a>
+    {{else}}<p>No customer accounts yet.</p>{{end}}
+  </section>
+  <section class="card">
+    <h2>Paid, no app account</h2>
+    <p class="page-intro">These people paid on the website and have not linked the purchase with a code.</p>
+    {{range .UnlinkedPaid}}<div class="meta">{{.Email}}</div>{{else}}<p>None.</p>{{end}}
+  </section>
+</div>
+{{template "footer" .}}

@@ -1,0 +1,15 @@
+{{template "header" .}}
+<nav class="crumb"><span>Customers</span></nav>
+<h1>Customers</h1>
+<p class="page-intro">App accounts. Device training history stays on the phone and is not listed here.</p>
+<div class="stack tight">
+  {{range .Users}}
+  <a class="record" href="/admin/users/{{.ID}}">
+    <div class="name">{{.Email}}</div>
+    <div class="meta">{{if .Verified}}confirmed{{else}}unconfirmed{{end}}{{if .LastLogin}} · last sign-in {{.LastLogin}}{{end}}</div>
+  </a>
+  {{else}}
+  <div class="card"><p>No customer accounts yet.</p></div>
+  {{end}}
+</div>
+{{template "footer" .}}

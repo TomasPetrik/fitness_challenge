@@ -1,0 +1,31 @@
+{{template "header" .}}
+<nav class="crumb"><span>Payments</span></nav>
+<h1>Payments</h1>
+<p class="page-intro">A failed event did not grant a program or premium. The same GoPay state is stored once. A refund marks the order and takes the entitlement back.</p>
+<div class="stack">
+  <section class="card">
+    <h2>Failed events</h2>
+    {{range .Failed}}
+    <div class="meta">{{.When}} · {{.Email}} · {{.State}} · {{.OrderID}}</div>
+    {{else}}<p>None.</p>{{end}}
+  </section>
+  <section class="card">
+    <h2>Waiting events</h2>
+    {{range .Pending}}
+    <div class="meta">{{.When}} · {{.Email}} · {{.State}} · {{.OrderID}}</div>
+    {{else}}<p>None.</p>{{end}}
+  </section>
+  <section class="card">
+    <h2>Processed events</h2>
+    {{range .Processed}}
+    <div class="meta">{{.When}} · {{.Email}} · {{.State}} · {{.Status}}</div>
+    {{else}}<p>None.</p>{{end}}
+  </section>
+  <section class="card">
+    <h2>Taken back after refund</h2>
+    {{range .Refunds}}
+    <div class="meta">{{.Email}} · {{.Type}} · {{.Product}} · order {{.OrderID}}</div>
+    {{else}}<p>None.</p>{{end}}
+  </section>
+</div>
+{{template "footer" .}}
