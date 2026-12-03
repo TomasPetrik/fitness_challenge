@@ -1,0 +1,51 @@
+import 'package:dio/dio.dart';
+import 'package:retrofit/retrofit.dart';
+
+part 'fitness_rest_client.g.dart';
+
+@RestApi()
+abstract class FitnessRestClient {
+  factory FitnessRestClient(Dio dio, {String? baseUrl}) = _FitnessRestClient;
+
+  @POST('/api/v1/devices/register')
+  Future<dynamic> register(@Body() Map<String, dynamic> body);
+
+  @GET('/api/v1/app/config')
+  Future<dynamic> appConfig({
+    @Query('platform') required String platform,
+    @Query('build') required int build,
+  });
+
+  @GET('/api/v1/trainings')
+  Future<dynamic> trainings({
+    @Query('limit') required int limit,
+    @Query('cursor') String? cursor,
+  });
+
+  @POST('/api/v1/trainings')
+  Future<dynamic> uploadTrainings(
+    @Body() Map<String, dynamic> body,
+  );
+
+  @GET('/api/v1/profile')
+  Future<dynamic> profile();
+
+  @PUT('/api/v1/profile')
+  Future<dynamic> uploadProfile(@Body() Map<String, dynamic> body);
+
+  @GET('/api/v1/settings')
+  Future<dynamic> settings();
+
+  @PUT('/api/v1/settings')
+  Future<dynamic> uploadSettings(
+    @Body() Map<String, dynamic> body,
+  );
+
+  @GET('/api/v1/training-plans')
+  Future<dynamic> trainingPlans();
+
+  @PUT('/api/v1/training-plans')
+  Future<dynamic> uploadTrainingPlans(
+    @Body() Map<String, dynamic> body,
+  );
+}

@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:fitness_challenge/core/config/app_config.dart';
+import 'package:fitness_challenge/core/network/api_dio.dart';
+import 'package:fitness_challenge/core/network/fitness_rest_client.dart';
 import 'package:fitness_challenge/core/storage/secure_store.dart';
 import 'package:fitness_challenge/features/access/data/access_mode_store.dart';
 import 'package:fitness_challenge/features/access/domain/access_mode.dart';
@@ -14,7 +16,6 @@ import 'package:fitness_challenge/features/device/data/device_installation.dart'
 import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -27,19 +28,23 @@ final accessModeStoreProvider = Provider<AccessModeStore>((Ref ref) {
 });
 
 final fitnessApiProvider = Provider<FitnessApi>((Ref ref) {
-  final client = http.Client();
-  ref.onDispose(client.close);
-  return FitnessApi(
+  final SecureStore store = SecureStore();
+  final dio = createApiDio(
     baseUrl: AppConfig.current.apiBaseUrl,
-    client: client,
-    secureStore: SecureStore(),
-    installation: DeviceInstallation(),
-    deviceInfo: DeviceInfoSource(),
+    secureStore: store,
     packageInfo: PackageInfo.fromPlatform,
     onUpdateRequired: (UpdatePolicy policy) {
       ref.read(appUpdateControllerProvider.notifier).apply(policy);
       unawaited(ref.read(updatePolicyStoreProvider).write(policy));
     },
+  );
+  ref.onDispose(dio.close);
+  return FitnessApi(
+    client: FitnessRestClient(dio),
+    secureStore: store,
+    installation: DeviceInstallation(),
+    deviceInfo: DeviceInfoSource(),
+    packageInfo: PackageInfo.fromPlatform,
   );
 });
 

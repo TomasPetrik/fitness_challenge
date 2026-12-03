@@ -292,16 +292,16 @@ Ručne, pred prvou ostrou platbou:
 
 V existujúcej appke nahradiť `package:http`. Správanie registrácie zariadenia, synchronizácie tréningov, nastavení a plánov ostáva rovnaké.
 
-- [ ] Pridať `dio`, `retrofit` a `json_annotation`. Na generovanie kódu pridať `retrofit_generator`, `json_serializable` a `build_runner`.
-- [ ] Jeden Dio klient v `lib/core/network`, s interceptorom tokenu zariadenia, ktorý používa dnešné API.
-- [ ] Presunúť dnešné volania `FitnessApi` na rozhranie Retrofit a vygenerovaného klienta.
-- [ ] Token zariadenia držať vo Flutter Secure Storage.
-- [ ] Spustiť existujúce Flutter testy a opraviť miesta, kde sa klient skladá.
+- [x] Pridať `dio`, `retrofit` a `json_annotation`. Na generovanie kódu pridať `retrofit_generator`, `json_serializable` a `build_runner`.
+- [x] Jeden Dio klient v `lib/core/network`, s interceptorom tokenu zariadenia, ktorý používa dnešné API.
+- [x] Presunúť dnešné volania `FitnessApi` na rozhranie Retrofit a vygenerovaného klienta.
+- [x] Token zariadenia držať vo Flutter Secure Storage.
+- [x] Spustiť existujúce Flutter testy a opraviť miesta, kde sa klient skladá.
 
 Scenáre:
 
-- [ ] Nová inštalácia aj preinštalovanie na tom istom telefóne načíta nastavenia, onboarding a tréningy. Prihlásenie sa nepýta.
-- [ ] Tréning odcvičený offline sa po pripojení odošle ako doteraz.
+- [x] Nová inštalácia aj preinštalovanie na tom istom telefóne načíta nastavenia, onboarding a tréningy. Prihlásenie sa nepýta.
+- [x] Tréning odcvičený offline sa po pripojení odošle ako doteraz.
 
 Ručne: nič. Kľúče, DNS ani konzola sa nemenia.
 
