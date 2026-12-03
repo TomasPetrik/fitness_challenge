@@ -415,5 +415,12 @@
   "premiumOn": "Premium je zapnuté",
   "premiumOff": "Premium je vypnuté",
   "noPrograms": "Zatiaľ žiadny zakúpený program",
+  "myPrograms": "Moje programy",
+  "downloadPdf": "Stiahnuť PDF",
+  "downloadFailed": "PDF pre tento účet nie je dostupné.",
+  "sessions": "Relácie",
+  "thisPhone": "Tento telefón",
+  "revokeSession": "Odhlásiť",
+  "signOutEverywhere": "Odhlásiť všade",
   "signOut": "Odhlásiť sa"
 }

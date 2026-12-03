@@ -415,5 +415,12 @@
   "premiumOn": "Premium включён",
   "premiumOff": "Premium выключен",
   "noPrograms": "Купленных программ пока нет",
+  "myPrograms": "Мои программы",
+  "downloadPdf": "Скачать PDF",
+  "downloadFailed": "PDF для этого аккаунта недоступен.",
+  "sessions": "Сессии",
+  "thisPhone": "Этот телефон",
+  "revokeSession": "Выйти",
+  "signOutEverywhere": "Выйти везде",
   "signOut": "Выйти"
 }

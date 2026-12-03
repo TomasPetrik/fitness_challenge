@@ -1401,5 +1401,26 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noPrograms => 'لا برامج مشتراة بعد';
 
   @override
+  String get myPrograms => 'برامجي';
+
+  @override
+  String get downloadPdf => 'تنزيل PDF';
+
+  @override
+  String get downloadFailed => 'ملف PDF غير متاح لهذا الحساب.';
+
+  @override
+  String get sessions => 'الجلسات';
+
+  @override
+  String get thisPhone => 'هذا الهاتف';
+
+  @override
+  String get revokeSession => 'خروج';
+
+  @override
+  String get signOutEverywhere => 'خروج من كل الأجهزة';
+
+  @override
   String get signOut => 'تسجيل الخروج';
 }

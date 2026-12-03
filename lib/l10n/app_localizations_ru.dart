@@ -1409,5 +1409,26 @@ class AppLocalizationsRu extends AppLocalizations {
   String get noPrograms => 'Купленных программ пока нет';
 
   @override
+  String get myPrograms => 'Мои программы';
+
+  @override
+  String get downloadPdf => 'Скачать PDF';
+
+  @override
+  String get downloadFailed => 'PDF для этого аккаунта недоступен.';
+
+  @override
+  String get sessions => 'Сессии';
+
+  @override
+  String get thisPhone => 'Этот телефон';
+
+  @override
+  String get revokeSession => 'Выйти';
+
+  @override
+  String get signOutEverywhere => 'Выйти везде';
+
+  @override
   String get signOut => 'Выйти';
 }

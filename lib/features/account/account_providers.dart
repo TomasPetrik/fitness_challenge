@@ -34,6 +34,7 @@ final accountApiProvider = Provider<AccountApi>((Ref ref) {
   dio.interceptors.insert(0, AppHeadersInterceptor(PackageInfo.fromPlatform));
   ref.onDispose(dio.close);
   return AccountApi(
+    dio: dio,
     client: AuthRestClient(dio),
     store: store,
     installation: DeviceInstallation(),
@@ -116,6 +117,27 @@ class AccountController extends AsyncNotifier<AccountSession?> {
   Future<void> signOut() async {
     await ref.read(accountApiProvider).logout();
     state = const AsyncData<AccountSession?>(null);
+  }
+
+  Future<void> signOutEverywhere() async {
+    await ref.read(accountApiProvider).logoutEverywhere();
+    state = const AsyncData<AccountSession?>(null);
+  }
+
+  Future<List<AccountDeviceSession>> sessions() {
+    return ref.read(accountApiProvider).sessions();
+  }
+
+  Future<void> revokeSession(String id, {required bool current}) async {
+    await ref.read(accountApiProvider).revokeSession(id);
+    if (current) {
+      await ref.read(secureStoreProvider).clearUserSession();
+      state = const AsyncData<AccountSession?>(null);
+    }
+  }
+
+  Future<void> shareProgram(String productId) {
+    return ref.read(accountApiProvider).shareProgramPdf(productId);
   }
 
   Future<void> refresh() async {

@@ -72,3 +72,19 @@ func (h *Handler) Download(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Disposition", "attachment; filename=\""+name+"\"")
 	_, _ = io.Copy(w, file)
 }
+
+func (h *Handler) ProgramPDF(w http.ResponseWriter, r *http.Request, userID string) {
+	file, name, err := h.Service.OpenForUser(r.Context(), userID, r.PathValue("productID"))
+	if err != nil {
+		status := http.StatusForbidden
+		if os.IsNotExist(err) {
+			status = http.StatusNotFound
+		}
+		httpapi.WriteError(w, status, "unavailable", "download is not available")
+		return
+	}
+	defer file.Close()
+	w.Header().Set("Content-Type", "application/pdf")
+	w.Header().Set("Content-Disposition", "attachment; filename=\""+name+"\"")
+	_, _ = io.Copy(w, file)
+}

@@ -25,8 +25,17 @@ abstract class AuthRestClient {
   @POST('/api/v1/auth/logout')
   Future<dynamic> logout();
 
+  @POST('/api/v1/auth/logout-all')
+  Future<dynamic> logoutAll();
+
   @GET('/api/v1/auth/me')
   Future<dynamic> me();
+
+  @GET('/api/v1/auth/sessions')
+  Future<dynamic> sessions();
+
+  @DELETE('/api/v1/auth/sessions/{id}')
+  Future<dynamic> deleteSession(@Path('id') String id);
 
   @GET('/api/v1/me/entitlements')
   Future<dynamic> entitlements();

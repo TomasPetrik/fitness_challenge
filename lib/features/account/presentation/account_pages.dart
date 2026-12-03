@@ -450,11 +450,18 @@ class _AccountSectionState extends ConsumerState<AccountSection> {
           ListTile(
             title: Text(session.premium ? l10n.premiumOn : l10n.premiumOff),
           ),
-          if (session.programs.isEmpty)
-            ListTile(title: Text(l10n.noPrograms))
-          else
-            for (final PurchasedProgram program in session.programs)
-              ListTile(title: Text(program.name)),
+          ListTile(
+            title: Text(l10n.myPrograms),
+            subtitle: Text(
+              session.programs.isEmpty
+                  ? l10n.noPrograms
+                  : session.programs
+                        .map((PurchasedProgram program) => program.name)
+                        .join(', '),
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/settings/account'),
+          ),
           ListTile(
             title: Text(l10n.signOut),
             onTap: () {

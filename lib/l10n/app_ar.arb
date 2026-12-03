@@ -415,5 +415,12 @@
   "premiumOn": "بريميوم مفعّل",
   "premiumOff": "بريميوم غير مفعّل",
   "noPrograms": "لا برامج مشتراة بعد",
+  "myPrograms": "برامجي",
+  "downloadPdf": "تنزيل PDF",
+  "downloadFailed": "ملف PDF غير متاح لهذا الحساب.",
+  "sessions": "الجلسات",
+  "thisPhone": "هذا الهاتف",
+  "revokeSession": "خروج",
+  "signOutEverywhere": "خروج من كل الأجهزة",
   "signOut": "تسجيل الخروج"
 }

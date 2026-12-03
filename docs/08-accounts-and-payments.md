@@ -359,11 +359,11 @@ Ručne: v App Store ani v Obchode Play sa zatiaľ nič nezakladá. Sumy 7,99 €
 
 Prihlásený kupujúci vidí, čo predaj na webe pridelil.
 
-- [ ] Moje programy, z odpovede oprávnení.
-- [ ] Detail programu a stiahnutie PDF, ktoré API pošle len pri aktívnom oprávnení.
-- [ ] Obrazovka účtu: e-mail, stav premium, programy a odhlásenie.
-- [ ] Aktívne relácie, zrušenie jednej relácie a odhlásenie všade.
-- [ ] Vrátenie platby alebo odobratie oprávnenia skryje PDF pri najbližšom obnovení oprávnení.
+- [x] Moje programy, z odpovede oprávnení.
+- [x] Detail programu a stiahnutie PDF, ktoré API pošle len pri aktívnom oprávnení.
+- [x] Obrazovka účtu: e-mail, stav premium, programy a odhlásenie.
+- [x] Aktívne relácie, zrušenie jednej relácie a odhlásenie všade.
+- [x] Vrátenie platby alebo odobratie oprávnenia skryje PDF pri najbližšom obnovení oprávnení.
 
 Scenáre:
 

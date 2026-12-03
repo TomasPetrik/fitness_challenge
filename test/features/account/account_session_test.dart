@@ -56,4 +56,28 @@ void main() {
     expect(session?.premium, isFalse);
     expect(session?.programs.single.name, 'FITNESS CHALLENGE');
   });
+
+  test('session list keeps only this account and marks the current phone', () {
+    final List<AccountDeviceSession> sessions = AccountDeviceSession.listFrom(
+      <String, Object>{
+        'sessions': <Object>[
+          <String, Object>{
+            'id': 'phone-a',
+            'device_name': 'iPhone',
+            'platform': 'ios',
+            'current': true,
+          },
+          <String, Object>{
+            'id': 'phone-b',
+            'device_name': 'Pixel',
+            'platform': 'android',
+            'current': false,
+          },
+        ],
+      },
+    );
+    expect(sessions, hasLength(2));
+    expect(sessions.first.current, isTrue);
+    expect(sessions.last.label, 'Pixel · android');
+  });
 }

@@ -800,6 +800,13 @@
   "premiumOn": "Premium is on",
   "premiumOff": "Premium is off",
   "noPrograms": "No purchased programs yet",
+  "myPrograms": "My programs",
+  "downloadPdf": "Download PDF",
+  "downloadFailed": "The PDF is not available for this account.",
+  "sessions": "Sessions",
+  "thisPhone": "This phone",
+  "revokeSession": "Sign out",
+  "signOutEverywhere": "Sign out everywhere",
   "signOut": "Sign out",
   "@detailZoneRange": {
     "placeholders": {

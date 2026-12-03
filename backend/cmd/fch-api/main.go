@@ -201,6 +201,13 @@ func runServe(log *slog.Logger) error {
 	mux.HandleFunc("GET /api/v1/payments/gopay/webhook", payH.Webhook)
 	mux.HandleFunc("POST /api/v1/payments/gopay/webhook", payH.Webhook)
 	mux.HandleFunc("GET /api/v1/orders/{id}/download", payH.Download)
+	mux.HandleFunc("GET /api/v1/me/programs/{productID}/pdf", func(w http.ResponseWriter, r *http.Request) {
+		userID, ok := authH.UserID(w, r)
+		if !ok {
+			return
+		}
+		payH.ProgramPDF(w, r, userID)
+	})
 
 	registerLimit := httpapi.NewIPRateLimiter(30, time.Minute)
 	mux.Handle("POST /api/v1/devices/register", registerLimit.Middleware(http.HandlerFunc(deviceH.Register)))

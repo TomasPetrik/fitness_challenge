@@ -7,18 +7,23 @@ import 'package:fitness_challenge/core/storage/secure_store.dart';
 import 'package:fitness_challenge/features/account/domain/account_state.dart';
 import 'package:fitness_challenge/features/device/data/device_info_source.dart';
 import 'package:fitness_challenge/features/device/data/device_installation.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 class AccountApi {
   AccountApi({
+    required Dio dio,
     required AuthRestClient client,
     required SecureStore store,
     required DeviceInstallation installation,
     required DeviceInfoSource deviceInfo,
-  }) : _client = client,
+  }) : _dio = dio,
+       _client = client,
        _store = store,
        _installation = installation,
        _deviceInfo = deviceInfo;
 
+  final Dio _dio;
   final AuthRestClient _client;
   final SecureStore _store;
   final DeviceInstallation _installation;
@@ -84,6 +89,41 @@ class AccountApi {
       // The phone still forgets the account if the server is unreachable.
     }
     await _store.clearUserSession();
+  }
+
+  Future<void> logoutEverywhere() async {
+    try {
+      await _client.logoutAll();
+    } on DioException {
+      // Local sign-out still happens below.
+    }
+    await _store.clearUserSession();
+  }
+
+  Future<List<AccountDeviceSession>> sessions() async {
+    final Object? body = await _guard(_client.sessions());
+    return AccountDeviceSession.listFrom(body);
+  }
+
+  Future<void> revokeSession(String id) async {
+    await _guard(_client.deleteSession(id));
+  }
+
+  Future<void> shareProgramPdf(String productId) async {
+    final Response<List<int>> response = await _dio.get<List<int>>(
+      '/api/v1/me/programs/$productId/pdf',
+      options: Options(responseType: ResponseType.bytes),
+    );
+    final List<int>? bytes = response.data;
+    if (bytes == null || bytes.isEmpty) {
+      throw const AuthFailure('unavailable');
+    }
+    final Directory dir = await getTemporaryDirectory();
+    final File file = File('${dir.path}/$productId.pdf');
+    await file.writeAsBytes(bytes, flush: true);
+    await SharePlus.instance.share(
+      ShareParams(files: <XFile>[XFile(file.path)]),
+    );
   }
 
   Future<Map<String, String>> _device() async {

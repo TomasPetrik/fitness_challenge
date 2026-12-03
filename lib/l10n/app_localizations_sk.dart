@@ -1409,5 +1409,26 @@ class AppLocalizationsSk extends AppLocalizations {
   String get noPrograms => 'Zatiaľ žiadny zakúpený program';
 
   @override
+  String get myPrograms => 'Moje programy';
+
+  @override
+  String get downloadPdf => 'Stiahnuť PDF';
+
+  @override
+  String get downloadFailed => 'PDF pre tento účet nie je dostupné.';
+
+  @override
+  String get sessions => 'Relácie';
+
+  @override
+  String get thisPhone => 'Tento telefón';
+
+  @override
+  String get revokeSession => 'Odhlásiť';
+
+  @override
+  String get signOutEverywhere => 'Odhlásiť všade';
+
+  @override
   String get signOut => 'Odhlásiť sa';
 }

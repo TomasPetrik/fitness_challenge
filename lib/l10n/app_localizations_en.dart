@@ -1412,5 +1412,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noPrograms => 'No purchased programs yet';
 
   @override
+  String get myPrograms => 'My programs';
+
+  @override
+  String get downloadPdf => 'Download PDF';
+
+  @override
+  String get downloadFailed => 'The PDF is not available for this account.';
+
+  @override
+  String get sessions => 'Sessions';
+
+  @override
+  String get thisPhone => 'This phone';
+
+  @override
+  String get revokeSession => 'Sign out';
+
+  @override
+  String get signOutEverywhere => 'Sign out everywhere';
+
+  @override
   String get signOut => 'Sign out';
 }

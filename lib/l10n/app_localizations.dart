@@ -2592,6 +2592,48 @@ abstract class AppLocalizations {
   /// **'No purchased programs yet'**
   String get noPrograms;
 
+  /// No description provided for @myPrograms.
+  ///
+  /// In en, this message translates to:
+  /// **'My programs'**
+  String get myPrograms;
+
+  /// No description provided for @downloadPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Download PDF'**
+  String get downloadPdf;
+
+  /// No description provided for @downloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The PDF is not available for this account.'**
+  String get downloadFailed;
+
+  /// No description provided for @sessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions'**
+  String get sessions;
+
+  /// No description provided for @thisPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone'**
+  String get thisPhone;
+
+  /// No description provided for @revokeSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get revokeSession;
+
+  /// No description provided for @signOutEverywhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out everywhere'**
+  String get signOutEverywhere;
+
   /// No description provided for @signOut.
   ///
   /// In en, this message translates to:

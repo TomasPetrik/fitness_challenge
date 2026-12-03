@@ -1,3 +1,50 @@
+class AccountDeviceSession {
+  const AccountDeviceSession({
+    required this.id,
+    required this.label,
+    required this.current,
+  });
+
+  final String id;
+  final String label;
+  final bool current;
+
+  static List<AccountDeviceSession> listFrom(Object? body) {
+    if (body is! Map) {
+      return const <AccountDeviceSession>[];
+    }
+    final Object? raw = body['sessions'];
+    if (raw is! List) {
+      return const <AccountDeviceSession>[];
+    }
+    final sessions = <AccountDeviceSession>[];
+    for (final Object? item in raw) {
+      if (item is! Map) {
+        continue;
+      }
+      final Map<String, Object?> row = Map<String, Object?>.from(item);
+      final Object? id = row['id'];
+      if (id is! String || id.isEmpty) {
+        continue;
+      }
+      final Object? name = row['device_name'];
+      final Object? platform = row['platform'];
+      final String label = <String>[
+        if (name is String && name.isNotEmpty) name,
+        if (platform is String && platform.isNotEmpty) platform,
+      ].join(' · ');
+      sessions.add(
+        AccountDeviceSession(
+          id: id,
+          label: label,
+          current: row['current'] == true,
+        ),
+      );
+    }
+    return sessions;
+  }
+}
+
 class PurchasedProgram {
   const PurchasedProgram({required this.id, required this.name});
 
