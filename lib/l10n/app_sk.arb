@@ -177,9 +177,10 @@
   "updateAvailableBody": "Je dostupná novšia verzia Fitness Challenge.",
   "later": "Neskôr",
   "update": "Aktualizovať",
-  "updateRequired": "Vyžaduje sa aktualizácia",
+  "updateRequired": "Povinná aktualizácia aplikácie",
   "updateRequiredBody": "Aktualizuj Fitness Challenge, aby si mohol aplikáciu ďalej používať.",
-  "updateApp": "Aktualizovať Fitness Challenge",
+  "updateVersionStep": "{from} → {to}",
+  "updateApp": "Aktualizovať aplikáciu",
   "updateLinkMissing": "Chýba odkaz na aktualizáciu",
   "couldNotOpen": "Nepodarilo sa otvoriť {url}",
   "repetitions": "Opakovania",
@@ -422,5 +423,8 @@
   "thisPhone": "Tento telefón",
   "revokeSession": "Odhlásiť",
   "signOutEverywhere": "Odhlásiť všade",
-  "signOut": "Odhlásiť sa"
+  "signOut": "Odhlásiť sa",
+  "legalSection": "Právne",
+  "privacyPolicy": "Ochrana údajov",
+  "termsOfUse": "Obchodné podmienky"
 }

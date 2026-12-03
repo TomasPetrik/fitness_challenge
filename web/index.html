@@ -367,9 +367,7 @@ function showPlans(list) {
       addText(priceRow, "font-body-md text-body-md text-on-surface-variant", product.price_suffix);
     }
     const buy = document.createElement("a");
-    buy.className = lead
-      ? "w-full inline-flex items-center justify-center bg-primary-container text-on-primary font-label-caps text-label-caps uppercase py-space-md rounded shadow-[0_0_24px_rgba(245,158,11,0.35)] hover:bg-primary transition-all duration-300"
-      : "w-full inline-flex items-center justify-center bg-surface-bright text-on-surface hover:text-on-primary hover:bg-primary-container font-label-caps text-label-caps uppercase py-space-md rounded transition-colors duration-300";
+    buy.className = "w-full inline-flex items-center justify-center bg-primary-container text-on-primary font-label-caps text-label-caps uppercase py-space-md rounded shadow-[0_0_24px_rgba(245,158,11,0.35)] hover:bg-primary transition-all duration-300";
     buy.href = "/checkout.html?product=" + encodeURIComponent(product.id);
     buy.textContent = product.button_label || "KÚPIŤ PLÁN";
     foot.appendChild(priceRow);

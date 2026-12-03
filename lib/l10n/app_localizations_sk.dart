@@ -602,14 +602,19 @@ class AppLocalizationsSk extends AppLocalizations {
   String get update => 'Aktualizovať';
 
   @override
-  String get updateRequired => 'Vyžaduje sa aktualizácia';
+  String get updateRequired => 'Povinná aktualizácia aplikácie';
 
   @override
   String get updateRequiredBody =>
       'Aktualizuj Fitness Challenge, aby si mohol aplikáciu ďalej používať.';
 
   @override
-  String get updateApp => 'Aktualizovať Fitness Challenge';
+  String updateVersionStep(String from, String to) {
+    return '$from → $to';
+  }
+
+  @override
+  String get updateApp => 'Aktualizovať aplikáciu';
 
   @override
   String get updateLinkMissing => 'Chýba odkaz na aktualizáciu';
@@ -1431,4 +1436,13 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get signOut => 'Odhlásiť sa';
+
+  @override
+  String get legalSection => 'Právne';
+
+  @override
+  String get privacyPolicy => 'Ochrana údajov';
+
+  @override
+  String get termsOfUse => 'Obchodné podmienky';
 }

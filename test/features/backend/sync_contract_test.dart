@@ -10,11 +10,13 @@ void main() {
       'status': 'required',
       'min_supported_build': 5,
       'latest_build': 9,
+      'latest_version': '1.0.2',
       'update_url': 'https://example.test/app',
       'message': 'Update now',
     });
     expect(required.status, UpdateStatus.required);
     expect(required.minSupportedBuild, 5);
+    expect(required.latestVersion, '1.0.2');
     expect(required.updateUrl, 'https://example.test/app');
 
     final recommended = UpdatePolicy.fromJson(<String, Object?>{

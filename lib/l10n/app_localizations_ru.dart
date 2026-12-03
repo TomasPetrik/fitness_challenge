@@ -600,14 +600,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get update => 'Обновить';
 
   @override
-  String get updateRequired => 'Нужно обновление';
+  String get updateRequired => 'Обязательное обновление приложения';
 
   @override
   String get updateRequiredBody =>
       'Обновите Fitness Challenge, чтобы продолжить пользоваться приложением.';
 
   @override
-  String get updateApp => 'Обновить Fitness Challenge';
+  String updateVersionStep(String from, String to) {
+    return '$from → $to';
+  }
+
+  @override
+  String get updateApp => 'Обновить приложение';
 
   @override
   String get updateLinkMissing => 'Нет ссылки на обновление';
@@ -1431,4 +1436,13 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get signOut => 'Выйти';
+
+  @override
+  String get legalSection => 'Правовое';
+
+  @override
+  String get privacyPolicy => 'Политика конфиденциальности';
+
+  @override
+  String get termsOfUse => 'Условия использования';
 }

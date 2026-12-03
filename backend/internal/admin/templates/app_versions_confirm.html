@@ -3,13 +3,14 @@
 <div class="stack">
   <div class="card">
     <h2>Confirm {{.Platform}}</h2>
-    <p class="card-lead">Minimum {{.Min}} · latest {{.Latest}}</p>
+    <p class="card-lead">Minimum build {{.Min}} · latest {{.Version}} (build {{.Latest}})</p>
     <p>This would currently block <strong>{{.Blocked}}</strong> device(s) on a known build below the minimum. Builds between the minimum and latest still open the app and see a dismissible update prompt.</p>
     <form method="post" action="/admin/app-versions">
       <input type="hidden" name="csrf" value="{{.CSRF}}">
       <input type="hidden" name="platform" value="{{.Platform}}">
       <input type="hidden" name="min_supported_build" value="{{.Min}}">
       <input type="hidden" name="latest_build" value="{{.Latest}}">
+      <input type="hidden" name="latest_version" value="{{.Version}}">
       <input type="hidden" name="update_url" value="{{.URL}}">
       <input type="hidden" name="message" value="{{.Message}}">
       <input type="hidden" name="confirm" value="1">

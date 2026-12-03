@@ -3,13 +3,19 @@ package appupdate
 import (
 	"context"
 	"database/sql"
+	"errors"
+	"regexp"
+	"strings"
 	"sync"
 )
+
+var latestVersionPattern = regexp.MustCompile(`^\d+(?:\.\d+){1,3}$`)
 
 type Policy struct {
 	Platform          string
 	MinSupportedBuild int
 	LatestBuild       int
+	LatestVersion     string
 	UpdateURL         string
 	Message           string
 }
@@ -18,8 +24,21 @@ type UpdateResponse struct {
 	Status            string `json:"status"`
 	MinSupportedBuild int    `json:"min_supported_build"`
 	LatestBuild       int    `json:"latest_build"`
+	LatestVersion     string `json:"latest_version,omitempty"`
 	UpdateURL         string `json:"update_url,omitempty"`
 	Message           string `json:"message,omitempty"`
+}
+
+// NormalizeLatestVersion keeps the name shown in the app, for example 1.0.2.
+func NormalizeLatestVersion(raw string) (string, error) {
+	version := strings.TrimSpace(raw)
+	if version == "" {
+		return "", errors.New("latest_version is required")
+	}
+	if len(version) > 32 || !latestVersionPattern.MatchString(version) {
+		return "", errors.New("latest_version must look like 1.0.2")
+	}
+	return version, nil
 }
 
 type Service struct {
@@ -38,6 +57,7 @@ func New(sqlDB *sql.DB) *Service {
 func (s *Service) Reload(ctx context.Context) error {
 	rows, err := s.DB.QueryContext(ctx, `
 		SELECT platform, min_supported_build, latest_build,
+			COALESCE(latest_version, ''),
 			COALESCE(update_url, ''), COALESCE(message, '')
 		FROM app_update_policies`)
 	if err != nil {
@@ -47,7 +67,7 @@ func (s *Service) Reload(ctx context.Context) error {
 	next := map[string]Policy{}
 	for rows.Next() {
 		var policy Policy
-		if err := rows.Scan(&policy.Platform, &policy.MinSupportedBuild, &policy.LatestBuild, &policy.UpdateURL, &policy.Message); err != nil {
+		if err := rows.Scan(&policy.Platform, &policy.MinSupportedBuild, &policy.LatestBuild, &policy.LatestVersion, &policy.UpdateURL, &policy.Message); err != nil {
 			return err
 		}
 		next[policy.Platform] = policy
@@ -71,22 +91,17 @@ func Evaluate(policy Policy, build int) UpdateResponse {
 	out := UpdateResponse{
 		MinSupportedBuild: policy.MinSupportedBuild,
 		LatestBuild:       policy.LatestBuild,
+		LatestVersion:     policy.LatestVersion,
 		UpdateURL:         policy.UpdateURL,
 		Message:           policy.Message,
 		Status:            "none",
 	}
 	if policy.MinSupportedBuild > 0 && build < policy.MinSupportedBuild {
 		out.Status = "required"
-		if out.Message == "" {
-			out.Message = "Please update Fitness Challenge to keep using the app."
-		}
 		return out
 	}
 	if policy.LatestBuild > 0 && build < policy.LatestBuild {
 		out.Status = "recommended"
-		if out.Message == "" {
-			out.Message = "A newer version of Fitness Challenge is available."
-		}
 	}
 	return out
 }
@@ -95,16 +110,17 @@ func (s *Service) Evaluate(platform string, build int) UpdateResponse {
 	return Evaluate(s.Policy(platform), build)
 }
 
-func (s *Service) Set(ctx context.Context, platform string, minBuild, latest int, url, message, adminID string) error {
+func (s *Service) Set(ctx context.Context, platform string, minBuild, latest int, version, url, message, adminID string) error {
 	var updatedBy any
 	if adminID != "" {
 		updatedBy = adminID
 	}
 	_, err := s.DB.ExecContext(ctx, `
 		UPDATE app_update_policies
-		SET min_supported_build = ?, latest_build = ?, update_url = NULLIF(?, ''),
+		SET min_supported_build = ?, latest_build = ?, latest_version = ?,
+			update_url = NULLIF(?, ''),
 			message = NULLIF(?, ''), updated_by = ?
-		WHERE platform = ?`, minBuild, latest, url, message, updatedBy, platform)
+		WHERE platform = ?`, minBuild, latest, version, url, message, updatedBy, platform)
 	if err != nil {
 		return err
 	}

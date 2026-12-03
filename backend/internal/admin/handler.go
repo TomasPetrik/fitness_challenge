@@ -439,6 +439,11 @@ func (h *Handler) AppVersionsPost(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "latest_build must be >= min_supported_build", http.StatusBadRequest)
 		return
 	}
+	version, err := appupdate.NormalizeLatestVersion(r.Form.Get("latest_version"))
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
 	url := strings.TrimSpace(r.Form.Get("update_url"))
 	message := strings.TrimSpace(r.Form.Get("message"))
 	if r.Form.Get("confirm") != "1" {
@@ -448,12 +453,12 @@ func (h *Handler) AppVersionsPost(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		_ = h.Tmpl.ExecuteTemplate(w, "app_versions_confirm.html", map[string]any{
-			"Platform": platform, "Min": minBuild, "Latest": latest,
+			"Platform": platform, "Min": minBuild, "Latest": latest, "Version": version,
 			"URL": url, "Message": message, "Blocked": blocked, "CSRF": csrfFrom(r),
 		})
 		return
 	}
-	if err := h.Updates.Set(r.Context(), platform, minBuild, latest, url, message, adminIDFrom(r)); err != nil {
+	if err := h.Updates.Set(r.Context(), platform, minBuild, latest, version, url, message, adminIDFrom(r)); err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}

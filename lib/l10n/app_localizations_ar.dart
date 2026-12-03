@@ -595,14 +595,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get update => 'تحديث';
 
   @override
-  String get updateRequired => 'التحديث مطلوب';
+  String get updateRequired => 'تحديث التطبيق إلزامي';
 
   @override
   String get updateRequiredBody =>
       'حدّث Fitness Challenge لمواصلة استخدام التطبيق.';
 
   @override
-  String get updateApp => 'تحديث Fitness Challenge';
+  String updateVersionStep(String from, String to) {
+    return '$from → $to';
+  }
+
+  @override
+  String get updateApp => 'تحديث التطبيق';
 
   @override
   String get updateLinkMissing => 'رابط التحديث مفقود';
@@ -1423,4 +1428,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get signOut => 'تسجيل الخروج';
+
+  @override
+  String get legalSection => 'قانوني';
+
+  @override
+  String get privacyPolicy => 'سياسة الخصوصية';
+
+  @override
+  String get termsOfUse => 'شروط الاستخدام';
 }

@@ -1167,7 +1167,7 @@ abstract class AppLocalizations {
   /// No description provided for @updateRequired.
   ///
   /// In en, this message translates to:
-  /// **'Update required'**
+  /// **'Required app update'**
   String get updateRequired;
 
   /// No description provided for @updateRequiredBody.
@@ -1176,10 +1176,16 @@ abstract class AppLocalizations {
   /// **'Please update Fitness Challenge to keep using the app.'**
   String get updateRequiredBody;
 
+  /// No description provided for @updateVersionStep.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} → {to}'**
+  String updateVersionStep(String from, String to);
+
   /// No description provided for @updateApp.
   ///
   /// In en, this message translates to:
-  /// **'Update Fitness Challenge'**
+  /// **'Update the app'**
   String get updateApp;
 
   /// No description provided for @updateLinkMissing.
@@ -2639,6 +2645,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign out'**
   String get signOut;
+
+  /// No description provided for @legalSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Legal'**
+  String get legalSection;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get privacyPolicy;
+
+  /// No description provided for @termsOfUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of use'**
+  String get termsOfUse;
 }
 
 class _AppLocalizationsDelegate

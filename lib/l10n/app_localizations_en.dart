@@ -601,14 +601,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get update => 'Update';
 
   @override
-  String get updateRequired => 'Update required';
+  String get updateRequired => 'Required app update';
 
   @override
   String get updateRequiredBody =>
       'Please update Fitness Challenge to keep using the app.';
 
   @override
-  String get updateApp => 'Update Fitness Challenge';
+  String updateVersionStep(String from, String to) {
+    return '$from → $to';
+  }
+
+  @override
+  String get updateApp => 'Update the app';
 
   @override
   String get updateLinkMissing => 'Update link is missing';
@@ -1434,4 +1439,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signOut => 'Sign out';
+
+  @override
+  String get legalSection => 'Legal';
+
+  @override
+  String get privacyPolicy => 'Privacy policy';
+
+  @override
+  String get termsOfUse => 'Terms of use';
 }

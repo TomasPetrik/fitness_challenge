@@ -7,6 +7,7 @@ import 'package:fitness_challenge/app/units/measurement_system.dart';
 import 'package:fitness_challenge/app/units/measurement_system_controller.dart';
 import 'package:fitness_challenge/core/config/app_config.dart';
 import 'package:fitness_challenge/features/account/presentation/account_pages.dart';
+import 'package:fitness_challenge/features/app_update/presentation/update_prompt.dart';
 import 'package:fitness_challenge/features/device/device_providers.dart';
 import 'package:fitness_challenge/features/device/presentation/widgets/language_setting.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/data/saved_straps_store.dart';
@@ -23,11 +24,26 @@ import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 const _inset = EdgeInsets.symmetric(horizontal: 16);
 
 /// Space between a section bar and the content that sits before the next bar.
 const _sectionGap = 20.0;
+
+const _privacyPolicyUrl = 'https://vorkaut.com/privacy.html';
+const _termsOfUseUrl = 'https://vorkaut.com/terms.html';
+
+Future<void> _openLegal(BuildContext context, String url) async {
+  final Uri? uri = Uri.tryParse(url);
+  final bool opened =
+      uri != null && await launchUrl(uri, mode: LaunchMode.externalApplication);
+  if (!opened && context.mounted) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(context.l10n.couldNotOpen(url))));
+  }
+}
 
 class DevicePage extends ConsumerWidget {
   const DevicePage({super.key});
@@ -191,7 +207,37 @@ class DevicePage extends ConsumerWidget {
           ListTile(
             contentPadding: _inset,
             title: Text(l10n.appVersion),
-            subtitle: _ValueText(value: version),
+            subtitle: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                _ValueText(value: version),
+                const UpdateAvailableLink(),
+              ],
+            ),
+          ),
+          _SectionTitle(l10n.legalSection),
+          ListTile(
+            contentPadding: _inset,
+            title: Text(l10n.privacyPolicy),
+            trailing: Icon(
+              Icons.open_in_new,
+              color: AppPalette.of(context).gold,
+            ),
+            onTap: () {
+              unawaited(_openLegal(context, _privacyPolicyUrl));
+            },
+          ),
+          ListTile(
+            contentPadding: _inset,
+            title: Text(l10n.termsOfUse),
+            trailing: Icon(
+              Icons.open_in_new,
+              color: AppPalette.of(context).gold,
+            ),
+            onTap: () {
+              unawaited(_openLegal(context, _termsOfUseUrl));
+            },
           ),
         ],
       ),

@@ -177,9 +177,10 @@
   "updateAvailableBody": "يتوفر إصدار أحدث من Fitness Challenge.",
   "later": "لاحقًا",
   "update": "تحديث",
-  "updateRequired": "التحديث مطلوب",
+  "updateRequired": "تحديث التطبيق إلزامي",
   "updateRequiredBody": "حدّث Fitness Challenge لمواصلة استخدام التطبيق.",
-  "updateApp": "تحديث Fitness Challenge",
+  "updateVersionStep": "{from} → {to}",
+  "updateApp": "تحديث التطبيق",
   "updateLinkMissing": "رابط التحديث مفقود",
   "couldNotOpen": "تعذر فتح {url}",
   "repetitions": "التكرارات",
@@ -422,5 +423,8 @@
   "thisPhone": "هذا الهاتف",
   "revokeSession": "خروج",
   "signOutEverywhere": "خروج من كل الأجهزة",
-  "signOut": "تسجيل الخروج"
+  "signOut": "تسجيل الخروج",
+  "legalSection": "قانوني",
+  "privacyPolicy": "سياسة الخصوصية",
+  "termsOfUse": "شروط الاستخدام"
 }

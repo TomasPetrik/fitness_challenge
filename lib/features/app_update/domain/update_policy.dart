@@ -5,6 +5,7 @@ class UpdatePolicy {
     required this.status,
     required this.minSupportedBuild,
     required this.latestBuild,
+    this.latestVersion = '',
     this.updateUrl = '',
     this.message = '',
   });
@@ -12,6 +13,9 @@ class UpdatePolicy {
   final UpdateStatus status;
   final int minSupportedBuild;
   final int latestBuild;
+
+  /// Store version shown in the app, for example `1.0.2`.
+  final String latestVersion;
   final String updateUrl;
   final String message;
 
@@ -25,6 +29,9 @@ class UpdatePolicy {
       status: status,
       minSupportedBuild: _asInt(json['min_supported_build']),
       latestBuild: _asInt(json['latest_build']),
+      latestVersion: json['latest_version'] is String
+          ? (json['latest_version']! as String).trim()
+          : '',
       updateUrl: json['update_url'] is String
           ? json['update_url']! as String
           : '',
@@ -37,6 +44,7 @@ class UpdatePolicy {
       'status': status.name,
       'min_supported_build': minSupportedBuild,
       'latest_build': latestBuild,
+      'latest_version': latestVersion,
       'update_url': updateUrl,
       'message': message,
     };

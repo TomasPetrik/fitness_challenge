@@ -351,9 +351,20 @@
   "updateAvailableBody": "A newer version of Fitness Challenge is available.",
   "later": "Later",
   "update": "Update",
-  "updateRequired": "Update required",
+  "updateRequired": "Required app update",
   "updateRequiredBody": "Please update Fitness Challenge to keep using the app.",
-  "updateApp": "Update Fitness Challenge",
+  "updateVersionStep": "{from} → {to}",
+  "@updateVersionStep": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "updateApp": "Update the app",
   "updateLinkMissing": "Update link is missing",
   "couldNotOpen": "Could not open {url}",
   "@couldNotOpen": {
@@ -808,6 +819,9 @@
   "revokeSession": "Sign out",
   "signOutEverywhere": "Sign out everywhere",
   "signOut": "Sign out",
+  "legalSection": "Legal",
+  "privacyPolicy": "Privacy policy",
+  "termsOfUse": "Terms of use",
   "@detailZoneRange": {
     "placeholders": {
       "zone": {"type": "int"},

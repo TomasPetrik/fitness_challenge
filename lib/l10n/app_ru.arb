@@ -177,9 +177,10 @@
   "updateAvailableBody": "Доступна новая версия Fitness Challenge.",
   "later": "Позже",
   "update": "Обновить",
-  "updateRequired": "Нужно обновление",
+  "updateRequired": "Обязательное обновление приложения",
   "updateRequiredBody": "Обновите Fitness Challenge, чтобы продолжить пользоваться приложением.",
-  "updateApp": "Обновить Fitness Challenge",
+  "updateVersionStep": "{from} → {to}",
+  "updateApp": "Обновить приложение",
   "updateLinkMissing": "Нет ссылки на обновление",
   "couldNotOpen": "Не удалось открыть {url}",
   "repetitions": "Повторения",
@@ -422,5 +423,8 @@
   "thisPhone": "Этот телефон",
   "revokeSession": "Выйти",
   "signOutEverywhere": "Выйти везде",
-  "signOut": "Выйти"
+  "signOut": "Выйти",
+  "legalSection": "Правовое",
+  "privacyPolicy": "Политика конфиденциальности",
+  "termsOfUse": "Условия использования"
 }

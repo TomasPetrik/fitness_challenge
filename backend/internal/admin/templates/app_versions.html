@@ -7,12 +7,12 @@
       <a class="record{{if eq .SelectedPlatform "android"}} active{{end}}" href="/admin/app-versions/android">
         <div class="eyebrow">Android</div>
         <div class="name">Android</div>
-        <div class="meta">min {{.Android.MinSupportedBuild}} · latest {{.Android.LatestBuild}}</div>
+        <div class="meta">min {{.Android.MinSupportedBuild}} · latest {{if .Android.LatestVersion}}{{.Android.LatestVersion}}{{else}}—{{end}}</div>
       </a>
       <a class="record{{if eq .SelectedPlatform "ios"}} active{{end}}" href="/admin/app-versions/ios">
         <div class="eyebrow">iOS</div>
         <div class="name">iOS</div>
-        <div class="meta">min {{.IOS.MinSupportedBuild}} · latest {{.IOS.LatestBuild}}</div>
+        <div class="meta">min {{.IOS.MinSupportedBuild}} · latest {{if .IOS.LatestVersion}}{{.IOS.LatestVersion}}{{else}}—{{end}}</div>
       </a>
     </div>
   </aside>
@@ -30,6 +30,9 @@
           </label>
           <label>Latest build
             <input name="latest_build" type="number" min="0" value="{{.Selected.LatestBuild}}" required>
+          </label>
+          <label>Latest version shown in the app
+            <input name="latest_version" value="{{.Selected.LatestVersion}}" placeholder="1.0.2" required maxlength="32" pattern="[0-9]+(\.[0-9]+){1,3}">
           </label>
           <label>Update URL
             <input name="update_url" value="{{.Selected.UpdateURL}}">
