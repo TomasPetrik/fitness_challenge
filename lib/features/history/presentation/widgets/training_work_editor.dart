@@ -112,6 +112,7 @@ class _TrainingWorkEditorState extends ConsumerState<TrainingWorkEditor> {
         emomCounts: counts.length == reps.length ? counts : training.emomCounts,
       ),
     );
+    _closeEditor();
   }
 
   Future<void> _saveWeights(
@@ -130,6 +131,14 @@ class _TrainingWorkEditorState extends ConsumerState<TrainingWorkEditor> {
         exerciseMoves: named ? moves : training.exerciseMoves,
       ),
     );
+    _closeEditor();
+  }
+
+  void _closeEditor() {
+    if (!mounted) {
+      return;
+    }
+    setState(() => _editing = false);
   }
 
   Future<void> _persist(SavedTraining training) async {

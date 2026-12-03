@@ -153,6 +153,14 @@ void main() {
     expect(find.text('24'), findsOneWidget);
     expect(find.text('5'), findsOneWidget);
     expect(find.text('4'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Save weights'));
+    await tester.tap(find.text('Save weights'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Edit weights'), findsOneWidget);
+    expect(find.text('Saved'), findsNothing);
+    expect(find.byType(TextField), findsNothing);
   });
 }
 
