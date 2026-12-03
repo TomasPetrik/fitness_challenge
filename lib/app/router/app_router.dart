@@ -1,5 +1,6 @@
 import 'package:fitness_challenge/app/shell/app_tabs.dart';
 import 'package:fitness_challenge/features/access/domain/access_mode.dart';
+import 'package:fitness_challenge/features/account/presentation/account_pages.dart';
 import 'package:fitness_challenge/features/app_update/presentation/app_update_controller.dart';
 import 'package:fitness_challenge/features/app_update/presentation/update_prompt.dart';
 import 'package:fitness_challenge/features/dashboard/presentation/pages/dashboard_page.dart';
@@ -190,6 +191,45 @@ GoRouter createAppRouter({
                     parentNavigatorKey: rootNavigatorKey,
                     builder: (BuildContext context, GoRouterState state) {
                       return const PaywallPage();
+                    },
+                  ),
+                  GoRoute(
+                    path: 'sign-in',
+                    parentNavigatorKey: rootNavigatorKey,
+                    builder: (BuildContext context, GoRouterState state) {
+                      return const SignInPage();
+                    },
+                  ),
+                  GoRoute(
+                    path: 'register',
+                    parentNavigatorKey: rootNavigatorKey,
+                    builder: (BuildContext context, GoRouterState state) {
+                      return const RegisterPage();
+                    },
+                  ),
+                  GoRoute(
+                    path: 'forgot',
+                    parentNavigatorKey: rootNavigatorKey,
+                    builder: (BuildContext context, GoRouterState state) {
+                      return const ForgotPasswordPage();
+                    },
+                  ),
+                  GoRoute(
+                    path: 'unlock',
+                    parentNavigatorKey: rootNavigatorKey,
+                    builder: (BuildContext context, GoRouterState state) {
+                      return const UnlockPurchasePage();
+                    },
+                  ),
+                  GoRoute(
+                    path: 'code',
+                    parentNavigatorKey: rootNavigatorKey,
+                    builder: (BuildContext context, GoRouterState state) {
+                      return VerificationCodePage(
+                        email: state.uri.queryParameters['email'] ?? '',
+                        purpose:
+                            state.uri.queryParameters['purpose'] ?? 'login',
+                      );
                     },
                   ),
                 ],

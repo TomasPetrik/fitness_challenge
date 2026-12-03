@@ -769,6 +769,38 @@
   "paywallContinue": "Continue",
   "paywallSkip": "Skip",
   "paywallClose": "Close",
+  "accountSection": "Account",
+  "signIn": "Sign in",
+  "createAccount": "Create account",
+  "alreadyPurchased": "I already purchased a training program",
+  "unlockPurchase": "Unlock my purchase",
+  "unlockPurchaseBody": "Already have a Vorkaut training plan? Unlock your purchases using your email address.",
+  "email": "Email",
+  "password": "Password",
+  "passwordHint": "Use at least 10 characters.",
+  "forgotPassword": "Forgot password",
+  "sendReset": "Send reset link",
+  "resetSent": "If an account exists for this email, a reset link is on its way.",
+  "verificationCode": "Verification code",
+  "pasteCode": "Paste code",
+  "resendCode": "Send a new code",
+  "resendIn": "New code in {seconds} s",
+  "@resendIn": {
+    "placeholders": {
+      "seconds": {"type": "int"}
+    }
+  },
+  "wrongCode": "That email, password, or code was not accepted.",
+  "expiredCode": "That code has expired.",
+  "tooManyAttempts": "Too many attempts. Request a new code.",
+  "rateLimited": "Too many requests. Wait a moment.",
+  "linkConflict": "This email is already linked to another account.",
+  "authUnavailable": "Sign-in is not available right now.",
+  "invalidAuth": "Check the email and use a password of at least 10 characters.",
+  "premiumOn": "Premium is on",
+  "premiumOff": "Premium is off",
+  "noPrograms": "No purchased programs yet",
+  "signOut": "Sign out",
   "@detailZoneRange": {
     "placeholders": {
       "zone": {"type": "int"},

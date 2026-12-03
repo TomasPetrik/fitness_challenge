@@ -1325,4 +1325,89 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get paywallClose => 'Закрыть';
+
+  @override
+  String get accountSection => 'Аккаунт';
+
+  @override
+  String get signIn => 'Войти';
+
+  @override
+  String get createAccount => 'Создать аккаунт';
+
+  @override
+  String get alreadyPurchased => 'У меня уже есть тренировочный план';
+
+  @override
+  String get unlockPurchase => 'Открыть покупку';
+
+  @override
+  String get unlockPurchaseBody =>
+      'Уже есть план Vorkaut? Открой покупки по email, которым платил.';
+
+  @override
+  String get email => 'Эл. почта';
+
+  @override
+  String get password => 'Пароль';
+
+  @override
+  String get passwordHint => 'Не меньше 10 символов.';
+
+  @override
+  String get forgotPassword => 'Забыли пароль';
+
+  @override
+  String get sendReset => 'Отправить ссылку';
+
+  @override
+  String get resetSent =>
+      'Если аккаунт с этим адресом есть, ссылка для нового пароля уже в пути.';
+
+  @override
+  String get verificationCode => 'Код подтверждения';
+
+  @override
+  String get pasteCode => 'Вставить код';
+
+  @override
+  String get resendCode => 'Отправить новый код';
+
+  @override
+  String resendIn(int seconds) {
+    return 'Новый код через $seconds с';
+  }
+
+  @override
+  String get wrongCode => 'Почта, пароль или код не подошли.';
+
+  @override
+  String get expiredCode => 'Срок кода истёк.';
+
+  @override
+  String get tooManyAttempts => 'Слишком много попыток. Запроси новый код.';
+
+  @override
+  String get rateLimited => 'Слишком много запросов. Подожди немного.';
+
+  @override
+  String get linkConflict => 'Этот адрес уже связан с другим аккаунтом.';
+
+  @override
+  String get authUnavailable => 'Вход сейчас недоступен.';
+
+  @override
+  String get invalidAuth => 'Проверь почту и пароль не короче 10 символов.';
+
+  @override
+  String get premiumOn => 'Premium включён';
+
+  @override
+  String get premiumOff => 'Premium выключен';
+
+  @override
+  String get noPrograms => 'Купленных программ пока нет';
+
+  @override
+  String get signOut => 'Выйти';
 }

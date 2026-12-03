@@ -23,9 +23,7 @@ abstract class FitnessRestClient {
   });
 
   @POST('/api/v1/trainings')
-  Future<dynamic> uploadTrainings(
-    @Body() Map<String, dynamic> body,
-  );
+  Future<dynamic> uploadTrainings(@Body() Map<String, dynamic> body);
 
   @GET('/api/v1/profile')
   Future<dynamic> profile();
@@ -37,15 +35,11 @@ abstract class FitnessRestClient {
   Future<dynamic> settings();
 
   @PUT('/api/v1/settings')
-  Future<dynamic> uploadSettings(
-    @Body() Map<String, dynamic> body,
-  );
+  Future<dynamic> uploadSettings(@Body() Map<String, dynamic> body);
 
   @GET('/api/v1/training-plans')
   Future<dynamic> trainingPlans();
 
   @PUT('/api/v1/training-plans')
-  Future<dynamic> uploadTrainingPlans(
-    @Body() Map<String, dynamic> body,
-  );
+  Future<dynamic> uploadTrainingPlans(@Body() Map<String, dynamic> body);
 }

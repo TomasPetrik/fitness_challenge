@@ -2435,6 +2435,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Close'**
   String get paywallClose;
+
+  /// No description provided for @accountSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get accountSection;
+
+  /// No description provided for @signIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signIn;
+
+  /// No description provided for @createAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get createAccount;
+
+  /// No description provided for @alreadyPurchased.
+  ///
+  /// In en, this message translates to:
+  /// **'I already purchased a training program'**
+  String get alreadyPurchased;
+
+  /// No description provided for @unlockPurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock my purchase'**
+  String get unlockPurchase;
+
+  /// No description provided for @unlockPurchaseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have a Vorkaut training plan? Unlock your purchases using your email address.'**
+  String get unlockPurchaseBody;
+
+  /// No description provided for @email.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get email;
+
+  /// No description provided for @password.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get password;
+
+  /// No description provided for @passwordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 10 characters.'**
+  String get passwordHint;
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password'**
+  String get forgotPassword;
+
+  /// No description provided for @sendReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Send reset link'**
+  String get sendReset;
+
+  /// No description provided for @resetSent.
+  ///
+  /// In en, this message translates to:
+  /// **'If an account exists for this email, a reset link is on its way.'**
+  String get resetSent;
+
+  /// No description provided for @verificationCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification code'**
+  String get verificationCode;
+
+  /// No description provided for @pasteCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste code'**
+  String get pasteCode;
+
+  /// No description provided for @resendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new code'**
+  String get resendCode;
+
+  /// No description provided for @resendIn.
+  ///
+  /// In en, this message translates to:
+  /// **'New code in {seconds} s'**
+  String resendIn(int seconds);
+
+  /// No description provided for @wrongCode.
+  ///
+  /// In en, this message translates to:
+  /// **'That email, password, or code was not accepted.'**
+  String get wrongCode;
+
+  /// No description provided for @expiredCode.
+  ///
+  /// In en, this message translates to:
+  /// **'That code has expired.'**
+  String get expiredCode;
+
+  /// No description provided for @tooManyAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Request a new code.'**
+  String get tooManyAttempts;
+
+  /// No description provided for @rateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many requests. Wait a moment.'**
+  String get rateLimited;
+
+  /// No description provided for @linkConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This email is already linked to another account.'**
+  String get linkConflict;
+
+  /// No description provided for @authUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in is not available right now.'**
+  String get authUnavailable;
+
+  /// No description provided for @invalidAuth.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the email and use a password of at least 10 characters.'**
+  String get invalidAuth;
+
+  /// No description provided for @premiumOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium is on'**
+  String get premiumOn;
+
+  /// No description provided for @premiumOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium is off'**
+  String get premiumOff;
+
+  /// No description provided for @noPrograms.
+  ///
+  /// In en, this message translates to:
+  /// **'No purchased programs yet'**
+  String get noPrograms;
+
+  /// No description provided for @signOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get signOut;
 }
 
 class _AppLocalizationsDelegate

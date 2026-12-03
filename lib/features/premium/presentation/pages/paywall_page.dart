@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fitness_challenge/app/theme/app_theme.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 /// Which price is highlighted. Selection stays on this screen.
 enum PaywallPlan { monthly, yearly, lifetime }
@@ -124,6 +125,10 @@ class _PaywallPageState extends State<PaywallPage>
                     children: <Widget>[
                       child!,
                       const SizedBox(height: 4),
+                      TextButton(
+                        onPressed: () => context.push('/settings/unlock'),
+                        child: Text(l10n.unlockPurchase.toUpperCase()),
+                      ),
                       _SkipLabel(enabled: _canClose, onPressed: _close),
                     ],
                   ),

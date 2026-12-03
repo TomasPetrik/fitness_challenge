@@ -309,16 +309,16 @@ Ručne: nič. Kľúče, DNS ani konzola sa nemenia.
 
 Vstupom ostáva nástenka. Registrácia a prihlásenie e-mailom a heslom sú dostupné vo voľnom aj v premium režime. Obnova hesla príde z `verification@vorkaut.com`.
 
-- [ ] Obrazovky registrácie, prihlásenia a zabudnutého hesla.
-- [ ] V nastaveniach otvoriť „I already purchased a training program“.
-- [ ] Obrazovka e-mailu, potom obrazovka šesťciferného kódu s vložením zo schránky, odpočtom pred opätovným odoslaním a chybovými stavmi z API.
-- [ ] Uložiť prístupový aj obnovovací token do Flutter Secure Storage.
-- [ ] Retrofit klient prihlásenia pre cesty `/api/v1/auth`.
-- [ ] Interceptor obnovenia, ktorý pustí naraz len jedno obnovenie a potom zopakuje pôvodnú požiadavku.
-- [ ] Neúspešné obnovenie zmaže reláciu používateľa a token zariadenia nechá na mieste, takže telefón sa vráti do voľnej appky.
-- [ ] Po prihlásení načítať používateľa a oprávnenia.
-- [ ] Ten istý e-mail na ďalšom telefóne otvorí druhú reláciu a načíta to isté premium a tie isté programy. Odhlásenie na jednom telefóne nechá druhý prihlásený.
-- [ ] Odhlásenie zruší reláciu na serveri pre tento telefón.
+- [x] Obrazovky registrácie, prihlásenia a zabudnutého hesla.
+- [x] V nastaveniach otvoriť „I already purchased a training program“.
+- [x] Obrazovka e-mailu, potom obrazovka šesťciferného kódu s vložením zo schránky, odpočtom pred opätovným odoslaním a chybovými stavmi z API.
+- [x] Uložiť prístupový aj obnovovací token do Flutter Secure Storage.
+- [x] Retrofit klient prihlásenia pre cesty `/api/v1/auth`.
+- [x] Interceptor obnovenia, ktorý pustí naraz len jedno obnovenie a potom zopakuje pôvodnú požiadavku.
+- [x] Neúspešné obnovenie zmaže reláciu používateľa a token zariadenia nechá na mieste, takže telefón sa vráti do voľnej appky.
+- [x] Po prihlásení načítať používateľa a oprávnenia.
+- [x] Ten istý e-mail na ďalšom telefóne otvorí druhú reláciu a načíta to isté premium a tie isté programy. Odhlásenie na jednom telefóne nechá druhý prihlásený.
+- [x] Odhlásenie zruší reláciu na serveri pre tento telefón.
 
 Scenáre:
 

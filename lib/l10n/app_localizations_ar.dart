@@ -1316,4 +1316,90 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get paywallClose => 'إغلاق';
+
+  @override
+  String get accountSection => 'الحساب';
+
+  @override
+  String get signIn => 'تسجيل الدخول';
+
+  @override
+  String get createAccount => 'إنشاء حساب';
+
+  @override
+  String get alreadyPurchased => 'لدي خطة تدريب مشتراة';
+
+  @override
+  String get unlockPurchase => 'فتح الشراء';
+
+  @override
+  String get unlockPurchaseBody =>
+      'هل لديك خطة Vorkaut؟ افتح مشترياتك بالبريد الذي دفعت به.';
+
+  @override
+  String get email => 'البريد';
+
+  @override
+  String get password => 'كلمة المرور';
+
+  @override
+  String get passwordHint => 'عشرة أحرف على الأقل.';
+
+  @override
+  String get forgotPassword => 'نسيت كلمة المرور';
+
+  @override
+  String get sendReset => 'إرسال الرابط';
+
+  @override
+  String get resetSent =>
+      'إذا كان لهذا البريد حساب، فرابط كلمة المرور الجديدة في الطريق.';
+
+  @override
+  String get verificationCode => 'رمز التحقق';
+
+  @override
+  String get pasteCode => 'لصق الرمز';
+
+  @override
+  String get resendCode => 'إرسال رمز جديد';
+
+  @override
+  String resendIn(int seconds) {
+    return 'رمز جديد خلال $seconds ث';
+  }
+
+  @override
+  String get wrongCode => 'البريد أو كلمة المرور أو الرمز غير صحيح.';
+
+  @override
+  String get expiredCode => 'انتهت صلاحية الرمز.';
+
+  @override
+  String get tooManyAttempts => 'محاولات كثيرة. اطلب رمزاً جديداً.';
+
+  @override
+  String get rateLimited => 'طلبات كثيرة. انتظر قليلاً.';
+
+  @override
+  String get linkConflict => 'هذا البريد مرتبط بحساب آخر.';
+
+  @override
+  String get authUnavailable => 'تسجيل الدخول غير متاح الآن.';
+
+  @override
+  String get invalidAuth =>
+      'تحقق من البريد واستخدم كلمة مرور من 10 أحرف على الأقل.';
+
+  @override
+  String get premiumOn => 'بريميوم مفعّل';
+
+  @override
+  String get premiumOff => 'بريميوم غير مفعّل';
+
+  @override
+  String get noPrograms => 'لا برامج مشتراة بعد';
+
+  @override
+  String get signOut => 'تسجيل الخروج';
 }

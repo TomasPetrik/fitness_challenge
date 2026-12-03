@@ -1325,4 +1325,89 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get paywallClose => 'Zavrieť';
+
+  @override
+  String get accountSection => 'Účet';
+
+  @override
+  String get signIn => 'Prihlásiť sa';
+
+  @override
+  String get createAccount => 'Vytvoriť účet';
+
+  @override
+  String get alreadyPurchased => 'Už mám kúpený tréningový plán';
+
+  @override
+  String get unlockPurchase => 'Odomknúť nákup';
+
+  @override
+  String get unlockPurchaseBody =>
+      'Máš už tréningový plán Vorkaut? Odomkni nákupy e-mailom, ktorým si platil.';
+
+  @override
+  String get email => 'E-mail';
+
+  @override
+  String get password => 'Heslo';
+
+  @override
+  String get passwordHint => 'Aspoň 10 znakov.';
+
+  @override
+  String get forgotPassword => 'Zabudnuté heslo';
+
+  @override
+  String get sendReset => 'Poslať odkaz';
+
+  @override
+  String get resetSent =>
+      'Ak k tomuto e-mailu účet existuje, odkaz na nové heslo je na ceste.';
+
+  @override
+  String get verificationCode => 'Overovací kód';
+
+  @override
+  String get pasteCode => 'Vložiť kód';
+
+  @override
+  String get resendCode => 'Poslať nový kód';
+
+  @override
+  String resendIn(int seconds) {
+    return 'Nový kód o $seconds s';
+  }
+
+  @override
+  String get wrongCode => 'E-mail, heslo alebo kód nesedí.';
+
+  @override
+  String get expiredCode => 'Kód vypršal.';
+
+  @override
+  String get tooManyAttempts => 'Priveľa pokusov. Požiadaj o nový kód.';
+
+  @override
+  String get rateLimited => 'Priveľa žiadostí. Chvíľu počkaj.';
+
+  @override
+  String get linkConflict => 'Tento e-mail je už prepojený s iným účtom.';
+
+  @override
+  String get authUnavailable => 'Prihlásenie teraz nie je dostupné.';
+
+  @override
+  String get invalidAuth => 'Skontroluj e-mail a heslo s aspoň 10 znakmi.';
+
+  @override
+  String get premiumOn => 'Premium je zapnuté';
+
+  @override
+  String get premiumOff => 'Premium je vypnuté';
+
+  @override
+  String get noPrograms => 'Zatiaľ žiadny zakúpený program';
+
+  @override
+  String get signOut => 'Odhlásiť sa';
 }

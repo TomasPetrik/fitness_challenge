@@ -6,6 +6,7 @@ import 'package:fitness_challenge/app/theme/theme_mode_controller.dart';
 import 'package:fitness_challenge/app/units/measurement_system.dart';
 import 'package:fitness_challenge/app/units/measurement_system_controller.dart';
 import 'package:fitness_challenge/core/config/app_config.dart';
+import 'package:fitness_challenge/features/account/presentation/account_pages.dart';
 import 'package:fitness_challenge/features/device/device_providers.dart';
 import 'package:fitness_challenge/features/device/presentation/widgets/language_setting.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/data/saved_straps_store.dart';
@@ -69,6 +70,8 @@ class DevicePage extends ConsumerWidget {
           ],
           _SectionTitle(l10n.connectedDevices),
           const _SavedStraps(),
+          _SectionTitle(l10n.accountSection),
+          const AccountSection(),
           _SectionTitle(l10n.appearance),
           Padding(
             padding: _inset.add(const EdgeInsets.only(top: _sectionGap)),

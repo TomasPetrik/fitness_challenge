@@ -1327,4 +1327,90 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paywallClose => 'Close';
+
+  @override
+  String get accountSection => 'Account';
+
+  @override
+  String get signIn => 'Sign in';
+
+  @override
+  String get createAccount => 'Create account';
+
+  @override
+  String get alreadyPurchased => 'I already purchased a training program';
+
+  @override
+  String get unlockPurchase => 'Unlock my purchase';
+
+  @override
+  String get unlockPurchaseBody =>
+      'Already have a Vorkaut training plan? Unlock your purchases using your email address.';
+
+  @override
+  String get email => 'Email';
+
+  @override
+  String get password => 'Password';
+
+  @override
+  String get passwordHint => 'Use at least 10 characters.';
+
+  @override
+  String get forgotPassword => 'Forgot password';
+
+  @override
+  String get sendReset => 'Send reset link';
+
+  @override
+  String get resetSent =>
+      'If an account exists for this email, a reset link is on its way.';
+
+  @override
+  String get verificationCode => 'Verification code';
+
+  @override
+  String get pasteCode => 'Paste code';
+
+  @override
+  String get resendCode => 'Send a new code';
+
+  @override
+  String resendIn(int seconds) {
+    return 'New code in $seconds s';
+  }
+
+  @override
+  String get wrongCode => 'That email, password, or code was not accepted.';
+
+  @override
+  String get expiredCode => 'That code has expired.';
+
+  @override
+  String get tooManyAttempts => 'Too many attempts. Request a new code.';
+
+  @override
+  String get rateLimited => 'Too many requests. Wait a moment.';
+
+  @override
+  String get linkConflict => 'This email is already linked to another account.';
+
+  @override
+  String get authUnavailable => 'Sign-in is not available right now.';
+
+  @override
+  String get invalidAuth =>
+      'Check the email and use a password of at least 10 characters.';
+
+  @override
+  String get premiumOn => 'Premium is on';
+
+  @override
+  String get premiumOff => 'Premium is off';
+
+  @override
+  String get noPrograms => 'No purchased programs yet';
+
+  @override
+  String get signOut => 'Sign out';
 }

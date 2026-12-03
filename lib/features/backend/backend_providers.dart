@@ -7,6 +7,7 @@ import 'package:fitness_challenge/core/storage/secure_store.dart';
 import 'package:fitness_challenge/features/access/data/access_mode_store.dart';
 import 'package:fitness_challenge/features/access/domain/access_mode.dart';
 import 'package:fitness_challenge/features/access/presentation/access_preview_controller.dart';
+import 'package:fitness_challenge/features/account/account_providers.dart';
 import 'package:fitness_challenge/features/app_update/data/update_policy_store.dart';
 import 'package:fitness_challenge/features/app_update/domain/update_policy.dart';
 import 'package:fitness_challenge/features/app_update/presentation/app_update_controller.dart';
@@ -28,7 +29,7 @@ final accessModeStoreProvider = Provider<AccessModeStore>((Ref ref) {
 });
 
 final fitnessApiProvider = Provider<FitnessApi>((Ref ref) {
-  final SecureStore store = SecureStore();
+  final SecureStore store = ref.watch(secureStoreProvider);
   final dio = createApiDio(
     baseUrl: AppConfig.current.apiBaseUrl,
     secureStore: store,
