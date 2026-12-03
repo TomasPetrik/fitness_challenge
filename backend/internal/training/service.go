@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"time"
 
@@ -97,6 +98,20 @@ func (s *Service) Save(ctx context.Context, deviceID, accountID string, records 
 	for _, record := range records {
 		if err := validate(record); err != nil {
 			return 0, err
+		}
+		// The phone re-uploads local deletions. Inserting one that is no
+		// longer stored would bring a removed training back as deleted.
+		if record.Deleted {
+			var existing string
+			err := tx.QueryRowContext(ctx, `
+				SELECT id FROM trainings WHERE device_id = ? AND client_id = ?`,
+				deviceID, record.ClientID).Scan(&existing)
+			if errors.Is(err, sql.ErrNoRows) {
+				continue
+			}
+			if err != nil {
+				return 0, err
+			}
 		}
 		payload, avg, maxBPM, err := summarize(record.Samples)
 		if err != nil {
