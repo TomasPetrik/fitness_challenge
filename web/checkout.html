@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html class="dark" lang="sk">
+<head>
+<link rel="icon" href="/favicon.ico?v=2">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<meta charset="utf-8">
+<title>Pokladňa</title>
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css?v=11">
+</head>
+<body class="bg-surface font-body-md text-on-surface antialiased">
+<header class="w-full bg-surface-container-lowest border-b border-outline-variant/30">
+<div class="w-full max-w-7xl mx-auto px-space-lg lg:px-margin h-20 flex items-center">
+<a class="flex items-center gap-space-md" href="/">
+<img alt="" class="h-12 w-auto object-contain" src="/logo-v1.png">
+<span class="font-headline-sm text-headline-sm uppercase tracking-wider text-on-surface">Tréningové plány</span>
+</a>
+</div>
+</header>
+<main class="w-full min-h-[60vh] bg-surface">
+<div class="w-full max-w-3xl mx-auto px-space-lg lg:px-margin py-space-xl flex flex-col gap-space-md">
+<a class="font-label-caps text-label-caps uppercase tracking-widest text-primary" href="/">Späť</a>
+<h1 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg uppercase text-on-surface">Pokladňa</h1>
+<p class="font-body-md text-body-md text-on-surface-variant">Cena je z katalógu. Táto stránka platbu nepotvrdí a prístup neudeľuje. Po odoslaní pokračuješ na GoPay.</p>
+<p id="catalog-status" class="font-body-md text-body-md text-on-surface-variant">Načítavam zverejnené programy.</p>
+<form id="checkout" class="hidden flex-col gap-space-lg" method="post" action="/api/v1/payments/gopay/create">
+<fieldset class="flex flex-col gap-space-sm">
+<legend class="font-label-caps text-label-caps uppercase tracking-widest text-on-surface-variant">Program</legend>
+<div id="products" class="flex flex-col gap-space-sm"></div>
+</fieldset>
+<label class="flex flex-col gap-space-xs" for="email">
+<span class="font-label-caps text-label-caps uppercase tracking-widest text-on-surface-variant">E-mail</span>
+<input id="email" name="email" type="email" autocomplete="email" required maxlength="255" class="w-full bg-surface-container-high border border-outline-variant/40 rounded px-space-md py-space-sm text-on-surface" placeholder="jan@gmail.com">
+</label>
+<label class="flex items-start gap-space-sm" for="consent">
+<input id="consent" name="consent" type="checkbox" required class="mt-1">
+<span>Žiadam, aby mi predávajúci dodal digitálny obsah pred uplynutím lehoty na odstúpenie od zmluvy. Beriem na vedomie, že dodaním strácam právo od zmluvy odstúpiť.</span>
+</label>
+<p class="font-body-md text-body-md text-on-surface-variant">Predávajúci je Petrik IT Solutions s. r. o., Ladislava Dérera 4, 831 01 Bratislava – mestská časť Nové Mesto. Pred platbou si prečítaj <a class="text-primary" href="/terms.html">obchodné podmienky</a>, <a class="text-primary" href="/privacy.html">ochranu údajov</a> a <a class="text-primary" href="/withdrawal.html">odstúpenie od zmluvy</a>.</p>
+<button type="submit" class="inline-flex items-center justify-center bg-primary-container text-on-primary font-label-caps text-label-caps uppercase px-space-xl py-space-md rounded shadow-[0_0_24px_rgba(245,158,11,0.35)] hover:bg-primary transition-all duration-300">Pokračovať na GoPay</button>
+<p id="pay-status" class="font-body-md text-body-md text-on-surface" role="status"></p>
+</form>
+</div>
+</main>
+<footer class="w-full border-t border-outline-variant/30 bg-surface-container-lowest">
+<div class="w-full max-w-7xl mx-auto px-space-lg lg:px-margin py-space-xl">
+<nav class="flex flex-wrap items-center gap-x-space-lg gap-y-space-sm">
+<a class="font-label-caps text-label-caps uppercase tracking-widest text-on-surface-variant hover:text-on-surface transition-colors" href="/#plany">Plány</a>
+<a class="font-label-caps text-label-caps uppercase tracking-widest text-on-surface-variant hover:text-on-surface transition-colors" href="/terms.html">Obchodné podmienky</a>
+<a class="font-label-caps text-label-caps uppercase tracking-widest text-on-surface-variant hover:text-on-surface transition-colors" href="/privacy.html">Ochrana údajov</a>
+<a class="font-label-caps text-label-caps uppercase tracking-widest text-on-surface-variant hover:text-on-surface transition-colors" href="/withdrawal.html">Odstúpenie od zmluvy</a>
+</nav>
+</div>
+</footer>
+<script>
+const catalogStatus = document.getElementById("catalog-status");
+const form = document.getElementById("checkout");
+const products = document.getElementById("products");
+const payStatus = document.getElementById("pay-status");
+
+function money(product) {
+  return product.currency === "EUR" ? product.price + " €" : product.price + " " + product.currency;
+}
+
+function showProducts(list) {
+  const wanted = new URLSearchParams(location.search).get("product");
+  const known = list.some(function (product) { return product.id === wanted; });
+  list.forEach(function (product, index) {
+    const label = document.createElement("label");
+    label.className = "flex items-start gap-space-sm bg-surface-container-low rounded p-space-md";
+    const input = document.createElement("input");
+    input.type = "radio";
+    input.name = "product_id";
+    input.value = product.id;
+    input.required = true;
+    input.className = "mt-1";
+    input.checked = product.id === wanted || (!known && index === 0);
+    const text = document.createElement("span");
+    text.className = "flex flex-col gap-space-xs";
+    const title = document.createElement("span");
+    title.className = "font-headline-sm text-headline-sm uppercase";
+    title.textContent = product.name + " — " + money(product);
+    text.appendChild(title);
+    if (product.description) {
+      const description = document.createElement("span");
+      description.className = "text-on-surface-variant";
+      description.textContent = product.description;
+      text.appendChild(description);
+    }
+    if (product.includes_premium) {
+      const premium = document.createElement("span");
+      premium.className = "text-on-surface-variant";
+      premium.textContent = "Po zaplatení a overení tohto e-mailu v appke obsahuje aj premium.";
+      text.appendChild(premium);
+    }
+    label.appendChild(input);
+    label.appendChild(text);
+    products.appendChild(label);
+  });
+  catalogStatus.hidden = true;
+  form.classList.remove("hidden");
+  form.classList.add("flex");
+}
+
+fetch("/api/v1/products")
+  .then(function (response) {
+    if (!response.ok) throw new Error("catalog");
+    return response.json();
+  })
+  .then(function (body) {
+    const list = body.products || [];
+    if (!list.length) {
+      catalogStatus.textContent = "Zverejnený program zatiaľ nie je. Skrytý program sa kúpiť nedá.";
+      return;
+    }
+    showProducts(list);
+  })
+  .catch(function () {
+    catalogStatus.textContent = "Programy sa nepodarilo načítať. Objednávka nevznikla.";
+  });
+
+form.addEventListener("submit", function (event) {
+  event.preventDefault();
+  payStatus.textContent = "";
+  const button = form.querySelector("button");
+  button.disabled = true;
+  const data = new FormData(form);
+  fetch("/api/v1/payments/gopay/create", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Accept": "application/json" },
+    body: JSON.stringify({
+      product_id: data.get("product_id"),
+      customer_email: String(data.get("email") || "").trim(),
+      return_url: "https://vorkaut.com/payment/success.html"
+    })
+  })
+    .then(function (response) {
+      return response.json().catch(function () { return {}; }).then(function (body) {
+        return { response: response, body: body };
+      });
+    })
+    .then(function (result) {
+      const redirect = result.body && result.body.redirect_url;
+      if (result.response.status === 201 && typeof redirect === "string" && redirect.indexOf("https://") === 0) {
+        location.assign(redirect);
+        return;
+      }
+      if (result.response.status === 503) {
+        payStatus.textContent = "GoPay ešte nie je zapnutý. Platba nevznikla a prístup sa neudeľuje.";
+      } else if (result.response.status === 400) {
+        payStatus.textContent = "Tento program sa kúpiť nedá alebo e-mail nesedí. Skrytý program pokladňa nepredá.";
+      } else {
+        payStatus.textContent = "Platbu sa nepodarilo otvoriť. Nič sa neodomklo.";
+      }
+      button.disabled = false;
+    })
+    .catch(function () {
+      payStatus.textContent = "Spojenie zlyhalo. Nič sa neodomklo.";
+      button.disabled = false;
+    });
+});
+</script>
+</body>
+</html>

@@ -269,10 +269,10 @@ Po úprave súboru reštartovať `fch-api-prod`. Skúšku zaplatiť kartou zo sk
 
 Statická stránka platbu začne. O úspechu platby nerozhoduje.
 
-- [ ] Krok pokladne na `vorkaut.com`: vybrať aktívny program, zadať e-mail a pokračovať na GoPay.
-- [ ] Stránka ukáže cenu, ktorú vráti `GET /api/v1/products`.
-- [ ] Stránky úspechu a neúspechu vysvetlia ďalší krok: stiahnuť appku a overiť ten istý e-mail.
-- [ ] Právne stránky ostávajú prepojené pred prvou ostrou platbou. Texty sú na `/obchodne-podmienky.html`, `/ochrana-udajov.html` a `/odstupenie-od-zmluvy.html`. Predávajúci je Petrik IT Solutions s. r. o.
+- [x] Krok pokladne na `vorkaut.com`: vybrať aktívny program, zadať e-mail a pokračovať na GoPay.
+- [x] Stránka ukáže cenu, ktorú vráti `GET /api/v1/products`.
+- [x] Stránky úspechu a neúspechu vysvetlia ďalší krok: stiahnuť appku a overiť ten istý e-mail.
+- [x] Právne stránky ostávajú prepojené pred prvou ostrou platbou. Texty sú na `/terms.html`, `/privacy.html` a `/withdrawal.html`. Predávajúci je Petrik IT Solutions s. r. o.
 
 Scenáre:
 
