@@ -68,6 +68,7 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
     super.key,
   }) : darkTitle = null,
        lightPageTitle = null,
+       subtitle = null,
        actions = null,
        onBack = null,
        onProfile = null,
@@ -77,6 +78,7 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
   const GlassAppBar.page({
     required this.darkTitle,
     String? lightTitle,
+    this.subtitle,
     this.actions,
     this.onProfile,
     this.onBack,
@@ -110,6 +112,9 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
   /// Pushed-screen title in daylight. Falls back to [darkTitle].
   final String? lightPageTitle;
 
+  /// Short line under a pushed title, such as the training date.
+  final String? subtitle;
+
   final List<Widget>? actions;
 
   /// Replaces the default jump to Settings. Session screens confirm first.
@@ -140,6 +145,7 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
     } else {
       title = _PageTitle(
         label: night ? darkTitle! : (lightPageTitle ?? darkTitle!),
+        subtitle: subtitle,
         showCrest: showCrest,
       );
     }
@@ -223,22 +229,47 @@ class _Wordmark extends StatelessWidget {
 }
 
 class _PageTitle extends StatelessWidget {
-  const _PageTitle({required this.label, required this.showCrest});
+  const _PageTitle({
+    required this.label,
+    required this.showCrest,
+    this.subtitle,
+  });
 
   final String label;
+  final String? subtitle;
   final bool showCrest;
 
   @override
   Widget build(BuildContext context) {
+    final AppPalette palette = AppPalette.of(context);
+    final String? line = subtitle;
     return Row(
       children: <Widget>[
         if (showCrest) ...<Widget>[const _Crest(), const SizedBox(width: 8)],
         Expanded(
-          child: Text(
-            label.toUpperCase(),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: _headline(AppPalette.of(context).onSurface),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                label.toUpperCase(),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: _headline(palette.onSurface),
+              ),
+              if (line != null)
+                Text(
+                  line,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: AppFonts.body,
+                    fontSize: 12,
+                    height: 16 / 12,
+                    color: palette.onSurfaceVariant,
+                  ),
+                ),
+            ],
           ),
         ),
       ],

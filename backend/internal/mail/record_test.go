@@ -30,8 +30,11 @@ func TestRecordingSenderOmitsSecrets(t *testing.T) {
 	if err := sender.Send(context.Background(), msg); err != nil {
 		t.Fatal(err)
 	}
-	if box.last.Body != "" || strings.Contains(box.last.Error, "654321") || strings.Contains(box.last.Subject, "654321") {
+	if strings.Contains(box.last.Body, "654321") || strings.Contains(box.last.Error, "654321") || strings.Contains(box.last.Subject, "654321") {
 		t.Fatalf("verification secret stored: %+v", box.last)
+	}
+	if !strings.Contains(box.last.Body, "••••••") || !strings.Contains(box.last.Body, "Your verification code") {
+		t.Fatalf("verification layout missing: %s", box.last.Body)
 	}
 	if box.last.Kind != KindVerification || box.last.Status != "sent" || box.last.Recipient != "jan@gmail.com" {
 		t.Fatalf("delivery: %+v", box.last)
@@ -42,7 +45,7 @@ func TestRecordingSenderOmitsSecrets(t *testing.T) {
 	if err := sender.Send(context.Background(), reset); err != nil {
 		t.Fatal(err)
 	}
-	if box.last.Body != "" || strings.Contains(box.last.Subject, "secret-token") {
+	if strings.Contains(box.last.Body, "secret-token") || strings.Contains(box.last.Subject, "secret-token") {
 		t.Fatalf("reset link stored: %+v", box.last)
 	}
 
@@ -67,6 +70,19 @@ func TestRecordingSenderKeepsFailure(t *testing.T) {
 	}
 	if box.last.Status != "failed" || !strings.Contains(box.last.Error, "422") {
 		t.Fatalf("failure not stored: %+v", box.last)
+	}
+}
+
+func TestVerificationHTMLShowsTheCode(t *testing.T) {
+	msg := VerificationCode(PreviewCode, 5)
+	if !strings.Contains(msg.HTML, PreviewCode) {
+		t.Fatal("preview html missing the sample code")
+	}
+	if strings.Contains(msg.ArchiveHTML, PreviewCode) {
+		t.Fatal("archive kept the sample code")
+	}
+	if !strings.Contains(msg.HTML, "VORKAUT") || !strings.Contains(msg.HTML, "#F59E0B") {
+		t.Fatal(msg.HTML)
 	}
 }
 

@@ -20,8 +20,9 @@ type Recorder interface {
 	RecordEmail(ctx context.Context, delivery Delivery) error
 }
 
-// RecordingSender writes one row for every attempt. Verification codes and
-// password-reset links stay out of that row.
+// RecordingSender writes one row for every attempt. The stored HTML keeps the
+// layout. A verification code and a password-reset link are replaced before
+// the row is written.
 type RecordingSender struct {
 	Next     Sender
 	Record   Recorder
@@ -44,9 +45,7 @@ func (s RecordingSender) Send(ctx context.Context, msg Message) error {
 		delivery.Status = "failed"
 		delivery.Error = clip(err.Error(), 500)
 	}
-	if storesBody(msg.Kind) {
-		delivery.Body = clip(msg.Text, 8000)
-	}
+	delivery.Body = clip(storedHTML(msg), 60000)
 	_ = s.Record.RecordEmail(context.WithoutCancel(ctx), delivery)
 	return err
 }
@@ -58,8 +57,17 @@ func kindOr(kind string) string {
 	return kind
 }
 
-func storesBody(kind string) bool {
-	return kind == KindManual
+func storedHTML(msg Message) string {
+	if msg.Kind == KindVerification || msg.Kind == KindPasswordReset {
+		return msg.ArchiveHTML
+	}
+	if msg.ArchiveHTML != "" {
+		return msg.ArchiveHTML
+	}
+	if msg.HTML != "" {
+		return msg.HTML
+	}
+	return msg.Text
 }
 
 func clip(value string, max int) string {

@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:fitness_challenge/app/app_orientation.dart';
 import 'package:fitness_challenge/app/theme/app_theme.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
@@ -232,37 +235,159 @@ class StrengthVolumeChart extends ConsumerWidget {
   }
 }
 
-class _VolumeCurves extends StatelessWidget {
+class _VolumeCurves extends StatefulWidget {
   const _VolumeCurves({
     required this.palette,
     required this.hint,
     required this.bars,
     required this.previous,
+    this.expanded = false,
+    this.initialIndex = 0,
   });
 
   final AppPalette palette;
   final String hint;
   final List<EmomOutputBar> bars;
   final List<double?> previous;
+  final bool expanded;
+  final int initialIndex;
 
   static const double _plotHeight = 148;
 
   @override
+  State<_VolumeCurves> createState() => _VolumeCurvesState();
+}
+
+class _VolumeCurvesState extends State<_VolumeCurves> {
+  late int _index;
+
+  @override
+  void initState() {
+    super.initState();
+    _index = _clamp(widget.initialIndex);
+  }
+
+  int _clamp(int index) {
+    if (widget.bars.isEmpty) {
+      return 0;
+    }
+    return index.clamp(0, widget.bars.length - 1);
+  }
+
+  void _seek(Offset local, Size size) {
+    final int count = widget.bars.length;
+    if (count == 0 || size.width <= 0) {
+      return;
+    }
+    var best = 0;
+    var bestDistance = double.infinity;
+    for (var index = 0; index < count; index++) {
+      final double x = (index + 0.5) / count * size.width;
+      final double distance = (local.dx - x).abs();
+      if (distance < bestDistance) {
+        best = index;
+        bestDistance = distance;
+      }
+    }
+    setState(() => _index = best);
+  }
+
+  void _openFullScreen() {
+    final int index = _clamp(_index);
+    unawaited(
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          fullscreenDialog: true,
+          builder: (BuildContext context) {
+            return _FullScreenVolume(
+              palette: widget.palette,
+              hint: widget.hint,
+              bars: widget.bars,
+              previous: widget.previous,
+              initialIndex: index,
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
-    final bool showPrevious = previous.any((double? value) => value != null);
+    final AppPalette palette = widget.palette;
+    final bool showPrevious = widget.previous.any(
+      (double? value) => value != null,
+    );
+    final int selected = _clamp(_index);
+    final Widget plot = LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final Size size = Size(constraints.maxWidth, constraints.maxHeight);
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapDown: (TapDownDetails details) {
+            _seek(details.localPosition, size);
+          },
+          onHorizontalDragStart: (DragStartDetails details) {
+            _seek(details.localPosition, size);
+          },
+          onHorizontalDragUpdate: (DragUpdateDetails details) {
+            _seek(details.localPosition, size);
+          },
+          child: CustomPaint(
+            painter: _OutputLinePainter(
+              values: <double>[
+                for (final EmomOutputBar bar in widget.bars) bar.value,
+              ],
+              previous: widget.previous,
+              baseline: palette.outline.withValues(alpha: 0.45),
+              selected: widget.bars.isEmpty ? null : selected,
+              cursor: PulseLevelChart.currentColor,
+              guide: palette.onSurface,
+            ),
+            child: const SizedBox.expand(),
+          ),
+        );
+      },
+    );
     return Column(
+      mainAxisSize: widget.expanded ? MainAxisSize.max : MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(l10n.detailOutput.toUpperCase(), style: _headline(palette)),
-        const SizedBox(height: 2),
-        Text(hint, style: _hint(palette)),
+        Row(
+          children: <Widget>[
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    l10n.detailOutput.toUpperCase(),
+                    style: _headline(palette),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(widget.hint, style: _hint(palette)),
+                ],
+              ),
+            ),
+            if (!widget.expanded)
+              IconButton(
+                tooltip: l10n.chartFullScreen,
+                onPressed: _openFullScreen,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints.tightFor(
+                  width: 40,
+                  height: 40,
+                ),
+                icon: Icon(Icons.fullscreen, color: palette.onSurface),
+              ),
+          ],
+        ),
         const SizedBox(height: 12),
         _VolumeLegend(showPrevious: showPrevious),
         const SizedBox(height: 8),
         Row(
           children: <Widget>[
-            for (final EmomOutputBar bar in bars)
+            for (final EmomOutputBar bar in widget.bars)
               Expanded(
                 child: Text(
                   _volumeText(bar.value),
@@ -272,21 +397,18 @@ class _VolumeCurves extends StatelessWidget {
               ),
           ],
         ),
-        SizedBox(
-          height: _plotHeight,
-          width: double.infinity,
-          child: CustomPaint(
-            painter: _OutputLinePainter(
-              values: <double>[for (final EmomOutputBar bar in bars) bar.value],
-              previous: previous,
-              baseline: palette.outline.withValues(alpha: 0.45),
-            ),
+        if (widget.expanded)
+          Expanded(child: plot)
+        else
+          SizedBox(
+            height: _VolumeCurves._plotHeight,
+            width: double.infinity,
+            child: plot,
           ),
-        ),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            for (final EmomOutputBar bar in bars)
+            for (final EmomOutputBar bar in widget.bars)
               Expanded(
                 child: Text(
                   bar.label.toUpperCase(),
@@ -299,6 +421,79 @@ class _VolumeCurves extends StatelessWidget {
           ],
         ),
       ],
+    );
+  }
+}
+
+class _FullScreenVolume extends StatefulWidget {
+  const _FullScreenVolume({
+    required this.palette,
+    required this.hint,
+    required this.bars,
+    required this.previous,
+    required this.initialIndex,
+  });
+
+  final AppPalette palette;
+  final String hint;
+  final List<EmomOutputBar> bars;
+  final List<double?> previous;
+  final int initialIndex;
+
+  @override
+  State<_FullScreenVolume> createState() => _FullScreenVolumeState();
+}
+
+class _FullScreenVolumeState extends State<_FullScreenVolume> {
+  @override
+  void initState() {
+    super.initState();
+    unawaited(AppOrientation.enterChart());
+  }
+
+  @override
+  void dispose() {
+    unawaited(AppOrientation.leaveChart());
+    super.dispose();
+  }
+
+  void _leave() {
+    unawaited(AppOrientation.leaveChart());
+    Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = AppPalette.of(context);
+    return Scaffold(
+      backgroundColor: palette.canvas,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 4, 4, 12),
+          child: Column(
+            children: <Widget>[
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: IconButton(
+                  tooltip: context.l10n.chartClose,
+                  onPressed: _leave,
+                  icon: Icon(Icons.close, color: palette.onSurface),
+                ),
+              ),
+              Expanded(
+                child: _VolumeCurves(
+                  palette: widget.palette,
+                  hint: widget.hint,
+                  bars: widget.bars,
+                  previous: widget.previous,
+                  expanded: true,
+                  initialIndex: widget.initialIndex,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -338,11 +533,17 @@ class _OutputLinePainter extends CustomPainter {
     required this.values,
     required this.previous,
     required this.baseline,
+    required this.selected,
+    required this.cursor,
+    required this.guide,
   });
 
   final List<double> values;
   final List<double?> previous;
   final Color baseline;
+  final int? selected;
+  final Color cursor;
+  final Color guide;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -394,6 +595,22 @@ class _OutputLinePainter extends CustomPainter {
     _curve(canvas, <Offset?>[
       for (var index = 0; index < count; index++) point(index, values[index]),
     ], PulseLevelChart.currentColor.withValues(alpha: 0.72));
+    final int? chosen = selected;
+    if (chosen != null && chosen >= 0 && chosen < count) {
+      final Offset current = point(chosen, values[chosen]);
+      canvas.drawLine(
+        Offset(current.dx, top),
+        Offset(current.dx, floor),
+        Paint()
+          ..color = guide
+          ..strokeWidth = 1.5,
+      );
+      canvas.drawCircle(
+        current,
+        4,
+        Paint()..color = cursor.withValues(alpha: 0.9),
+      );
+    }
   }
 
   void _curve(Canvas canvas, List<Offset?> points, Color color) {
@@ -422,6 +639,9 @@ class _OutputLinePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _OutputLinePainter oldDelegate) {
     if (oldDelegate.baseline != baseline ||
+        oldDelegate.cursor != cursor ||
+        oldDelegate.guide != guide ||
+        oldDelegate.selected != selected ||
         oldDelegate.values.length != values.length ||
         oldDelegate.previous.length != previous.length) {
       return true;

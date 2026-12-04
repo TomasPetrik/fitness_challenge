@@ -73,6 +73,34 @@ class _PulseLevelChartState extends State<PulseLevelChart> {
 
   bool get _hasPrevious => widget.previous.isNotEmpty;
 
+  void _seek(Offset local, Size size) {
+    if (widget.pulses.isEmpty) {
+      return;
+    }
+    final Rect plot = _Plot.of(size);
+    if (plot.width <= 0) {
+      return;
+    }
+    final int span = math.max(
+      1,
+      widget.endedAt.difference(_origin).inMicroseconds,
+    );
+    var best = 0;
+    var bestDistance = double.infinity;
+    for (var index = 0; index < widget.pulses.length; index++) {
+      final double fraction =
+          widget.pulses[index].startedAt.difference(_origin).inMicroseconds /
+          span;
+      final double x = plot.left + fraction.clamp(0.0, 1.0) * plot.width;
+      final double distance = (local.dx - x).abs();
+      if (distance < bestDistance) {
+        best = index;
+        bestDistance = distance;
+      }
+    }
+    setState(() => _index = best);
+  }
+
   BoutPulse? get _selected {
     if (widget.pulses.isEmpty) {
       return null;
@@ -108,17 +136,30 @@ class _PulseLevelChartState extends State<PulseLevelChart> {
     final BoutPulse? selected = _selected;
     final Widget plot = LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
-        return CustomPaint(
-          painter: _PulseLevelPainter(
-            pulses: widget.pulses,
-            startedAt: _origin,
-            endedAt: widget.endedAt,
-            previous: widget.previous,
-            previousStartedAt: _previousOrigin,
-            palette: palette,
-            selected: selected,
+        final Size size = Size(constraints.maxWidth, constraints.maxHeight);
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapDown: (TapDownDetails details) {
+            _seek(details.localPosition, size);
+          },
+          onHorizontalDragStart: (DragStartDetails details) {
+            _seek(details.localPosition, size);
+          },
+          onHorizontalDragUpdate: (DragUpdateDetails details) {
+            _seek(details.localPosition, size);
+          },
+          child: CustomPaint(
+            painter: _PulseLevelPainter(
+              pulses: widget.pulses,
+              startedAt: _origin,
+              endedAt: widget.endedAt,
+              previous: widget.previous,
+              previousStartedAt: _previousOrigin,
+              palette: palette,
+              selected: selected,
+            ),
+            child: const SizedBox.expand(),
           ),
-          child: const SizedBox.expand(),
         );
       },
     );
@@ -137,7 +178,16 @@ class _PulseLevelChartState extends State<PulseLevelChart> {
           previous: widget.previous,
           names: widget.exerciseNames,
         ),
-        _ComparisonLegend(showPrevious: _hasPrevious),
+        _ComparisonLegend(
+          showPrevious: _hasPrevious,
+          currentColors: <Color>[
+            for (final int exercise in _exerciseOrder(
+              widget.pulses,
+              widget.previous,
+            ))
+              exerciseCurveColor(exercise, palette.brightness),
+          ],
+        ),
         if (widget.expanded)
           Expanded(child: plot)
         else
@@ -145,15 +195,6 @@ class _PulseLevelChartState extends State<PulseLevelChart> {
             height: PulseLevelChart.height,
             width: double.infinity,
             child: plot,
-          ),
-        if (widget.pulses.length > 1)
-          Slider(
-            value: _clamp(_index).toDouble(),
-            max: (widget.pulses.length - 1).toDouble(),
-            divisions: widget.pulses.length - 1,
-            onChanged: (double value) {
-              setState(() => _index = value.round());
-            },
           ),
       ],
     );
@@ -403,35 +444,32 @@ class _PulseLevelPainter extends CustomPainter {
                 ),
         ),
     ];
-    final double strokeAlpha = pale ? 0.4 : 0.9;
-    final double fillAlpha = pale ? 0.08 : 0.18;
+    final Color gray = palette.onSurface.withValues(alpha: 0.25);
     for (var index = 0; index < marks.length - 1; index++) {
       final _Mark from = marks[index];
       final _Mark to = marks[index + 1];
-      final Color color = exerciseCurveColor(from.exercise, palette.brightness);
+      final Color color = pale
+          ? gray
+          : exerciseCurveColor(
+              from.exercise,
+              palette.brightness,
+            ).withValues(alpha: 0.9);
       final Offset? fromLower = from.lower;
       final Offset? toLower = to.lower;
-      if (fromLower != null && toLower != null) {
+      if (!pale && fromLower != null && toLower != null) {
         canvas.drawPath(
           _segmentBand(from.upper, to.upper, toLower, fromLower),
           Paint()
-            ..color = color.withValues(alpha: fillAlpha)
+            ..color = exerciseCurveColor(
+              from.exercise,
+              palette.brightness,
+            ).withValues(alpha: 0.18)
             ..style = PaintingStyle.fill,
         );
       }
-      _stroke(
-        canvas,
-        <Offset>[from.upper, to.upper],
-        color.withValues(alpha: strokeAlpha),
-        pale ? 2.4 : 2.8,
-      );
+      _stroke(canvas, <Offset>[from.upper, to.upper], color, pale ? 2.2 : 2.8);
       if (fromLower != null && toLower != null) {
-        _stroke(
-          canvas,
-          <Offset>[fromLower, toLower],
-          color.withValues(alpha: strokeAlpha),
-          pale ? 2.1 : 2.4,
-        );
+        _stroke(canvas, <Offset>[fromLower, toLower], color, pale ? 2 : 2.4);
       }
     }
   }
@@ -665,6 +703,16 @@ class _Mark {
   final Offset? lower;
 }
 
+List<int> _exerciseOrder(List<BoutPulse> pulses, List<BoutPulse> previous) {
+  final List<int> order = <int>[];
+  for (final BoutPulse pulse in <BoutPulse>[...pulses, ...previous]) {
+    if (!order.contains(pulse.exercise)) {
+      order.add(pulse.exercise);
+    }
+  }
+  return order;
+}
+
 class _ExerciseLegend extends StatelessWidget {
   const _ExerciseLegend({
     required this.pulses,
@@ -680,12 +728,7 @@ class _ExerciseLegend extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
     final AppLocalizations l10n = context.l10n;
-    final List<int> order = <int>[];
-    for (final BoutPulse pulse in <BoutPulse>[...pulses, ...previous]) {
-      if (!order.contains(pulse.exercise)) {
-        order.add(pulse.exercise);
-      }
-    }
+    final List<int> order = _exerciseOrder(pulses, previous);
     if (order.isEmpty) {
       return const SizedBox.shrink();
     }
@@ -710,9 +753,13 @@ class _ExerciseLegend extends StatelessWidget {
 }
 
 class _ComparisonLegend extends StatelessWidget {
-  const _ComparisonLegend({required this.showPrevious});
+  const _ComparisonLegend({
+    required this.showPrevious,
+    required this.currentColors,
+  });
 
   final bool showPrevious;
+  final List<Color> currentColors;
 
   @override
   Widget build(BuildContext context) {
@@ -732,6 +779,7 @@ class _ComparisonLegend extends StatelessWidget {
             ),
           _Swatch(
             color: palette.onSurface,
+            spectrum: currentColors,
             label: l10n.performanceCurrent,
             textColor: palette.onSurface,
           ),
@@ -746,20 +794,29 @@ class _Swatch extends StatelessWidget {
     required this.color,
     required this.label,
     required this.textColor,
+    this.spectrum,
   });
 
   final Color color;
+  final List<Color>? spectrum;
   final String label;
   final Color textColor;
 
   @override
   Widget build(BuildContext context) {
+    final List<Color>? colors = spectrum;
+    final List<Color> sweep = colors == null || colors.isEmpty
+        ? const <Color>[]
+        : colors.length == 1
+        ? <Color>[colors.first, colors.first]
+        : <Color>[...colors, colors.first];
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         DecoratedBox(
           decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.85),
+            color: sweep.isEmpty ? color.withValues(alpha: 0.85) : null,
+            gradient: sweep.isEmpty ? null : SweepGradient(colors: sweep),
             shape: BoxShape.circle,
           ),
           child: const SizedBox.square(dimension: 8),

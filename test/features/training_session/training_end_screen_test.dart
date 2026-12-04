@@ -29,10 +29,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('KONIEC TRÉNINGU'), findsOneWidget);
+    expect(find.text('KONIEC TRÉNINGU'), findsNothing);
     expect(find.text('DETAIL'), findsNothing);
     expect(find.text('FITNESS CHALLENGE GOLD'), findsOneWidget);
-    expect(find.text('12:04'), findsOneWidget);
+    expect(find.text('12:04'), findsNothing);
   });
 
   testWidgets('speed fit ends on the same summary', (
@@ -52,9 +52,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('END OF TRAINING'), findsOneWidget);
-    expect(find.text('SPEED FIT'), findsWidgets);
-    expect(find.text('00:48.3'), findsOneWidget);
+    expect(find.text('END OF TRAINING'), findsNothing);
+    expect(find.text('SPEED FIT'), findsOneWidget);
+    expect(find.text('00:48.3'), findsNothing);
   });
 }
 

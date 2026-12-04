@@ -80,7 +80,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('CARDIO INTERVALS'), findsOneWidget);
+    expect(find.text('CARDIO INTERVALS'), findsNothing);
     expect(find.text('REPETITIONS'), findsNothing);
     expect(find.text('HEART RATE'), findsNothing);
   });
@@ -162,7 +162,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('VOLUME'), findsOneWidget);
-    expect(find.text('DURATION'), findsOneWidget);
+    expect(find.text('DURATION'), findsNothing);
     expect(find.text('MAX HR'), findsOneWidget);
     expect(find.text('50'), findsOneWidget);
     expect(find.text('80'), findsOneWidget);

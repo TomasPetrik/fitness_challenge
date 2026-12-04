@@ -19,7 +19,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
-/// Finished-training detail. The summary and the heart-rate block are shared.
+/// Finished-training detail. The name sits in the app bar.
 /// The work block follows the kind: a named standard, recorded reps, or lifts.
 class TrainingDetailView extends ConsumerWidget {
   const TrainingDetailView({required this.training, this.footer, super.key});
@@ -74,8 +74,6 @@ class TrainingDetailView extends ConsumerWidget {
         const EdgeInsets.fromLTRB(16, 8, 16, 24),
       ),
       children: <Widget>[
-        _SummaryCard(training: training),
-        const SizedBox(height: 12),
         _MetricGrid(training: training, calories: calories),
         PerformanceCharts(training: training),
         if (output.isNotEmpty) ...<Widget>[
@@ -119,46 +117,6 @@ class TrainingDetailView extends ConsumerWidget {
   }
 }
 
-class _SummaryCard extends StatelessWidget {
-  const _SummaryCard({required this.training});
-
-  final SavedTraining training;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = AppPalette.of(context);
-    final mark = protocolMarkColor(training.kind, palette);
-    return _Card(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: mark.withValues(alpha: 0.14),
-              borderRadius: const BorderRadius.all(Radius.circular(4)),
-              border: Border.all(color: mark.withValues(alpha: 0.45)),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              child: Text(_badge(training.kind), style: _label(mark)),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            training.name.toUpperCase(),
-            style: _headline(palette.onSurface, 22),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            _meta(context, training),
-            style: _body(palette.onSurfaceVariant),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _MetricGrid extends StatelessWidget {
   const _MetricGrid({required this.training, required this.calories});
 
@@ -171,7 +129,6 @@ class _MetricGrid extends StatelessWidget {
     final l10n = context.l10n;
     final bpm = l10n.bpm;
     final tiles = <Widget>[
-      _Tile(label: l10n.detailDuration, value: _duration(training)),
       _Tile(
         label: l10n.historyAvgHeart,
         value: '${training.averageBpm ?? '--'}',
@@ -189,23 +146,12 @@ class _MetricGrid extends StatelessWidget {
         valueColor: palette.rest,
       ),
     ];
-    return Column(
+    return Row(
       children: <Widget>[
-        Row(
-          children: <Widget>[
-            Expanded(child: tiles[0]),
-            const SizedBox(width: 8),
-            Expanded(child: tiles[1]),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Row(
-          children: <Widget>[
-            Expanded(child: tiles[2]),
-            const SizedBox(width: 8),
-            Expanded(child: tiles[3]),
-          ],
-        ),
+        for (var index = 0; index < tiles.length; index++) ...<Widget>[
+          if (index > 0) const SizedBox(width: 8),
+          Expanded(child: tiles[index]),
+        ],
       ],
     );
   }
@@ -662,22 +608,6 @@ List<double>? _zoneShares(SavedTraining training, HeartRateZoneScale zones) {
   return <double>[for (final count in counts) count / total];
 }
 
-String _duration(SavedTraining training) {
-  final duration = training.duration;
-  if (training.kind == TrainingKind.speedFit) {
-    final minutes = duration.inMinutes.remainder(60).toString().padLeft(2, '0');
-    final seconds = duration.inSeconds.remainder(60).toString().padLeft(2, '0');
-    final tenths = duration.inMilliseconds.remainder(1000) ~/ 100;
-    return '$minutes:$seconds.$tenths';
-  }
-  final minutes = duration.inMinutes.remainder(60).toString().padLeft(2, '0');
-  final seconds = duration.inSeconds.remainder(60).toString().padLeft(2, '0');
-  if (duration.inHours > 0) {
-    return '${duration.inHours}:$minutes:$seconds';
-  }
-  return '$minutes:$seconds';
-}
-
 String _clock(Duration duration) {
   final hours = duration.inHours.toString().padLeft(2, '0');
   final minutes = duration.inMinutes.remainder(60).toString().padLeft(2, '0');
@@ -685,32 +615,21 @@ String _clock(Duration duration) {
   return '$hours:$minutes:$seconds';
 }
 
-String _meta(BuildContext context, SavedTraining training) {
-  final local = training.startedAt.toLocal();
-  final now = DateTime.now();
-  final today = DateTime(now.year, now.month, now.day);
-  final day = DateTime(local.year, local.month, local.day);
-  final locale = Localizations.localeOf(context).toString();
-  final clock = DateFormat.Hm(locale).format(local);
-  final when = day == today.subtract(const Duration(days: 1))
-      ? '${context.l10n.historyYesterday}, $clock'
-      : day == today
-      ? clock
-      : '${DateFormat.MMMd(locale).format(local)}, $clock';
-  return '$when · ${_duration(training)}';
-}
-
-String _badge(TrainingKind kind) {
-  return switch (kind) {
-    TrainingKind.emom => 'EMOM',
-    TrainingKind.gold => 'FC GOLD',
-    TrainingKind.silver => 'FC SILVER',
-    TrainingKind.bronze => 'FC BRONZE',
-    TrainingKind.speedFit => 'SPEED FIT',
-    TrainingKind.cardio => 'CARDIO',
-    TrainingKind.strength => 'STRENGTH',
-    TrainingKind.lightCardio => 'LIGHT CARDIO',
-  };
+/// Date and clock of a finished training, without its length.
+String trainingStartedLabel(BuildContext context, DateTime startedAt) {
+  final DateTime local = startedAt.toLocal();
+  final DateTime now = DateTime.now();
+  final DateTime today = DateTime(now.year, now.month, now.day);
+  final DateTime day = DateTime(local.year, local.month, local.day);
+  final String locale = Localizations.localeOf(context).toString();
+  final String clock = DateFormat.Hm(locale).format(local);
+  if (day == today.subtract(const Duration(days: 1))) {
+    return '${context.l10n.historyYesterday}, $clock';
+  }
+  if (day == today) {
+    return clock;
+  }
+  return '${DateFormat.MMMd(locale).format(local)}, $clock';
 }
 
 TextStyle _headline(Color color, double size) {
@@ -731,15 +650,6 @@ TextStyle _label(Color color) {
     height: 14 / 10,
     fontWeight: FontWeight.w700,
     letterSpacing: 0.6,
-    color: color,
-  );
-}
-
-TextStyle _body(Color color) {
-  return TextStyle(
-    fontFamily: AppFonts.body,
-    fontSize: 13,
-    height: 18 / 13,
     color: color,
   );
 }

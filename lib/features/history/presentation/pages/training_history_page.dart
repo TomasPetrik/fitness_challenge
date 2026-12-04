@@ -159,8 +159,11 @@ class TrainingHistoryDetailPage extends ConsumerWidget {
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: GlassAppBar.page(
-        darkTitle: l10n.appBarDetail,
-        lightTitle: l10n.appBarDetail,
+        darkTitle: saved?.name ?? l10n.appBarDetail,
+        lightTitle: saved?.name ?? l10n.appBarDetail,
+        subtitle: saved == null
+            ? null
+            : trainingStartedLabel(context, saved.startedAt),
         showCrest: false,
         showProfile: false,
         actions: <Widget>[

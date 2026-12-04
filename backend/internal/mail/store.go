@@ -27,6 +27,7 @@ type KindCount struct {
 }
 
 type Logged struct {
+	ID        string
 	Created   time.Time
 	Recipient string
 	Subject   string
@@ -103,7 +104,7 @@ func (s Store) Recent(ctx context.Context, recipient string, limit int) ([]Logge
 	}
 	recipient = strings.TrimSpace(strings.ToLower(recipient))
 	query := `
-		SELECT created_at, recipient, subject, kind, status,
+		SELECT id, created_at, recipient, subject, kind, status,
 			COALESCE(error_message, ''), provider, COALESCE(body, '')
 		FROM outbound_emails`
 	args := []any{}
@@ -121,7 +122,7 @@ func (s Store) Recent(ctx context.Context, recipient string, limit int) ([]Logge
 	var list []Logged
 	for rows.Next() {
 		var item Logged
-		if err := rows.Scan(&item.Created, &item.Recipient, &item.Subject, &item.Kind, &item.Status, &item.Error, &item.Provider, &item.Body); err != nil {
+		if err := rows.Scan(&item.ID, &item.Created, &item.Recipient, &item.Subject, &item.Kind, &item.Status, &item.Error, &item.Provider, &item.Body); err != nil {
 			return nil, err
 		}
 		list = append(list, item)

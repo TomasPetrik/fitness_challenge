@@ -14,6 +14,9 @@ const (
 )
 
 func VerificationCode(code string, minutes int) Message {
+	if minutes < 1 {
+		minutes = 5
+	}
 	text := fmt.Sprintf(`Hello,
 
 Your Vorkaut verification code is:
@@ -26,20 +29,12 @@ If you did not request this code, you can safely ignore this email.
 
 Vorkaut Team
 `, code, minutes)
-	html := fmt.Sprintf(`<!DOCTYPE html>
-<html><body style="font-family:sans-serif;line-height:1.5;color:#111">
-<p>Hello,</p>
-<p>Your Vorkaut verification code is:</p>
-<p style="font-size:32px;letter-spacing:6px;font-weight:700">%s</p>
-<p>This code expires in %d minutes.</p>
-<p>If you did not request this code, you can safely ignore this email.</p>
-<p>Vorkaut Team</p>
-</body></html>`, code, minutes)
 	return Message{
-		Kind:    KindVerification,
-		Subject: "Your Vorkaut verification code",
-		Text:    text,
-		HTML:    html,
+		Kind:        KindVerification,
+		Subject:     "Your Vorkaut verification code",
+		Text:        text,
+		HTML:        verificationHTML(code, minutes),
+		ArchiveHTML: verificationHTML("••••••", minutes),
 	}
 }
 
@@ -66,10 +61,11 @@ Vorkaut Team
 <p>Vorkaut Team</p>
 </body></html>`, link, link, minutes)
 	return Message{
-		Kind:    KindPasswordReset,
-		Subject: "Reset your Vorkaut password",
-		Text:    text,
-		HTML:    html,
+		Kind:        KindPasswordReset,
+		Subject:     "Reset your Vorkaut password",
+		Text:        text,
+		HTML:        html,
+		ArchiveHTML: strings.ReplaceAll(html, link, "https://vorkaut.com/reset-password"),
 	}
 }
 

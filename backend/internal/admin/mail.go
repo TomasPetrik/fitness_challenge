@@ -1,7 +1,9 @@
 package admin
 
 import (
+	"html"
 	"net/http"
+	"net/url"
 	"strings"
 
 	"fitness_challenge/backend/internal/auth"
@@ -9,6 +11,8 @@ import (
 )
 
 type mailRow struct {
+	ID        string
+	Href      string
 	When      string
 	Recipient string
 	Subject   string
@@ -16,8 +20,8 @@ type mailRow struct {
 	Status    string
 	Error     string
 	Provider  string
-	Body      string
 	Failed    bool
+	Selected  bool
 }
 
 func (h *Handler) MailGet(w http.ResponseWriter, r *http.Request) {
@@ -61,14 +65,23 @@ func (h *Handler) MailPost(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) renderMail(w http.ResponseWriter, r *http.Request, sent bool, flash, to, subject, text string) {
 	store := mail.Store{DB: h.DB}
 	summary, summaryErr := store.Summary(r.Context())
-	recent, listErr := store.Recent(r.Context(), r.URL.Query().Get("q"), 50)
+	query := strings.TrimSpace(r.URL.Query().Get("q"))
+	recent, listErr := store.Recent(r.Context(), query, 50)
 	loadErr := ""
 	if summaryErr != nil || listErr != nil {
 		loadErr = "The mail log is not available yet."
 	}
+	selectedID := strings.TrimSpace(r.URL.Query().Get("id"))
+	if sent && selectedID == "" && len(recent) > 0 {
+		selectedID = recent[0].ID
+	}
+	var open LoggedView
 	rows := make([]mailRow, 0, len(recent))
 	for _, item := range recent {
+		selected := item.ID == selectedID
 		rows = append(rows, mailRow{
+			ID:        item.ID,
+			Href:      mailHref(item.ID, query),
 			When:      formatTime(item.Created),
 			Recipient: item.Recipient,
 			Subject:   item.Subject,
@@ -76,24 +89,36 @@ func (h *Handler) renderMail(w http.ResponseWriter, r *http.Request, sent bool, 
 			Status:    item.Status,
 			Error:     item.Error,
 			Provider:  item.Provider,
-			Body:      item.Body,
 			Failed:    item.Status == "failed",
+			Selected:  selected,
 		})
+		if selected {
+			open = LoggedView{
+				When:      formatTime(item.Created),
+				Recipient: item.Recipient,
+				Subject:   item.Subject,
+				Kind:      mailKindLabel(item.Kind),
+				Status:    item.Status,
+				Error:     item.Error,
+				HTML:      mailFrame(item.Body),
+			}
+		}
 	}
-	mix := make([]countRow, 0, len(summary.ByKind))
+	codes := 0
 	for _, item := range summary.ByKind {
-		mix = append(mix, countRow{
-			Label: mailKindLabel(item.Kind) + " · " + item.Status,
-			Count: item.Count,
-		})
+		if item.Kind == mail.KindVerification && item.Status == "sent" {
+			codes = item.Count
+		}
 	}
 	_ = h.Tmpl.ExecuteTemplate(w, "mail.html", map[string]any{
 		"Sent":     summary.Sent,
 		"SentWeek": summary.SentWeek,
 		"Failed":   summary.Failed,
-		"ByKind":   mix,
+		"Codes":    codes,
 		"Messages": rows,
-		"Query":    r.URL.Query().Get("q"),
+		"Open":     open,
+		"HasOpen":  open.HTML != "",
+		"Query":    query,
 		"CSRF":     csrfFrom(r),
 		"SentOK":   sent,
 		"Flash":    flash,
@@ -101,7 +126,46 @@ func (h *Handler) renderMail(w http.ResponseWriter, r *http.Request, sent bool, 
 		"To":       to,
 		"Subject":  subject,
 		"Text":     text,
+		"Preview":  mail.VerificationCode(mail.PreviewCode, 5).HTML,
 	})
+}
+
+type LoggedView struct {
+	When      string
+	Recipient string
+	Subject   string
+	Kind      string
+	Status    string
+	Error     string
+	HTML      string
+}
+
+func mailHref(id, query string) string {
+	values := url.Values{}
+	if id != "" {
+		values.Set("id", id)
+	}
+	if query != "" {
+		values.Set("q", query)
+	}
+	return "/admin/mail?" + values.Encode()
+}
+
+func mailFrame(body string) string {
+	trimmed := strings.TrimSpace(body)
+	if trimmed == "" {
+		return mailNotice("This message was sent before its layout was saved.")
+	}
+	lower := strings.ToLower(trimmed)
+	if strings.Contains(lower, "<html") || strings.HasPrefix(lower, "<!doctype") {
+		return trimmed
+	}
+	return mailNotice(trimmed)
+}
+
+func mailNotice(text string) string {
+	return `<!DOCTYPE html><html><body style="margin:0;padding:24px;background:#0A0E17;color:#DFE2EF;font-family:Arial,Helvetica,sans-serif;"><pre style="white-space:pre-wrap;font:inherit;">` +
+		html.EscapeString(text) + `</pre></body></html>`
 }
 
 func mailKindLabel(kind string) string {
