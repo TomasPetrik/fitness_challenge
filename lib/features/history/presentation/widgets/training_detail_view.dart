@@ -8,11 +8,11 @@ import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/history/presentation/widgets/emom_output_chart.dart';
 import 'package:fitness_challenge/features/history/presentation/widgets/performance_chart.dart';
 import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';
-import 'package:fitness_challenge/features/standards/domain/standard_exercise.dart';
-import 'package:fitness_challenge/features/standards/presentation/standards_text.dart';
 import 'package:fitness_challenge/features/training_session/data/emom_plan_store.dart';
 import 'package:fitness_challenge/features/training_session/data/strength_plan_store.dart';
+import 'package:fitness_challenge/features/training_session/domain/emom_plan.dart';
 import 'package:fitness_challenge/features/training_session/domain/energy_expenditure.dart';
+import 'package:fitness_challenge/features/training_session/domain/strength_plan.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/training_summary_chart.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -106,8 +106,13 @@ class TrainingDetailView extends ConsumerWidget {
           const SizedBox(height: 12),
           _ZoneCard(training: training, shares: shares),
         ],
-        if (_workRows(context, training) case final List<_WorkRow> rows
-            when rows.isNotEmpty) ...<Widget>[
+        if (_workRows(
+              context,
+              training,
+              emomPlan: plan,
+              strengthPlan: strengthPlan,
+            )
+            case final List<_WorkRow> rows when rows.isNotEmpty) ...<Widget>[
           const SizedBox(height: 12),
           _WorkCard(kind: training.kind, rows: rows),
         ],
@@ -364,12 +369,56 @@ class _WorkCard extends StatelessWidget {
     final mark = protocolMarkColor(kind, AppPalette.of(context));
     return _Section(
       title: context.l10n.detailReps,
-      child: Column(
+      child: kind == TrainingKind.emom
+          ? Column(
+              children: <Widget>[
+                for (var index = 0; index < rows.length; index++) ...<Widget>[
+                  if (index > 0)
+                    Divider(
+                      height: 1,
+                      color: AppPalette.of(
+                        context,
+                      ).outline.withValues(alpha: 0.35),
+                    ),
+                  _EmomRepRow(mark: mark, row: rows[index]),
+                ],
+              ],
+            )
+          : Column(
+              children: <Widget>[
+                for (var index = 0; index < rows.length; index++) ...<Widget>[
+                  if (index > 0) const SizedBox(height: 8),
+                  _WorkTile(mark: mark, index: index + 1, row: rows[index]),
+                ],
+              ],
+            ),
+    );
+  }
+}
+
+class _EmomRepRow extends StatelessWidget {
+  const _EmomRepRow({required this.mark, required this.row});
+
+  final Color mark;
+  final _WorkRow row;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = AppPalette.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
         children: <Widget>[
-          for (var index = 0; index < rows.length; index++) ...<Widget>[
-            if (index > 0) const SizedBox(height: 8),
-            _WorkTile(mark: mark, index: index + 1, row: rows[index]),
-          ],
+          Expanded(
+            child: Text(
+              row.title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: _headline(palette.onSurface, 14),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Text(row.total, style: _headline(mark, 16)),
         ],
       ),
     );
@@ -520,7 +569,12 @@ class _Card extends StatelessWidget {
   }
 }
 
-List<_WorkRow> _workRows(BuildContext context, SavedTraining training) {
+List<_WorkRow> _workRows(
+  BuildContext context,
+  SavedTraining training, {
+  EmomPlan? emomPlan,
+  StrengthPlan? strengthPlan,
+}) {
   final l10n = context.l10n;
   if (training.kind == TrainingKind.strength &&
       (training.hasExerciseWeights || training.hasExerciseSetReps)) {
@@ -532,7 +586,12 @@ List<_WorkRow> _workRows(BuildContext context, SavedTraining training) {
       for (var index = 0; index < count; index++)
         if (_strengthVisible(training, index))
           _WorkRow(
-            title: l10n.exerciseNumber(index + 1),
+            title: trainingExerciseTitle(
+              l10n,
+              training,
+              index,
+              strengthPlan: strengthPlan,
+            ),
             total:
                 index < training.exerciseWeights.length &&
                     training.exerciseWeights[index].trim().isNotEmpty
@@ -550,14 +609,16 @@ List<_WorkRow> _workRows(BuildContext context, SavedTraining training) {
   if (!training.hasExerciseReps || training.kind == TrainingKind.cardio) {
     return const <_WorkRow>[];
   }
-  final names = _standardNames(l10n, training.kind);
   return <_WorkRow>[
     for (var index = 0; index < training.exerciseReps.length; index++)
       if (training.exerciseReps[index] != null)
         _WorkRow(
-          title: names != null && index < names.length
-              ? names[index]
-              : l10n.exerciseNumber(index + 1),
+          title: trainingExerciseTitle(
+            l10n,
+            training,
+            index,
+            emomPlan: emomPlan,
+          ),
           total: '${training.exerciseReps[index]}',
         ),
   ];
@@ -571,21 +632,6 @@ bool _strengthVisible(SavedTraining training, int index) {
       ? training.exerciseSetReps[index]
       : const <int?>[];
   return weight.isNotEmpty || sets.any((int? reps) => reps != null);
-}
-
-List<String>? _standardNames(AppLocalizations l10n, TrainingKind kind) {
-  final level = switch (kind) {
-    TrainingKind.gold => StandardLevel.gold,
-    TrainingKind.silver => StandardLevel.silver,
-    TrainingKind.bronze => StandardLevel.bronze,
-    _ => null,
-  };
-  if (level == null) {
-    return null;
-  }
-  return <String>[
-    for (final move in level.moves) standardMoveTitle(l10n, move),
-  ];
 }
 
 List<double>? _zoneShares(SavedTraining training, HeartRateZoneScale zones) {

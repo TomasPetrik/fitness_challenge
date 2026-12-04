@@ -18,7 +18,7 @@ class PulseLevelChart extends StatefulWidget {
     this.previousStartedAt,
     this.exerciseNames = const <String>[],
     this.expanded = false,
-    this.initialIndex = 0,
+    this.initialIndex,
     super.key,
   });
 
@@ -33,7 +33,7 @@ class PulseLevelChart extends StatefulWidget {
   /// Name of each exercise, in exercise order. A gap falls back to a number.
   final List<String> exerciseNames;
   final bool expanded;
-  final int initialIndex;
+  final int? initialIndex;
 
   static const Color previousColor = Color(0xFFFF7A18);
   static const Color currentColor = Color(0xFF5DDE7A);
@@ -45,19 +45,12 @@ class PulseLevelChart extends StatefulWidget {
 }
 
 class _PulseLevelChartState extends State<PulseLevelChart> {
-  late int _index;
+  int? _index;
 
   @override
   void initState() {
     super.initState();
-    _index = _clamp(widget.initialIndex);
-  }
-
-  int _clamp(int index) {
-    if (widget.pulses.isEmpty) {
-      return 0;
-    }
-    return index.clamp(0, widget.pulses.length - 1);
+    _index = widget.initialIndex;
   }
 
   /// Work starts after the opening countdown, so minute marks stay whole.
@@ -102,14 +95,15 @@ class _PulseLevelChartState extends State<PulseLevelChart> {
   }
 
   BoutPulse? get _selected {
-    if (widget.pulses.isEmpty) {
+    final int? index = _index;
+    if (index == null || widget.pulses.isEmpty) {
       return null;
     }
-    return widget.pulses[_clamp(_index)];
+    return widget.pulses[index.clamp(0, widget.pulses.length - 1)];
   }
 
   void _openFullScreen() {
-    final int index = _clamp(_index);
+    final int? index = _index;
     unawaited(
       Navigator.of(context).push(
         MaterialPageRoute<void>(
@@ -173,11 +167,6 @@ class _PulseLevelChartState extends State<PulseLevelChart> {
           expanded: widget.expanded,
           onFullScreen: _openFullScreen,
         ),
-        _ExerciseLegend(
-          pulses: widget.pulses,
-          previous: widget.previous,
-          names: widget.exerciseNames,
-        ),
         _ComparisonLegend(
           showPrevious: _hasPrevious,
           currentColors: <Color>[
@@ -196,6 +185,11 @@ class _PulseLevelChartState extends State<PulseLevelChart> {
             width: double.infinity,
             child: plot,
           ),
+        _ExerciseLegend(
+          pulses: widget.pulses,
+          previous: widget.previous,
+          names: widget.exerciseNames,
+        ),
       ],
     );
     return body;
@@ -292,7 +286,7 @@ class _FullScreenPulseLevel extends StatefulWidget {
   final List<BoutPulse> previous;
   final DateTime? previousStartedAt;
   final List<String> exerciseNames;
-  final int initialIndex;
+  final int? initialIndex;
 
   @override
   State<_FullScreenPulseLevel> createState() => _FullScreenPulseLevelState();
@@ -733,7 +727,7 @@ class _ExerciseLegend extends StatelessWidget {
       return const SizedBox.shrink();
     }
     return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
+      padding: const EdgeInsets.only(top: 8),
       child: Wrap(
         spacing: 12,
         runSpacing: 4,
@@ -763,27 +757,33 @@ class _ComparisonLegend extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!showPrevious) {
+      return const SizedBox.shrink();
+    }
     final AppPalette palette = AppPalette.of(context);
     final AppLocalizations l10n = context.l10n;
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
-      child: Wrap(
-        spacing: 12,
-        runSpacing: 4,
-        children: <Widget>[
-          if (showPrevious)
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: Wrap(
+          spacing: 12,
+          runSpacing: 4,
+          children: <Widget>[
+            if (showPrevious)
+              _Swatch(
+                color: palette.onSurface.withValues(alpha: 0.4),
+                label: l10n.performancePrevious,
+                textColor: palette.onSurface,
+              ),
             _Swatch(
-              color: palette.onSurface.withValues(alpha: 0.4),
-              label: l10n.performancePrevious,
+              color: palette.onSurface,
+              spectrum: currentColors,
+              label: l10n.performanceCurrent,
               textColor: palette.onSurface,
             ),
-          _Swatch(
-            color: palette.onSurface,
-            spectrum: currentColors,
-            label: l10n.performanceCurrent,
-            textColor: palette.onSurface,
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

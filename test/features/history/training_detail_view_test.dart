@@ -166,9 +166,10 @@ void main() {
     expect(find.text('MAX HR'), findsOneWidget);
     expect(find.text('50'), findsOneWidget);
     expect(find.text('80'), findsOneWidget);
+    expect(find.text('50 · Chin-ups'), findsNothing);
     expect(find.text('CHIN-UPS'), findsOneWidget);
     expect(find.text('DIPS'), findsOneWidget);
-    expect(find.text('This training'), findsOneWidget);
+    expect(find.text('This training'), findsNothing);
     expect(find.text('Previous training'), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -258,10 +259,11 @@ void main() {
     expect(find.text('VOLUME'), findsOneWidget);
     expect(find.text('Previous training'), findsOneWidget);
     expect(find.text('This training'), findsOneWidget);
+    expect(find.text('438.75 → 700 · Weighted pull-ups'), findsNothing);
     expect(find.text('700'), findsOneWidget);
     expect(find.text('1500'), findsOneWidget);
     expect(find.text('2720'), findsOneWidget);
-    expect(find.text('DEADLIFT'), findsOneWidget);
+    expect(find.text('DEADLIFT'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 
@@ -315,8 +317,8 @@ void main() {
 
     expect(find.text('PERFORMANCE'), findsOneWidget);
     expect(find.text('Chin-ups'), findsOneWidget);
-    expect(find.textContaining('00:00 · Peak'), findsOneWidget);
-    expect(find.text('This training'), findsOneWidget);
+    expect(find.textContaining('00:00 · Peak'), findsNothing);
+    expect(find.text('This training'), findsNothing);
     expect(find.text('Previous training'), findsNothing);
   });
 }

@@ -10,6 +10,7 @@ import 'package:fitness_challenge/features/history/data/training_history_sync.da
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/history/history_providers.dart';
+import 'package:fitness_challenge/features/history/presentation/widgets/pulse_level_chart.dart';
 import 'package:fitness_challenge/features/progression/domain/training_progress.dart';
 import 'package:fitness_challenge/features/progression/presentation/widgets/progression_chart.dart';
 import 'package:fitness_challenge/features/standards/domain/standard_exercise.dart';
@@ -244,6 +245,31 @@ class _TrainingCard extends StatelessWidget {
   }
 }
 
+bool _isExerciseKey(String key) {
+  if (RegExp(r'^(?:exercise|lift)\d+$').hasMatch(key)) {
+    return true;
+  }
+  for (final StandardMove move in StandardMove.values) {
+    if (move.name == key) {
+      return true;
+    }
+  }
+  return false;
+}
+
+Color _lineColor(
+  String key,
+  int index,
+  int count,
+  Color mark,
+  Brightness brightness,
+) {
+  if (_isExerciseKey(key)) {
+    return exerciseCurveColor(index, brightness);
+  }
+  return progressionLineColor(mark, index, count, brightness);
+}
+
 class _ChartBlock extends StatelessWidget {
   const _ChartBlock({
     required this.chart,
@@ -266,7 +292,13 @@ class _ChartBlock extends StatelessWidget {
     final List<ProgressionLine> lines = <ProgressionLine>[
       for (var index = 0; index < count; index++)
         ProgressionLine(
-          color: progressionLineColor(mark, index, count, palette.brightness),
+          color: _lineColor(
+            chart.series[index].key,
+            index,
+            count,
+            mark,
+            palette.brightness,
+          ),
           dots: <ProgressionDot>[
             for (final ProgressPoint point in chart.series[index].points)
               ProgressionDot(

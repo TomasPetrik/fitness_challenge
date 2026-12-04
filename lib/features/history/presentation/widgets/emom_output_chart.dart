@@ -54,11 +54,6 @@ List<EmomOutputBar> emomOutputBars(
   if (counts.isEmpty) {
     return const <EmomOutputBar>[];
   }
-  final moves = training.hasExerciseMoves
-      ? training.exerciseMoves
-      : fromPlan
-      ? <String>[for (final slot in plan.slots) slot.move.name]
-      : const <String>[];
   final length = training.exerciseReps.length > counts.length
       ? counts.length
       : training.exerciseReps.length;
@@ -66,7 +61,7 @@ List<EmomOutputBar> emomOutputBars(
     for (var index = 0; index < length; index++)
       if (counts[index] > 0)
         EmomOutputBar(
-          label: _exerciseLabel(l10n, moves, index),
+          label: trainingExerciseTitle(l10n, training, index, emomPlan: plan),
           value: ((training.exerciseReps[index] ?? 0) * counts[index])
               .toDouble(),
           slot: index,
@@ -92,7 +87,12 @@ List<EmomOutputBar> strengthVolumeBars(
     for (var index = 0; index < count; index++)
       if (_liftVolume(training, index) case final double volume)
         EmomOutputBar(
-          label: _liftLabel(l10n, training, lifts, index),
+          label: trainingExerciseTitle(
+            l10n,
+            training,
+            index,
+            strengthPlan: lifts,
+          ),
           value: volume,
           slot: index,
         ),
@@ -121,30 +121,40 @@ double? _liftVolume(SavedTraining training, int index) {
   );
 }
 
-String _liftLabel(
+/// Name of one logged exercise. A missing name falls back to the saved plan.
+String trainingExerciseTitle(
   AppLocalizations l10n,
   SavedTraining training,
-  StrengthPlan lifts,
-  int index,
-) {
+  int index, {
+  EmomPlan? emomPlan,
+  StrengthPlan? strengthPlan,
+}) {
   if (index < training.exerciseMoves.length) {
     final StandardMove? move = _moveNamed(training.exerciseMoves[index]);
     if (move != null) {
       return standardMoveTitle(l10n, move);
     }
   }
-  if (index < lifts.moves.length) {
-    return standardMoveTitle(l10n, lifts.moves[index]);
+  if (training.kind == TrainingKind.emom &&
+      emomPlan != null &&
+      index < emomPlan.slots.length) {
+    return standardMoveTitle(l10n, emomPlan.slots[index].move);
   }
-  return l10n.exerciseNumber(index + 1);
-}
-
-String _exerciseLabel(AppLocalizations l10n, List<String> moves, int index) {
-  if (index < moves.length) {
-    final move = _moveNamed(moves[index]);
-    if (move != null) {
-      return standardMoveTitle(l10n, move);
+  if (training.kind == TrainingKind.strength) {
+    final List<StandardMove> lifts =
+        (strengthPlan ?? StrengthPlan.standard()).moves;
+    if (index < lifts.length) {
+      return standardMoveTitle(l10n, lifts[index]);
     }
+  }
+  final StandardLevel? level = switch (training.kind) {
+    TrainingKind.gold => StandardLevel.gold,
+    TrainingKind.silver => StandardLevel.silver,
+    TrainingKind.bronze => StandardLevel.bronze,
+    _ => null,
+  };
+  if (level != null && index < level.moves.length) {
+    return standardMoveTitle(l10n, level.moves[index]);
   }
   return l10n.exerciseNumber(index + 1);
 }
@@ -242,7 +252,7 @@ class _VolumeCurves extends StatefulWidget {
     required this.bars,
     required this.previous,
     this.expanded = false,
-    this.initialIndex = 0,
+    this.initialIndex,
   });
 
   final AppPalette palette;
@@ -250,7 +260,7 @@ class _VolumeCurves extends StatefulWidget {
   final List<EmomOutputBar> bars;
   final List<double?> previous;
   final bool expanded;
-  final int initialIndex;
+  final int? initialIndex;
 
   static const double _plotHeight = 148;
 
@@ -259,19 +269,12 @@ class _VolumeCurves extends StatefulWidget {
 }
 
 class _VolumeCurvesState extends State<_VolumeCurves> {
-  late int _index;
+  int? _index;
 
   @override
   void initState() {
     super.initState();
-    _index = _clamp(widget.initialIndex);
-  }
-
-  int _clamp(int index) {
-    if (widget.bars.isEmpty) {
-      return 0;
-    }
-    return index.clamp(0, widget.bars.length - 1);
+    _index = widget.initialIndex;
   }
 
   void _seek(Offset local, Size size) {
@@ -292,8 +295,34 @@ class _VolumeCurvesState extends State<_VolumeCurves> {
     setState(() => _index = best);
   }
 
+  InlineSpan _volumeReadout(EmomOutputBar bar, int index, TextStyle base) {
+    final String current = _volumeText(bar.value);
+    final double? earlier = index < widget.previous.length
+        ? widget.previous[index]
+        : null;
+    return TextSpan(
+      style: base,
+      children: <InlineSpan>[
+        if (earlier == null)
+          TextSpan(text: current)
+        else ...<InlineSpan>[
+          TextSpan(
+            text: _volumeText(earlier),
+            style: const TextStyle(color: PulseLevelChart.previousColor),
+          ),
+          const TextSpan(text: ' → '),
+          TextSpan(
+            text: current,
+            style: const TextStyle(color: PulseLevelChart.currentColor),
+          ),
+        ],
+        TextSpan(text: ' · ${bar.label}'),
+      ],
+    );
+  }
+
   void _openFullScreen() {
-    final int index = _clamp(_index);
+    final int? index = _index;
     unawaited(
       Navigator.of(context).push(
         MaterialPageRoute<void>(
@@ -319,7 +348,9 @@ class _VolumeCurvesState extends State<_VolumeCurves> {
     final bool showPrevious = widget.previous.any(
       (double? value) => value != null,
     );
-    final int selected = _clamp(_index);
+    final int? selected = _index == null || widget.bars.isEmpty
+        ? null
+        : _index!.clamp(0, widget.bars.length - 1);
     final Widget plot = LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         final Size size = Size(constraints.maxWidth, constraints.maxHeight);
@@ -354,37 +385,65 @@ class _VolumeCurvesState extends State<_VolumeCurves> {
       mainAxisSize: widget.expanded ? MainAxisSize.max : MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    l10n.detailOutput.toUpperCase(),
-                    style: _headline(palette),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(widget.hint, style: _hint(palette)),
-                ],
-              ),
-            ),
-            if (!widget.expanded)
-              IconButton(
-                tooltip: l10n.chartFullScreen,
-                onPressed: _openFullScreen,
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints.tightFor(
-                  width: 40,
-                  height: 40,
-                ),
-                icon: Icon(Icons.fullscreen, color: palette.onSurface),
-              ),
-          ],
-        ),
+        Text(l10n.detailOutput.toUpperCase(), style: _headline(palette)),
+        const SizedBox(height: 2),
+        Text(widget.hint, style: _hint(palette)),
         const SizedBox(height: 12),
         _VolumeLegend(showPrevious: showPrevious),
         const SizedBox(height: 8),
+        SizedBox(
+          height: 40,
+          child: Row(
+            children: <Widget>[
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: selected == null
+                      ? const SizedBox(height: 24)
+                      : DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: palette.surfaceHigh,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            child: Text.rich(
+                              _volumeReadout(
+                                widget.bars[selected],
+                                selected,
+                                TextStyle(
+                                  color: palette.onSurface,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  fontFeatures: const <FontFeature>[
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ),
+                ),
+              ),
+              if (!widget.expanded)
+                IconButton(
+                  tooltip: l10n.chartFullScreen,
+                  onPressed: _openFullScreen,
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints.tightFor(
+                    width: 40,
+                    height: 40,
+                  ),
+                  icon: Icon(Icons.fullscreen, color: palette.onSurface),
+                ),
+            ],
+          ),
+        ),
         Row(
           children: <Widget>[
             for (final EmomOutputBar bar in widget.bars)
@@ -438,7 +497,7 @@ class _FullScreenVolume extends StatefulWidget {
   final String hint;
   final List<EmomOutputBar> bars;
   final List<double?> previous;
-  final int initialIndex;
+  final int? initialIndex;
 
   @override
   State<_FullScreenVolume> createState() => _FullScreenVolumeState();
@@ -667,6 +726,9 @@ class _VolumeLegend extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!showPrevious) {
+      return const SizedBox.shrink();
+    }
     final AppPalette palette = AppPalette.of(context);
     final AppLocalizations l10n = context.l10n;
     return Wrap(
