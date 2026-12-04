@@ -6,32 +6,70 @@
   .mail-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; flex: none; }
   .mail-stats .metric { min-height: 0; padding: 8px 12px; flex-direction: row; align-items: baseline; justify-content: space-between; gap: 8px; }
   .mail-stats .metric .value { font-size: 18px; }
-  .mail-board { display: grid; grid-template-columns: 240px minmax(0, 1fr) 300px; gap: 12px; flex: 1; min-height: 0; overflow: hidden; }
-  .mail-col { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
-  .mail-compose { overflow: auto; }
-  .mail-col h2 { margin: 0; }
-  .mail-scroll { overflow: auto; min-height: 0; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+  .mail-gmail { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 16px; flex: 1; min-height: 0; }
+  .mail-nav { display: flex; flex-direction: column; gap: 2px; min-height: 0; }
+  .mail-nav a {
+    display: block; padding: 8px 14px; border-radius: 999px;
+    font-size: 14px; font-weight: 600; color: var(--on-surface);
+  }
+  .mail-nav a:hover { background: var(--surface-high); }
+  .mail-nav a.active { background: var(--surface-high); color: var(--amber); }
+  .mail-nav a.create {
+    margin-bottom: 10px; border-radius: 8px; text-align: center;
+    background: var(--amber); color: var(--on-amber);
+    font-family: var(--font-display); letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .mail-nav a.create:hover { background: color-mix(in srgb, var(--amber) 86%, white); color: var(--on-amber); }
+  .mail-nav a.create.active { background: var(--amber); color: var(--on-amber); }
+  .mail-main { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
+  .mail-main:has(.mail-frame-letter) { overflow: auto; }
+  .mail-scroll { overflow: auto; min-height: 0; flex: 1; }
   .mail-frame { flex: 1; width: 100%; min-height: 0; border: 1px solid var(--outline-variant); border-radius: 8px; background: #0A0E17; }
-  .mail-preview { flex: none; height: 220px; }
-  .mail-send { gap: 8px; padding: 12px; }
-  .mail-send textarea { min-height: 4.5rem; }
-  .mail-send label { margin-top: .4rem; }
-  .mail-send button { min-height: 40px; margin-top: .45rem; }
-  a.mail-item { display: block; padding: 8px 10px; border-radius: 8px; background: var(--surface-low); border: 1px solid var(--outline-variant); color: inherit; }
-  a.mail-item:hover, a.mail-item.active { border-color: var(--amber); background: var(--surface); }
-  .mail-item .subj { font-family: var(--font-display); font-size: 14px; font-weight: 600; letter-spacing: 0.3px; text-transform: uppercase; }
-  .mail-item .meta { margin-top: 2px; font-size: 12px; line-height: 16px; color: var(--on-surface-variant); }
-  .mail-item .bad { color: var(--rest); }
-  .mail-find { display: flex; gap: 8px; align-items: flex-end; }
+  .mail-frame.mail-frame-letter { flex: none; height: 720px; min-height: 720px; }
+  .mail-find { display: flex; gap: 8px; align-items: flex-end; flex: none; }
   .mail-find label { flex: 1; margin: 0; }
   .mail-find button { min-height: 38px; height: 38px; }
-  .mail-send textarea { min-height: 7rem; }
-  @media (max-width: 1100px) {
+  a.mail-row {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px;
+    padding: 10px 12px; border-bottom: 1px solid var(--outline-variant); color: inherit;
+  }
+  a.mail-row:hover, a.mail-row.active { background: var(--surface-high); }
+  .mail-row .who { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mail-row .when { font-size: 12px; color: var(--on-surface-variant); }
+  .mail-row .subj { grid-column: 1 / -1; font-size: 13px; line-height: 18px; color: var(--on-surface-variant); }
+  .mail-row .bad { color: var(--rest); }
+  .mail-read { display: flex; gap: 12px; min-height: 0; flex: 1; }
+  .mail-list { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 8px; }
+  .mail-read.open .mail-list { flex: none; width: 220px; }
+  .mail-read.open a.mail-row { grid-template-columns: minmax(0, 1fr); gap: 1px; padding: 8px 10px; }
+  .mail-read.open .mail-row .when { display: none; }
+  .mail-read.open .mail-row .who,
+  .mail-read.open .mail-row .subj { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mail-read.open .mail-find { flex-direction: column; align-items: stretch; }
+  .mail-read.open .mail-find button { width: 100%; }
+  .mail-detail { min-width: 0; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; overflow: auto; }
+  .mail-compose { max-width: 36rem; overflow: auto; }
+  .mail-compose textarea { min-height: 8rem; }
+  .mail-templates { display: flex; gap: 8px; flex: none; }
+  .mail-templates a {
+    padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    background: var(--surface); color: var(--on-surface);
+  }
+  .mail-templates a.active { background: var(--surface-high); color: var(--amber); }
+  .mail-otp { display: grid; grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr); gap: 12px; flex: none; align-items: start; }
+  .mail-otp .mail-compose { max-width: none; }
+  @media (max-width: 800px) {
+    .content-col:has(.mail-page) { height: auto; max-height: none; overflow: visible; }
     .main:has(.mail-page) { overflow: auto; }
     .mail-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .mail-board { grid-template-columns: 1fr; }
-    .mail-scroll { max-height: 280px; }
-    .mail-frame { min-height: 420px; }
+    .mail-gmail { grid-template-columns: 1fr; }
+    .mail-otp { grid-template-columns: 1fr; }
+    .mail-nav { flex-direction: row; overflow: auto; gap: 6px; }
+    .mail-nav a { white-space: nowrap; }
+    .mail-nav a.create { margin-bottom: 0; }
+    .mail-frame { min-height: 480px; }
+    .mail-read, .mail-read.open { flex-direction: column; }
+    .mail-read.open .mail-list { width: auto; max-height: 240px; }
   }
 </style>
 <div class="mail-page">
@@ -42,46 +80,47 @@
     <div class="metric"><span class="label">Codes</span><span class="value">{{.Codes}}</span></div>
   </div>
   {{if .LoadErr}}<p class="page-intro">{{.LoadErr}}</p>{{end}}
-  {{if .SentOK}}<p class="page-intro">Sent. The message is open in the middle.</p>{{end}}
+  {{if .SentOK}}<p class="page-intro">Sent.</p>{{end}}
   {{if .Flash}}<p class="page-intro">{{.Flash}}</p>{{end}}
-  <div class="mail-board">
-    <section class="mail-col">
-      <h2>History</h2>
-      <form class="mail-find" method="get" action="/admin/mail">
-        <label>Recipient
-          <input name="q" value="{{.Query}}" placeholder="name@gmail.com">
-        </label>
-        <button type="submit" class="outline">Show</button>
-      </form>
-      <div class="mail-scroll">
-        {{range .Messages}}
-        <a class="mail-item{{if .Selected}} active{{end}}" href="{{.Href}}">
-          <div class="subj">{{.Subject}}</div>
-          <div class="meta">{{.When}} · {{.Recipient}}</div>
-          <div class="meta{{if .Failed}} bad{{end}}">{{.Kind}} · {{.Status}}{{if .Error}} · {{.Error}}{{end}}</div>
-        </a>
-        {{else}}
-        <div class="card"><div class="empty-detail"><strong>No messages yet</strong><span>Send one, or wait for a verification code.</span></div></div>
-        {{end}}
-      </div>
-    </section>
-    <section class="mail-col">
-      <h2>Opened</h2>
-      {{if .HasOpen}}
-      <div class="meta">{{.Open.When}} · {{.Open.Recipient}} · {{.Open.Kind}} · {{.Open.Status}}</div>
-      {{if .Open.Error}}<div class="meta">{{.Open.Error}}</div>{{end}}
-      <iframe class="mail-frame" sandbox title="{{.Open.Subject}}" srcdoc="{{.Open.HTML}}"></iframe>
-      {{else}}
-      <div class="card"><div class="empty-detail"><strong>Nothing open</strong><span>Choose a message in the history to see what was sent.</span></div></div>
+  <div class="mail-gmail">
+    <nav class="mail-nav" aria-label="Mail">
+      {{range .Nav}}
+      <a class="{{if .Create}}create{{end}}{{if .Active}} active{{end}}" href="{{.Href}}">{{.Label}}</a>
       {{end}}
-    </section>
-    <section class="mail-col mail-compose">
-      <h2>Verification email</h2>
-      <p class="card-lead">Sample code, not a live one. A saved verification email hides the real code.</p>
-      <iframe class="mail-frame mail-preview" sandbox title="Verification email preview" srcdoc="{{.Preview}}"></iframe>
-      <form class="card mail-send" method="post" action="/admin/mail">
-        <h2>Send</h2>
+    </nav>
+    <section class="mail-main">
+      {{if eq .View "compose"}}
+      <div class="mail-templates">
+        <a class="{{if eq .Template "plain"}}active{{end}}" href="/admin/mail?view=compose&amp;template=plain">Plain text</a>
+        <a class="{{if eq .Template "otp"}}active{{end}}" href="/admin/mail?view=compose&amp;template=otp">OTP</a>
+      </div>
+      {{if eq .Template "otp"}}
+      <div class="mail-otp">
+        <form class="card mail-compose" method="post" action="/admin/mail">
+          <h2>OTP</h2>
+          <p class="card-lead">The message is the verification email. Type the code that should appear in it. Show refreshes the picture. A saved copy hides the code.</p>
+          <input type="hidden" name="csrf" value="{{.CSRF}}">
+          <input type="hidden" name="template" value="otp">
+          <input type="hidden" name="view" value="compose">
+          <label>To
+            <input name="to" type="email" required maxlength="255" value="{{.To}}" placeholder="name@gmail.com">
+          </label>
+          <label>OTP
+            <input name="code" required maxlength="12" autocomplete="off" value="{{.Code}}">
+          </label>
+          <div class="btn-row">
+            <button type="submit" class="outline" formmethod="get" formaction="/admin/mail" formnovalidate>Show</button>
+            <button type="submit">Send</button>
+          </div>
+        </form>
+        <iframe class="mail-frame mail-frame-letter" sandbox="allow-same-origin" title="OTP message" srcdoc="{{.Preview}}"></iframe>
+      </div>
+      {{else}}
+      <form class="card mail-compose" method="post" action="/admin/mail">
+        <h2>Plain text</h2>
+        <p class="card-lead">Sent from verification@vorkaut.com. The words you write are stored with the message.</p>
         <input type="hidden" name="csrf" value="{{.CSRF}}">
+        <input type="hidden" name="template" value="plain">
         <label>To
           <input name="to" type="email" required maxlength="255" value="{{.To}}" placeholder="name@gmail.com">
         </label>
@@ -93,7 +132,63 @@
         </label>
         <button type="submit">Send</button>
       </form>
+      {{end}}
+      {{else if eq .View "preview"}}
+      <form class="mail-find" method="get" action="/admin/mail">
+        <input type="hidden" name="view" value="preview">
+        <label>OTP
+          <input name="code" maxlength="12" autocomplete="off" value="{{.Code}}">
+        </label>
+        <button type="submit" class="outline">Show</button>
+      </form>
+      <iframe class="mail-frame mail-frame-letter" sandbox="allow-same-origin" title="Verification email preview" srcdoc="{{.Preview}}"></iframe>
+      {{else}}
+      <div class="mail-read{{if .HasOpen}} open{{end}}">
+        <div class="mail-list">
+          <form class="mail-find" method="get" action="/admin/mail">
+            <input type="hidden" name="view" value="{{.View}}">
+            <label>Recipient
+              <input name="q" value="{{.Query}}" placeholder="name@gmail.com">
+            </label>
+            <button type="submit" class="outline">Show</button>
+          </form>
+          <div class="mail-scroll">
+            {{range .Messages}}
+            <a class="mail-row{{if .Selected}} active{{end}}" href="{{.Href}}">
+              <span class="who">{{.Recipient}}</span>
+              <span class="when">{{.When}}</span>
+              <span class="subj{{if .Failed}} bad{{end}}">{{.Subject}} · {{.Kind}}{{if .Failed}} · {{.Status}}{{end}}{{if .Error}} · {{.Error}}{{end}}</span>
+            </a>
+            {{else}}
+            <div class="card"><div class="empty-detail"><strong>No messages</strong><span>Nothing in this list yet.</span></div></div>
+            {{end}}
+          </div>
+        </div>
+        {{if .HasOpen}}
+        <section class="mail-detail">
+          <div class="meta">{{.Open.When}} · {{.Open.Recipient}} · {{.Open.Kind}} · {{.Open.Status}}</div>
+          {{if .Open.Error}}<div class="meta">{{.Open.Error}}</div>{{end}}
+          <iframe class="mail-frame mail-frame-letter" sandbox="allow-same-origin" title="{{.Open.Subject}}" srcdoc="{{.Open.HTML}}"></iframe>
+        </section>
+        {{end}}
+      </div>
+      {{end}}
     </section>
   </div>
 </div>
+<script>
+document.querySelectorAll(".mail-frame-letter").forEach(function (frame) {
+  function fit() {
+    try {
+      var doc = frame.contentDocument;
+      if (!doc || !doc.documentElement) return;
+      var body = doc.body;
+      var height = Math.max(doc.documentElement.scrollHeight, body ? body.scrollHeight : 0);
+      if (height > 0) frame.style.height = height + "px";
+    } catch (e) {}
+  }
+  frame.addEventListener("load", fit);
+  fit();
+});
+</script>
 {{template "footer" .}}

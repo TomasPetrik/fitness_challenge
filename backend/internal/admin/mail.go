@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"unicode/utf8"
 
 	"fitness_challenge/backend/internal/auth"
 	"fitness_challenge/backend/internal/mail"
@@ -25,7 +26,7 @@ type mailRow struct {
 }
 
 func (h *Handler) MailGet(w http.ResponseWriter, r *http.Request) {
-	h.renderMail(w, r, r.URL.Query().Get("sent") == "1", "", "", "", "")
+	h.renderMail(w, r, r.URL.Query().Get("sent") == "1", "", mailDraft{})
 }
 
 func (h *Handler) MailPost(w http.ResponseWriter, r *http.Request) {
@@ -33,36 +34,53 @@ func (h *Handler) MailPost(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "csrf", http.StatusForbidden)
 		return
 	}
-	to := r.Form.Get("to")
-	subject := strings.TrimSpace(r.Form.Get("subject"))
-	text := strings.TrimSpace(r.Form.Get("text"))
-	normalized, err := auth.NormalizeEmail(to)
+	draft := mailDraft{
+		To:       r.Form.Get("to"),
+		Subject:  strings.TrimSpace(r.Form.Get("subject")),
+		Text:     strings.TrimSpace(r.Form.Get("text")),
+		Template: mailTemplate(r.Form.Get("template")),
+		Code:     r.Form.Get("code"),
+	}
+	normalized, err := auth.NormalizeEmail(draft.To)
 	if err != nil {
-		h.renderMail(w, r, false, "Enter a valid email address.", to, subject, text)
+		h.renderMail(w, r, false, "Enter a valid email address.", draft)
 		return
 	}
-	if subject == "" || len(subject) > 200 || strings.ContainsAny(subject, "\r\n") {
-		h.renderMail(w, r, false, "The subject needs 1 to 200 characters on one line.", normalized, subject, text)
-		return
-	}
-	if text == "" || len(text) > 8000 {
-		h.renderMail(w, r, false, "The message needs 1 to 8000 characters.", normalized, subject, text)
-		return
+	draft.To = normalized
+	var msg mail.Message
+	switch draft.Template {
+	case "otp":
+		code, ok := normalizeManualCode(draft.Code)
+		if !ok {
+			h.renderMail(w, r, false, "The code needs 1 to 12 characters.", draft)
+			return
+		}
+		draft.Code = code
+		msg = mail.VerificationCode(code, 5)
+	default:
+		if draft.Subject == "" || len(draft.Subject) > 200 || strings.ContainsAny(draft.Subject, "\r\n") {
+			h.renderMail(w, r, false, "The subject needs 1 to 200 characters on one line.", draft)
+			return
+		}
+		if draft.Text == "" || len(draft.Text) > 8000 {
+			h.renderMail(w, r, false, "The message needs 1 to 8000 characters.", draft)
+			return
+		}
+		msg = mail.Manual(draft.Subject, draft.Text)
 	}
 	if h.Mail == nil {
-		h.renderMail(w, r, false, "Mail is not configured.", normalized, subject, text)
+		h.renderMail(w, r, false, "Mail is not configured.", draft)
 		return
 	}
-	msg := mail.Manual(subject, text)
 	msg.To = normalized
 	if err := h.Mail.Send(r.Context(), msg); err != nil {
-		h.renderMail(w, r, false, "The message was not sent. The reason is in the list.", normalized, subject, text)
+		h.renderMail(w, r, false, "The message was not sent. The reason is in the list.", draft)
 		return
 	}
-	http.Redirect(w, r, "/admin/mail?sent=1", http.StatusSeeOther)
+	http.Redirect(w, r, "/admin/mail?view=messages&sent=1", http.StatusSeeOther)
 }
 
-func (h *Handler) renderMail(w http.ResponseWriter, r *http.Request, sent bool, flash, to, subject, text string) {
+func (h *Handler) renderMail(w http.ResponseWriter, r *http.Request, sent bool, flash string, draft mailDraft) {
 	store := mail.Store{DB: h.DB}
 	summary, summaryErr := store.Summary(r.Context())
 	query := strings.TrimSpace(r.URL.Query().Get("q"))
@@ -71,17 +89,50 @@ func (h *Handler) renderMail(w http.ResponseWriter, r *http.Request, sent bool, 
 	if summaryErr != nil || listErr != nil {
 		loadErr = "The mail log is not available yet."
 	}
+	view := mailSection(r.URL.Query().Get("view"))
+	templateName := draft.Template
+	if templateName == "" {
+		templateName = mailTemplate(r.URL.Query().Get("template"))
+	}
+	if draft.To == "" {
+		draft.To = strings.TrimSpace(r.URL.Query().Get("to"))
+	}
+	codeInput := draft.Code
+	if codeInput == "" {
+		codeInput = r.URL.Query().Get("code")
+	}
+	previewCode := mail.PreviewCode
+	if strings.TrimSpace(codeInput) != "" {
+		if normalized, ok := normalizeManualCode(codeInput); ok {
+			previewCode = normalized
+			codeInput = normalized
+		} else if flash == "" {
+			flash = "The code needs 1 to 12 characters."
+		}
+	} else {
+		codeInput = previewCode
+	}
+	if flash != "" && r.Method == http.MethodPost {
+		view = "compose"
+	}
+	if sent {
+		view = "messages"
+	}
 	selectedID := strings.TrimSpace(r.URL.Query().Get("id"))
 	if sent && selectedID == "" && len(recent) > 0 {
 		selectedID = recent[0].ID
 	}
+	shown := recent
+	if view == "sent" || view == "failed" {
+		shown = mailByStatus(recent, view)
+	}
 	var open LoggedView
-	rows := make([]mailRow, 0, len(recent))
-	for _, item := range recent {
+	rows := make([]mailRow, 0, len(shown))
+	for _, item := range shown {
 		selected := item.ID == selectedID
 		rows = append(rows, mailRow{
 			ID:        item.ID,
-			Href:      mailHref(item.ID, query),
+			Href:      mailHref(view, item.ID, query),
 			When:      formatTime(item.Created),
 			Recipient: item.Recipient,
 			Subject:   item.Subject,
@@ -123,10 +174,15 @@ func (h *Handler) renderMail(w http.ResponseWriter, r *http.Request, sent bool, 
 		"SentOK":   sent,
 		"Flash":    flash,
 		"LoadErr":  loadErr,
-		"To":       to,
-		"Subject":  subject,
-		"Text":     text,
-		"Preview":  mail.VerificationCode(mail.PreviewCode, 5).HTML,
+		"View":     view,
+		"ListHref": mailHref(view, "", query),
+		"Nav":      mailNav(view),
+		"To":       draft.To,
+		"Subject":  draft.Subject,
+		"Text":     draft.Text,
+		"Template": templateName,
+		"Code":     codeInput,
+		"Preview":  mail.VerificationCode(previewCode, 5).HTML,
 	})
 }
 
@@ -140,8 +196,79 @@ type LoggedView struct {
 	HTML      string
 }
 
-func mailHref(id, query string) string {
+type mailNavItem struct {
+	Label  string
+	Href   string
+	Active bool
+	Create bool
+}
+
+type mailDraft struct {
+	To       string
+	Subject  string
+	Text     string
+	Template string
+	Code     string
+}
+
+func mailTemplate(raw string) string {
+	if strings.TrimSpace(raw) == "otp" {
+		return "otp"
+	}
+	return "plain"
+}
+
+func normalizeManualCode(raw string) (string, bool) {
+	raw = strings.Map(func(r rune) rune {
+		if r == ' ' || r == '-' {
+			return -1
+		}
+		return r
+	}, strings.TrimSpace(raw))
+	if raw == "" || utf8.RuneCountInString(raw) > 12 || strings.ContainsAny(raw, "\r\n<>") {
+		return "", false
+	}
+	return raw, true
+}
+
+func mailSection(raw string) string {
+	switch strings.TrimSpace(raw) {
+	case "sent", "failed", "compose", "preview":
+		return strings.TrimSpace(raw)
+	default:
+		return "messages"
+	}
+}
+
+func mailNav(active string) []mailNavItem {
+	items := []mailNavItem{
+		{Label: "Create new", Href: mailHref("compose", "", ""), Create: true},
+		{Label: "Messages", Href: mailHref("messages", "", "")},
+		{Label: "Sent", Href: mailHref("sent", "", "")},
+		{Label: "Failed", Href: mailHref("failed", "", "")},
+		{Label: "Preview OTP", Href: mailHref("preview", "", "")},
+	}
+	for i := range items {
+		items[i].Active = (items[i].Create && active == "compose") || items[i].Href == mailHref(active, "", "")
+	}
+	return items
+}
+
+func mailByStatus(rows []mail.Logged, status string) []mail.Logged {
+	out := make([]mail.Logged, 0, len(rows))
+	for _, item := range rows {
+		if item.Status == status {
+			out = append(out, item)
+		}
+	}
+	return out
+}
+
+func mailHref(view, id, query string) string {
 	values := url.Values{}
+	if view != "" {
+		values.Set("view", view)
+	}
 	if id != "" {
 		values.Set("id", id)
 	}
