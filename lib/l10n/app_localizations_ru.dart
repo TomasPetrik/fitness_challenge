@@ -1261,10 +1261,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get historyEditWeights => 'Изменить веса';
 
   @override
-  String get detailOutput => 'Результат';
+  String get detailOutput => 'Объём';
 
   @override
   String get detailOutputHint => 'Повторения за минуту × EMOM';
+
+  @override
+  String get detailStrengthVolumeHint => 'Вес × повторения';
 
   @override
   String get detailDuration => 'Длительность';
@@ -1451,4 +1454,65 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get termsOfUse => 'Условия использования';
+
+  @override
+  String get tabProgression => 'Прогресс';
+
+  @override
+  String get appBarProgression => 'Прогресс';
+
+  @override
+  String get progressionEmpty =>
+      'Начни тренироваться. Данные прогресса появятся после как минимум двух тренировок.';
+
+  @override
+  String progressionStrengthHint(String unit) {
+    return '$unit × повторения';
+  }
+
+  @override
+  String get progressionVolumeEmom => 'Повторения × минуты';
+
+  @override
+  String get progressionWork => 'Работа';
+
+  @override
+  String get progressionExercises => 'Упражнения';
+
+  @override
+  String get progressionRepetitions => 'Повторения';
+
+  @override
+  String get progressionTime => 'Время';
+
+  @override
+  String get progressionAverageHeart => 'Средний пульс';
+
+  @override
+  String get performancePrevious => 'Предыдущая тренировка';
+
+  @override
+  String get performanceCurrent => 'Эта тренировка';
+
+  @override
+  String get progressionPerformance => 'Нагрузка';
+
+  @override
+  String get progressionPerformanceHint =>
+      'Пик пульса и падение до начала следующего усилия.';
+
+  @override
+  String get progressionPeak => 'Пик';
+
+  @override
+  String get progressionDrop => 'Падение';
+
+  @override
+  String get progressionPulseDrop => 'Падение пульса';
+
+  @override
+  String get progressionInterval => 'Работа и отдых';
+
+  @override
+  String get progressionRest => 'Отдых';
 }

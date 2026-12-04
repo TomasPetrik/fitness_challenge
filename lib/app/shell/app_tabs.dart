@@ -9,19 +9,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// Training, standards, history, and settings.
+/// Training, progress, standards, history, and settings.
 class AppTabs extends ConsumerWidget {
   const AppTabs({required this.navigationShell, super.key});
 
   final StatefulNavigationShell navigationShell;
 
-  static const int historyIndex = 2;
+  static const int progressionIndex = 1;
+  static const int historyIndex = 3;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final bool historyOpen = ref
-        .watch(featurePolicyProvider)
-        .allows(PremiumFeature.history);
+    final FeaturePolicy policy = ref.watch(featurePolicyProvider);
+    final bool historyOpen = policy.allows(PremiumFeature.history);
+    final bool progressionOpen = policy.allows(PremiumFeature.progress);
     return Scaffold(
       extendBody: true,
       body: navigationShell,
@@ -34,7 +35,8 @@ class AppTabs extends ConsumerWidget {
           surfaceTintColor: const Color(0x00000000),
           selectedIndex: navigationShell.currentIndex,
           onDestinationSelected: (int index) {
-            if (index == historyIndex && !historyOpen) {
+            if ((index == historyIndex && !historyOpen) ||
+                (index == progressionIndex && !progressionOpen)) {
               unawaited(context.push('/paywall'));
               return;
             }
@@ -48,6 +50,16 @@ class AppTabs extends ConsumerWidget {
               icon: const Icon(Icons.timer_outlined),
               selectedIcon: const Icon(Icons.timer),
               label: context.l10n.tabTraining.toUpperCase(),
+            ),
+            NavigationDestination(
+              icon: Icon(
+                Icons.insights_outlined,
+                color: progressionOpen
+                    ? null
+                    : AppPalette.of(context).onSurfaceVariant,
+              ),
+              selectedIcon: const Icon(Icons.insights),
+              label: context.l10n.tabProgression.toUpperCase(),
             ),
             NavigationDestination(
               icon: const Icon(Icons.accessibility_new_outlined),

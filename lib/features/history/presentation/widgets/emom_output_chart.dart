@@ -1,21 +1,33 @@
 import 'package:fitness_challenge/app/theme/app_theme.dart';
-import 'package:fitness_challenge/app/theme/protocol_mark.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
+import 'package:fitness_challenge/features/history/history_providers.dart';
+import 'package:fitness_challenge/features/history/presentation/widgets/pulse_level_chart.dart';
+import 'package:fitness_challenge/features/progression/domain/training_progress.dart';
 import 'package:fitness_challenge/features/standards/domain/standard_exercise.dart';
 import 'package:fitness_challenge/features/standards/presentation/standards_text.dart';
 import 'package:fitness_challenge/features/training_session/domain/emom_plan.dart';
+import 'package:fitness_challenge/features/training_session/domain/strength_plan.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// One exercise on the EMOM output chart.
+/// One exercise on a volume chart.
 class EmomOutputBar {
-  const EmomOutputBar({required this.label, required this.value});
+  const EmomOutputBar({
+    required this.label,
+    required this.value,
+    required this.slot,
+  });
 
   final String label;
 
-  /// Repetitions managed in one minute, times the EMOM count of this exercise.
-  final int value;
+  /// Volume of this exercise. EMOM is repetitions times minutes.
+  /// Strength is kilograms times the repetitions across its sets.
+  final double value;
+
+  /// Exercise index, so a previous session lines up on the same lift.
+  final int slot;
 }
 
 /// Output of every EMOM exercise: reps in one minute × that exercise's minutes.
@@ -52,9 +64,76 @@ List<EmomOutputBar> emomOutputBars(
       if (counts[index] > 0)
         EmomOutputBar(
           label: _exerciseLabel(l10n, moves, index),
-          value: (training.exerciseReps[index] ?? 0) * counts[index],
+          value: ((training.exerciseReps[index] ?? 0) * counts[index])
+              .toDouble(),
+          slot: index,
         ),
   ];
+}
+
+/// Strength volume of each lift: weight times the repetitions in its sets.
+///
+/// [plan] names the lifts when the session was saved before names were stored.
+List<EmomOutputBar> strengthVolumeBars(
+  SavedTraining training,
+  AppLocalizations l10n, {
+  StrengthPlan? plan,
+}) {
+  if (training.kind != TrainingKind.strength ||
+      (!training.hasExerciseWeights && !training.hasExerciseSetReps)) {
+    return const <EmomOutputBar>[];
+  }
+  final int count = _liftCount(training);
+  final StrengthPlan lifts = plan ?? StrengthPlan.standard();
+  return <EmomOutputBar>[
+    for (var index = 0; index < count; index++)
+      if (_liftVolume(training, index) case final double volume)
+        EmomOutputBar(
+          label: _liftLabel(l10n, training, lifts, index),
+          value: volume,
+          slot: index,
+        ),
+  ];
+}
+
+int _liftCount(SavedTraining training) {
+  var count = training.exerciseWeights.length;
+  if (training.exerciseSetReps.length > count) {
+    count = training.exerciseSetReps.length;
+  }
+  if (training.exerciseMoves.length > count) {
+    count = training.exerciseMoves.length;
+  }
+  return count;
+}
+
+double? _liftVolume(SavedTraining training, int index) {
+  return strengthLiftVolume(
+    index < training.exerciseWeights.length
+        ? training.exerciseWeights[index]
+        : '',
+    index < training.exerciseSetReps.length
+        ? training.exerciseSetReps[index]
+        : const <int?>[],
+  );
+}
+
+String _liftLabel(
+  AppLocalizations l10n,
+  SavedTraining training,
+  StrengthPlan lifts,
+  int index,
+) {
+  if (index < training.exerciseMoves.length) {
+    final StandardMove? move = _moveNamed(training.exerciseMoves[index]);
+    if (move != null) {
+      return standardMoveTitle(l10n, move);
+    }
+  }
+  if (index < lifts.moves.length) {
+    return standardMoveTitle(l10n, lifts.moves[index]);
+  }
+  return l10n.exerciseNumber(index + 1);
 }
 
 String _exerciseLabel(AppLocalizations l10n, List<String> moves, int index) {
@@ -76,34 +155,119 @@ StandardMove? _moveNamed(String name) {
   return null;
 }
 
-/// Line of EMOM output, one point per exercise.
-class EmomOutputChart extends StatelessWidget {
-  const EmomOutputChart({required this.bars, super.key});
+/// Line of EMOM volume, one point per exercise.
+///
+/// From the second EMOM onward the previous session lies under the current
+/// one: orange, then light green. Curves only, with no fill between them.
+class EmomOutputChart extends ConsumerWidget {
+  const EmomOutputChart({
+    required this.training,
+    required this.bars,
+    this.plan,
+    super.key,
+  });
 
+  final SavedTraining training;
   final List<EmomOutputBar> bars;
+  final EmomPlan? plan;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final palette = AppPalette.of(context);
+    final l10n = context.l10n;
+    final List<SavedTraining> history =
+        ref.watch(trainingHistoryProvider).asData?.value ??
+        const <SavedTraining>[];
+    final SavedTraining? previous = _previousOfKind(
+      history,
+      training,
+      TrainingKind.emom,
+    );
+    final List<EmomOutputBar> previousBars = previous == null
+        ? const <EmomOutputBar>[]
+        : emomOutputBars(previous, l10n, plan: plan);
+    return _VolumeCurves(
+      palette: palette,
+      hint: l10n.detailOutputHint,
+      bars: bars,
+      previous: _aligned(bars, previousBars),
+    );
+  }
+}
+
+/// Strength volume, one point per lift, compared with the previous session.
+class StrengthVolumeChart extends ConsumerWidget {
+  const StrengthVolumeChart({
+    required this.training,
+    required this.bars,
+    this.plan,
+    super.key,
+  });
+
+  final SavedTraining training;
+  final List<EmomOutputBar> bars;
+  final StrengthPlan? plan;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AppPalette palette = AppPalette.of(context);
+    final AppLocalizations l10n = context.l10n;
+    final List<SavedTraining> history =
+        ref.watch(trainingHistoryProvider).asData?.value ??
+        const <SavedTraining>[];
+    final SavedTraining? previous = _previousOfKind(
+      history,
+      training,
+      TrainingKind.strength,
+    );
+    final List<EmomOutputBar> previousBars = previous == null
+        ? const <EmomOutputBar>[]
+        : strengthVolumeBars(previous, l10n, plan: plan);
+    return _VolumeCurves(
+      palette: palette,
+      hint: l10n.detailStrengthVolumeHint,
+      bars: bars,
+      previous: _aligned(bars, previousBars),
+    );
+  }
+}
+
+class _VolumeCurves extends StatelessWidget {
+  const _VolumeCurves({
+    required this.palette,
+    required this.hint,
+    required this.bars,
+    required this.previous,
+  });
+
+  final AppPalette palette;
+  final String hint;
+  final List<EmomOutputBar> bars;
+  final List<double?> previous;
 
   static const double _plotHeight = 148;
 
   @override
   Widget build(BuildContext context) {
-    final palette = AppPalette.of(context);
-    final l10n = context.l10n;
-    final mark = protocolMarkColor(TrainingKind.emom, palette);
+    final AppLocalizations l10n = context.l10n;
+    final bool showPrevious = previous.any((double? value) => value != null);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Text(l10n.detailOutput.toUpperCase(), style: _headline(palette)),
         const SizedBox(height: 2),
-        Text(l10n.detailOutputHint, style: _hint(palette)),
+        Text(hint, style: _hint(palette)),
         const SizedBox(height: 12),
+        _VolumeLegend(showPrevious: showPrevious),
+        const SizedBox(height: 8),
         Row(
           children: <Widget>[
-            for (final bar in bars)
+            for (final EmomOutputBar bar in bars)
               Expanded(
                 child: Text(
-                  '${bar.value}',
+                  _volumeText(bar.value),
                   textAlign: TextAlign.center,
-                  style: _value(mark),
+                  style: _value(PulseLevelChart.currentColor),
                 ),
               ),
           ],
@@ -113,8 +277,8 @@ class EmomOutputChart extends StatelessWidget {
           width: double.infinity,
           child: CustomPaint(
             painter: _OutputLinePainter(
-              values: <int>[for (final bar in bars) bar.value],
-              color: mark,
+              values: <double>[for (final EmomOutputBar bar in bars) bar.value],
+              previous: previous,
               baseline: palette.outline.withValues(alpha: 0.45),
             ),
           ),
@@ -122,7 +286,7 @@ class EmomOutputChart extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            for (final bar in bars)
+            for (final EmomOutputBar bar in bars)
               Expanded(
                 child: Text(
                   bar.label.toUpperCase(),
@@ -139,15 +303,45 @@ class EmomOutputChart extends StatelessWidget {
   }
 }
 
+List<double?> _aligned(
+  List<EmomOutputBar> current,
+  List<EmomOutputBar> previous,
+) {
+  final Map<int, double> bySlot = <int, double>{
+    for (final EmomOutputBar bar in previous) bar.slot: bar.value,
+  };
+  return <double?>[for (final EmomOutputBar bar in current) bySlot[bar.slot]];
+}
+
+SavedTraining? _previousOfKind(
+  List<SavedTraining> history,
+  SavedTraining current,
+  TrainingKind kind,
+) {
+  SavedTraining? best;
+  for (final SavedTraining other in history) {
+    if (other.id == current.id ||
+        other.isDeleted ||
+        other.kind != kind ||
+        !other.startedAt.isBefore(current.startedAt)) {
+      continue;
+    }
+    if (best == null || other.startedAt.isAfter(best.startedAt)) {
+      best = other;
+    }
+  }
+  return best;
+}
+
 class _OutputLinePainter extends CustomPainter {
   const _OutputLinePainter({
     required this.values,
-    required this.color,
+    required this.previous,
     required this.baseline,
   });
 
-  final List<int> values;
-  final Color color;
+  final List<double> values;
+  final List<double?> previous;
   final Color baseline;
 
   @override
@@ -161,18 +355,26 @@ class _OutputLinePainter extends CustomPainter {
     if (plotHeight <= 0) {
       return;
     }
-    var peak = 0;
-    for (final value in values) {
+    var peak = 0.0;
+    for (final double value in values) {
       if (value > peak) {
         peak = value;
       }
     }
+    for (final double? value in previous) {
+      if (value != null && value > peak) {
+        peak = value;
+      }
+    }
     final count = values.length;
-    Offset at(int index) {
-      final x = (index + 0.5) / count * size.width;
-      final fraction = peak <= 0 ? 0.0 : values[index] / peak;
-      final y = top + (1 - fraction) * plotHeight;
-      return Offset(x, y);
+    double yOf(double value) {
+      final double fraction = peak <= 0 ? 0.0 : value / peak;
+      return top + (1 - fraction) * plotHeight;
+    }
+
+    Offset point(int index, double value) {
+      final double x = (index + 0.5) / count * size.width;
+      return Offset(x, yOf(value));
     }
 
     final floor = top + plotHeight;
@@ -183,33 +385,45 @@ class _OutputLinePainter extends CustomPainter {
         ..color = baseline
         ..strokeWidth = 1,
     );
-    if (count > 1) {
-      final path = Path()..moveTo(at(0).dx, at(0).dy);
-      for (var index = 1; index < count; index++) {
-        final point = at(index);
-        path.lineTo(point.dx, point.dy);
+    _curve(canvas, <Offset?>[
+      for (var index = 0; index < count; index++)
+        index < previous.length && previous[index] != null
+            ? point(index, previous[index]!)
+            : null,
+    ], PulseLevelChart.previousColor.withValues(alpha: 0.72));
+    _curve(canvas, <Offset?>[
+      for (var index = 0; index < count; index++) point(index, values[index]),
+    ], PulseLevelChart.currentColor.withValues(alpha: 0.72));
+  }
+
+  void _curve(Canvas canvas, List<Offset?> points, Color color) {
+    final Paint paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.8
+      ..strokeJoin = StrokeJoin.round
+      ..strokeCap = StrokeCap.round;
+    for (var index = 0; index < points.length - 1; index++) {
+      final Offset? from = points[index];
+      final Offset? to = points[index + 1];
+      if (from == null || to == null) {
+        continue;
       }
+      final double controlX = (from.dx + to.dx) / 2;
       canvas.drawPath(
-        path,
-        Paint()
-          ..color = color
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2.5
-          ..strokeJoin = StrokeJoin.round
-          ..strokeCap = StrokeCap.round,
+        Path()
+          ..moveTo(from.dx, from.dy)
+          ..cubicTo(controlX, from.dy, controlX, to.dy, to.dx, to.dy),
+        paint,
       );
-    }
-    final dot = Paint()..color = color;
-    for (var index = 0; index < count; index++) {
-      canvas.drawCircle(at(index), 4, dot);
     }
   }
 
   @override
   bool shouldRepaint(covariant _OutputLinePainter oldDelegate) {
-    if (oldDelegate.color != color ||
-        oldDelegate.baseline != baseline ||
-        oldDelegate.values.length != values.length) {
+    if (oldDelegate.baseline != baseline ||
+        oldDelegate.values.length != values.length ||
+        oldDelegate.previous.length != previous.length) {
       return true;
     }
     for (var index = 0; index < values.length; index++) {
@@ -217,8 +431,90 @@ class _OutputLinePainter extends CustomPainter {
         return true;
       }
     }
+    for (var index = 0; index < previous.length; index++) {
+      if (oldDelegate.previous[index] != previous[index]) {
+        return true;
+      }
+    }
     return false;
   }
+}
+
+class _VolumeLegend extends StatelessWidget {
+  const _VolumeLegend({required this.showPrevious});
+
+  final bool showPrevious;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = AppPalette.of(context);
+    final AppLocalizations l10n = context.l10n;
+    return Wrap(
+      spacing: 12,
+      runSpacing: 4,
+      children: <Widget>[
+        if (showPrevious)
+          _Swatch(
+            color: PulseLevelChart.previousColor,
+            label: l10n.performancePrevious,
+            textColor: palette.onSurface,
+          ),
+        _Swatch(
+          color: PulseLevelChart.currentColor,
+          label: l10n.performanceCurrent,
+          textColor: palette.onSurface,
+        ),
+      ],
+    );
+  }
+}
+
+class _Swatch extends StatelessWidget {
+  const _Swatch({
+    required this.color,
+    required this.label,
+    required this.textColor,
+  });
+
+  final Color color;
+  final String label;
+  final Color textColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.85),
+            shape: BoxShape.circle,
+          ),
+          child: const SizedBox.square(dimension: 8),
+        ),
+        const SizedBox(width: 6),
+        Text(
+          label,
+          style: TextStyle(
+            fontFamily: AppFonts.body,
+            fontSize: 13,
+            height: 18 / 13,
+            color: textColor,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+String _volumeText(double value) {
+  if ((value - value.roundToDouble()).abs() < 0.001) {
+    return value.round().toString();
+  }
+  final String fixed = value.toStringAsFixed(2);
+  return fixed
+      .replaceFirst(RegExp(r'0+$'), '')
+      .replaceFirst(RegExp(r'\.$'), '');
 }
 
 TextStyle _headline(AppPalette palette) {

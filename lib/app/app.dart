@@ -64,6 +64,8 @@ class _FitnessChallengeAppState extends ConsumerState<FitnessChallengeApp>
       profileState: () => ref.read(athleteProfileProvider),
       historyOpen: () =>
           ref.read(featurePolicyProvider).allows(PremiumFeature.history),
+      progressOpen: () =>
+          ref.read(featurePolicyProvider).allows(PremiumFeature.progress),
       paywallOffered: () =>
           !ref.read(featurePolicyProvider).allows(PremiumFeature.history),
     );

@@ -1,0 +1,132 @@
+import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_measurement.dart';
+import 'package:fitness_challenge/features/history/domain/effort_span.dart';
+import 'package:fitness_challenge/features/history/domain/saved_training.dart';
+
+/// Peak heart rate of one effort, and the drop before the next one starts.
+///
+/// An effort is one EMOM minute, one strength set, or one station of a
+/// standard. The window runs from its start to the start of the next effort,
+/// so the peak can land after the repetitions are already done.
+final class BoutPulse {
+  const BoutPulse({
+    required this.exercise,
+    required this.round,
+    required this.startedAt,
+    required this.peak,
+    this.drop,
+  });
+
+  final int exercise;
+  final int round;
+  final DateTime startedAt;
+  final int peak;
+
+  /// Peak minus the pulse at the start of the next effort.
+  /// Missing on the last effort of the session.
+  final int? drop;
+}
+
+const Duration _boundary = Duration(seconds: 15);
+
+List<BoutPulse> boutPulses(SavedTraining training) {
+  if (training.samples.isEmpty || training.effortSpans.isEmpty) {
+    return const <BoutPulse>[];
+  }
+  final Map<String, List<EffortSpan>> grouped = <String, List<EffortSpan>>{};
+  for (final EffortSpan span in training.effortSpans) {
+    if (!span.isWork) {
+      continue;
+    }
+    (grouped['${span.exercise}:${span.round}'] ??= <EffortSpan>[]).add(span);
+  }
+  final List<List<EffortSpan>> bouts = grouped.values.toList()
+    ..sort((List<EffortSpan> a, List<EffortSpan> b) {
+      final int byTime = _start(a).compareTo(_start(b));
+      if (byTime != 0) {
+        return byTime;
+      }
+      final int byExercise = a.first.exercise.compareTo(b.first.exercise);
+      if (byExercise != 0) {
+        return byExercise;
+      }
+      return a.first.round.compareTo(b.first.round);
+    });
+  final List<BoutPulse> pulses = <BoutPulse>[];
+  for (var index = 0; index < bouts.length; index++) {
+    final DateTime start = _start(bouts[index]);
+    final bool hasNext = index + 1 < bouts.length;
+    final DateTime end = hasNext
+        ? _start(bouts[index + 1])
+        : _end(bouts[index]);
+    final int? peak = _peak(training.samples, start, end);
+    if (peak == null) {
+      continue;
+    }
+    int? drop;
+    if (hasNext) {
+      final int? next = _nearest(training.samples, end);
+      if (next != null) {
+        drop = peak - next;
+      }
+    }
+    pulses.add(
+      BoutPulse(
+        exercise: bouts[index].first.exercise,
+        round: bouts[index].first.round,
+        startedAt: start,
+        peak: peak,
+        drop: drop,
+      ),
+    );
+  }
+  return pulses;
+}
+
+DateTime _start(List<EffortSpan> spans) {
+  var start = spans.first.startedAt;
+  for (final EffortSpan span in spans.skip(1)) {
+    if (span.startedAt.isBefore(start)) {
+      start = span.startedAt;
+    }
+  }
+  return start;
+}
+
+DateTime _end(List<EffortSpan> spans) {
+  var end = spans.first.endedAt;
+  for (final EffortSpan span in spans.skip(1)) {
+    if (span.endedAt.isAfter(end)) {
+      end = span.endedAt;
+    }
+  }
+  return end;
+}
+
+int? _peak(List<HeartRateMeasurement> samples, DateTime start, DateTime end) {
+  int? peak;
+  for (final HeartRateMeasurement sample in samples) {
+    if (sample.timestamp.isBefore(start) || !sample.timestamp.isBefore(end)) {
+      continue;
+    }
+    if (peak == null || sample.bpm > peak) {
+      peak = sample.bpm;
+    }
+  }
+  return peak;
+}
+
+int? _nearest(List<HeartRateMeasurement> samples, DateTime instant) {
+  HeartRateMeasurement? best;
+  Duration? gap;
+  for (final HeartRateMeasurement sample in samples) {
+    final Duration distance = sample.timestamp.difference(instant).abs();
+    if (distance > _boundary) {
+      continue;
+    }
+    if (gap == null || distance < gap) {
+      best = sample;
+      gap = distance;
+    }
+  }
+  return best?.bpm;
+}

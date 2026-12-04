@@ -1,0 +1,488 @@
+import 'dart:async';
+
+import 'package:fitness_challenge/app/theme/app_theme.dart';
+import 'package:fitness_challenge/app/theme/glass_bar.dart';
+import 'package:fitness_challenge/app/theme/protocol_mark.dart';
+import 'package:fitness_challenge/app/units/measurement_system.dart';
+import 'package:fitness_challenge/app/units/measurement_system_controller.dart';
+import 'package:fitness_challenge/features/backend/backend_providers.dart';
+import 'package:fitness_challenge/features/history/data/training_history_sync.dart';
+import 'package:fitness_challenge/features/history/domain/saved_training.dart';
+import 'package:fitness_challenge/features/history/domain/training_kind.dart';
+import 'package:fitness_challenge/features/history/history_providers.dart';
+import 'package:fitness_challenge/features/progression/domain/training_progress.dart';
+import 'package:fitness_challenge/features/progression/presentation/widgets/progression_chart.dart';
+import 'package:fitness_challenge/features/standards/domain/standard_exercise.dart';
+import 'package:fitness_challenge/features/standards/presentation/standards_text.dart';
+import 'package:fitness_challenge/features/training_session/data/emom_plan_store.dart';
+import 'package:fitness_challenge/features/training_session/domain/emom_plan.dart';
+import 'package:fitness_challenge/l10n/l10n.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+
+class ProgressionPage extends ConsumerStatefulWidget {
+  const ProgressionPage({super.key});
+
+  @override
+  ConsumerState<ProgressionPage> createState() => _ProgressionPageState();
+}
+
+class _ProgressionPageState extends ConsumerState<ProgressionPage> {
+  var _syncing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      unawaited(_sync());
+    });
+  }
+
+  Future<void> _sync() async {
+    if (_syncing) {
+      return;
+    }
+    setState(() => _syncing = true);
+    try {
+      await syncTrainingHistory(
+        api: ref.read(fitnessApiProvider),
+        local: ref.read(localTrainingHistoryRepositoryProvider),
+      );
+      ref.invalidate(trainingHistoryProvider);
+    } finally {
+      if (mounted) {
+        setState(() => _syncing = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+    final AsyncValue<List<SavedTraining>> history = ref.watch(
+      trainingHistoryProvider,
+    );
+    return Scaffold(
+      extendBodyBehindAppBar: true,
+      appBar: GlassAppBar.tabs(
+        darkSubtitle: l10n.appBarProgression,
+        lightTitle: l10n.appBarProgression,
+        bottom: _syncing
+            ? const PreferredSize(
+                preferredSize: Size.fromHeight(2),
+                child: LinearProgressIndicator(minHeight: 2),
+              )
+            : null,
+      ),
+      body: history.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (Object error, StackTrace stackTrace) {
+          return _Message(onRefresh: _sync, message: l10n.historyLoadFailed);
+        },
+        data: (List<SavedTraining> trainings) {
+          if (trainings.isEmpty && _syncing) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          final EmomPlan? plan = ref.watch(lastEmomPlanProvider).asData?.value;
+          return ProgressionBody(
+            trainings: trainings,
+            units: ref.watch(measurementSystemProvider),
+            emomMoveNames: plan == null
+                ? const <String>[]
+                : <String>[
+                    for (final EmomSlot slot in plan.slots) slot.move.name,
+                  ],
+            onRefresh: _sync,
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Names of the finished trainings and the charts of their output.
+class ProgressionBody extends StatelessWidget {
+  const ProgressionBody({
+    required this.trainings,
+    required this.units,
+    this.emomMoveNames = const <String>[],
+    required this.onRefresh,
+    super.key,
+  });
+
+  final List<SavedTraining> trainings;
+  final MeasurementSystem units;
+
+  /// Names from the saved EMOM plan, used when a session stored no move names.
+  final List<String> emomMoveNames;
+  final Future<void> Function() onRefresh;
+
+  @override
+  Widget build(BuildContext context) {
+    final TrainingProgress progress = trainingProgress(
+      trainings,
+      emomMoveNames: emomMoveNames,
+    );
+    if (progress.isEmpty) {
+      return _Message(
+        onRefresh: onRefresh,
+        message: context.l10n.progressionEmpty,
+      );
+    }
+    return RefreshIndicator(
+      onRefresh: onRefresh,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: glassContentPadding(
+          context,
+          const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        ),
+        children: <Widget>[
+          for (final ProgressGroup group in progress.groups) ...<Widget>[
+            _TrainingCard(group: group, units: units),
+            const SizedBox(height: 12),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _Message extends StatelessWidget {
+  const _Message({required this.onRefresh, required this.message});
+
+  final Future<void> Function() onRefresh;
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return RefreshIndicator(
+      onRefresh: onRefresh,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: glassContentPadding(
+          context,
+          const EdgeInsets.symmetric(horizontal: 32),
+        ),
+        children: <Widget>[
+          SizedBox(
+            height: MediaQuery.sizeOf(context).height * 0.55,
+            child: Center(
+              child: Text(
+                message,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: AppFonts.body,
+                  fontSize: 15,
+                  height: 22 / 15,
+                  color: AppPalette.of(context).onSurfaceVariant,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TrainingCard extends StatelessWidget {
+  const _TrainingCard({required this.group, required this.units});
+
+  final ProgressGroup group;
+  final MeasurementSystem units;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = AppPalette.of(context);
+    final AppLocalizations l10n = context.l10n;
+    final Color mark = protocolMarkColor(group.kind, palette);
+    final bool night = palette.brightness == Brightness.dark;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: night ? palette.surface : palette.surfaceLow,
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
+        border: night ? null : Border.all(color: palette.outlineVariant),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: mark.withValues(alpha: 0.14),
+                borderRadius: const BorderRadius.all(Radius.circular(4)),
+                border: Border.all(color: mark.withValues(alpha: 0.45)),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                child: Text(_badge(group.kind), style: _strap(mark)),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              group.kind.label.toUpperCase(),
+              style: TextStyle(
+                fontFamily: AppFonts.display,
+                fontSize: 22,
+                height: 1.2,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.3,
+                color: palette.onSurface,
+              ),
+            ),
+            for (final ProgressChart chart in group.charts) ...<Widget>[
+              const SizedBox(height: 16),
+              _ChartBlock(chart: chart, mark: mark, units: units, l10n: l10n),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ChartBlock extends StatelessWidget {
+  const _ChartBlock({
+    required this.chart,
+    required this.mark,
+    required this.units,
+    required this.l10n,
+  });
+
+  final ProgressChart chart;
+  final Color mark;
+  final MeasurementSystem units;
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = AppPalette.of(context);
+    final String locale = Localizations.localeOf(context).toString();
+    final DateFormat dates = DateFormat.MMMd(locale);
+    final int count = chart.series.length;
+    final List<ProgressionLine> lines = <ProgressionLine>[
+      for (var index = 0; index < count; index++)
+        ProgressionLine(
+          color: progressionLineColor(mark, index, count, palette.brightness),
+          dots: <ProgressionDot>[
+            for (final ProgressPoint point in chart.series[index].points)
+              ProgressionDot(
+                at: point.at,
+                value: _shown(point.value),
+                valueLabel: _label(_shown(point.value)),
+                dateLabel: dates.format(point.at.toLocal()),
+              ),
+          ],
+        ),
+    ];
+    final bool several = count > 1;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        if (several)
+          Text(
+            _hint(l10n, chart.measure, units).toUpperCase(),
+            style: _strap(palette.onSurfaceVariant),
+          )
+        else
+          _LegendRow(
+            color: lines.first.color,
+            label: _hint(l10n, chart.measure, units),
+            value: _span(chart.series.first),
+          ),
+        if (several) ...<Widget>[
+          const SizedBox(height: 8),
+          for (var index = 0; index < count; index++) ...<Widget>[
+            _LegendRow(
+              color: lines[index].color,
+              label: _seriesLabel(l10n, chart.series[index].key),
+              value: _span(chart.series[index]),
+            ),
+            const SizedBox(height: 4),
+          ],
+        ],
+        const SizedBox(height: 4),
+        ProgressionChart(lines: lines, dateColor: palette.onSurfaceVariant),
+      ],
+    );
+  }
+
+  double _shown(double stored) {
+    if (chart.measure != ProgressMeasure.strengthVolume ||
+        units == MeasurementSystem.metric) {
+      return stored;
+    }
+    return stored * BodyWeight.poundsPerKilogram;
+  }
+
+  String _label(double value) {
+    return switch (chart.measure) {
+      ProgressMeasure.finishSeconds => _clock(
+        Duration(milliseconds: (value * 1000).round()),
+        tenths: true,
+      ),
+      ProgressMeasure.workMinutes => _clock(
+        Duration(seconds: (value * 60).round()),
+      ),
+      ProgressMeasure.pulseDrop => value.round().toString(),
+      ProgressMeasure.intervalLoad => _clock(Duration(seconds: value.round())),
+      _ => _number(value),
+    };
+  }
+
+  String _span(ProgressSeries series) {
+    if (series.points.isEmpty) {
+      return '';
+    }
+    final String first = _label(_shown(series.points.first.value));
+    if (series.points.length == 1) {
+      return first;
+    }
+    final String last = _label(_shown(series.points.last.value));
+    return '$first → $last';
+  }
+
+  String _seriesLabel(AppLocalizations l10n, String key) {
+    for (final StandardMove move in StandardMove.values) {
+      if (move.name == key) {
+        return standardMoveTitle(l10n, move);
+      }
+    }
+    if (key == 'workClock') {
+      return l10n.progressionWork;
+    }
+    if (key == 'restClock') {
+      return l10n.progressionRest;
+    }
+    final RegExpMatch? exercise = RegExp(
+      r'^(?:exercise|lift)(\d+)$',
+    ).firstMatch(key);
+    if (exercise != null) {
+      return l10n.exerciseNumber(int.parse(exercise.group(1)!) + 1);
+    }
+    return _hint(l10n, chart.measure, units);
+  }
+}
+
+class _LegendRow extends StatelessWidget {
+  const _LegendRow({
+    required this.color,
+    required this.label,
+    required this.value,
+  });
+
+  final Color color;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = AppPalette.of(context);
+    return Row(
+      children: <Widget>[
+        DecoratedBox(
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          child: const SizedBox.square(dimension: 8),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontFamily: AppFonts.body,
+              fontSize: 13,
+              height: 18 / 13,
+              color: palette.onSurface,
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Text(
+          value,
+          style: TextStyle(
+            fontFamily: AppFonts.display,
+            fontSize: 16,
+            height: 1.2,
+            fontWeight: FontWeight.w600,
+            color: color,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+String _hint(
+  AppLocalizations l10n,
+  ProgressMeasure measure,
+  MeasurementSystem units,
+) {
+  return switch (measure) {
+    ProgressMeasure.strengthVolume => l10n.progressionStrengthHint(
+      BodyWeight.unit(units),
+    ),
+    ProgressMeasure.emomVolume => l10n.progressionVolumeEmom,
+    ProgressMeasure.workMinutes => l10n.progressionWork,
+    ProgressMeasure.exerciseCount => l10n.progressionExercises,
+    ProgressMeasure.repetitions => l10n.progressionRepetitions,
+    ProgressMeasure.finishSeconds => l10n.progressionTime,
+    ProgressMeasure.averageHeart => l10n.progressionAverageHeart,
+    ProgressMeasure.pulseDrop => l10n.progressionPulseDrop,
+    ProgressMeasure.intervalLoad => l10n.progressionInterval,
+  };
+}
+
+String _number(double value) {
+  if ((value - value.roundToDouble()).abs() < 0.05) {
+    return value.round().toString();
+  }
+  return value.toStringAsFixed(1);
+}
+
+String _clock(Duration duration, {bool tenths = false}) {
+  final String minutes = duration.inMinutes
+      .remainder(60)
+      .toString()
+      .padLeft(2, '0');
+  final String seconds = duration.inSeconds
+      .remainder(60)
+      .toString()
+      .padLeft(2, '0');
+  final String body = duration.inHours > 0
+      ? '${duration.inHours}:$minutes:$seconds'
+      : '$minutes:$seconds';
+  if (!tenths) {
+    return body;
+  }
+  final int tenth = duration.inMilliseconds.remainder(1000) ~/ 100;
+  return '$body.$tenth';
+}
+
+String _badge(TrainingKind kind) {
+  return switch (kind) {
+    TrainingKind.emom => 'EMOM',
+    TrainingKind.gold => 'FC GOLD',
+    TrainingKind.silver => 'FC SILVER',
+    TrainingKind.bronze => 'FC BRONZE',
+    TrainingKind.speedFit => 'SPEED FIT',
+    TrainingKind.cardio => 'CARDIO',
+    TrainingKind.strength => 'STRENGTH',
+    TrainingKind.lightCardio => 'LIGHT CARDIO',
+  };
+}
+
+TextStyle _strap(Color color) {
+  return TextStyle(
+    fontFamily: AppFonts.body,
+    fontSize: 10,
+    height: 14 / 10,
+    fontWeight: FontWeight.w700,
+    letterSpacing: 0.6,
+    color: color,
+  );
+}

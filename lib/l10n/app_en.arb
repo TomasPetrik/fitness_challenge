@@ -760,8 +760,9 @@
   "detailReps": "Repetitions",
   "historyEditRepetitions": "Edit repetitions",
   "historyEditWeights": "Edit weights",
-  "detailOutput": "Output",
+  "detailOutput": "Volume",
   "detailOutputHint": "Repetitions in one minute × EMOMs",
+  "detailStrengthVolumeHint": "Weight × repetitions",
   "detailDuration": "Duration",
   "detailMaxHeart": "Max HR",
   "detailTotal": "Total",
@@ -827,6 +828,32 @@
   "legalSection": "Legal",
   "privacyPolicy": "Privacy policy",
   "termsOfUse": "Terms of use",
+  "tabProgression": "Progress",
+  "appBarProgression": "Progress",
+  "progressionEmpty": "Start a training. Progress data starts to show after you finish at least two trainings.",
+  "progressionStrengthHint": "{unit} × repetitions",
+  "@progressionStrengthHint": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "progressionVolumeEmom": "Repetitions × minutes",
+  "progressionWork": "Work",
+  "progressionExercises": "Exercises",
+  "progressionRepetitions": "Repetitions",
+  "progressionTime": "Time",
+  "progressionAverageHeart": "Average heart rate",
+  "performancePrevious": "Previous training",
+  "performanceCurrent": "This training",
+  "progressionPerformance": "Performance",
+  "progressionPerformanceHint": "Peak heart rate, and how far it falls before the next effort.",
+  "progressionPeak": "Peak",
+  "progressionDrop": "Drop",
+  "progressionPulseDrop": "Pulse drop",
+  "progressionInterval": "Work and rest",
+  "progressionRest": "Rest",
   "@detailZoneRange": {
     "placeholders": {
       "zone": {"type": "int"},

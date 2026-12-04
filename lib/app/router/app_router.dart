@@ -12,6 +12,7 @@ import 'package:fitness_challenge/features/history/presentation/pages/training_h
 import 'package:fitness_challenge/features/premium/presentation/pages/paywall_page.dart';
 import 'package:fitness_challenge/features/profile/presentation/pages/onboarding_page.dart';
 import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';
+import 'package:fitness_challenge/features/progression/presentation/pages/progression_page.dart';
 import 'package:fitness_challenge/features/standards/presentation/pages/standards_page.dart';
 import 'package:fitness_challenge/features/timer/presentation/pages/advanced_timer_page.dart';
 import 'package:fitness_challenge/features/training_session/presentation/pages/training_session_page.dart';
@@ -27,6 +28,7 @@ GoRouter createAppRouter({
   required AppUpdateState Function() updateState,
   required AthleteProfileState Function() profileState,
   required bool Function() historyOpen,
+  required bool Function() progressOpen,
   required bool Function() paywallOffered,
 }) {
   return GoRouter(
@@ -51,6 +53,9 @@ GoRouter createAppRouter({
         return '/';
       }
       if (!historyOpen() && state.matchedLocation.startsWith('/history')) {
+        return '/';
+      }
+      if (!progressOpen() && state.matchedLocation.startsWith('/progression')) {
         return '/';
       }
       if (!paywallOffered() && state.matchedLocation == '/paywall') {
@@ -150,6 +155,16 @@ GoRouter createAppRouter({
                     },
                   ),
                 ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: <RouteBase>[
+              GoRoute(
+                path: '/progression',
+                builder: (BuildContext context, GoRouterState state) {
+                  return const ProgressionPage();
+                },
               ),
             ],
           ),

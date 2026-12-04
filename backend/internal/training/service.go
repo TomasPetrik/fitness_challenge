@@ -81,6 +81,26 @@ func (s *Service) List(ctx context.Context, deviceID, accountID string, cursor P
 	return list[:limit], EncodeCursor(last.StartedAt, last.ClientID), nil
 }
 
+// A phone that trained before stretches were stored re-uploads the session
+// without them. Keep the stretches already saved for that session.
+func keptSpans(ctx context.Context, tx *sql.Tx, deviceID, clientID string) ([]Span, error) {
+	var raw []byte
+	err := tx.QueryRowContext(ctx, `
+		SELECT reps_json FROM trainings WHERE device_id = ? AND client_id = ?`,
+		deviceID, clientID).Scan(&raw)
+	if errors.Is(err, sql.ErrNoRows) || len(raw) == 0 {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	stored, err := DecodeStored(raw)
+	if err != nil {
+		return nil, nil
+	}
+	return stored.Spans, nil
+}
+
 func (s *Service) Save(ctx context.Context, deviceID, accountID string, records []Record) (int, error) {
 	if len(records) == 0 {
 		return 0, fmt.Errorf("empty")
@@ -124,6 +144,13 @@ func (s *Service) Save(ctx context.Context, deviceID, accountID string, records 
 		var deletedAt any
 		if record.Deleted {
 			deletedAt = time.Now().UTC()
+		}
+		if len(record.Work.Spans) == 0 {
+			kept, keepErr := keptSpans(ctx, tx, deviceID, record.ClientID)
+			if keepErr != nil {
+				return 0, keepErr
+			}
+			record.Work.Spans = kept
 		}
 		var reps any
 		encoded, err := EncodeStored(record.Work)

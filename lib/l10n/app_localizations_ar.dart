@@ -1252,10 +1252,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get historyEditWeights => 'تعديل الأوزان';
 
   @override
-  String get detailOutput => 'الأداء';
+  String get detailOutput => 'الحجم';
 
   @override
   String get detailOutputHint => 'تكرارات الدقيقة × EMOM';
+
+  @override
+  String get detailStrengthVolumeHint => 'الوزن × التكرارات';
 
   @override
   String get detailDuration => 'المدة';
@@ -1443,4 +1446,65 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get termsOfUse => 'شروط الاستخدام';
+
+  @override
+  String get tabProgression => 'التقدم';
+
+  @override
+  String get appBarProgression => 'التقدم';
+
+  @override
+  String get progressionEmpty =>
+      'ابدأ التدريب. تظهر بيانات التقدم بعد إنهاء تدريبين على الأقل.';
+
+  @override
+  String progressionStrengthHint(String unit) {
+    return '$unit × التكرارات';
+  }
+
+  @override
+  String get progressionVolumeEmom => 'التكرارات × الدقائق';
+
+  @override
+  String get progressionWork => 'العمل';
+
+  @override
+  String get progressionExercises => 'التمارين';
+
+  @override
+  String get progressionRepetitions => 'التكرارات';
+
+  @override
+  String get progressionTime => 'الوقت';
+
+  @override
+  String get progressionAverageHeart => 'متوسط النبض';
+
+  @override
+  String get performancePrevious => 'التدريب السابق';
+
+  @override
+  String get performanceCurrent => 'هذا التدريب';
+
+  @override
+  String get progressionPerformance => 'الأداء';
+
+  @override
+  String get progressionPerformanceHint =>
+      'ذروة النبض ومدى انخفاضه قبل الجهد التالي.';
+
+  @override
+  String get progressionPeak => 'الذروة';
+
+  @override
+  String get progressionDrop => 'الانخفاض';
+
+  @override
+  String get progressionPulseDrop => 'انخفاض النبض';
+
+  @override
+  String get progressionInterval => 'العمل والراحة';
+
+  @override
+  String get progressionRest => 'الراحة';
 }

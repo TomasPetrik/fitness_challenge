@@ -4,18 +4,30 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"time"
 )
 
 // Work is the logged repetitions and, for strength, the weight of each lift.
 // Older rows stored only the repetition list.
+// Span is one uninterrupted work or rest stretch inside a training.
+type Span struct {
+	Phase             string    `json:"phase"`
+	Exercise          int       `json:"exercise"`
+	Round             int       `json:"round"`
+	StartedAt         time.Time `json:"started_at"`
+	EndedAt           time.Time `json:"ended_at"`
+	PrescribedSeconds int       `json:"prescribed_seconds"`
+}
+
 type Work struct {
 	Reps    []*int
 	Weights []string
 	Sets    [][]*int
+	Spans   []Span
 }
 
 func (w Work) empty() bool {
-	return len(w.Reps) == 0 && len(w.Weights) == 0 && len(w.Sets) == 0
+	return len(w.Reps) == 0 && len(w.Weights) == 0 && len(w.Sets) == 0 && len(w.Spans) == 0
 }
 
 // ParseWork reads the three fields the app uploads. Empty fields are absent.
@@ -54,11 +66,16 @@ func DecodeStored(raw []byte) (Work, error) {
 			Reps    []*int   `json:"reps"`
 			Weights []string `json:"weights"`
 			Sets    [][]*int `json:"sets"`
+			Spans   []Span   `json:"spans"`
 		}
 		if err := json.Unmarshal(raw, &body); err != nil {
 			return Work{}, err
 		}
-		return Work{Reps: body.Reps, Weights: body.Weights, Sets: body.Sets}, nil
+		work := Work{Reps: body.Reps, Weights: body.Weights, Sets: body.Sets, Spans: body.Spans}
+		if err := work.validate(); err != nil {
+			return Work{}, err
+		}
+		return work, nil
 	default:
 		return Work{}, fmt.Errorf("invalid_training")
 	}
@@ -73,7 +90,8 @@ func EncodeStored(work Work) ([]byte, error) {
 		Reps    []*int   `json:"reps,omitempty"`
 		Weights []string `json:"weights,omitempty"`
 		Sets    [][]*int `json:"sets,omitempty"`
-	}{Reps: work.Reps, Weights: work.Weights, Sets: work.Sets}
+		Spans   []Span   `json:"spans,omitempty"`
+	}{Reps: work.Reps, Weights: work.Weights, Sets: work.Sets, Spans: work.Spans}
 	return json.Marshal(body)
 }
 
@@ -107,7 +125,36 @@ func (w Work) validate() error {
 			}
 		}
 	}
+	if len(w.Spans) > 400 {
+		return fmt.Errorf("invalid_training")
+	}
+	for _, span := range w.Spans {
+		if span.Phase != "work" && span.Phase != "rest" {
+			return fmt.Errorf("invalid_training")
+		}
+		if span.Exercise < 0 || span.Exercise > 20 || span.Round < 0 || span.Round > 40 {
+			return fmt.Errorf("invalid_training")
+		}
+		if span.PrescribedSeconds < 0 || span.PrescribedSeconds > 3600 {
+			return fmt.Errorf("invalid_training")
+		}
+		if !span.EndedAt.After(span.StartedAt) {
+			return fmt.Errorf("invalid_training")
+		}
+	}
 	return nil
+}
+
+func parseSpans(raw json.RawMessage) ([]Span, error) {
+	raw = bytes.TrimSpace(raw)
+	if len(raw) == 0 || bytes.Equal(raw, []byte("null")) {
+		return nil, nil
+	}
+	var spans []Span
+	if err := json.Unmarshal(raw, &spans); err != nil {
+		return nil, fmt.Errorf("invalid_training")
+	}
+	return spans, nil
 }
 
 func decodeList(raw json.RawMessage, dest any) error {

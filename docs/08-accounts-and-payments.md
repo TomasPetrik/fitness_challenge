@@ -334,7 +334,7 @@ Ručne: nová premenná prostredia nie je. Kód a obnova hesla odídu len vtedy,
 
 ## Fáza 10 — Brána premium
 
-Jedna politika rozhoduje, čo smie voľný telefón otvoriť. Prvá zatvorená sada je história, analytika a progres.
+Jedna politika rozhoduje, čo smie voľný telefón otvoriť. Prvá zatvorená sada je história, analytika a progres. Progres je karta Progres v spodnej lište.
 
 - [x] Pridať jednu politiku funkcií čítanú z `GET /api/v1/me/entitlements`. Odhlásený telefón používa voľnú politiku.
 - [x] Za túto politiku zatvoriť kartu histórie a detail histórie, s krátkym vysvetlením a cestou na overenie nákupu.

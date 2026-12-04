@@ -1262,10 +1262,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyEditWeights => 'Edit weights';
 
   @override
-  String get detailOutput => 'Output';
+  String get detailOutput => 'Volume';
 
   @override
   String get detailOutputHint => 'Repetitions in one minute × EMOMs';
+
+  @override
+  String get detailStrengthVolumeHint => 'Weight × repetitions';
 
   @override
   String get detailDuration => 'Duration';
@@ -1454,4 +1457,65 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get termsOfUse => 'Terms of use';
+
+  @override
+  String get tabProgression => 'Progress';
+
+  @override
+  String get appBarProgression => 'Progress';
+
+  @override
+  String get progressionEmpty =>
+      'Start a training. Progress data starts to show after you finish at least two trainings.';
+
+  @override
+  String progressionStrengthHint(String unit) {
+    return '$unit × repetitions';
+  }
+
+  @override
+  String get progressionVolumeEmom => 'Repetitions × minutes';
+
+  @override
+  String get progressionWork => 'Work';
+
+  @override
+  String get progressionExercises => 'Exercises';
+
+  @override
+  String get progressionRepetitions => 'Repetitions';
+
+  @override
+  String get progressionTime => 'Time';
+
+  @override
+  String get progressionAverageHeart => 'Average heart rate';
+
+  @override
+  String get performancePrevious => 'Previous training';
+
+  @override
+  String get performanceCurrent => 'This training';
+
+  @override
+  String get progressionPerformance => 'Performance';
+
+  @override
+  String get progressionPerformanceHint =>
+      'Peak heart rate, and how far it falls before the next effort.';
+
+  @override
+  String get progressionPeak => 'Peak';
+
+  @override
+  String get progressionDrop => 'Drop';
+
+  @override
+  String get progressionPulseDrop => 'Pulse drop';
+
+  @override
+  String get progressionInterval => 'Work and rest';
+
+  @override
+  String get progressionRest => 'Rest';
 }

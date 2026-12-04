@@ -2,7 +2,15 @@ package mail
 
 import (
 	"fmt"
+	"html"
 	"strings"
+)
+
+const (
+	KindVerification  = "verification_code"
+	KindPasswordReset = "password_reset"
+	KindPurchase      = "purchase_ready"
+	KindManual        = "manual"
 )
 
 func VerificationCode(code string, minutes int) Message {
@@ -28,6 +36,7 @@ Vorkaut Team
 <p>Vorkaut Team</p>
 </body></html>`, code, minutes)
 	return Message{
+		Kind:    KindVerification,
 		Subject: "Your Vorkaut verification code",
 		Text:    text,
 		HTML:    html,
@@ -57,6 +66,7 @@ Vorkaut Team
 <p>Vorkaut Team</p>
 </body></html>`, link, link, minutes)
 	return Message{
+		Kind:    KindPasswordReset,
 		Subject: "Reset your Vorkaut password",
 		Text:    text,
 		HTML:    html,
@@ -73,7 +83,20 @@ func PurchaseReady(name, orderID, link string) Message {
 <p>Open the Vorkaut app and verify this email address to unlock what this purchase includes.</p>
 <p>Vorkaut Team</p>
 </body></html>`
-	return Message{Subject: "Your Vorkaut training plan is ready", Text: text, HTML: html}
+	return Message{Kind: KindPurchase, Subject: "Your Vorkaut training plan is ready", Text: text, HTML: html}
+}
+
+func Manual(subject, text string) Message {
+	escaped := html.EscapeString(text)
+	escaped = strings.ReplaceAll(escaped, "\n", "<br>\n")
+	page := `<!DOCTYPE html><html><body style="font-family:sans-serif;line-height:1.5;color:#111"><p>` +
+		escaped + `</p><p>Vorkaut Team</p></body></html>`
+	return Message{
+		Kind:    KindManual,
+		Subject: subject,
+		Text:    text + "\n\nVorkaut Team\n",
+		HTML:    page,
+	}
 }
 
 func ContainsSecret(msg Message, secret string) bool {

@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"strings"
 	"time"
@@ -51,7 +52,12 @@ func (s ResendSender) Send(ctx context.Context, msg Message) error {
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return fmt.Errorf("resend status %d", resp.StatusCode)
+		snippet, _ := io.ReadAll(io.LimitReader(resp.Body, 300))
+		detail := strings.TrimSpace(string(snippet))
+		if detail == "" {
+			return fmt.Errorf("resend status %d", resp.StatusCode)
+		}
+		return fmt.Errorf("resend status %d: %s", resp.StatusCode, detail)
 	}
 	return nil
 }

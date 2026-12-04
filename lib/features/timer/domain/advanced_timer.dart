@@ -557,6 +557,7 @@ final class AdvancedTimer {
     if (!running) {
       return TimerStep(this);
     }
+    final List<TimedPiece> pieces = _closed(<TimedPiece?>[closingPiece(now)]);
     if (mode == AdvancedTimerMode.stopwatch || strengthSetOpen) {
       return TimerStep(
         copyWith(
@@ -564,10 +565,12 @@ final class AdvancedTimer {
           elapsed: display(now),
           clearRunningSince: true,
         ),
+        pieces: pieces,
       );
     }
     return TimerStep(
       copyWith(running: false, held: display(now), clearSegmentEndsAt: true),
+      pieces: pieces,
     );
   }
 
@@ -587,7 +590,11 @@ final class AdvancedTimer {
     if (open == null) {
       return TimerStep(this);
     }
-    return open._withCues(open._advanceStrength(now), now);
+    return open._withCues(
+      open._advanceStrength(now),
+      now,
+      pieces: _closed(<TimedPiece?>[open.closingPiece(now)]),
+    );
   }
 
   /// Leaves the strength rest early and opens the next set.
@@ -595,7 +602,11 @@ final class AdvancedTimer {
     if (mode != AdvancedTimerMode.strength || segment != TimerSegment.rest) {
       return TimerStep(this);
     }
-    return _withCues(_advanceStrength(now), now);
+    return _withCues(
+      _advanceStrength(now),
+      now,
+      pieces: _closed(<TimedPiece?>[closingPiece(now)]),
+    );
   }
 
   AdvancedTimer reset() {
@@ -626,6 +637,7 @@ final class AdvancedTimer {
       return TimerStep(this);
     }
     var current = this;
+    final List<TimedPiece> pieces = <TimedPiece>[];
     var guard = 0;
     final guardLimit = switch (mode) {
       AdvancedTimerMode.emom => emomMinuteTotal + emomExerciseTotal + 4,
@@ -636,10 +648,52 @@ final class AdvancedTimer {
     while (current.segmentEndsAt != null &&
         !now.isBefore(current.segmentEndsAt!) &&
         guard < guardLimit) {
+      final TimedPiece? piece = current.closingPiece(current.segmentEndsAt!);
+      if (piece != null) {
+        pieces.add(piece);
+      }
       current = current._advance();
       guard++;
     }
-    return _withCues(current, now);
+    return _withCues(current, now, pieces: pieces);
+  }
+
+  /// The work or rest that is running now, closed at [endedAt].
+  ///
+  /// A pause or an early skip passes the current time. A finished minute
+  /// passes the instant the timer reached.
+  TimedPiece? closingPiece(DateTime endedAt) {
+    if (segment != TimerSegment.work && segment != TimerSegment.rest) {
+      return null;
+    }
+    final DateTime? started = _pieceStarted();
+    if (started == null || !endedAt.isAfter(started)) {
+      return null;
+    }
+    final bool station = mode == AdvancedTimerMode.interval;
+    final int exerciseIndex = station ? round - 1 : exercise - 1;
+    final int roundIndex = station ? 0 : round - 1;
+    return TimedPiece(
+      work: segment == TimerSegment.work,
+      exercise: exerciseIndex < 0 ? 0 : exerciseIndex,
+      round: roundIndex < 0 ? 0 : roundIndex,
+      startedAt: started,
+      endedAt: endedAt,
+      prescribedSeconds: strengthSetOpen
+          ? endedAt.difference(started).inSeconds
+          : _segmentSpan().inSeconds,
+    );
+  }
+
+  DateTime? _pieceStarted() {
+    if (strengthSetOpen) {
+      return runningSince;
+    }
+    final DateTime? ends = segmentEndsAt;
+    if (ends == null) {
+      return null;
+    }
+    return ends.subtract(held);
   }
 
   AdvancedTimer _advance() {
@@ -795,13 +849,21 @@ final class AdvancedTimer {
     );
   }
 
-  TimerStep _withCues(AdvancedTimer timer, DateTime now) {
+  TimerStep _withCues(
+    AdvancedTimer timer,
+    DateTime now, {
+    List<TimedPiece> pieces = const <TimedPiece>[],
+  }) {
     if (timer.segment == TimerSegment.finished) {
-      return TimerStep(timer, phrases: const <String>['finish']);
+      return TimerStep(
+        timer,
+        phrases: const <String>['finish'],
+        pieces: pieces,
+      );
     }
     final due = timer._dueCues(now);
     if (due.isEmpty) {
-      return TimerStep(timer);
+      return TimerStep(timer, pieces: pieces);
     }
     return TimerStep(
       timer.copyWith(
@@ -811,6 +873,7 @@ final class AdvancedTimer {
         ],
       ),
       phrases: <String>[for (final cue in due) cue.phrase],
+      pieces: pieces,
     );
   }
 
@@ -968,8 +1031,40 @@ final class _Cue {
 }
 
 final class TimerStep {
-  const TimerStep(this.timer, {this.phrases = const <String>[]});
+  const TimerStep(
+    this.timer, {
+    this.phrases = const <String>[],
+    this.pieces = const <TimedPiece>[],
+  });
 
   final AdvancedTimer timer;
   final List<String> phrases;
+
+  /// Work and rest stretches that closed during this step.
+  final List<TimedPiece> pieces;
+}
+
+/// One closed work or rest stretch. Indexes are zero-based.
+final class TimedPiece {
+  const TimedPiece({
+    required this.work,
+    required this.exercise,
+    required this.round,
+    required this.startedAt,
+    required this.endedAt,
+    required this.prescribedSeconds,
+  });
+
+  final bool work;
+  final int exercise;
+  final int round;
+  final DateTime startedAt;
+  final DateTime endedAt;
+  final int prescribedSeconds;
+}
+
+List<TimedPiece> _closed(List<TimedPiece?> pieces) {
+  return <TimedPiece>[
+    for (final TimedPiece? piece in pieces) ?piece,
+  ];
 }

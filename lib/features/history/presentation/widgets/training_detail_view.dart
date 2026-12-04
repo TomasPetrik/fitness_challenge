@@ -6,10 +6,12 @@ import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/history/presentation/widgets/emom_output_chart.dart';
+import 'package:fitness_challenge/features/history/presentation/widgets/performance_chart.dart';
 import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';
 import 'package:fitness_challenge/features/standards/domain/standard_exercise.dart';
 import 'package:fitness_challenge/features/standards/presentation/standards_text.dart';
 import 'package:fitness_challenge/features/training_session/data/emom_plan_store.dart';
+import 'package:fitness_challenge/features/training_session/data/strength_plan_store.dart';
 import 'package:fitness_challenge/features/training_session/domain/energy_expenditure.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/training_summary_chart.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
@@ -43,14 +45,28 @@ class TrainingDetailView extends ConsumerWidget {
       endedAt: training.endedAt,
     );
     final shares = _zoneShares(training, zones);
+    final bool namesNeedPlan =
+        training.kind == TrainingKind.emom && !training.hasExerciseMoves;
     final needsPlan =
         training.kind == TrainingKind.emom &&
         training.hasExerciseReps &&
         !training.hasEmomCounts;
-    final plan = needsPlan
+    final plan = namesNeedPlan || needsPlan
         ? ref.watch(lastEmomPlanProvider).asData?.value
         : null;
     final output = emomOutputBars(training, l10n, plan: plan);
+    final bool strengthNeedsPlan =
+        training.kind == TrainingKind.strength &&
+        !training.hasExerciseMoves &&
+        (training.hasExerciseWeights || training.hasExerciseSetReps);
+    final strengthPlan = strengthNeedsPlan
+        ? ref.watch(lastStrengthPlanProvider).asData?.value
+        : null;
+    final strengthOutput = strengthVolumeBars(
+      training,
+      l10n,
+      plan: strengthPlan,
+    );
     return ListView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: glassContentPadding(
@@ -61,7 +77,25 @@ class TrainingDetailView extends ConsumerWidget {
         _SummaryCard(training: training),
         const SizedBox(height: 12),
         _MetricGrid(training: training, calories: calories),
+        PerformanceCharts(training: training),
+        if (output.isNotEmpty) ...<Widget>[
+          const SizedBox(height: 16),
+          EmomOutputChart(training: training, bars: output, plan: plan),
+        ],
+        if (strengthOutput.isNotEmpty) ...<Widget>[
+          const SizedBox(height: 16),
+          StrengthVolumeChart(
+            training: training,
+            bars: strengthOutput,
+            plan: strengthPlan,
+          ),
+        ],
         if (training.samples.isNotEmpty) ...<Widget>[
+          const SizedBox(height: 16),
+          Text(
+            l10n.detailHeartCourse.toUpperCase(),
+            style: _headline(AppPalette.of(context).onSurface, 16),
+          ),
           const SizedBox(height: 12),
           TrainingSummaryChart(
             samples: training.samples,
@@ -69,10 +103,6 @@ class TrainingDetailView extends ConsumerWidget {
             startedAt: training.startedAt,
             endedAt: training.endedAt,
           ),
-        ],
-        if (output.isNotEmpty) ...<Widget>[
-          const SizedBox(height: 16),
-          EmomOutputChart(bars: output),
         ],
         if (shares != null) ...<Widget>[
           const SizedBox(height: 12),

@@ -1,4 +1,5 @@
 import 'package:fitness_challenge/features/backend/data/fitness_api.dart';
+import 'package:fitness_challenge/features/history/domain/manual_volume.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/history/domain/training_history_repository.dart';
 
@@ -14,7 +15,14 @@ Future<void> syncTrainingHistory({
     // A later upload or download still tries with the token we already have.
   }
   try {
-    final visible = await local.loadAll();
+    final List<SavedTraining> visible = <SavedTraining>[];
+    for (final SavedTraining training in await local.loadAll()) {
+      final SavedTraining eased = easedManualVolume(training);
+      if (!identical(eased, training)) {
+        await local.save(eased, replaceLoggedWork: true);
+      }
+      visible.add(eased);
+    }
     final deleted = await local.loadDeleted();
     await api.upload(<SavedTraining>[...visible, ...deleted]);
   } on Object {

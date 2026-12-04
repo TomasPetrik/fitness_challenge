@@ -2307,7 +2307,7 @@ abstract class AppLocalizations {
   /// No description provided for @detailOutput.
   ///
   /// In en, this message translates to:
-  /// **'Output'**
+  /// **'Volume'**
   String get detailOutput;
 
   /// No description provided for @detailOutputHint.
@@ -2315,6 +2315,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Repetitions in one minute × EMOMs'**
   String get detailOutputHint;
+
+  /// No description provided for @detailStrengthVolumeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight × repetitions'**
+  String get detailStrengthVolumeHint;
 
   /// No description provided for @detailDuration.
   ///
@@ -2675,6 +2681,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Terms of use'**
   String get termsOfUse;
+
+  /// No description provided for @tabProgression.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get tabProgression;
+
+  /// No description provided for @appBarProgression.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get appBarProgression;
+
+  /// No description provided for @progressionEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a training. Progress data starts to show after you finish at least two trainings.'**
+  String get progressionEmpty;
+
+  /// No description provided for @progressionStrengthHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{unit} × repetitions'**
+  String progressionStrengthHint(String unit);
+
+  /// No description provided for @progressionVolumeEmom.
+  ///
+  /// In en, this message translates to:
+  /// **'Repetitions × minutes'**
+  String get progressionVolumeEmom;
+
+  /// No description provided for @progressionWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Work'**
+  String get progressionWork;
+
+  /// No description provided for @progressionExercises.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercises'**
+  String get progressionExercises;
+
+  /// No description provided for @progressionRepetitions.
+  ///
+  /// In en, this message translates to:
+  /// **'Repetitions'**
+  String get progressionRepetitions;
+
+  /// No description provided for @progressionTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get progressionTime;
+
+  /// No description provided for @progressionAverageHeart.
+  ///
+  /// In en, this message translates to:
+  /// **'Average heart rate'**
+  String get progressionAverageHeart;
+
+  /// No description provided for @performancePrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous training'**
+  String get performancePrevious;
+
+  /// No description provided for @performanceCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'This training'**
+  String get performanceCurrent;
+
+  /// No description provided for @progressionPerformance.
+  ///
+  /// In en, this message translates to:
+  /// **'Performance'**
+  String get progressionPerformance;
+
+  /// No description provided for @progressionPerformanceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Peak heart rate, and how far it falls before the next effort.'**
+  String get progressionPerformanceHint;
+
+  /// No description provided for @progressionPeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Peak'**
+  String get progressionPeak;
+
+  /// No description provided for @progressionDrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop'**
+  String get progressionDrop;
+
+  /// No description provided for @progressionPulseDrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Pulse drop'**
+  String get progressionPulseDrop;
+
+  /// No description provided for @progressionInterval.
+  ///
+  /// In en, this message translates to:
+  /// **'Work and rest'**
+  String get progressionInterval;
+
+  /// No description provided for @progressionRest.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest'**
+  String get progressionRest;
 }
 
 class _AppLocalizationsDelegate

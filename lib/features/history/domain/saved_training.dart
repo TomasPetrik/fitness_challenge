@@ -1,4 +1,5 @@
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_measurement.dart';
+import 'package:fitness_challenge/features/history/domain/effort_span.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 
 /// One finished training kept for history and export.
@@ -13,6 +14,7 @@ final class SavedTraining {
     this.exerciseSetReps = const <List<int?>>[],
     this.emomCounts = const <int>[],
     this.exerciseMoves = const <String>[],
+    this.effortSpans = const <EffortSpan>[],
     this.kind = TrainingKind.gold,
     this.deletedAt,
   });
@@ -39,6 +41,9 @@ final class SavedTraining {
 
   /// Standard move name for each EMOM exercise, in the same order.
   final List<String> exerciseMoves;
+
+  /// Work and rest stretches, in the order the timer closed them.
+  final List<EffortSpan> effortSpans;
   final TrainingKind kind;
   final DateTime? deletedAt;
 
@@ -84,6 +89,7 @@ final class SavedTraining {
       exerciseMoves: List<String>.unmodifiable(
         exerciseMoves ?? this.exerciseMoves,
       ),
+      effortSpans: effortSpans,
       kind: kind,
       deletedAt: deletedAt,
     );
@@ -100,6 +106,7 @@ final class SavedTraining {
       exerciseSetReps: exerciseSetReps,
       emomCounts: emomCounts,
       exerciseMoves: exerciseMoves,
+      effortSpans: effortSpans,
       kind: kind,
       deletedAt: deletedAt,
     );
@@ -136,6 +143,7 @@ final class SavedTraining {
     List<List<int?>> exerciseSetReps = const <List<int?>>[],
     List<int> emomCounts = const <int>[],
     List<String> exerciseMoves = const <String>[],
+    List<EffortSpan> effortSpans = const <EffortSpan>[],
     TrainingKind kind = TrainingKind.gold,
   }) {
     return SavedTraining(
@@ -150,6 +158,7 @@ final class SavedTraining {
       ]),
       emomCounts: List<int>.unmodifiable(emomCounts),
       exerciseMoves: List<String>.unmodifiable(exerciseMoves),
+      effortSpans: List<EffortSpan>.unmodifiable(effortSpans),
       kind: kind,
     );
   }

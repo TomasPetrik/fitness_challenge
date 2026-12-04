@@ -306,6 +306,27 @@ void main() {
     expect(next.timer.round, 1);
   });
 
+  test('a finished EMOM minute records the work stretch', () {
+    final timer = const AdvancedTimer()
+        .changeMode(AdvancedTimerMode.emom)
+        .changeExerciseCount(1)
+        .changeEmomsPerExercise(1);
+    final started = timer.start(start).timer;
+    final done = started.tick(
+      start.add(Duration(seconds: timer.leadSeconds + 60)),
+    );
+
+    expect(done.timer.segment, TimerSegment.finished);
+    expect(done.pieces, hasLength(1));
+    expect(done.pieces.single.work, isTrue);
+    expect(done.pieces.single.exercise, 0);
+    expect(done.pieces.single.prescribedSeconds, 60);
+    expect(
+      done.pieces.single.endedAt.difference(done.pieces.single.startedAt),
+      const Duration(minutes: 1),
+    );
+  });
+
   test('a late wake does not push the next second', () {
     final ends = start.add(const Duration(seconds: 5));
     expect(

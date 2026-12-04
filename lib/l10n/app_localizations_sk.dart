@@ -1261,10 +1261,13 @@ class AppLocalizationsSk extends AppLocalizations {
   String get historyEditWeights => 'Upraviť váhy';
 
   @override
-  String get detailOutput => 'Výkon';
+  String get detailOutput => 'Objem';
 
   @override
   String get detailOutputHint => 'Opakovania za minútu × EMOM';
+
+  @override
+  String get detailStrengthVolumeHint => 'Váha × opakovania';
 
   @override
   String get detailDuration => 'Trvanie';
@@ -1451,4 +1454,65 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get termsOfUse => 'Obchodné podmienky';
+
+  @override
+  String get tabProgression => 'Progres';
+
+  @override
+  String get appBarProgression => 'Progres';
+
+  @override
+  String get progressionEmpty =>
+      'Začni trénovať. Údaje progresu sa začnú ukazovať po ukončení aspoň dvoch tréningov.';
+
+  @override
+  String progressionStrengthHint(String unit) {
+    return '$unit × opakovania';
+  }
+
+  @override
+  String get progressionVolumeEmom => 'Opakovania × minúty';
+
+  @override
+  String get progressionWork => 'Práca';
+
+  @override
+  String get progressionExercises => 'Cviky';
+
+  @override
+  String get progressionRepetitions => 'Opakovania';
+
+  @override
+  String get progressionTime => 'Čas';
+
+  @override
+  String get progressionAverageHeart => 'Priemerný tep';
+
+  @override
+  String get performancePrevious => 'Predchádzajúci tréning';
+
+  @override
+  String get performanceCurrent => 'Tento tréning';
+
+  @override
+  String get progressionPerformance => 'Výkon';
+
+  @override
+  String get progressionPerformanceHint =>
+      'Špička tepu a pokles do začiatku ďalšieho úseku.';
+
+  @override
+  String get progressionPeak => 'Špička';
+
+  @override
+  String get progressionDrop => 'Pokles';
+
+  @override
+  String get progressionPulseDrop => 'Pokles tepu';
+
+  @override
+  String get progressionInterval => 'Práca a oddych';
+
+  @override
+  String get progressionRest => 'Oddych';
 }

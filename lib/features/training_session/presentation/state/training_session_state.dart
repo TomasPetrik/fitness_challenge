@@ -1,4 +1,5 @@
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_measurement.dart';
+import 'package:fitness_challenge/features/history/domain/effort_span.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 
@@ -31,6 +32,7 @@ final class TrainingSessionFinished extends TrainingSessionState {
     this.exerciseReps = const <int?>[],
     this.exerciseWeights = const <String>[],
     this.exerciseSetReps = const <List<int?>>[],
+    this.effortSpans = const <EffortSpan>[],
     this.kind = TrainingKind.gold,
     this.awaitingSaveChoice = false,
   });
@@ -56,6 +58,7 @@ final class TrainingSessionFinished extends TrainingSessionState {
 
   /// Repetitions in each set, one row per strength lift.
   final List<List<int?>> exerciseSetReps;
+  final List<EffortSpan> effortSpans;
   final TrainingKind kind;
 
   /// The session is shorter than two minutes and is not in history yet.
@@ -79,6 +82,7 @@ final class TrainingSessionFinished extends TrainingSessionState {
       exerciseReps: exerciseReps ?? this.exerciseReps,
       exerciseWeights: exerciseWeights ?? this.exerciseWeights,
       exerciseSetReps: exerciseSetReps ?? this.exerciseSetReps,
+      effortSpans: effortSpans,
       kind: kind,
       awaitingSaveChoice: awaitingSaveChoice ?? this.awaitingSaveChoice,
     );
@@ -94,6 +98,7 @@ final class TrainingSessionFinished extends TrainingSessionState {
       exerciseSetReps: exerciseSetReps,
       emomCounts: emomCounts,
       exerciseMoves: exerciseMoves,
+      effortSpans: effortSpans,
       kind: kind,
     );
   }

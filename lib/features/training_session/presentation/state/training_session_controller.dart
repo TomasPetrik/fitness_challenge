@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_measurement.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/heart_rate_providers.dart';
+import 'package:fitness_challenge/features/history/domain/effort_span.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/history/history_providers.dart';
 import 'package:fitness_challenge/features/training_session/domain/short_training.dart';
@@ -50,6 +51,7 @@ class TrainingSessionController extends Notifier<TrainingSessionState> {
     List<int> emomCounts = const <int>[],
     List<String> exerciseMoves = const <String>[],
     List<List<int?>> exerciseSetReps = const <List<int?>>[],
+    List<EffortSpan> effortSpans = const <EffortSpan>[],
     bool persist = true,
   }) async {
     final current = state;
@@ -72,6 +74,7 @@ class TrainingSessionController extends Notifier<TrainingSessionState> {
       exerciseSetReps: List<List<int?>>.unmodifiable(<List<int?>>[
         for (final sets in exerciseSetReps) List<int?>.unmodifiable(sets),
       ]),
+      effortSpans: List<EffortSpan>.unmodifiable(effortSpans),
       kind: kind,
       awaitingSaveChoice: ask,
     );

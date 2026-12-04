@@ -1,0 +1,65 @@
+{{template "header" .}}
+<nav class="crumb"><span>Mail</span></nav>
+<h1>Mail</h1>
+<p class="page-intro">Messages leave from verification@vorkaut.com. A verification code and a password-reset link are counted here. The code and the link are not stored.</p>
+{{if .LoadErr}}<p class="page-intro">{{.LoadErr}}</p>{{end}}
+{{if .SentOK}}<p class="page-intro">Sent. It is in the list below.</p>{{end}}
+{{if .Flash}}<p class="page-intro">{{.Flash}}</p>{{end}}
+<div class="metrics">
+  <div class="metric"><span class="label">Sent</span><span class="value">{{.Sent}}</span></div>
+  <div class="metric"><span class="label">Sent, 7 days</span><span class="value">{{.SentWeek}}</span></div>
+  <div class="metric"><span class="label">Failed</span><span class="value{{if gt .Failed 0}} rest{{end}}">{{.Failed}}</span></div>
+</div>
+<div class="split">
+  <section class="column">
+    <div class="card">
+      <h2>Send</h2>
+      <p class="card-lead">Plain text to one address. It is stored in the list with the words you wrote.</p>
+      <form method="post" action="/admin/mail">
+        <input type="hidden" name="csrf" value="{{.CSRF}}">
+        <label>To
+          <input name="to" type="email" required maxlength="255" value="{{.To}}" placeholder="name@gmail.com">
+        </label>
+        <label>Subject
+          <input name="subject" required maxlength="200" value="{{.Subject}}">
+        </label>
+        <label>Message
+          <textarea name="text" required maxlength="8000">{{.Text}}</textarea>
+        </label>
+        <button type="submit">Send</button>
+      </form>
+    </div>
+    <div class="card">
+      <h2>Find</h2>
+      <form method="get" action="/admin/mail">
+        <label>Recipient
+          <input name="q" value="{{.Query}}" placeholder="name@gmail.com">
+        </label>
+        <button type="submit" class="outline">Show</button>
+      </form>
+    </div>
+    <div class="card">
+      <h2>By type</h2>
+      {{range .ByKind}}<div class="meta">{{.Label}} · {{.Count}}</div>{{else}}<p>No messages yet.</p>{{end}}
+    </div>
+  </section>
+  <section class="column">
+    <h2>Latest</h2>
+    <div class="stack">
+      {{range .Messages}}
+      <article class="rep">
+        <div class="rep-head">
+          <span class="rep-title">{{.Subject}}</span>
+          <span class="rep-total">{{.Status}}<small>{{.Kind}}</small></span>
+        </div>
+        <div class="meta">{{.When}} · {{.Recipient}} · {{.Provider}}</div>
+        {{if .Error}}<div class="meta">{{.Error}}</div>{{end}}
+        {{if .Body}}<p class="card-lead">{{.Body}}</p>{{end}}
+      </article>
+      {{else}}
+      <div class="card"><div class="empty-detail"><strong>No messages yet</strong><span>Send one from the form, or wait for a verification code, a password reset, or a purchase email.</span></div></div>
+      {{end}}
+    </div>
+  </section>
+</div>
+{{template "footer" .}}

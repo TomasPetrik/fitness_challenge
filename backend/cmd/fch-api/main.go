@@ -148,12 +148,16 @@ func runServe(log *slog.Logger) error {
 	trainingH := &training.Handler{Service: &training.Service{DB: sqlDB}}
 	stateH := &devicestate.Handler{Service: &devicestate.Service{DB: sqlDB}}
 	planH := &trainingplan.Handler{Service: &trainingplan.Service{DB: sqlDB}}
-	var sender mail.Sender = mail.LogSender{Log: log, FromName: cfg.EmailFromName, FromEmail: cfg.EmailFrom}
+	provider := "log"
+	var next mail.Sender = mail.LogSender{Log: log, FromName: cfg.EmailFromName, FromEmail: cfg.EmailFrom}
 	if cfg.EmailProvider == "resend" && cfg.EmailAPIKey != "" {
-		sender = mail.ResendSender{APIKey: cfg.EmailAPIKey, FromName: cfg.EmailFromName, FromEmail: cfg.EmailFrom}
+		next = mail.ResendSender{APIKey: cfg.EmailAPIKey, FromName: cfg.EmailFromName, FromEmail: cfg.EmailFrom}
+		provider = "resend"
 	} else if cfg.EmailProvider == "resend" {
 		log.Warn("email provider resend has no API key; codes will not be delivered")
 	}
+	sender := mail.RecordingSender{Next: next, Record: mail.Store{DB: sqlDB}, Provider: provider}
+	adminH.Mail = sender
 	if len(cfg.JWTSecret) == 0 {
 		log.Warn("JWT_ACCESS_SECRET is empty; account routes stay unavailable")
 	}
@@ -266,6 +270,8 @@ func runServe(log *slog.Logger) error {
 	mux.Handle("GET /admin/operations", adminH.RequireAuth(http.HandlerFunc(adminH.Operations)))
 	mux.Handle("GET /admin/orders", adminH.RequireAuth(http.HandlerFunc(adminH.Orders)))
 	mux.Handle("GET /admin/payments", adminH.RequireAuth(http.HandlerFunc(adminH.Payments)))
+	mux.Handle("GET /admin/mail", adminH.RequireAuth(http.HandlerFunc(adminH.MailGet)))
+	mux.Handle("POST /admin/mail", adminH.RequireAuth(http.HandlerFunc(adminH.MailPost)))
 	mux.Handle("GET /admin/users", adminH.RequireAuth(http.HandlerFunc(adminH.Users)))
 	mux.Handle("GET /admin/users/{id}", adminH.RequireAuth(http.HandlerFunc(adminH.UserDetail)))
 	mux.Handle("POST /admin/users/{id}/sessions/{sessionID}/revoke", adminH.RequireAuth(http.HandlerFunc(adminH.RevokeUserSession)))

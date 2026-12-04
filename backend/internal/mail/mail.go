@@ -8,6 +8,7 @@ type Message struct {
 	Text    string
 	HTML    string
 	ReplyTo string
+	Kind    string
 }
 
 type Sender interface {

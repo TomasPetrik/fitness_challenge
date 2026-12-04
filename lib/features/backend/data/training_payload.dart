@@ -1,4 +1,5 @@
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_measurement.dart';
+import 'package:fitness_challenge/features/history/domain/effort_span.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 
@@ -22,6 +23,18 @@ Map<String, Object> trainingPayload(SavedTraining training) {
     if (training.exerciseSetReps.isNotEmpty)
       'exercise_set_reps': <Object>[
         for (final sets in training.exerciseSetReps) <Object?>[...sets],
+      ],
+    if (training.effortSpans.isNotEmpty)
+      'effort_spans': <Map<String, Object>>[
+        for (final EffortSpan span in training.effortSpans)
+          <String, Object>{
+            'phase': span.phase.name,
+            'exercise': span.exercise,
+            'round': span.round,
+            'started_at': span.startedAt.toUtc().toIso8601String(),
+            'ended_at': span.endedAt.toUtc().toIso8601String(),
+            'prescribed_seconds': span.prescribedSeconds,
+          },
       ],
     if (training.isDeleted) 'deleted': true,
   };
@@ -67,6 +80,7 @@ SavedTraining? trainingFromApi(Map<String, Object?> json) {
     exerciseReps: _reps(json['exercise_reps']),
     exerciseWeights: weights,
     exerciseSetReps: setReps,
+    effortSpans: _spans(json['effort_spans']),
     kind: TrainingKindLabel.parseStored(
       json['kind'],
       weights: weights,
@@ -99,6 +113,16 @@ List<String> _weights(Object? raw) {
   return <String>[
     for (final item in raw)
       if (item is String) item else '',
+  ];
+}
+
+List<EffortSpan> _spans(Object? raw) {
+  if (raw is! List) {
+    return const <EffortSpan>[];
+  }
+  return <EffortSpan>[
+    for (final item in raw)
+      if (EffortSpan.tryParse(item) case final EffortSpan span) span,
   ];
 }
 

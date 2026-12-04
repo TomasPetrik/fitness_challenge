@@ -28,6 +28,7 @@ class AdvancedTimerController extends Notifier<AdvancedTimer>
     with WidgetsBindingObserver {
   Timer? _ticker;
   final TimerVoice _voice = TimerVoice();
+  final List<TimedPiece> _effortPieces = <TimedPiece>[];
   var _cueChoiceMade = false;
   var _cueFileReady = false;
   var _cueFileSaved = false;
@@ -258,11 +259,24 @@ class AdvancedTimerController extends Notifier<AdvancedTimer>
     _begin(token);
   }
 
+  /// Stretches closed since the last [reset].
+  List<TimedPiece> effortPieces() {
+    return List<TimedPiece>.unmodifiable(_effortPieces);
+  }
+
+  void _keepPieces(TimerStep step) {
+    if (step.pieces.isEmpty) {
+      return;
+    }
+    _effortPieces.addAll(step.pieces);
+  }
+
   void _begin(int token) {
     if (!ref.mounted || token != _startToken || state.running) {
       return;
     }
     final step = state.start(DateTime.now());
+    _keepPieces(step);
     state = step.timer;
     _speak(step.phrases);
     _scheduleNextWake();
@@ -271,7 +285,9 @@ class AdvancedTimerController extends Notifier<AdvancedTimer>
 
   void pause() {
     _startToken++;
-    state = state.pause(DateTime.now()).timer;
+    final TimerStep step = state.pause(DateTime.now());
+    _keepPieces(step);
+    state = step.timer;
     _ticker?.cancel();
     _ticker = null;
     unawaited(_voice.stop());
@@ -287,6 +303,7 @@ class AdvancedTimerController extends Notifier<AdvancedTimer>
   }
 
   void _apply(TimerStep step) {
+    _keepPieces(step);
     state = step.timer;
     _speak(step.phrases);
     if (!state.running) {
@@ -300,6 +317,7 @@ class AdvancedTimerController extends Notifier<AdvancedTimer>
 
   void reset() {
     _startToken++;
+    _effortPieces.clear();
     _ticker?.cancel();
     _ticker = null;
     unawaited(_voice.stop());
@@ -309,6 +327,7 @@ class AdvancedTimerController extends Notifier<AdvancedTimer>
 
   void tick(DateTime now) {
     final step = state.tick(now);
+    _keepPieces(step);
     final next = step.timer;
     if (!identical(next, state)) {
       state = next;

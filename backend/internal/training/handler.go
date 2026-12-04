@@ -26,6 +26,7 @@ type recordBody struct {
 	Reps      json.RawMessage `json:"exercise_reps"`
 	Weights   json.RawMessage `json:"exercise_weights"`
 	Sets      json.RawMessage `json:"exercise_set_reps"`
+	Spans     json.RawMessage `json:"effort_spans"`
 	Kind      string          `json:"kind"`
 	Samples   []sampleBody    `json:"samples"`
 }
@@ -97,6 +98,9 @@ func trainingJSON(item Listed, deletedAt any) map[string]any {
 	if len(work.Sets) > 0 {
 		row["exercise_set_reps"] = work.Sets
 	}
+	if len(work.Spans) > 0 {
+		row["effort_spans"] = work.Spans
+	}
 	return row
 }
 
@@ -147,6 +151,11 @@ func (h *Handler) Save(w http.ResponseWriter, r *http.Request) {
 		}
 		work, err := ParseWork(item.Reps, item.Weights, item.Sets)
 		if err != nil {
+			httpapi.WriteError(w, http.StatusBadRequest, "invalid_training", "invalid training")
+			return
+		}
+		work.Spans, err = parseSpans(item.Spans)
+		if err != nil || work.validate() != nil {
 			httpapi.WriteError(w, http.StatusBadRequest, "invalid_training", "invalid training")
 			return
 		}

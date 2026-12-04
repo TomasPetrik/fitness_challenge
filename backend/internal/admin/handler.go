@@ -18,6 +18,7 @@ import (
 	"fitness_challenge/backend/internal/catalog"
 	"fitness_challenge/backend/internal/devicestate"
 	"fitness_challenge/backend/internal/entitlement"
+	"fitness_challenge/backend/internal/mail"
 )
 
 type Handler struct {
@@ -27,6 +28,7 @@ type Handler struct {
 	Access       *accesspreview.Service
 	Catalog      *catalog.Service
 	Entitlements *entitlement.Service
+	Mail         mail.Sender
 	Tmpl         *template.Template
 }
 

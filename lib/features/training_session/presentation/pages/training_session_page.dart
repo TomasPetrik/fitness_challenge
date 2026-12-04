@@ -7,6 +7,7 @@ import 'package:fitness_challenge/features/backend/data/training_plan_sync.dart'
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_monitor_controller.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_monitor_state.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_profile.dart';
+import 'package:fitness_challenge/features/history/domain/effort_span.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/standards/presentation/standards_text.dart';
 import 'package:fitness_challenge/features/timer/domain/advanced_timer.dart';
@@ -126,6 +127,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
                 emomCounts: _finishedEmomCounts(next),
                 exerciseMoves: _finishedMoves(),
                 exerciseSetReps: _finishedStrengthSets(next),
+                effortSpans: _effortSpans(),
               ),
         );
       }
@@ -335,6 +337,21 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     }
     return <List<int?>>[
       for (var lift = 0; lift < lifts; lift++) List<int?>.filled(sets, null),
+    ];
+  }
+
+  List<EffortSpan> _effortSpans() {
+    return <EffortSpan>[
+      for (final TimedPiece piece
+          in ref.read(advancedTimerProvider.notifier).effortPieces())
+        EffortSpan(
+          phase: piece.work ? EffortPhase.work : EffortPhase.rest,
+          exercise: piece.exercise,
+          round: piece.round,
+          startedAt: piece.startedAt,
+          endedAt: piece.endedAt,
+          prescribedSeconds: piece.prescribedSeconds,
+        ),
     ];
   }
 
@@ -862,7 +879,9 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     ref.read(advancedTimerProvider.notifier).pause();
     if (ref.read(trainingSessionProvider) is TrainingSessionRecording) {
       unawaited(
-        ref.read(trainingSessionProvider.notifier).stop(kind: widget.kind),
+        ref
+            .read(trainingSessionProvider.notifier)
+            .stop(kind: widget.kind, effortSpans: _effortSpans()),
       );
     }
   }
@@ -959,6 +978,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
       final emomCounts = _finishedEmomCounts(timer);
       final exerciseMoves = _finishedMoves();
       final strengthSets = _finishedStrengthSets(timer);
+      final List<EffortSpan> spans = _effortSpans();
       ref.read(advancedTimerProvider.notifier).reset();
       if (!save) {
         ref.read(trainingSessionProvider.notifier).discard();
@@ -972,6 +992,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
             emomCounts: emomCounts,
             exerciseMoves: exerciseMoves,
             exerciseSetReps: strengthSets,
+            effortSpans: spans,
             persist: false,
           );
       await ref.read(trainingSessionProvider.notifier).persistFinished();
@@ -1003,6 +1024,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
       final emomCounts = _finishedEmomCounts(timer);
       final exerciseMoves = _finishedMoves();
       final strengthSets = _finishedStrengthSets(timer);
+      final List<EffortSpan> spans = _effortSpans();
       ref.read(advancedTimerProvider.notifier).reset();
       if (ref.read(trainingSessionProvider) is TrainingSessionRecording) {
         await ref
@@ -1013,6 +1035,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
               emomCounts: emomCounts,
               exerciseMoves: exerciseMoves,
               exerciseSetReps: strengthSets,
+              effortSpans: spans,
             );
       }
     }

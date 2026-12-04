@@ -6,11 +6,25 @@ Príprava na súťaž trvá **2 až 6 mesiacov**. Plán vzniká kombináciou dvo
 
 ## Čo sa z tréningu ukladá
 
-EMOM má cviky a opakovania, takže na konci tréningu existuje objem: opakovania po cvikoch aj súčet za celý tréning. Appka si drží históriu týchto tréningov. Z jednotlivých tréningov sa dajú porovnať grafy a z nich vznikne samostatný graf progresu — ako sa cvičenec na cvikoch zlepšuje.
+Z ukončeného tréningu sa berú výstupné hodnoty výkonu. Keď sa ten istý tréning zopakuje, tieto hodnoty idú do grafu progresu toho tréningu. Vodorovná os je čas. Každý cvik alebo veličina je jedna čiara.
 
-V PDF plánu má byť veta, že tento progres sa zapisuje a v appke je na grafe progresu. PDF samo grafy nekreslí. Vysvetľuje, že sa zapisujú, a ukáže, na čo sa človek pozerá.
+Ten istý tréning je ten istý typ: sila, EMOM, Gold, Silver, Bronze, Speed Fit alebo kardio intervaly. Cvik, ktorý sa v ňom opakuje, má vlastnú čiaru.
 
-Sila sa sleduje po váhe na cvik. Simulácia sa sleduje po dĺžke práce a po počte cvikov. Ľahké kardio v zóne 2 sa do grafu progresu nedáva.
+- **Sila.** Objem troch cvikov: zapísaná váha krát súčet opakovaní v sériách. Tri čiary, zhyb, dip a tretí zdvih. Mŕtvy ťah a drep sú dve čiary, keď sa v sile vystriedajú. Váha v librách sa pred porovnaním prepočíta na kilogramy. V detaile tréningu je graf objemu hneď pod grafom výkonu. Od druhého silového tréningu sa pod aktuálnu krivku položí predchádzajúci. Predchádzajúci je oranžový, aktuálny svetlozelený, obe čiary hladké, priehľadné a bez výplne. Legenda pomenuje predchádzajúci a tento tréning.
+- **EMOM.** Objem opakovaní každého cviku v čase: opakovania v jednej minúte krát počet minút toho cviku. Čiara nesie názov cviku. Keď starší záznam názov nemá, doplní sa z posledného uloženého plánu EMOM. Keď počet minút chýba, čiara berie zapísané opakovania. V detaile tréningu je graf objemu hneď pod grafom výkonu. Objem je jedna hladká čiara po cvikoch, bez bodov. Od druhého EMOM sa pod ňu položí objem predchádzajúceho tréningu. Predchádzajúci je oranžový, aktuálny svetlozelený, obe čiary priehľadné a bez výplne. Legenda pomenuje predchádzajúci a tento tréning.
+- **Gold, Silver a Bronze.** Dĺžka práce. Keď sú zapísané opakovania, pribudne počet cvikov a čiary opakovaní po cvikoch. Vedľa toho je dĺžka úseku práce a oddychu, lebo príprava ide z 1:00 / 1:00 po 1:05 / 1:05 až po 2:00 / 2:00.
+- **Výkon.** Samostatný graf pre EMOM, Gold, Silver, Bronze a silu. V histórii tréningu je graf v čase: krivka špičky a pod ňou krivka tepu po poklese, teda špička mínus pokles. Osi sú ako pri grafe tepu, vľavo bpm a dole čas. Odpočet pred štartom sa do času nerátá, značky sedia na celých minútach a pod hodinu sa hodiny nepíšu. Od druhého tréningu toho istého druhu sa pod aktuálny priebeh položí predchádzajúci. Každý cvik má jednu farbu, rovnakú na špičke aj na poklese, pri sile, EMOM, Gold, Silver aj Bronze. Predchádzajúci tréning má tie isté farby, len bledšie. Medzi špičkou a tepom po poklese je priehľadná výplň vo farbe cviku. Legenda pomenuje cviky aj predchádzajúci a tento tréning. Čiara je hladká, bez bodov, a medzi cvikmi sa nepretrháva. Farba sa mení na ďalšom cviku. Posuvník ukáže čas, špičku a pokles jedného úseku. Graf sa otvára na celú obrazovku. Špička je najvyšší tep od začiatku úseku do začiatku ďalšieho. Pokles je rozdiel tej špičky a tepu v okamihu, keď ďalší úsek začne. Nezáleží na tom, či opakovania trvali 10 alebo 30 sekúnd, lebo špička sa hľadá v celom okne a tep sa medzitým stíha vrátiť. Posledný úsek tréningu pokles nemá, lebo ďalší už nezačína. V karte Progres je z toho priemer poklesu každého cviku, jedna čiara z tréningu na tréning, vedľa grafu objemu.
+- **Speed Fit.** Čas.
+- **Kardio intervaly.** Dĺžka. Priemerný tep, keď je v tréningu záznam tepu.
+- **Ľahké kardio** v zóne 2 sa do grafu progresu nedáva. Slúži regenerácii.
+
+Časovač pri behu zapisuje každý úsek práce a oddychu, aj keď ho pauza rozdelí. Špička a pokles sa počítajú z týchto úsekov a zo vzoriek tepu. Tep v okamihu ďalšieho úseku je najbližšia vzorka do pätnástich sekúnd. Tréning uložený pred týmto zápisom úseky nemá, takže ostáva pri objeme a dĺžke. Graf výkonu sa na ňom neobjaví.
+
+Graf objemu a graf poklesu tepu sú na karte Progres. Graf špičky a poklesu každého úseku je aj na konci tréningu. Kam karta patrí a že ju otvorí len premium, je v [04-aplikacia.md](04-aplikacia.md). Úseky sa ukladajú s tréningom.
+
+Kým nie je uložený žiadny tréning, ktorý do progresu patrí, karta povie, nech človek začne trénovať, a že údaje progresu sa začnú ukazovať po ukončení aspoň dvoch tréningov. Po jednom ukončenom tréningu sa graf aj tak nakreslí, s hodnotami toho tréningu. Ďalší bod na čiare pribudne, keď sa ten istý tréning zopakuje. Keď sila alebo EMOM ešte nemajú zapísaný objem, graf ukáže dĺžku toho tréningu.
+
+V PDF plánu má byť veta, že tento progres sa zapisuje a v appke je na karte Progres. PDF samo grafy nekreslí. Vysvetľuje, že sa zapisujú, a ukáže, na čo sa človek pozerá.
 
 ## Cyklus
 

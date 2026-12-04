@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_measurement.dart';
+import 'package:fitness_challenge/features/history/domain/effort_span.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/history/domain/training_history_repository.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
@@ -71,7 +72,14 @@ final class FileTrainingHistoryRepository implements TrainingHistoryRepository {
           existing.exerciseSetReps.isNotEmpty;
       final keepCounts = !training.hasEmomCounts && existing.hasEmomCounts;
       final keepMoves = !training.hasExerciseMoves && existing.hasExerciseMoves;
-      if (keepReps || keepWeights || keepSets || keepCounts || keepMoves) {
+      final keepSpans =
+          training.effortSpans.isEmpty && existing.effortSpans.isNotEmpty;
+      if (keepReps ||
+          keepWeights ||
+          keepSets ||
+          keepCounts ||
+          keepMoves ||
+          keepSpans) {
         stored = SavedTraining(
           id: training.id,
           startedAt: training.startedAt,
@@ -91,6 +99,7 @@ final class FileTrainingHistoryRepository implements TrainingHistoryRepository {
           exerciseMoves: keepMoves
               ? existing.exerciseMoves
               : training.exerciseMoves,
+          effortSpans: keepSpans ? existing.effortSpans : training.effortSpans,
           kind: training.kind,
         );
       }
@@ -167,6 +176,7 @@ SavedTraining _keepingKind(SavedTraining incoming, TrainingKind stored) {
     exerciseSetReps: incoming.exerciseSetReps,
     emomCounts: incoming.emomCounts,
     exerciseMoves: incoming.exerciseMoves,
+    effortSpans: incoming.effortSpans,
     kind: kind,
   );
 }
@@ -190,6 +200,10 @@ Map<String, Object> _encode(SavedTraining training) {
     if (training.hasEmomCounts) 'emomCounts': <int>[...training.emomCounts],
     if (training.hasExerciseMoves)
       'exerciseMoves': <String>[...training.exerciseMoves],
+    if (training.effortSpans.isNotEmpty)
+      'effortSpans': <Map<String, Object>>[
+        for (final EffortSpan span in training.effortSpans) span.toJson(),
+      ],
     'samples': <Map<String, Object>>[
       for (final sample in training.samples)
         <String, Object>{
@@ -232,6 +246,7 @@ SavedTraining _decode(Map<String, dynamic> json) {
     exerciseSetReps: setReps,
     emomCounts: _counts(json['emomCounts']),
     exerciseMoves: moves,
+    effortSpans: _spans(json['effortSpans']),
     kind: TrainingKindLabel.parseStored(
       json['kind'],
       weights: weights,
@@ -285,6 +300,16 @@ List<String> _moves(Object? raw) {
   return <String>[
     for (final item in raw)
       if (item is String && item.isNotEmpty) item,
+  ];
+}
+
+List<EffortSpan> _spans(Object? raw) {
+  if (raw is! List) {
+    return const <EffortSpan>[];
+  }
+  return <EffortSpan>[
+    for (final item in raw)
+      if (EffortSpan.tryParse(item) case final EffortSpan span) span,
   ];
 }
 
