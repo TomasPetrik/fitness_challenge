@@ -1359,7 +1359,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unlockPurchaseBody =>
-      'Already own a purchased training plan? Unlock your purchases using your email address.';
+      'Already own a purchased training plan? Verify the email you paid with and Premium unlocks.';
 
   @override
   String get email => 'Email';
@@ -1379,6 +1379,30 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get resetSent =>
       'If an account exists for this email, a reset link is on its way.';
+
+  @override
+  String get resetPasswordTitle => 'New password';
+
+  @override
+  String get resetPasswordBody =>
+      'Choose a new password for this account. The link works once.';
+
+  @override
+  String get resetPasswordConfirm => 'Confirm password';
+
+  @override
+  String get resetPasswordMismatch => 'Passwords do not match.';
+
+  @override
+  String get resetPasswordSave => 'Save password';
+
+  @override
+  String get resetPasswordDone =>
+      'Password saved. Sign in with the new password.';
+
+  @override
+  String get resetPasswordInvalid =>
+      'This reset link is no longer valid. Request a new one in the app.';
 
   @override
   String get verificationCode => 'Verification code';
@@ -1421,6 +1445,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get premiumOff => 'Premium is off';
+
+  @override
+  String get premiumUnlockedTitle => 'Premium is unlocked';
+
+  @override
+  String get premiumUnlockedBody =>
+      'This email includes Premium. The full app is open.';
+
+  @override
+  String get premiumMissingTitle => 'No Premium on this email';
+
+  @override
+  String get premiumMissingBody =>
+      'This email has no purchase that unlocks Premium. The account stays signed in.';
+
+  @override
+  String get premiumTryAnotherEmail => 'Use a different email';
+
+  @override
+  String get premiumBuy => 'Buy Premium';
 
   @override
   String get noPrograms => 'No purchased training plans yet';

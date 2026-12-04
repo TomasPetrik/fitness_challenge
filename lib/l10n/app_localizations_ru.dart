@@ -1357,7 +1357,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get unlockPurchaseBody =>
-      'Уже владеешь купленным планом тренировок? Открой покупки по email, которым платил.';
+      'Уже владеешь купленным планом тренировок? Подтверди email, которым платил, и откроется Premium.';
 
   @override
   String get email => 'Эл. почта';
@@ -1377,6 +1377,29 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get resetSent =>
       'Если аккаунт с этим адресом есть, ссылка для нового пароля уже в пути.';
+
+  @override
+  String get resetPasswordTitle => 'Новый пароль';
+
+  @override
+  String get resetPasswordBody =>
+      'Выбери новый пароль для этого аккаунта. Ссылка действует один раз.';
+
+  @override
+  String get resetPasswordConfirm => 'Повтори пароль';
+
+  @override
+  String get resetPasswordMismatch => 'Пароли не совпадают.';
+
+  @override
+  String get resetPasswordSave => 'Сохранить пароль';
+
+  @override
+  String get resetPasswordDone => 'Пароль сохранён. Войди с новым паролем.';
+
+  @override
+  String get resetPasswordInvalid =>
+      'Эта ссылка больше не действует. Запроси новую в приложении.';
 
   @override
   String get verificationCode => 'Код подтверждения';
@@ -1418,6 +1441,26 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get premiumOff => 'Premium выключен';
+
+  @override
+  String get premiumUnlockedTitle => 'Premium открыт';
+
+  @override
+  String get premiumUnlockedBody =>
+      'На этом email есть Premium. Приложение открыто полностью.';
+
+  @override
+  String get premiumMissingTitle => 'На этом email нет Premium';
+
+  @override
+  String get premiumMissingBody =>
+      'У этого email нет покупки, которая открывает Premium. Аккаунт остаётся в системе.';
+
+  @override
+  String get premiumTryAnotherEmail => 'Другой email';
+
+  @override
+  String get premiumBuy => 'Купить Premium';
 
   @override
   String get noPrograms => 'Купленных тренировочных планов пока нет';

@@ -2493,7 +2493,7 @@ abstract class AppLocalizations {
   /// No description provided for @unlockPurchaseBody.
   ///
   /// In en, this message translates to:
-  /// **'Already own a purchased training plan? Unlock your purchases using your email address.'**
+  /// **'Already own a purchased training plan? Verify the email you paid with and Premium unlocks.'**
   String get unlockPurchaseBody;
 
   /// No description provided for @email.
@@ -2531,6 +2531,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'If an account exists for this email, a reset link is on its way.'**
   String get resetSent;
+
+  /// No description provided for @resetPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get resetPasswordTitle;
+
+  /// No description provided for @resetPasswordBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a new password for this account. The link works once.'**
+  String get resetPasswordBody;
+
+  /// No description provided for @resetPasswordConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm password'**
+  String get resetPasswordConfirm;
+
+  /// No description provided for @resetPasswordMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords do not match.'**
+  String get resetPasswordMismatch;
+
+  /// No description provided for @resetPasswordSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save password'**
+  String get resetPasswordSave;
+
+  /// No description provided for @resetPasswordDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Password saved. Sign in with the new password.'**
+  String get resetPasswordDone;
+
+  /// No description provided for @resetPasswordInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This reset link is no longer valid. Request a new one in the app.'**
+  String get resetPasswordInvalid;
 
   /// No description provided for @verificationCode.
   ///
@@ -2609,6 +2651,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Premium is off'**
   String get premiumOff;
+
+  /// No description provided for @premiumUnlockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium is unlocked'**
+  String get premiumUnlockedTitle;
+
+  /// No description provided for @premiumUnlockedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This email includes Premium. The full app is open.'**
+  String get premiumUnlockedBody;
+
+  /// No description provided for @premiumMissingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No Premium on this email'**
+  String get premiumMissingTitle;
+
+  /// No description provided for @premiumMissingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This email has no purchase that unlocks Premium. The account stays signed in.'**
+  String get premiumMissingBody;
+
+  /// No description provided for @premiumTryAnotherEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a different email'**
+  String get premiumTryAnotherEmail;
+
+  /// No description provided for @premiumBuy.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy Premium'**
+  String get premiumBuy;
 
   /// No description provided for @noPrograms.
   ///

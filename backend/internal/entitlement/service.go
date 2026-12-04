@@ -165,7 +165,7 @@ type AdminRow struct {
 func (s *Service) AdminList(ctx context.Context) ([]AdminRow, error) {
 	rows, err := s.DB.QueryContext(ctx, `
 		SELECT e.id, c.email, e.entitlement_type, e.status, e.source,
-			COALESCE(p.name, ''), COALESCE(DATE_FORMAT(e.valid_until, '%Y-%m-%d %H:%i'), '')
+			COALESCE(p.name, ''), e.valid_until
 		FROM entitlements e
 		JOIN customers c ON c.id = e.customer_id
 		LEFT JOIN products p ON p.id = e.product_id
@@ -178,8 +178,12 @@ func (s *Service) AdminList(ctx context.Context) ([]AdminRow, error) {
 	list := []AdminRow{}
 	for rows.Next() {
 		var item AdminRow
-		if err := rows.Scan(&item.ID, &item.Email, &item.Type, &item.Status, &item.Source, &item.ProductName, &item.ValidUntil); err != nil {
+		var until sql.NullTime
+		if err := rows.Scan(&item.ID, &item.Email, &item.Type, &item.Status, &item.Source, &item.ProductName, &until); err != nil {
 			return nil, err
+		}
+		if until.Valid {
+			item.ValidUntil = FormatAdminUntil(until.Time)
 		}
 		list = append(list, item)
 	}

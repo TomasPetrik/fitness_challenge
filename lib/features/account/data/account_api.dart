@@ -55,6 +55,15 @@ class AccountApi {
     );
   }
 
+  Future<void> resetPassword(String token, String password) {
+    return _guard(
+      _dio.post<Object>(
+        '/api/v1/auth/reset-password',
+        data: <String, dynamic>{'token': token, 'password': password},
+      ),
+    );
+  }
+
   Future<void> requestCode(String email, String purpose) {
     return _guard(
       _client.requestCode(<String, dynamic>{

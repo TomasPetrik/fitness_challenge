@@ -1,4 +1,5 @@
 import 'package:fitness_challenge/app/shell/app_tabs.dart';
+import 'package:fitness_challenge/core/config/app_config.dart';
 import 'package:fitness_challenge/features/account/presentation/account_pages.dart';
 import 'package:fitness_challenge/features/account/presentation/account_screen.dart';
 import 'package:fitness_challenge/features/app_update/presentation/app_update_controller.dart';
@@ -35,6 +36,9 @@ GoRouter createAppRouter({
     navigatorKey: rootNavigatorKey,
     refreshListenable: refresh,
     redirect: (BuildContext context, GoRouterState state) {
+      if (state.matchedLocation == '/reset-password') {
+        return null;
+      }
       final bool blocked = updateState() is AppUpdateRequired;
       final bool onUpdate = state.matchedLocation == '/update-required';
       if (blocked) {
@@ -61,6 +65,10 @@ GoRouter createAppRouter({
       if (!paywallOffered() && state.matchedLocation == '/paywall') {
         return '/';
       }
+      if (state.matchedLocation == '/settings/paywall' &&
+          AppConfig.current.environment == AppEnvironment.prod) {
+        return '/settings';
+      }
       return null;
     },
     routes: <RouteBase>[
@@ -68,6 +76,14 @@ GoRouter createAppRouter({
         path: '/update-required',
         builder: (BuildContext context, GoRouterState state) {
           return const UpdateRequiredPage();
+        },
+      ),
+      GoRoute(
+        path: '/reset-password',
+        builder: (BuildContext context, GoRouterState state) {
+          return ResetPasswordPage(
+            token: state.uri.queryParameters['token'] ?? '',
+          );
         },
       ),
       GoRoute(

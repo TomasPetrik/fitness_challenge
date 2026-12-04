@@ -1348,7 +1348,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get unlockPurchaseBody =>
-      'هل تمتلك خطة تدريب مشتراة بالفعل؟ افتح مشترياتك بالبريد الذي دفعت به.';
+      'هل تمتلك خطة تدريب مشتراة؟ أكّد البريد الذي دفعت به وسيُفتح بريميوم.';
 
   @override
   String get email => 'البريد';
@@ -1368,6 +1368,30 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get resetSent =>
       'إذا كان لهذا البريد حساب، فرابط كلمة المرور الجديدة في الطريق.';
+
+  @override
+  String get resetPasswordTitle => 'كلمة مرور جديدة';
+
+  @override
+  String get resetPasswordBody =>
+      'اختر كلمة مرور جديدة لهذا الحساب. الرابط يعمل مرة واحدة.';
+
+  @override
+  String get resetPasswordConfirm => 'تأكيد كلمة المرور';
+
+  @override
+  String get resetPasswordMismatch => 'كلمتا المرور غير متطابقتين.';
+
+  @override
+  String get resetPasswordSave => 'حفظ كلمة المرور';
+
+  @override
+  String get resetPasswordDone =>
+      'تم حفظ كلمة المرور. سجّل الدخول بكلمة المرور الجديدة.';
+
+  @override
+  String get resetPasswordInvalid =>
+      'هذا الرابط لم يعد صالحاً. اطلب رابطاً جديداً من التطبيق.';
 
   @override
   String get verificationCode => 'رمز التحقق';
@@ -1410,6 +1434,26 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get premiumOff => 'بريميوم غير مفعّل';
+
+  @override
+  String get premiumUnlockedTitle => 'تم فتح بريميوم';
+
+  @override
+  String get premiumUnlockedBody =>
+      'هذا البريد يتضمن بريميوم. التطبيق مفتوح بالكامل.';
+
+  @override
+  String get premiumMissingTitle => 'لا يوجد بريميوم على هذا البريد';
+
+  @override
+  String get premiumMissingBody =>
+      'هذا البريد ليس لديه شراء يفتح بريميوم. الحساب يبقى مسجّل الدخول.';
+
+  @override
+  String get premiumTryAnotherEmail => 'استخدام بريد آخر';
+
+  @override
+  String get premiumBuy => 'شراء بريميوم';
 
   @override
   String get noPrograms => 'لا توجد خطط تدريب مشتراة بعد';

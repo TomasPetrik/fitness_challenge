@@ -216,6 +216,100 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
   }
 }
 
+class ResetPasswordPage extends ConsumerStatefulWidget {
+  const ResetPasswordPage({required this.token, super.key});
+
+  final String token;
+
+  @override
+  ConsumerState<ResetPasswordPage> createState() => _ResetPasswordPageState();
+}
+
+class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
+  final TextEditingController _password = TextEditingController();
+  final TextEditingController _confirm = TextEditingController();
+  String? _error;
+  var _done = false;
+  var _busy = false;
+
+  @override
+  void dispose() {
+    _password.dispose();
+    _confirm.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final AppLocalizations l10n = context.l10n;
+    if (_password.text != _confirm.text) {
+      setState(() => _error = l10n.resetPasswordMismatch);
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await ref
+          .read(accountControllerProvider.notifier)
+          .resetPassword(widget.token, _password.text);
+      setState(() => _done = true);
+    } on AuthFailure catch (error) {
+      if (!mounted) {
+        return;
+      }
+      setState(() => _error = _resetMessage(l10n, error.code));
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+    return _AccountScaffold(
+      title: l10n.resetPasswordTitle,
+      busy: _busy,
+      error: _error,
+      onSubmit: widget.token.isEmpty
+          ? null
+          : _done
+          ? () async => context.go('/settings/sign-in')
+          : _submit,
+      submitLabel: _done ? l10n.signIn : l10n.resetPasswordSave,
+      children: <Widget>[
+        if (widget.token.isEmpty)
+          Text(l10n.resetPasswordInvalid)
+        else if (_done)
+          Text(l10n.resetPasswordDone)
+        else ...<Widget>[
+          Text(l10n.resetPasswordBody),
+          const SizedBox(height: 16),
+          _Field(controller: _password, label: l10n.password, secret: true),
+          _Field(
+            controller: _confirm,
+            label: l10n.resetPasswordConfirm,
+            secret: true,
+          ),
+          Text(l10n.passwordHint),
+        ],
+      ],
+    );
+  }
+}
+
+String _resetMessage(AppLocalizations l10n, String code) {
+  return switch (code) {
+    'invalid_credentials' || 'expired_code' => l10n.resetPasswordInvalid,
+    'invalid_request' => l10n.invalidAuth,
+    'rate_limited' => l10n.rateLimited,
+    'auth_unconfigured' => l10n.authUnavailable,
+    _ => l10n.authUnavailable,
+  };
+}
+
 class UnlockPurchasePage extends ConsumerStatefulWidget {
   const UnlockPurchasePage({super.key});
 
@@ -273,6 +367,7 @@ class _UnlockPurchasePageState extends ConsumerState<UnlockPurchasePage> {
       submitLabel: l10n.paywallContinue,
       children: <Widget>[
         Text(l10n.unlockPurchaseBody),
+        const SizedBox(height: 16),
         _Field(controller: _email, label: l10n.email, email: true),
       ],
     );
@@ -331,8 +426,35 @@ class _VerificationCodePageState extends ConsumerState<VerificationCodePage> {
       await ref
           .read(accountControllerProvider.notifier)
           .verifyCode(widget.email, _code.text.trim(), widget.purpose);
-      if (mounted) {
+      if (!mounted) {
+        return;
+      }
+      if (widget.purpose != 'purchase_link') {
         context.go('/');
+        return;
+      }
+      final AccountSession? session = ref
+          .read(accountControllerProvider)
+          .asData
+          ?.value;
+      final UnlockResultAction action = await showUnlockResultDialog(
+        context,
+        email: session?.email ?? widget.email,
+        premium: session?.premium ?? false,
+      );
+      if (!mounted) {
+        return;
+      }
+      switch (action) {
+        case UnlockResultAction.home:
+          context.go('/');
+        case UnlockResultAction.anotherEmail:
+          await ref.read(accountControllerProvider.notifier).signOut();
+          if (mounted) {
+            context.go('/settings/unlock');
+          }
+        case UnlockResultAction.buy:
+          context.go('/settings/paywall');
       }
     } on AuthFailure catch (error) {
       if (!mounted) {
@@ -387,6 +509,7 @@ class _VerificationCodePageState extends ConsumerState<VerificationCodePage> {
       submitLabel: l10n.paywallContinue,
       children: <Widget>[
         Text(widget.email),
+        const SizedBox(height: 16),
         _Field(controller: _code, label: l10n.verificationCode, digits: true),
         Row(
           children: <Widget>[
@@ -402,6 +525,54 @@ class _VerificationCodePageState extends ConsumerState<VerificationCodePage> {
       ],
     );
   }
+}
+
+enum UnlockResultAction { home, anotherEmail, buy }
+
+Future<UnlockResultAction> showUnlockResultDialog(
+  BuildContext context, {
+  required String email,
+  required bool premium,
+}) async {
+  final UnlockResultAction? action = await showDialog<UnlockResultAction>(
+    context: context,
+    builder: (BuildContext context) {
+      final AppLocalizations l10n = context.l10n;
+      return AlertDialog(
+        title: Text(
+          premium ? l10n.premiumUnlockedTitle : l10n.premiumMissingTitle,
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(email),
+            const SizedBox(height: 12),
+            Text(premium ? l10n.premiumUnlockedBody : l10n.premiumMissingBody),
+          ],
+        ),
+        actions: <Widget>[
+          if (premium)
+            FilledButton(
+              onPressed: () => Navigator.pop(context, UnlockResultAction.home),
+              child: Text(l10n.paywallContinue),
+            )
+          else ...<Widget>[
+            TextButton(
+              onPressed: () => Navigator.pop(context, UnlockResultAction.buy),
+              child: Text(l10n.premiumBuy),
+            ),
+            FilledButton(
+              onPressed: () =>
+                  Navigator.pop(context, UnlockResultAction.anotherEmail),
+              child: Text(l10n.premiumTryAnotherEmail),
+            ),
+          ],
+        ],
+      );
+    },
+  );
+  return action ?? UnlockResultAction.home;
 }
 
 class AccountSection extends ConsumerStatefulWidget {
@@ -503,11 +674,13 @@ class _AccountScaffold extends StatelessWidget {
             const SizedBox(height: 12),
             Text(error!, style: TextStyle(color: AppPalette.of(context).rest)),
           ],
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: busy || onSubmit == null ? null : () => onSubmit!(),
-            child: Text(submitLabel),
-          ),
+          if (onSubmit != null) ...<Widget>[
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: busy ? null : () => onSubmit!(),
+              child: Text(submitLabel),
+            ),
+          ],
         ],
       ),
     );

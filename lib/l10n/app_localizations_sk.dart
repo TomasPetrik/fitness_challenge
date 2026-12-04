@@ -1357,7 +1357,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get unlockPurchaseBody =>
-      'Už vlastníš zakúpený tréningový plán? Odomkni nákupy e-mailom, ktorým si platil.';
+      'Už vlastníš zakúpený tréningový plán? Over e-mail, ktorým si platil, a odomkne sa Premium.';
 
   @override
   String get email => 'E-mail';
@@ -1377,6 +1377,29 @@ class AppLocalizationsSk extends AppLocalizations {
   @override
   String get resetSent =>
       'Ak k tomuto e-mailu účet existuje, odkaz na nové heslo je na ceste.';
+
+  @override
+  String get resetPasswordTitle => 'Nové heslo';
+
+  @override
+  String get resetPasswordBody =>
+      'Zvoľ nové heslo k tomuto účtu. Odkaz platí raz.';
+
+  @override
+  String get resetPasswordConfirm => 'Heslo znova';
+
+  @override
+  String get resetPasswordMismatch => 'Heslá sa nezhodujú.';
+
+  @override
+  String get resetPasswordSave => 'Uložiť heslo';
+
+  @override
+  String get resetPasswordDone => 'Heslo je uložené. Prihlás sa novým heslom.';
+
+  @override
+  String get resetPasswordInvalid =>
+      'Tento odkaz už neplatí. Požiadaj v appke o nový.';
 
   @override
   String get verificationCode => 'Overovací kód';
@@ -1418,6 +1441,26 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get premiumOff => 'Premium je vypnuté';
+
+  @override
+  String get premiumUnlockedTitle => 'Premium je odomknuté';
+
+  @override
+  String get premiumUnlockedBody =>
+      'Tento e-mail má Premium. Celá appka je otvorená.';
+
+  @override
+  String get premiumMissingTitle => 'Na tomto e-maile nie je Premium';
+
+  @override
+  String get premiumMissingBody =>
+      'Tento e-mail nemá nákup, ktorý odomyká Premium. Účet ostáva prihlásený.';
+
+  @override
+  String get premiumTryAnotherEmail => 'Použiť iný e-mail';
+
+  @override
+  String get premiumBuy => 'Kúpiť Premium';
 
   @override
   String get noPrograms => 'Zatiaľ žiadny zakúpený tréningový plán';

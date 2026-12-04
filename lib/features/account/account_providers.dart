@@ -107,6 +107,10 @@ class AccountController extends AsyncNotifier<AccountSession?> {
     return ref.read(accountApiProvider).forgotPassword(email);
   }
 
+  Future<void> resetPassword(String token, String password) {
+    return ref.read(accountApiProvider).resetPassword(token, password);
+  }
+
   Future<void> requestCode(String email, String purpose) {
     return ref.read(accountApiProvider).requestCode(email, purpose);
   }

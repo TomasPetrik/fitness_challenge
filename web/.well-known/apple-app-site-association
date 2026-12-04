@@ -1,0 +1,15 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appID": "8S9FQV4563.com.petrixon.fch",
+        "paths": ["/reset-password", "/reset-password/", "/reset-password/*"]
+      },
+      {
+        "appID": "56S59F5D36.com.petrixon.fch",
+        "paths": ["/reset-password", "/reset-password/", "/reset-password/*"]
+      }
+    ]
+  }
+}

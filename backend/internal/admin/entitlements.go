@@ -27,13 +27,12 @@ func (h *Handler) EntitlementGrant(w http.ResponseWriter, r *http.Request) {
 	}
 	var until *time.Time
 	if raw := r.Form.Get("valid_until"); raw != "" {
-		parsed, err := time.Parse("2006-01-02T15:04", raw)
+		parsed, err := entitlement.ParseAdminUntil(raw)
 		if err != nil {
 			http.Error(w, "valid_until", http.StatusBadRequest)
 			return
 		}
-		value := parsed.UTC()
-		until = &value
+		until = &parsed
 	}
 	_, err = h.Entitlements.Grant(r.Context(), entitlement.Grant{
 		Email:      email,

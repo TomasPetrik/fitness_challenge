@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.petrixon.fch",
+      "sha256_cert_fingerprints": [
+        "CB:2D:F5:18:E8:F6:30:17:F3:DC:E3:D6:49:32:17:85:9A:FF:62:E0:BA:58:5F:1F:36:97:6D:AF:BA:A2:1F:40"
+      ]
+    }
+  }
+]
