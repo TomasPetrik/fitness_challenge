@@ -38,7 +38,7 @@ func TestMailTemplateRenders(t *testing.T) {
 	}
 	page := buf.String()
 	for _, want := range []string{
-		"Hello there", "a@b.c", "Create new", "Messages", "Sent", "Failed", "Preview OTP",
+		"Hello there", "a@b.c", "Create new", "Messages", "Sent", "Failed", "Templates",
 		"See you", "mail-nav", "mail-read open", "mail-detail",
 	} {
 		if !strings.Contains(page, want) {
@@ -70,6 +70,36 @@ func TestMailPreviewUsesTypedCode(t *testing.T) {
 	page := buf.String()
 	if !strings.Contains(page, code) || !strings.Contains(page, `name="code"`) {
 		t.Fatal("preview does not expose the typed code")
+	}
+	for _, want := range []string{
+		"template=otp", "template=reset", "template=purchase", "template=plain",
+		"Password reset", "Training plan", "Plain text",
+	} {
+		if !strings.Contains(page, want) {
+			t.Fatalf("missing %q", want)
+		}
+	}
+}
+
+func TestPreviewMessagesCoverEveryKind(t *testing.T) {
+	otp := previewMessage("otp", "111222")
+	if otp.Kind != mail.KindVerification || !strings.Contains(otp.HTML, "111222") {
+		t.Fatalf("otp: %s", otp.Kind)
+	}
+	reset := previewMessage("reset", "")
+	if reset.Kind != mail.KindPasswordReset || !strings.Contains(reset.HTML, "reset-password") || strings.Contains(reset.HTML, "token=") {
+		t.Fatal(reset.HTML)
+	}
+	purchase := previewMessage("purchase", "")
+	if purchase.Kind != mail.KindPurchase || !strings.Contains(purchase.HTML, "POKROČILÝ") || !strings.Contains(purchase.Subject, "training plan") {
+		t.Fatal(purchase.HTML)
+	}
+	plain := previewMessage("plain", "")
+	if plain.Kind != mail.KindManual || !strings.Contains(plain.HTML, "plain message") {
+		t.Fatal(plain.HTML)
+	}
+	if previewTemplate("nope") != "otp" || previewTemplate("reset") != "reset" {
+		t.Fatal(previewTemplate("nope"))
 	}
 }
 

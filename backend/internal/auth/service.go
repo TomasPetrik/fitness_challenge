@@ -463,7 +463,7 @@ func (s *Service) issueCode(ctx context.Context, email, purpose, ip string) erro
 		WHERE email_normalized = ? AND created_at > ?`, email, now.Add(-time.Hour)).Scan(&recent); err != nil {
 		return err
 	}
-	if recent >= 5 {
+	if recent >= 10 {
 		return errRateLimited
 	}
 	if ip != "" {
@@ -616,6 +616,25 @@ func (s *Service) Authenticate(raw string, now time.Time) (accessClaims, error) 
 		return accessClaims{}, errNotConfigured
 	}
 	return parseAccess(s.Cfg.JWTSecret, raw, now)
+}
+
+// RequireLiveSession rejects an access token whose sign-in was revoked.
+// The token stays signed until it expires, so the signature check alone
+// leaves the phone signed in after the console ends that session.
+func (s *Service) RequireLiveSession(ctx context.Context, userID, sessionID string, now time.Time) error {
+	var revoked sql.NullTime
+	var expires time.Time
+	err := s.DB.QueryRowContext(ctx, `
+		SELECT revoked_at, expires_at FROM user_sessions
+		WHERE id = ? AND user_id = ?`, sessionID, userID).Scan(&revoked, &expires)
+	found := err == nil
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return err
+	}
+	if classifyRefresh(found, revoked.Valid, expires, now) != refreshOK {
+		return errCredentials
+	}
+	return nil
 }
 
 func normalizePurpose(purpose string) string {

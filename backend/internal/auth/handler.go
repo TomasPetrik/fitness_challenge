@@ -236,10 +236,20 @@ func (h *Handler) claims(w http.ResponseWriter, r *http.Request) (accessClaims, 
 	if !h.ready(w) {
 		return accessClaims{}, false
 	}
+	now := time.Now().UTC()
 	raw := bearer(r)
-	claims, err := h.Service.Authenticate(raw, time.Now().UTC())
+	claims, err := h.Service.Authenticate(raw, now)
 	if err != nil {
 		httpapi.WriteError(w, http.StatusUnauthorized, "invalid_token", "unauthorized")
+		return accessClaims{}, false
+	}
+	err = h.Service.RequireLiveSession(r.Context(), claims.Subject, claims.SessionID, now)
+	if errors.Is(err, errCredentials) {
+		httpapi.WriteError(w, http.StatusUnauthorized, "invalid_token", "unauthorized")
+		return accessClaims{}, false
+	}
+	if err != nil {
+		httpapi.WriteError(w, http.StatusInternalServerError, "internal", "internal error")
 		return accessClaims{}, false
 	}
 	return claims, true

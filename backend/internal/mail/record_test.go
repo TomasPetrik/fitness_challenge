@@ -87,11 +87,45 @@ func TestVerificationHTMLShowsTheCode(t *testing.T) {
 }
 
 func TestManualEscapesHTML(t *testing.T) {
-	msg := Manual("Hi", "<script>alert(1)</script>")
-	if strings.Contains(msg.HTML, "<script>") {
+	msg := Manual("Hi <b>", "Line one\n<script>alert(1)</script>")
+	if strings.Contains(msg.HTML, "<script>") || strings.Contains(msg.HTML, "<b>") {
 		t.Fatal(msg.HTML)
 	}
-	if !strings.Contains(msg.HTML, "&lt;script&gt;") {
+	if !strings.Contains(msg.HTML, "&lt;script&gt;") || !strings.Contains(msg.HTML, "Line one<br>") {
 		t.Fatal(msg.HTML)
+	}
+}
+
+func TestLettersShareTheVerificationShell(t *testing.T) {
+	link := `https://vorkaut.com/reset-password?token=secret&next="x"`
+	msgs := []Message{
+		VerificationCode(PreviewCode, 5),
+		PasswordReset(link, 30),
+		PurchaseReady(`Gold <plan>`, `ord&1`, `https://vorkaut.com/download?exp=1&sig=2`),
+		Manual("Hello", "See you"),
+	}
+	for _, msg := range msgs {
+		for _, want := range []string{"VORKAUT", "#F59E0B", "#141922", "#0A0E17", "verification@vorkaut.com"} {
+			if !strings.Contains(msg.HTML, want) {
+				t.Fatalf("%s missing %s", msg.Kind, want)
+			}
+		}
+	}
+	reset := msgs[1]
+	if !strings.Contains(reset.HTML, "secret") || !strings.Contains(reset.HTML, "Reset password") {
+		t.Fatal(reset.HTML)
+	}
+	if strings.Contains(reset.HTML, `&next="x"`) || !strings.Contains(reset.HTML, "&amp;next=&#34;x&#34;") {
+		t.Fatal(reset.HTML)
+	}
+	if strings.Contains(reset.ArchiveHTML, "secret") || !strings.Contains(reset.ArchiveHTML, "https://vorkaut.com/reset-password") {
+		t.Fatal(reset.ArchiveHTML)
+	}
+	purchase := msgs[2]
+	if strings.Contains(purchase.HTML, "<plan>") || strings.Contains(purchase.HTML, "&sig=2") {
+		t.Fatal(purchase.HTML)
+	}
+	if !strings.Contains(purchase.HTML, "Gold &lt;plan&gt;") || !strings.Contains(purchase.HTML, "ord&amp;1") || !strings.Contains(purchase.HTML, "&amp;sig=2") {
+		t.Fatal(purchase.HTML)
 	}
 }

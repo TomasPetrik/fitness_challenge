@@ -118,6 +118,10 @@ func (h *Handler) renderMail(w http.ResponseWriter, r *http.Request, sent bool, 
 	if sent {
 		view = "messages"
 	}
+	if view == "preview" {
+		templateName = previewTemplate(r.URL.Query().Get("template"))
+	}
+	preview := previewMessage(templateName, previewCode)
 	selectedID := strings.TrimSpace(r.URL.Query().Get("id"))
 	if sent && selectedID == "" && len(recent) > 0 {
 		selectedID = recent[0].ID
@@ -162,27 +166,28 @@ func (h *Handler) renderMail(w http.ResponseWriter, r *http.Request, sent bool, 
 		}
 	}
 	_ = h.Tmpl.ExecuteTemplate(w, "mail.html", map[string]any{
-		"Sent":     summary.Sent,
-		"SentWeek": summary.SentWeek,
-		"Failed":   summary.Failed,
-		"Codes":    codes,
-		"Messages": rows,
-		"Open":     open,
-		"HasOpen":  open.HTML != "",
-		"Query":    query,
-		"CSRF":     csrfFrom(r),
-		"SentOK":   sent,
-		"Flash":    flash,
-		"LoadErr":  loadErr,
-		"View":     view,
-		"ListHref": mailHref(view, "", query),
-		"Nav":      mailNav(view),
-		"To":       draft.To,
-		"Subject":  draft.Subject,
-		"Text":     draft.Text,
-		"Template": templateName,
-		"Code":     codeInput,
-		"Preview":  mail.VerificationCode(previewCode, 5).HTML,
+		"Sent":           summary.Sent,
+		"SentWeek":       summary.SentWeek,
+		"Failed":         summary.Failed,
+		"Codes":          codes,
+		"Messages":       rows,
+		"Open":           open,
+		"HasOpen":        open.HTML != "",
+		"Query":          query,
+		"CSRF":           csrfFrom(r),
+		"SentOK":         sent,
+		"Flash":          flash,
+		"LoadErr":        loadErr,
+		"View":           view,
+		"ListHref":       mailHref(view, "", query),
+		"Nav":            mailNav(view),
+		"To":             draft.To,
+		"Subject":        draft.Subject,
+		"Text":           draft.Text,
+		"Template":       templateName,
+		"Code":           codeInput,
+		"Preview":        preview.HTML,
+		"PreviewSubject": preview.Subject,
 	})
 }
 
@@ -218,6 +223,28 @@ func mailTemplate(raw string) string {
 	return "plain"
 }
 
+func previewTemplate(raw string) string {
+	switch strings.TrimSpace(raw) {
+	case "reset", "purchase", "plain":
+		return strings.TrimSpace(raw)
+	default:
+		return "otp"
+	}
+}
+
+func previewMessage(name, code string) mail.Message {
+	switch name {
+	case "reset":
+		return mail.PasswordReset("https://vorkaut.com/reset-password", 30)
+	case "purchase":
+		return mail.PurchaseReady("POKROČILÝ", "preview", "https://vorkaut.com")
+	case "plain":
+		return mail.Manual("A note from Vorkaut", "This is a plain message written in the console.")
+	default:
+		return mail.VerificationCode(code, 5)
+	}
+}
+
 func normalizeManualCode(raw string) (string, bool) {
 	raw = strings.Map(func(r rune) rune {
 		if r == ' ' || r == '-' {
@@ -246,7 +273,7 @@ func mailNav(active string) []mailNavItem {
 		{Label: "Messages", Href: mailHref("messages", "", "")},
 		{Label: "Sent", Href: mailHref("sent", "", "")},
 		{Label: "Failed", Href: mailHref("failed", "", "")},
-		{Label: "Preview OTP", Href: mailHref("preview", "", "")},
+		{Label: "Templates", Href: mailHref("preview", "", "")},
 	}
 	for i := range items {
 		items[i].Active = (items[i].Create && active == "compose") || items[i].Href == mailHref(active, "", "")

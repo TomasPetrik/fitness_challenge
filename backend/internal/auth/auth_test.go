@@ -67,7 +67,7 @@ func TestClassifyRefresh(t *testing.T) {
 		t.Fatal("missing")
 	}
 	if classifyRefresh(true, true, now.Add(time.Hour), now) != refreshReuse {
-		t.Fatal("reuse")
+		t.Fatal("a revoked session must not keep the phone signed in")
 	}
 	if classifyRefresh(true, false, now.Add(-time.Second), now) != refreshExpired {
 		t.Fatal("expired")
