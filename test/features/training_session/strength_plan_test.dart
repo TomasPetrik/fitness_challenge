@@ -6,8 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   test('a standard strength session counts sets and both rests', () {
     final plan = StrengthPlan.standard();
-    // 3 lifts × 5 × 0:30, plus 4 set rests × 3:00 × 3, plus 2 exercise rests.
-    expect(plan.length, const Duration(minutes: 49, seconds: 30));
+    // 3 lifts × 5 × 0:30, plus 4 set rests × 3:00 × 3, plus 2 exercise rests,
+    // plus the one-minute cooldown after the last set.
+    expect(plan.length, const Duration(minutes: 50, seconds: 30));
     expect(plan.third, StandardMove.strengthDeadlift);
     expect(plan.moves, <StandardMove>[
       StandardMove.strengthChin,
@@ -63,5 +64,34 @@ void main() {
     expect(betweenLifts.segment, TimerSegment.rest);
     expect(betweenLifts.strengthBetweenExercises, isTrue);
     expect(betweenLifts.held, const Duration(minutes: 3));
+  });
+
+  test('the last set keeps one minute so the pulse can drop', () {
+    final origin = DateTime.utc(2026, 1, 1);
+    final lastSet = const AdvancedTimer()
+        .changeMode(AdvancedTimerMode.strength)
+        .applyStrengthPlan(
+          sets: 2,
+          setLength: const Duration(seconds: 10),
+          setRest: const Duration(seconds: 20),
+          exerciseRest: const Duration(minutes: 3),
+        )
+        .start(origin)
+        .timer
+        .copyWith(exercise: 3, round: 2);
+
+    final cooldown = lastSet.completeStrengthSet(origin).timer;
+    expect(cooldown.segment, TimerSegment.rest);
+    expect(cooldown.strengthCooldown, isTrue);
+    expect(cooldown.strengthBetweenExercises, isFalse);
+    expect(cooldown.running, isTrue);
+    expect(cooldown.held, AdvancedTimer.strengthCooldownLength);
+    expect(cooldown.shown(origin), const Duration(minutes: 1));
+
+    final finished = cooldown
+        .tick(origin.add(const Duration(minutes: 1)))
+        .timer;
+    expect(finished.segment, TimerSegment.finished);
+    expect(finished.running, isFalse);
   });
 }

@@ -436,6 +436,7 @@ class _RestPhase extends ConsumerWidget {
     final zones = ref.watch(heartRateZonesProvider);
     final betweenExercises =
         kind == TrainingKind.strength && timer.strengthBetweenExercises;
+    final cooldown = kind == TrainingKind.strength && timer.strengthCooldown;
     final step = switch (kind) {
       TrainingKind.emom => timer.exercise,
       TrainingKind.strength when betweenExercises => timer.exercise,
@@ -489,7 +490,9 @@ class _RestPhase extends ConsumerWidget {
           lines: kind == TrainingKind.strength
               ? <_DialLine>[
                   _DialLine(
-                    nextLift ?? _strengthRestLine(context, timer),
+                    cooldown
+                        ? l10n.strengthCooldown.toUpperCase()
+                        : (nextLift ?? _strengthRestLine(context, timer)),
                     restInk,
                     large: true,
                   ),
@@ -507,8 +510,10 @@ class _RestPhase extends ConsumerWidget {
           idleLabel: context.l10n.continueLabel.toUpperCase(),
           onStartOrPause: onStartOrPause,
           onReset: onReset,
-          primaryLabel: onSkipRest == null ? null : l10n.skipRest.toUpperCase(),
-          onPrimary: onSkipRest,
+          primaryLabel: cooldown || onSkipRest == null
+              ? null
+              : l10n.skipRest.toUpperCase(),
+          onPrimary: cooldown ? null : onSkipRest,
           aside: SessionHeartReadout(
             heart: heart,
             zones: zones,

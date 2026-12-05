@@ -1162,6 +1162,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get skipRest => 'Skip rest';
 
   @override
+  String get strengthCooldown => 'Cooldown';
+
+  @override
   String get weightsTitle => 'Weights';
 
   @override

@@ -690,6 +690,7 @@
   },
   "doneSet": "Done set",
   "skipRest": "Skip rest",
+  "strengthCooldown": "Cooldown",
   "weightsTitle": "Weights",
   "weightsHint": "Write the weight and the reps in each set.",
   "setRepsMark": "reps",

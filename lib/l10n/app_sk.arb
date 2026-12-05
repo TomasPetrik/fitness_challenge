@@ -337,6 +337,7 @@
   "prepareSet": "Priprav sériu {set}",
   "doneSet": "Hotová séria",
   "skipRest": "Preskočiť oddych",
+  "strengthCooldown": "Vychladnutie",
   "weightsTitle": "Váhy",
   "weightsHint": "Napíš váhu a opakovania v každej sérii.",
   "setRepsMark": "opak.",

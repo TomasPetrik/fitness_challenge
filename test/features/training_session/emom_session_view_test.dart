@@ -297,12 +297,40 @@ void main() {
     expect(lift.style?.fontSize, 30);
     expect(set.style?.fontSize, restLabel.style?.fontSize);
   });
+
+  testWidgets('the last strength set shows a one-minute cooldown', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(
+        kind: TrainingKind.strength,
+        strengthPlan: StrengthPlan.standard(),
+        onSkipRest: () {},
+        timer: const AdvancedTimer(
+          mode: AdvancedTimerMode.strength,
+          exerciseCount: 3,
+          rounds: 5,
+          exercise: 3,
+          round: 5,
+          segment: TimerSegment.rest,
+          running: true,
+          held: Duration(minutes: 1),
+        ),
+      ),
+    );
+
+    expect(find.text('VYCHLADNUTIE'), findsOneWidget);
+    expect(find.text('1:00'), findsOneWidget);
+    expect(find.textContaining('→'), findsNothing);
+    expect(find.text('PRESKOČIŤ ODDYCH'), findsNothing);
+  });
 }
 
 Widget _host({
   required AdvancedTimer timer,
   TrainingKind kind = TrainingKind.emom,
   StrengthPlan? strengthPlan,
+  VoidCallback? onSkipRest,
 }) {
   return ProviderScope(
     child: MaterialApp(
@@ -325,6 +353,7 @@ Widget _host({
             heart: const HeartRateMonitorReady(),
             onStartOrPause: () {},
             onReset: () {},
+            onSkipRest: onSkipRest,
             chartFrom: DateTime(2026, 11, 29, 12),
           ),
         ),

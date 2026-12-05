@@ -2124,6 +2124,12 @@ abstract class AppLocalizations {
   /// **'Skip rest'**
   String get skipRest;
 
+  /// No description provided for @strengthCooldown.
+  ///
+  /// In en, this message translates to:
+  /// **'Cooldown'**
+  String get strengthCooldown;
+
   /// No description provided for @weightsTitle.
   ///
   /// In en, this message translates to:

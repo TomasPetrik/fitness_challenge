@@ -343,6 +343,53 @@ void main() {
     expect(pulses[1].peak, 190);
     expect(pulses[1].drop, isNull);
   });
+
+  test('the last set drops across the cooldown minute', () {
+    final DateTime start = DateTime.utc(2026, 6, 1, 8);
+    final DateTime done = start.add(const Duration(seconds: 40));
+    final DateTime cooled = done.add(const Duration(minutes: 1));
+    final List<BoutPulse> pulses = boutPulses(
+      SavedTraining(
+        id: 'strength',
+        startedAt: start,
+        endedAt: cooled,
+        kind: TrainingKind.strength,
+        samples: <HeartRateMeasurement>[
+          HeartRateMeasurement(
+            bpm: 150,
+            timestamp: start.add(const Duration(seconds: 20)),
+          ),
+          HeartRateMeasurement(
+            bpm: 168,
+            timestamp: done.add(const Duration(seconds: 20)),
+          ),
+          HeartRateMeasurement(bpm: 132, timestamp: cooled),
+        ],
+        effortSpans: <EffortSpan>[
+          EffortSpan(
+            phase: EffortPhase.work,
+            exercise: 2,
+            round: 4,
+            startedAt: start,
+            endedAt: done,
+            prescribedSeconds: 40,
+          ),
+          EffortSpan(
+            phase: EffortPhase.rest,
+            exercise: 2,
+            round: 4,
+            startedAt: done,
+            endedAt: cooled,
+            prescribedSeconds: 60,
+          ),
+        ],
+      ),
+    );
+
+    expect(pulses, hasLength(1));
+    expect(pulses.single.peak, 168);
+    expect(pulses.single.drop, 36);
+  });
 }
 
 SavedTraining _session({

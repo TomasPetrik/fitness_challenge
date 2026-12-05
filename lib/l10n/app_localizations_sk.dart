@@ -1161,6 +1161,9 @@ class AppLocalizationsSk extends AppLocalizations {
   String get skipRest => 'Preskočiť oddych';
 
   @override
+  String get strengthCooldown => 'Vychladnutie';
+
+  @override
   String get weightsTitle => 'Váhy';
 
   @override

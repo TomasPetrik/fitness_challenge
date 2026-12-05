@@ -1161,6 +1161,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get skipRest => 'Пропустить отдых';
 
   @override
+  String get strengthCooldown => 'Заминка';
+
+  @override
   String get weightsTitle => 'Веса';
 
   @override

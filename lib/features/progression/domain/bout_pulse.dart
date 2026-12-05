@@ -6,7 +6,8 @@ import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 ///
 /// An effort is one EMOM minute, one strength set, or one station of a
 /// standard. The window runs from its start to the start of the next effort,
-/// so the peak can land after the repetitions are already done.
+/// so the peak can land after the repetitions are already done. The last
+/// effort uses the end of a following cooldown rest instead, when one exists.
 final class BoutPulse {
   const BoutPulse({
     required this.exercise,
@@ -22,7 +23,8 @@ final class BoutPulse {
   final int peak;
 
   /// Peak minus the pulse at the start of the next effort.
-  /// Missing on the last effort of the session.
+  /// On the last effort, the pulse at the end of a following cooldown.
+  /// Missing when that effort ends the session.
   final int? drop;
 }
 
@@ -54,16 +56,17 @@ List<BoutPulse> boutPulses(SavedTraining training) {
   final List<BoutPulse> pulses = <BoutPulse>[];
   for (var index = 0; index < bouts.length; index++) {
     final DateTime start = _start(bouts[index]);
+    final DateTime workEnd = _end(bouts[index]);
     final bool hasNext = index + 1 < bouts.length;
     final DateTime end = hasNext
         ? _start(bouts[index + 1])
-        : _end(bouts[index]);
+        : _cooldownEnd(training, bouts[index], workEnd);
     final int? peak = _peak(training.samples, start, end);
     if (peak == null) {
       continue;
     }
     int? drop;
-    if (hasNext) {
+    if (hasNext || end.isAfter(workEnd)) {
       final int? next = _nearest(training.samples, end);
       if (next != null) {
         drop = peak - next;
@@ -90,6 +93,27 @@ DateTime _start(List<EffortSpan> spans) {
     }
   }
   return start;
+}
+
+/// End of the rest that follows the last effort, or [workEnd] when it has none.
+DateTime _cooldownEnd(
+  SavedTraining training,
+  List<EffortSpan> bout,
+  DateTime workEnd,
+) {
+  var end = workEnd;
+  final int exercise = bout.first.exercise;
+  final int round = bout.first.round;
+  for (final EffortSpan span in training.effortSpans) {
+    if (span.isWork || span.exercise != exercise || span.round != round) {
+      continue;
+    }
+    if (span.startedAt.isBefore(workEnd) || !span.endedAt.isAfter(end)) {
+      continue;
+    }
+    end = span.endedAt;
+  }
+  return end;
 }
 
 DateTime _end(List<EffortSpan> spans) {

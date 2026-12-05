@@ -337,6 +337,7 @@
   "prepareSet": "استعد للمجموعة {set}",
   "doneSet": "المجموعة اكتملت",
   "skipRest": "تخطي الراحة",
+  "strengthCooldown": "تهدئة",
   "weightsTitle": "الأوزان",
   "weightsHint": "اكتب الوزن والتكرارات في كل مجموعة.",
   "setRepsMark": "تكرار",

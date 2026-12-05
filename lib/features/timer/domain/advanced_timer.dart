@@ -1,7 +1,7 @@
 enum AdvancedTimerMode { interval, countdown, stopwatch, emom, strength }
 
 /// Sets of every lift, rest after each set except the last of a lift,
-/// and one rest between lifts.
+/// one rest between lifts, and a one-minute cooldown after the final set.
 Duration strengthSessionLength({
   required int exercises,
   required int sets,
@@ -13,7 +13,8 @@ Duration strengthSessionLength({
   final exerciseRests = exercises > 1 ? exercises - 1 : 0;
   return setLength * sets * exercises +
       setRest * setRests * exercises +
-      exerciseRest * exerciseRests;
+      exerciseRest * exerciseRests +
+      AdvancedTimer.strengthCooldownLength;
 }
 
 enum TimerSegment { ready, intro, work, rest, finished }
@@ -162,7 +163,15 @@ final class AdvancedTimer {
   bool get strengthBetweenExercises =>
       mode == AdvancedTimerMode.strength &&
       segment == TimerSegment.rest &&
-      round >= rounds;
+      round >= rounds &&
+      exercise < exerciseCount;
+
+  /// True during the minute after the final set, kept for the pulse drop.
+  bool get strengthCooldown =>
+      mode == AdvancedTimerMode.strength &&
+      segment == TimerSegment.rest &&
+      round >= rounds &&
+      exercise >= exerciseCount;
 
   /// Share of [sessionLength] already spent. The opening countdown stays at 0.
   double sessionProgress(DateTime now) {
@@ -219,8 +228,8 @@ final class AdvancedTimer {
         if (mode == AdvancedTimerMode.emom) {
           return exerciseBreak;
         }
-        if (mode == AdvancedTimerMode.strength && round >= rounds) {
-          return exerciseBreak;
+        if (mode == AdvancedTimerMode.strength) {
+          return _strengthRestSpan();
         }
         return rest;
       case TimerSegment.intro:
@@ -299,9 +308,20 @@ final class AdvancedTimer {
       return elapsed + (done.isNegative ? Duration.zero : done);
     }
     elapsed += work;
-    final span = round >= rounds ? exerciseBreak : rest;
+    final span = _strengthRestSpan();
     final intoRest = span - remaining;
     return elapsed + (intoRest.isNegative ? Duration.zero : intoRest);
+  }
+
+  /// Rest after a set, the longer break after a lift, or the final cooldown.
+  Duration _strengthRestSpan() {
+    if (round >= rounds && exercise >= exerciseCount) {
+      return strengthCooldownLength;
+    }
+    if (round >= rounds) {
+      return exerciseBreak;
+    }
+    return rest;
   }
 
   Duration display(DateTime now) {
@@ -574,10 +594,11 @@ final class AdvancedTimer {
     );
   }
 
-  /// Ends the strength set and starts the rest, or finishes the session.
+  /// Ends the strength set and starts the rest, or the final cooldown.
   ///
   /// The set itself has no clock. From the opening screen this goes straight
-  /// to the rest countdown.
+  /// to the rest countdown. The last set keeps one minute so the pulse drop
+  /// still has a window.
   TimerStep completeStrengthSet(DateTime now) {
     if (mode != AdvancedTimerMode.strength) {
       return TimerStep(this);
@@ -825,16 +846,26 @@ final class AdvancedTimer {
           round: round + 1,
         );
       }
+      if (exercise >= exerciseCount) {
+        return copyWith(
+          running: false,
+          segment: TimerSegment.finished,
+          held: Duration.zero,
+          clearSegmentEndsAt: true,
+          spokenCues: const <String>[],
+        );
+      }
       return _openStrengthSet(at: endedAt, exercise: exercise + 1, round: 1);
     }
     final lastSet = round >= rounds;
     final lastExercise = exercise >= exerciseCount;
     if (lastSet && lastExercise) {
       return copyWith(
-        running: false,
-        segment: TimerSegment.finished,
-        held: Duration.zero,
-        clearSegmentEndsAt: true,
+        running: true,
+        segment: TimerSegment.rest,
+        held: strengthCooldownLength,
+        segmentEndsAt: endedAt.add(strengthCooldownLength),
+        clearRunningSince: true,
         spokenCues: const <String>[],
       );
     }
@@ -891,7 +922,7 @@ final class AdvancedTimer {
     if (segment == TimerSegment.rest) {
       final span = switch (mode) {
         AdvancedTimerMode.emom => exerciseBreak,
-        AdvancedTimerMode.strength when round >= rounds => exerciseBreak,
+        AdvancedTimerMode.strength => _strengthRestSpan(),
         _ => rest,
       };
       if (second == span.inSeconds) {
@@ -959,6 +990,9 @@ final class AdvancedTimer {
 
   /// Pull-up, dip, and one lower-body lift.
   static const int strengthExerciseCount = 3;
+
+  /// Kept after the final set so the last pulse drop still has a minute.
+  static const Duration strengthCooldownLength = Duration(minutes: 1);
 
   static Duration _clampSpan(Duration value) {
     if (value < minimumSpan) {

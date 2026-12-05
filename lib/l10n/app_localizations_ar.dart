@@ -1152,6 +1152,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get skipRest => 'تخطي الراحة';
 
   @override
+  String get strengthCooldown => 'تهدئة';
+
+  @override
   String get weightsTitle => 'الأوزان';
 
   @override
