@@ -52,26 +52,25 @@ func TestMergeReplacesOnlyTheSentPlan(t *testing.T) {
 	}
 }
 
-func TestAccountPlansKeepThisDeviceAndFillTheRest(t *testing.T) {
-	own := map[string]json.RawMessage{
-		"cardio": json.RawMessage(`{"rounds":8}`),
-	}
+func TestMergeLayersLetsTheNewestChoiceWin(t *testing.T) {
 	older := map[string]json.RawMessage{
 		"emom":   json.RawMessage(`{"level":"silver"}`),
 		"cardio": json.RawMessage(`{"rounds":5}`),
 	}
 	newer := map[string]json.RawMessage{
 		"gold":   json.RawMessage(`{"rounds":6}`),
-		"cardio": json.RawMessage(`{"rounds":7}`),
+		"cardio": json.RawMessage(`{"rounds":8}`),
 	}
-	merged := accountPlans(own, []map[string]json.RawMessage{older, newer})
+	merged := MergePlans(MergeLayers([]map[string]json.RawMessage{older, newer}), map[string]json.RawMessage{
+		"cardio": json.RawMessage(`{"rounds":9}`),
+	})
 	if string(merged["emom"]) != `{"level":"silver"}` {
 		t.Fatalf("emom = %s", merged["emom"])
 	}
 	if string(merged["gold"]) != `{"rounds":6}` {
 		t.Fatalf("gold = %s", merged["gold"])
 	}
-	if string(merged["cardio"]) != `{"rounds":8}` {
+	if string(merged["cardio"]) != `{"rounds":9}` {
 		t.Fatalf("cardio = %s", merged["cardio"])
 	}
 }

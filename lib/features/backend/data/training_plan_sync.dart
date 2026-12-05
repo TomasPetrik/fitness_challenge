@@ -12,8 +12,9 @@ final trainingPlanSyncProvider = Provider<TrainingPlanSync>((Ref ref) {
   return TrainingPlanSync(ref);
 });
 
-/// Sends setup to the server for this device, and brings it back after a
-/// reinstall once the phone has no copy of its own.
+/// Keeps one training setup for the signed-in account. A phone sends a
+/// training the account does not have yet, then takes the shared copy so
+/// every phone shows the same setup.
 final class TrainingPlanSync {
   TrainingPlanSync(this._ref);
 
@@ -53,22 +54,46 @@ final class TrainingPlanSync {
     try {
       final TrainingPlans local = await _read();
       final FitnessApi api = _ref.read(fitnessApiProvider);
-      if (local.isEmpty) {
-        if (!await api.deviceAlreadyKnown()) {
-          _reconciled = true;
-          return;
+      TrainingPlans? remote;
+      var downloaded = false;
+      try {
+        remote = await api.downloadTrainingPlans();
+        downloaded = true;
+      } on Object {
+        // A later start asks again. An upload still tries below.
+      }
+      if (!downloaded) {
+        if (!local.isEmpty) {
+          try {
+            await api.uploadTrainingPlans(local);
+          } on Object {
+            // The files stay.
+          }
         }
-      } else {
+        return;
+      }
+      if (remote == null || remote.isEmpty) {
+        if (!local.isEmpty) {
+          try {
+            await api.uploadTrainingPlans(local);
+          } on Object {
+            // The files stay. The next start tries again.
+          }
+        }
+        _reconciled = true;
+        return;
+      }
+      var shared = remote;
+      final TrainingPlans onlyHere = plansToApply(local: shared, remote: local);
+      if (!onlyHere.isEmpty) {
         try {
-          await api.uploadTrainingPlans(local);
+          await api.uploadTrainingPlans(onlyHere);
+          shared = await api.downloadTrainingPlans() ?? shared;
         } on Object {
-          // The files stay. The next start tries again.
+          // The account copy still fills what this phone can take.
         }
       }
-      final TrainingPlans? remote = await api.downloadTrainingPlans();
-      if (remote != null && !remote.isEmpty) {
-        await _apply(remote);
-      }
+      await _adopt(shared);
       _reconciled = true;
     } on Object {
       // Opening a training still works from whatever is already on the phone.
@@ -83,7 +108,7 @@ final class TrainingPlanSync {
       }
       await _ref.read(fitnessApiProvider).uploadTrainingPlans(local);
     } on Object {
-      // SET already wrote the file. The next start uploads it.
+      // SET already wrote the file. The next save sends it again.
     }
   }
 
@@ -100,24 +125,22 @@ final class TrainingPlanSync {
     );
   }
 
-  Future<void> _apply(TrainingPlans remote) async {
-    final TrainingPlans missing = plansToApply(
-      local: await _read(),
-      remote: remote,
-    );
-    final emom = missing.emom;
+  /// Writes the account setup over this phone, including a training it
+  /// already had with different numbers.
+  Future<void> _adopt(TrainingPlans remote) async {
+    final emom = remote.emom;
     if (emom != null) {
       await _ref.read(emomPlanStoreProvider).save(emom);
       _ref.invalidate(lastEmomPlanProvider);
     }
-    final strength = missing.strength;
+    final strength = remote.strength;
     if (strength != null) {
       await _ref.read(strengthPlanStoreProvider).save(strength);
       _ref.invalidate(lastStrengthPlanProvider);
     }
     final IntervalPlanStore intervals = _ref.read(intervalPlanStoreProvider);
     for (final MapEntry<TrainingKind, IntervalPlan> entry
-        in missing.intervals.entries) {
+        in remote.intervals.entries) {
       await intervals.save(entry.key, entry.value);
     }
   }

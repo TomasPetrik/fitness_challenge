@@ -146,7 +146,11 @@ func (h *Handler) Users(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) UserDetail(w http.ResponseWriter, r *http.Request) {
-	h.renderUser(w, r, r.PathValue("id"))
+	h.renderUser(w, r, r.PathValue("id"), "")
+}
+
+func (h *Handler) UserTraining(w http.ResponseWriter, r *http.Request) {
+	h.renderUser(w, r, r.PathValue("id"), r.PathValue("trainingID"))
 }
 
 func (h *Handler) RevokeUserSession(w http.ResponseWriter, r *http.Request) {
@@ -194,7 +198,7 @@ func (h *Handler) Security(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-func (h *Handler) renderUser(w http.ResponseWriter, r *http.Request, id string) {
+func (h *Handler) renderUser(w http.ResponseWriter, r *http.Request, id, trainingID string) {
 	ctx := r.Context()
 	var email, status, accessMode string
 	var verified sql.NullTime
@@ -218,6 +222,7 @@ func (h *Handler) renderUser(w http.ResponseWriter, r *http.Request, id string) 
 	current, history := splitEntitlements(entitlements)
 	savedProfile, profileOK, _ := (&devicestate.Service{DB: h.DB}).LoadUserProfile(ctx, id)
 	trainings, _ := h.trainingsForUser(id)
+	trainings = markTrainings(trainings, "/admin/users/"+id+"/trainings", trainingID)
 	var seen sql.NullTime
 	_ = h.DB.QueryRowContext(ctx, `SELECT MAX(last_seen_at) FROM devices WHERE user_id = ?`, id).Scan(&seen)
 	var trainingCount int
@@ -226,7 +231,7 @@ func (h *Handler) renderUser(w http.ResponseWriter, r *http.Request, id string) 
 		JOIN devices d ON d.id = t.device_id
 		WHERE d.user_id = ?`, id).Scan(&trainingCount)
 	_ = entitlements
-	_ = h.Tmpl.ExecuteTemplate(w, "users.html", map[string]any{
+	data := map[string]any{
 		"Users": h.listPeople(ctx, 200), "SelectedID": id,
 		"ID": id, "Email": email, "Status": status,
 		"Verified": verified.Valid, "LastLogin": formatNullTime(last),
@@ -242,11 +247,32 @@ func (h *Handler) renderUser(w http.ResponseWriter, r *http.Request, id string) 
 		"AccessNow":     accessViewFrom(accesspreview.PictureOf("", accessMode, h.globalMode(), current != nil)),
 		"GlobalMode":    h.globalMode(),
 		"Onboarding":    onboardingFrom(savedProfile, profileOK),
+		"Plans":         h.accountTrainingPlans(ctx, id),
 		"Trainings":     trainings,
 		"TrainingCount": trainingCount,
 		"Registered":    formatTime(created),
 		"Seen":          formatNullTime(seen),
-	})
+	}
+	if trainingID != "" {
+		deviceID, err := h.userTrainingDevice(ctx, id, trainingID)
+		if err == sql.ErrNoRows {
+			http.NotFound(w, r)
+			return
+		}
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		if err := h.attachTraining(ctx, data, trainingID, deviceID, "/admin/devices/"+deviceID); err != nil {
+			if err == sql.ErrNoRows {
+				http.NotFound(w, r)
+				return
+			}
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+	}
+	_ = h.Tmpl.ExecuteTemplate(w, "users.html", data)
 }
 
 func splitEntitlements(list []shopEntitlement) (*shopEntitlement, []shopEntitlement) {
@@ -277,10 +303,17 @@ func (h *Handler) trainingsForUser(userID string) ([]trainingView, error) {
 	if err != nil {
 		return nil, err
 	}
-	for i := range list {
-		list[i].Href = "/admin/devices/" + list[i].DeviceID + "/trainings/" + list[i].ID
-	}
 	return list, nil
+}
+
+func (h *Handler) userTrainingDevice(ctx context.Context, userID, trainingID string) (string, error) {
+	var deviceID string
+	err := h.DB.QueryRowContext(ctx, `
+		SELECT t.device_id
+		FROM trainings t
+		JOIN devices d ON d.id = t.device_id
+		WHERE t.id = ? AND d.user_id = ?`, trainingID, userID).Scan(&deviceID)
+	return deviceID, err
 }
 
 func (h *Handler) count(ctx context.Context, query string) int {

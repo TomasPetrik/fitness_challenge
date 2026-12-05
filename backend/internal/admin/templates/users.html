@@ -1,8 +1,9 @@
 {{template "header" .}}
 <nav class="crumb" aria-label="Path">
-  {{if .SelectedID}}<a href="/admin/users">Accounts</a><span>{{.Email}}</span>{{else}}<span>Accounts</span>{{end}}
+  {{if .SelectedID}}<a href="/admin/users">Accounts</a>{{else}}<span>Accounts</span>{{end}}
+  {{if .SelectedID}}{{if .Training}}<a href="/admin/users/{{.ID}}">{{.Email}}</a><span>{{.Training.Name}}</span>{{else}}<span>{{.Email}}</span>{{end}}{{end}}
 </nav>
-<div class="drill">
+<div class="drill{{if .Training}} with-detail{{end}}">
   <aside class="column list">
     <h1>Accounts</h1>
     <p class="page-intro">One person. A purchase email and an app email can both sign in to the same account.</p>
@@ -18,12 +19,30 @@
     </div>
   </aside>
   {{if .SelectedID}}
-  <section class="column pane">
+  <section class="column {{if .Training}}rail{{else}}pane{{end}}">
+    {{if .Training}}
+    <div class="card compact">
+      <h2>Trainings</h2>
+      {{template "training-list" .Trainings}}
+    </div>
+    <details class="fold">
+      <summary>Account details</summary>
+      <div class="fold-body">
+        {{template "account-pane" .}}
+      </div>
+    </details>
+    {{else}}
     {{template "account-pane" .}}
+    {{end}}
   </section>
   {{else}}
   <section class="column pane">
     <div class="card"><div class="empty-detail"><strong>Select an account</strong><span>Emails, purchases, and phones are shown on the right.</span></div></div>
+  </section>
+  {{end}}
+  {{if .Training}}
+  <section class="column pane">
+    {{template "training-pane" .}}
   </section>
   {{end}}
 </div>
