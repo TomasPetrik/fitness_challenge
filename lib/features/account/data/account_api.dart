@@ -109,6 +109,11 @@ class AccountApi {
     await _store.clearUserSession();
   }
 
+  Future<void> deleteAccount() async {
+    await _guard(_dio.delete<Object>('/api/v1/auth/account'));
+    await _store.clearUserSession();
+  }
+
   Future<List<AccountDeviceSession>> sessions() async {
     final Object? body = await _guard(_client.sessions());
     return AccountDeviceSession.listFrom(body);

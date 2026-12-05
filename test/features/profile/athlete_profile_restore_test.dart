@@ -96,7 +96,11 @@ class _ScriptedSync implements AthleteProfileSync {
   }
 
   @override
-  Future<void> upload(AthleteProfile profile) async {
+  Future<void> upload(
+    AthleteProfile profile, {
+    bool replaceUser = false,
+    bool reportFailure = false,
+  }) async {
     uploads.add(profile);
   }
 }

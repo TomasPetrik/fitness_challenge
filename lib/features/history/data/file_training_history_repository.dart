@@ -125,6 +125,49 @@ final class FileTrainingHistoryRepository implements TrainingHistoryRepository {
     await _write(next);
   }
 
+  /// Removes these rows from the phone without marking them deleted.
+  Future<void> drop(Set<String> ids) async {
+    if (ids.isEmpty) {
+      return;
+    }
+    final List<SavedTraining> current = await _readAll();
+    await _write(<SavedTraining>[
+      for (final SavedTraining training in current)
+        if (!ids.contains(training.id)) training,
+    ]);
+  }
+
+  /// Stores a copy that the active history will no longer show.
+  Future<void> archive(List<SavedTraining> trainings) async {
+    if (trainings.isEmpty) {
+      return;
+    }
+    final Directory directory = await _directory();
+    final File file = File('${directory.path}/training_history_archive.json');
+    final List<SavedTraining> existing = file.existsSync()
+        ? _decodeList(jsonDecode(await file.readAsString()))
+        : const <SavedTraining>[];
+    final Set<String> known = <String>{
+      for (final SavedTraining training in existing) training.id,
+    };
+    final String payload = jsonEncode(<Map<String, Object>>[
+      for (final SavedTraining training in <SavedTraining>[
+        ...existing,
+        for (final SavedTraining training in trainings)
+          if (!known.contains(training.id)) training,
+      ])
+        _encode(training),
+    ]);
+    final File temporary = File('${file.path}.tmp');
+    await temporary.writeAsString(payload, flush: true);
+    await temporary.rename(file.path);
+  }
+
+  /// Clears the phone's history without telling the server.
+  Future<void> erase() async {
+    await _write(const <SavedTraining>[]);
+  }
+
   Future<List<SavedTraining>> _readAll() async {
     final file = await _file();
     if (!file.existsSync()) {
@@ -142,6 +185,16 @@ final class FileTrainingHistoryRepository implements TrainingHistoryRepository {
       (SavedTraining a, SavedTraining b) => b.startedAt.compareTo(a.startedAt),
     );
     return trainings;
+  }
+
+  List<SavedTraining> _decodeList(Object? decoded) {
+    if (decoded is! List<dynamic>) {
+      return const <SavedTraining>[];
+    }
+    return <SavedTraining>[
+      for (final Object? item in decoded)
+        if (item is Map) _decode(Map<String, dynamic>.from(item)),
+    ];
   }
 
   Future<void> _write(List<SavedTraining> trainings) async {

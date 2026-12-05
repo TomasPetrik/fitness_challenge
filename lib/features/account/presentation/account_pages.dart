@@ -4,6 +4,8 @@ import 'package:fitness_challenge/app/theme/app_palette.dart';
 import 'package:fitness_challenge/core/network/auth_failure.dart';
 import 'package:fitness_challenge/features/account/account_providers.dart';
 import 'package:fitness_challenge/features/account/domain/account_state.dart';
+import 'package:fitness_challenge/features/entry/domain/entry_gate.dart';
+import 'package:fitness_challenge/features/entry/entry_flow.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -31,14 +33,20 @@ class _SignInPageState extends ConsumerState<SignInPage> {
   }
 
   Future<void> _submit() async {
+    final EntryFlow flow = ref.read(entryFlowProvider);
+    final AccountController account = ref.read(
+      accountControllerProvider.notifier,
+    );
+    final String email = _email.text;
+    final String password = _password.text;
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
-      await ref
-          .read(accountControllerProvider.notifier)
-          .signIn(_email.text, _password.text);
+      await flow.holdForSignIn();
+      await account.signIn(email, password);
+      await flow.reconcile();
       if (mounted) {
         context.go('/');
       }
@@ -47,10 +55,11 @@ class _SignInPageState extends ConsumerState<SignInPage> {
         _openCode('login');
         return;
       }
+      await flow.releaseHold();
       if (!mounted) {
         return;
       }
-      setState(() => _error = _authMessage(context.l10n, error.code));
+      setState(() => _error = authMessage(context.l10n, error.code));
     } finally {
       if (mounted) {
         setState(() => _busy = false);
@@ -130,7 +139,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
       if (!mounted) {
         return;
       }
-      setState(() => _error = _authMessage(context.l10n, error.code));
+      setState(() => _error = authMessage(context.l10n, error.code));
     } finally {
       if (mounted) {
         setState(() => _busy = false);
@@ -189,7 +198,7 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
       if (!mounted) {
         return;
       }
-      setState(() => _error = _authMessage(context.l10n, error.code));
+      setState(() => _error = authMessage(context.l10n, error.code));
     } finally {
       if (mounted) {
         setState(() => _busy = false);
@@ -348,7 +357,7 @@ class _UnlockPurchasePageState extends ConsumerState<UnlockPurchasePage> {
       if (!mounted) {
         return;
       }
-      setState(() => _error = _authMessage(context.l10n, error.code));
+      setState(() => _error = authMessage(context.l10n, error.code));
     } finally {
       if (mounted) {
         setState(() => _busy = false);
@@ -418,18 +427,32 @@ class _VerificationCodePageState extends ConsumerState<VerificationCodePage> {
   }
 
   Future<void> _submit() async {
+    final EntryFlow flow = ref.read(entryFlowProvider);
+    final AccountController account = ref.read(
+      accountControllerProvider.notifier,
+    );
+    final String email = widget.email;
+    final String code = _code.text.trim();
+    final String purpose = widget.purpose;
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
-      await ref
-          .read(accountControllerProvider.notifier)
-          .verifyCode(widget.email, _code.text.trim(), widget.purpose);
+      await flow.holdForSignIn();
+      await account.verifyCode(email, code, purpose);
+      await flow.reconcile();
       if (!mounted) {
         return;
       }
-      if (widget.purpose != 'purchase_link') {
+      final EntryDestination destination = ref.read(entryDestinationProvider);
+      if (destination == EntryDestination.profileChoice ||
+          destination == EntryDestination.historyChoice ||
+          destination == EntryDestination.retry) {
+        context.go('/');
+        return;
+      }
+      if (purpose != 'purchase_link') {
         context.go('/');
         return;
       }
@@ -439,7 +462,7 @@ class _VerificationCodePageState extends ConsumerState<VerificationCodePage> {
           ?.value;
       final UnlockResultAction action = await showUnlockResultDialog(
         context,
-        email: session?.email ?? widget.email,
+        email: session?.email ?? email,
         premium: session?.premium ?? false,
       );
       if (!mounted) {
@@ -449,7 +472,7 @@ class _VerificationCodePageState extends ConsumerState<VerificationCodePage> {
         case UnlockResultAction.home:
           context.go('/');
         case UnlockResultAction.anotherEmail:
-          await ref.read(accountControllerProvider.notifier).signOut();
+          await flow.leave();
           if (mounted) {
             context.go('/settings/unlock');
           }
@@ -457,10 +480,11 @@ class _VerificationCodePageState extends ConsumerState<VerificationCodePage> {
           context.go('/settings/paywall');
       }
     } on AuthFailure catch (error) {
+      await flow.releaseHold();
       if (!mounted) {
         return;
       }
-      setState(() => _error = _authMessage(context.l10n, error.code));
+      setState(() => _error = authMessage(context.l10n, error.code));
     } finally {
       if (mounted) {
         setState(() => _busy = false);
@@ -490,7 +514,7 @@ class _VerificationCodePageState extends ConsumerState<VerificationCodePage> {
       if (!mounted) {
         return;
       }
-      setState(() => _error = _authMessage(context.l10n, error.code));
+      setState(() => _error = authMessage(context.l10n, error.code));
     } finally {
       if (mounted) {
         setState(() => _busy = false);
@@ -600,24 +624,30 @@ class _AccountSectionState extends ConsumerState<AccountSection> {
       accountControllerProvider,
     );
     final AccountSession? session = account.asData?.value;
+    final EntryRecord record =
+        ref.watch(entryRecordProvider).asData?.value ?? const EntryRecord();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         if (session == null) ...<Widget>[
           ListTile(
-            title: Text(l10n.signIn),
-            onTap: () => context.push('/settings/sign-in'),
+            title: Text(l10n.guestUsingTitle),
+            subtitle: Text(l10n.guestUsingBody),
           ),
           ListTile(
-            title: Text(l10n.createAccount),
-            onTap: () => context.push('/settings/register'),
-          ),
-          ListTile(
-            title: Text(l10n.alreadyPurchased),
-            onTap: () => context.push('/settings/unlock'),
+            title: Text(l10n.signInToSync),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/welcome/email'),
           ),
         ] else ...<Widget>[
-          ListTile(title: Text(session.email)),
+          ListTile(
+            title: Text(l10n.email),
+            subtitle: Text(session.email),
+          ),
+          ListTile(
+            title: Text(l10n.syncSection),
+            subtitle: Text(_syncLabel(l10n, record)),
+          ),
           ListTile(
             title: Text(session.premium ? l10n.premiumOn : l10n.premiumOff),
           ),
@@ -633,15 +663,64 @@ class _AccountSectionState extends ConsumerState<AccountSection> {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push('/settings/account'),
           ),
+          if (record.historyArchived)
+            ListTile(
+              title: Text(l10n.restoreHistory),
+              subtitle: Text(l10n.restoreHistoryBody),
+              onTap: () {
+                unawaited(ref.read(entryFlowProvider).restoreHistory());
+              },
+            ),
           ListTile(
             title: Text(l10n.signOut),
             onTap: () {
-              unawaited(ref.read(accountControllerProvider.notifier).signOut());
+              unawaited(ref.read(entryFlowProvider).leave());
+            },
+          ),
+          ListTile(
+            title: Text(l10n.deleteAccount),
+            onTap: () {
+              unawaited(_confirmDelete(context, ref));
             },
           ),
         ],
       ],
     );
+  }
+}
+
+String _syncLabel(AppLocalizations l10n, EntryRecord record) {
+  return switch (record.sync) {
+    EntryRecord.syncSynced => l10n.syncSynced,
+    EntryRecord.syncPending => l10n.syncPending,
+    EntryRecord.syncFailed => l10n.syncFailed,
+    _ => l10n.syncLocal,
+  };
+}
+
+Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
+  final AppLocalizations l10n = context.l10n;
+  final bool? yes = await showDialog<bool>(
+    context: context,
+    builder: (BuildContext context) {
+      return AlertDialog(
+        title: Text(l10n.deleteAccountTitle),
+        content: Text(l10n.deleteAccountBody),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.deleteAccountConfirm),
+          ),
+        ],
+      );
+    },
+  );
+  if (yes == true) {
+    await ref.read(entryFlowProvider).leave(deleteAccount: true);
   }
 }
 
@@ -721,7 +800,7 @@ class _Field extends StatelessWidget {
   }
 }
 
-String _authMessage(AppLocalizations l10n, String code) {
+String authMessage(AppLocalizations l10n, String code) {
   return switch (code) {
     'invalid_credentials' => l10n.wrongCode,
     'expired_code' => l10n.expiredCode,

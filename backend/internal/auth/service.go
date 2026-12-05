@@ -406,6 +406,74 @@ func (s *Service) LogoutAll(ctx context.Context, userID string) error {
 	return err
 }
 
+func (s *Service) DeleteAccount(ctx context.Context, userID string) error {
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback() }()
+	var email string
+	err = tx.QueryRowContext(ctx, `SELECT email_normalized FROM users WHERE id = ?`, userID).Scan(&email)
+	if errors.Is(err, sql.ErrNoRows) {
+		return errNotFound
+	}
+	if err != nil {
+		return err
+	}
+	rows, err := tx.QueryContext(ctx, `SELECT id FROM devices WHERE user_id = ?`, userID)
+	if err != nil {
+		return err
+	}
+	var devices []string
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			rows.Close()
+			return err
+		}
+		devices = append(devices, id)
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return err
+	}
+	rows.Close()
+	if len(devices) > 0 {
+		marks := "?"
+		args := make([]any, len(devices))
+		for i, id := range devices {
+			if i > 0 {
+				marks += ",?"
+			}
+			args[i] = id
+		}
+		for _, query := range []string{
+			`DELETE FROM trainings WHERE device_id IN (` + marks + `)`,
+			`DELETE FROM device_profiles WHERE device_id IN (` + marks + `)`,
+		} {
+			if _, err := tx.ExecContext(ctx, query, args...); err != nil {
+				return err
+			}
+		}
+	}
+	for _, query := range []string{
+		`UPDATE customers SET user_id = NULL WHERE user_id = ?`,
+		`UPDATE entitlements SET user_id = NULL WHERE user_id = ?`,
+		`UPDATE audit_logs SET user_id = NULL WHERE user_id = ?`,
+	} {
+		if _, err := tx.ExecContext(ctx, query, userID); err != nil {
+			return err
+		}
+	}
+	if _, err := tx.ExecContext(ctx, `DELETE FROM otp_challenges WHERE email_normalized = ?`, email); err != nil {
+		return err
+	}
+	if _, err := tx.ExecContext(ctx, `DELETE FROM users WHERE id = ?`, userID); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
 func (s *Service) Me(ctx context.Context, userID string) (User, error) {
 	var user User
 	var verified sql.NullTime

@@ -2472,6 +2472,252 @@ abstract class AppLocalizations {
   /// **'Account'**
   String get accountSection;
 
+  /// No description provided for @continueWithEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with email'**
+  String get continueWithEmail;
+
+  /// No description provided for @continueWithoutAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue without an account'**
+  String get continueWithoutAccount;
+
+  /// No description provided for @welcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fitness Challenge'**
+  String get welcomeTitle;
+
+  /// No description provided for @welcomeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Train with an account, or start on this phone and sign in later.'**
+  String get welcomeBody;
+
+  /// No description provided for @guestDataWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Without an account, trainings stay on this phone. Uninstalling the app or losing the phone can erase them. You can sign in later and sync.'**
+  String get guestDataWarning;
+
+  /// No description provided for @emailContinueBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email. We will send a six-digit code.'**
+  String get emailContinueBody;
+
+  /// No description provided for @guestUsingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone has no account'**
+  String get guestUsingTitle;
+
+  /// No description provided for @guestUsingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Trainings and settings on this phone are not backed up. Sign in when you want them on your other phones.'**
+  String get guestUsingBody;
+
+  /// No description provided for @signInToSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in and sync'**
+  String get signInToSync;
+
+  /// No description provided for @syncSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync'**
+  String get syncSection;
+
+  /// No description provided for @syncSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Synced'**
+  String get syncSynced;
+
+  /// No description provided for @syncPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to sync'**
+  String get syncPending;
+
+  /// No description provided for @syncFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync did not finish. This phone still has its copy.'**
+  String get syncFailed;
+
+  /// No description provided for @syncLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Only on this phone'**
+  String get syncLocal;
+
+  /// No description provided for @foundProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We found an existing profile'**
+  String get foundProfileTitle;
+
+  /// No description provided for @foundProfileBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This account already has personal settings. Which ones do you want to use?'**
+  String get foundProfileBody;
+
+  /// No description provided for @profileChoiceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This choice does not change your training history.'**
+  String get profileChoiceNote;
+
+  /// No description provided for @useAccountSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the account settings'**
+  String get useAccountSettings;
+
+  /// No description provided for @usePhoneSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the settings on this phone'**
+  String get usePhoneSettings;
+
+  /// No description provided for @noProfileYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No profile yet'**
+  String get noProfileYet;
+
+  /// No description provided for @historyChoiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What should happen to your training history?'**
+  String get historyChoiceTitle;
+
+  /// No description provided for @useAccountHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the history from my account'**
+  String get useAccountHistory;
+
+  /// No description provided for @usePhoneHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the history from this phone'**
+  String get usePhoneHistory;
+
+  /// No description provided for @mergeHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge both histories'**
+  String get mergeHistory;
+
+  /// No description provided for @mergeRecommended.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended'**
+  String get mergeRecommended;
+
+  /// No description provided for @historyReplaceWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This replaces the history currently used on the account. The account copy stays backed up and can be restored.'**
+  String get historyReplaceWarning;
+
+  /// No description provided for @historyAccountBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The account history stays. Trainings that exist only on this phone stay on the phone and are not uploaded.'**
+  String get historyAccountBody;
+
+  /// No description provided for @historyPhoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone history becomes the one on the account.'**
+  String get historyPhoneBody;
+
+  /// No description provided for @historyMergeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every training is kept, including results, dates and records. A workout that is already on both sides is stored once.'**
+  String get historyMergeBody;
+
+  /// No description provided for @confirmHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace account history'**
+  String get confirmHistory;
+
+  /// No description provided for @historySessions.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} trainings'**
+  String historySessions(int count);
+
+  /// No description provided for @historyRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{summary}, {from} – {to}'**
+  String historyRange(String summary, String from, String to);
+
+  /// No description provided for @restoreHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore the previous account history'**
+  String get restoreHistory;
+
+  /// No description provided for @restoreHistoryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The backed-up account history is put back. Nothing already on this phone is deleted.'**
+  String get restoreHistoryBody;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this account?'**
+  String get deleteAccountTitle;
+
+  /// No description provided for @deleteAccountBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The account, its profile and the training history stored for it are removed from the server. This phone is signed out. A purchase made with this email can be opened again by signing in with the same email.'**
+  String get deleteAccountBody;
+
+  /// No description provided for @deleteAccountConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccountConfirm;
+
+  /// No description provided for @couldNotSyncTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not sync'**
+  String get couldNotSyncTitle;
+
+  /// No description provided for @couldNotSyncBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone still has its trainings and settings. Try again when you are online.'**
+  String get couldNotSyncBody;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get tryAgain;
+
   /// No description provided for @signIn.
   ///
   /// In en, this message translates to:

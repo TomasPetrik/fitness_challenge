@@ -21,7 +21,8 @@ type profileBody struct {
 }
 
 type profileRequest struct {
-	Profile profileBody `json:"profile"`
+	Profile     profileBody `json:"profile"`
+	ReplaceUser bool        `json:"replace_user"`
 }
 
 type settingsRequest struct {
@@ -34,17 +35,17 @@ func (h *Handler) GetProfile(w http.ResponseWriter, r *http.Request) {
 		httpapi.WriteError(w, http.StatusUnauthorized, "invalid_token", "unauthorized")
 		return
 	}
-	profile, ok, err := h.Service.LoadProfile(r.Context(), deviceID)
+	profile, source, err := h.Service.LoadProfileSource(r.Context(), deviceID)
 	if err != nil {
 		slog.Error("load profile", "err", err)
 		httpapi.WriteError(w, http.StatusInternalServerError, "internal", "could not load profile")
 		return
 	}
 	var body any
-	if ok {
+	if source != "none" {
 		body = profile.JSON()
 	}
-	httpapi.WriteJSON(w, http.StatusOK, map[string]any{"profile": body})
+	httpapi.WriteJSON(w, http.StatusOK, map[string]any{"profile": body, "source": source})
 }
 
 func (h *Handler) PutProfile(w http.ResponseWriter, r *http.Request) {
@@ -64,7 +65,7 @@ func (h *Handler) PutProfile(w http.ResponseWriter, r *http.Request) {
 		Standards:  body.Profile.Standards,
 		WeightKg:   body.Profile.WeightKg,
 		RestingBpm: body.Profile.RestingBpm,
-	})
+	}, body.ReplaceUser)
 	if err != nil {
 		if err.Error() == "invalid_profile" {
 			httpapi.WriteError(w, http.StatusBadRequest, "invalid_profile", "invalid profile")

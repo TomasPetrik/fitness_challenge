@@ -80,6 +80,7 @@ func listQuery(deviceID, accountID, userID string, cursor PageCursor, limit int)
 		}
 		b.WriteString(`)`)
 	}
+	b.WriteString(` AND superseded_at IS NULL`)
 	if cursor.Valid {
 		b.WriteString(` AND (started_at < ? OR (started_at = ? AND client_id < ?))`)
 		args = append(args, cursor.StartedAt.UTC(), cursor.StartedAt.UTC(), cursor.ClientID)

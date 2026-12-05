@@ -12,7 +12,11 @@ abstract interface class AthleteProfileSync {
   /// profile: a failed read must not open a new onboarding form.
   Future<AthleteProfile?> download();
 
-  Future<void> upload(AthleteProfile profile);
+  Future<void> upload(
+    AthleteProfile profile, {
+    bool replaceUser = false,
+    bool reportFailure = false,
+  });
 }
 
 final class OfflineAthleteProfileSync implements AthleteProfileSync {
@@ -22,7 +26,11 @@ final class OfflineAthleteProfileSync implements AthleteProfileSync {
   Future<AthleteProfile?> download() async => null;
 
   @override
-  Future<void> upload(AthleteProfile profile) async {}
+  Future<void> upload(
+    AthleteProfile profile, {
+    bool replaceUser = false,
+    bool reportFailure = false,
+  }) async {}
 }
 
 final athleteProfileSyncProvider = Provider<AthleteProfileSync>((Ref ref) {

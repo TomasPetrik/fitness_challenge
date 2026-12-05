@@ -11,6 +11,8 @@ import 'package:fitness_challenge/features/app_update/presentation/app_update_co
 import 'package:fitness_challenge/features/backend/app_startup.dart';
 import 'package:fitness_challenge/features/backend/backend_providers.dart';
 import 'package:fitness_challenge/features/device/device_providers.dart';
+import 'package:fitness_challenge/features/entry/domain/entry_gate.dart';
+import 'package:fitness_challenge/features/entry/entry_flow.dart';
 import 'package:fitness_challenge/features/premium/domain/feature_policy.dart';
 import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';
 import 'package:fitness_challenge/features/timer/data/training_runtime.dart';
@@ -62,6 +64,7 @@ class _FitnessChallengeAppState extends ConsumerState<FitnessChallengeApp>
       refresh: ref.read(routerRefreshProvider),
       updateState: () => ref.read(appUpdateControllerProvider),
       profileState: () => ref.read(athleteProfileProvider),
+      entry: () => ref.read(entryDestinationProvider),
       historyOpen: () =>
           ref.read(featurePolicyProvider).allows(PremiumFeature.history),
       progressOpen: () =>
@@ -69,6 +72,14 @@ class _FitnessChallengeAppState extends ConsumerState<FitnessChallengeApp>
       paywallOffered: () =>
           !ref.read(featurePolicyProvider).allows(PremiumFeature.history),
     );
+    ref.listen(entryDestinationProvider, (
+      EntryDestination? previous,
+      EntryDestination next,
+    ) {
+      if (previous != next) {
+        ref.read(routerRefreshProvider).ping();
+      }
+    });
     if (!_started) {
       _started = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {

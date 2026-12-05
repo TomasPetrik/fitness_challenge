@@ -1,5 +1,8 @@
 import 'package:fitness_challenge/app/app.dart';
 import 'package:fitness_challenge/features/backend/app_startup.dart';
+import 'package:fitness_challenge/features/entry/data/entry_store.dart';
+import 'package:fitness_challenge/features/entry/domain/entry_gate.dart';
+import 'package:fitness_challenge/features/entry/entry_flow.dart';
 import 'package:fitness_challenge/features/device/device_providers.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/data/saved_straps_store.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_adapter_status.dart';
@@ -31,6 +34,8 @@ void main() {
           ),
           appVersionProvider.overrideWith((Ref ref) async => '1.0.0 (1)'),
           appBootstrapProvider.overrideWith((Ref ref) => () async {}),
+          entryStoreProvider.overrideWithValue(_GuestEntryStore()),
+          entryRecordProvider.overrideWith(_GuestEntry.new),
           athleteProfileProvider.overrideWith(_ReadyAthleteProfile.new),
         ],
         child: const FitnessChallengeApp(),
@@ -68,10 +73,9 @@ void main() {
 
     expect(find.text('APPEARANCE'), findsOneWidget);
     final appearanceBar = tester.getRect(find.text('APPEARANCE'));
-    final languageBar = tester.getRect(find.text('LANGUAGE'));
+    final unitsBar = tester.getRect(find.text('UNITS'));
     final themeSwitch = tester.getRect(find.byType(SegmentedButton<ThemeMode>));
-    final betweenHeaders =
-        (appearanceBar.bottom + 12 + languageBar.top - 12) / 2;
+    final betweenHeaders = (appearanceBar.bottom + 12 + unitsBar.top - 12) / 2;
     expect(themeSwitch.center.dy, closeTo(betweenHeaders, 1));
     expect(find.text('CHANGE'), findsOneWidget);
     expect(find.text('United Kingdom'), findsOneWidget);
@@ -102,6 +106,18 @@ void main() {
     expect(find.text('App version'), findsOneWidget);
     expect(find.text('1.0.0 (1)'), findsOneWidget);
   });
+}
+
+class _GuestEntryStore extends EntryStore {
+  _GuestEntryStore() : super(() async => throw StateError('unused'));
+
+  @override
+  Future<EntryRecord> load() async => const EntryRecord(guest: true);
+}
+
+class _GuestEntry extends EntryRecordController {
+  @override
+  Future<EntryRecord> build() async => const EntryRecord(guest: true);
 }
 
 class _ReadyAthleteProfile extends AthleteProfileController {

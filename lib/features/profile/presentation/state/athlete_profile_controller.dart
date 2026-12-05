@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:fitness_challenge/features/entry/data/entry_store.dart';
+import 'package:fitness_challenge/features/entry/domain/entry_gate.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_zones.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/profile/data/athlete_profile_store.dart';
@@ -83,7 +85,10 @@ class AthleteProfileController extends Notifier<AthleteProfileState> {
         // uploaded over that profile.
         if (profile.weightKg != null) {
           state = AthleteProfileReady(profile);
-          unawaited(ref.read(athleteProfileSyncProvider).upload(profile));
+          final EntryRecord record = await ref.read(entryStoreProvider).load();
+          if (record.guest && !record.hold) {
+            unawaited(ref.read(athleteProfileSyncProvider).upload(profile));
+          }
           return;
         }
         await _pull(
@@ -111,6 +116,20 @@ class AthleteProfileController extends Notifier<AthleteProfileState> {
     required List<TrainingStandard> suggested,
     required bool revealForm,
   }) async {
+    final EntryRecord record = await ref.read(entryStoreProvider).load();
+    if (record.hold) {
+      if (!ref.mounted || state is AthleteProfileReady) {
+        return;
+      }
+      if (local != null) {
+        state = AthleteProfileReady(local);
+        return;
+      }
+      if (revealForm) {
+        state = AthleteProfileNeeded(suggested: suggested);
+      }
+      return;
+    }
     final AthleteProfileSync sync = ref.read(athleteProfileSyncProvider);
     final AthleteProfile? remote;
     try {
@@ -159,7 +178,63 @@ class AthleteProfileController extends Notifier<AthleteProfileState> {
       return;
     }
     state = AthleteProfileReady(next);
-    unawaited(ref.read(athleteProfileSyncProvider).upload(next));
+    unawaited(
+      ref.read(athleteProfileSyncProvider).upload(next, replaceUser: true),
+    );
+  }
+
+  /// Shows [profile] on this phone without sending it to the account.
+  Future<void> adopt(AthleteProfile profile) async {
+    final AthleteProfile? next = _validated(profile);
+    if (next == null) {
+      return;
+    }
+    await _persist(next);
+    if (!ref.mounted) {
+      return;
+    }
+    state = AthleteProfileReady(next);
+  }
+
+  /// Sends [profile] to the account and shows it on this phone.
+  /// Throws when the server does not take it.
+  Future<void> publish(
+    AthleteProfile profile, {
+    required bool replaceUser,
+  }) async {
+    final AthleteProfile? next = _validated(profile);
+    if (next == null) {
+      return;
+    }
+    await _persist(next);
+    if (ref.mounted) {
+      state = AthleteProfileReady(next);
+    }
+    await ref
+        .read(athleteProfileSyncProvider)
+        .upload(next, replaceUser: replaceUser, reportFailure: true);
+  }
+
+  /// A login finished while the first read was still waiting. Open the form
+  /// instead of leaving the screen blank.
+  void revealIfLoading() {
+    if (state is AthleteProfileLoading) {
+      state = const AthleteProfileNeeded();
+    }
+  }
+
+  /// Removes the profile from this phone. The account copy is left alone.
+  Future<void> clear() async {
+    try {
+      await ref.read(athleteProfileStoreProvider).delete();
+    } on FileSystemException {
+      // A missing file is already empty.
+    }
+    _local = null;
+    if (!ref.mounted) {
+      return;
+    }
+    state = const AthleteProfileNeeded();
   }
 
   /// Keeps age, sex, and resting heart rate in step with the heart-rate page.
@@ -184,7 +259,9 @@ class AthleteProfileController extends Notifier<AthleteProfileState> {
     } on FileSystemException {
       return;
     }
-    unawaited(ref.read(athleteProfileSyncProvider).upload(next));
+    unawaited(
+      ref.read(athleteProfileSyncProvider).upload(next, replaceUser: true),
+    );
   }
 
   AthleteProfile? _validated(AthleteProfile profile) {

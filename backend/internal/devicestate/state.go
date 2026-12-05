@@ -47,6 +47,62 @@ type Service struct {
 	DB *sql.DB
 }
 
+func (s *Service) LoadProfileSource(ctx context.Context, deviceID string) (Profile, string, error) {
+	var userID sql.NullString
+	err := s.DB.QueryRowContext(ctx, `SELECT user_id FROM devices WHERE id = ?`, deviceID).Scan(&userID)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return Profile{}, "", err
+	}
+	if userID.Valid {
+		profile, ok, err := s.LoadUserProfile(ctx, userID.String)
+		if err != nil {
+			return Profile{}, "", err
+		}
+		if ok {
+			return profile, "user", nil
+		}
+	}
+	profile, ok, err := loadDeviceProfile(ctx, s.DB, deviceID)
+	if err != nil || !ok {
+		return Profile{}, "none", err
+	}
+	return profile, "device", nil
+}
+
+// AllowUserOverwrite reports whether an upload may change the account profile.
+// A different account profile is kept unless the person explicitly chose the phone.
+func AllowUserOverwrite(exists, same, replace bool) bool {
+	if !exists || same {
+		return true
+	}
+	return replace
+}
+
+func sameProfile(left, right Profile) bool {
+	if left.AgeYears != right.AgeYears || left.Sex != right.Sex {
+		return false
+	}
+	if !sameOptionalInt(left.WeightKg, right.WeightKg) || !sameOptionalInt(left.RestingBpm, right.RestingBpm) {
+		return false
+	}
+	if len(left.Standards) != len(right.Standards) {
+		return false
+	}
+	for i := range left.Standards {
+		if left.Standards[i] != right.Standards[i] {
+			return false
+		}
+	}
+	return true
+}
+
+func sameOptionalInt(left, right *int) bool {
+	if left == nil || right == nil {
+		return left == nil && right == nil
+	}
+	return *left == *right
+}
+
 func (s *Service) LoadProfile(ctx context.Context, deviceID string) (Profile, bool, error) {
 	var userID sql.NullString
 	err := s.DB.QueryRowContext(ctx, `SELECT user_id FROM devices WHERE id = ?`, deviceID).Scan(&userID)
@@ -66,7 +122,7 @@ func (s *Service) LoadUserProfile(ctx context.Context, userID string) (Profile, 
 	return loadUserProfile(ctx, s.DB, userID)
 }
 
-func (s *Service) SaveProfile(ctx context.Context, deviceID string, profile Profile) error {
+func (s *Service) SaveProfile(ctx context.Context, deviceID string, profile Profile, replaceUser bool) error {
 	normalized, err := NormalizeProfile(profile)
 	if err != nil {
 		return err
@@ -89,33 +145,39 @@ func (s *Service) SaveProfile(ctx context.Context, deviceID string, profile Prof
 		return err
 	}
 	if userID.Valid {
-		if err := upsertUserProfile(ctx, tx, userID.String, normalized, raw); err != nil {
-			return err
-		}
-		rows, err := tx.QueryContext(ctx, `SELECT id FROM devices WHERE user_id = ?`, userID.String)
+		existing, exists, err := loadUserProfile(ctx, tx, userID.String)
 		if err != nil {
 			return err
 		}
-		var ids []string
-		for rows.Next() {
-			var id string
-			if err := rows.Scan(&id); err != nil {
+		if AllowUserOverwrite(exists, exists && sameProfile(existing, normalized), replaceUser) {
+			if err := upsertUserProfile(ctx, tx, userID.String, normalized, raw); err != nil {
+				return err
+			}
+			rows, err := tx.QueryContext(ctx, `SELECT id FROM devices WHERE user_id = ?`, userID.String)
+			if err != nil {
+				return err
+			}
+			var ids []string
+			for rows.Next() {
+				var id string
+				if err := rows.Scan(&id); err != nil {
+					rows.Close()
+					return err
+				}
+				ids = append(ids, id)
+			}
+			if err := rows.Err(); err != nil {
 				rows.Close()
 				return err
 			}
-			ids = append(ids, id)
-		}
-		if err := rows.Err(); err != nil {
 			rows.Close()
-			return err
-		}
-		rows.Close()
-		for _, id := range ids {
-			if id == deviceID {
-				continue
-			}
-			if err := upsertDeviceProfile(ctx, tx, id, normalized, raw); err != nil {
-				return err
+			for _, id := range ids {
+				if id == deviceID {
+					continue
+				}
+				if err := upsertDeviceProfile(ctx, tx, id, normalized, raw); err != nil {
+					return err
+				}
 			}
 		}
 	}

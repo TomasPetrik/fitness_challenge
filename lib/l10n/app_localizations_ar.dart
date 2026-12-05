@@ -1338,6 +1338,144 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accountSection => 'الحساب';
 
   @override
+  String get continueWithEmail => 'المتابعة بالبريد';
+
+  @override
+  String get continueWithoutAccount => 'المتابعة دون تسجيل الدخول';
+
+  @override
+  String get welcomeTitle => 'Fitness Challenge';
+
+  @override
+  String get welcomeBody =>
+      'تدرّب بحساب، أو ابدأ على هذا الهاتف وسجّل الدخول لاحقًا.';
+
+  @override
+  String get guestDataWarning =>
+      'دون حساب تبقى التدريبات على هذا الهاتف. حذف التطبيق أو فقدان الهاتف قد يمسحها. يمكنك تسجيل الدخول والمزامنة لاحقًا.';
+
+  @override
+  String get emailContinueBody => 'أدخل بريدك. سنرسل رمزًا من ستة أرقام.';
+
+  @override
+  String get guestUsingTitle => 'هذا الهاتف بلا حساب';
+
+  @override
+  String get guestUsingBody =>
+      'التدريبات والإعدادات على هذا الهاتف غير محفوظة في حساب. سجّل الدخول عندما تريدها على هواتفك الأخرى.';
+
+  @override
+  String get signInToSync => 'تسجيل الدخول والمزامنة';
+
+  @override
+  String get syncSection => 'المزامنة';
+
+  @override
+  String get syncSynced => 'تمت المزامنة';
+
+  @override
+  String get syncPending => 'بانتظار المزامنة';
+
+  @override
+  String get syncFailed =>
+      'لم تكتمل المزامنة. النسخة على الهاتف ما زالت موجودة.';
+
+  @override
+  String get syncLocal => 'على هذا الهاتف فقط';
+
+  @override
+  String get foundProfileTitle => 'وجدنا ملفًا موجودًا';
+
+  @override
+  String get foundProfileBody =>
+      'هذا الحساب يحتوي بالفعل على إعدادات شخصية. أيها تريد أن تستخدم؟';
+
+  @override
+  String get profileChoiceNote => 'هذا الاختيار لا يغيّر سجل التدريبات.';
+
+  @override
+  String get useAccountSettings => 'استخدام إعدادات الحساب';
+
+  @override
+  String get usePhoneSettings => 'استخدام إعدادات هذا الهاتف';
+
+  @override
+  String get noProfileYet => 'لا يوجد ملف بعد';
+
+  @override
+  String get historyChoiceTitle => 'ماذا تريد أن تفعل بسجل تدريباتك؟';
+
+  @override
+  String get useAccountHistory => 'استخدام السجل من حسابي';
+
+  @override
+  String get usePhoneHistory => 'استخدام السجل من هذا الهاتف';
+
+  @override
+  String get mergeHistory => 'دمج السجلين';
+
+  @override
+  String get mergeRecommended => 'موصى به';
+
+  @override
+  String get historyReplaceWarning =>
+      'هذا يستبدل السجل المستخدم حاليًا في الحساب. تبقى نسخة الحساب محفوظة ويمكن استعادتها.';
+
+  @override
+  String get historyAccountBody =>
+      'يبقى سجل الحساب. التدريبات الموجودة فقط على هذا الهاتف تبقى عليه ولا تُرفع.';
+
+  @override
+  String get historyPhoneBody => 'يصبح سجل الهاتف هو سجل الحساب.';
+
+  @override
+  String get historyMergeBody =>
+      'تُحفظ كل التدريبات والنتائج والتواريخ والأرقام. التدريب الموجود في الطرفين يُحفظ مرة واحدة.';
+
+  @override
+  String get confirmHistory => 'استبدال سجل الحساب';
+
+  @override
+  String historySessions(int count) {
+    return '$count تدريبات';
+  }
+
+  @override
+  String historyRange(String summary, String from, String to) {
+    return '$summary, $from – $to';
+  }
+
+  @override
+  String get restoreHistory => 'استعادة سجل الحساب السابق';
+
+  @override
+  String get restoreHistoryBody =>
+      'يعود سجل الحساب المحفوظ. لا يُحذف شيء موجود بالفعل على هذا الهاتف.';
+
+  @override
+  String get deleteAccount => 'حذف الحساب';
+
+  @override
+  String get deleteAccountTitle => 'حذف هذا الحساب؟';
+
+  @override
+  String get deleteAccountBody =>
+      'يُزال الحساب وملفه وسجل التدريبات المحفوظ له من الخادم. يخرج هذا الهاتف. يمكن فتح شراء تم بهذا البريد مجددًا بتسجيل الدخول بالبريد نفسه.';
+
+  @override
+  String get deleteAccountConfirm => 'حذف الحساب';
+
+  @override
+  String get couldNotSyncTitle => 'تعذرت المزامنة';
+
+  @override
+  String get couldNotSyncBody =>
+      'تدريبات هذا الهاتف وإعداداته ما زالت موجودة. أعد المحاولة عندما تكون متصلًا.';
+
+  @override
+  String get tryAgain => 'إعادة المحاولة';
+
+  @override
   String get signIn => 'تسجيل الدخول';
 
   @override

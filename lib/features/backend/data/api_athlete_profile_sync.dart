@@ -11,10 +11,17 @@ final class ApiAthleteProfileSync implements AthleteProfileSync {
   Future<AthleteProfile?> download() => _api.downloadProfile();
 
   @override
-  Future<void> upload(AthleteProfile profile) async {
+  Future<void> upload(
+    AthleteProfile profile, {
+    bool replaceUser = false,
+    bool reportFailure = false,
+  }) async {
     try {
-      await _api.uploadProfile(profile);
+      await _api.uploadProfile(profile, replaceUser: replaceUser);
     } on Object {
+      if (reportFailure) {
+        rethrow;
+      }
       // The phone keeps the profile and tries again on the next launch.
     }
   }

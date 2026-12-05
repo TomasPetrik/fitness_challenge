@@ -55,6 +55,14 @@ class AthleteProfileStore {
     await temporary.rename(file.path);
   }
 
+  Future<void> delete() async {
+    final Directory directory = await _directory();
+    final File file = File('${directory.path}/$_fileName');
+    if (file.existsSync()) {
+      await file.delete();
+    }
+  }
+
   Future<List<TrainingStandard>> _legacy(Directory directory) async {
     final File file = File('${directory.path}/$_legacyFileName');
     try {

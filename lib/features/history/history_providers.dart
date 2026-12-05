@@ -1,5 +1,8 @@
+import 'package:fitness_challenge/features/account/account_providers.dart';
 import 'package:fitness_challenge/features/backend/backend_providers.dart';
 import 'package:fitness_challenge/features/backend/data/uploading_training_history_repository.dart';
+import 'package:fitness_challenge/features/entry/data/entry_store.dart';
+import 'package:fitness_challenge/features/entry/domain/entry_gate.dart';
 import 'package:fitness_challenge/features/history/data/file_training_history_repository.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/history/domain/training_history_repository.dart';
@@ -16,7 +19,16 @@ final trainingHistoryRepositoryProvider = Provider<TrainingHistoryRepository>((
 ) {
   return UploadingTrainingHistoryRepository(
     inner: ref.watch(localTrainingHistoryRepositoryProvider),
-    upload: (SavedTraining training) {
+    upload: (SavedTraining training) async {
+      final EntryRecord record = await ref.read(entryStoreProvider).load();
+      final String? email = ref
+          .read(accountControllerProvider)
+          .asData
+          ?.value
+          ?.email;
+      if (record.blocksTrainingUpload(email)) {
+        return;
+      }
       return ref.read(fitnessApiProvider).upload(<SavedTraining>[training]);
     },
   );

@@ -1347,6 +1347,145 @@ class AppLocalizationsRu extends AppLocalizations {
   String get accountSection => 'Аккаунт';
 
   @override
+  String get continueWithEmail => 'Продолжить с эл. почтой';
+
+  @override
+  String get continueWithoutAccount => 'Продолжить без входа';
+
+  @override
+  String get welcomeTitle => 'Fitness Challenge';
+
+  @override
+  String get welcomeBody =>
+      'Тренируйся с аккаунтом или начни на этом телефоне и войди позже.';
+
+  @override
+  String get guestDataWarning =>
+      'Без аккаунта тренировки остаются на этом телефоне. Удаление приложения или потеря телефона может стереть их. Войти и синхронизировать можно позже.';
+
+  @override
+  String get emailContinueBody =>
+      'Введи эл. почту. Мы отправим шестизначный код.';
+
+  @override
+  String get guestUsingTitle => 'На этом телефоне нет аккаунта';
+
+  @override
+  String get guestUsingBody =>
+      'Тренировки и настройки на этом телефоне не сохраняются в аккаунте. Войди, когда захочешь видеть их и на других телефонах.';
+
+  @override
+  String get signInToSync => 'Войти и синхронизировать';
+
+  @override
+  String get syncSection => 'Синхронизация';
+
+  @override
+  String get syncSynced => 'Синхронизировано';
+
+  @override
+  String get syncPending => 'Ожидает синхронизации';
+
+  @override
+  String get syncFailed =>
+      'Синхронизация не завершилась. Копия на телефоне сохранилась.';
+
+  @override
+  String get syncLocal => 'Только на этом телефоне';
+
+  @override
+  String get foundProfileTitle => 'Мы нашли существующий профиль';
+
+  @override
+  String get foundProfileBody =>
+      'В этом аккаунте уже есть личные настройки. Какие использовать?';
+
+  @override
+  String get profileChoiceNote => 'Этот выбор не меняет историю тренировок.';
+
+  @override
+  String get useAccountSettings => 'Использовать настройки аккаунта';
+
+  @override
+  String get usePhoneSettings => 'Использовать настройки этого телефона';
+
+  @override
+  String get noProfileYet => 'Профиля пока нет';
+
+  @override
+  String get historyChoiceTitle => 'Что сделать с историей тренировок?';
+
+  @override
+  String get useAccountHistory => 'Использовать историю из аккаунта';
+
+  @override
+  String get usePhoneHistory => 'Использовать историю с этого телефона';
+
+  @override
+  String get mergeHistory => 'Объединить обе истории';
+
+  @override
+  String get mergeRecommended => 'Рекомендуется';
+
+  @override
+  String get historyReplaceWarning =>
+      'Это заменит историю, которая сейчас используется в аккаунте. Копия аккаунта останется в резерве и её можно восстановить.';
+
+  @override
+  String get historyAccountBody =>
+      'История аккаунта сохранится. Тренировки только с этого телефона останутся на телефоне и не загрузятся.';
+
+  @override
+  String get historyPhoneBody => 'История телефона станет историей аккаунта.';
+
+  @override
+  String get historyMergeBody =>
+      'Сохранятся все тренировки, результаты, даты и рекорды. Тренировка, которая есть с обеих сторон, сохранится один раз.';
+
+  @override
+  String get confirmHistory => 'Заменить историю аккаунта';
+
+  @override
+  String historySessions(int count) {
+    return '$count тренировок';
+  }
+
+  @override
+  String historyRange(String summary, String from, String to) {
+    return '$summary, $from – $to';
+  }
+
+  @override
+  String get restoreHistory => 'Восстановить прежнюю историю аккаунта';
+
+  @override
+  String get restoreHistoryBody =>
+      'Резервная история аккаунта вернётся. То, что уже есть на этом телефоне, не удаляется.';
+
+  @override
+  String get deleteAccount => 'Удалить аккаунт';
+
+  @override
+  String get deleteAccountTitle => 'Удалить этот аккаунт?';
+
+  @override
+  String get deleteAccountBody =>
+      'Аккаунт, его профиль и сохранённая для него история тренировок удаляются с сервера. Этот телефон выходит из аккаунта. Покупку с этой почтой можно снова открыть, войдя с той же почтой.';
+
+  @override
+  String get deleteAccountConfirm => 'Удалить аккаунт';
+
+  @override
+  String get couldNotSyncTitle => 'Не удалось синхронизировать';
+
+  @override
+  String get couldNotSyncBody =>
+      'Тренировки и настройки на этом телефоне сохранились. Повтори, когда будешь в сети.';
+
+  @override
+  String get tryAgain => 'Повторить';
+
+  @override
   String get signIn => 'Войти';
 
   @override

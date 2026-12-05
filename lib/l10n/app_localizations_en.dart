@@ -1349,6 +1349,148 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountSection => 'Account';
 
   @override
+  String get continueWithEmail => 'Continue with email';
+
+  @override
+  String get continueWithoutAccount => 'Continue without an account';
+
+  @override
+  String get welcomeTitle => 'Fitness Challenge';
+
+  @override
+  String get welcomeBody =>
+      'Train with an account, or start on this phone and sign in later.';
+
+  @override
+  String get guestDataWarning =>
+      'Without an account, trainings stay on this phone. Uninstalling the app or losing the phone can erase them. You can sign in later and sync.';
+
+  @override
+  String get emailContinueBody =>
+      'Enter your email. We will send a six-digit code.';
+
+  @override
+  String get guestUsingTitle => 'This phone has no account';
+
+  @override
+  String get guestUsingBody =>
+      'Trainings and settings on this phone are not backed up. Sign in when you want them on your other phones.';
+
+  @override
+  String get signInToSync => 'Sign in and sync';
+
+  @override
+  String get syncSection => 'Sync';
+
+  @override
+  String get syncSynced => 'Synced';
+
+  @override
+  String get syncPending => 'Waiting to sync';
+
+  @override
+  String get syncFailed =>
+      'Sync did not finish. This phone still has its copy.';
+
+  @override
+  String get syncLocal => 'Only on this phone';
+
+  @override
+  String get foundProfileTitle => 'We found an existing profile';
+
+  @override
+  String get foundProfileBody =>
+      'This account already has personal settings. Which ones do you want to use?';
+
+  @override
+  String get profileChoiceNote =>
+      'This choice does not change your training history.';
+
+  @override
+  String get useAccountSettings => 'Use the account settings';
+
+  @override
+  String get usePhoneSettings => 'Use the settings on this phone';
+
+  @override
+  String get noProfileYet => 'No profile yet';
+
+  @override
+  String get historyChoiceTitle =>
+      'What should happen to your training history?';
+
+  @override
+  String get useAccountHistory => 'Use the history from my account';
+
+  @override
+  String get usePhoneHistory => 'Use the history from this phone';
+
+  @override
+  String get mergeHistory => 'Merge both histories';
+
+  @override
+  String get mergeRecommended => 'Recommended';
+
+  @override
+  String get historyReplaceWarning =>
+      'This replaces the history currently used on the account. The account copy stays backed up and can be restored.';
+
+  @override
+  String get historyAccountBody =>
+      'The account history stays. Trainings that exist only on this phone stay on the phone and are not uploaded.';
+
+  @override
+  String get historyPhoneBody =>
+      'The phone history becomes the one on the account.';
+
+  @override
+  String get historyMergeBody =>
+      'Every training is kept, including results, dates and records. A workout that is already on both sides is stored once.';
+
+  @override
+  String get confirmHistory => 'Replace account history';
+
+  @override
+  String historySessions(int count) {
+    return '$count trainings';
+  }
+
+  @override
+  String historyRange(String summary, String from, String to) {
+    return '$summary, $from – $to';
+  }
+
+  @override
+  String get restoreHistory => 'Restore the previous account history';
+
+  @override
+  String get restoreHistoryBody =>
+      'The backed-up account history is put back. Nothing already on this phone is deleted.';
+
+  @override
+  String get deleteAccount => 'Delete account';
+
+  @override
+  String get deleteAccountTitle => 'Delete this account?';
+
+  @override
+  String get deleteAccountBody =>
+      'The account, its profile and the training history stored for it are removed from the server. This phone is signed out. A purchase made with this email can be opened again by signing in with the same email.';
+
+  @override
+  String get deleteAccountConfirm => 'Delete account';
+
+  @override
+  String get couldNotSyncTitle => 'Could not sync';
+
+  @override
+  String get couldNotSyncBody =>
+      'This phone still has its trainings and settings. Try again when you are online.';
+
+  @override
+  String get tryAgain => 'Try again';
+
+  @override
   String get signIn => 'Sign in';
 
   @override

@@ -6,6 +6,9 @@ import 'package:fitness_challenge/features/app_update/presentation/app_update_co
 import 'package:fitness_challenge/features/app_update/presentation/update_prompt.dart';
 import 'package:fitness_challenge/features/dashboard/presentation/pages/dashboard_page.dart';
 import 'package:fitness_challenge/features/device/presentation/pages/device_page.dart';
+import 'package:fitness_challenge/features/entry/domain/entry_gate.dart';
+import 'package:fitness_challenge/features/entry/presentation/sync_pages.dart';
+import 'package:fitness_challenge/features/entry/presentation/welcome_page.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/pages/device_scan_page.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/pages/heart_rate_page.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
@@ -28,6 +31,7 @@ GoRouter createAppRouter({
   required Listenable refresh,
   required AppUpdateState Function() updateState,
   required AthleteProfileState Function() profileState,
+  required EntryDestination Function() entry,
   required bool Function() historyOpen,
   required bool Function() progressOpen,
   required bool Function() paywallOffered,
@@ -43,6 +47,42 @@ GoRouter createAppRouter({
       final bool onUpdate = state.matchedLocation == '/update-required';
       if (blocked) {
         return onUpdate ? null : '/update-required';
+      }
+      final String location = state.matchedLocation;
+      final bool emailFlow =
+          location == '/welcome/email' || location == '/welcome/code';
+      switch (entry()) {
+        case EntryDestination.boot:
+          if (location == '/start') {
+            return null;
+          }
+          return '/start';
+        case EntryDestination.signingIn:
+          return null;
+        case EntryDestination.welcome:
+          if (location == '/welcome' || location.startsWith('/welcome/')) {
+            return null;
+          }
+          return '/welcome';
+        case EntryDestination.profileChoice:
+          return location == '/sync/profile' ? null : '/sync/profile';
+        case EntryDestination.historyChoice:
+          return location == '/sync/history' ? null : '/sync/history';
+        case EntryDestination.retry:
+          return location == '/sync/retry' ? null : '/sync/retry';
+        case EntryDestination.onboarding:
+        case EntryDestination.home:
+          if (emailFlow) {
+            return null;
+          }
+          if (location == '/start' ||
+              location == '/welcome' ||
+              location.startsWith('/sync/')) {
+            if (entry() == EntryDestination.onboarding) {
+              return '/onboarding';
+            }
+            return '/';
+          }
       }
       final AthleteProfileState profile = profileState();
       final bool onboarding = state.matchedLocation == '/onboarding';
@@ -92,6 +132,55 @@ GoRouter createAppRouter({
           return PaywallPage(
             delayClose: state.uri.queryParameters['delay'] == '1',
           );
+        },
+      ),
+      GoRoute(
+        path: '/start',
+        builder: (BuildContext context, GoRouterState state) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        },
+      ),
+      GoRoute(
+        path: '/welcome',
+        builder: (BuildContext context, GoRouterState state) {
+          return const WelcomePage();
+        },
+        routes: <RouteBase>[
+          GoRoute(
+            path: 'email',
+            builder: (BuildContext context, GoRouterState state) {
+              return const EmailContinuePage();
+            },
+          ),
+          GoRoute(
+            path: 'code',
+            builder: (BuildContext context, GoRouterState state) {
+              return VerificationCodePage(
+                email: state.uri.queryParameters['email'] ?? '',
+                purpose: 'login',
+              );
+            },
+          ),
+        ],
+      ),
+      GoRoute(
+        path: '/sync/profile',
+        builder: (BuildContext context, GoRouterState state) {
+          return const ProfileChoicePage();
+        },
+      ),
+      GoRoute(
+        path: '/sync/history',
+        builder: (BuildContext context, GoRouterState state) {
+          return const HistoryChoicePage();
+        },
+      ),
+      GoRoute(
+        path: '/sync/retry',
+        builder: (BuildContext context, GoRouterState state) {
+          return const SyncRetryPage();
         },
       ),
       GoRoute(

@@ -6,6 +6,16 @@ import (
 	"time"
 )
 
+func TestAccountTrainingsExcludesKeptIDs(t *testing.T) {
+	query := accountTrainings(2)
+	if !strings.Contains(query, "client_id NOT IN (?,?)") {
+		t.Fatalf("query = %s", query)
+	}
+	if accountTrainings(0) != `(device_id = ? OR device_id IN (SELECT id FROM devices WHERE user_id = ?))` {
+		t.Fatalf("restore query = %s", accountTrainings(0))
+	}
+}
+
 func TestCursorRoundTrip(t *testing.T) {
 	started := time.Date(2026, 11, 30, 14, 5, 6, 123456000, time.UTC)
 	encoded := EncodeCursor(started, "training-1")
@@ -56,6 +66,9 @@ func TestListQueryPagesTheAccount(t *testing.T) {
 		Valid:     true,
 	}, 20)
 	if !strings.Contains(query, "account_id = ?") || !strings.Contains(query, "LIMIT ?") {
+		t.Fatalf("query = %s", query)
+	}
+	if !strings.Contains(query, "superseded_at IS NULL") {
 		t.Fatalf("query = %s", query)
 	}
 	if len(args) != 7 {

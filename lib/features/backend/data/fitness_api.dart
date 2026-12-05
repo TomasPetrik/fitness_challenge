@@ -148,19 +148,51 @@ class FitnessApi {
   }
 
   Future<AthleteProfile?> downloadProfile() async {
-    await register();
-    await _bearer();
-    final response = await _map(_client.profile());
-    return profileFromApi(response['profile']);
+    final RemoteProfile report = await downloadProfileReport();
+    return report.profile;
   }
 
-  Future<void> uploadProfile(AthleteProfile profile) async {
+  Future<RemoteProfile> downloadProfileReport() async {
+    await register();
+    await _bearer();
+    final Map<String, Object?> response = await _map(_client.profile());
+    final Object? source = response['source'];
+    return RemoteProfile(
+      profile: profileFromApi(response['profile']),
+      source: source is String ? source : 'none',
+    );
+  }
+
+  Future<void> uploadProfile(
+    AthleteProfile profile, {
+    bool replaceUser = false,
+  }) async {
     await _bearer();
     await _map(
       _client.uploadProfile(<String, dynamic>{
         'profile': profileToApi(profile),
+        'replace_user': replaceUser,
       }),
     );
+  }
+
+  Future<void> supersede(List<String> keepIds) async {
+    await _bearer();
+    await _map(
+      _client.supersede(<String, dynamic>{'keep_ids': keepIds}),
+    );
+  }
+
+  Future<void> restoreArchive() async {
+    await _bearer();
+    await _map(_client.restoreTrainings(<String, dynamic>{}));
+  }
+
+  Future<int> archiveCount() async {
+    await _bearer();
+    final Map<String, Object?> response = await _map(_client.trainingArchive());
+    final Object? count = response['count'];
+    return count is int ? count : 0;
   }
 
   Future<AppSettings?> downloadSettings() async {
@@ -223,6 +255,17 @@ class FitnessApi {
       throw const ApiRejected();
     }
   }
+}
+
+/// A profile read from the server, with where it came from.
+///
+/// `user` is the account. `device` is only this phone's server copy.
+/// `none` means the account has no profile yet.
+final class RemoteProfile {
+  const RemoteProfile({required this.profile, required this.source});
+
+  final AthleteProfile? profile;
+  final String source;
 }
 
 /// Page size for [readAllTrainingPages]. The server caps a page at 50.

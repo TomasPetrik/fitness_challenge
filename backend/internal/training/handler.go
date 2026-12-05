@@ -184,3 +184,68 @@ func (h *Handler) Save(w http.ResponseWriter, r *http.Request) {
 	}
 	httpapi.WriteJSON(w, http.StatusOK, map[string]int{"saved": saved})
 }
+
+func (h *Handler) Supersede(w http.ResponseWriter, r *http.Request) {
+	deviceID, userID := trainingActor(w, r)
+	if deviceID == "" {
+		return
+	}
+	var body struct {
+		Keep []string `json:"keep_ids"`
+	}
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&body); err != nil {
+		httpapi.WriteError(w, http.StatusBadRequest, "invalid_request", "invalid json")
+		return
+	}
+	if err := h.Service.Supersede(r.Context(), deviceID, userID, body.Keep); err != nil {
+		writeTrainingErr(w, err)
+		return
+	}
+	httpapi.WriteJSON(w, http.StatusOK, map[string]bool{"archived": true})
+}
+
+func (h *Handler) Restore(w http.ResponseWriter, r *http.Request) {
+	deviceID, userID := trainingActor(w, r)
+	if deviceID == "" {
+		return
+	}
+	if err := h.Service.Restore(r.Context(), deviceID, userID); err != nil {
+		writeTrainingErr(w, err)
+		return
+	}
+	httpapi.WriteJSON(w, http.StatusOK, map[string]bool{"restored": true})
+}
+
+func (h *Handler) Archive(w http.ResponseWriter, r *http.Request) {
+	deviceID, userID := trainingActor(w, r)
+	if deviceID == "" {
+		return
+	}
+	count, err := h.Service.ArchiveCount(r.Context(), deviceID, userID)
+	if err != nil {
+		writeTrainingErr(w, err)
+		return
+	}
+	httpapi.WriteJSON(w, http.StatusOK, map[string]int{"count": count})
+}
+
+func trainingActor(w http.ResponseWriter, r *http.Request) (string, string) {
+	deviceID, _ := r.Context().Value(httpapi.CtxDeviceID).(string)
+	userID, _ := r.Context().Value(httpapi.CtxUserID).(string)
+	if deviceID == "" {
+		httpapi.WriteError(w, http.StatusUnauthorized, "invalid_token", "unauthorized")
+	}
+	return deviceID, userID
+}
+
+func writeTrainingErr(w http.ResponseWriter, err error) {
+	switch err.Error() {
+	case "no_user":
+		httpapi.WriteError(w, http.StatusConflict, "no_user", "sign in before changing history")
+	case "invalid_training":
+		httpapi.WriteError(w, http.StatusBadRequest, "invalid_training", "invalid training")
+	default:
+		slog.Error("training history", "err", err)
+		httpapi.WriteError(w, http.StatusInternalServerError, "internal", "could not update history")
+	}
+}

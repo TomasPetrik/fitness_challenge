@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fitness_challenge/core/network/auth_failure.dart';
 import 'package:fitness_challenge/features/account/account_providers.dart';
 import 'package:fitness_challenge/features/account/domain/account_state.dart';
+import 'package:fitness_challenge/features/entry/entry_flow.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -84,7 +85,9 @@ class _AccountPageState extends ConsumerState<AccountPage> {
                   await ref
                       .read(accountControllerProvider.notifier)
                       .revokeSession(item.id, current: item.current);
-                  if (!item.current && mounted) {
+                  if (item.current) {
+                    await ref.read(entryFlowProvider).leave();
+                  } else if (mounted) {
                     await _load();
                   }
                 },
@@ -95,7 +98,7 @@ class _AccountPageState extends ConsumerState<AccountPage> {
           ListTile(
             title: Text(l10n.signOut),
             onTap: () async {
-              await ref.read(accountControllerProvider.notifier).signOut();
+              await ref.read(entryFlowProvider).leave();
               if (context.mounted) {
                 context.go('/settings');
               }
@@ -104,9 +107,7 @@ class _AccountPageState extends ConsumerState<AccountPage> {
           ListTile(
             title: Text(l10n.signOutEverywhere),
             onTap: () async {
-              await ref
-                  .read(accountControllerProvider.notifier)
-                  .signOutEverywhere();
+              await ref.read(entryFlowProvider).leave(everywhere: true);
               if (context.mounted) {
                 context.go('/settings');
               }

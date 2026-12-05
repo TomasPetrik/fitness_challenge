@@ -212,6 +212,74 @@ func validate(record Record) error {
 	return nil
 }
 
+func (s *Service) Supersede(ctx context.Context, deviceID, userID string, keep []string) error {
+	if userID == "" {
+		return fmt.Errorf("no_user")
+	}
+	if len(keep) == 0 || len(keep) > 5000 {
+		return fmt.Errorf("invalid_training")
+	}
+	return s.markSuperseded(ctx, deviceID, userID, keep, true)
+}
+
+func (s *Service) Restore(ctx context.Context, deviceID, userID string) error {
+	if userID == "" {
+		return fmt.Errorf("no_user")
+	}
+	return s.markSuperseded(ctx, deviceID, userID, nil, false)
+}
+
+func (s *Service) ArchiveCount(ctx context.Context, deviceID, userID string) (int, error) {
+	if userID == "" {
+		return 0, fmt.Errorf("no_user")
+	}
+	var count int
+	err := s.DB.QueryRowContext(ctx, `
+		SELECT COUNT(*) FROM trainings
+		WHERE superseded_at IS NOT NULL AND `+accountTrainings(0),
+		scopeArgs(deviceID, userID)...).Scan(&count)
+	return count, err
+}
+
+func (s *Service) markSuperseded(ctx context.Context, deviceID, userID string, keep []string, archive bool) error {
+	query := `UPDATE trainings SET superseded_at = `
+	if archive {
+		query += `UTC_TIMESTAMP(6) WHERE superseded_at IS NULL AND deleted_at IS NULL AND `
+	} else {
+		query += `NULL WHERE superseded_at IS NOT NULL AND `
+	}
+	query += accountTrainings(len(keep))
+	args := scopeArgs(deviceID, userID)
+	for _, id := range keep {
+		args = append(args, id)
+	}
+	_, err := s.DB.ExecContext(ctx, query, args...)
+	return err
+}
+
+func accountTrainings(keep int) string {
+	query := `(device_id = ? OR device_id IN (SELECT id FROM devices WHERE user_id = ?))`
+	if keep == 0 {
+		return query
+	}
+	return query + ` AND client_id NOT IN (` + marks(keep) + `)`
+}
+
+func scopeArgs(deviceID, userID string) []any {
+	return []any{deviceID, userID}
+}
+
+func marks(n int) string {
+	if n <= 0 {
+		return ""
+	}
+	out := "?"
+	for i := 1; i < n; i++ {
+		out += ",?"
+	}
+	return out
+}
+
 func normalizeKind(kind string) string {
 	switch kind {
 	case "emom", "speedFit", "silver", "bronze", "cardio", "strength", "lightCardio":

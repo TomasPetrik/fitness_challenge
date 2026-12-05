@@ -227,6 +227,7 @@ func runServe(log *slog.Logger) error {
 	mux.Handle("POST /api/v1/auth/logout", http.HandlerFunc(authH.Logout))
 	mux.Handle("POST /api/v1/auth/logout-all", http.HandlerFunc(authH.LogoutAll))
 	mux.Handle("GET /api/v1/auth/me", http.HandlerFunc(authH.Me))
+	mux.Handle("DELETE /api/v1/auth/account", http.HandlerFunc(authH.DeleteAccount))
 	entH := &entitlement.Handler{Service: adminH.Entitlements}
 	mux.HandleFunc("GET /api/v1/me/entitlements", func(w http.ResponseWriter, r *http.Request) {
 		userID, ok := authH.UserID(w, r)
@@ -241,6 +242,9 @@ func runServe(log *slog.Logger) error {
 	auth := device.AuthMiddleware(deviceSvc)
 	mux.Handle("GET /api/v1/trainings", auth(http.HandlerFunc(trainingH.List)))
 	mux.Handle("POST /api/v1/trainings", auth(http.HandlerFunc(trainingH.Save)))
+	mux.Handle("POST /api/v1/trainings/supersede", auth(http.HandlerFunc(trainingH.Supersede)))
+	mux.Handle("POST /api/v1/trainings/restore", auth(http.HandlerFunc(trainingH.Restore)))
+	mux.Handle("GET /api/v1/trainings/archive", auth(http.HandlerFunc(trainingH.Archive)))
 	mux.Handle("GET /api/v1/profile", auth(http.HandlerFunc(stateH.GetProfile)))
 	mux.Handle("PUT /api/v1/profile", auth(http.HandlerFunc(stateH.PutProfile)))
 	mux.Handle("GET /api/v1/settings", auth(http.HandlerFunc(stateH.GetSettings)))

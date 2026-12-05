@@ -1347,6 +1347,148 @@ class AppLocalizationsSk extends AppLocalizations {
   String get accountSection => 'Účet';
 
   @override
+  String get continueWithEmail => 'Pokračovať s e-mailom';
+
+  @override
+  String get continueWithoutAccount => 'Pokračovať bez prihlásenia';
+
+  @override
+  String get welcomeTitle => 'Fitness Challenge';
+
+  @override
+  String get welcomeBody =>
+      'Trénuj s účtom, alebo začni na tomto telefóne a prihlás sa neskôr.';
+
+  @override
+  String get guestDataWarning =>
+      'Bez účtu ostanú tréningy len v tomto telefóne. Odinštalovanie aplikácie alebo strata telefónu ich môže zmazať. Prihlásiť sa a synchronizovať môžeš aj neskôr.';
+
+  @override
+  String get emailContinueBody =>
+      'Napíš svoj e-mail. Pošleme ti šesťmiestny kód.';
+
+  @override
+  String get guestUsingTitle => 'Tento telefón je bez účtu';
+
+  @override
+  String get guestUsingBody =>
+      'Tréningy a nastavenia v tomto telefóne nie sú zálohované. Prihlás sa, keď ich chceš mať aj na ďalších telefónoch.';
+
+  @override
+  String get signInToSync => 'Prihlásiť sa a synchronizovať';
+
+  @override
+  String get syncSection => 'Synchronizácia';
+
+  @override
+  String get syncSynced => 'Synchronizované';
+
+  @override
+  String get syncPending => 'Čaká na synchronizáciu';
+
+  @override
+  String get syncFailed =>
+      'Synchronizácia sa nedokončila. Kópia v telefóne ostala.';
+
+  @override
+  String get syncLocal => 'Len v tomto telefóne';
+
+  @override
+  String get foundProfileTitle => 'Našli sme existujúci profil';
+
+  @override
+  String get foundProfileBody =>
+      'Tento účet už obsahuje osobné nastavenia. Ktoré chceš používať?';
+
+  @override
+  String get profileChoiceNote =>
+      'Toto rozhodnutie nemení tréningovú históriu.';
+
+  @override
+  String get useAccountSettings => 'Použiť nastavenia z účtu';
+
+  @override
+  String get usePhoneSettings => 'Použiť nastavenia z tohto telefónu';
+
+  @override
+  String get noProfileYet => 'Zatiaľ bez profilu';
+
+  @override
+  String get historyChoiceTitle =>
+      'Čo chceš urobiť so svojou tréningovou históriou?';
+
+  @override
+  String get useAccountHistory => 'Použiť históriu z môjho účtu';
+
+  @override
+  String get usePhoneHistory => 'Použiť históriu z tohto telefónu';
+
+  @override
+  String get mergeHistory => 'Zlúčiť obe histórie';
+
+  @override
+  String get mergeRecommended => 'Odporúčané';
+
+  @override
+  String get historyReplaceWarning =>
+      'Tým nahradíš históriu, ktorá sa teraz používa v účte. Kópia z účtu ostane zálohovaná a dá sa obnoviť.';
+
+  @override
+  String get historyAccountBody =>
+      'História v účte ostane. Tréningy, ktoré sú len v tomto telefóne, ostanú v telefóne a nenahrajú sa.';
+
+  @override
+  String get historyPhoneBody =>
+      'História z telefónu sa stane históriou v účte.';
+
+  @override
+  String get historyMergeBody =>
+      'Zachovajú sa všetky tréningy, výsledky, dátumy aj rekordy. Tréning, ktorý je na oboch stranách, sa uloží raz.';
+
+  @override
+  String get confirmHistory => 'Nahradiť históriu v účte';
+
+  @override
+  String historySessions(int count) {
+    return '$count tréningov';
+  }
+
+  @override
+  String historyRange(String summary, String from, String to) {
+    return '$summary, $from – $to';
+  }
+
+  @override
+  String get restoreHistory => 'Obnoviť predchádzajúcu históriu účtu';
+
+  @override
+  String get restoreHistoryBody =>
+      'Zálohovaná história účtu sa vráti. Nič, čo už je v tomto telefóne, sa nezmaže.';
+
+  @override
+  String get deleteAccount => 'Vymazať účet';
+
+  @override
+  String get deleteAccountTitle => 'Vymazať tento účet?';
+
+  @override
+  String get deleteAccountBody =>
+      'Účet, jeho profil a tréningová história uložená preň sa zo servera odstránia. Tento telefón sa odhlási. Nákup s týmto e-mailom sa dá znova otvoriť prihlásením rovnakým e-mailom.';
+
+  @override
+  String get deleteAccountConfirm => 'Vymazať účet';
+
+  @override
+  String get couldNotSyncTitle => 'Synchronizácia sa nepodarila';
+
+  @override
+  String get couldNotSyncBody =>
+      'Tréningy a nastavenia v tomto telefóne ostali. Skús to znova, keď budeš online.';
+
+  @override
+  String get tryAgain => 'Skúsiť znova';
+
+  @override
   String get signIn => 'Prihlásiť sa';
 
   @override

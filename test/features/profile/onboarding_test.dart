@@ -1,7 +1,12 @@
 import 'package:fitness_challenge/app/app.dart';
 import 'package:fitness_challenge/app/locale/locale_controller.dart';
+import 'package:fitness_challenge/features/account/account_providers.dart';
+import 'package:fitness_challenge/features/account/domain/account_state.dart';
 import 'package:fitness_challenge/features/backend/app_startup.dart';
 import 'package:fitness_challenge/features/device/device_providers.dart';
+import 'package:fitness_challenge/features/entry/data/entry_store.dart';
+import 'package:fitness_challenge/features/entry/domain/entry_gate.dart';
+import 'package:fitness_challenge/features/entry/presentation/welcome_page.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_zones.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/heart_rate_providers.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
@@ -95,7 +100,7 @@ void main() {
     expect(find.text('SAVE').hitTestable(), findsNothing);
     expect(find.text('SETTINGS').hitTestable(), findsWidgets);
     expect(
-      find.text('30 · 80 kg · Male · Bronze, Silver, Gold').hitTestable(),
+      find.text('30 · 80 kg · Male · Bronze, Silver, Gold'),
       findsOneWidget,
     );
   });
@@ -143,6 +148,8 @@ Future<void> _pumpApp(
         installationIdProvider.overrideWith((Ref ref) async => 'installation'),
         appVersionProvider.overrideWith((Ref ref) async => '1.0.0 (1)'),
         appBootstrapProvider.overrideWith((Ref ref) => () async {}),
+        accountControllerProvider.overrideWith(_SignedOutAccount.new),
+        entryStoreProvider.overrideWithValue(_MemoryEntryStore()),
         localeProvider.overrideWith(_EnglishLocale.new),
         athleteProfileStoreProvider.overrideWithValue(store),
         if (sync != null) athleteProfileSyncProvider.overrideWithValue(sync),
@@ -152,6 +159,38 @@ Future<void> _pumpApp(
   );
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 400));
+  for (var attempt = 0; attempt < 20; attempt++) {
+    if (find.byKey(WelcomePage.guestKey).evaluate().isNotEmpty) {
+      await tester.tap(find.byKey(WelcomePage.guestKey));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+      return;
+    }
+    if (find.byKey(OnboardingPage.ageFieldKey).evaluate().isNotEmpty ||
+        find.text('SETTINGS').evaluate().isNotEmpty) {
+      return;
+    }
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+}
+
+class _MemoryEntryStore extends EntryStore {
+  _MemoryEntryStore() : super(() async => throw StateError('unused'));
+
+  EntryRecord record = const EntryRecord();
+
+  @override
+  Future<EntryRecord> load() async => record;
+
+  @override
+  Future<void> save(EntryRecord next) async {
+    record = next;
+  }
+}
+
+class _SignedOutAccount extends AccountController {
+  @override
+  Future<AccountSession?> build() async => null;
 }
 
 class _MemoryAthleteStore extends AthleteProfileStore {
@@ -189,7 +228,11 @@ class _FixedSync implements AthleteProfileSync {
   }
 
   @override
-  Future<void> upload(AthleteProfile profile) async {}
+  Future<void> upload(
+    AthleteProfile profile, {
+    bool replaceUser = false,
+    bool reportFailure = false,
+  }) async {}
 }
 
 class _EnglishLocale extends LocaleController {

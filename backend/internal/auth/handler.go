@@ -195,6 +195,23 @@ func (h *Handler) Me(w http.ResponseWriter, r *http.Request) {
 	httpapi.WriteJSON(w, http.StatusOK, user)
 }
 
+func (h *Handler) DeleteAccount(w http.ResponseWriter, r *http.Request) {
+	claims, ok := h.claims(w, r)
+	if !ok {
+		return
+	}
+	err := h.Service.DeleteAccount(r.Context(), claims.Subject)
+	if errors.Is(err, errNotFound) {
+		httpapi.WriteError(w, http.StatusUnauthorized, "invalid_token", "unauthorized")
+		return
+	}
+	if err != nil {
+		httpapi.WriteError(w, http.StatusInternalServerError, "internal", "internal error")
+		return
+	}
+	httpapi.WriteJSON(w, http.StatusOK, map[string]string{"status": "ok"})
+}
+
 func (h *Handler) Sessions(w http.ResponseWriter, r *http.Request) {
 	claims, ok := h.claims(w, r)
 	if !ok {

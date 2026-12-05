@@ -132,6 +132,11 @@ class AccountController extends AsyncNotifier<AccountSession?> {
     state = const AsyncData<AccountSession?>(null);
   }
 
+  Future<void> deleteAccount() async {
+    await ref.read(accountApiProvider).deleteAccount();
+    state = const AsyncData<AccountSession?>(null);
+  }
+
   Future<List<AccountDeviceSession>> sessions() {
     return ref.read(accountApiProvider).sessions();
   }

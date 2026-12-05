@@ -2,6 +2,21 @@ package devicestate
 
 import "testing"
 
+func TestAllowUserOverwriteKeepsADifferentAccountProfile(t *testing.T) {
+	if AllowUserOverwrite(true, false, false) {
+		t.Fatal("a different account profile must stay until the person chooses the phone")
+	}
+	if !AllowUserOverwrite(true, false, true) {
+		t.Fatal("an explicit choice may replace the account profile")
+	}
+	if !AllowUserOverwrite(false, false, false) {
+		t.Fatal("an account without a profile can take the phone profile")
+	}
+	if !AllowUserOverwrite(true, true, false) {
+		t.Fatal("the same profile can be saved again")
+	}
+}
+
 func TestNormalizeProfileOrdersStandards(t *testing.T) {
 	weight := 80
 	profile, err := NormalizeProfile(Profile{
