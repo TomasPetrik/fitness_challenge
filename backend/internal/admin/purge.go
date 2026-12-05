@@ -80,6 +80,38 @@ func (h *Handler) AccountDelete(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/admin/accounts", http.StatusSeeOther)
 }
 
+func (h *Handler) UserWipe(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	if !h.purgeReady(w, r, id) {
+		return
+	}
+	email, err := h.userEmail(r.Context(), id)
+	if err == sql.ErrNoRows {
+		http.NotFound(w, r)
+		return
+	}
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	if r.Form.Get("confirm") != "1" {
+		h.renderPurgeConfirm(w, r, purgeConfirm{
+			Kind:    "account",
+			Label:   email,
+			Warning: "This removes phones, trainings and sign-ins. The emails and the purchase stay, so the next sign-in still has Premium and an empty history. This cannot be undone.",
+			Action:  "/admin/users/" + id + "/wipe",
+			Back:    "/admin/users/" + id,
+		})
+		return
+	}
+	if err := h.wipeUser(r.Context(), id); err != nil {
+		writePurgeErr(w, r, err)
+		return
+	}
+	h.audit(r, "user.wipe", "user", id, map[string]string{"email": email})
+	http.Redirect(w, r, "/admin/users/"+id, http.StatusSeeOther)
+}
+
 func (h *Handler) UserDelete(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 	if !h.purgeReady(w, r, id) {
@@ -98,7 +130,7 @@ func (h *Handler) UserDelete(w http.ResponseWriter, r *http.Request) {
 		h.renderPurgeConfirm(w, r, purgeConfirm{
 			Kind:    "customer",
 			Label:   email,
-			Warning: "This removes the sign-in for this email and every phone that signed in with it, including trainings, onboarding and settings. Orders stay. The email can be registered again, and each removed phone registers as a new device the next time the app opens. This cannot be undone.",
+			Warning: "This removes both sign-in emails and revokes Premium. The payment record stays, and it can no longer open the app. Each removed phone registers as a new device the next time the app opens. This cannot be undone.",
 			Action:  "/admin/users/" + id + "/delete",
 			Back:    "/admin/users/" + id,
 		})
@@ -204,28 +236,15 @@ func (h *Handler) purgeUser(ctx context.Context, id string) error {
 	if err := tx.QueryRowContext(ctx, `SELECT email_normalized FROM users WHERE id = ?`, id).Scan(&normalized); err != nil {
 		return err
 	}
-	keys, err := queryIDs(ctx, tx, `SELECT device_id FROM user_sessions WHERE user_id = ? AND device_id IS NOT NULL`, id)
-	if err != nil {
+	if err := purgeUserDevices(ctx, tx, id); err != nil {
 		return err
 	}
-	if len(keys) > 0 {
-		marks := inMarks(len(keys))
-		args := make([]any, 0, len(keys)*2)
-		for range 2 {
-			for _, key := range keys {
-				args = append(args, key)
-			}
-		}
-		deviceIDs, err := queryIDs(ctx, tx,
-			`SELECT id FROM devices WHERE id IN (`+marks+`) OR installation_id IN (`+marks+`)`, args...)
-		if err != nil {
-			return err
-		}
-		for _, deviceID := range deviceIDs {
-			if err := purgeDeviceTx(ctx, tx, deviceID); err != nil {
-				return err
-			}
-		}
+	if _, err := tx.ExecContext(ctx, `
+		UPDATE entitlements e
+		LEFT JOIN customers c ON c.id = e.customer_id
+		SET e.status = 'revoked'
+		WHERE e.status = 'active' AND (e.user_id = ? OR c.user_id = ?)`, id, id); err != nil {
+		return err
 	}
 	for _, query := range []string{
 		`UPDATE customers SET user_id = NULL WHERE user_id = ?`,
@@ -243,6 +262,43 @@ func (h *Handler) purgeUser(ctx context.Context, id string) error {
 		return err
 	}
 	return tx.Commit()
+}
+
+func (h *Handler) wipeUser(ctx context.Context, id string) error {
+	tx, err := h.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback() }()
+	var one string
+	if err := tx.QueryRowContext(ctx, `SELECT id FROM users WHERE id = ?`, id).Scan(&one); err != nil {
+		return err
+	}
+	if err := purgeUserDevices(ctx, tx, id); err != nil {
+		return err
+	}
+	if _, err := tx.ExecContext(ctx, `DELETE FROM user_sessions WHERE user_id = ?`, id); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+func purgeUserDevices(ctx context.Context, tx *sql.Tx, id string) error {
+	deviceIDs, err := queryIDs(ctx, tx, `
+		SELECT id FROM devices
+		WHERE user_id = ?
+		   OR id IN (SELECT device_id FROM user_sessions WHERE user_id = ? AND device_id IS NOT NULL)
+		   OR installation_id IN (SELECT device_id FROM user_sessions WHERE user_id = ? AND device_id IS NOT NULL)`,
+		id, id, id)
+	if err != nil {
+		return err
+	}
+	for _, deviceID := range deviceIDs {
+		if err := purgeDeviceTx(ctx, tx, deviceID); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func purgeDeviceTx(ctx context.Context, tx *sql.Tx, id string) error {

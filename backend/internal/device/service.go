@@ -39,6 +39,7 @@ type RegisterResult struct {
 type Identity struct {
 	ID        string
 	AccountID string
+	UserID    string
 	Status    string
 }
 
@@ -171,10 +172,10 @@ func (s *Service) Authenticate(ctx context.Context, token string) (Identity, err
 		return Identity{}, fmt.Errorf("invalid_token")
 	}
 	var id Identity
-	var accountID sql.NullString
+	var accountID, userID sql.NullString
 	err := s.DB.QueryRowContext(ctx, `
-		SELECT id, account_id, status FROM devices WHERE token_hash = ?`, HashToken(token)).
-		Scan(&id.ID, &accountID, &id.Status)
+		SELECT id, account_id, user_id, status FROM devices WHERE token_hash = ?`, HashToken(token)).
+		Scan(&id.ID, &accountID, &userID, &id.Status)
 	if errors.Is(err, sql.ErrNoRows) {
 		return Identity{}, fmt.Errorf("invalid_token")
 	}
@@ -186,6 +187,9 @@ func (s *Service) Authenticate(ctx context.Context, token string) (Identity, err
 	}
 	if accountID.Valid {
 		id.AccountID = accountID.String
+	}
+	if userID.Valid {
+		id.UserID = userID.String
 	}
 	return id, nil
 }

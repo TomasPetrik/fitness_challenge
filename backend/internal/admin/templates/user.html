@@ -1,48 +1,155 @@
-{{template "header" .}}
-<nav class="crumb"><a href="/admin/users">Customers</a><span>{{.Email}}</span></nav>
-<h1>{{.Email}}</h1>
-<p class="page-intro">{{.Status}}{{if .Verified}} · email confirmed{{else}} · email not confirmed{{end}}{{if .LastLogin}} · last sign-in {{.LastLogin}}{{end}}{{if .CustomerID}} · web customer {{.CustomerID}}{{end}}</p>
-<div class="stack">
-  <section class="card">
-    <h2>Phones</h2>
-    <p class="page-intro">A phone appears here when a sign-in stored its device id. Training history stays on that phone.</p>
-    {{range .Devices}}<div class="meta">{{.Label}} · {{.Mode}}</div>{{else}}<p>None linked yet.</p>{{end}}
-  </section>
-  <section class="card">
-    <h2>Orders</h2>
-    {{range .Orders}}<div class="meta">{{.Product}} · {{.Amount}} {{.Currency}} · {{.Status}}{{if .Reference}} · {{.Reference}}{{end}}</div>{{else}}<p>None.</p>{{end}}
-  </section>
-  <section class="card">
-    <h2>Entitlements</h2>
-    {{range .Entitlements}}<div class="meta">{{.Type}} · {{.Status}} · {{.Source}}{{if .Product}} · {{.Product}}{{end}}{{if .Until}} · until {{.Until}}{{end}}</div>{{else}}<p>None.</p>{{end}}
-  </section>
-  <section class="card">
-    <h2>Sessions</h2>
-    {{range .Sessions}}
-    <form method="post" action="/admin/users/{{$.ID}}/sessions/{{.ID}}/revoke">
-      <input type="hidden" name="csrf" value="{{$.CSRF}}">
-      <div class="meta">{{if .Label}}{{.Label}}{{else}}This phone{{end}}{{if .Platform}} · {{.Platform}}{{end}}</div>
-      <button type="submit">Sign out this phone</button>
-    </form>
-    {{else}}<p>No active sessions.</p>{{end}}
-    {{if .Sessions}}
-    <form method="post" action="/admin/users/{{.ID}}/sessions/revoke-all">
-      <input type="hidden" name="csrf" value="{{.CSRF}}">
-      <button type="submit">Sign out every phone</button>
-    </form>
-    {{end}}
-  </section>
-  <section class="card">
-    <h2>Delete</h2>
-    <p class="muted">Removes this sign-in and every phone that signed in with it. Orders stay. The email can be registered again, and each removed phone registers as a new device the next time the app opens.</p>
-    <form method="post" action="/admin/users/{{.ID}}/delete">
-      <input type="hidden" name="csrf" value="{{.CSRF}}">
-      <button type="submit" class="danger">Delete customer permanently</button>
-    </form>
-  </section>
-  <section class="card">
-    <h2>Changes</h2>
-    {{range .Audit}}<div class="meta">{{.When}} · {{.Admin}} · {{.Action}} · {{.Detail}}</div>{{else}}<p>None.</p>{{end}}
-  </section>
+{{define "account-pane"}}
+<div class="stack flush">
+  <div class="detail-title">
+    <h2>{{.Email}}</h2>
+    <p class="card-lead">{{.Status}}{{if .Verified}} · email confirmed{{else}} · email not confirmed{{end}}{{if .LastLogin}} · last sign-in {{.LastLogin}}{{end}}</p>
+  </div>
+  <div class="pair">
+    <section class="card compact">
+      <h2>General</h2>
+      <dl class="facts">
+        <div class="wide">
+          <dt>Emails</dt>
+          <dd>{{range .Emails}}<div>{{.}}</div>{{else}}None{{end}}</dd>
+        </div>
+        <div class="wide">
+          <dt>Phones</dt>
+          <dd>{{range .Devices}}<div><a href="/admin/devices/{{.ID}}">{{.Label}}</a> · {{.Mode}}</div>{{else}}None{{end}}</dd>
+        </div>
+        <div class="wide">
+          <dt>Orders</dt>
+          <dd>{{range .Orders}}<div>{{.Product}} · {{.Amount}} {{.Currency}} · {{.Status}}</div>{{else}}None{{end}}</dd>
+        </div>
+      </dl>
+    </section>
+    <section class="card compact">
+      <h2>Entitlements</h2>
+      {{if .CurrentOK}}
+      <div class="meta"><strong>{{template "entitlement-name" .Current}}</strong> · {{.Current.Status}} · {{.Current.Source}}{{if .Current.Until}} · until {{.Current.Until}}{{else}} · lifetime{{end}}</div>
+      {{if eq .Current.Status "active"}}
+      <form method="post" action="/admin/entitlements/{{.Current.ID}}/revoke">
+        <input type="hidden" name="csrf" value="{{.CSRF}}">
+        <input type="hidden" name="next" value="/admin/users/{{.ID}}">
+        <button type="submit" class="outline">Revoke</button>
+      </form>
+      {{end}}
+      {{else}}<p>No current entitlement.</p>{{end}}
+      {{if .History}}
+      <details class="fold">
+        <summary>Previous</summary>
+        <div class="fold-body">
+          {{range .History}}
+          <div class="meta"><strong>{{template "entitlement-name" .}}</strong> · {{.Status}} · {{.Source}}{{if .Until}} · until {{.Until}}{{else}} · lifetime{{end}}</div>
+          {{if eq .Status "active"}}
+          <form method="post" action="/admin/entitlements/{{.ID}}/revoke">
+            <input type="hidden" name="csrf" value="{{$.CSRF}}">
+            <input type="hidden" name="next" value="/admin/users/{{$.ID}}">
+            <button type="submit" class="outline">Revoke</button>
+          </form>
+          {{end}}
+          {{end}}
+        </div>
+      </details>
+      {{end}}
+      <details class="fold">
+        <summary>Add entitlement</summary>
+        <div class="fold-body">
+          <form method="post" action="/admin/entitlements" class="add-row">
+            <input type="hidden" name="csrf" value="{{.CSRF}}">
+            <input type="hidden" name="email" value="{{.Email}}">
+            <input type="hidden" name="next" value="/admin/users/{{.ID}}">
+            <label>Type
+              <select name="type" required>
+                <option value="purchased_program">Purchased training plan</option>
+                <option value="premium">Premium</option>
+                <option value="subscription">Subscription</option>
+              </select>
+            </label>
+            <label>Training plan
+              <select name="product_id">
+                <option value="">None</option>
+                {{range .Products}}<option value="{{.ID}}">{{.Name}}</option>{{end}}
+              </select>
+            </label>
+            <label>Valid until
+              <input name="valid_until" type="datetime-local">
+            </label>
+            <button type="submit">Add</button>
+          </form>
+          <p class="card-lead">Empty end means it does not expire. Time is Europe/Bratislava. A purchased plan needs a training plan.</p>
+        </div>
+      </details>
+    </section>
+  </div>
+  <div class="pair">
+    <section class="card compact">
+      <h2>Sessions</h2>
+      {{range .Sessions}}
+      <form method="post" action="/admin/users/{{$.ID}}/sessions/{{.ID}}/revoke">
+        <input type="hidden" name="csrf" value="{{$.CSRF}}">
+        <div class="meta">{{if .Label}}{{.Label}}{{else}}This phone{{end}}{{if .Platform}} · {{.Platform}}{{end}}</div>
+        <button type="submit" class="outline">Sign out this phone</button>
+      </form>
+      {{else}}<p>No active sessions.</p>{{end}}
+      <div class="btn-row tight">
+        {{if .Sessions}}
+        <form method="post" action="/admin/users/{{.ID}}/sessions/revoke-all">
+          <input type="hidden" name="csrf" value="{{.CSRF}}">
+          <button type="submit" class="outline">Sign out every phone</button>
+        </form>
+        {{end}}
+        <form method="post" action="/admin/users/{{.ID}}/wipe">
+          <input type="hidden" name="csrf" value="{{.CSRF}}">
+          <button type="submit" class="outline">Clear the app</button>
+        </form>
+        <form method="post" action="/admin/users/{{.ID}}/delete">
+          <input type="hidden" name="csrf" value="{{.CSRF}}">
+          <button type="submit" class="danger">Delete</button>
+        </form>
+      </div>
+    </section>
+    <section class="card compact">
+      <h2>General info</h2>
+      <dl class="facts">
+        <div><dt>Status</dt><dd>{{.Status}}</dd></div>
+        <div><dt>Real entitlement</dt><dd>{{if .AccessNow.Real}}{{.AccessNow.Real}}{{else}}Free{{end}}</dd></div>
+        <div class="wide"><dt>Forced access</dt><dd>
+          <form class="choice-row" method="post" action="/admin/users/{{.ID}}/access">
+            <input type="hidden" name="csrf" value="{{.CSRF}}">
+            <label><input type="radio" name="mode" value="inherit" {{if eq .AccessMode ""}}checked{{end}}> Same as global ({{if eq .GlobalMode "premium"}}Premium{{else}}Free{{end}})</label>
+            <label><input type="radio" name="mode" value="free" {{if eq .AccessMode "free"}}checked{{end}}> Free</label>
+            <label><input type="radio" name="mode" value="premium" {{if eq .AccessMode "premium"}}checked{{end}}> Premium</label>
+            <button type="submit">Save</button>
+          </form>
+        </dd></div>
+        <div><dt>Trainings</dt><dd>{{.TrainingCount}}</dd></div>
+        <div><dt>Last seen</dt><dd>{{.Seen}}</dd></div>
+        <div><dt>Registered</dt><dd>{{.Registered}}</dd></div>
+        <div class="wide"><dt>Account</dt><dd>{{.Email}}</dd></div>
+      </dl>
+    </section>
+  </div>
+  <div class="pair">
+    <section class="card compact">
+      <h2>Onboarding</h2>
+      {{if .Onboarding.Saved}}
+      <dl class="facts">
+        <div><dt>Age</dt><dd>{{.Onboarding.Age}}</dd></div>
+        <div><dt>Sex</dt><dd>{{.Onboarding.Sex}}</dd></div>
+        <div><dt>Weight</dt><dd>{{.Onboarding.Weight}}</dd></div>
+        <div><dt>Resting heart rate</dt><dd>{{.Onboarding.Resting}}</dd></div>
+        <div class="wide"><dt>Standards</dt><dd>{{.Onboarding.Standards}}</dd></div>
+      </dl>
+      {{else}}
+      <p class="muted">This account has not saved onboarding.</p>
+      {{end}}
+    </section>
+    <section class="card compact">
+      <h2>Trainings</h2>
+      {{template "training-list" .Trainings}}
+    </section>
+  </div>
 </div>
-{{template "footer" .}}
+{{end}}
+
+{{define "entitlement-name"}}{{if .Product}}{{.Product}}{{else if eq .Type "premium"}}Premium{{else if eq .Type "subscription"}}Subscription{{else}}{{.Type}}{{end}}{{end}}

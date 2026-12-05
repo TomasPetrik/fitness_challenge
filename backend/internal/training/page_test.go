@@ -50,7 +50,7 @@ func TestParseLimit(t *testing.T) {
 
 func TestListQueryPagesTheAccount(t *testing.T) {
 	started := time.Date(2026, 11, 30, 12, 0, 0, 0, time.UTC)
-	query, args := listQuery("device", "account", PageCursor{
+	query, args := listQuery("device", "account", "", PageCursor{
 		StartedAt: started,
 		ClientID:  "id-9",
 		Valid:     true,
@@ -67,7 +67,7 @@ func TestListQueryPagesTheAccount(t *testing.T) {
 }
 
 func TestListQueryWithoutAccountStaysOnTheDevice(t *testing.T) {
-	query, args := listQuery("device", "", PageCursor{}, 0)
+	query, args := listQuery("device", "", "", PageCursor{}, 0)
 	if strings.Contains(query, "account_id") || strings.Contains(query, "LIMIT") {
 		t.Fatalf("query = %s", query)
 	}

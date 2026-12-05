@@ -1,15 +1,30 @@
 {{template "header" .}}
-<nav class="crumb"><span>Customers</span></nav>
-<h1>Customers</h1>
-<p class="page-intro">App accounts. Device training history stays on the phone and is not listed here.</p>
-<div class="stack tight">
-  {{range .Users}}
-  <a class="record" href="/admin/users/{{.ID}}">
-    <div class="name">{{.Email}}</div>
-    <div class="meta">{{if .Verified}}confirmed{{else}}unconfirmed{{end}}{{if .LastLogin}} · last sign-in {{.LastLogin}}{{end}}</div>
-  </a>
+<nav class="crumb" aria-label="Path">
+  {{if .SelectedID}}<a href="/admin/users">Accounts</a><span>{{.Email}}</span>{{else}}<span>Accounts</span>{{end}}
+</nav>
+<div class="drill">
+  <aside class="column list">
+    <h1>Accounts</h1>
+    <p class="page-intro">One person. A purchase email and an app email can both sign in to the same account.</p>
+    <div class="stack tight">
+      {{range .Users}}
+      <a class="record{{if eq $.SelectedID .ID}} active{{end}}" href="/admin/users/{{.ID}}">
+        <div class="name">{{.Email}}</div>
+        <div class="meta">{{if .Verified}}confirmed{{else}}unconfirmed{{end}}{{if .LastLogin}} · last sign-in {{.LastLogin}}{{end}}</div>
+      </a>
+      {{else}}
+      <div class="card"><div class="empty-detail"><strong>No accounts yet</strong><span>An account appears after a purchase or a sign-in.</span></div></div>
+      {{end}}
+    </div>
+  </aside>
+  {{if .SelectedID}}
+  <section class="column pane">
+    {{template "account-pane" .}}
+  </section>
   {{else}}
-  <div class="card"><p>No customer accounts yet.</p></div>
+  <section class="column pane">
+    <div class="card"><div class="empty-detail"><strong>Select an account</strong><span>Emails, purchases, and phones are shown on the right.</span></div></div>
+  </section>
   {{end}}
 </div>
 {{template "footer" .}}

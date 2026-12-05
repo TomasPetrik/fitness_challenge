@@ -123,7 +123,16 @@ func (h *Handler) VerifyCode(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	tokens, err := h.Service.VerifyCode(r.Context(), body.Email, body.Code, body.Purpose, body.session(r))
+	current := ""
+	if strings.TrimSpace(body.Purpose) == "" || strings.TrimSpace(body.Purpose) == "purchase_link" {
+		var authErr error
+		current, authErr = h.optionalUserID(r)
+		if authErr != nil {
+			httpapi.WriteError(w, http.StatusUnauthorized, "invalid_token", "unauthorized")
+			return
+		}
+	}
+	tokens, err := h.Service.VerifyCode(r.Context(), body.Email, body.Code, body.Purpose, current, body.session(r))
 	if writeAuthErr(w, err) {
 		return
 	}
@@ -273,6 +282,22 @@ func readBody(w http.ResponseWriter, r *http.Request) (identityBody, bool) {
 		return identityBody{}, false
 	}
 	return body, true
+}
+
+func (h *Handler) optionalUserID(r *http.Request) (string, error) {
+	raw := bearer(r)
+	if raw == "" {
+		return "", nil
+	}
+	now := time.Now().UTC()
+	claims, err := h.Service.Authenticate(raw, now)
+	if err != nil {
+		return "", err
+	}
+	if err := h.Service.RequireLiveSession(r.Context(), claims.Subject, claims.SessionID, now); err != nil {
+		return "", err
+	}
+	return claims.Subject, nil
 }
 
 func bearer(r *http.Request) string {

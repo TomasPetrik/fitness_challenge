@@ -52,6 +52,30 @@ func TestMergeReplacesOnlyTheSentPlan(t *testing.T) {
 	}
 }
 
+func TestAccountPlansKeepThisDeviceAndFillTheRest(t *testing.T) {
+	own := map[string]json.RawMessage{
+		"cardio": json.RawMessage(`{"rounds":8}`),
+	}
+	older := map[string]json.RawMessage{
+		"emom":   json.RawMessage(`{"level":"silver"}`),
+		"cardio": json.RawMessage(`{"rounds":5}`),
+	}
+	newer := map[string]json.RawMessage{
+		"gold":   json.RawMessage(`{"rounds":6}`),
+		"cardio": json.RawMessage(`{"rounds":7}`),
+	}
+	merged := accountPlans(own, []map[string]json.RawMessage{older, newer})
+	if string(merged["emom"]) != `{"level":"silver"}` {
+		t.Fatalf("emom = %s", merged["emom"])
+	}
+	if string(merged["gold"]) != `{"rounds":6}` {
+		t.Fatalf("gold = %s", merged["gold"])
+	}
+	if string(merged["cardio"]) != `{"rounds":8}` {
+		t.Fatalf("cardio = %s", merged["cardio"])
+	}
+}
+
 func TestDecodeRejectsAPlanTheAppCannotRestore(t *testing.T) {
 	samples := []string{
 		`{}`,

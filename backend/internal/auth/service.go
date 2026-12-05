@@ -95,12 +95,14 @@ func (s *Service) Register(ctx context.Context, email, password, ip string) erro
 	if len(password) < 10 || len(password) > 200 {
 		return errInvalidPassword
 	}
-	var existing string
-	err = s.DB.QueryRowContext(ctx, `SELECT id FROM users WHERE email_normalized = ?`, normalized).Scan(&existing)
-	if err == nil {
-		return nil
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return err
 	}
-	if !errors.Is(err, sql.ErrNoRows) {
+	defer func() { _ = tx.Rollback() }()
+	if _, err := findUserID(ctx, tx, normalized); err == nil {
+		return nil
+	} else if !errors.Is(err, sql.ErrNoRows) {
 		return err
 	}
 	hash, err := HashPassword(password)
@@ -108,10 +110,15 @@ func (s *Service) Register(ctx context.Context, email, password, ip string) erro
 		return err
 	}
 	id := uuid.Must(uuid.NewV7()).String()
-	_, err = s.DB.ExecContext(ctx, `
+	if _, err := tx.ExecContext(ctx, `
 		INSERT INTO users (id, email, email_normalized, password_hash, status)
-		VALUES (?, ?, ?, ?, 'active')`, id, normalized, normalized, hash)
-	if err != nil {
+		VALUES (?, ?, ?, ?, 'active')`, id, normalized, normalized, hash); err != nil {
+		return err
+	}
+	if err := bindEmail(ctx, tx, id, normalized); err != nil {
+		return err
+	}
+	if err := tx.Commit(); err != nil {
 		return err
 	}
 	return s.issueCode(ctx, normalized, purposeLogin, ip)
@@ -125,11 +132,13 @@ func (s *Service) Login(ctx context.Context, email, password string, session Ses
 	if err != nil {
 		return Tokens{}, errInvalidEmail
 	}
-	var id, hash, status string
+	var id, primary, hash, status string
 	var verified sql.NullTime
 	err = s.DB.QueryRowContext(ctx, `
-		SELECT id, COALESCE(password_hash, ''), status, email_verified_at
-		FROM users WHERE email_normalized = ?`, normalized).Scan(&id, &hash, &status, &verified)
+		SELECT u.id, u.email, COALESCE(u.password_hash, ''), u.status, u.email_verified_at
+		FROM user_emails e
+		JOIN users u ON u.id = e.user_id
+		WHERE e.email_normalized = ?`, normalized).Scan(&id, &primary, &hash, &status, &verified)
 	if errors.Is(err, sql.ErrNoRows) || !VerifyPassword(hash, password) {
 		return Tokens{}, errCredentials
 	}
@@ -145,7 +154,7 @@ func (s *Service) Login(ctx context.Context, email, password string, session Ses
 		}
 		return Tokens{}, errUnverified
 	}
-	return s.openSession(ctx, id, normalized, true, session)
+	return s.openSession(ctx, id, primary, true, session)
 }
 
 func (s *Service) ForgotPassword(ctx context.Context, email, ip string) error {
@@ -157,7 +166,11 @@ func (s *Service) ForgotPassword(ctx context.Context, email, ip string) error {
 		return errInvalidEmail
 	}
 	var id string
-	err = s.DB.QueryRowContext(ctx, `SELECT id FROM users WHERE email_normalized = ? AND status = 'active'`, normalized).Scan(&id)
+	err = s.DB.QueryRowContext(ctx, `
+		SELECT u.id
+		FROM user_emails e
+		JOIN users u ON u.id = e.user_id
+		WHERE e.email_normalized = ? AND u.status = 'active'`, normalized).Scan(&id)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil
 	}
@@ -246,7 +259,7 @@ func (s *Service) RequestCode(ctx context.Context, email, purpose, ip string) er
 	return s.issueCode(ctx, normalized, purpose, ip)
 }
 
-func (s *Service) VerifyCode(ctx context.Context, email, code, purpose string, session SessionInput) (Tokens, error) {
+func (s *Service) VerifyCode(ctx context.Context, email, code, purpose, currentUserID string, session SessionInput) (Tokens, error) {
 	if !s.enabled() {
 		return Tokens{}, errNotConfigured
 	}
@@ -306,14 +319,11 @@ func (s *Service) VerifyCode(ctx context.Context, email, code, purpose string, s
 	if n == 0 {
 		return Tokens{}, errInvalidCode
 	}
-	userID, err := s.upsertVerifiedUser(ctx, tx, normalized, now)
+	userID, tokenEmail, err := s.finishCode(ctx, tx, normalized, purpose, currentUserID, now)
 	if err != nil {
 		return Tokens{}, err
 	}
-	if err := s.linkCustomer(ctx, tx, normalized, userID); err != nil {
-		return Tokens{}, err
-	}
-	tokens, err := s.insertSession(ctx, tx, userID, normalized, true, session, now)
+	tokens, err := s.insertSession(ctx, tx, userID, tokenEmail, true, session, now)
 	if err != nil {
 		return Tokens{}, err
 	}
@@ -555,6 +565,24 @@ func (s *Service) insertSessionFamily(ctx context.Context, tx *sql.Tx, userID, e
 	if err != nil {
 		return Tokens{}, err
 	}
+	if session.DeviceID != "" {
+		_, _ = tx.ExecContext(ctx, `
+			UPDATE devices SET user_id = ? WHERE installation_id = ? OR id = ?`,
+			userID, session.DeviceID, session.DeviceID)
+		_, _ = tx.ExecContext(ctx, `
+			INSERT INTO device_profiles (device_id, age_years, sex, standards, weight_kg, resting_bpm)
+			SELECT d.id, u.age_years, u.sex, u.standards, u.weight_kg, u.resting_bpm
+			FROM devices d
+			JOIN user_onboarding u ON u.user_id = ?
+			WHERE d.user_id = ? AND (d.installation_id = ? OR d.id = ?)
+			ON DUPLICATE KEY UPDATE
+				age_years = VALUES(age_years),
+				sex = VALUES(sex),
+				standards = VALUES(standards),
+				weight_kg = VALUES(weight_kg),
+				resting_bpm = VALUES(resting_bpm)`,
+			userID, userID, session.DeviceID, session.DeviceID)
+	}
 	access, err := signAccess(s.Cfg.JWTSecret, userID, email, sessionID, s.Cfg.AccessTTL, now)
 	if err != nil {
 		return Tokens{}, err
@@ -569,15 +597,115 @@ func (s *Service) insertSessionFamily(ctx context.Context, tx *sql.Tx, userID, e
 	}, nil
 }
 
+type rower interface {
+	QueryRowContext(context.Context, string, ...any) *sql.Row
+}
+
+func findUserID(ctx context.Context, q rower, email string) (string, error) {
+	var id string
+	err := q.QueryRowContext(ctx, `SELECT user_id FROM user_emails WHERE email_normalized = ?`, email).Scan(&id)
+	return id, err
+}
+
+func bindEmail(ctx context.Context, tx *sql.Tx, userID, email string) error {
+	_, err := tx.ExecContext(ctx, `
+		INSERT INTO user_emails (user_id, email, email_normalized) VALUES (?, ?, ?)`,
+		userID, email, email)
+	return err
+}
+
+func (s *Service) finishCode(ctx context.Context, tx *sql.Tx, email, purpose, currentUserID string, now time.Time) (string, string, error) {
+	if purpose != purposePurchaseLink || currentUserID == "" {
+		userID, err := s.upsertVerifiedUser(ctx, tx, email, now)
+		if err != nil {
+			return "", "", err
+		}
+		if err := s.linkCustomer(ctx, tx, email, userID); err != nil {
+			return "", "", err
+		}
+		primary, err := primaryEmail(ctx, tx, userID)
+		return userID, primary, err
+	}
+	ownerID, err := findUserID(ctx, tx, email)
+	if errors.Is(err, sql.ErrNoRows) {
+		ownerID = ""
+		err = nil
+	}
+	if err != nil {
+		return "", "", err
+	}
+	var sessions int
+	if ownerID != "" && ownerID != currentUserID {
+		if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM user_sessions WHERE user_id = ?`, ownerID).Scan(&sessions); err != nil {
+			return "", "", err
+		}
+	}
+	switch claimKind(currentUserID, ownerID, sessions) {
+	case claimReject:
+		return "", "", errLinkConflict
+	case claimAbsorb:
+		if err := absorbShell(ctx, tx, currentUserID, ownerID); err != nil {
+			return "", "", err
+		}
+	default:
+		if err := bindEmail(ctx, tx, currentUserID, email); err != nil && !isDuplicate(err) {
+			return "", "", err
+		}
+	}
+	if err := s.linkCustomer(ctx, tx, email, currentUserID); err != nil {
+		return "", "", err
+	}
+	primary, err := primaryEmail(ctx, tx, currentUserID)
+	return currentUserID, primary, err
+}
+
+func absorbShell(ctx context.Context, tx *sql.Tx, currentID, shellID string) error {
+	if _, err := tx.ExecContext(ctx, `UPDATE user_emails SET user_id = ? WHERE user_id = ?`, currentID, shellID); err != nil {
+		return err
+	}
+	if _, err := tx.ExecContext(ctx, `UPDATE customers SET user_id = ? WHERE user_id = ?`, currentID, shellID); err != nil {
+		return err
+	}
+	if _, err := tx.ExecContext(ctx, `UPDATE entitlements SET user_id = ? WHERE user_id = ?`, currentID, shellID); err != nil {
+		return err
+	}
+	if _, err := tx.ExecContext(ctx, `UPDATE audit_logs SET user_id = NULL WHERE user_id = ?`, shellID); err != nil {
+		return err
+	}
+	if _, err := tx.ExecContext(ctx, `DELETE FROM users WHERE id = ?`, shellID); err != nil {
+		return err
+	}
+	return nil
+}
+
+func primaryEmail(ctx context.Context, tx *sql.Tx, userID string) (string, error) {
+	var email string
+	err := tx.QueryRowContext(ctx, `SELECT email FROM users WHERE id = ?`, userID).Scan(&email)
+	return email, err
+}
+
+func isDuplicate(err error) bool {
+	return err != nil && strings.Contains(strings.ToLower(err.Error()), "duplicate")
+}
+
 func (s *Service) upsertVerifiedUser(ctx context.Context, tx *sql.Tx, email string, now time.Time) (string, error) {
-	var id, status string
-	err := tx.QueryRowContext(ctx, `SELECT id, status FROM users WHERE email_normalized = ? FOR UPDATE`, email).Scan(&id, &status)
+	id, err := findUserID(ctx, tx, email)
+	var status string
+	if err == nil {
+		err = tx.QueryRowContext(ctx, `SELECT status FROM users WHERE id = ? FOR UPDATE`, id).Scan(&status)
+	}
 	if errors.Is(err, sql.ErrNoRows) {
 		id = uuid.Must(uuid.NewV7()).String()
 		_, err = tx.ExecContext(ctx, `
 			INSERT INTO users (id, email, email_normalized, email_verified_at, status)
 			VALUES (?, ?, ?, ?, 'active')`, id, email, email, now)
-		return id, err
+		if err != nil {
+			return "", err
+		}
+		if err := bindEmail(ctx, tx, id, email); err != nil {
+			return "", err
+		}
+		return id, nil
 	}
 	if err != nil {
 		return "", err

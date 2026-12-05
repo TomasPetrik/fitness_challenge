@@ -95,33 +95,37 @@ func (s *Service) Grant(ctx context.Context, in Grant) (string, error) {
 		return "", err
 	}
 	defer func() { _ = tx.Rollback() }()
-	var userID sql.NullString
-	err = tx.QueryRowContext(ctx, `SELECT id FROM users WHERE email_normalized = ?`, email).Scan(&userID)
-	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+	now := s.now()
+	personID, err := ensurePerson(ctx, tx, email, now)
+	if err != nil {
 		return "", err
 	}
 	var customerID string
-	err = tx.QueryRowContext(ctx, `SELECT id FROM customers WHERE email_normalized = ?`, email).Scan(&customerID)
+	var linked sql.NullString
+	err = tx.QueryRowContext(ctx, `SELECT id, user_id FROM customers WHERE email_normalized = ?`, email).Scan(&customerID, &linked)
 	if errors.Is(err, sql.ErrNoRows) {
 		customerID = uuid.Must(uuid.NewV7()).String()
 		_, err = tx.ExecContext(ctx, `
 			INSERT INTO customers (id, email, email_normalized, user_id) VALUES (?, ?, ?, ?)`,
-			customerID, email, email, nullable(userID.String))
+			customerID, email, email, personID)
+		linked = sql.NullString{String: personID, Valid: true}
 	}
 	if err != nil {
 		return "", err
 	}
-	if userID.Valid {
-		_, _ = tx.ExecContext(ctx, `UPDATE customers SET user_id = ? WHERE id = ? AND user_id IS NULL`, userID.String, customerID)
+	owner := personID
+	if linked.Valid && linked.String != "" {
+		owner = linked.String
+	} else {
+		_, _ = tx.ExecContext(ctx, `UPDATE customers SET user_id = ? WHERE id = ? AND user_id IS NULL`, personID, customerID)
 	}
 	id := uuid.Must(uuid.NewV7()).String()
-	now := s.now()
 	_, err = tx.ExecContext(ctx, `
 		INSERT INTO entitlements (
 			id, user_id, customer_id, product_id, order_id, entitlement_type, status,
 			valid_from, valid_until, source, external_reference
 		) VALUES (?, ?, ?, ?, ?, ?, 'active', ?, ?, ?, ?)`,
-		id, nullable(userID.String), customerID, nullable(in.ProductID), nullable(in.OrderID),
+		id, owner, customerID, nullable(in.ProductID), nullable(in.OrderID),
 		in.Type, now, in.ValidUntil, in.Source, nullable(in.ExternalRef))
 	if isDuplicate(err) {
 		return "", nil
@@ -196,6 +200,27 @@ func (s *Service) audit(ctx context.Context, adminID, ip, action, id string, met
 		INSERT INTO audit_logs (id, admin_id, action, entity_type, entity_id, ip_address, metadata, created_at)
 		VALUES (?, ?, ?, 'entitlement', ?, ?, ?, ?)`,
 		uuid.Must(uuid.NewV7()).String(), nullable(adminID), action, id, nullable(ip), raw, s.now())
+}
+
+func ensurePerson(ctx context.Context, tx *sql.Tx, email string, now time.Time) (string, error) {
+	var id string
+	err := tx.QueryRowContext(ctx, `SELECT user_id FROM user_emails WHERE email_normalized = ?`, email).Scan(&id)
+	if err == nil {
+		return id, nil
+	}
+	if !errors.Is(err, sql.ErrNoRows) {
+		return "", err
+	}
+	id = uuid.Must(uuid.NewV7()).String()
+	if _, err := tx.ExecContext(ctx, `
+		INSERT INTO users (id, email, email_normalized, status, created_at)
+		VALUES (?, ?, ?, 'active', ?)`, id, email, email, now); err != nil {
+		return "", err
+	}
+	_, err = tx.ExecContext(ctx, `
+		INSERT INTO user_emails (user_id, email, email_normalized) VALUES (?, ?, ?)`,
+		id, email, email)
+	return id, err
 }
 
 func nullable(value string) any {

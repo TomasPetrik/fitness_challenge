@@ -7,6 +7,10 @@ import (
 	"net/http"
 	"time"
 
+	"fitness_challenge/backend/internal/accesspreview"
+	"fitness_challenge/backend/internal/devicestate"
+	"fitness_challenge/backend/internal/entitlement"
+
 	"github.com/google/uuid"
 )
 
@@ -43,7 +47,13 @@ type shopEvent struct {
 	When    string
 }
 
+type catalogProduct struct {
+	ID   string
+	Name string
+}
+
 type shopEntitlement struct {
+	ID      string
 	Type    string
 	Status  string
 	Source  string
@@ -131,7 +141,7 @@ func (h *Handler) Payments(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) Users(w http.ResponseWriter, r *http.Request) {
 	_ = h.Tmpl.ExecuteTemplate(w, "users.html", map[string]any{
-		"Users": h.recentUsers(r.Context()),
+		"Users": h.listPeople(r.Context(), 200), "SelectedID": "",
 	})
 }
 
@@ -186,12 +196,14 @@ func (h *Handler) Security(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) renderUser(w http.ResponseWriter, r *http.Request, id string) {
 	ctx := r.Context()
-	var email, status string
+	var email, status, accessMode string
 	var verified sql.NullTime
 	var last sql.NullTime
+	var created time.Time
 	err := h.DB.QueryRowContext(ctx, `
-		SELECT email, status, email_verified_at, last_login_at FROM users WHERE id = ?`, id).
-		Scan(&email, &status, &verified, &last)
+		SELECT email, status, COALESCE(access_mode, ''), email_verified_at, last_login_at, created_at
+		FROM users WHERE id = ?`, id).
+		Scan(&email, &status, &accessMode, &verified, &last, &created)
 	if err == sql.ErrNoRows {
 		http.NotFound(w, r)
 		return
@@ -202,16 +214,73 @@ func (h *Handler) renderUser(w http.ResponseWriter, r *http.Request, id string) 
 	}
 	var customerID string
 	_ = h.DB.QueryRowContext(ctx, `SELECT id FROM customers WHERE user_id = ?`, id).Scan(&customerID)
-	_ = h.Tmpl.ExecuteTemplate(w, "user.html", map[string]any{
+	entitlements := h.userEntitlements(ctx, id)
+	current, history := splitEntitlements(entitlements)
+	savedProfile, profileOK, _ := (&devicestate.Service{DB: h.DB}).LoadUserProfile(ctx, id)
+	trainings, _ := h.trainingsForUser(id)
+	var seen sql.NullTime
+	_ = h.DB.QueryRowContext(ctx, `SELECT MAX(last_seen_at) FROM devices WHERE user_id = ?`, id).Scan(&seen)
+	var trainingCount int
+	_ = h.DB.QueryRowContext(ctx, `
+		SELECT COUNT(*) FROM trainings t
+		JOIN devices d ON d.id = t.device_id
+		WHERE d.user_id = ?`, id).Scan(&trainingCount)
+	_ = entitlements
+	_ = h.Tmpl.ExecuteTemplate(w, "users.html", map[string]any{
+		"Users": h.listPeople(ctx, 200), "SelectedID": id,
 		"ID": id, "Email": email, "Status": status,
 		"Verified": verified.Valid, "LastLogin": formatNullTime(last),
-		"CustomerID": customerID, "CSRF": csrfFrom(r),
-		"Orders":       h.userOrders(ctx, id),
-		"Entitlements": h.userEntitlements(ctx, id),
-		"Devices":      h.userDevices(ctx, id),
-		"Sessions":     h.userSessions(ctx, id),
-		"Audit":        h.userAudit(ctx, id),
+		"CustomerID": customerID, "Emails": h.userEmails(ctx, id), "CSRF": csrfFrom(r),
+		"Orders":        h.userOrders(ctx, id),
+		"CurrentOK":     current != nil,
+		"Current":       currentValue(current),
+		"History":       history,
+		"Devices":       h.userDevices(ctx, id),
+		"Sessions":      h.userSessions(ctx, id),
+		"Products":      h.accountProducts(ctx),
+		"AccessMode":    accessMode,
+		"AccessNow":     accessViewFrom(accesspreview.PictureOf("", accessMode, h.globalMode(), current != nil)),
+		"GlobalMode":    h.globalMode(),
+		"Onboarding":    onboardingFrom(savedProfile, profileOK),
+		"Trainings":     trainings,
+		"TrainingCount": trainingCount,
+		"Registered":    formatTime(created),
+		"Seen":          formatNullTime(seen),
 	})
+}
+
+func splitEntitlements(list []shopEntitlement) (*shopEntitlement, []shopEntitlement) {
+	var current *shopEntitlement
+	history := []shopEntitlement{}
+	for i := range list {
+		if current == nil && list[i].Status == "active" {
+			item := list[i]
+			current = &item
+			continue
+		}
+		history = append(history, list[i])
+	}
+	return current, history
+}
+
+func currentValue(item *shopEntitlement) shopEntitlement {
+	if item == nil {
+		return shopEntitlement{}
+	}
+	return *item
+}
+
+func (h *Handler) trainingsForUser(userID string) ([]trainingView, error) {
+	list, err := h.trainingList(`
+		WHERE t.device_id IN (SELECT id FROM devices WHERE user_id = ?)
+		ORDER BY t.started_at DESC LIMIT 200`, userID)
+	if err != nil {
+		return nil, err
+	}
+	for i := range list {
+		list[i].Href = "/admin/devices/" + list[i].DeviceID + "/trainings/" + list[i].ID
+	}
+	return list, nil
 }
 
 func (h *Handler) count(ctx context.Context, query string) int {
@@ -238,9 +307,13 @@ func (h *Handler) grouped(ctx context.Context, query string) []countRow {
 }
 
 func (h *Handler) recentUsers(ctx context.Context) []shopUser {
+	return h.listPeople(ctx, 20)
+}
+
+func (h *Handler) listPeople(ctx context.Context, limit int) []shopUser {
 	rows, err := h.DB.QueryContext(ctx, `
 		SELECT id, email, email_verified_at IS NOT NULL, last_login_at
-		FROM users ORDER BY COALESCE(last_login_at, created_at) DESC LIMIT 20`)
+		FROM users ORDER BY COALESCE(last_login_at, created_at) DESC LIMIT ?`, limit)
 	if err != nil {
 		return nil
 	}
@@ -333,9 +406,24 @@ func (h *Handler) events(ctx context.Context, status string) []shopEvent {
 	return list
 }
 
+func (h *Handler) accountProducts(ctx context.Context) []catalogProduct {
+	if h.Catalog == nil {
+		return nil
+	}
+	list, err := h.Catalog.List(ctx)
+	if err != nil {
+		return nil
+	}
+	out := make([]catalogProduct, 0, len(list))
+	for _, item := range list {
+		out = append(out, catalogProduct{ID: item.ID, Name: item.Name})
+	}
+	return out
+}
+
 func (h *Handler) userEntitlements(ctx context.Context, userID string) []shopEntitlement {
 	rows, err := h.DB.QueryContext(ctx, `
-		SELECT e.entitlement_type, e.status, e.source, COALESCE(c.email, ''),
+		SELECT e.id, e.entitlement_type, e.status, e.source, COALESCE(c.email, ''),
 			COALESCE(p.name, ''), e.valid_until, COALESCE(e.order_id, '')
 		FROM entitlements e
 		JOIN customers c ON c.id = e.customer_id
@@ -352,7 +440,7 @@ func (h *Handler) userEntitlements(ctx context.Context, userID string) []shopEnt
 
 func (h *Handler) refundedEntitlements(ctx context.Context) []shopEntitlement {
 	rows, err := h.DB.QueryContext(ctx, `
-		SELECT e.entitlement_type, e.status, e.source, COALESCE(c.email, ''),
+		SELECT e.id, e.entitlement_type, e.status, e.source, COALESCE(c.email, ''),
 			COALESCE(p.name, ''), e.valid_until, COALESCE(e.order_id, '')
 		FROM entitlements e
 		JOIN customers c ON c.id = e.customer_id
@@ -372,11 +460,31 @@ func scanEntitlements(rows *sql.Rows) []shopEntitlement {
 	for rows.Next() {
 		var item shopEntitlement
 		var until sql.NullTime
-		if err := rows.Scan(&item.Type, &item.Status, &item.Source, &item.Email, &item.Product, &until, &item.OrderID); err != nil {
+		if err := rows.Scan(&item.ID, &item.Type, &item.Status, &item.Source, &item.Email, &item.Product, &until, &item.OrderID); err != nil {
 			return list
 		}
-		item.Until = formatNullTime(until)
+		if until.Valid {
+			item.Until = entitlement.FormatAdminUntil(until.Time)
+		}
 		list = append(list, item)
+	}
+	return list
+}
+
+func (h *Handler) userEmails(ctx context.Context, userID string) []string {
+	rows, err := h.DB.QueryContext(ctx, `
+		SELECT email FROM user_emails WHERE user_id = ? ORDER BY created_at, email`, userID)
+	if err != nil {
+		return nil
+	}
+	defer rows.Close()
+	var list []string
+	for rows.Next() {
+		var email string
+		if err := rows.Scan(&email); err != nil {
+			return list
+		}
+		list = append(list, email)
 	}
 	return list
 }
@@ -387,11 +495,12 @@ func (h *Handler) userDevices(ctx context.Context, userID string) []shopDevice {
 			COALESCE(NULLIF(TRIM(CONCAT(COALESCE(d.manufacturer, ''), ' ', COALESCE(d.model, ''))), ''), 'Phone'),
 			COALESCE(d.access_mode, '')
 		FROM devices d
-		WHERE d.id IN (
+		WHERE d.user_id = ?
+		   OR d.id IN (
 			SELECT device_id FROM user_sessions WHERE user_id = ? AND device_id IS NOT NULL
 		) OR d.installation_id IN (
 			SELECT device_id FROM user_sessions WHERE user_id = ? AND device_id IS NOT NULL
-		)`, userID, userID)
+		)`, userID, userID, userID)
 	if err != nil {
 		return nil
 	}

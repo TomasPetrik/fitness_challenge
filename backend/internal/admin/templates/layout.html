@@ -184,6 +184,12 @@
       background: var(--surface); border: 0; padding: 16px; min-width: 0;
     }
     .card.compact { gap: 8px; padding: 12px 14px; }
+    .card.compact button { min-height: 32px; height: 32px; padding: 0 .7rem; font-size: 12px; }
+    .card.compact form { margin: 0; }
+    form.add-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    form.add-row label { margin: 0; font-size: 10px; letter-spacing: 0.6px; text-transform: uppercase; color: var(--outline); }
+    form.add-row button { grid-column: 1 / -1; }
+    .btn-row.tight { margin-top: 0; }
     html[data-theme="light"] .card { background: var(--surface-low); border: 1px solid var(--outline-variant); }
     .card h2 {
       margin: 0; font-size: 16px; line-height: 1.2; font-weight: 600; letter-spacing: 0.3px; text-transform: uppercase;
@@ -414,8 +420,7 @@
         </div>
         <div class="nav-group">
           <p class="nav-label">People</p>
-          <a href="/admin/accounts" data-match="^/admin/accounts">Accounts</a>
-          <a href="/admin/users" data-match="^/admin/users">Customers</a>
+          <a href="/admin/users" data-match="^/admin/users">Accounts</a>
           <a href="/admin/devices" data-match="^/admin/devices">Devices</a>
         </div>
         <div class="nav-group">

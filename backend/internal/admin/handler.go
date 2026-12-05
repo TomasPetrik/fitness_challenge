@@ -465,6 +465,12 @@ func (h *Handler) AccountAccessPost(w http.ResponseWriter, r *http.Request) {
 	}, "/admin/accounts/"+r.PathValue("id"))
 }
 
+func (h *Handler) UserAccessPost(w http.ResponseWriter, r *http.Request) {
+	h.saveScope(w, r, func() error {
+		return h.Access.SetUser(r.Context(), r.PathValue("id"), r.Form.Get("mode"))
+	}, "/admin/users/"+r.PathValue("id"))
+}
+
 func (h *Handler) saveScope(w http.ResponseWriter, r *http.Request, save func() error, fallback string) {
 	_ = r.ParseForm()
 	if r.Form.Get("csrf") != csrfFrom(r) {

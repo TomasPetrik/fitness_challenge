@@ -23,6 +23,7 @@ const (
 	CtxVersion   ctxKey = "app_version"
 	CtxDeviceID  ctxKey = "device_id"
 	CtxAccountID ctxKey = "account_id"
+	CtxUserID    ctxKey = "user_id"
 )
 
 type errorBody struct {

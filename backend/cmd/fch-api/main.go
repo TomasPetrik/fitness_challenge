@@ -276,6 +276,8 @@ func runServe(log *slog.Logger) error {
 	mux.Handle("GET /admin/users/{id}", adminH.RequireAuth(http.HandlerFunc(adminH.UserDetail)))
 	mux.Handle("POST /admin/users/{id}/sessions/{sessionID}/revoke", adminH.RequireAuth(http.HandlerFunc(adminH.RevokeUserSession)))
 	mux.Handle("POST /admin/users/{id}/sessions/revoke-all", adminH.RequireAuth(http.HandlerFunc(adminH.RevokeUserSessions)))
+	mux.Handle("POST /admin/users/{id}/access", adminH.RequireAuth(http.HandlerFunc(adminH.UserAccessPost)))
+	mux.Handle("POST /admin/users/{id}/wipe", adminH.RequireAuth(http.HandlerFunc(adminH.UserWipe)))
 	mux.Handle("POST /admin/users/{id}/delete", adminH.RequireAuth(http.HandlerFunc(adminH.UserDelete)))
 	mux.Handle("GET /admin/security", adminH.RequireAuth(http.HandlerFunc(adminH.Security)))
 	mux.Handle("POST /admin/entitlements", adminH.RequireAuth(http.HandlerFunc(adminH.EntitlementGrant)))

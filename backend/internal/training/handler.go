@@ -38,6 +38,7 @@ type batchBody struct {
 func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
 	deviceID, _ := r.Context().Value(httpapi.CtxDeviceID).(string)
 	accountID, _ := r.Context().Value(httpapi.CtxAccountID).(string)
+	userID, _ := r.Context().Value(httpapi.CtxUserID).(string)
 	if deviceID == "" {
 		httpapi.WriteError(w, http.StatusUnauthorized, "invalid_token", "unauthorized")
 		return
@@ -52,7 +53,7 @@ func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
 		httpapi.WriteError(w, http.StatusBadRequest, "invalid_request", "invalid cursor")
 		return
 	}
-	list, next, err := h.Service.List(r.Context(), deviceID, accountID, cursor, limit)
+	list, next, err := h.Service.List(r.Context(), deviceID, accountID, userID, cursor, limit)
 	if err != nil {
 		slog.Error("list trainings", "err", err)
 		httpapi.WriteError(w, http.StatusInternalServerError, "internal", "could not load trainings")

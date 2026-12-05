@@ -126,8 +126,9 @@ func (s *Service) DecisionFor(r *http.Request) Decision {
 	}
 	var deviceMode, accountMode sql.NullString
 	err := s.DB.QueryRowContext(r.Context(), `
-		SELECT d.access_mode, a.access_mode
+		SELECT d.access_mode, COALESCE(u.access_mode, a.access_mode)
 		FROM devices d
+		LEFT JOIN users u ON u.id = d.user_id
 		LEFT JOIN accounts a ON a.id = d.account_id
 		WHERE d.token_hash = ? AND d.status = 'active'`, device.HashToken(bearer)).
 		Scan(&deviceMode, &accountMode)
@@ -145,6 +146,10 @@ func (s *Service) SetDevice(ctx context.Context, id, mode string) error {
 
 func (s *Service) SetAccount(ctx context.Context, id, mode string) error {
 	return s.setScope(ctx, `UPDATE accounts SET access_mode = ? WHERE id = ?`, `SELECT 1 FROM accounts WHERE id = ?`, id, mode)
+}
+
+func (s *Service) SetUser(ctx context.Context, id, mode string) error {
+	return s.setScope(ctx, `UPDATE users SET access_mode = ? WHERE id = ?`, `SELECT 1 FROM users WHERE id = ?`, id, mode)
 }
 
 func (s *Service) setScope(ctx context.Context, update, exists, id, mode string) error {

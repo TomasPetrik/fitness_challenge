@@ -46,8 +46,8 @@ type Service struct {
 // List returns trainings for this device and, when the device belongs to an
 // account, every training on that account. limit 0 returns the whole set.
 // A positive limit walks newest-first and reports the cursor of the next page.
-func (s *Service) List(ctx context.Context, deviceID, accountID string, cursor PageCursor, limit int) ([]Listed, string, error) {
-	query, args := listQuery(deviceID, accountID, cursor, limit)
+func (s *Service) List(ctx context.Context, deviceID, accountID, userID string, cursor PageCursor, limit int) ([]Listed, string, error) {
+	query, args := listQuery(deviceID, accountID, userID, cursor, limit)
 	rows, err := s.DB.QueryContext(ctx, query, args...)
 	if err != nil {
 		return nil, "", err

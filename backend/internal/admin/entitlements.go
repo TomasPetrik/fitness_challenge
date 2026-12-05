@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"errors"
 	"net/http"
+	"strings"
 	"time"
 
 	"fitness_challenge/backend/internal/auth"
@@ -47,7 +48,7 @@ func (h *Handler) EntitlementGrant(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
-	http.Redirect(w, r, "/admin/entitlements", http.StatusSeeOther)
+	http.Redirect(w, r, adminNext(r, "/admin/entitlements"), http.StatusSeeOther)
 }
 
 func (h *Handler) EntitlementRevoke(w http.ResponseWriter, r *http.Request) {
@@ -64,7 +65,15 @@ func (h *Handler) EntitlementRevoke(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "could not revoke", http.StatusBadRequest)
 		return
 	}
-	http.Redirect(w, r, "/admin/entitlements", http.StatusSeeOther)
+	http.Redirect(w, r, adminNext(r, "/admin/entitlements"), http.StatusSeeOther)
+}
+
+func adminNext(r *http.Request, fallback string) string {
+	next := r.Form.Get("next")
+	if strings.HasPrefix(next, "/admin/") && !strings.Contains(next, "..") {
+		return next
+	}
+	return fallback
 }
 
 func (h *Handler) renderEntitlements(w http.ResponseWriter, r *http.Request, flash string) {

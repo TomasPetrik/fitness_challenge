@@ -57,19 +57,28 @@ func parseLimit(raw string) (int, error) {
 	return n, nil
 }
 
-func listQuery(deviceID, accountID string, cursor PageCursor, limit int) (string, []any) {
+func listQuery(deviceID, accountID, userID string, cursor PageCursor, limit int) (string, []any) {
 	var b strings.Builder
 	args := make([]any, 0, 8)
 	b.WriteString(`
 		SELECT client_id, started_at, ended_at, deleted_at, samples_json, reps_json, kind
 		FROM trainings
 		WHERE `)
-	if accountID == "" {
+	if accountID == "" && userID == "" {
 		b.WriteString(`device_id = ?`)
 		args = append(args, deviceID)
 	} else {
-		b.WriteString(`(device_id = ? OR account_id = ? OR device_id IN (SELECT id FROM devices WHERE account_id = ?))`)
-		args = append(args, deviceID, accountID, accountID)
+		b.WriteString(`(device_id = ?`)
+		args = append(args, deviceID)
+		if accountID != "" {
+			b.WriteString(` OR account_id = ? OR device_id IN (SELECT id FROM devices WHERE account_id = ?)`)
+			args = append(args, accountID, accountID)
+		}
+		if userID != "" {
+			b.WriteString(` OR device_id IN (SELECT id FROM devices WHERE user_id = ?)`)
+			args = append(args, userID)
+		}
+		b.WriteString(`)`)
 	}
 	if cursor.Valid {
 		b.WriteString(` AND (started_at < ? OR (started_at = ? AND client_id < ?))`)

@@ -102,6 +102,7 @@ func AuthMiddleware(svc *Service) func(http.Handler) http.Handler {
 			svc.TouchSeen(r.Context(), identity.ID, build, version)
 			ctx := context.WithValue(r.Context(), httpapi.CtxDeviceID, identity.ID)
 			ctx = context.WithValue(ctx, httpapi.CtxAccountID, identity.AccountID)
+			ctx = context.WithValue(ctx, httpapi.CtxUserID, identity.UserID)
 			next.ServeHTTP(w, r.WithContext(ctx))
 		})
 	}

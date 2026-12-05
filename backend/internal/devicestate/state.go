@@ -48,16 +48,104 @@ type Service struct {
 }
 
 func (s *Service) LoadProfile(ctx context.Context, deviceID string) (Profile, bool, error) {
+	var userID sql.NullString
+	err := s.DB.QueryRowContext(ctx, `SELECT user_id FROM devices WHERE id = ?`, deviceID).Scan(&userID)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return Profile{}, false, err
+	}
+	if userID.Valid {
+		profile, ok, err := s.LoadUserProfile(ctx, userID.String)
+		if err != nil || ok {
+			return profile, ok, err
+		}
+	}
+	return loadDeviceProfile(ctx, s.DB, deviceID)
+}
+
+func (s *Service) LoadUserProfile(ctx context.Context, userID string) (Profile, bool, error) {
+	return loadUserProfile(ctx, s.DB, userID)
+}
+
+func (s *Service) SaveProfile(ctx context.Context, deviceID string, profile Profile) error {
+	normalized, err := NormalizeProfile(profile)
+	if err != nil {
+		return err
+	}
+	raw, err := json.Marshal(normalized.Standards)
+	if err != nil {
+		return err
+	}
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback() }()
+	if err := upsertDeviceProfile(ctx, tx, deviceID, normalized, raw); err != nil {
+		return err
+	}
+	var userID sql.NullString
+	err = tx.QueryRowContext(ctx, `SELECT user_id FROM devices WHERE id = ?`, deviceID).Scan(&userID)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return err
+	}
+	if userID.Valid {
+		if err := upsertUserProfile(ctx, tx, userID.String, normalized, raw); err != nil {
+			return err
+		}
+		rows, err := tx.QueryContext(ctx, `SELECT id FROM devices WHERE user_id = ?`, userID.String)
+		if err != nil {
+			return err
+		}
+		var ids []string
+		for rows.Next() {
+			var id string
+			if err := rows.Scan(&id); err != nil {
+				rows.Close()
+				return err
+			}
+			ids = append(ids, id)
+		}
+		if err := rows.Err(); err != nil {
+			rows.Close()
+			return err
+		}
+		rows.Close()
+		for _, id := range ids {
+			if id == deviceID {
+				continue
+			}
+			if err := upsertDeviceProfile(ctx, tx, id, normalized, raw); err != nil {
+				return err
+			}
+		}
+	}
+	return tx.Commit()
+}
+
+type profileQuery interface {
+	QueryRowContext(context.Context, string, ...any) *sql.Row
+}
+
+func loadDeviceProfile(ctx context.Context, q profileQuery, deviceID string) (Profile, bool, error) {
+	return scanProfile(q.QueryRowContext(ctx, `
+		SELECT age_years, sex, standards, weight_kg, resting_bpm
+		FROM device_profiles WHERE device_id = ?`, deviceID))
+}
+
+func loadUserProfile(ctx context.Context, q profileQuery, userID string) (Profile, bool, error) {
+	return scanProfile(q.QueryRowContext(ctx, `
+		SELECT age_years, sex, standards, weight_kg, resting_bpm
+		FROM user_onboarding WHERE user_id = ?`, userID))
+}
+
+func scanProfile(row *sql.Row) (Profile, bool, error) {
 	var (
 		profile Profile
 		raw     []byte
 		weight  sql.NullInt64
 		resting sql.NullInt64
 	)
-	err := s.DB.QueryRowContext(ctx, `
-		SELECT age_years, sex, standards, weight_kg, resting_bpm
-		FROM device_profiles WHERE device_id = ?`, deviceID).
-		Scan(&profile.AgeYears, &profile.Sex, &raw, &weight, &resting)
+	err := row.Scan(&profile.AgeYears, &profile.Sex, &raw, &weight, &resting)
 	if errors.Is(err, sql.ErrNoRows) {
 		return Profile{}, false, nil
 	}
@@ -72,16 +160,8 @@ func (s *Service) LoadProfile(ctx context.Context, deviceID string) (Profile, bo
 	return profile, true, nil
 }
 
-func (s *Service) SaveProfile(ctx context.Context, deviceID string, profile Profile) error {
-	normalized, err := NormalizeProfile(profile)
-	if err != nil {
-		return err
-	}
-	raw, err := json.Marshal(normalized.Standards)
-	if err != nil {
-		return err
-	}
-	_, err = s.DB.ExecContext(ctx, `
+func upsertDeviceProfile(ctx context.Context, tx *sql.Tx, deviceID string, profile Profile, raw []byte) error {
+	_, err := tx.ExecContext(ctx, `
 		INSERT INTO device_profiles (
 			device_id, age_years, sex, standards, weight_kg, resting_bpm
 		) VALUES (?, ?, ?, ?, ?, ?)
@@ -91,8 +171,24 @@ func (s *Service) SaveProfile(ctx context.Context, deviceID string, profile Prof
 			standards = VALUES(standards),
 			weight_kg = VALUES(weight_kg),
 			resting_bpm = VALUES(resting_bpm)`,
-		deviceID, normalized.AgeYears, normalized.Sex, raw,
-		nullableInt(normalized.WeightKg), nullableInt(normalized.RestingBpm))
+		deviceID, profile.AgeYears, profile.Sex, raw,
+		nullableInt(profile.WeightKg), nullableInt(profile.RestingBpm))
+	return err
+}
+
+func upsertUserProfile(ctx context.Context, tx *sql.Tx, userID string, profile Profile, raw []byte) error {
+	_, err := tx.ExecContext(ctx, `
+		INSERT INTO user_onboarding (
+			user_id, age_years, sex, standards, weight_kg, resting_bpm
+		) VALUES (?, ?, ?, ?, ?, ?)
+		ON DUPLICATE KEY UPDATE
+			age_years = VALUES(age_years),
+			sex = VALUES(sex),
+			standards = VALUES(standards),
+			weight_kg = VALUES(weight_kg),
+			resting_bpm = VALUES(resting_bpm)`,
+		userID, profile.AgeYears, profile.Sex, raw,
+		nullableInt(profile.WeightKg), nullableInt(profile.RestingBpm))
 	return err
 }
 
