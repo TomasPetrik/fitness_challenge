@@ -159,13 +159,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get conditioning => 'لياقة';
 
   @override
-  String get cardioDetail => 'فترات سرعة، فترات 30 دقيقة، أو المنطقة 2 السهلة.';
+  String get cardioDetail =>
+      'سرعة عند ١٠٠٪ وتمبو عند ٧٠–٨٠٪. فترات أو المنطقة القلبية 2 الخفيفة.';
 
   @override
-  String get cardioSpec => '15 د · 30 د · المنطقة 2';
+  String get cardioSpec => '10 ث · ٧٠–٨٠٪ · المنطقة 2';
 
   @override
-  String get cardioModes => 'سرعة · 30 د · المنطقة 2';
+  String get cardioModes => 'سرعة / تمبو / خفيف';
 
   @override
   String get lightCardioMode => 'المنطقة 2';
@@ -905,6 +906,18 @@ class AppLocalizationsAr extends AppLocalizations {
       'أرجح الكيتل بل من بين الرجلين إلى رفع كامل فوق الرأس.';
 
   @override
+  String get stdStrengthChinDial => 'عقلة\nبوزن';
+
+  @override
+  String get stdStrengthDipDial => 'غطس\nبوزن';
+
+  @override
+  String get stdStrengthDeadliftDial => 'رفعة\nميتة';
+
+  @override
+  String get stdStrengthSquatDial => 'قرفصاء';
+
+  @override
   String get stdStrengthChinTitle => 'عقلة بوزن';
 
   @override
@@ -1201,9 +1214,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get cardioBike => 'دراجة';
-
-  @override
-  String get cardioCrossCountry => 'تزلج ريفي';
 
   @override
   String get cardioJumpRope => 'نط الحبل';
@@ -1705,7 +1715,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cardioSprint => 'سرعة';
 
   @override
-  String get cardioSteady => '30 د';
+  String get cardioSteady => 'تمبو';
 
   @override
   String get cardioZoneTab => 'المنطقة 2';
@@ -1735,12 +1745,33 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get cardioEasyPace => 'إيقاع سهل';
+
+  @override
+  String cardioEasyMark(String time) {
+    return '$time سهل';
+  }
+
+  @override
+  String get cardioSprintMark => '10 ث\nسرعة';
+
+  @override
+  String cardioSprintLap(int seconds) {
+    return '${seconds}s سرعة';
+  }
+
+  @override
+  String cardioTempoLap(int seconds) {
+    return '${seconds}s قوي';
+  }
+
+  @override
   String get cardioSprintHint =>
-      'تبدأ بسهولة. سرعة 10 ث في نهاية النافذة. النافذة من 3:00 إلى 2:00، نحو 15 د.';
+      'تبدأ بسهولة. سرعة 5-10 ث في نهاية النافذة. النافذة من 3:00 إلى 1:00. أنت تختار عدد الجولات.';
 
   @override
   String get cardioSteadyHint =>
-      'تبدأ بسهولة. 15–30 ث عند 80–90٪ في نهاية كل نافذة، كل 1:30 إلى 3:00. نحو 30 د.';
+      'تبدأ بسهولة. 15–30 ث عند 70–80٪ في نهاية كل نافذة، كل 1:30 إلى 3:00. نحو 30 د.';
 
   @override
   String get cardioZoneHint =>
@@ -1750,5 +1781,5 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cardioSprintSession => 'فترات السرعة';
 
   @override
-  String get cardioSteadySession => 'فترات 30 دقيقة';
+  String get cardioSteadySession => 'تمبو ٧٠–٨٠٪';
 }

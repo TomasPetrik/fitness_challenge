@@ -63,6 +63,129 @@ void main() {
     expect(finished.timer.segment, TimerSegment.finished);
   });
 
+  test('a sprint says go, sprint, then easy, and skips halfway', () {
+    const timer = AdvancedTimer(
+      work: Duration(seconds: 10),
+      rest: Duration(seconds: 20),
+      rounds: 2,
+      restFirst: true,
+      sprintCues: true,
+    );
+    final started = timer.start(start);
+    expect(started.phrases, <String>['five']);
+
+    final easy = started.timer.tick(start.add(const Duration(seconds: 5)));
+    expect(easy.timer.segment, TimerSegment.rest);
+    expect(easy.phrases, <String>['go']);
+
+    final countdown = easy.timer.tick(start.add(const Duration(seconds: 20)));
+    expect(countdown.phrases, <String>['five']);
+
+    final sprint = countdown.timer.tick(start.add(const Duration(seconds: 25)));
+    expect(sprint.timer.segment, TimerSegment.work);
+    expect(sprint.phrases, <String>['sprint']);
+
+    final halfway = sprint.timer.tick(start.add(const Duration(seconds: 30)));
+    expect(halfway.phrases, isEmpty);
+
+    final three = halfway.timer.tick(start.add(const Duration(seconds: 32)));
+    expect(three.phrases, <String>['three']);
+    final two = three.timer.tick(start.add(const Duration(seconds: 33)));
+    expect(two.phrases, <String>['two']);
+    final one = two.timer.tick(start.add(const Duration(seconds: 34)));
+    expect(one.phrases, <String>['one']);
+
+    final nextEasy = one.timer.tick(start.add(const Duration(seconds: 35)));
+    expect(nextEasy.timer.segment, TimerSegment.rest);
+    expect(nextEasy.timer.round, 2);
+    expect(nextEasy.phrases, <String>['easy']);
+  });
+
+  test('tempo says easy, then go when the effort starts', () {
+    const timer = AdvancedTimer(
+      work: Duration(seconds: 15),
+      rest: Duration(seconds: 20),
+      rounds: 2,
+      restFirst: true,
+      tempoCues: true,
+    );
+    final easy = timer
+        .start(start)
+        .timer
+        .tick(start.add(const Duration(seconds: 5)));
+    expect(easy.phrases, <String>['easy']);
+
+    final effort = easy.timer.tick(start.add(const Duration(seconds: 25)));
+    expect(effort.timer.segment, TimerSegment.work);
+    expect(effort.phrases, <String>['go']);
+
+    final halfway = effort.timer.tick(start.add(const Duration(seconds: 33)));
+    expect(halfway.phrases, isEmpty);
+
+    final nextEasy = effort.timer.tick(start.add(const Duration(seconds: 40)));
+    expect(nextEasy.timer.segment, TimerSegment.rest);
+    expect(nextEasy.phrases, <String>['easy']);
+  });
+
+  test('sprint and tempo keep a one minute cooldown', () {
+    const sprint = AdvancedTimer(
+      work: Duration(seconds: 10),
+      rest: Duration(seconds: 20),
+      rounds: 1,
+      restFirst: true,
+      sprintCues: true,
+    );
+    expect(sprint.sessionLength, const Duration(seconds: 90));
+
+    final running = sprint.start(start).timer;
+    final three = running.tick(start.add(const Duration(seconds: 32)));
+    expect(three.timer.segment, TimerSegment.work);
+    expect(three.phrases, <String>['three']);
+
+    final cooldown = three.timer.tick(start.add(const Duration(seconds: 35)));
+    expect(cooldown.timer.cardioCooldown, isTrue);
+    expect(cooldown.timer.round, sprint.rounds);
+    expect(cooldown.timer.segment, TimerSegment.rest);
+    expect(
+      cooldown.timer.shown(start.add(const Duration(seconds: 35))),
+      const Duration(minutes: 1),
+    );
+    expect(cooldown.phrases, <String>['cooldown']);
+
+    final finished = cooldown.timer.tick(
+      start.add(const Duration(seconds: 95)),
+    );
+    expect(finished.timer.segment, TimerSegment.finished);
+    expect(finished.phrases, <String>['finish']);
+
+    const tempo = AdvancedTimer(
+      work: Duration(seconds: 15),
+      rest: Duration(seconds: 20),
+      rounds: 1,
+      restFirst: true,
+      tempoCues: true,
+    );
+    expect(tempo.sessionLength, const Duration(seconds: 95));
+    final tempoCool = tempo
+        .start(start)
+        .timer
+        .tick(start.add(const Duration(seconds: 40)));
+    expect(tempoCool.timer.cardioCooldown, isTrue);
+  });
+
+  test('easy cardio without sprint cues still says relax', () {
+    const timer = AdvancedTimer(
+      work: Duration(seconds: 15),
+      rest: Duration(seconds: 20),
+      restFirst: true,
+    );
+    final easy = timer
+        .start(start)
+        .timer
+        .tick(start.add(const Duration(seconds: 5)));
+    expect(easy.phrases, <String>['relax']);
+  });
+
   test('cardio keeps the rest that closes the last window', () {
     const timer = AdvancedTimer(
       work: Duration(seconds: 10),
@@ -221,9 +344,16 @@ void main() {
 
     final watch = const AdvancedTimer()
         .changeMode(AdvancedTimerMode.stopwatch)
-        .start(start)
+        .start(start);
+    expect(watch.timer.segment, TimerSegment.intro);
+    expect(watch.phrases, <String>['five']);
+    final running = watch.timer
+        .tick(start.add(const Duration(seconds: 5)))
         .timer;
-    final paused = watch.pause(start.add(const Duration(seconds: 12))).timer;
+    expect(running.segment, TimerSegment.work);
+    final paused = running
+        .pause(start.add(const Duration(seconds: 17)))
+        .timer;
     expect(
       paused.display(start.add(const Duration(minutes: 5))),
       const Duration(seconds: 12),

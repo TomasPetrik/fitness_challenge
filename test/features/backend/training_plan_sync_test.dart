@@ -83,6 +83,7 @@ void main() {
     });
 
     expect(setup?.mode, CardioMode.zone2);
+    expect(setup?.sprint.rounds, 6);
     expect(setup?.sprint.roundsIn(CardioSetup.sprintBlock), 6);
     expect(setup?.steady.roundsIn(CardioSetup.steadyBlock), 10);
     expect(setup?.zone.minutes, 60);

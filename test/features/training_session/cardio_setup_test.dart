@@ -19,6 +19,36 @@ void main() {
     expect(sprint.roundsIn(CardioSetup.sprintBlock), 7);
     expect(sprint.rest, const Duration(seconds: 110));
 
+    const shortest = CardioIntervals(
+      work: CardioSetup.sprintWork,
+      window: Duration(minutes: 1),
+      modality: CardioModality.airBike,
+    );
+    expect(CardioSetup.sprintWindows.first, 60);
+    expect(CardioSetup.sprintWindows.last, 180);
+    expect(shortest.roundsIn(CardioSetup.sprintBlock), 15);
+    expect(shortest.rest, const Duration(seconds: 50));
+    expect(CardioSetup.standard().sprint.rounds, 5);
+    expect(CardioSetup.standard().length, const Duration(minutes: 15));
+
+    final chosen = CardioSetup.tryParse(<String, Object?>{
+      'mode': 'sprint',
+      'sprint': <String, Object?>{
+        'workSeconds': 10,
+        'windowSeconds': 180,
+        'modality': 'airBike',
+        'rounds': 8,
+      },
+      'steady': <String, Object?>{
+        'workSeconds': 15,
+        'windowSeconds': 180,
+        'modality': 'airBike',
+      },
+      'zone2': <String, Object?>{'minutes': 45, 'modality': 'airBike'},
+    });
+    expect(chosen?.sprint.rounds, 8);
+    expect(chosen?.length, const Duration(minutes: 24));
+
     const steady = CardioIntervals(
       work: Duration(seconds: 30),
       window: Duration(minutes: 2),
@@ -81,39 +111,57 @@ void main() {
     expect(find.text('15:00'), findsOneWidget);
     final double height = tester.getSize(find.byType(Dialog)).height;
     expect(find.text('ŠPRINT'), findsOneWidget);
-    expect(find.text('30 MIN'), findsOneWidget);
+    expect(find.text('TEMPO'), findsOneWidget);
     expect(find.text('2. ZÓNA'), findsOneWidget);
-    expect(find.text('10 s šprint · 02:50 oddych · 5 kôl'), findsOneWidget);
+    expect(find.text('02:50 ľahko'), findsOneWidget);
+    expect(find.text('10s sprint'), findsOneWidget);
+    expect(find.text('5×'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('window-decrease')));
     await tester.pump();
     expect(find.text('13:45'), findsOneWidget);
+    expect(find.text('02:35 ľahko'), findsOneWidget);
 
-    await tester.tap(find.text('30 MIN'));
+    await tester.tap(find.byKey(const Key('rounds-increase')));
+    await tester.pump();
+    expect(find.text('6×'), findsOneWidget);
+    expect(find.text('16:30'), findsOneWidget);
+
+    await tester.tap(find.text('TEMPO'));
     await tester.pump();
     expect(find.text('30:00'), findsOneWidget);
     expect(tester.getSize(find.byType(Dialog)).height, height);
-    expect(find.text('02:45 oddych · 10 kôl'), findsOneWidget);
+    expect(find.text('02:45 ľahko'), findsOneWidget);
+    expect(find.text('15s hard'), findsOneWidget);
+    expect(find.text('10×'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('steady-rounds-increase')));
+    await tester.pump();
+    expect(find.text('33:00'), findsOneWidget);
+    expect(find.text('11×'), findsOneWidget);
 
     await tester.tap(find.text('2. ZÓNA'));
     await tester.pump();
     expect(find.text('45:00'), findsOneWidget);
+    expect(find.text('45:00 ľahko'), findsOneWidget);
     expect(tester.getSize(find.byType(Dialog)).height, height);
     expect(find.textContaining('druhej srdcovej zóne'), findsOneWidget);
 
     await tester.tap(find.text('ŠPRINT'));
     await tester.pump();
-    expect(find.text('13:45'), findsOneWidget);
+    expect(find.text('16:30'), findsOneWidget);
     expect(tester.getSize(find.byType(Dialog)).height, height);
 
-    await tester.tap(find.text('Bežky'));
+    await tester.tap(find.text('Veslovanie'));
     await tester.pump();
     await tester.tap(find.text('NASTAV'));
     await tester.pumpAndSettle();
 
     expect(chosen?.mode, CardioMode.sprint);
     expect(chosen?.sprint.window, const Duration(minutes: 2, seconds: 45));
-    expect(chosen?.sprint.modality, CardioModality.crossCountry);
+    expect(chosen?.sprint.rounds, 6);
+    expect(chosen?.steady.rounds, 11);
+    expect(chosen?.sprint.modality, CardioModality.rowing);
     expect(chosen?.steady.modality, CardioModality.airBike);
     expect(chosen?.zone.minutes, 45);
   });

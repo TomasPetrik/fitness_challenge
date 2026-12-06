@@ -10,11 +10,15 @@ class CardioIntervals {
     required this.work,
     required this.window,
     required this.modality,
+    this.rounds,
   });
 
   final Duration work;
   final Duration window;
   final CardioModality modality;
+
+  /// Chosen laps. Empty means the count still comes from the time block.
+  final int? rounds;
 
   Duration get rest {
     final gap = window - work;
@@ -41,17 +45,34 @@ class CardioIntervals {
     return count;
   }
 
-  Duration lengthIn(Duration block) => window * roundsIn(block);
+  /// Laps the athlete set, or [roundsIn] when the plan is still tied to a block.
+  int countIn(Duration block) {
+    final chosen = rounds;
+    if (chosen == null) {
+      return roundsIn(block);
+    }
+    if (chosen < CardioSetup.minimumSprintRounds) {
+      return CardioSetup.minimumSprintRounds;
+    }
+    if (chosen > CardioSetup.maximumSprintRounds) {
+      return CardioSetup.maximumSprintRounds;
+    }
+    return chosen;
+  }
+
+  Duration lengthIn(Duration block) => window * countIn(block);
 
   CardioIntervals copyWith({
     Duration? work,
     Duration? window,
     CardioModality? modality,
+    int? rounds,
   }) {
     return CardioIntervals(
       work: work ?? this.work,
       window: window ?? this.window,
       modality: modality ?? this.modality,
+      rounds: rounds ?? this.rounds,
     );
   }
 
@@ -60,6 +81,7 @@ class CardioIntervals {
       'workSeconds': work.inSeconds,
       'windowSeconds': window.inSeconds,
       'modality': modality.name,
+      if (rounds != null) 'rounds': rounds,
     };
   }
 }
@@ -101,7 +123,28 @@ class CardioSetup {
   static const Duration steadyBlock = Duration(minutes: 30);
 
   static const Duration sprintWork = Duration(seconds: 10);
-  static const List<int> sprintWindows = <int>[120, 135, 150, 165, 180];
+  static const List<int> sprintWorks = <int>[5, 6, 7, 8, 9, 10];
+  static const int minimumSprintRounds = 1;
+  static const int maximumSprintRounds = AdvancedTimer.maximumCardioRounds;
+
+  /// Five laps of 3:00, the old 15-minute start.
+  static const int standardSprintRounds = 5;
+
+  /// Ten laps of 3:00, the old 30-minute start.
+  static const int standardSteadyRounds = 10;
+
+  /// The easy-plus-sprint window, from 1:00 up to 3:00 in 15-second steps.
+  static const List<int> sprintWindows = <int>[
+    60,
+    75,
+    90,
+    105,
+    120,
+    135,
+    150,
+    165,
+    180,
+  ];
   static const List<int> steadyWorks = <int>[15, 20, 25, 30];
   static const List<int> steadyWindows = <int>[
     90,
@@ -131,11 +174,13 @@ class CardioSetup {
         work: sprintWork,
         window: const Duration(minutes: 3),
         modality: modality,
+        rounds: standardSprintRounds,
       ),
       steady: CardioIntervals(
         work: const Duration(seconds: 15),
         window: const Duration(minutes: 3),
         modality: modality,
+        rounds: standardSteadyRounds,
       ),
       zone: CardioZone(minutes: 45, modality: modality),
     );
@@ -154,13 +199,13 @@ class CardioSetup {
       CardioMode.sprint => IntervalPlan(
         work: sprint.work,
         rest: sprint.rest,
-        rounds: sprint.roundsIn(sprintBlock),
+        rounds: sprint.countIn(sprintBlock),
         modality: sprint.modality,
       ),
       CardioMode.steady => IntervalPlan(
         work: steady.work,
         rest: steady.rest,
-        rounds: steady.roundsIn(steadyBlock),
+        rounds: steady.countIn(steadyBlock),
         modality: steady.modality,
       ),
     };
@@ -207,7 +252,7 @@ class CardioSetup {
     final mode = _modeNamed(json['mode']);
     final sprint = _intervals(
       json['sprint'],
-      workChoices: const <int>[10],
+      workChoices: sprintWorks,
       windowChoices: sprintWindows,
     );
     final steady = _intervals(
@@ -219,7 +264,14 @@ class CardioSetup {
     if (mode == null || sprint == null || steady == null || zone == null) {
       return null;
     }
-    return CardioSetup(mode: mode, sprint: sprint, steady: steady, zone: zone);
+    final sprintRounds = sprint.rounds ?? sprint.roundsIn(sprintBlock);
+    final steadyRounds = steady.rounds ?? steady.roundsIn(steadyBlock);
+    return CardioSetup(
+      mode: mode,
+      sprint: sprint.copyWith(rounds: sprintRounds),
+      steady: steady.copyWith(rounds: steadyRounds),
+      zone: zone,
+    );
   }
 }
 
@@ -255,7 +307,21 @@ CardioIntervals? _intervals(
     work: Duration(seconds: snappedWork),
     window: Duration(seconds: snappedWindow),
     modality: _modalityNamed(json['modality']) ?? CardioModality.airBike,
+    rounds: _rounds(json['rounds']),
   );
+}
+
+int? _rounds(Object? raw) {
+  if (raw is! int) {
+    return null;
+  }
+  if (raw < CardioSetup.minimumSprintRounds) {
+    return CardioSetup.minimumSprintRounds;
+  }
+  if (raw > CardioSetup.maximumSprintRounds) {
+    return CardioSetup.maximumSprintRounds;
+  }
+  return raw;
 }
 
 CardioZone? _zone(Object? raw) {

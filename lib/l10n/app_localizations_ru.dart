@@ -160,13 +160,13 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get cardioDetail =>
-      'Спринтерские интервалы, 30-минутные интервалы или лёгкая 2-я зона.';
+      'Спринт на 100 % и темп на 70–80 %. Интервалы или лёгкая 2-я зона сердца.';
 
   @override
-  String get cardioSpec => '15 мин · 30 мин · 2-я зона';
+  String get cardioSpec => '10 с · 70–80 % · 2-я зона';
 
   @override
-  String get cardioModes => 'Спринт · 30 мин · 2-я зона';
+  String get cardioModes => 'Спринт / Темп / Лёгкое';
 
   @override
   String get lightCardioMode => '2-я зона';
@@ -912,6 +912,18 @@ class AppLocalizationsRu extends AppLocalizations {
       'Мах гирей из положения между ног до полного подъёма над головой.';
 
   @override
+  String get stdStrengthChinDial => 'Подтягивания\nс весом';
+
+  @override
+  String get stdStrengthDipDial => 'Отжимания\nна брусьях с весом';
+
+  @override
+  String get stdStrengthDeadliftDial => 'Становая\nтяга';
+
+  @override
+  String get stdStrengthSquatDial => 'Присед';
+
+  @override
   String get stdStrengthChinTitle => 'Подтягивания с весом';
 
   @override
@@ -1211,9 +1223,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get cardioBike => 'Велосипед';
-
-  @override
-  String get cardioCrossCountry => 'Беговые лыжи';
 
   @override
   String get cardioJumpRope => 'Скакалка';
@@ -1714,7 +1723,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cardioSprint => 'Спринт';
 
   @override
-  String get cardioSteady => '30 мин';
+  String get cardioSteady => 'Темп';
 
   @override
   String get cardioZoneTab => '2-я зона';
@@ -1744,12 +1753,33 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get cardioEasyPace => 'Лёгкий темп';
+
+  @override
+  String cardioEasyMark(String time) {
+    return '$time легко';
+  }
+
+  @override
+  String get cardioSprintMark => '10 с\nспринт';
+
+  @override
+  String cardioSprintLap(int seconds) {
+    return '${seconds}s спринт';
+  }
+
+  @override
+  String cardioTempoLap(int seconds) {
+    return '${seconds}s тяжело';
+  }
+
+  @override
   String get cardioSprintHint =>
-      'Сначала легко. Спринт 10 с в конце окна. Окно от 3:00 до 2:00, около 15 мин.';
+      'Сначала легко. Спринт 5-10 с в конце окна. Окно от 3:00 до 1:00. Число кругов задаёшь сам.';
 
   @override
   String get cardioSteadyHint =>
-      'Сначала легко. 15–30 с на 80–90 % в конце каждого окна, каждые 1:30–3:00. Около 30 мин.';
+      'Сначала легко. 15–30 с на 70–80 % в конце каждого окна, каждые 1:30–3:00. Около 30 мин.';
 
   @override
   String get cardioZoneHint =>
@@ -1759,5 +1789,5 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cardioSprintSession => 'Спринтерские интервалы';
 
   @override
-  String get cardioSteadySession => 'Интервалы 30 мин';
+  String get cardioSteadySession => 'Темп 70–80 %';
 }

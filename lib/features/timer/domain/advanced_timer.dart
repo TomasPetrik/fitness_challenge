@@ -31,6 +31,9 @@ final class AdvancedTimer {
     this.rounds = 6,
     this.restAfterLast = false,
     this.restFirst = false,
+    this.sprintCues = false,
+    this.tempoCues = false,
+    this.cooldown = false,
     this.exerciseCount = 1,
     this.emomsPerExercise = defaultEmomsPerExercise,
     this.emomCounts = const <int>[],
@@ -95,6 +98,15 @@ final class AdvancedTimer {
 
   /// Cardio starts each window easy. The sprint or the effort comes at the end.
   final bool restFirst;
+
+  /// A 10 s sprint speaks go, sprint, and easy, and stays quiet at halfway.
+  final bool sprintCues;
+
+  /// Tempo speaks easy, then go, and stays quiet at halfway.
+  final bool tempoCues;
+
+  /// The minute after the last sprint or tempo effort. The round stays put.
+  final bool cooldown;
   final int exerciseCount;
   final int emomsPerExercise;
 
@@ -170,9 +182,13 @@ final class AdvancedTimer {
         : rounds > 1
         ? rounds - 1
         : 0;
-    return Duration(
+    final intervals = Duration(
       microseconds: work.inMicroseconds * rounds + rest.inMicroseconds * rests,
     );
+    if (sprintCues || tempoCues) {
+      return intervals + cardioCooldownLength;
+    }
+    return intervals;
   }
 
   /// True while the rest after the last set of an exercise is running.
@@ -188,6 +204,10 @@ final class AdvancedTimer {
       segment == TimerSegment.rest &&
       round >= rounds &&
       exercise >= exerciseCount;
+
+  /// The minute after the last sprint or tempo effort.
+  bool get cardioCooldown =>
+      cooldown && segment == TimerSegment.rest && (sprintCues || tempoCues);
 
   /// Share of [sessionLength] already spent. The opening countdown stays at 0.
   double sessionProgress(DateTime now) {
@@ -216,6 +236,9 @@ final class AdvancedTimer {
 
   /// Share of the current minute, break, or countdown already spent.
   double segmentProgress(DateTime now) {
+    if (mode == AdvancedTimerMode.stopwatch && segment != TimerSegment.intro) {
+      return running || elapsed > Duration.zero ? 1 : 0;
+    }
     if (strengthSetOpen) {
       return 0;
     }
@@ -241,6 +264,9 @@ final class AdvancedTimer {
       case TimerSegment.work:
         return mode == AdvancedTimerMode.emom ? emomMinute : work;
       case TimerSegment.rest:
+        if (cardioCooldown) {
+          return cardioCooldownLength;
+        }
         if (mode == AdvancedTimerMode.emom) {
           return exerciseBreak;
         }
@@ -273,6 +299,13 @@ final class AdvancedTimer {
       microseconds: (work.inMicroseconds + rest.inMicroseconds) * (round - 1),
     );
     final remaining = display(now);
+    if (cardioCooldown) {
+      final block = Duration(
+        microseconds: (work.inMicroseconds + rest.inMicroseconds) * rounds,
+      );
+      final into = cardioCooldownLength - remaining;
+      return block + (into.isNegative ? Duration.zero : into);
+    }
     if (segment == TimerSegment.work) {
       final done = work - remaining;
       return before + (done.isNegative ? Duration.zero : done);
@@ -344,6 +377,13 @@ final class AdvancedTimer {
     if (strengthSetOpen) {
       return Duration.zero;
     }
+    if (mode == AdvancedTimerMode.stopwatch && segment == TimerSegment.intro) {
+      if (running && segmentEndsAt != null) {
+        final left = segmentEndsAt!.difference(now);
+        return left.isNegative ? Duration.zero : left;
+      }
+      return held;
+    }
     if (mode == AdvancedTimerMode.stopwatch) {
       if (!running || runningSince == null) {
         return elapsed;
@@ -359,7 +399,9 @@ final class AdvancedTimer {
 
   /// Whole seconds a countdown shows. 4.2 s left stays on 5 until it hits 4.
   Duration shown(DateTime now) {
-    if (mode == AdvancedTimerMode.stopwatch || strengthSetOpen) {
+    if ((mode == AdvancedTimerMode.stopwatch &&
+            segment != TimerSegment.intro) ||
+        strengthSetOpen) {
       return display(now);
     }
     return Duration(seconds: _secondsLeft(now));
@@ -371,6 +413,9 @@ final class AdvancedTimer {
       return false;
     }
     if (mode == AdvancedTimerMode.stopwatch) {
+      if (segment == TimerSegment.intro) {
+        return segmentEndsAt != null;
+      }
       return runningSince != null;
     }
     return segmentEndsAt != null;
@@ -557,9 +602,27 @@ final class AdvancedTimer {
       return TimerStep(this);
     }
     if (mode == AdvancedTimerMode.stopwatch) {
-      return TimerStep(
-        copyWith(running: true, runningSince: now, segment: TimerSegment.work),
+      if (segment == TimerSegment.intro) {
+        final resumed = copyWith(running: true, segmentEndsAt: now.add(held));
+        return _withCues(resumed, now);
+      }
+      if (segment == TimerSegment.work) {
+        return TimerStep(
+          copyWith(running: true, runningSince: now, segment: TimerSegment.work),
+        );
+      }
+      final lead = Duration(seconds: leadSeconds);
+      final started = copyWith(
+        running: true,
+        segment: TimerSegment.intro,
+        round: 1,
+        held: lead,
+        segmentEndsAt: now.add(lead),
+        elapsed: Duration.zero,
+        clearRunningSince: true,
+        spokenCues: const <String>[],
       );
+      return _withCues(started, now);
     }
     if (mode == AdvancedTimerMode.strength && segment == TimerSegment.work) {
       return _withCues(
@@ -594,7 +657,9 @@ final class AdvancedTimer {
       return TimerStep(this);
     }
     final List<TimedPiece> pieces = _closed(<TimedPiece?>[closingPiece(now)]);
-    if (mode == AdvancedTimerMode.stopwatch || strengthSetOpen) {
+    if ((mode == AdvancedTimerMode.stopwatch &&
+            segment != TimerSegment.intro) ||
+        strengthSetOpen) {
       return TimerStep(
         copyWith(
           running: false,
@@ -650,6 +715,8 @@ final class AdvancedTimer {
     required Duration work,
     required Duration rest,
     required int rounds,
+    bool sprint = false,
+    bool tempo = false,
   }) {
     if (!canEdit) {
       return this;
@@ -663,6 +730,9 @@ final class AdvancedTimer {
       held: cleanWork,
       restAfterLast: false,
       restFirst: true,
+      sprintCues: sprint,
+      tempoCues: tempo && !sprint,
+      cooldown: false,
     );
   }
 
@@ -674,6 +744,8 @@ final class AdvancedTimer {
       rounds: rounds,
       restAfterLast: restAfterLast,
       restFirst: restFirst,
+      sprintCues: sprintCues,
+      tempoCues: tempoCues,
       exerciseCount: exerciseCount,
       emomsPerExercise: emomsPerExercise,
       emomCounts: emomCounts,
@@ -692,7 +764,9 @@ final class AdvancedTimer {
   }
 
   TimerStep tick(DateTime now) {
-    if (!running || mode == AdvancedTimerMode.stopwatch) {
+    if (!running ||
+        (mode == AdvancedTimerMode.stopwatch &&
+            segment != TimerSegment.intro)) {
       return TimerStep(this);
     }
     var current = this;
@@ -763,6 +837,17 @@ final class AdvancedTimer {
     if (mode == AdvancedTimerMode.strength) {
       return _advanceStrength(endedAt);
     }
+    if (mode == AdvancedTimerMode.stopwatch && segment == TimerSegment.intro) {
+      return copyWith(
+        running: true,
+        segment: TimerSegment.work,
+        elapsed: Duration.zero,
+        runningSince: endedAt,
+        held: Duration.zero,
+        clearSegmentEndsAt: true,
+        spokenCues: const <String>[],
+      );
+    }
     if (segment == TimerSegment.intro) {
       if (restFirst && rest > Duration.zero) {
         return copyWith(
@@ -782,6 +867,15 @@ final class AdvancedTimer {
       );
     }
     if (restFirst && segment == TimerSegment.rest) {
+      if (cardioCooldown) {
+        return copyWith(
+          running: false,
+          segment: TimerSegment.finished,
+          held: Duration.zero,
+          clearSegmentEndsAt: true,
+          spokenCues: const <String>[],
+        );
+      }
       return copyWith(
         segment: TimerSegment.work,
         held: work,
@@ -791,6 +885,15 @@ final class AdvancedTimer {
     }
     if (restFirst && segment == TimerSegment.work) {
       if (round >= rounds) {
+        if (sprintCues || tempoCues) {
+          return copyWith(
+            segment: TimerSegment.rest,
+            cooldown: true,
+            held: cardioCooldownLength,
+            segmentEndsAt: endedAt.add(cardioCooldownLength),
+            spokenCues: const <String>[],
+          );
+        }
         return copyWith(
           running: false,
           segment: TimerSegment.finished,
@@ -993,7 +1096,9 @@ final class AdvancedTimer {
   }
 
   List<_Cue> _dueCues(DateTime now) {
-    if (!running || mode == AdvancedTimerMode.stopwatch) {
+    if (!running ||
+        (mode == AdvancedTimerMode.stopwatch &&
+            segment != TimerSegment.intro)) {
       return const <_Cue>[];
     }
     if (strengthSetOpen) {
@@ -1004,12 +1109,28 @@ final class AdvancedTimer {
       return _unspoken('intro-$second', _numberWord(second));
     }
     if (segment == TimerSegment.rest) {
+      if (cardioCooldown) {
+        if (second == cardioCooldownLength.inSeconds) {
+          return _unspoken('cooldown', 'cooldown');
+        }
+        return const <_Cue>[];
+      }
       final span = switch (mode) {
         AdvancedTimerMode.emom => exerciseBreak,
         AdvancedTimerMode.strength => _strengthRestSpan(),
         _ => rest,
       };
       if (second == span.inSeconds) {
+        if (sprintCues) {
+          final opening = round <= 1;
+          return _unspoken(
+            opening ? 'go-easy-$round' : 'easy-$round',
+            opening ? 'go' : 'easy',
+          );
+        }
+        if (tempoCues) {
+          return _unspoken('easy-$round', 'easy');
+        }
         return _unspoken('relax-$exercise-$round', 'relax');
       }
       if (second >= 1 && second <= leadSeconds && second < span.inSeconds) {
@@ -1030,10 +1151,16 @@ final class AdvancedTimer {
       return const <_Cue>[];
     }
     if (second == work.inSeconds) {
+      if (sprintCues) {
+        return _unspoken('sprint-$round', 'sprint');
+      }
       return _unspoken('go-$round', 'go');
     }
     if (second >= 1 && second <= 3) {
       return _unspoken('end-$round-$second', _numberWord(second));
+    }
+    if (sprintCues || tempoCues) {
+      return const <_Cue>[];
     }
     final half = Duration(microseconds: work.inMicroseconds ~/ 2);
     if (display(now) <= half) {
@@ -1078,6 +1205,9 @@ final class AdvancedTimer {
   /// Kept after the final set so the last pulse drop still has a minute.
   static const Duration strengthCooldownLength = Duration(minutes: 1);
 
+  /// The quiet minute after the last sprint or tempo effort.
+  static const Duration cardioCooldownLength = Duration(minutes: 1);
+
   static Duration _clampSpan(Duration value) {
     if (value < minimumSpan) {
       return minimumSpan;
@@ -1095,6 +1225,9 @@ final class AdvancedTimer {
     int? rounds,
     bool? restAfterLast,
     bool? restFirst,
+    bool? sprintCues,
+    bool? tempoCues,
+    bool? cooldown,
     int? exerciseCount,
     int? emomsPerExercise,
     List<int>? emomCounts,
@@ -1121,6 +1254,9 @@ final class AdvancedTimer {
       rounds: rounds ?? this.rounds,
       restAfterLast: restAfterLast ?? this.restAfterLast,
       restFirst: restFirst ?? this.restFirst,
+      sprintCues: sprintCues ?? this.sprintCues,
+      tempoCues: tempoCues ?? this.tempoCues,
+      cooldown: cooldown ?? this.cooldown,
       exerciseCount: exerciseCount ?? this.exerciseCount,
       emomsPerExercise: emomsPerExercise ?? this.emomsPerExercise,
       emomCounts: emomCounts ?? this.emomCounts,

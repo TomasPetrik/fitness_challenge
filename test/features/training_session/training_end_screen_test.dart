@@ -56,9 +56,54 @@ void main() {
     expect(find.text('SPEED FIT'), findsOneWidget);
     expect(find.text('00:48.3'), findsNothing);
   });
+
+  testWidgets('delete sits left of share and asks before removing', (
+    WidgetTester tester,
+  ) async {
+    var deleted = 0;
+    await tester.pumpWidget(
+      _host(
+        SavedTraining(
+          id: 'gold',
+          startedAt: started,
+          endedAt: started.add(const Duration(minutes: 12)),
+          samples: const [],
+        ),
+        const Locale('sk'),
+        onDelete: () async {
+          deleted += 1;
+        },
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final delete = tester.getCenter(find.byIcon(Icons.delete_outline));
+    final share = tester.getCenter(find.byIcon(Icons.ios_share));
+    expect(delete.dx, lessThan(share.dx));
+
+    await tester.tap(find.byIcon(Icons.delete_outline));
+    await tester.pumpAndSettle();
+    expect(find.text('Zmazať tréning'), findsOneWidget);
+    expect(find.text('Zmazať'), findsWidgets);
+
+    await tester.tap(find.text('Zrušiť'));
+    await tester.pumpAndSettle();
+    expect(deleted, 0);
+    expect(find.text('Zmazať tréning'), findsNothing);
+
+    await tester.tap(find.byIcon(Icons.delete_outline));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(TextButton, 'Zmazať'));
+    await tester.pumpAndSettle();
+    expect(deleted, 1);
+  });
 }
 
-Widget _host(SavedTraining training, Locale locale) {
+Widget _host(
+  SavedTraining training,
+  Locale locale, {
+  Future<void> Function()? onDelete,
+}) {
   return ProviderScope(
     overrides: [athleteProfileProvider.overrideWith(_ReadyProfile.new)],
     child: MaterialApp(
@@ -66,7 +111,7 @@ Widget _host(SavedTraining training, Locale locale) {
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       theme: AppTheme.dark,
-      home: TrainingEndScreen(training: training),
+      home: TrainingEndScreen(training: training, onDelete: onDelete),
     ),
   );
 }

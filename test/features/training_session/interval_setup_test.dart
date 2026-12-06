@@ -136,15 +136,15 @@ void main() {
 
     expect(find.text('AKTIVITA'), findsOneWidget);
     expect(find.text('Air bike'), findsOneWidget);
-    expect(find.text('Bežky'), findsOneWidget);
+    expect(find.text('Bežky'), findsNothing);
     expect(find.text('Švihadlo'), findsOneWidget);
 
-    await tester.tap(find.text('Bežky'));
+    await tester.tap(find.text('Veslovanie'));
     await tester.pump();
     await tester.tap(find.text('NASTAV'));
     await tester.pumpAndSettle();
 
-    expect(chosen?.modality, CardioModality.crossCountry);
+    expect(chosen?.modality, CardioModality.rowing);
     expect(chosen?.rounds, 8);
   });
 }

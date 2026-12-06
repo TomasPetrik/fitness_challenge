@@ -19,13 +19,12 @@ var intervalKinds = map[string]bool{
 }
 
 var modalities = map[string]bool{
-	"airBike":      true,
-	"skiErg":       true,
-	"rowing":       true,
-	"running":      true,
-	"bike":         true,
-	"crossCountry": true,
-	"jumpRope":     true,
+	"airBike":  true,
+	"skiErg":   true,
+	"rowing":   true,
+	"running":  true,
+	"bike":     true,
+	"jumpRope": true,
 }
 
 // DecodePlans checks one upload. Keys the app does not send are rejected.
@@ -169,7 +168,7 @@ func validateCardioBlock(raw any, sprint bool) error {
 		return ErrInvalid
 	}
 	if sprint {
-		if work != 10 || window < 120 || window > 180 || window%15 != 0 {
+		if work < 5 || work > 10 || window < 60 || window > 180 || window%15 != 0 {
 			return ErrInvalid
 		}
 	} else if work < 15 || work > 30 || work%5 != 0 || window < 90 || window > 180 || window%15 != 0 {

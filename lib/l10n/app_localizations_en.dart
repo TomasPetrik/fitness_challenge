@@ -160,13 +160,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cardioDetail =>
-      'Sprint intervals, 30-minute intervals, or easy zone 2.';
+      'Sprint intervals at 100% intensity and tempo intervals at 70–80% intensity, or an easy heart-rate zone 2.';
 
   @override
-  String get cardioSpec => '15 min · 30 min · zone 2';
+  String get cardioSpec => '10 s · 70–80% · zone 2';
 
   @override
-  String get cardioModes => 'Sprint · 30 min · Zone 2';
+  String get cardioModes => 'Sprint / Tempo / Light';
 
   @override
   String get lightCardioMode => 'Zone 2';
@@ -913,6 +913,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'Swing the kettlebell from between the legs to a full raise overhead.';
 
   @override
+  String get stdStrengthChinDial => 'Weighted\npull-ups';
+
+  @override
+  String get stdStrengthDipDial => 'Weighted\ndips';
+
+  @override
+  String get stdStrengthDeadliftDial => 'Deadlift';
+
+  @override
+  String get stdStrengthSquatDial => 'Barbell\nsquat';
+
+  @override
   String get stdStrengthChinTitle => 'Weighted pull-ups';
 
   @override
@@ -1212,9 +1224,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cardioBike => 'Bike';
-
-  @override
-  String get cardioCrossCountry => 'Cross-country skiing';
 
   @override
   String get cardioJumpRope => 'Jump rope';
@@ -1721,7 +1730,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cardioSprint => 'Sprint';
 
   @override
-  String get cardioSteady => '30 min';
+  String get cardioSteady => 'Tempo';
 
   @override
   String get cardioZoneTab => 'Zone 2';
@@ -1751,12 +1760,33 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get cardioEasyPace => 'Easy pace';
+
+  @override
+  String cardioEasyMark(String time) {
+    return '$time easy';
+  }
+
+  @override
+  String get cardioSprintMark => '10 s\nsprint';
+
+  @override
+  String cardioSprintLap(int seconds) {
+    return '${seconds}s sprint';
+  }
+
+  @override
+  String cardioTempoLap(int seconds) {
+    return '${seconds}s hard';
+  }
+
+  @override
   String get cardioSprintHint =>
-      'Start easy. The 10 s sprint comes at the end of the window. The window runs from 3:00 down to 2:00, about 15 min.';
+      'Start easy. The 5-10 s sprint comes at the end of the window. The window runs from 3:00 down to 1:00. You choose how many laps.';
 
   @override
   String get cardioSteadyHint =>
-      'Start easy. 15–30 s at 80–90% comes at the end of each window, every 1:30 to 3:00. About 30 min.';
+      'Start easy. 15–30 s at 70–80% comes at the end of each window, every 1:30 to 3:00. About 30 min.';
 
   @override
   String get cardioZoneHint =>
@@ -1766,5 +1796,5 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cardioSprintSession => 'Sprint intervals';
 
   @override
-  String get cardioSteadySession => '30 min intervals';
+  String get cardioSteadySession => 'Tempo 70–80%';
 }

@@ -136,7 +136,6 @@ double _metabolic(TrainingKind kind, CardioModality? modality) {
       CardioModality.rowing => 12,
       CardioModality.running => 11,
       CardioModality.bike => 10,
-      CardioModality.crossCountry => 12,
       CardioModality.jumpRope => 12,
       null => 11,
     },

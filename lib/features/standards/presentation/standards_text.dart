@@ -1,6 +1,18 @@
 import 'package:fitness_challenge/features/standards/domain/standard_exercise.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 
+/// Two lines inside the strength ring. The exercise name stays whole.
+String strengthDialTitle(AppLocalizations l10n, StandardMove move) {
+  final title = switch (move) {
+    StandardMove.strengthChin => l10n.stdStrengthChinDial,
+    StandardMove.strengthDip => l10n.stdStrengthDipDial,
+    StandardMove.strengthDeadlift => l10n.stdStrengthDeadliftDial,
+    StandardMove.strengthSquat => l10n.stdStrengthSquatDial,
+    _ => standardMoveTitle(l10n, move),
+  };
+  return title.replaceAll('-', '\u2011');
+}
+
 String standardMoveTitle(AppLocalizations l10n, StandardMove move) {
   return switch (move) {
     StandardMove.goldChin => l10n.stdGoldChinTitle,

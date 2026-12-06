@@ -160,13 +160,13 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get cardioDetail =>
-      'Šprintové intervaly, 30-minútové intervaly, alebo ľahká 2. zóna.';
+      'Šprint na 100 % a tempo na 70–80 %. Intervaly, alebo ľahká 2. srdcová zóna.';
 
   @override
-  String get cardioSpec => '15 min · 30 min · 2. zóna';
+  String get cardioSpec => '10 s · 70–80 % · 2. zóna';
 
   @override
-  String get cardioModes => 'Šprint · 30 min · 2. zóna';
+  String get cardioModes => 'Šprint / Tempo / Ľahké';
 
   @override
   String get lightCardioMode => '2. zóna';
@@ -913,6 +913,18 @@ class AppLocalizationsSk extends AppLocalizations {
       'Švih kettlebellu spomedzi nôh až do úplného zdvihu nad hlavu.';
 
   @override
+  String get stdStrengthChinDial => 'Zhyby\nso záťažou';
+
+  @override
+  String get stdStrengthDipDial => 'Dipy\nso záťažou';
+
+  @override
+  String get stdStrengthDeadliftDial => 'Mŕtvy\nťah';
+
+  @override
+  String get stdStrengthSquatDial => 'Drep';
+
+  @override
   String get stdStrengthChinTitle => 'Zhyby so záťažou';
 
   @override
@@ -1211,9 +1223,6 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get cardioBike => 'Bicykel';
-
-  @override
-  String get cardioCrossCountry => 'Bežky';
 
   @override
   String get cardioJumpRope => 'Švihadlo';
@@ -1717,7 +1726,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get cardioSprint => 'Šprint';
 
   @override
-  String get cardioSteady => '30 min';
+  String get cardioSteady => 'Tempo';
 
   @override
   String get cardioZoneTab => '2. zóna';
@@ -1747,12 +1756,33 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
+  String get cardioEasyPace => 'Ľahké tempo';
+
+  @override
+  String cardioEasyMark(String time) {
+    return '$time ľahko';
+  }
+
+  @override
+  String get cardioSprintMark => '10 s\nšprint';
+
+  @override
+  String cardioSprintLap(int seconds) {
+    return '${seconds}s sprint';
+  }
+
+  @override
+  String cardioTempoLap(int seconds) {
+    return '${seconds}s hard';
+  }
+
+  @override
   String get cardioSprintHint =>
-      'Začínaš zľahka. 10 s šprint príde na konci okna. Okno ide od 3:00 po 2:00, asi 15 min.';
+      'Začínaš zľahka. 5-10 s šprint príde na konci okna. Okno ide od 3:00 po 1:00. Počet kôl si nastavíš.';
 
   @override
   String get cardioSteadyHint =>
-      'Začínaš zľahka. 15–30 s na 80–90 % príde na konci každého okna, každé 1:30 až 3:00. Asi 30 min.';
+      'Začínaš zľahka. 15–30 s na 70–80 % príde na konci každého okna, každé 1:30 až 3:00. Asi 30 min.';
 
   @override
   String get cardioZoneHint =>
@@ -1762,5 +1792,5 @@ class AppLocalizationsSk extends AppLocalizations {
   String get cardioSprintSession => 'Šprintové intervaly';
 
   @override
-  String get cardioSteadySession => '30 min intervaly';
+  String get cardioSteadySession => 'Tempo 70–80 %';
 }

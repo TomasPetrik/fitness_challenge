@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:fitness_challenge/app/theme/app_theme.dart';
 import 'package:fitness_challenge/app/theme/glass_bar.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/history/presentation/widgets/training_detail_view.dart';
 import 'package:fitness_challenge/features/history/presentation/widgets/training_export_menu.dart';
+import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 /// Summary shown the moment a training ends.
@@ -13,12 +16,16 @@ class TrainingEndScreen extends StatelessWidget {
     required this.training,
     this.footer,
     this.onBack,
+    this.onDelete,
     super.key,
   });
 
   final SavedTraining training;
   final Widget? footer;
   final VoidCallback? onBack;
+
+  /// Runs after the athlete confirms that this training should be deleted.
+  final Future<void> Function()? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -32,9 +39,43 @@ class TrainingEndScreen extends StatelessWidget {
         showCrest: false,
         showProfile: false,
         onBack: onBack,
-        actions: <Widget>[TrainingExportMenu(training: training)],
+        actions: <Widget>[
+          IconButton(
+            tooltip: context.l10n.delete,
+            icon: const Icon(Icons.delete_outline),
+            onPressed: () => unawaited(_confirmDelete(context)),
+          ),
+          TrainingExportMenu(training: training),
+        ],
       ),
       body: TrainingDetailView(training: training, footer: footer),
     );
+  }
+
+  Future<void> _confirmDelete(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        final l10n = dialogContext.l10n;
+        return AlertDialog(
+          title: Text(l10n.deleteTraining),
+          content: Text(l10n.deleteTrainingBody),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text(l10n.cancel),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: Text(l10n.delete),
+            ),
+          ],
+        );
+      },
+    );
+    if (confirmed != true) {
+      return;
+    }
+    await onDelete?.call();
   }
 }

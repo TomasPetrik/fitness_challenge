@@ -234,15 +234,77 @@ class _TrainingCard extends StatelessWidget {
                 color: palette.onSurface,
               ),
             ),
-            for (final ProgressChart chart in group.charts) ...<Widget>[
-              const SizedBox(height: 16),
-              _ChartBlock(chart: chart, mark: mark, units: units, l10n: l10n),
-            ],
+            ..._chartBlocks(
+              group.charts,
+              mark: mark,
+              units: units,
+              l10n: l10n,
+              brightness: palette.brightness,
+            ),
           ],
         ),
       ),
     );
   }
+}
+
+/// Volume, repetitions and pulse drop draw one line per exercise.
+/// Those charts share one legend. Session measures keep their own label.
+bool _perExercise(ProgressChart chart) {
+  return switch (chart.measure) {
+    ProgressMeasure.strengthVolume ||
+    ProgressMeasure.emomVolume ||
+    ProgressMeasure.repetitions ||
+    ProgressMeasure.pulseDrop => chart.series.isNotEmpty,
+    _ => false,
+  };
+}
+
+List<Widget> _chartBlocks(
+  List<ProgressChart> charts, {
+  required Color mark,
+  required MeasurementSystem units,
+  required AppLocalizations l10n,
+  required Brightness brightness,
+}) {
+  final List<ProgressChart> exerciseCharts = <ProgressChart>[
+    for (final ProgressChart chart in charts)
+      if (_perExercise(chart)) chart,
+  ];
+  final bool share = exerciseCharts.length > 1;
+  final List<String> keys = share
+      ? _exerciseKeys(exerciseCharts)
+      : const <String>[];
+  final Map<String, Color> colors = <String, Color>{
+    for (var index = 0; index < keys.length; index++)
+      keys[index]: exerciseCurveColor(index, brightness),
+  };
+  return <Widget>[
+    for (final ProgressChart chart in charts) ...<Widget>[
+      const SizedBox(height: 16),
+      if (share && identical(chart, exerciseCharts.first))
+        _SharedLegend(keys: keys, colors: colors, l10n: l10n),
+      _ChartBlock(
+        chart: chart,
+        mark: mark,
+        units: units,
+        l10n: l10n,
+        lineColors: share && _perExercise(chart) ? colors : null,
+      ),
+    ],
+  ];
+}
+
+List<String> _exerciseKeys(List<ProgressChart> charts) {
+  final List<String> keys = <String>[];
+  for (final ProgressChart chart in charts) {
+    for (final ProgressSeries series in chart.series) {
+      if (!keys.contains(series.key)) {
+        keys.add(series.key);
+      }
+    }
+  }
+  return keys;
 }
 
 bool _isExerciseKey(String key) {
@@ -270,12 +332,41 @@ Color _lineColor(
   return progressionLineColor(mark, index, count, brightness);
 }
 
+class _SharedLegend extends StatelessWidget {
+  const _SharedLegend({
+    required this.keys,
+    required this.colors,
+    required this.l10n,
+  });
+
+  final List<String> keys;
+  final Map<String, Color> colors;
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          for (final String key in keys) ...<Widget>[
+            _LegendRow(color: colors[key]!, label: _seriesLabel(l10n, key)),
+            const SizedBox(height: 4),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 class _ChartBlock extends StatelessWidget {
   const _ChartBlock({
     required this.chart,
     required this.mark,
     required this.units,
     required this.l10n,
+    this.lineColors,
   });
 
   final ProgressChart chart;
@@ -283,22 +374,28 @@ class _ChartBlock extends StatelessWidget {
   final MeasurementSystem units;
   final AppLocalizations l10n;
 
+  /// Exercise colors shared with the other chart. Hides this chart's own legend.
+  final Map<String, Color>? lineColors;
+
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
     final String locale = Localizations.localeOf(context).toString();
     final DateFormat dates = DateFormat.MMMd(locale);
     final int count = chart.series.length;
+    final bool shared = lineColors != null;
     final List<ProgressionLine> lines = <ProgressionLine>[
       for (var index = 0; index < count; index++)
         ProgressionLine(
-          color: _lineColor(
-            chart.series[index].key,
-            index,
-            count,
-            mark,
-            palette.brightness,
-          ),
+          color:
+              lineColors?[chart.series[index].key] ??
+              _lineColor(
+                chart.series[index].key,
+                index,
+                count,
+                mark,
+                palette.brightness,
+              ),
           dots: <ProgressionDot>[
             for (final ProgressPoint point in chart.series[index].points)
               ProgressionDot(
@@ -310,11 +407,11 @@ class _ChartBlock extends StatelessWidget {
           ],
         ),
     ];
-    final bool several = count > 1;
+    final bool several = count > 1 && !shared;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        if (several)
+        if (several || shared)
           Text(
             _hint(l10n, chart.measure, units).toUpperCase(),
             style: _strap(palette.onSurfaceVariant),
@@ -336,7 +433,7 @@ class _ChartBlock extends StatelessWidget {
             const SizedBox(height: 4),
           ],
         ],
-        const SizedBox(height: 4),
+        SizedBox(height: shared ? 8 : 4),
         ProgressionChart(lines: lines, dateColor: palette.onSurfaceVariant),
       ],
     );
@@ -376,35 +473,31 @@ class _ChartBlock extends StatelessWidget {
     final String last = _label(_shown(series.points.last.value));
     return '$first → $last';
   }
+}
 
-  String _seriesLabel(AppLocalizations l10n, String key) {
-    for (final StandardMove move in StandardMove.values) {
-      if (move.name == key) {
-        return standardMoveTitle(l10n, move);
-      }
+String _seriesLabel(AppLocalizations l10n, String key) {
+  for (final StandardMove move in StandardMove.values) {
+    if (move.name == key) {
+      return standardMoveTitle(l10n, move);
     }
-    if (key == 'workClock') {
-      return l10n.progressionWork;
-    }
-    if (key == 'restClock') {
-      return l10n.progressionRest;
-    }
-    final RegExpMatch? exercise = RegExp(
-      r'^(?:exercise|lift)(\d+)$',
-    ).firstMatch(key);
-    if (exercise != null) {
-      return l10n.exerciseNumber(int.parse(exercise.group(1)!) + 1);
-    }
-    return _hint(l10n, chart.measure, units);
   }
+  if (key == 'workClock') {
+    return l10n.progressionWork;
+  }
+  if (key == 'restClock') {
+    return l10n.progressionRest;
+  }
+  final RegExpMatch? exercise = RegExp(
+    r'^(?:exercise|lift)(\d+)$',
+  ).firstMatch(key);
+  if (exercise != null) {
+    return l10n.exerciseNumber(int.parse(exercise.group(1)!) + 1);
+  }
+  return key;
 }
 
 class _LegendRow extends StatelessWidget {
-  const _LegendRow({
-    required this.color,
-    required this.label,
-    required this.value,
-  });
+  const _LegendRow({required this.color, required this.label, this.value = ''});
 
   final Color color;
   final String label;
@@ -433,17 +526,19 @@ class _LegendRow extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: 8),
-        Text(
-          value,
-          style: TextStyle(
-            fontFamily: AppFonts.display,
-            fontSize: 16,
-            height: 1.2,
-            fontWeight: FontWeight.w600,
-            color: color,
+        if (value.isNotEmpty) ...<Widget>[
+          const SizedBox(width: 8),
+          Text(
+            value,
+            style: TextStyle(
+              fontFamily: AppFonts.display,
+              fontSize: 16,
+              height: 1.2,
+              fontWeight: FontWeight.w600,
+              color: color,
+            ),
           ),
-        ),
+        ],
       ],
     );
   }

@@ -145,22 +145,36 @@ class _EmomSetupDialogState extends State<_EmomSetupDialog> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final palette = AppPalette.of(context);
-    final height = MediaQuery.sizeOf(context).height;
+    final maxHeight = MediaQuery.sizeOf(context).height * 0.86;
+    const rowExtent = 56.0;
+    const exerciseRows = 6;
+    const removedExtent = 70.0;
+    const breakExtent = 48.0;
+    const headerExtent = 116.0;
+    const tailExtent = 160.0;
+    const paddingExtent = 28.0;
+    const listWanted = rowExtent * exerciseRows;
+    const chrome = paddingExtent + headerExtent + removedExtent + tailExtent;
+    final wanted = chrome + listWanted;
+    final dialogHeight = wanted < maxHeight ? wanted : maxHeight;
+    final listHeight = dialogHeight - chrome + (_breakOn ? 0 : breakExtent);
     return Dialog(
       backgroundColor: palette.surfaceLow,
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(12)),
       ),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: 420, maxHeight: height * 0.86),
+      child: SizedBox(
+        width: double.infinity,
+        height: dialogHeight,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              SizedBox(
+                height: 26,
+                child: Row(
                 children: <Widget>[
                   Expanded(
                     child: Text(
@@ -192,9 +206,12 @@ class _EmomSetupDialogState extends State<_EmomSetupDialog> {
                     ),
                   ),
                 ],
+                ),
               ),
               const SizedBox(height: 14),
-              Text(
+              SizedBox(
+                height: 16,
+                child: Text(
                 l10n.emomSetupStandard.toUpperCase(),
                 style: TextStyle(
                   fontFamily: AppFonts.body,
@@ -203,9 +220,12 @@ class _EmomSetupDialogState extends State<_EmomSetupDialog> {
                   letterSpacing: 0.8,
                   color: palette.onSurfaceVariant,
                 ),
+                ),
               ),
               const SizedBox(height: 8),
-              Row(
+              SizedBox(
+                height: 40,
+                child: Row(
                 children: <Widget>[
                   for (final level in StandardLevel.values) ...<Widget>[
                     if (level != StandardLevel.values.first)
@@ -221,8 +241,10 @@ class _EmomSetupDialogState extends State<_EmomSetupDialog> {
                   ],
                 ],
               ),
+              ),
               const SizedBox(height: 12),
-              Expanded(
+              SizedBox(
+                height: listHeight,
                 child: ReorderableListView.builder(
                   buildDefaultDragHandles: false,
                   itemCount: _slots.length,
@@ -237,8 +259,10 @@ class _EmomSetupDialogState extends State<_EmomSetupDialog> {
                       },
                   itemBuilder: (BuildContext context, int index) {
                     final slot = _slots[index];
-                    return Padding(
+                    return SizedBox(
                       key: ValueKey<StandardMove>(slot.move),
+                      height: rowExtent,
+                      child: Padding(
                       padding: const EdgeInsets.only(bottom: 8),
                       child: DecoratedBox(
                         decoration: BoxDecoration(
@@ -310,63 +334,78 @@ class _EmomSetupDialogState extends State<_EmomSetupDialog> {
                           ],
                         ),
                       ),
+                      ),
                     );
                   },
                 ),
               ),
-              AnimatedSize(
-                duration: const Duration(milliseconds: 200),
-                alignment: Alignment.topLeft,
+              SizedBox(
+                height: removedExtent,
+                width: double.infinity,
                 child: _removed.isEmpty
-                    ? const SizedBox(width: double.infinity)
-                    : Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: Wrap(
-                          spacing: 6,
-                          runSpacing: 6,
-                          children: <Widget>[
-                            for (final slot in _removed)
-                              ActionChip(
-                                visualDensity: VisualDensity.compact,
-                                backgroundColor: palette.surface,
-                                side: BorderSide(color: palette.outlineVariant),
-                                labelStyle: TextStyle(
-                                  fontSize: 11,
-                                  color: palette.onSurfaceVariant,
+                    ? null
+                    : Align(
+                        alignment: Alignment.topLeft,
+                        child: SingleChildScrollView(
+                          child: Wrap(
+                            spacing: 6,
+                            runSpacing: 6,
+                            children: <Widget>[
+                              for (final slot in _removed)
+                                ActionChip(
+                                  visualDensity: VisualDensity.compact,
+                                  backgroundColor: palette.surface,
+                                  side: BorderSide(
+                                    color: palette.outlineVariant,
+                                  ),
+                                  labelStyle: TextStyle(
+                                    fontSize: 11,
+                                    color: palette.onSurfaceVariant,
+                                  ),
+                                  label: Text(
+                                    standardMoveTitle(l10n, slot.move),
+                                  ),
+                                  onPressed: () => _restore(slot),
                                 ),
-                                label: Text(standardMoveTitle(l10n, slot.move)),
-                                onPressed: () => _restore(slot),
-                              ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
               ),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(l10n.breakBetweenExercises),
-                value: _breakOn,
-                onChanged: _setBreak,
+              SizedBox(
+                height: 56,
+                child: SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(l10n.breakBetweenExercises),
+                  value: _breakOn,
+                  onChanged: _setBreak,
+                ),
               ),
               if (_breakOn)
-                Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: Text(
-                        '${l10n.breakLabel} ${timerClock(_breakLength)}',
+                SizedBox(
+                  height: breakExtent,
+                  child: Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: Text(
+                          '${l10n.breakLabel} ${timerClock(_breakLength)}',
+                        ),
                       ),
-                    ),
-                    IconButton(
-                      onPressed: () => _stepBreak(-1),
-                      icon: const Icon(Icons.remove),
-                    ),
-                    IconButton(
-                      onPressed: () => _stepBreak(1),
-                      icon: const Icon(Icons.add),
-                    ),
-                  ],
+                      IconButton(
+                        onPressed: () => _stepBreak(-1),
+                        icon: const Icon(Icons.remove),
+                      ),
+                      IconButton(
+                        onPressed: () => _stepBreak(1),
+                        icon: const Icon(Icons.add),
+                      ),
+                    ],
+                  ),
                 ),
               const SizedBox(height: 8),
-              Row(
+              SizedBox(
+                height: 48,
+                child: Row(
                 children: <Widget>[
                   Expanded(
                     child: OutlinedButton(
@@ -384,6 +423,7 @@ class _EmomSetupDialogState extends State<_EmomSetupDialog> {
                     ),
                   ),
                 ],
+                ),
               ),
             ],
           ),

@@ -5,6 +5,7 @@ import 'package:fitness_challenge/features/timer/presentation/widgets/timer_cont
 import 'package:fitness_challenge/features/training_session/domain/cardio_plan.dart';
 import 'package:fitness_challenge/features/training_session/domain/interval_plan.dart';
 import 'package:fitness_challenge/features/training_session/presentation/cardio_modality_name.dart';
+import 'package:fitness_challenge/features/training_session/presentation/widgets/sprint_loop_diagram.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
@@ -77,6 +78,27 @@ class _CardioSetupDialogState extends State<_CardioSetupDialog> {
     });
   }
 
+  void _stepSprintRounds(int direction) {
+    final next = _setup.sprint.countIn(CardioSetup.sprintBlock) + direction;
+    if (next < CardioSetup.minimumSprintRounds ||
+        next > CardioSetup.maximumSprintRounds) {
+      return;
+    }
+    setState(() {
+      _setup = _setup.copyWith(sprint: _setup.sprint.copyWith(rounds: next));
+    });
+  }
+
+  void _stepSprintWork(int direction) {
+    final next = _setup.sprint.work + const Duration(seconds: 1) * direction;
+    if (!_allowed(next.inSeconds, CardioSetup.sprintWorks)) {
+      return;
+    }
+    setState(() {
+      _setup = _setup.copyWith(sprint: _setup.sprint.copyWith(work: next));
+    });
+  }
+
   void _stepSprintWindow(int direction) {
     final next = _setup.sprint.window + const Duration(seconds: 15) * direction;
     if (!_allowed(next.inSeconds, CardioSetup.sprintWindows)) {
@@ -84,6 +106,17 @@ class _CardioSetupDialogState extends State<_CardioSetupDialog> {
     }
     setState(() {
       _setup = _setup.copyWith(sprint: _setup.sprint.copyWith(window: next));
+    });
+  }
+
+  void _stepSteadyRounds(int direction) {
+    final next = _setup.steady.countIn(CardioSetup.steadyBlock) + direction;
+    if (next < CardioSetup.minimumSprintRounds ||
+        next > CardioSetup.maximumSprintRounds) {
+      return;
+    }
+    setState(() {
+      _setup = _setup.copyWith(steady: _setup.steady.copyWith(rounds: next));
     });
   }
 
@@ -255,7 +288,20 @@ class _CardioSetupDialogState extends State<_CardioSetupDialog> {
     return switch (mode) {
       CardioMode.sprint => <Widget>[
         _StepRow(
-          label: '${l10n.cardioWindow} ${timerClock(_setup.sprint.window)}',
+          label: '${l10n.cardioSprint} ${timerClock(_setup.sprint.work)}',
+          onDecrease:
+              _setup.sprint.work.inSeconds > CardioSetup.sprintWorks.first
+              ? () => _stepSprintWork(-1)
+              : null,
+          onIncrease:
+              _setup.sprint.work.inSeconds < CardioSetup.sprintWorks.last
+              ? () => _stepSprintWork(1)
+              : null,
+          decreaseKey: const Key('sprint-work-decrease'),
+          increaseKey: const Key('sprint-work-increase'),
+        ),
+        _StepRow(
+          label: '${l10n.cardioEvery} ${timerClock(_setup.sprint.window)}',
           onDecrease:
               _setup.sprint.window.inSeconds > CardioSetup.sprintWindows.first
               ? () => _stepSprintWindow(-1)
@@ -267,13 +313,28 @@ class _CardioSetupDialogState extends State<_CardioSetupDialog> {
           decreaseKey: const Key('window-decrease'),
           increaseKey: const Key('window-increase'),
         ),
+        _StepRow(
+          label:
+              '${l10n.rounds} ${_setup.sprint.countIn(CardioSetup.sprintBlock)}',
+          onDecrease:
+              _setup.sprint.countIn(CardioSetup.sprintBlock) >
+                  CardioSetup.minimumSprintRounds
+              ? () => _stepSprintRounds(-1)
+              : null,
+          onIncrease:
+              _setup.sprint.countIn(CardioSetup.sprintBlock) <
+                  CardioSetup.maximumSprintRounds
+              ? () => _stepSprintRounds(1)
+              : null,
+          decreaseKey: const Key('rounds-decrease'),
+          increaseKey: const Key('rounds-increase'),
+        ),
         Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: Text(
-            l10n.cardioSprintSummary(
-              timerClock(_setup.sprint.rest),
-              _setup.sprint.roundsIn(CardioSetup.sprintBlock),
-            ),
+          padding: const EdgeInsets.only(top: 4, bottom: 8),
+          child: SprintLoopDiagram(
+            easy: l10n.cardioEasyMark(timerClock(_setup.sprint.rest)),
+            sprint: l10n.cardioSprintLap(_setup.sprint.work.inSeconds),
+            rounds: _setup.sprint.countIn(CardioSetup.sprintBlock),
           ),
         ),
       ],
@@ -304,13 +365,28 @@ class _CardioSetupDialogState extends State<_CardioSetupDialog> {
           decreaseKey: const Key('steady-window-decrease'),
           increaseKey: const Key('steady-window-increase'),
         ),
+        _StepRow(
+          label:
+              '${l10n.rounds} ${_setup.steady.countIn(CardioSetup.steadyBlock)}',
+          onDecrease:
+              _setup.steady.countIn(CardioSetup.steadyBlock) >
+                  CardioSetup.minimumSprintRounds
+              ? () => _stepSteadyRounds(-1)
+              : null,
+          onIncrease:
+              _setup.steady.countIn(CardioSetup.steadyBlock) <
+                  CardioSetup.maximumSprintRounds
+              ? () => _stepSteadyRounds(1)
+              : null,
+          decreaseKey: const Key('steady-rounds-decrease'),
+          increaseKey: const Key('steady-rounds-increase'),
+        ),
         Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: Text(
-            l10n.cardioSteadySummary(
-              timerClock(_setup.steady.rest),
-              _setup.steady.roundsIn(CardioSetup.steadyBlock),
-            ),
+          padding: const EdgeInsets.only(top: 4, bottom: 8),
+          child: SprintLoopDiagram(
+            easy: l10n.cardioEasyMark(timerClock(_setup.steady.rest)),
+            sprint: l10n.cardioTempoLap(_setup.steady.work.inSeconds),
+            rounds: _setup.steady.countIn(CardioSetup.steadyBlock),
           ),
         ),
       ],
@@ -326,6 +402,14 @@ class _CardioSetupDialogState extends State<_CardioSetupDialog> {
               : null,
           decreaseKey: const Key('minutes-decrease'),
           increaseKey: const Key('minutes-increase'),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: 4, bottom: 8),
+          child: SprintLoopDiagram(
+            easy: l10n.cardioEasyMark(
+              timerClock(Duration(minutes: _setup.zone.minutes)),
+            ),
+          ),
         ),
       ],
     };

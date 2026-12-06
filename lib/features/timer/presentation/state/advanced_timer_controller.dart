@@ -215,8 +215,16 @@ class AdvancedTimerController extends Notifier<AdvancedTimer>
     required Duration work,
     required Duration rest,
     required int rounds,
+    bool sprint = false,
+    bool tempo = false,
   }) {
-    state = state.applyCardioPlan(work: work, rest: rest, rounds: rounds);
+    state = state.applyCardioPlan(
+      work: work,
+      rest: rest,
+      rounds: rounds,
+      sprint: sprint,
+      tempo: tempo,
+    );
   }
 
   void applyPreset({required Duration work, required Duration rest}) {
@@ -378,7 +386,9 @@ class AdvancedTimerController extends Notifier<AdvancedTimer>
       return;
     }
     final endsAt = state.segmentEndsAt;
-    if (state.mode == AdvancedTimerMode.stopwatch || endsAt == null) {
+    if ((state.mode == AdvancedTimerMode.stopwatch &&
+            state.segment != TimerSegment.intro) ||
+        endsAt == null) {
       _ticker = Timer(const Duration(seconds: 1), () => tick(DateTime.now()));
       return;
     }
@@ -397,7 +407,9 @@ class AdvancedTimerController extends Notifier<AdvancedTimer>
   /// Interval sessions say "half way" in the middle of the work, not on a
   /// whole second when the length is odd.
   Duration? _halfwayIn(DateTime now) {
-    if (state.mode == AdvancedTimerMode.emom ||
+    if (state.sprintCues ||
+        state.tempoCues ||
+        state.mode == AdvancedTimerMode.emom ||
         state.mode == AdvancedTimerMode.strength ||
         state.segment != TimerSegment.work ||
         state.spokenCues.any((String id) => id.startsWith('half-'))) {

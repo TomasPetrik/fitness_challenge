@@ -393,19 +393,19 @@ abstract class AppLocalizations {
   /// No description provided for @cardioDetail.
   ///
   /// In en, this message translates to:
-  /// **'Sprint intervals, 30-minute intervals, or easy zone 2.'**
+  /// **'Sprint intervals at 100% intensity and tempo intervals at 70–80% intensity, or an easy heart-rate zone 2.'**
   String get cardioDetail;
 
   /// No description provided for @cardioSpec.
   ///
   /// In en, this message translates to:
-  /// **'15 min · 30 min · zone 2'**
+  /// **'10 s · 70–80% · zone 2'**
   String get cardioSpec;
 
   /// No description provided for @cardioModes.
   ///
   /// In en, this message translates to:
-  /// **'Sprint · 30 min · Zone 2'**
+  /// **'Sprint / Tempo / Light'**
   String get cardioModes;
 
   /// No description provided for @lightCardioMode.
@@ -1686,6 +1686,30 @@ abstract class AppLocalizations {
   /// **'Swing the kettlebell from between the legs to a full raise overhead.'**
   String get stdBronzeSwingBody;
 
+  /// No description provided for @stdStrengthChinDial.
+  ///
+  /// In en, this message translates to:
+  /// **'Weighted\npull-ups'**
+  String get stdStrengthChinDial;
+
+  /// No description provided for @stdStrengthDipDial.
+  ///
+  /// In en, this message translates to:
+  /// **'Weighted\ndips'**
+  String get stdStrengthDipDial;
+
+  /// No description provided for @stdStrengthDeadliftDial.
+  ///
+  /// In en, this message translates to:
+  /// **'Deadlift'**
+  String get stdStrengthDeadliftDial;
+
+  /// No description provided for @stdStrengthSquatDial.
+  ///
+  /// In en, this message translates to:
+  /// **'Barbell\nsquat'**
+  String get stdStrengthSquatDial;
+
   /// No description provided for @stdStrengthChinTitle.
   ///
   /// In en, this message translates to:
@@ -2219,12 +2243,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Bike'**
   String get cardioBike;
-
-  /// No description provided for @cardioCrossCountry.
-  ///
-  /// In en, this message translates to:
-  /// **'Cross-country skiing'**
-  String get cardioCrossCountry;
 
   /// No description provided for @cardioJumpRope.
   ///
@@ -3153,7 +3171,7 @@ abstract class AppLocalizations {
   /// No description provided for @cardioSteady.
   ///
   /// In en, this message translates to:
-  /// **'30 min'**
+  /// **'Tempo'**
   String get cardioSteady;
 
   /// No description provided for @cardioZoneTab.
@@ -3198,16 +3216,46 @@ abstract class AppLocalizations {
   /// **'{rest} rest · {rounds} rounds'**
   String cardioSteadySummary(String rest, int rounds);
 
+  /// No description provided for @cardioEasyPace.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy pace'**
+  String get cardioEasyPace;
+
+  /// No description provided for @cardioEasyMark.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} easy'**
+  String cardioEasyMark(String time);
+
+  /// No description provided for @cardioSprintMark.
+  ///
+  /// In en, this message translates to:
+  /// **'10 s\nsprint'**
+  String get cardioSprintMark;
+
+  /// No description provided for @cardioSprintLap.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds}s sprint'**
+  String cardioSprintLap(int seconds);
+
+  /// No description provided for @cardioTempoLap.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds}s hard'**
+  String cardioTempoLap(int seconds);
+
   /// No description provided for @cardioSprintHint.
   ///
   /// In en, this message translates to:
-  /// **'Start easy. The 10 s sprint comes at the end of the window. The window runs from 3:00 down to 2:00, about 15 min.'**
+  /// **'Start easy. The 5-10 s sprint comes at the end of the window. The window runs from 3:00 down to 1:00. You choose how many laps.'**
   String get cardioSprintHint;
 
   /// No description provided for @cardioSteadyHint.
   ///
   /// In en, this message translates to:
-  /// **'Start easy. 15–30 s at 80–90% comes at the end of each window, every 1:30 to 3:00. About 30 min.'**
+  /// **'Start easy. 15–30 s at 70–80% comes at the end of each window, every 1:30 to 3:00. About 30 min.'**
   String get cardioSteadyHint;
 
   /// No description provided for @cardioZoneHint.
@@ -3225,7 +3273,7 @@ abstract class AppLocalizations {
   /// No description provided for @cardioSteadySession.
   ///
   /// In en, this message translates to:
-  /// **'30 min intervals'**
+  /// **'Tempo 70–80%'**
   String get cardioSteadySession;
 }
 

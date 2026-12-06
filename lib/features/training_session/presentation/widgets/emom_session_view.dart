@@ -149,7 +149,7 @@ class _WorkPhase extends ConsumerWidget {
         const SizedBox(height: 8),
         _PhaseDial(
           timer: timer,
-          color: _workAccent(context, kind),
+          color: _timerPhaseColor(AppPalette.of(context), timer),
           lines: _workLines(
             context,
             timer,
@@ -179,7 +179,9 @@ class _WorkPhase extends ConsumerWidget {
             plan,
             emomFallback: AppPalette.of(context).amber,
           ),
-          mark: _SessionMark(timer: timer, kind: kind),
+          mark: kind == TrainingKind.lightCardio
+              ? null
+              : _SessionMark(timer: timer, kind: kind),
         ),
         const SizedBox(height: 16),
         SessionHeartCard(heart: heart, zones: zones, chartFrom: chartFrom),
@@ -197,8 +199,8 @@ List<_DialLine> _workLines(
   TrainingKind kind,
 ) {
   final l10n = context.l10n;
-  final accent = _workAccent(context, kind);
-  final large = kind == TrainingKind.strength;
+  final accent = _timerPhaseColor(AppPalette.of(context), timer);
+  final large = kind == TrainingKind.strength || kind == TrainingKind.cardio;
   return switch (timer.segment) {
     TimerSegment.intro => <_DialLine>[
       _DialLine(l10n.preparation.toUpperCase(), accent, large: large),
@@ -206,18 +208,44 @@ List<_DialLine> _workLines(
     TimerSegment.finished => <_DialLine>[
       _DialLine(l10n.phaseFinished.toUpperCase(), accent, large: large),
     ],
+    _ when timer.sprintCues => <_DialLine>[
+      _DialLine(l10n.cardioSprint.toUpperCase(), accent, large: true),
+    ],
+    _ when timer.tempoCues => <_DialLine>[
+      _DialLine(l10n.cardioSteady.toUpperCase(), accent, large: true),
+    ],
+    _ when kind == TrainingKind.lightCardio => <_DialLine>[
+      _DialLine(l10n.cardioEasyPace.toUpperCase(), accent, large: true),
+    ],
     _ => <_DialLine>[
       _DialLine(
         _activeLine(context, timer, plan, strengthPlan, cardioModality, kind),
         accent,
         large: large,
       ),
-      _DialLine(
-        _roundLine(context, timer, kind),
-        _roundInk(context),
-        large: large,
-      ),
+      _DialLine(_roundLine(context, timer, kind), accent, large: large),
     ],
+  };
+}
+
+/// Active work is red, rest and easy pace are green, the opening countdown
+/// is orange. The clock digits stay on their own color.
+Color _timerPhaseColor(AppPalette palette, AdvancedTimer timer) {
+  if (timer.cardioCooldown) {
+    return palette.zone2;
+  }
+  if (timer.segment == TimerSegment.intro) {
+    return palette.amber;
+  }
+  if (timer.mode == AdvancedTimerMode.stopwatch) {
+    return palette.live;
+  }
+  return switch (timer.segment) {
+    TimerSegment.intro => palette.amber,
+    TimerSegment.rest => palette.live,
+    TimerSegment.ready ||
+    TimerSegment.work ||
+    TimerSegment.finished => palette.rest,
   };
 }
 
@@ -242,7 +270,7 @@ String _activeLine(
   if (kind == TrainingKind.strength) {
     final move = strengthPlan?.moveAt(timer.exercise);
     if (move != null) {
-      return standardMoveTitle(l10n, move).toUpperCase();
+      return strengthDialTitle(l10n, move).toUpperCase();
     }
     return l10n.strengthTitle.toUpperCase();
   }
@@ -283,7 +311,7 @@ String? _nextStrengthLift(
   if (next == null) {
     return null;
   }
-  return standardMoveTitle(context.l10n, next).toUpperCase();
+  return strengthDialTitle(context.l10n, next).toUpperCase();
 }
 
 String _roundLine(
@@ -319,14 +347,6 @@ String sessionScreenTitle(AppLocalizations l10n, TrainingKind kind) {
   };
 }
 
-Color _workAccent(BuildContext context, TrainingKind kind) {
-  final palette = AppPalette.of(context);
-  if (kind == TrainingKind.emom) {
-    return palette.amber;
-  }
-  return protocolMarkColor(kind, palette);
-}
-
 Color _figureColor(
   BuildContext context,
   TrainingKind kind,
@@ -354,7 +374,7 @@ StandardMove? _sessionMove(
   if (kind == TrainingKind.strength) {
     return strengthPlan?.moveAt(timer.exercise);
   }
-  if (kind == TrainingKind.cardio) {
+  if (kind == TrainingKind.cardio || kind == TrainingKind.lightCardio) {
     return _cardioFigure;
   }
   return _standardMove(kind, timer.round);
@@ -399,13 +419,6 @@ String _exerciseLine(
   return context.l10n
       .emomExerciseOf(timer.exercise, timer.exerciseCount)
       .toUpperCase();
-}
-
-Color _roundInk(BuildContext context) {
-  final palette = AppPalette.of(context);
-  return palette.brightness == Brightness.dark
-      ? const Color(0xFFCBD5E1)
-      : palette.onSurfaceVariant;
 }
 
 class _RestPhase extends ConsumerWidget {
@@ -468,7 +481,8 @@ class _RestPhase extends ConsumerWidget {
             ),
             _ => l10n.prepareExercise(nextStep),
           };
-    final restInk = AppPalette.of(context).rest;
+    final palette = AppPalette.of(context);
+    final phaseInk = _timerPhaseColor(palette, timer);
     final nextLift = betweenExercises
         ? _nextStrengthLift(context, timer, strengthPlan)
         : null;
@@ -491,24 +505,49 @@ class _RestPhase extends ConsumerWidget {
         const SizedBox(height: 8),
         _PhaseDial(
           timer: timer,
-          color: restInk,
-          lines: kind == TrainingKind.strength
+          color: phaseInk,
+          lines: timer.cardioCooldown
+              ? <_DialLine>[
+                  _DialLine(
+                    l10n.strengthCooldown.toUpperCase(),
+                    phaseInk,
+                    large: true,
+                  ),
+                ]
+              : kind == TrainingKind.strength
               ? <_DialLine>[
                   _DialLine(
                     cooldown
                         ? l10n.strengthCooldown.toUpperCase()
                         : (nextLift ?? _strengthRestLine(context, timer)),
-                    restInk,
+                    phaseInk,
+                    large: true,
+                  ),
+                ]
+              : cardioEasy
+              ? <_DialLine>[
+                  _DialLine(
+                    l10n.cardioEasyPace.toUpperCase(),
+                    phaseInk,
                     large: true,
                   ),
                 ]
               : <_DialLine>[
-                  _DialLine(l10n.restPhase.toUpperCase(), restInk),
-                  _DialLine(pause.toUpperCase(), _roundInk(context)),
+                  _DialLine(
+                    l10n.restPhase.toUpperCase(),
+                    phaseInk,
+                    large: kind == TrainingKind.cardio,
+                  ),
+                  _DialLine(
+                    pause.toUpperCase(),
+                    phaseInk,
+                    large: kind == TrainingKind.cardio,
+                  ),
                   if (prepare != null)
                     _DialLine(
                       prepare.toUpperCase(),
-                      AppPalette.of(context).gold,
+                      phaseInk,
+                      large: kind == TrainingKind.cardio,
                     ),
                 ],
           running: timer.running,
@@ -529,9 +568,11 @@ class _RestPhase extends ConsumerWidget {
             context,
             kind,
             plan,
-            emomFallback: restInk,
+            emomFallback: phaseInk,
           ),
-          mark: _SessionMark(timer: timer, kind: kind),
+          mark: kind == TrainingKind.lightCardio
+              ? null
+              : _SessionMark(timer: timer, kind: kind),
         ),
         const SizedBox(height: 16),
         SessionHeartCard(heart: heart, zones: zones, chartFrom: chartFrom),
@@ -554,7 +595,7 @@ class _SessionMark extends StatelessWidget {
     final done = switch (kind) {
       TrainingKind.emom => timer.emomMinutesThrough(timer.exercise),
       TrainingKind.strength => _strengthSetsDone(timer),
-      _ => timer.round,
+      _ => timer.round > timer.rounds ? timer.rounds : timer.round,
     };
     final total = switch (kind) {
       TrainingKind.emom => timer.emomMinuteTotal,
@@ -564,11 +605,12 @@ class _SessionMark extends StatelessWidget {
     final label = kind == TrainingKind.strength
         ? l10n.strengthSets
         : l10n.roundLabel;
-    final ink = timer.segment == TimerSegment.rest
-        ? AppPalette.of(context).rest
-        : _workAccent(context, kind);
+    final palette = AppPalette.of(context);
+    final numberColor = palette.brightness == Brightness.dark
+        ? const Color(0xFFFFFFFF)
+        : palette.onSurface;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.end,
       children: <Widget>[
         Text(
           label.toUpperCase(),
@@ -577,9 +619,9 @@ class _SessionMark extends StatelessWidget {
           style: _captionStyle,
         ),
         Text(
-          '${_two(done)} / ${_two(total)}',
+          '$done / $total',
           maxLines: 1,
-          style: _metaStyle.copyWith(color: ink),
+          style: _bpmStyle.copyWith(color: numberColor),
         ),
       ],
     );
@@ -741,12 +783,14 @@ class _PhaseDialState extends State<_PhaseDial>
                       if (widget.showClock || index > 0)
                         SizedBox(height: widget.lines[index].large ? 8 : 2),
                       if (widget.lines[index].large)
-                        Text(
-                          widget.lines[index].text,
-                          textAlign: TextAlign.center,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: _nextLiftStyle(widget.lines[index].color),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            widget.lines[index].text,
+                            textAlign: TextAlign.center,
+                            softWrap: false,
+                            style: _nextLiftStyle(widget.lines[index].color),
+                          ),
                         )
                       else
                         FittedBox(
@@ -789,9 +833,9 @@ class _PhaseDialState extends State<_PhaseDial>
                     Positioned(
                       right: 0,
                       top: 4,
-                      width: side,
+                      width: math.max(side, 132),
                       child: Align(
-                        alignment: Alignment.topLeft,
+                        alignment: Alignment.topRight,
                         child: widget.mark,
                       ),
                     ),
@@ -1371,12 +1415,15 @@ List<HeartRateMeasurement> _samplesSince(
 }
 
 String _minuteClock(Duration duration) {
-  final minutes = duration.inMinutes.remainder(60);
+  final hours = duration.inHours;
+  final minutes = duration.inMinutes.remainder(60).toString().padLeft(2, '0');
   final seconds = duration.inSeconds.remainder(60).toString().padLeft(2, '0');
-  return '$minutes:$seconds';
+  if (hours > 0) {
+    return '$hours:$minutes:$seconds';
+  }
+  final shortMinutes = duration.inMinutes.remainder(60);
+  return '$shortMinutes:$seconds';
 }
-
-String _two(int value) => value.toString().padLeft(2, '0');
 
 const TextStyle _timeStyle = TextStyle(
   fontFamily: AppFonts.display,
@@ -1430,15 +1477,6 @@ const TextStyle _timerButtonStyle = TextStyle(
   fontWeight: FontWeight.w700,
   letterSpacing: 0.8,
   fontVariations: <FontVariation>[FontVariation('wght', 700)],
-);
-
-const TextStyle _metaStyle = TextStyle(
-  fontFamily: AppFonts.display,
-  fontSize: 18,
-  height: 24 / 18,
-  fontWeight: FontWeight.w600,
-  letterSpacing: 0.36,
-  fontVariations: <FontVariation>[FontVariation('wght', 600)],
 );
 
 const TextStyle _captionStyle = TextStyle(

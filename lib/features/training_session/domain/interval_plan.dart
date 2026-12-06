@@ -8,7 +8,6 @@ enum CardioModality {
   rowing,
   running,
   bike,
-  crossCountry,
   jumpRope,
 }
 

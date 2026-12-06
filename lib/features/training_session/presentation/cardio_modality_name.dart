@@ -8,7 +8,6 @@ String cardioModalityName(AppLocalizations l10n, CardioModality modality) {
     CardioModality.rowing => l10n.cardioRowing,
     CardioModality.running => l10n.cardioRunning,
     CardioModality.bike => l10n.cardioBike,
-    CardioModality.crossCountry => l10n.cardioCrossCountry,
     CardioModality.jumpRope => l10n.cardioJumpRope,
   };
 }

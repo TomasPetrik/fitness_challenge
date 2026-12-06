@@ -7,6 +7,7 @@ import 'package:fitness_challenge/features/backend/data/training_plan_sync.dart'
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_monitor_controller.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_monitor_state.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_profile.dart';
+import 'package:fitness_challenge/features/history/history_providers.dart';
 import 'package:fitness_challenge/features/history/domain/effort_span.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/standards/presentation/standards_text.dart';
@@ -23,7 +24,6 @@ import 'package:fitness_challenge/features/training_session/domain/emom_plan.dar
 import 'package:fitness_challenge/features/training_session/domain/interval_plan.dart';
 import 'package:fitness_challenge/features/training_session/domain/short_training.dart';
 import 'package:fitness_challenge/features/training_session/domain/strength_plan.dart';
-import 'package:fitness_challenge/features/training_session/presentation/cardio_modality_name.dart';
 import 'package:fitness_challenge/features/training_session/presentation/state/training_session_controller.dart';
 import 'package:fitness_challenge/features/training_session/presentation/state/training_session_state.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/cardio_setup_dialog.dart';
@@ -81,6 +81,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
         notifier.reset();
         ref.read(trainingSessionProvider.notifier).discard();
         notifier.setMode(AdvancedTimerMode.stopwatch);
+        setState(() => _screenReady = true);
         return;
       }
       final timer = ref.read(advancedTimerProvider);
@@ -168,33 +169,9 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
         child: TrainingEndScreen(
           training: finished.toSaved(),
           onBack: () => unawaited(_confirmLeave()),
+          onDelete: _deleteFinished,
           footer: _endFooter(finished),
         ),
-      );
-    }
-    if (widget.kind == TrainingKind.lightCardio || _showingZone2) {
-      if (widget.kind == TrainingKind.cardio && !_screenReady) {
-        return Scaffold(
-          extendBodyBehindAppBar: true,
-          backgroundColor: AppPalette.of(context).canvas,
-          appBar: GlassAppBar.page(
-            darkTitle: context.l10n.lightCardioSessionTitle.toUpperCase(),
-            lightTitle: context.l10n.lightCardioSessionTitle.toUpperCase(),
-            showCrest: false,
-            showProfile: false,
-            onBack: () => unawaited(_confirmLeave()),
-          ),
-        );
-      }
-      return _lightCardioScreen(
-        timer: timer,
-        heart: heart,
-        inProgress: inProgress,
-        zoneMinutes: _cardio?.zone.minutes,
-        modality: _cardio?.zone.modality,
-        onSettings: widget.kind == TrainingKind.cardio
-            ? () => unawaited(_reopenSetup())
-            : null,
       );
     }
     if (_sharesSessionScreen(widget.kind)) {
@@ -204,13 +181,17 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
         showCrest: false,
         showProfile: false,
         onBack: () => unawaited(_confirmLeave()),
-        actions: <Widget>[
-          IconButton(
-            tooltip: l10n.tabSettings,
-            onPressed: timer.canEdit ? () => unawaited(_reopenSetup()) : null,
-            icon: const Icon(Icons.settings),
-          ),
-        ],
+        actions: widget.kind == TrainingKind.lightCardio
+            ? const <Widget>[]
+            : <Widget>[
+                IconButton(
+                  tooltip: l10n.tabSettings,
+                  onPressed: timer.canEdit
+                      ? () => unawaited(_reopenSetup())
+                      : null,
+                  icon: const Icon(Icons.settings),
+                ),
+              ],
       );
       if (!_screenReady) {
         return Scaffold(
@@ -656,6 +637,8 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
       work: interval.work,
       rest: interval.rest,
       rounds: interval.rounds,
+      sprint: setup.mode == CardioMode.sprint,
+      tempo: setup.mode == CardioMode.steady,
     );
   }
 
@@ -736,8 +719,9 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
       TrainingKind.silver ||
       TrainingKind.bronze ||
       TrainingKind.cardio ||
-      TrainingKind.strength => true,
-      TrainingKind.speedFit || TrainingKind.lightCardio => false,
+      TrainingKind.strength ||
+      TrainingKind.lightCardio => true,
+      TrainingKind.speedFit => false,
     };
   }
 
@@ -786,6 +770,32 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     }
     return timer.segment != TimerSegment.ready &&
         timer.segment != TimerSegment.finished;
+  }
+
+  Future<void> _deleteFinished() async {
+    final session = ref.read(trainingSessionProvider);
+    if (session is TrainingSessionFinished && !session.awaitingSaveChoice) {
+      final id = session.toSaved().id;
+      await ref.read(trainingHistoryRepositoryProvider).delete(id);
+      ref.invalidate(trainingHistoryProvider);
+      ref.invalidate(savedTrainingProvider(id));
+    }
+    if (!mounted) {
+      return;
+    }
+    ref.read(advancedTimerProvider.notifier).reset();
+    ref.read(trainingSessionProvider.notifier).discard();
+    setState(() => _allowLeave = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      if (context.canPop()) {
+        context.pop();
+      } else {
+        context.go('/');
+      }
+    });
   }
 
   Future<void> _confirmLeave() async {
@@ -886,146 +896,6 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     );
   }
 
-  Widget _lightCardioScreen({
-    required AdvancedTimer timer,
-    required HeartRateMonitorState heart,
-    required bool inProgress,
-    int? zoneMinutes,
-    CardioModality? modality,
-    VoidCallback? onSettings,
-  }) {
-    final l10n = context.l10n;
-    final palette = AppPalette.of(context);
-    final zones = ref.watch(heartRateZonesProvider);
-    final running = timer.running;
-    final live =
-        running ||
-        ref.watch(trainingSessionProvider) is TrainingSessionRecording;
-    final title = l10n.lightCardioSessionTitle.toUpperCase();
-    final actionColor = live ? palette.rest : palette.amber;
-    return _guardLeave(
-      inProgress: inProgress,
-      child: Scaffold(
-        extendBodyBehindAppBar: true,
-        backgroundColor: palette.canvas,
-        appBar: GlassAppBar.page(
-          darkTitle: title,
-          lightTitle: title,
-          showCrest: false,
-          showProfile: false,
-          onBack: () => unawaited(_confirmLeave()),
-          actions: onSettings == null
-              ? null
-              : <Widget>[
-                  IconButton(
-                    tooltip: l10n.tabSettings,
-                    onPressed: timer.canEdit ? onSettings : null,
-                    icon: const Icon(Icons.settings),
-                  ),
-                ],
-        ),
-        body: ListView(
-          padding: glassContentPadding(
-            context,
-            const EdgeInsets.fromLTRB(16, 8, 16, 16),
-          ),
-          children: <Widget>[
-            Center(
-              child: SessionTelemetryChip(
-                deviceName: heart is HeartRateMonitorLive
-                    ? heart.device.name
-                    : null,
-                onTap: heart is HeartRateMonitorLive
-                    ? null
-                    : () => context.push('/heart-rate/devices'),
-              ),
-            ),
-            const SizedBox(height: 16),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: palette.surfaceLow,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: palette.outlineVariant),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    if (modality != null) ...<Widget>[
-                      Text(
-                        cardioModalityName(l10n, modality).toUpperCase(),
-                        style: TextStyle(
-                          fontFamily: AppFonts.display,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.6,
-                          color: palette.rest,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                    ],
-                    if (zoneMinutes != null) ...<Widget>[
-                      Text(
-                        l10n.cardioMinutes(zoneMinutes),
-                        style: TextStyle(
-                          fontFamily: AppFonts.display,
-                          fontSize: 22,
-                          fontWeight: FontWeight.w600,
-                          color: palette.onSurface,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                    ],
-                    Text(
-                      l10n.lightCardioIntro,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: palette.onSurface,
-                        height: 1.4,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            SizedBox(
-              width: double.infinity,
-              height: 56,
-              child: FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: actionColor,
-                  foregroundColor: palette.onPhase(actionColor),
-                  textStyle: const TextStyle(
-                    fontFamily: AppFonts.display,
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.2,
-                  ),
-                ),
-                onPressed: live ? _stopSprint : _startSprint,
-                child: Text((live ? l10n.stop : l10n.start).toUpperCase()),
-              ),
-            ),
-            const SizedBox(height: 20),
-            WallClock(
-              active: timer.followsWallClock,
-              builder: (BuildContext context, DateTime now) {
-                return Text(
-                  _simpleClock(timer.shown(now)),
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.displayLarge,
-                );
-              },
-            ),
-            const SizedBox(height: 16),
-            SessionHeartCard(heart: heart, zones: zones, chartFrom: _openedAt),
-          ],
-        ),
-      ),
-    );
-  }
-
   void _startSprint() {
     final timer = ref.read(advancedTimerProvider);
     final notifier = ref.read(advancedTimerProvider.notifier);
@@ -1114,6 +984,8 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     final wanted = switch (widget.kind) {
       TrainingKind.emom => AdvancedTimerMode.emom,
       TrainingKind.strength => AdvancedTimerMode.strength,
+      TrainingKind.lightCardio => AdvancedTimerMode.stopwatch,
+      _ when _showingZone2 => AdvancedTimerMode.stopwatch,
       _ => AdvancedTimerMode.interval,
     };
     if (timer.canEdit && timer.mode != wanted) {
@@ -1285,16 +1157,6 @@ class _SprintButton extends StatelessWidget {
       ),
     );
   }
-}
-
-String _simpleClock(Duration duration) {
-  final hours = duration.inHours;
-  final minutes = duration.inMinutes.remainder(60).toString().padLeft(2, '0');
-  final seconds = duration.inSeconds.remainder(60).toString().padLeft(2, '0');
-  if (hours > 0) {
-    return '$hours:$minutes:$seconds';
-  }
-  return '$minutes:$seconds';
 }
 
 String _sprintClock(Duration duration) {

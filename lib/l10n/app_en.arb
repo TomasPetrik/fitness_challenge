@@ -62,9 +62,9 @@
   "speedFitSpec": "3 exercises · 10 reps",
   "intervalTraining": "Interval training",
   "conditioning": "Conditioning",
-  "cardioDetail": "Sprint intervals, 30-minute intervals, or easy zone 2.",
-  "cardioSpec": "15 min · 30 min · zone 2",
-  "cardioModes": "Sprint · 30 min · Zone 2",
+  "cardioDetail": "Sprint intervals at 100% intensity and tempo intervals at 70–80% intensity, or an easy heart-rate zone 2.",
+  "cardioSpec": "10 s · 70–80% · zone 2",
+  "cardioModes": "Sprint / Tempo / Light",
   "lightCardioMode": "Zone 2",
   "lightCardioDetail": "Recovery in heart-rate zone 2. No progress target.",
   "lightCardioSpec": "30–60 min · zone 2",
@@ -555,6 +555,10 @@
   "stdBronzeSitBody": "Knees and hips stay at 90°. Sit up and touch the feet with both hands.",
   "stdBronzeSwingTitle": "Kettlebell swing",
   "stdBronzeSwingBody": "Swing the kettlebell from between the legs to a full raise overhead.",
+  "stdStrengthChinDial": "Weighted\npull-ups",
+  "stdStrengthDipDial": "Weighted\ndips",
+  "stdStrengthDeadliftDial": "Deadlift",
+  "stdStrengthSquatDial": "Barbell\nsquat",
   "stdStrengthChinTitle": "Weighted pull-ups",
   "stdStrengthChinBody": "A pronated pull-up with added weight. Start from a full hang and pull until the chin clears the bar.",
   "stdStrengthDipTitle": "Weighted dips",
@@ -719,7 +723,6 @@
   "cardioRowing": "Rowing",
   "cardioRunning": "Running",
   "cardioBike": "Bike",
-  "cardioCrossCountry": "Cross-country skiing",
   "cardioJumpRope": "Jump rope",
   "units": "Units",
   "metric": "Metric",
@@ -942,7 +945,7 @@
   "cardioSetupTitle": "Set up cardio",
   "cardioSetupType": "Type",
   "cardioSprint": "Sprint",
-  "cardioSteady": "30 min",
+  "cardioSteady": "Tempo",
   "cardioZoneTab": "Zone 2",
   "cardioWindow": "Window",
   "cardioEvery": "Every",
@@ -967,9 +970,29 @@
       "rounds": {"type": "int"}
     }
   },
-  "cardioSprintHint": "Start easy. The 10 s sprint comes at the end of the window. The window runs from 3:00 down to 2:00, about 15 min.",
-  "cardioSteadyHint": "Start easy. 15–30 s at 80–90% comes at the end of each window, every 1:30 to 3:00. About 30 min.",
+  "cardioEasyPace": "Easy pace",
+  "cardioEasyMark": "{time} easy",
+  "@cardioEasyMark": {
+    "placeholders": {
+      "time": {"type": "String"}
+    }
+  },
+  "cardioSprintMark": "10 s\nsprint",
+  "cardioSprintLap": "{seconds}s sprint",
+  "@cardioSprintLap": {
+    "placeholders": {
+      "seconds": {"type": "int"}
+    }
+  },
+  "cardioTempoLap": "{seconds}s hard",
+  "@cardioTempoLap": {
+    "placeholders": {
+      "seconds": {"type": "int"}
+    }
+  },
+  "cardioSprintHint": "Start easy. The 5-10 s sprint comes at the end of the window. The window runs from 3:00 down to 1:00. You choose how many laps.",
+  "cardioSteadyHint": "Start easy. 15–30 s at 70–80% comes at the end of each window, every 1:30 to 3:00. About 30 min.",
   "cardioZoneHint": "30–60 min in heart-rate zone 2. Recovery, with no progress target.",
   "cardioSprintSession": "Sprint intervals",
-  "cardioSteadySession": "30 min intervals"
+  "cardioSteadySession": "Tempo 70–80%"
 }
