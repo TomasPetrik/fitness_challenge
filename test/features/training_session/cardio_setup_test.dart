@@ -113,37 +113,38 @@ void main() {
     expect(find.text('ŠPRINT'), findsOneWidget);
     expect(find.text('TEMPO'), findsOneWidget);
     expect(find.text('2. ZÓNA'), findsOneWidget);
-    expect(find.text('02:50 ľahko'), findsOneWidget);
-    expect(find.text('10s sprint'), findsOneWidget);
-    expect(find.text('5×'), findsOneWidget);
+    expect(find.text('02:50'), findsOneWidget);
+    expect(find.text('10'), findsOneWidget);
+    expect(find.text('s'), findsOneWidget);
+    expect(find.text('5'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('window-decrease')));
     await tester.pump();
     expect(find.text('13:45'), findsOneWidget);
-    expect(find.text('02:35 ľahko'), findsOneWidget);
+    expect(find.text('02:35'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('rounds-increase')));
     await tester.pump();
-    expect(find.text('6×'), findsOneWidget);
+    expect(find.text('6'), findsOneWidget);
     expect(find.text('16:30'), findsOneWidget);
 
     await tester.tap(find.text('TEMPO'));
     await tester.pump();
     expect(find.text('30:00'), findsOneWidget);
     expect(tester.getSize(find.byType(Dialog)).height, height);
-    expect(find.text('02:45 ľahko'), findsOneWidget);
-    expect(find.text('15s hard'), findsOneWidget);
-    expect(find.text('10×'), findsOneWidget);
+    expect(find.text('02:45'), findsOneWidget);
+    expect(find.text('15'), findsOneWidget);
+    expect(find.text('s'), findsOneWidget);
+    expect(find.text('10'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('steady-rounds-increase')));
     await tester.pump();
     expect(find.text('33:00'), findsOneWidget);
-    expect(find.text('11×'), findsOneWidget);
+    expect(find.text('11'), findsOneWidget);
 
     await tester.tap(find.text('2. ZÓNA'));
     await tester.pump();
-    expect(find.text('45:00'), findsOneWidget);
-    expect(find.text('45:00 ľahko'), findsOneWidget);
+    expect(find.text('45:00'), findsNWidgets(2));
     expect(tester.getSize(find.byType(Dialog)).height, height);
     expect(find.textContaining('druhej srdcovej zóne'), findsOneWidget);
 

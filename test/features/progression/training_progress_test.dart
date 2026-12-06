@@ -119,6 +119,27 @@ void main() {
     expect(chart.series.single.points.single.value, 45);
   });
 
+  test('emom volume adds the repetitions of each minute', () {
+    final TrainingProgress progress = trainingProgress(<SavedTraining>[
+      _session(
+        id: 'emom-minutes',
+        kind: TrainingKind.emom,
+        minutes: 12,
+        emomCounts: const <int>[4, 3],
+        exerciseMoves: const <String>['goldChin', 'goldDips'],
+        exerciseSetReps: const <List<int?>>[
+          <int?>[10, 10, 10, 8],
+          <int?>[6, 6, 5],
+        ],
+      ),
+    ]);
+
+    final ProgressChart chart = progress.groups.single.charts.single;
+    expect(chart.measure, ProgressMeasure.emomVolume);
+    expect(chart.series[0].points.single.value, 38);
+    expect(chart.series[1].points.single.value, 17);
+  });
+
   test('emom volume is repetitions times the minutes of that exercise', () {
     final TrainingProgress progress = trainingProgress(<SavedTraining>[
       _session(
@@ -397,6 +418,7 @@ SavedTraining _session({
   required TrainingKind kind,
   required int minutes,
   List<int?> exerciseReps = const <int?>[],
+  List<List<int?>> exerciseSetReps = const <List<int?>>[],
   List<int> emomCounts = const <int>[],
   List<String> exerciseMoves = const <String>[],
 }) {
@@ -408,6 +430,7 @@ SavedTraining _session({
     samples: const <HeartRateMeasurement>[],
     kind: kind,
     exerciseReps: exerciseReps,
+    exerciseSetReps: exerciseSetReps,
     emomCounts: emomCounts,
     exerciseMoves: exerciseMoves,
   );

@@ -36,6 +36,7 @@ class EmomSessionView extends ConsumerWidget {
     this.strengthPlan,
     this.cardioModality,
     this.kind = TrainingKind.emom,
+    this.target,
     required this.heart,
     required this.onStartOrPause,
     required this.onReset,
@@ -50,6 +51,9 @@ class EmomSessionView extends ConsumerWidget {
   final StrengthPlan? strengthPlan;
   final CardioModality? cardioModality;
   final TrainingKind kind;
+
+  /// Time the athlete set for light cardio. Shown beside the ring.
+  final Duration? target;
   final HeartRateMonitorState heart;
   final VoidCallback onStartOrPause;
   final VoidCallback onReset;
@@ -79,6 +83,7 @@ class EmomSessionView extends ConsumerWidget {
                       plan: plan,
                       strengthPlan: strengthPlan,
                       kind: kind,
+                      target: target,
                       heart: heart,
                       chartFrom: chartFrom,
                       onStartOrPause: onStartOrPause,
@@ -91,6 +96,7 @@ class EmomSessionView extends ConsumerWidget {
                       strengthPlan: strengthPlan,
                       cardioModality: cardioModality,
                       kind: kind,
+                      target: target,
                       heart: heart,
                       chartFrom: chartFrom,
                       onStartOrPause: onStartOrPause,
@@ -112,6 +118,7 @@ class _WorkPhase extends ConsumerWidget {
     required this.strengthPlan,
     required this.cardioModality,
     required this.kind,
+    required this.target,
     required this.heart,
     required this.chartFrom,
     required this.onStartOrPause,
@@ -124,6 +131,7 @@ class _WorkPhase extends ConsumerWidget {
   final StrengthPlan? strengthPlan;
   final CardioModality? cardioModality;
   final TrainingKind kind;
+  final Duration? target;
   final HeartRateMonitorState heart;
   final DateTime chartFrom;
   final VoidCallback onStartOrPause;
@@ -179,9 +187,7 @@ class _WorkPhase extends ConsumerWidget {
             plan,
             emomFallback: AppPalette.of(context).amber,
           ),
-          mark: kind == TrainingKind.lightCardio
-              ? null
-              : _SessionMark(timer: timer, kind: kind),
+          mark: _dialMark(timer, kind, target),
         ),
         const SizedBox(height: 16),
         SessionHeartCard(heart: heart, zones: zones, chartFrom: chartFrom),
@@ -201,17 +207,21 @@ List<_DialLine> _workLines(
   final l10n = context.l10n;
   final accent = _timerPhaseColor(AppPalette.of(context), timer);
   final large = kind == TrainingKind.strength || kind == TrainingKind.cardio;
+  final standard =
+      kind == TrainingKind.gold ||
+      kind == TrainingKind.silver ||
+      kind == TrainingKind.bronze;
   return switch (timer.segment) {
     TimerSegment.intro => <_DialLine>[
-      _DialLine(l10n.preparation.toUpperCase(), accent, large: large),
+      _DialLine(l10n.preparation.toUpperCase(), accent, large: true),
     ],
     TimerSegment.finished => <_DialLine>[
       _DialLine(l10n.phaseFinished.toUpperCase(), accent, large: large),
     ],
-    _ when timer.sprintCues => <_DialLine>[
+    _ when kind == TrainingKind.cardio && timer.sprintCues => <_DialLine>[
       _DialLine(l10n.cardioSprint.toUpperCase(), accent, large: true),
     ],
-    _ when timer.tempoCues => <_DialLine>[
+    _ when kind == TrainingKind.cardio && timer.tempoCues => <_DialLine>[
       _DialLine(l10n.cardioSteady.toUpperCase(), accent, large: true),
     ],
     _ when kind == TrainingKind.lightCardio => <_DialLine>[
@@ -221,9 +231,10 @@ List<_DialLine> _workLines(
       _DialLine(
         _activeLine(context, timer, plan, strengthPlan, cardioModality, kind),
         accent,
-        large: large,
+        large: true,
       ),
-      _DialLine(_roundLine(context, timer, kind), accent, large: large),
+      if (!standard)
+        _DialLine(_roundLine(context, timer, kind), accent, large: large),
     ],
   };
 }
@@ -231,7 +242,7 @@ List<_DialLine> _workLines(
 /// Active work is red, rest and easy pace are green, the opening countdown
 /// is orange. The clock digits stay on their own color.
 Color _timerPhaseColor(AppPalette palette, AdvancedTimer timer) {
-  if (timer.cardioCooldown) {
+  if (timer.cardioCooldown || timer.standardCooldown) {
     return palette.zone2;
   }
   if (timer.segment == TimerSegment.intro) {
@@ -427,6 +438,7 @@ class _RestPhase extends ConsumerWidget {
     required this.plan,
     required this.strengthPlan,
     required this.kind,
+    required this.target,
     required this.heart,
     required this.chartFrom,
     required this.onStartOrPause,
@@ -438,6 +450,7 @@ class _RestPhase extends ConsumerWidget {
   final EmomPlan? plan;
   final StrengthPlan? strengthPlan;
   final TrainingKind kind;
+  final Duration? target;
   final HeartRateMonitorState heart;
   final DateTime chartFrom;
   final VoidCallback onStartOrPause;
@@ -532,23 +545,27 @@ class _RestPhase extends ConsumerWidget {
                     large: true,
                   ),
                 ]
+              : kind == TrainingKind.gold ||
+                    kind == TrainingKind.silver ||
+                    kind == TrainingKind.bronze
+              ? <_DialLine>[
+                  _DialLine(
+                    timer.standardCooldown
+                        ? l10n.strengthCooldown.toUpperCase()
+                        : l10n.rest.toUpperCase(),
+                    phaseInk,
+                    large: true,
+                  ),
+                ]
               : <_DialLine>[
                   _DialLine(
                     l10n.restPhase.toUpperCase(),
                     phaseInk,
-                    large: kind == TrainingKind.cardio,
+                    large: true,
                   ),
-                  _DialLine(
-                    pause.toUpperCase(),
-                    phaseInk,
-                    large: kind == TrainingKind.cardio,
-                  ),
+                  _DialLine(pause.toUpperCase(), phaseInk, large: true),
                   if (prepare != null)
-                    _DialLine(
-                      prepare.toUpperCase(),
-                      phaseInk,
-                      large: kind == TrainingKind.cardio,
-                    ),
+                    _DialLine(prepare.toUpperCase(), phaseInk, large: true),
                 ],
           running: timer.running,
           idleLabel: context.l10n.continueLabel.toUpperCase(),
@@ -570,14 +587,53 @@ class _RestPhase extends ConsumerWidget {
             plan,
             emomFallback: phaseInk,
           ),
-          mark: kind == TrainingKind.lightCardio
-              ? null
-              : _SessionMark(timer: timer, kind: kind),
+          mark: _dialMark(timer, kind, target),
         ),
         const SizedBox(height: 16),
         SessionHeartCard(heart: heart, zones: zones, chartFrom: chartFrom),
         const SizedBox(height: 12),
         const _CoachCue(),
+      ],
+    );
+  }
+}
+
+Widget? _dialMark(AdvancedTimer timer, TrainingKind kind, Duration? target) {
+  if (kind == TrainingKind.lightCardio) {
+    if (target == null || target <= Duration.zero) {
+      return null;
+    }
+    return _TargetMark(duration: target);
+  }
+  return _SessionMark(timer: timer, kind: kind);
+}
+
+/// Chosen light-cardio length, top right of the ring.
+class _TargetMark extends StatelessWidget {
+  const _TargetMark({required this.duration});
+
+  final Duration duration;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
+    final numberColor = palette.brightness == Brightness.dark
+        ? const Color(0xFFFFFFFF)
+        : palette.onSurface;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: <Widget>[
+        Text(
+          context.l10n.durationLabel.toUpperCase(),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: _captionStyle,
+        ),
+        Text(
+          _minuteClock(duration),
+          maxLines: 1,
+          style: _bpmStyle.copyWith(color: numberColor),
+        ),
       ],
     );
   }
@@ -783,14 +839,10 @@ class _PhaseDialState extends State<_PhaseDial>
                       if (widget.showClock || index > 0)
                         SizedBox(height: widget.lines[index].large ? 8 : 2),
                       if (widget.lines[index].large)
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            widget.lines[index].text,
-                            textAlign: TextAlign.center,
-                            softWrap: false,
-                            style: _nextLiftStyle(widget.lines[index].color),
-                          ),
+                        _InsideRingText(
+                          text: widget.lines[index].text,
+                          style: _nextLiftStyle(widget.lines[index].color),
+                          ring: size,
                         )
                       else
                         FittedBox(
@@ -1457,6 +1509,71 @@ TextStyle _nextLiftStyle(Color color) {
     fontVariations: const <FontVariation>[FontVariation('wght', 700)],
     color: color,
   );
+}
+
+/// A large dial label. It stays one line while it fits the circle, and wraps
+/// once a line would meet the ring.
+class _InsideRingText extends StatelessWidget {
+  const _InsideRingText({
+    required this.text,
+    required this.style,
+    required this.ring,
+  });
+
+  final String text;
+  final TextStyle style;
+  final double ring;
+
+  @override
+  Widget build(BuildContext context) {
+    final limit = _ringChord(ring);
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final room = math.min(limit, constraints.maxWidth);
+        final direction = Directionality.of(context);
+        final full = TextPainter(
+          text: TextSpan(text: text, style: style),
+          textDirection: direction,
+          maxLines: 1,
+        )..layout();
+        var longest = 0.0;
+        for (final word in text.split(RegExp(r'[\s\n]+'))) {
+          if (word.isEmpty) {
+            continue;
+          }
+          final painter = TextPainter(
+            text: TextSpan(text: word, style: style),
+            textDirection: direction,
+            maxLines: 1,
+          )..layout();
+          longest = math.max(longest, painter.width);
+          painter.dispose();
+        }
+        final fits = !text.contains('\n') && full.width <= room;
+        full.dispose();
+        final wrapWidth = fits ? room : math.max(longest, room);
+        return SizedBox(
+          width: room,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: SizedBox(
+              width: wrapWidth,
+              child: Text(text, textAlign: TextAlign.center, style: style),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Width inside the ring where the name sits, under the clock.
+double _ringChord(double ring) {
+  final radius = math.max(ring / 2 - 18, 28.0);
+  const fromCenter = 72.0;
+  final distance = math.min(fromCenter, radius - 12);
+  final half = math.sqrt(radius * radius - distance * distance);
+  return math.max(half * 2, 72);
 }
 
 TextStyle _dialTitleStyle(Color color) {

@@ -216,6 +216,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
                 ? _activeModality
                 : null,
             kind: _savedKind,
+            target: _showingZone2 ? _cardio?.zone.length : null,
             heart: heart,
             onStartOrPause: _startOrPause,
             onReset: () => unawaited(_confirmReset(context)),
@@ -710,6 +711,11 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     notifier.setWork(plan.work);
     notifier.setRest(plan.rest);
     notifier.setRounds(plan.rounds);
+    notifier.setEffortCooldown(
+      widget.kind == TrainingKind.gold ||
+          widget.kind == TrainingKind.silver ||
+          widget.kind == TrainingKind.bronze,
+    );
   }
 
   bool _sharesSessionScreen(TrainingKind kind) {
@@ -729,6 +735,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     notifier.reset();
     ref.read(trainingSessionProvider.notifier).discard();
     notifier.setMode(AdvancedTimerMode.interval);
+    notifier.clearCardioMarks();
     _applyInterval(notifier, IntervalPlan.defaults(widget.kind));
   }
 
@@ -886,12 +893,22 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     if (finished.exerciseCount <= 0) {
       return null;
     }
+    final EmomPlan? plan = _emomPlan;
     return ExerciseRepsForm(
       exerciseCount: finished.exerciseCount,
-      onSave: (List<int?> reps) {
+      rounds: finished.emomCounts,
+      labels: <String>[
+        for (var index = 0; index < finished.exerciseCount; index++)
+          plan != null && index < plan.slots.length
+              ? standardMoveTitle(context.l10n, plan.slots[index].move)
+              : '',
+      ],
+      initialReps: finished.exerciseReps,
+      initialSetReps: finished.exerciseSetReps,
+      onSave: (List<List<int?>> minutes) {
         return ref
             .read(trainingSessionProvider.notifier)
-            .saveExerciseReps(reps);
+            .saveExerciseReps(minutes);
       },
     );
   }
@@ -902,7 +919,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     if (timer.canEdit && timer.mode != AdvancedTimerMode.stopwatch) {
       notifier.setMode(AdvancedTimerMode.stopwatch);
     }
-    notifier.start(immediate: true);
+    notifier.start(immediate: true, countIn: false);
     if (ref.read(trainingSessionProvider) is! TrainingSessionRecording) {
       ref.read(trainingSessionProvider.notifier).start();
     }
@@ -942,7 +959,10 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
   }
 
   Future<void> _applyShortChoice() async {
-    final decision = _shortChoice ??= showShortTrainingSaveDialog(context);
+    final decision = _shortChoice ??= showShortTrainingSaveDialog(
+      context,
+      speedFit: widget.kind == TrainingKind.speedFit,
+    );
     final save = await decision;
     if (!mounted || _shortChoiceApplied) {
       return;

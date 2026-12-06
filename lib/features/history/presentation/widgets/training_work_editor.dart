@@ -1,3 +1,4 @@
+import 'package:fitness_challenge/features/history/domain/emom_reps.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/history/history_providers.dart';
@@ -50,14 +51,17 @@ class _TrainingWorkEditorState extends ConsumerState<TrainingWorkEditor> {
     if (count == 0) {
       return const SizedBox.shrink();
     }
-    if (training.hasExerciseReps && !_editing) {
+    if ((training.hasExerciseReps || training.hasExerciseSetReps) &&
+        !_editing) {
       return _editButton(context.l10n.historyEditRepetitions);
     }
     return ExerciseRepsForm(
       exerciseCount: count,
+      rounds: _emomRounds(training, plan, count),
       labels: _emomLabels(context, training, plan, count),
       initialReps: training.exerciseReps,
-      onSave: (List<int?> reps) => _saveReps(training, plan, reps),
+      initialSetReps: training.exerciseSetReps,
+      onSave: (List<List<int?>> minutes) => _saveReps(training, plan, minutes),
     );
   }
 
@@ -98,18 +102,20 @@ class _TrainingWorkEditorState extends ConsumerState<TrainingWorkEditor> {
   Future<void> _saveReps(
     SavedTraining training,
     EmomPlan? plan,
-    List<int?> reps,
+    List<List<int?>> minutes,
   ) async {
-    final counts = training.hasEmomCounts
+    final int count = minutes.length;
+    final List<int> counts = training.hasEmomCounts
         ? training.emomCounts
-        : plan != null && plan.counts.length == reps.length
+        : plan != null && plan.counts.length == count
         ? plan.counts
         : training.emomCounts;
     await _persist(
       training.withLoggedWork(
-        exerciseReps: reps,
-        exerciseMoves: _emomMoveNames(training, plan, reps.length),
-        emomCounts: counts.length == reps.length ? counts : training.emomCounts,
+        exerciseReps: sharedEmomReps(minutes),
+        exerciseSetReps: minutes,
+        exerciseMoves: _emomMoveNames(training, plan, count),
+        emomCounts: counts.length == count ? counts : training.emomCounts,
       ),
     );
     _closeEditor();
@@ -148,6 +154,29 @@ class _TrainingWorkEditorState extends ConsumerState<TrainingWorkEditor> {
     ref.invalidate(savedTrainingProvider(training.id));
     ref.invalidate(trainingHistoryProvider);
   }
+}
+
+List<int> _emomRounds(SavedTraining training, EmomPlan? plan, int count) {
+  final List<int> counts = training.hasEmomCounts
+      ? training.emomCounts
+      : plan != null && plan.counts.length == count
+      ? plan.counts
+      : const <int>[];
+  return <int>[
+    for (var index = 0; index < count; index++)
+      _roundCount(training, counts, index),
+  ];
+}
+
+int _roundCount(SavedTraining training, List<int> counts, int index) {
+  if (index < counts.length && counts[index] > 0) {
+    return counts[index];
+  }
+  if (index < training.exerciseSetReps.length &&
+      training.exerciseSetReps[index].isNotEmpty) {
+    return training.exerciseSetReps[index].length;
+  }
+  return 1;
 }
 
 int _emomCount(SavedTraining training, EmomPlan? plan) {

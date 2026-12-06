@@ -1080,6 +1080,12 @@ abstract class AppLocalizations {
   /// **'This training lasted less than 2 minutes.'**
   String get shortTrainingSaveBody;
 
+  /// No description provided for @shortTrainingSaveBodySpeedFit.
+  ///
+  /// In en, this message translates to:
+  /// **'This training lasted less than 30 seconds.'**
+  String get shortTrainingSaveBodySpeedFit;
+
   /// No description provided for @shortTrainingSave.
   ///
   /// In en, this message translates to:
@@ -1215,7 +1221,7 @@ abstract class AppLocalizations {
   /// No description provided for @repetitionsHint.
   ///
   /// In en, this message translates to:
-  /// **'Write how many repetitions you managed in one minute of each exercise.'**
+  /// **'Write the repetitions of each minute. The first minute fills the rest until you change one.'**
   String get repetitionsHint;
 
   /// No description provided for @exerciseNumber.
@@ -1245,7 +1251,7 @@ abstract class AppLocalizations {
   /// No description provided for @emomRoundOf.
   ///
   /// In en, this message translates to:
-  /// **'EMOM {current} of {total}'**
+  /// **'{current} / {total}'**
   String emomRoundOf(int current, int total);
 
   /// No description provided for @roundOf.

@@ -174,6 +174,35 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('an emom detail adds the repetitions of each minute', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(
+        SavedTraining(
+          id: 'emom-minutes',
+          startedAt: started,
+          endedAt: started.add(const Duration(minutes: 8)),
+          samples: const [],
+          kind: TrainingKind.emom,
+          exerciseSetReps: const <List<int?>>[
+            <int?>[10, 10, 8],
+          ],
+          emomCounts: const <int>[3],
+          exerciseMoves: const <String>['goldChin'],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('28'), findsNWidgets(2));
+    expect(find.text('10'), findsNWidgets(2));
+    expect(find.text('8'), findsOneWidget);
+    expect(find.text('Chin-ups'), findsOneWidget);
+    expect(find.text('CHIN-UPS'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('volume lays the previous EMOM under the current curve', (
     WidgetTester tester,
   ) async {

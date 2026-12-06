@@ -129,6 +129,10 @@ class AdvancedTimerController extends Notifier<AdvancedTimer>
         previous.rounds != next.rounds ||
         previous.restAfterLast != next.restAfterLast ||
         previous.restFirst != next.restFirst ||
+        previous.sprintCues != next.sprintCues ||
+        previous.tempoCues != next.tempoCues ||
+        previous.cooldown != next.cooldown ||
+        previous.effortCooldown != next.effortCooldown ||
         previous.exerciseCount != next.exerciseCount ||
         previous.emomsPerExercise != next.emomsPerExercise ||
         !_sameCounts(previous.emomCounts, next.emomCounts) ||
@@ -167,6 +171,13 @@ class AdvancedTimerController extends Notifier<AdvancedTimer>
 
   void setRounds(int rounds) {
     state = state.changeRounds(rounds);
+  }
+
+  void setEffortCooldown(bool enabled) {
+    if (!state.canEdit || state.effortCooldown == enabled) {
+      return;
+    }
+    state = state.copyWith(effortCooldown: enabled);
   }
 
   void setLead(int seconds) {
@@ -227,6 +238,10 @@ class AdvancedTimerController extends Notifier<AdvancedTimer>
     );
   }
 
+  void clearCardioMarks() {
+    state = state.withoutCardioMarks();
+  }
+
   void applyPreset({required Duration work, required Duration rest}) {
     state = state.applyPreset(work: work, rest: rest);
   }
@@ -255,16 +270,16 @@ class AdvancedTimerController extends Notifier<AdvancedTimer>
     _publishCues();
   }
 
-  void start({bool immediate = false}) {
+  void start({bool immediate = false, bool countIn = true}) {
     final token = ++_startToken;
     if (immediate) {
-      _begin(token);
+      _begin(token, countIn: countIn);
       return;
     }
-    unawaited(_startWhenReady(token));
+    unawaited(_startWhenReady(token, countIn: countIn));
   }
 
-  Future<void> _startWhenReady(int token) async {
+  Future<void> _startWhenReady(int token, {required bool countIn}) async {
     if (state.sound) {
       try {
         await _voice.prepare();
@@ -274,7 +289,7 @@ class AdvancedTimerController extends Notifier<AdvancedTimer>
         // The countdown still starts when the clips cannot load.
       }
     }
-    _begin(token);
+    _begin(token, countIn: countIn);
   }
 
   /// Stretches closed since the last [reset].
@@ -289,11 +304,11 @@ class AdvancedTimerController extends Notifier<AdvancedTimer>
     _effortPieces.addAll(step.pieces);
   }
 
-  void _begin(int token) {
+  void _begin(int token, {required bool countIn}) {
     if (!ref.mounted || token != _startToken || state.running) {
       return;
     }
-    final step = state.start(DateTime.now());
+    final step = state.start(DateTime.now(), countIn: countIn);
     _keepPieces(step);
     state = step.timer;
     _speak(step.phrases);

@@ -1,3 +1,4 @@
+import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/training_session/domain/short_training.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/short_training_save_dialog.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
@@ -11,6 +12,20 @@ void main() {
       isTrue,
     );
     expect(trainingNeedsSaveChoice(const Duration(minutes: 2)), isFalse);
+    expect(
+      trainingNeedsSaveChoice(
+        const Duration(seconds: 29),
+        kind: TrainingKind.speedFit,
+      ),
+      isTrue,
+    );
+    expect(
+      trainingNeedsSaveChoice(
+        const Duration(seconds: 30),
+        kind: TrainingKind.speedFit,
+      ),
+      isFalse,
+    );
   });
 
   testWidgets('save and delete are the two choices', (

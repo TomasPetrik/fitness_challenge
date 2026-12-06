@@ -24,8 +24,8 @@ final class SavedTraining {
   final DateTime endedAt;
   final List<HeartRateMeasurement> samples;
 
-  /// Repetitions for each EMOM exercise, in exercise order.
-  /// A null entry means that exercise was left blank.
+  /// One repetition count per EMOM exercise, when every minute of that
+  /// exercise was the same. A null entry was left blank or the minutes differ.
   final List<int?> exerciseReps;
 
   /// Weight written for each strength lift, in exercise order.
@@ -33,7 +33,8 @@ final class SavedTraining {
   final List<String> exerciseWeights;
 
   /// Repetitions in each set, one row per strength lift.
-  /// A null entry means that set was left blank.
+  /// For EMOM, one row per exercise and one value per minute.
+  /// A null entry means that set or minute was left blank.
   final List<List<int?>> exerciseSetReps;
 
   /// EMOM minutes of each exercise, in the same order as [exerciseReps].

@@ -34,6 +34,7 @@ final class AdvancedTimer {
     this.sprintCues = false,
     this.tempoCues = false,
     this.cooldown = false,
+    this.effortCooldown = false,
     this.exerciseCount = 1,
     this.emomsPerExercise = defaultEmomsPerExercise,
     this.emomCounts = const <int>[],
@@ -107,6 +108,10 @@ final class AdvancedTimer {
 
   /// The minute after the last sprint or tempo effort. The round stays put.
   final bool cooldown;
+
+  /// Gold, silver, and bronze keep one more rest after the last effort,
+  /// as long as the rests between exercises, so the pulse drop is recorded.
+  final bool effortCooldown;
   final int exerciseCount;
   final int emomsPerExercise;
 
@@ -188,6 +193,9 @@ final class AdvancedTimer {
     if (sprintCues || tempoCues) {
       return intervals + cardioCooldownLength;
     }
+    if (effortCooldown) {
+      return intervals + rest;
+    }
     return intervals;
   }
 
@@ -208,6 +216,14 @@ final class AdvancedTimer {
   /// The minute after the last sprint or tempo effort.
   bool get cardioCooldown =>
       cooldown && segment == TimerSegment.rest && (sprintCues || tempoCues);
+
+  /// The minute after the last gold, silver, or bronze effort.
+  bool get standardCooldown =>
+      cooldown &&
+      effortCooldown &&
+      segment == TimerSegment.rest &&
+      !sprintCues &&
+      !tempoCues;
 
   /// Share of [sessionLength] already spent. The opening countdown stays at 0.
   double sessionProgress(DateTime now) {
@@ -267,6 +283,9 @@ final class AdvancedTimer {
         if (cardioCooldown) {
           return cardioCooldownLength;
         }
+        if (standardCooldown) {
+          return rest;
+        }
         if (mode == AdvancedTimerMode.emom) {
           return exerciseBreak;
         }
@@ -299,11 +318,18 @@ final class AdvancedTimer {
       microseconds: (work.inMicroseconds + rest.inMicroseconds) * (round - 1),
     );
     final remaining = display(now);
-    if (cardioCooldown) {
+    if (cardioCooldown || standardCooldown) {
+      final rests = restFirst || restAfterLast
+          ? rounds
+          : rounds > 1
+          ? rounds - 1
+          : 0;
       final block = Duration(
-        microseconds: (work.inMicroseconds + rest.inMicroseconds) * rounds,
+        microseconds:
+            work.inMicroseconds * rounds + rest.inMicroseconds * rests,
       );
-      final into = cardioCooldownLength - remaining;
+      final cooldown = standardCooldown ? rest : cardioCooldownLength;
+      final into = cooldown - remaining;
       return block + (into.isNegative ? Duration.zero : into);
     }
     if (segment == TimerSegment.work) {
@@ -597,7 +623,7 @@ final class AdvancedTimer {
     );
   }
 
-  TimerStep start(DateTime now) {
+  TimerStep start(DateTime now, {bool countIn = true}) {
     if (running) {
       return TimerStep(this);
     }
@@ -608,7 +634,25 @@ final class AdvancedTimer {
       }
       if (segment == TimerSegment.work) {
         return TimerStep(
-          copyWith(running: true, runningSince: now, segment: TimerSegment.work),
+          copyWith(
+            running: true,
+            runningSince: now,
+            segment: TimerSegment.work,
+          ),
+        );
+      }
+      if (!countIn) {
+        return TimerStep(
+          copyWith(
+            running: true,
+            segment: TimerSegment.work,
+            round: 1,
+            runningSince: now,
+            elapsed: Duration.zero,
+            held: Duration.zero,
+            clearSegmentEndsAt: true,
+            spokenCues: const <String>[],
+          ),
         );
       }
       final lead = Duration(seconds: leadSeconds);
@@ -733,6 +777,22 @@ final class AdvancedTimer {
       sprintCues: sprint,
       tempoCues: tempo && !sprint,
       cooldown: false,
+      effortCooldown: false,
+    );
+  }
+
+  /// Drops the cardio-only interval marks. Gold, silver, and bronze share the
+  /// interval mode, so a previous sprint would otherwise stay on the dial.
+  AdvancedTimer withoutCardioMarks() {
+    if (!canEdit) {
+      return this;
+    }
+    return copyWith(
+      restFirst: false,
+      restAfterLast: false,
+      sprintCues: false,
+      tempoCues: false,
+      cooldown: false,
     );
   }
 
@@ -746,6 +806,7 @@ final class AdvancedTimer {
       restFirst: restFirst,
       sprintCues: sprintCues,
       tempoCues: tempoCues,
+      effortCooldown: effortCooldown,
       exerciseCount: exerciseCount,
       emomsPerExercise: emomsPerExercise,
       emomCounts: emomCounts,
@@ -905,6 +966,18 @@ final class AdvancedTimer {
       return copyWith(
         segment: TimerSegment.rest,
         round: round + 1,
+        held: rest,
+        segmentEndsAt: endedAt.add(rest),
+        spokenCues: const <String>[],
+      );
+    }
+    if (segment == TimerSegment.work &&
+        round >= rounds &&
+        effortCooldown &&
+        !cooldown) {
+      return copyWith(
+        segment: TimerSegment.rest,
+        cooldown: true,
         held: rest,
         segmentEndsAt: endedAt.add(rest),
         spokenCues: const <String>[],
@@ -1109,8 +1182,9 @@ final class AdvancedTimer {
       return _unspoken('intro-$second', _numberWord(second));
     }
     if (segment == TimerSegment.rest) {
-      if (cardioCooldown) {
-        if (second == cardioCooldownLength.inSeconds) {
+      if (cardioCooldown || standardCooldown) {
+        final span = standardCooldown ? rest : cardioCooldownLength;
+        if (second == span.inSeconds) {
           return _unspoken('cooldown', 'cooldown');
         }
         return const <_Cue>[];
@@ -1228,6 +1302,7 @@ final class AdvancedTimer {
     bool? sprintCues,
     bool? tempoCues,
     bool? cooldown,
+    bool? effortCooldown,
     int? exerciseCount,
     int? emomsPerExercise,
     List<int>? emomCounts,
@@ -1257,6 +1332,7 @@ final class AdvancedTimer {
       sprintCues: sprintCues ?? this.sprintCues,
       tempoCues: tempoCues ?? this.tempoCues,
       cooldown: cooldown ?? this.cooldown,
+      effortCooldown: effortCooldown ?? this.effortCooldown,
       exerciseCount: exerciseCount ?? this.exerciseCount,
       emomsPerExercise: emomsPerExercise ?? this.emomsPerExercise,
       emomCounts: emomCounts ?? this.emomCounts,

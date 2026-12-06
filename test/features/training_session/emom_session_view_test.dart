@@ -39,7 +39,7 @@ void main() {
     expect(find.text('PAUZA'), findsOneWidget);
     expect(find.text('STOP'), findsOneWidget);
     expect(find.textContaining('CVIK 2 Z 4'), findsOneWidget);
-    expect(find.textContaining('EMOM 7 Z 10'), findsOneWidget);
+    expect(find.text('7 / 10'), findsOneWidget);
     expect(find.text('PRACOVNÝ INTERVAL · MAXIMÁLNE ÚSILIE'), findsNothing);
     expect(find.text('FÁZA ODPOČINOK'), findsNothing);
     expect(find.text('AKTUÁLNY TEP'), findsNothing);
@@ -185,13 +185,167 @@ void main() {
 
     expect(find.text('1:24'), findsOneWidget);
     expect(find.text('ZHYBY NADHMATOM'), findsOneWidget);
-    expect(find.text('KOLO 1 Z 6'), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.text('ZHYBY NADHMATOM')).style?.fontSize,
+      30,
+    );
+    expect(find.text('ŠPRINT'), findsNothing);
+    expect(find.text('KOLO 1 Z 6'), findsNothing);
     expect(find.textContaining('EMOM'), findsNothing);
     expect(find.text('--'), findsOneWidget);
     expect(find.text('BPM'), findsOneWidget);
     expect(find.byIcon(Icons.favorite), findsOneWidget);
     expect(find.byType(ExerciseFigure), findsOneWidget);
     expect(find.byType(HeartRateChart), findsOneWidget);
+
+    await tester.pumpWidget(
+      _host(
+        kind: TrainingKind.gold,
+        timer: const AdvancedTimer(
+          mode: AdvancedTimerMode.interval,
+          rounds: 6,
+          round: 1,
+          segment: TimerSegment.work,
+          running: true,
+          sprintCues: true,
+          restFirst: true,
+          held: Duration(seconds: 84),
+        ),
+      ),
+    );
+    expect(find.text('ZHYBY NADHMATOM'), findsOneWidget);
+    expect(find.text('ŠPRINT'), findsNothing);
+
+    await tester.pumpWidget(
+      _host(
+        kind: TrainingKind.gold,
+        timer: const AdvancedTimer(
+          mode: AdvancedTimerMode.interval,
+          rounds: 6,
+          round: 2,
+          segment: TimerSegment.rest,
+          running: true,
+          held: Duration(seconds: 3),
+        ),
+      ),
+    );
+
+    expect(find.text('ODDYCH'), findsOneWidget);
+    expect(find.text('ODDYCH (REST)'), findsNothing);
+    expect(find.text('PAUZA PO CVIKU 2'), findsNothing);
+    expect(find.text('PRIPRAV SA NA CVIK 3'), findsNothing);
+
+    await tester.pumpWidget(
+      _host(
+        kind: TrainingKind.gold,
+        timer: const AdvancedTimer(
+          mode: AdvancedTimerMode.interval,
+          segment: TimerSegment.intro,
+          running: true,
+          held: Duration(seconds: 4),
+        ),
+      ),
+    );
+    expect(tester.widget<Text>(find.text('PRÍPRAVA')).style?.fontSize, 30);
+  });
+
+  testWidgets('a standard name stays inside the ring', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      _host(
+        kind: TrainingKind.silver,
+        timer: const AdvancedTimer(
+          mode: AdvancedTimerMode.interval,
+          rounds: 6,
+          round: 5,
+          segment: TimerSegment.work,
+          running: true,
+          held: Duration(seconds: 84),
+        ),
+      ),
+    );
+
+    final name = find.text('SED-ĽAH SO ZÁŤAŽOU');
+    final box = tester.renderObject<RenderBox>(name);
+    final painted = MatrixUtils.transformRect(
+      box.getTransformTo(null),
+      Offset.zero & box.size,
+    );
+    RenderBox? ring;
+    for (final element in find.byType(CustomPaint).evaluate()) {
+      final paint = element.renderObject! as RenderBox;
+      final side = paint.size.shortestSide;
+      if ((paint.size.width - paint.size.height).abs() < 1 &&
+          side > 80 &&
+          side < 500) {
+        ring = paint;
+        break;
+      }
+    }
+    expect(ring, isNotNull);
+    final ringRect = MatrixUtils.transformRect(
+      ring!.getTransformTo(null),
+      Offset.zero & ring.size,
+    );
+    expect(painted.left, greaterThan(ringRect.left + 10));
+    expect(painted.right, lessThan(ringRect.right - 10));
+    final style = tester.widget<Text>(name).style!;
+    final natural = TextPainter(
+      text: TextSpan(text: 'SED-ĽAH SO ZÁŤAŽOU', style: style),
+      textDirection: TextDirection.ltr,
+      maxLines: 1,
+    )..layout();
+    if (natural.width > painted.width + 1) {
+      expect(painted.height, greaterThan((style.fontSize ?? 30) * 1.5));
+    }
+    natural.dispose();
+  });
+
+  testWidgets('light cardio shows the chosen time beside the ring', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      _host(
+        kind: TrainingKind.lightCardio,
+        target: const Duration(minutes: 45),
+        timer: const AdvancedTimer(mode: AdvancedTimerMode.stopwatch),
+      ),
+    );
+
+    expect(find.text('TRVANIE'), findsOneWidget);
+    expect(find.text('45:00'), findsOneWidget);
+    final clock = tester.getCenter(find.text('0:00'));
+    final goal = tester.getCenter(find.text('45:00'));
+    expect(goal.dx, greaterThan(clock.dx));
+    expect(goal.dy, lessThan(clock.dy));
+    final goalStyle = tester.widget<Text>(find.text('45:00')).style;
+
+    await tester.pumpWidget(
+      _host(
+        kind: TrainingKind.cardio,
+        timer: const AdvancedTimer(
+          mode: AdvancedTimerMode.interval,
+          rounds: 2,
+          round: 1,
+          segment: TimerSegment.work,
+          running: true,
+        ),
+      ),
+    );
+
+    final round = tester.widget<Text>(find.text('1 / 2'));
+    expect(goalStyle?.fontSize, round.style?.fontSize);
   });
 
   testWidgets('cardio uses round labels on the same rest screen', (
@@ -330,6 +484,7 @@ Widget _host({
   required AdvancedTimer timer,
   TrainingKind kind = TrainingKind.emom,
   StrengthPlan? strengthPlan,
+  Duration? target,
   VoidCallback? onSkipRest,
 }) {
   return ProviderScope(
@@ -350,6 +505,7 @@ Widget _host({
             timer: timer,
             kind: kind,
             strengthPlan: strengthPlan,
+            target: target,
             heart: const HeartRateMonitorReady(),
             onStartOrPause: () {},
             onReset: () {},

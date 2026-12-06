@@ -227,7 +227,9 @@ HistoryApply applyHistory(HistoryChoice choice, HistoryPlan plan) {
         ...plan.phoneOnly,
         ...plan.accountOnly,
       ]);
-      final Set<String> mergedIds = <String>{for (final item in merged) item.id};
+      final Set<String> mergedIds = <String>{
+        for (final item in merged) item.id,
+      };
       return HistoryApply(
         keep: merged,
         dropLocalIds: <String>{
@@ -287,8 +289,21 @@ SavedTraining richerTraining(SavedTraining left, SavedTraining right) {
 int _richness(SavedTraining training) {
   return training.samples.length * 1000 +
       training.exerciseReps.length * 10 +
+      _filledSets(training) +
       training.exerciseWeights.length +
       training.effortSpans.length;
+}
+
+int _filledSets(SavedTraining training) {
+  var count = 0;
+  for (final List<int?> row in training.exerciseSetReps) {
+    for (final int? reps in row) {
+      if (reps != null) {
+        count += 1;
+      }
+    }
+  }
+  return count;
 }
 
 EntryDestination decideEntry({

@@ -4,9 +4,9 @@ import 'package:fitness_challenge/app/theme/protocol_mark.dart';
 import 'package:fitness_challenge/app/units/measurement_system.dart';
 import 'package:fitness_challenge/app/units/measurement_system_controller.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
+import 'package:fitness_challenge/features/training_session/presentation/widgets/set_rep_box.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Weight and the repetitions of every set, one card per lift.
@@ -136,22 +136,11 @@ class _ExerciseWeightsFormState extends ConsumerState<ExerciseWeightsForm> {
   }
 
   void _onSetChanged(int lift, int index) {
-    final fields = _reps[lift];
-    final source = _repSeed[lift];
-    if (source != -1 && (source == null || source == index)) {
-      final value = fields[index].text;
-      for (var i = 0; i < fields.length; i++) {
-        if (i != index && fields[i].text != value) {
-          fields[i].text = value;
-        }
-      }
-      _repSeed[lift] = value.isEmpty ? null : index;
-    } else {
-      _repSeed[lift] = -1;
-    }
-    if (fields.every((TextEditingController field) => field.text.isEmpty)) {
-      _repSeed[lift] = null;
-    }
+    _repSeed[lift] = applyRepSeed(
+      fields: _reps[lift],
+      index: index,
+      seed: _repSeed[lift],
+    );
     _dirty();
   }
 
@@ -201,10 +190,14 @@ class StrengthLiftSummary extends StatelessWidget {
           : Text(weight, style: _weightStyle(context)),
       sets: <Widget>[
         for (var index = 0; index < reps.length; index++)
-          _SetMark(
+          SetRepReadout(
             number: index + 1,
             reps: reps[index],
             mark: index == 0 ? context.l10n.setRepsMark : null,
+            barColor: protocolMarkColor(
+              TrainingKind.strength,
+              AppPalette.of(context),
+            ),
           ),
       ],
     );
@@ -256,10 +249,14 @@ class _LiftCard extends StatelessWidget {
       ),
       sets: <Widget>[
         for (var index = 0; index < reps.length; index++)
-          _RepField(
+          SetRepBox(
             number: index + 1,
             controller: reps[index],
             mark: index == 0 ? mark : null,
+            barColor: protocolMarkColor(
+              TrainingKind.strength,
+              AppPalette.of(context),
+            ),
             onChanged: () => onSetChanged(index),
           ),
       ],
@@ -324,194 +321,6 @@ class _LiftFrame extends StatelessWidget {
   }
 }
 
-class _RepField extends StatefulWidget {
-  const _RepField({
-    required this.number,
-    required this.controller,
-    required this.onChanged,
-    this.mark,
-  });
-
-  final int number;
-  final TextEditingController controller;
-  final VoidCallback onChanged;
-  final String? mark;
-
-  @override
-  State<_RepField> createState() => _RepFieldState();
-}
-
-class _RepFieldState extends State<_RepField> {
-  @override
-  void initState() {
-    super.initState();
-    widget.controller.addListener(_refresh);
-  }
-
-  @override
-  void didUpdateWidget(_RepField oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.controller != widget.controller) {
-      oldWidget.controller.removeListener(_refresh);
-      widget.controller.addListener(_refresh);
-    }
-  }
-
-  void _refresh() {
-    if (mounted) {
-      setState(() {});
-    }
-  }
-
-  @override
-  void dispose() {
-    widget.controller.removeListener(_refresh);
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final reps = int.tryParse(widget.controller.text);
-    return _SetColumn(
-      reps: reps,
-      number: '${widget.number}',
-      mark: widget.mark,
-      field: SizedBox(
-        width: 40,
-        child: TextField(
-          controller: widget.controller,
-          textAlign: TextAlign.center,
-          keyboardType: TextInputType.number,
-          textInputAction: TextInputAction.done,
-          onTapOutside: (_) => dismissKeyboard(),
-          onSubmitted: (_) => dismissKeyboard(),
-          inputFormatters: <TextInputFormatter>[
-            FilteringTextInputFormatter.digitsOnly,
-          ],
-          style: _repStyle(context),
-          decoration: InputDecoration(
-            isDense: true,
-            filled: true,
-            fillColor: AppPalette.of(context).surface,
-            counterText: '',
-            contentPadding: const EdgeInsets.symmetric(vertical: 8),
-            border: const OutlineInputBorder(
-              borderRadius: BorderRadius.all(Radius.circular(6)),
-              borderSide: BorderSide.none,
-            ),
-          ),
-          onChanged: (_) => widget.onChanged(),
-        ),
-      ),
-    );
-  }
-}
-
-class _SetMark extends StatelessWidget {
-  const _SetMark({required this.number, required this.reps, this.mark});
-
-  final int number;
-  final int? reps;
-  final String? mark;
-
-  @override
-  Widget build(BuildContext context) {
-    return _SetColumn(
-      reps: reps,
-      number: '$number',
-      mark: mark,
-      field: DecoratedBox(
-        decoration: BoxDecoration(
-          color: AppPalette.of(context).surface,
-          borderRadius: BorderRadius.circular(6),
-        ),
-        child: SizedBox(
-          width: 40,
-          height: 32,
-          child: Center(
-            child: Text(
-              reps == null ? '–' : '$reps',
-              style: _repStyle(context),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SetColumn extends StatelessWidget {
-  const _SetColumn({
-    required this.reps,
-    required this.number,
-    required this.field,
-    this.mark,
-  });
-
-  final int? reps;
-  final String number;
-  final Widget field;
-  final String? mark;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: <Widget>[
-        _SetBar(reps: reps),
-        const SizedBox(height: 4),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            if (mark != null) ...<Widget>[
-              Text(mark!, style: _indexStyle(context)),
-              const SizedBox(width: 6),
-            ],
-            field,
-          ],
-        ),
-        const SizedBox(height: 2),
-        SizedBox(
-          width: 40,
-          child: Text(
-            number,
-            textAlign: TextAlign.center,
-            style: _indexStyle(context),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _SetBar extends StatelessWidget {
-  const _SetBar({required this.reps});
-
-  final int? reps;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = AppPalette.of(context);
-    final filled = ((reps ?? 0).clamp(0, 12)) / 12;
-    return SizedBox(
-      width: 40,
-      height: 28,
-      child: Align(
-        alignment: Alignment.bottomCenter,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: filled == 0
-                ? palette.surfaceHighest
-                : protocolMarkColor(TrainingKind.strength, palette),
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(3)),
-          ),
-          child: SizedBox(width: 40, height: 4 + (filled * 24)),
-        ),
-      ),
-    );
-  }
-}
-
 /// Drops a trailing unit so the field shows the number the athlete typed.
 String _editableWeight(String stored, MeasurementSystem system) {
   final trimmed = stored.trim();
@@ -528,26 +337,5 @@ TextStyle _weightStyle(BuildContext context) {
     fontSize: 14,
     fontWeight: FontWeight.w600,
     color: AppPalette.of(context).onSurface,
-  );
-}
-
-TextStyle _repStyle(BuildContext context) {
-  return TextStyle(
-    fontFamily: AppFonts.display,
-    fontSize: 16,
-    height: 1,
-    fontWeight: FontWeight.w600,
-    color: AppPalette.of(context).onSurface,
-  );
-}
-
-TextStyle _indexStyle(BuildContext context) {
-  return TextStyle(
-    fontFamily: AppFonts.body,
-    fontSize: 10,
-    height: 1,
-    fontWeight: FontWeight.w700,
-    letterSpacing: 0.4,
-    color: AppPalette.of(context).onSurfaceVariant,
   );
 }

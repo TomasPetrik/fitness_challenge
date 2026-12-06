@@ -548,6 +548,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'This training lasted less than 2 minutes.';
 
   @override
+  String get shortTrainingSaveBodySpeedFit =>
+      'This training lasted less than 30 seconds.';
+
+  @override
   String get shortTrainingSave => 'Save';
 
   @override
@@ -631,7 +635,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get repetitionsHint =>
-      'Write how many repetitions you managed in one minute of each exercise.';
+      'Write the repetitions of each minute. The first minute fills the rest until you change one.';
 
   @override
   String exerciseNumber(int index) {
@@ -651,7 +655,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String emomRoundOf(int current, int total) {
-    return 'EMOM $current of $total';
+    return '$current / $total';
   }
 
   @override

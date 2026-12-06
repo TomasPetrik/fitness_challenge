@@ -50,13 +50,15 @@ final class TrainingSessionFinished extends TrainingSessionState {
   /// Standard move name for each EMOM exercise, in exercise order.
   final List<String> exerciseMoves;
 
-  /// Repetitions written after the session, in exercise order.
+  /// One repetition count per EMOM exercise, when every minute of that
+  /// exercise was the same. A null entry was left blank or the minutes differ.
   final List<int?> exerciseReps;
 
   /// Weight written for each strength lift, in exercise order.
   final List<String> exerciseWeights;
 
   /// Repetitions in each set, one row per strength lift.
+  /// For EMOM, one row per exercise and one value per minute.
   final List<List<int?>> exerciseSetReps;
   final List<EffortSpan> effortSpans;
   final TrainingKind kind;

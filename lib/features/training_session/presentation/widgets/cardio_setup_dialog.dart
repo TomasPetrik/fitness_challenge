@@ -287,128 +287,125 @@ class _CardioSetupDialogState extends State<_CardioSetupDialog> {
   List<Widget> _rowsFor(AppLocalizations l10n, CardioMode mode) {
     return switch (mode) {
       CardioMode.sprint => <Widget>[
-        _StepRow(
-          label: '${l10n.cardioSprint} ${timerClock(_setup.sprint.work)}',
-          onDecrease:
-              _setup.sprint.work.inSeconds > CardioSetup.sprintWorks.first
-              ? () => _stepSprintWork(-1)
-              : null,
-          onIncrease:
-              _setup.sprint.work.inSeconds < CardioSetup.sprintWorks.last
-              ? () => _stepSprintWork(1)
-              : null,
-          decreaseKey: const Key('sprint-work-decrease'),
-          increaseKey: const Key('sprint-work-increase'),
-        ),
-        _StepRow(
-          label: '${l10n.cardioEvery} ${timerClock(_setup.sprint.window)}',
-          onDecrease:
-              _setup.sprint.window.inSeconds > CardioSetup.sprintWindows.first
-              ? () => _stepSprintWindow(-1)
-              : null,
-          onIncrease:
-              _setup.sprint.window.inSeconds < CardioSetup.sprintWindows.last
-              ? () => _stepSprintWindow(1)
-              : null,
-          decreaseKey: const Key('window-decrease'),
-          increaseKey: const Key('window-increase'),
-        ),
-        _StepRow(
-          label:
-              '${l10n.rounds} ${_setup.sprint.countIn(CardioSetup.sprintBlock)}',
-          onDecrease:
-              _setup.sprint.countIn(CardioSetup.sprintBlock) >
-                  CardioSetup.minimumSprintRounds
-              ? () => _stepSprintRounds(-1)
-              : null,
-          onIncrease:
-              _setup.sprint.countIn(CardioSetup.sprintBlock) <
-                  CardioSetup.maximumSprintRounds
-              ? () => _stepSprintRounds(1)
-              : null,
-          decreaseKey: const Key('rounds-decrease'),
-          increaseKey: const Key('rounds-increase'),
-        ),
         Padding(
           padding: const EdgeInsets.only(top: 4, bottom: 8),
           child: SprintLoopDiagram(
-            easy: l10n.cardioEasyMark(timerClock(_setup.sprint.rest)),
-            sprint: l10n.cardioSprintLap(_setup.sprint.work.inSeconds),
+            easy: timerClock(_setup.sprint.rest),
+            easyCaption: _markCaption(
+              l10n.cardioEasyMark(timerClock(_setup.sprint.rest)),
+              timerClock(_setup.sprint.rest),
+            ),
+            sprint: '${_setup.sprint.work.inSeconds}',
+            sprintCaption: _markCaption(
+              l10n.cardioSprintLap(_setup.sprint.work.inSeconds),
+              '${_setup.sprint.work.inSeconds}',
+            ),
             rounds: _setup.sprint.countIn(CardioSetup.sprintBlock),
+            onDecreaseEasy:
+                _setup.sprint.window.inSeconds > CardioSetup.sprintWindows.first
+                ? () => _stepSprintWindow(-1)
+                : null,
+            onIncreaseEasy:
+                _setup.sprint.window.inSeconds < CardioSetup.sprintWindows.last
+                ? () => _stepSprintWindow(1)
+                : null,
+            onDecreaseSprint:
+                _setup.sprint.work.inSeconds > CardioSetup.sprintWorks.first
+                ? () => _stepSprintWork(-1)
+                : null,
+            onIncreaseSprint:
+                _setup.sprint.work.inSeconds < CardioSetup.sprintWorks.last
+                ? () => _stepSprintWork(1)
+                : null,
+            onDecreaseRounds:
+                _setup.sprint.countIn(CardioSetup.sprintBlock) >
+                    CardioSetup.minimumSprintRounds
+                ? () => _stepSprintRounds(-1)
+                : null,
+            onIncreaseRounds:
+                _setup.sprint.countIn(CardioSetup.sprintBlock) <
+                    CardioSetup.maximumSprintRounds
+                ? () => _stepSprintRounds(1)
+                : null,
+            decreaseEasyKey: const Key('window-decrease'),
+            increaseEasyKey: const Key('window-increase'),
+            decreaseSprintKey: const Key('sprint-work-decrease'),
+            increaseSprintKey: const Key('sprint-work-increase'),
+            decreaseRoundsKey: const Key('rounds-decrease'),
+            increaseRoundsKey: const Key('rounds-increase'),
           ),
         ),
       ],
       CardioMode.steady => <Widget>[
-        _StepRow(
-          label: '${l10n.work} ${timerClock(_setup.steady.work)}',
-          onDecrease:
-              _setup.steady.work.inSeconds > CardioSetup.steadyWorks.first
-              ? () => _stepSteadyWork(-1)
-              : null,
-          onIncrease:
-              _setup.steady.work.inSeconds < CardioSetup.steadyWorks.last
-              ? () => _stepSteadyWork(1)
-              : null,
-          decreaseKey: const Key('work-decrease'),
-          increaseKey: const Key('work-increase'),
-        ),
-        _StepRow(
-          label: '${l10n.cardioEvery} ${timerClock(_setup.steady.window)}',
-          onDecrease:
-              _setup.steady.window.inSeconds > CardioSetup.steadyWindows.first
-              ? () => _stepSteadyWindow(-1)
-              : null,
-          onIncrease:
-              _setup.steady.window.inSeconds < CardioSetup.steadyWindows.last
-              ? () => _stepSteadyWindow(1)
-              : null,
-          decreaseKey: const Key('steady-window-decrease'),
-          increaseKey: const Key('steady-window-increase'),
-        ),
-        _StepRow(
-          label:
-              '${l10n.rounds} ${_setup.steady.countIn(CardioSetup.steadyBlock)}',
-          onDecrease:
-              _setup.steady.countIn(CardioSetup.steadyBlock) >
-                  CardioSetup.minimumSprintRounds
-              ? () => _stepSteadyRounds(-1)
-              : null,
-          onIncrease:
-              _setup.steady.countIn(CardioSetup.steadyBlock) <
-                  CardioSetup.maximumSprintRounds
-              ? () => _stepSteadyRounds(1)
-              : null,
-          decreaseKey: const Key('steady-rounds-decrease'),
-          increaseKey: const Key('steady-rounds-increase'),
-        ),
         Padding(
           padding: const EdgeInsets.only(top: 4, bottom: 8),
           child: SprintLoopDiagram(
-            easy: l10n.cardioEasyMark(timerClock(_setup.steady.rest)),
-            sprint: l10n.cardioTempoLap(_setup.steady.work.inSeconds),
+            easy: timerClock(_setup.steady.rest),
+            easyCaption: _markCaption(
+              l10n.cardioEasyMark(timerClock(_setup.steady.rest)),
+              timerClock(_setup.steady.rest),
+            ),
+            sprint: '${_setup.steady.work.inSeconds}',
+            sprintCaption: _markCaption(
+              l10n.cardioTempoLap(_setup.steady.work.inSeconds),
+              '${_setup.steady.work.inSeconds}',
+            ),
             rounds: _setup.steady.countIn(CardioSetup.steadyBlock),
+            onDecreaseEasy:
+                _setup.steady.window.inSeconds > CardioSetup.steadyWindows.first
+                ? () => _stepSteadyWindow(-1)
+                : null,
+            onIncreaseEasy:
+                _setup.steady.window.inSeconds < CardioSetup.steadyWindows.last
+                ? () => _stepSteadyWindow(1)
+                : null,
+            onDecreaseSprint:
+                _setup.steady.work.inSeconds > CardioSetup.steadyWorks.first
+                ? () => _stepSteadyWork(-1)
+                : null,
+            onIncreaseSprint:
+                _setup.steady.work.inSeconds < CardioSetup.steadyWorks.last
+                ? () => _stepSteadyWork(1)
+                : null,
+            onDecreaseRounds:
+                _setup.steady.countIn(CardioSetup.steadyBlock) >
+                    CardioSetup.minimumSprintRounds
+                ? () => _stepSteadyRounds(-1)
+                : null,
+            onIncreaseRounds:
+                _setup.steady.countIn(CardioSetup.steadyBlock) <
+                    CardioSetup.maximumSprintRounds
+                ? () => _stepSteadyRounds(1)
+                : null,
+            decreaseEasyKey: const Key('steady-window-decrease'),
+            increaseEasyKey: const Key('steady-window-increase'),
+            decreaseSprintKey: const Key('work-decrease'),
+            increaseSprintKey: const Key('work-increase'),
+            decreaseRoundsKey: const Key('steady-rounds-decrease'),
+            increaseRoundsKey: const Key('steady-rounds-increase'),
           ),
         ),
       ],
       CardioMode.zone2 => <Widget>[
-        _StepRow(
-          label:
-              '${l10n.cardioZoneDuration} ${l10n.cardioMinutes(_setup.zone.minutes)}',
-          onDecrease: _setup.zone.minutes > CardioSetup.shortestZoneMinutes
-              ? () => _stepZone(-1)
-              : null,
-          onIncrease: _setup.zone.minutes < CardioSetup.longestZoneMinutes
-              ? () => _stepZone(1)
-              : null,
-          decreaseKey: const Key('minutes-decrease'),
-          increaseKey: const Key('minutes-increase'),
-        ),
         Padding(
           padding: const EdgeInsets.only(top: 4, bottom: 8),
           child: SprintLoopDiagram(
-            easy: l10n.cardioEasyMark(
+            easy: timerClock(Duration(minutes: _setup.zone.minutes)),
+            easyCaption: _markCaption(
+              l10n.cardioEasyMark(
+                timerClock(Duration(minutes: _setup.zone.minutes)),
+              ),
               timerClock(Duration(minutes: _setup.zone.minutes)),
             ),
+            onDecreaseEasy:
+                _setup.zone.minutes > CardioSetup.shortestZoneMinutes
+                ? () => _stepZone(-1)
+                : null,
+            onIncreaseEasy: _setup.zone.minutes < CardioSetup.longestZoneMinutes
+                ? () => _stepZone(1)
+                : null,
+            decreaseEasyKey: const Key('minutes-decrease'),
+            increaseEasyKey: const Key('minutes-increase'),
           ),
         ),
       ],
@@ -426,6 +423,14 @@ class _CardioSetupDialogState extends State<_CardioSetupDialog> {
 
 bool _allowed(int seconds, List<int> choices) {
   return choices.contains(seconds);
+}
+
+/// The word that follows the value in a localized lap mark.
+String _markCaption(String formatted, String value) {
+  if (!formatted.startsWith(value)) {
+    return '';
+  }
+  return formatted.substring(value.length).trim();
 }
 
 String _tabLabel(AppLocalizations l10n, CardioMode mode) {
@@ -523,41 +528,6 @@ class _ModalityChoice extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _StepRow extends StatelessWidget {
-  const _StepRow({
-    required this.label,
-    required this.onDecrease,
-    required this.onIncrease,
-    required this.decreaseKey,
-    required this.increaseKey,
-  });
-
-  final String label;
-  final VoidCallback? onDecrease;
-  final VoidCallback? onIncrease;
-  final Key decreaseKey;
-  final Key increaseKey;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: <Widget>[
-        Expanded(child: Text(label)),
-        IconButton(
-          key: decreaseKey,
-          onPressed: onDecrease,
-          icon: const Icon(Icons.remove),
-        ),
-        IconButton(
-          key: increaseKey,
-          onPressed: onIncrease,
-          icon: const Icon(Icons.add),
-        ),
-      ],
     );
   }
 }

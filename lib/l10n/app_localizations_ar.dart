@@ -543,6 +543,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get shortTrainingSaveBody => 'استمر هذا التدريب أقل من دقيقتين.';
 
   @override
+  String get shortTrainingSaveBodySpeedFit =>
+      'استمر هذا التدريب أقل من 30 ثانية.';
+
+  @override
   String get shortTrainingSave => 'حفظ';
 
   @override
@@ -625,7 +629,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get repetitionsHint =>
-      'اكتب عدد التكرارات التي أديتها في دقيقة واحدة من كل تمرين.';
+      'اكتب تكرارات كل دقيقة. الدقيقة الأولى تملأ البقية إلى أن تغيّر واحدة منها.';
 
   @override
   String exerciseNumber(int index) {
@@ -645,7 +649,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String emomRoundOf(int current, int total) {
-    return 'EMOM $current من $total';
+    return '$current / $total';
   }
 
   @override

@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 Future<bool?> showShortTrainingSaveDialog(
   BuildContext context, {
   bool allowCancel = false,
+  bool speedFit = false,
 }) {
   return showDialog<bool>(
     context: context,
@@ -18,7 +19,11 @@ Future<bool?> showShortTrainingSaveDialog(
         canPop: allowCancel,
         child: AlertDialog(
           title: Text(l10n.shortTrainingSaveTitle),
-          content: Text(l10n.shortTrainingSaveBody),
+          content: Text(
+            speedFit
+                ? l10n.shortTrainingSaveBodySpeedFit
+                : l10n.shortTrainingSaveBody,
+          ),
           actions: <Widget>[
             if (allowCancel)
               TextButton(

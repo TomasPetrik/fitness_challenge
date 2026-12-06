@@ -19,6 +19,8 @@ void main() {
   testWidgets('a finished emom without reps offers the fields', (
     WidgetTester tester,
   ) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     final history = _MemoryHistory();
     await tester.pumpWidget(
       _host(
@@ -36,13 +38,25 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Chin-ups'), findsOneWidget);
-    expect(find.text('Dips'), findsOneWidget);
+    expect(find.text('CHIN-UPS'), findsOneWidget);
+    expect(find.text('DIPS'), findsOneWidget);
     await tester.enterText(find.byType(TextField).first, '12');
+    await tester.ensureVisible(find.text('Save repetitions'));
     await tester.tap(find.text('Save repetitions'));
     await tester.pumpAndSettle();
 
     expect(history.items.single.exerciseReps, <int?>[12, null]);
+    expect(history.items.single.exerciseSetReps.first, <int?>[
+      12,
+      12,
+      12,
+      12,
+      12,
+    ]);
+    expect(
+      history.items.single.exerciseSetReps.last,
+      List<int?>.filled(10, null),
+    );
     expect(history.items.single.emomCounts, <int>[5, 10]);
   });
 

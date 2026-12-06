@@ -3,6 +3,7 @@ import 'package:fitness_challenge/app/theme/glass_bar.dart';
 import 'package:fitness_challenge/app/theme/protocol_mark.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_zones.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_profile.dart';
+import 'package:fitness_challenge/features/history/domain/emom_reps.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/history/presentation/widgets/emom_output_chart.dart';
@@ -405,20 +406,52 @@ class _EmomRepRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
+    final bool night = palette.brightness == Brightness.dark;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Expanded(
-            child: Text(
-              row.title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: _headline(palette.onSurface, 14),
-            ),
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  row.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: _headline(palette.onSurface, 14),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Text(row.total, style: _headline(mark, 16)),
+            ],
           ),
-          const SizedBox(width: 12),
-          Text(row.total, style: _headline(mark, 16)),
+          if (row.marks.isNotEmpty) ...<Widget>[
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: <Widget>[
+                for (final String markValue in row.marks)
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: night ? palette.surfaceHigh : palette.canvas,
+                      borderRadius: const BorderRadius.all(Radius.circular(4)),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      child: Text(
+                        markValue,
+                        style: _label(palette.onSurface),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
         ],
       ),
     );
@@ -603,6 +636,25 @@ List<_WorkRow> _workRows(
                       if (reps != null) '$reps',
                   ]
                 : const <String>[],
+          ),
+    ];
+  }
+  if (training.kind == TrainingKind.emom && emomHasMinuteReps(training)) {
+    return <_WorkRow>[
+      for (var index = 0; index < training.exerciseSetReps.length; index++)
+        if (emomExerciseVolume(training, index) case final int volume)
+          _WorkRow(
+            title: trainingExerciseTitle(
+              l10n,
+              training,
+              index,
+              emomPlan: emomPlan,
+            ),
+            total: '$volume',
+            marks: <String>[
+              for (final int? reps in training.exerciseSetReps[index])
+                if (reps != null) '$reps',
+            ],
           ),
     ];
   }

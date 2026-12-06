@@ -147,17 +147,18 @@ class _EmomSetupDialogState extends State<_EmomSetupDialog> {
     final palette = AppPalette.of(context);
     final maxHeight = MediaQuery.sizeOf(context).height * 0.86;
     const rowExtent = 56.0;
-    const exerciseRows = 6;
-    const removedExtent = 70.0;
     const breakExtent = 48.0;
-    const headerExtent = 116.0;
-    const tailExtent = 160.0;
-    const paddingExtent = 28.0;
-    const listWanted = rowExtent * exerciseRows;
-    const chrome = paddingExtent + headerExtent + removedExtent + tailExtent;
-    final wanted = chrome + listWanted;
+    const headerExtent = 26.0 + 14 + 16 + 8 + 40 + 12;
+    const paddingExtent = 16.0 + 12;
+    const footerExtent = 56.0 + 8 + 48;
+    final breakSpace = _breakOn ? breakExtent : 0.0;
+    final wanted =
+        paddingExtent +
+        headerExtent +
+        rowExtent * _level.moves.length +
+        footerExtent +
+        breakSpace;
     final dialogHeight = wanted < maxHeight ? wanted : maxHeight;
-    final listHeight = dialogHeight - chrome + (_breakOn ? 0 : breakExtent);
     return Dialog(
       backgroundColor: palette.surfaceLow,
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
@@ -165,6 +166,7 @@ class _EmomSetupDialogState extends State<_EmomSetupDialog> {
         borderRadius: BorderRadius.all(Radius.circular(12)),
       ),
       child: SizedBox(
+        key: const Key('emomSetupSheet'),
         width: double.infinity,
         height: dialogHeight,
         child: Padding(
@@ -175,202 +177,210 @@ class _EmomSetupDialogState extends State<_EmomSetupDialog> {
               SizedBox(
                 height: 26,
                 child: Row(
-                children: <Widget>[
-                  Expanded(
-                    child: Text(
-                      l10n.emomSetupTitle.toUpperCase(),
+                  children: <Widget>[
+                    Expanded(
+                      child: Text(
+                        l10n.emomSetupTitle.toUpperCase(),
+                        style: TextStyle(
+                          fontFamily: AppFonts.display,
+                          fontSize: 22,
+                          height: 26 / 22,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.4,
+                          color: palette.onSurface,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Text(
+                      timerClock(_length()),
+                      textAlign: TextAlign.end,
                       style: TextStyle(
                         fontFamily: AppFonts.display,
                         fontSize: 22,
                         height: 26 / 22,
                         fontWeight: FontWeight.w600,
                         letterSpacing: 0.4,
+                        fontFeatures: const <FontFeature>[
+                          FontFeature.tabularFigures(),
+                        ],
                         color: palette.onSurface,
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  Text(
-                    timerClock(_length()),
-                    textAlign: TextAlign.end,
-                    style: TextStyle(
-                      fontFamily: AppFonts.display,
-                      fontSize: 22,
-                      height: 26 / 22,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 0.4,
-                      fontFeatures: const <FontFeature>[
-                        FontFeature.tabularFigures(),
-                      ],
-                      color: palette.onSurface,
-                    ),
-                  ),
-                ],
+                  ],
                 ),
               ),
               const SizedBox(height: 14),
               SizedBox(
                 height: 16,
                 child: Text(
-                l10n.emomSetupStandard.toUpperCase(),
-                style: TextStyle(
-                  fontFamily: AppFonts.body,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.8,
-                  color: palette.onSurfaceVariant,
-                ),
+                  l10n.emomSetupStandard.toUpperCase(),
+                  style: TextStyle(
+                    fontFamily: AppFonts.body,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.8,
+                    color: palette.onSurfaceVariant,
+                  ),
                 ),
               ),
               const SizedBox(height: 8),
               SizedBox(
                 height: 40,
                 child: Row(
-                children: <Widget>[
-                  for (final level in StandardLevel.values) ...<Widget>[
-                    if (level != StandardLevel.values.first)
-                      const SizedBox(width: 8),
-                    Expanded(
-                      child: _StandardChoice(
-                        label: _levelLabel(l10n, level),
-                        selected: level == _level,
-                        color: protocolMarkColor(level.kind, palette),
-                        onTap: () => _choose(level),
+                  children: <Widget>[
+                    for (final level in StandardLevel.values) ...<Widget>[
+                      if (level != StandardLevel.values.first)
+                        const SizedBox(width: 8),
+                      Expanded(
+                        child: _StandardChoice(
+                          label: _levelLabel(l10n, level),
+                          selected: level == _level,
+                          color: protocolMarkColor(level.kind, palette),
+                          onTap: () => _choose(level),
+                        ),
                       ),
-                    ),
+                    ],
                   ],
-                ],
-              ),
+                ),
               ),
               const SizedBox(height: 12),
-              SizedBox(
-                height: listHeight,
-                child: ReorderableListView.builder(
-                  buildDefaultDragHandles: false,
-                  itemCount: _slots.length,
-                  onReorder: _reorder,
-                  proxyDecorator:
-                      (Widget child, int index, Animation<double> animation) {
-                        return Material(
-                          color: palette.surfaceHigh,
-                          borderRadius: BorderRadius.circular(8),
-                          child: child,
-                        );
-                      },
-                  itemBuilder: (BuildContext context, int index) {
-                    final slot = _slots[index];
-                    return SizedBox(
-                      key: ValueKey<StandardMove>(slot.move),
-                      height: rowExtent,
-                      child: Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: palette.surface,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Row(
-                          children: <Widget>[
-                            ReorderableDragStartListener(
-                              index: index,
+              Expanded(
+                child: ListView(
+                  primary: false,
+                  padding: EdgeInsets.zero,
+                  children: <Widget>[
+                    if (_slots.isNotEmpty)
+                      SizedBox(
+                        height: rowExtent * _slots.length,
+                        child: ReorderableListView.builder(
+                          physics: const NeverScrollableScrollPhysics(),
+                          primary: false,
+                          padding: EdgeInsets.zero,
+                          buildDefaultDragHandles: false,
+                          itemCount: _slots.length,
+                          itemExtent: rowExtent,
+                          onReorder: _reorder,
+                          proxyDecorator:
+                              (
+                                Widget child,
+                                int index,
+                                Animation<double> animation,
+                              ) {
+                                return Material(
+                                  color: palette.surfaceHigh,
+                                  borderRadius: BorderRadius.circular(8),
+                                  child: child,
+                                );
+                              },
+                          itemBuilder: (BuildContext context, int index) {
+                            final slot = _slots[index];
+                            return SizedBox(
+                              key: ValueKey<StandardMove>(slot.move),
+                              height: rowExtent,
                               child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 12,
+                                padding: const EdgeInsets.only(bottom: 8),
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    color: palette.surface,
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Row(
+                                    children: <Widget>[
+                                      ReorderableDragStartListener(
+                                        index: index,
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 8,
+                                            vertical: 12,
+                                          ),
+                                          child: Icon(
+                                            Icons.drag_handle,
+                                            color: palette.onSurfaceVariant,
+                                          ),
+                                        ),
+                                      ),
+                                      Expanded(
+                                        child: Text(
+                                          standardMoveTitle(l10n, slot.move),
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                      IconButton(
+                                        onPressed:
+                                            slot.emoms <=
+                                                AdvancedTimer.minimumEmoms
+                                            ? null
+                                            : () => _changeEmoms(index, -1),
+                                        icon: const Icon(Icons.remove),
+                                      ),
+                                      SizedBox(
+                                        width: 28,
+                                        child: Text(
+                                          '${slot.emoms}',
+                                          textAlign: TextAlign.center,
+                                          style: const TextStyle(
+                                            fontFeatures: <FontFeature>[
+                                              FontFeature.tabularFigures(),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                      IconButton(
+                                        onPressed:
+                                            slot.emoms >=
+                                                AdvancedTimer.maximumEmoms
+                                            ? null
+                                            : () => _changeEmoms(index, 1),
+                                        icon: const Icon(Icons.add),
+                                      ),
+                                      IconButton(
+                                        visualDensity: VisualDensity.compact,
+                                        padding: EdgeInsets.zero,
+                                        constraints: const BoxConstraints(
+                                          minWidth: 32,
+                                          minHeight: 32,
+                                        ),
+                                        onPressed: () => _remove(index),
+                                        icon: Icon(
+                                          Icons.close,
+                                          size: 16,
+                                          color: palette.rest,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                                child: Icon(
-                                  Icons.drag_handle,
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    if (_removed.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4, bottom: 8),
+                        child: Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: <Widget>[
+                            for (final slot in _removed)
+                              ActionChip(
+                                visualDensity: VisualDensity.compact,
+                                backgroundColor: palette.surface,
+                                side: BorderSide(color: palette.outlineVariant),
+                                labelStyle: TextStyle(
+                                  fontSize: 11,
                                   color: palette.onSurfaceVariant,
                                 ),
+                                label: Text(standardMoveTitle(l10n, slot.move)),
+                                onPressed: () => _restore(slot),
                               ),
-                            ),
-                            Expanded(
-                              child: Text(
-                                standardMoveTitle(l10n, slot.move),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                            IconButton(
-                              onPressed:
-                                  slot.emoms <= AdvancedTimer.minimumEmoms
-                                  ? null
-                                  : () => _changeEmoms(index, -1),
-                              icon: const Icon(Icons.remove),
-                            ),
-                            SizedBox(
-                              width: 28,
-                              child: Text(
-                                '${slot.emoms}',
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  fontFeatures: <FontFeature>[
-                                    FontFeature.tabularFigures(),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            IconButton(
-                              onPressed:
-                                  slot.emoms >= AdvancedTimer.maximumEmoms
-                                  ? null
-                                  : () => _changeEmoms(index, 1),
-                              icon: const Icon(Icons.add),
-                            ),
-                            IconButton(
-                              visualDensity: VisualDensity.compact,
-                              padding: EdgeInsets.zero,
-                              constraints: const BoxConstraints(
-                                minWidth: 32,
-                                minHeight: 32,
-                              ),
-                              onPressed: () => _remove(index),
-                              icon: Icon(
-                                Icons.close,
-                                size: 16,
-                                color: palette.rest,
-                              ),
-                            ),
                           ],
                         ),
                       ),
-                      ),
-                    );
-                  },
+                  ],
                 ),
-              ),
-              SizedBox(
-                height: removedExtent,
-                width: double.infinity,
-                child: _removed.isEmpty
-                    ? null
-                    : Align(
-                        alignment: Alignment.topLeft,
-                        child: SingleChildScrollView(
-                          child: Wrap(
-                            spacing: 6,
-                            runSpacing: 6,
-                            children: <Widget>[
-                              for (final slot in _removed)
-                                ActionChip(
-                                  visualDensity: VisualDensity.compact,
-                                  backgroundColor: palette.surface,
-                                  side: BorderSide(
-                                    color: palette.outlineVariant,
-                                  ),
-                                  labelStyle: TextStyle(
-                                    fontSize: 11,
-                                    color: palette.onSurfaceVariant,
-                                  ),
-                                  label: Text(
-                                    standardMoveTitle(l10n, slot.move),
-                                  ),
-                                  onPressed: () => _restore(slot),
-                                ),
-                            ],
-                          ),
-                        ),
-                      ),
               ),
               SizedBox(
                 height: 56,
@@ -406,23 +416,23 @@ class _EmomSetupDialogState extends State<_EmomSetupDialog> {
               SizedBox(
                 height: 48,
                 child: Row(
-                children: <Widget>[
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: Text(l10n.cancel.toUpperCase()),
+                  children: <Widget>[
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        child: Text(l10n.cancel.toUpperCase()),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: FilledButton(
-                      onPressed: _slots.isEmpty
-                          ? null
-                          : () => Navigator.of(context).pop(_plan()),
-                      child: Text(l10n.emomSet.toUpperCase()),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: FilledButton(
+                        onPressed: _slots.isEmpty
+                            ? null
+                            : () => Navigator.of(context).pop(_plan()),
+                        child: Text(l10n.emomSet.toUpperCase()),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
                 ),
               ),
             ],

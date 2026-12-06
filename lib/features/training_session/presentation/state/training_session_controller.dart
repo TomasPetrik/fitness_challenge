@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_measurement.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/heart_rate_providers.dart';
 import 'package:fitness_challenge/features/history/domain/effort_span.dart';
+import 'package:fitness_challenge/features/history/domain/emom_reps.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/history/history_providers.dart';
 import 'package:fitness_challenge/features/training_session/domain/short_training.dart';
@@ -61,7 +62,10 @@ class TrainingSessionController extends Notifier<TrainingSessionState> {
     final endedAt = DateTime.now();
     final ask =
         persist &&
-        trainingNeedsSaveChoice(endedAt.difference(current.startedAt));
+        trainingNeedsSaveChoice(
+          endedAt.difference(current.startedAt),
+          kind: kind,
+        );
     final subscription = _measurements;
     _measurements = null;
     state = TrainingSessionFinished(
@@ -100,12 +104,15 @@ class TrainingSessionController extends Notifier<TrainingSessionState> {
     ref.invalidate(trainingHistoryProvider);
   }
 
-  Future<void> saveExerciseReps(List<int?> exerciseReps) async {
+  Future<void> saveExerciseReps(List<List<int?>> minutes) async {
     final current = state;
     if (current is! TrainingSessionFinished) {
       return;
     }
-    final next = current.copyWith(exerciseReps: exerciseReps);
+    final next = current.copyWith(
+      exerciseSetReps: minutes,
+      exerciseReps: sharedEmomReps(minutes),
+    );
     state = next;
     await ref.read(trainingHistoryRepositoryProvider).save(next.toSaved());
     ref.invalidate(trainingHistoryProvider);

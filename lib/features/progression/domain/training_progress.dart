@@ -1,4 +1,5 @@
 import 'package:fitness_challenge/features/history/domain/effort_span.dart';
+import 'package:fitness_challenge/features/history/domain/emom_reps.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/progression/domain/bout_pulse.dart';
@@ -11,7 +12,7 @@ enum ProgressMeasure {
   /// Kilograms times the repetitions of one strength lift.
   strengthVolume,
 
-  /// Repetitions in one minute times the EMOM minutes of one exercise.
+  /// Repetitions of one EMOM exercise, added across its minutes.
   emomVolume,
 
   /// Length of the finished session, in minutes.
@@ -227,7 +228,11 @@ List<ProgressChart> _emomCharts(
   final Map<String, List<ProgressPoint>> buckets =
       <String, List<ProgressPoint>>{};
   for (final SavedTraining session in sessions) {
-    for (var index = 0; index < session.exerciseReps.length; index++) {
+    final int count =
+        session.exerciseSetReps.length > session.exerciseReps.length
+        ? session.exerciseSetReps.length
+        : session.exerciseReps.length;
+    for (var index = 0; index < count; index++) {
       final int? volume = _emomVolume(session, index);
       if (volume == null) {
         continue;
@@ -385,23 +390,8 @@ List<String> _orderedStrength(Iterable<String> keys) {
   ];
 }
 
-/// Repetitions managed in one minute, times that exercise's minutes.
-/// Logged repetitions stand in when the minute count was not stored.
 int? _emomVolume(SavedTraining training, int index) {
-  if (index < 0 || index >= training.exerciseReps.length) {
-    return null;
-  }
-  final int? reps = training.exerciseReps[index];
-  if (reps == null || reps <= 0) {
-    return null;
-  }
-  final int minutes = index < training.emomCounts.length
-      ? training.emomCounts[index]
-      : 0;
-  if (minutes > 0) {
-    return reps * minutes;
-  }
-  return reps;
+  return emomExerciseVolume(training, index);
 }
 
 String _moveKey(

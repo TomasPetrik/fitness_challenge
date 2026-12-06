@@ -549,6 +549,10 @@ class AppLocalizationsSk extends AppLocalizations {
       'Tento tréning trval kratšie ako 2 minúty.';
 
   @override
+  String get shortTrainingSaveBodySpeedFit =>
+      'Tento tréning trval kratšie ako 30 sekúnd.';
+
+  @override
   String get shortTrainingSave => 'Uložiť';
 
   @override
@@ -632,7 +636,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get repetitionsHint =>
-      'Napíš, koľko opakovaní si zvládol za jednu minútu každého cviku.';
+      'Napíš opakovania každej minúty. Prvá minúta sa zapíše do ostatných, kým niektorú nezmeníš.';
 
   @override
   String exerciseNumber(int index) {
@@ -652,7 +656,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String emomRoundOf(int current, int total) {
-    return 'EMOM $current z $total';
+    return '$current / $total';
   }
 
   @override

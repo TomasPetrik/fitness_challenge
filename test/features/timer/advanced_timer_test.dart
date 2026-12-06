@@ -35,6 +35,49 @@ void main() {
     expect(finished.timer.round, 6);
   });
 
+  test('a standard cooldown lasts as long as the rest', () {
+    const timer = AdvancedTimer(
+      work: Duration(seconds: 10),
+      rest: Duration(seconds: 10),
+      rounds: 2,
+      effortCooldown: true,
+    );
+    expect(timer.sessionLength, const Duration(seconds: 40));
+
+    final running = beginWork(timer: timer);
+    final cooldown = running.tick(start.add(const Duration(seconds: 35)));
+    expect(cooldown.timer.standardCooldown, isTrue);
+    expect(cooldown.timer.round, 2);
+    expect(cooldown.timer.segment, TimerSegment.rest);
+    expect(
+      cooldown.timer.shown(start.add(const Duration(seconds: 35))),
+      const Duration(seconds: 10),
+    );
+    expect(cooldown.phrases, <String>['cooldown']);
+
+    final finished = cooldown.timer.tick(
+      start.add(const Duration(seconds: 45)),
+    );
+    expect(finished.timer.segment, TimerSegment.finished);
+    expect(finished.phrases, <String>['finish']);
+  });
+
+  test('opening a standard drops the sprint mark left by cardio', () {
+    final sprint = const AdvancedTimer().applyCardioPlan(
+      work: const Duration(seconds: 10),
+      rest: const Duration(seconds: 50),
+      rounds: 5,
+      sprint: true,
+    );
+    expect(sprint.sprintCues, isTrue);
+    expect(sprint.reset().sprintCues, isTrue);
+
+    final standard = sprint.reset().withoutCardioMarks();
+    expect(standard.sprintCues, isFalse);
+    expect(standard.tempoCues, isFalse);
+    expect(standard.restFirst, isFalse);
+  });
+
   test('cardio starts easy and the effort ends the window', () {
     const timer = AdvancedTimer(
       work: Duration(seconds: 10),
@@ -351,13 +394,22 @@ void main() {
         .tick(start.add(const Duration(seconds: 5)))
         .timer;
     expect(running.segment, TimerSegment.work);
-    final paused = running
-        .pause(start.add(const Duration(seconds: 17)))
-        .timer;
+    final paused = running.pause(start.add(const Duration(seconds: 17))).timer;
     expect(
       paused.display(start.add(const Duration(minutes: 5))),
       const Duration(seconds: 12),
     );
+  });
+
+  test('a plain stopwatch starts counting without a countdown', () {
+    final watch = const AdvancedTimer()
+        .changeMode(AdvancedTimerMode.stopwatch)
+        .start(start, countIn: false);
+    expect(watch.timer.segment, TimerSegment.work);
+    expect(watch.phrases, isEmpty);
+    expect(watch.timer.display(start), Duration.zero);
+    final later = watch.timer.display(start.add(const Duration(seconds: 12)));
+    expect(later, const Duration(seconds: 12));
   });
 
   test('settings stay fixed while the timer is running', () {

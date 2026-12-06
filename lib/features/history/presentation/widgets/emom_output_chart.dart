@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fitness_challenge/app/app_orientation.dart';
 import 'package:fitness_challenge/app/theme/app_theme.dart';
+import 'package:fitness_challenge/features/history/domain/emom_reps.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/history/history_providers.dart';
@@ -25,7 +26,8 @@ class EmomOutputBar {
 
   final String label;
 
-  /// Volume of this exercise. EMOM is repetitions times minutes.
+  /// Volume of this exercise. EMOM adds the repetitions of each minute.
+  /// An older session multiplies one count by the minutes.
   /// Strength is kilograms times the repetitions across its sets.
   final double value;
 
@@ -33,15 +35,23 @@ class EmomOutputBar {
   final int slot;
 }
 
-/// Output of every EMOM exercise: reps in one minute × that exercise's minutes.
+/// Output of every EMOM exercise.
 ///
-/// [plan] fills counts and names for a session saved before they were stored.
+/// Per-minute repetitions add up. An older session multiplies one count by
+/// that exercise's minutes. [plan] fills counts and names for a session
+/// saved before they were stored.
 List<EmomOutputBar> emomOutputBars(
   SavedTraining training,
   AppLocalizations l10n, {
   EmomPlan? plan,
 }) {
-  if (training.kind != TrainingKind.emom || !training.hasExerciseReps) {
+  if (training.kind != TrainingKind.emom) {
+    return const <EmomOutputBar>[];
+  }
+  if (emomHasMinuteReps(training)) {
+    return _minuteBars(training, l10n, plan);
+  }
+  if (!training.hasExerciseReps) {
     return const <EmomOutputBar>[];
   }
   final fromPlan =
@@ -64,6 +74,22 @@ List<EmomOutputBar> emomOutputBars(
           label: trainingExerciseTitle(l10n, training, index, emomPlan: plan),
           value: ((training.exerciseReps[index] ?? 0) * counts[index])
               .toDouble(),
+          slot: index,
+        ),
+  ];
+}
+
+List<EmomOutputBar> _minuteBars(
+  SavedTraining training,
+  AppLocalizations l10n,
+  EmomPlan? plan,
+) {
+  return <EmomOutputBar>[
+    for (var index = 0; index < training.exerciseSetReps.length; index++)
+      if (emomExerciseVolume(training, index) case final int volume)
+        EmomOutputBar(
+          label: trainingExerciseTitle(l10n, training, index, emomPlan: plan),
+          value: volume.toDouble(),
           slot: index,
         ),
   ];
