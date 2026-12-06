@@ -131,7 +131,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get durationEmom => '30-60 دقيقة';
 
   @override
-  String get durationCardio => '15-30 دقيقة';
+  String get durationCardio => '15-60 د';
 
   @override
   String get durationStrength => '90 دقيقة';
@@ -159,11 +159,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get conditioning => 'لياقة';
 
   @override
-  String get cardioDetail =>
-      'لتحسين اللياقة. جهود قصيرة قوية وراحة قصيرة من أجل VO2Max.';
+  String get cardioDetail => 'فترات سرعة، فترات 30 دقيقة، أو المنطقة 2 السهلة.';
 
   @override
-  String get cardioSpec => '8 جولات · 0:45 / 0:15';
+  String get cardioSpec => '15 د · 30 د · المنطقة 2';
+
+  @override
+  String get cardioModes => 'سرعة · 30 د · المنطقة 2';
 
   @override
   String get lightCardioMode => 'المنطقة 2';
@@ -1692,4 +1694,61 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get progressionRest => 'الراحة';
+
+  @override
+  String get cardioSetupTitle => 'إعداد الكارديو';
+
+  @override
+  String get cardioSetupType => 'النوع';
+
+  @override
+  String get cardioSprint => 'سرعة';
+
+  @override
+  String get cardioSteady => '30 د';
+
+  @override
+  String get cardioZoneTab => 'المنطقة 2';
+
+  @override
+  String get cardioWindow => 'النافذة';
+
+  @override
+  String get cardioEvery => 'كل';
+
+  @override
+  String get cardioZoneDuration => 'المدة';
+
+  @override
+  String cardioMinutes(int minutes) {
+    return '$minutes د';
+  }
+
+  @override
+  String cardioSprintSummary(String rest, int rounds) {
+    return '10 ث سرعة · $rest راحة · $rounds جولات';
+  }
+
+  @override
+  String cardioSteadySummary(String rest, int rounds) {
+    return '$rest راحة · $rounds جولات';
+  }
+
+  @override
+  String get cardioSprintHint =>
+      'تبدأ بسهولة. سرعة 10 ث في نهاية النافذة. النافذة من 3:00 إلى 2:00، نحو 15 د.';
+
+  @override
+  String get cardioSteadyHint =>
+      'تبدأ بسهولة. 15–30 ث عند 80–90٪ في نهاية كل نافذة، كل 1:30 إلى 3:00. نحو 30 د.';
+
+  @override
+  String get cardioZoneHint =>
+      '30–60 دقيقة في المنطقة 2. استشفاء بلا هدف تقدم.';
+
+  @override
+  String get cardioSprintSession => 'فترات السرعة';
+
+  @override
+  String get cardioSteadySession => 'فترات 30 دقيقة';
 }

@@ -131,7 +131,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get durationEmom => '30-60 min';
 
   @override
-  String get durationCardio => '15-30 min';
+  String get durationCardio => '15-60 min';
 
   @override
   String get durationStrength => '90 min';
@@ -160,10 +160,13 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get cardioDetail =>
-      'Na zlepšenie kondície. Krátke tvrdé úseky a krátky oddych pre VO2Max.';
+      'Šprintové intervaly, 30-minútové intervaly, alebo ľahká 2. zóna.';
 
   @override
-  String get cardioSpec => '8 kôl · 0:45 / 0:15';
+  String get cardioSpec => '15 min · 30 min · 2. zóna';
+
+  @override
+  String get cardioModes => 'Šprint · 30 min · 2. zóna';
 
   @override
   String get lightCardioMode => '2. zóna';
@@ -1703,4 +1706,61 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get progressionRest => 'Oddych';
+
+  @override
+  String get cardioSetupTitle => 'Nastav kardio';
+
+  @override
+  String get cardioSetupType => 'Typ';
+
+  @override
+  String get cardioSprint => 'Šprint';
+
+  @override
+  String get cardioSteady => '30 min';
+
+  @override
+  String get cardioZoneTab => '2. zóna';
+
+  @override
+  String get cardioWindow => 'Okno';
+
+  @override
+  String get cardioEvery => 'Každé';
+
+  @override
+  String get cardioZoneDuration => 'Trvanie';
+
+  @override
+  String cardioMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String cardioSprintSummary(String rest, int rounds) {
+    return '10 s šprint · $rest oddych · $rounds kôl';
+  }
+
+  @override
+  String cardioSteadySummary(String rest, int rounds) {
+    return '$rest oddych · $rounds kôl';
+  }
+
+  @override
+  String get cardioSprintHint =>
+      'Začínaš zľahka. 10 s šprint príde na konci okna. Okno ide od 3:00 po 2:00, asi 15 min.';
+
+  @override
+  String get cardioSteadyHint =>
+      'Začínaš zľahka. 15–30 s na 80–90 % príde na konci každého okna, každé 1:30 až 3:00. Asi 30 min.';
+
+  @override
+  String get cardioZoneHint =>
+      '30–60 minút v druhej srdcovej zóne. Regenerácia, bez cieľového progresu.';
+
+  @override
+  String get cardioSprintSession => 'Šprintové intervaly';
+
+  @override
+  String get cardioSteadySession => '30 min intervaly';
 }

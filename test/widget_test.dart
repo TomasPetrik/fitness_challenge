@@ -55,13 +55,14 @@ void main() {
     expect(find.text('EMOM'), findsOneWidget);
     expect(find.text('ENDURANCE'), findsOneWidget);
     expect(find.text('11-22 MIN'), findsNWidgets(3));
-    expect(find.text('30-60 MIN'), findsNWidgets(2));
+    expect(find.text('30-60 MIN'), findsOneWidget);
     expect(find.text('90 MIN'), findsOneWidget);
     expect(find.text('1 MIN'), findsOneWidget);
-    expect(find.text('15-30 MIN'), findsOneWidget);
+    expect(find.text('15-60 MIN'), findsOneWidget);
     expect(find.text('SPEED FIT'), findsOneWidget);
-    expect(find.text('CARDIO INTERVALS'), findsOneWidget);
-    expect(find.text('LIGHT CARDIO'), findsOneWidget);
+    expect(find.text('CARDIO'), findsOneWidget);
+    expect(find.text('CARDIO INTERVALS'), findsNothing);
+    expect(find.text('LIGHT CARDIO'), findsNothing);
     expect(find.text('Open'), findsNothing);
     expect(find.text('START TRAINING'), findsNothing);
     expect(find.text('TRAINING'), findsNWidgets(2));

@@ -127,6 +127,8 @@ class AdvancedTimerController extends Notifier<AdvancedTimer>
         previous.work != next.work ||
         previous.rest != next.rest ||
         previous.rounds != next.rounds ||
+        previous.restAfterLast != next.restAfterLast ||
+        previous.restFirst != next.restFirst ||
         previous.exerciseCount != next.exerciseCount ||
         previous.emomsPerExercise != next.emomsPerExercise ||
         !_sameCounts(previous.emomCounts, next.emomCounts) ||
@@ -207,6 +209,14 @@ class AdvancedTimerController extends Notifier<AdvancedTimer>
 
   void setExerciseBreak(Duration breakLength) {
     state = state.changeExerciseBreak(breakLength);
+  }
+
+  void applyCardioPlan({
+    required Duration work,
+    required Duration rest,
+    required int rounds,
+  }) {
+    state = state.applyCardioPlan(work: work, rest: rest, rounds: rounds);
   }
 
   void applyPreset({required Duration work, required Duration rest}) {

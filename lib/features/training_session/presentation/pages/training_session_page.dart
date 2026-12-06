@@ -13,16 +13,20 @@ import 'package:fitness_challenge/features/standards/presentation/standards_text
 import 'package:fitness_challenge/features/timer/domain/advanced_timer.dart';
 import 'package:fitness_challenge/features/timer/presentation/state/advanced_timer_controller.dart';
 import 'package:fitness_challenge/features/timer/presentation/widgets/wall_clock.dart';
+import 'package:fitness_challenge/features/training_session/data/cardio_plan_store.dart';
 import 'package:fitness_challenge/features/training_session/data/emom_plan_store.dart';
 import 'package:fitness_challenge/features/training_session/data/interval_plan_store.dart';
 import 'package:fitness_challenge/features/training_session/data/speed_fit_intro_store.dart';
 import 'package:fitness_challenge/features/training_session/data/strength_plan_store.dart';
+import 'package:fitness_challenge/features/training_session/domain/cardio_plan.dart';
 import 'package:fitness_challenge/features/training_session/domain/emom_plan.dart';
 import 'package:fitness_challenge/features/training_session/domain/interval_plan.dart';
 import 'package:fitness_challenge/features/training_session/domain/short_training.dart';
 import 'package:fitness_challenge/features/training_session/domain/strength_plan.dart';
+import 'package:fitness_challenge/features/training_session/presentation/cardio_modality_name.dart';
 import 'package:fitness_challenge/features/training_session/presentation/state/training_session_controller.dart';
 import 'package:fitness_challenge/features/training_session/presentation/state/training_session_state.dart';
+import 'package:fitness_challenge/features/training_session/presentation/widgets/cardio_setup_dialog.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/emom_session_view.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/emom_setup_dialog.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/exercise_reps_form.dart';
@@ -54,7 +58,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
   bool _speedFitIntroChecked = false;
   EmomPlan? _emomPlan;
   StrengthPlan? _strengthPlan;
-  CardioModality? _cardioModality;
+  CardioSetup? _cardio;
 
   /// Beats recorded before this screen opened belong to the previous session.
   final DateTime _openedAt = DateTime.now();
@@ -92,6 +96,11 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
           unawaited(_restoreStrengthPlan());
           return;
         }
+        if (widget.kind == TrainingKind.cardio) {
+          _beginFreshInterval(notifier);
+          unawaited(_restoreCardioPlan());
+          return;
+        }
         _beginFreshInterval(notifier);
         unawaited(_restoreIntervalPlan());
         return;
@@ -123,7 +132,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
               .read(trainingSessionProvider.notifier)
               .stop(
                 exerciseCount: _finishedExerciseCount(next),
-                kind: widget.kind,
+                kind: _savedKind,
                 emomCounts: _finishedEmomCounts(next),
                 exerciseMoves: _finishedMoves(),
                 exerciseSetReps: _finishedStrengthSets(next),
@@ -163,17 +172,35 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
         ),
       );
     }
-    if (widget.kind == TrainingKind.lightCardio) {
+    if (widget.kind == TrainingKind.lightCardio || _showingZone2) {
+      if (widget.kind == TrainingKind.cardio && !_screenReady) {
+        return Scaffold(
+          extendBodyBehindAppBar: true,
+          backgroundColor: AppPalette.of(context).canvas,
+          appBar: GlassAppBar.page(
+            darkTitle: context.l10n.lightCardioSessionTitle.toUpperCase(),
+            lightTitle: context.l10n.lightCardioSessionTitle.toUpperCase(),
+            showCrest: false,
+            showProfile: false,
+            onBack: () => unawaited(_confirmLeave()),
+          ),
+        );
+      }
       return _lightCardioScreen(
         timer: timer,
         heart: heart,
         inProgress: inProgress,
+        zoneMinutes: _cardio?.zone.minutes,
+        modality: _cardio?.zone.modality,
+        onSettings: widget.kind == TrainingKind.cardio
+            ? () => unawaited(_reopenSetup())
+            : null,
       );
     }
     if (_sharesSessionScreen(widget.kind)) {
       final l10n = context.l10n;
       final bar = GlassAppBar.page(
-        darkTitle: sessionScreenTitle(l10n, widget.kind).toUpperCase(),
+        darkTitle: _sessionHeading(l10n).toUpperCase(),
         showCrest: false,
         showProfile: false,
         onBack: () => unawaited(_confirmLeave()),
@@ -205,9 +232,9 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
                 ? _strengthPlan
                 : null,
             cardioModality: widget.kind == TrainingKind.cardio
-                ? _cardioModality
+                ? _activeModality
                 : null,
-            kind: widget.kind,
+            kind: _savedKind,
             heart: heart,
             onStartOrPause: _startOrPause,
             onReset: () => unawaited(_confirmReset(context)),
@@ -450,6 +477,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     return switch (widget.kind) {
       TrainingKind.emom => _askEmomSetup(leaveOnCancel: false),
       TrainingKind.strength => _askStrengthSetup(leaveOnCancel: false),
+      TrainingKind.cardio => _askCardioSetup(leaveOnCancel: false),
       _ => _askIntervalSetup(leaveOnCancel: false),
     };
   }
@@ -526,6 +554,111 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     );
   }
 
+  bool get _showingZone2 =>
+      widget.kind == TrainingKind.cardio && _cardio?.mode == CardioMode.zone2;
+
+  /// Zone 2 stays out of the interval progress chart.
+  TrainingKind get _savedKind {
+    if (_showingZone2) {
+      return TrainingKind.lightCardio;
+    }
+    return widget.kind;
+  }
+
+  CardioModality? get _activeModality {
+    final setup = _cardio;
+    if (setup == null) {
+      return null;
+    }
+    return switch (setup.mode) {
+      CardioMode.sprint => setup.sprint.modality,
+      CardioMode.steady => setup.steady.modality,
+      CardioMode.zone2 => setup.zone.modality,
+    };
+  }
+
+  String _sessionHeading(AppLocalizations l10n) {
+    final setup = _cardio;
+    if (widget.kind == TrainingKind.cardio && setup != null) {
+      return cardioModeTitle(l10n, setup.mode);
+    }
+    return sessionScreenTitle(l10n, widget.kind);
+  }
+
+  Future<void> _restoreCardioPlan() async {
+    await ref.read(trainingPlanSyncProvider).ensurePresent(TrainingKind.cardio);
+    if (!mounted) {
+      return;
+    }
+    final saved = await ref.read(cardioPlanStoreProvider).load();
+    if (!mounted) {
+      return;
+    }
+    final setup = saved ?? CardioSetup.standard();
+    if (ref.read(advancedTimerProvider).canEdit) {
+      _applyCardio(ref.read(advancedTimerProvider.notifier), setup);
+    }
+    setState(() {
+      _cardio = setup;
+      _screenReady = true;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        unawaited(_askCardioSetup(leaveOnCancel: true));
+      }
+    });
+  }
+
+  Future<void> _askCardioSetup({required bool leaveOnCancel}) async {
+    if (_setupOpen || !mounted) {
+      return;
+    }
+    _setupOpen = true;
+    final plan = await showCardioSetupDialog(context, initial: _cardio);
+    _setupOpen = false;
+    if (!mounted) {
+      return;
+    }
+    if (plan == null) {
+      if (!leaveOnCancel) {
+        return;
+      }
+      setState(() => _allowLeave = true);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) {
+          return;
+        }
+        if (context.canPop()) {
+          context.pop();
+        } else {
+          context.go('/');
+        }
+      });
+      return;
+    }
+    final timer = ref.read(advancedTimerProvider);
+    if (!timer.canEdit) {
+      return;
+    }
+    _applyCardio(ref.read(advancedTimerProvider.notifier), plan);
+    setState(() => _cardio = plan);
+    await ref.read(cardioPlanStoreProvider).save(plan);
+    unawaited(ref.read(trainingPlanSyncProvider).push());
+  }
+
+  void _applyCardio(AdvancedTimerController notifier, CardioSetup setup) {
+    final interval = setup.interval;
+    if (interval == null) {
+      notifier.setMode(AdvancedTimerMode.stopwatch);
+      return;
+    }
+    notifier.applyCardioPlan(
+      work: interval.work,
+      rest: interval.rest,
+      rounds: interval.rounds,
+    );
+  }
+
   Future<void> _restoreIntervalPlan() async {
     await ref.read(trainingPlanSyncProvider).ensurePresent(widget.kind);
     if (!mounted) {
@@ -538,12 +671,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     if (saved != null && ref.read(advancedTimerProvider).canEdit) {
       _applyInterval(ref.read(advancedTimerProvider.notifier), saved);
     }
-    setState(() {
-      if (widget.kind == TrainingKind.cardio) {
-        _cardioModality = saved?.modality ?? CardioModality.airBike;
-      }
-      _screenReady = true;
-    });
+    setState(() => _screenReady = true);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         unawaited(_askIntervalSetup(leaveOnCancel: true));
@@ -559,14 +687,10 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     final timer = ref.read(advancedTimerProvider);
     final plan = await showIntervalSetupDialog(
       context,
-      chooseModality: widget.kind == TrainingKind.cardio,
       initial: IntervalPlan(
         work: timer.work,
         rest: timer.rest,
         rounds: timer.rounds,
-        modality: widget.kind == TrainingKind.cardio
-            ? (_cardioModality ?? CardioModality.airBike)
-            : null,
       ),
     );
     _setupOpen = false;
@@ -595,9 +719,6 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
       return;
     }
     _applyInterval(ref.read(advancedTimerProvider.notifier), plan);
-    if (widget.kind == TrainingKind.cardio) {
-      setState(() => _cardioModality = plan.modality);
-    }
     await ref.read(intervalPlanStoreProvider).save(widget.kind, plan);
     unawaited(ref.read(trainingPlanSyncProvider).push());
   }
@@ -769,6 +890,9 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     required AdvancedTimer timer,
     required HeartRateMonitorState heart,
     required bool inProgress,
+    int? zoneMinutes,
+    CardioModality? modality,
+    VoidCallback? onSettings,
   }) {
     final l10n = context.l10n;
     final palette = AppPalette.of(context);
@@ -790,6 +914,15 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
           showCrest: false,
           showProfile: false,
           onBack: () => unawaited(_confirmLeave()),
+          actions: onSettings == null
+              ? null
+              : <Widget>[
+                  IconButton(
+                    tooltip: l10n.tabSettings,
+                    onPressed: timer.canEdit ? onSettings : null,
+                    icon: const Icon(Icons.settings),
+                  ),
+                ],
         ),
         body: ListView(
           padding: glassContentPadding(
@@ -816,12 +949,42 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
               ),
               child: Padding(
                 padding: const EdgeInsets.all(16),
-                child: Text(
-                  l10n.lightCardioIntro,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: palette.onSurface,
-                    height: 1.4,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    if (modality != null) ...<Widget>[
+                      Text(
+                        cardioModalityName(l10n, modality).toUpperCase(),
+                        style: TextStyle(
+                          fontFamily: AppFonts.display,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.6,
+                          color: palette.rest,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                    ],
+                    if (zoneMinutes != null) ...<Widget>[
+                      Text(
+                        l10n.cardioMinutes(zoneMinutes),
+                        style: TextStyle(
+                          fontFamily: AppFonts.display,
+                          fontSize: 22,
+                          fontWeight: FontWeight.w600,
+                          color: palette.onSurface,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                    ],
+                    Text(
+                      l10n.lightCardioIntro,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: palette.onSurface,
+                        height: 1.4,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -881,7 +1044,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
       unawaited(
         ref
             .read(trainingSessionProvider.notifier)
-            .stop(kind: widget.kind, effortSpans: _effortSpans()),
+            .stop(kind: _savedKind, effortSpans: _effortSpans()),
       );
     }
   }
@@ -988,7 +1151,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
           .read(trainingSessionProvider.notifier)
           .stop(
             exerciseCount: exerciseCount,
-            kind: widget.kind,
+            kind: _savedKind,
             emomCounts: emomCounts,
             exerciseMoves: exerciseMoves,
             exerciseSetReps: strengthSets,
@@ -1031,7 +1194,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
             .read(trainingSessionProvider.notifier)
             .stop(
               exerciseCount: exerciseCount,
-              kind: widget.kind,
+              kind: _savedKind,
               emomCounts: emomCounts,
               exerciseMoves: exerciseMoves,
               exerciseSetReps: strengthSets,

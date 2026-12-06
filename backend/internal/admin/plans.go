@@ -50,10 +50,14 @@ func (h *Handler) accountTrainingPlans(ctx context.Context, userID string) plans
 }
 
 func describePlans(plans map[string]json.RawMessage) plansView {
-	lines := make([]planLine, 0, 6)
+	lines := make([]planLine, 0, 8)
 	for _, kind := range []string{"emom", "strength", "gold", "silver", "bronze", "cardio"} {
 		raw, ok := plans[kind]
 		if !ok {
+			continue
+		}
+		if kind == "cardio" {
+			lines = append(lines, cardioPlanLines(raw)...)
 			continue
 		}
 		detail := planDetail(kind, raw)
@@ -142,6 +146,98 @@ func strengthDetail(body map[string]any) string {
 	if seconds, ok := jsonInt(body["exerciseRestSeconds"]); ok {
 		parts = append(parts, "between "+clockLabel(seconds))
 	}
+	return strings.Join(parts, " · ")
+}
+
+func cardioPlanLines(raw json.RawMessage) []planLine {
+	var body map[string]any
+	if err := json.Unmarshal(raw, &body); err != nil || body == nil {
+		return nil
+	}
+	mode, _ := body["mode"].(string)
+	if mode == "" {
+		detail := intervalDetail(body)
+		if detail == "" {
+			return nil
+		}
+		return []planLine{{Name: "Cardio", Detail: detail}}
+	}
+	lines := make([]planLine, 0, 3)
+	if detail := cardioIntervalDetail(body["sprint"], true); detail != "" {
+		lines = append(lines, planLine{
+			Name:   "Cardio sprint",
+			Detail: markSelected(detail, mode == "sprint"),
+		})
+	}
+	if detail := cardioIntervalDetail(body["steady"], false); detail != "" {
+		lines = append(lines, planLine{
+			Name:   "Cardio 30 min",
+			Detail: markSelected(detail, mode == "steady"),
+		})
+	}
+	if detail := cardioZoneDetail(body["zone2"]); detail != "" {
+		lines = append(lines, planLine{
+			Name:   "Cardio zone 2",
+			Detail: markSelected(detail, mode == "zone2"),
+		})
+	}
+	return lines
+}
+
+func markSelected(detail string, selected bool) string {
+	if !selected {
+		return detail
+	}
+	return detail + " · selected"
+}
+
+func cardioIntervalDetail(raw any, sprint bool) string {
+	block, ok := raw.(map[string]any)
+	if !ok {
+		return ""
+	}
+	work, workOK := jsonInt(block["workSeconds"])
+	window, windowOK := jsonInt(block["windowSeconds"])
+	if !workOK || !windowOK || window <= work {
+		return ""
+	}
+	rounds := 900 / window
+	if !sprint {
+		rounds = 1800 / window
+	}
+	if rounds < 1 {
+		rounds = 1
+	}
+	parts := []string{}
+	if modality, ok := block["modality"].(string); ok && modality != "" {
+		parts = append(parts, modalityLabel(modality))
+	}
+	effort := "work"
+	if sprint {
+		effort = "sprint"
+	}
+	parts = append(parts,
+		clockLabel(work)+" "+effort,
+		clockLabel(window-work)+" rest",
+		fmt.Sprintf("%d rounds", rounds),
+	)
+	return strings.Join(parts, " · ")
+}
+
+func cardioZoneDetail(raw any) string {
+	zone, ok := raw.(map[string]any)
+	if !ok {
+		return ""
+	}
+	minutes, ok := jsonInt(zone["minutes"])
+	if !ok {
+		return ""
+	}
+	parts := []string{}
+	if modality, ok := zone["modality"].(string); ok && modality != "" {
+		parts = append(parts, modalityLabel(modality))
+	}
+	parts = append(parts, fmt.Sprintf("%d min", minutes))
 	return strings.Join(parts, " · ")
 }
 

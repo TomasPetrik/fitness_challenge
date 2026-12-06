@@ -35,6 +35,52 @@ void main() {
     expect(finished.timer.round, 6);
   });
 
+  test('cardio starts easy and the effort ends the window', () {
+    const timer = AdvancedTimer(
+      work: Duration(seconds: 10),
+      rest: Duration(seconds: 20),
+      rounds: 2,
+      restFirst: true,
+    );
+    expect(timer.sessionLength, const Duration(seconds: 60));
+
+    final intro = timer.start(start).timer;
+    final easy = intro.tick(start.add(const Duration(seconds: 5))).timer;
+    expect(easy.segment, TimerSegment.rest);
+    expect(easy.round, 1);
+
+    final effort = easy.tick(start.add(const Duration(seconds: 5 + 20))).timer;
+    expect(effort.segment, TimerSegment.work);
+    expect(effort.round, 1);
+
+    final secondEasy = effort
+        .tick(start.add(const Duration(seconds: 5 + 30)))
+        .timer;
+    expect(secondEasy.segment, TimerSegment.rest);
+    expect(secondEasy.round, 2);
+
+    final finished = intro.tick(start.add(const Duration(seconds: 5 + 60)));
+    expect(finished.timer.segment, TimerSegment.finished);
+  });
+
+  test('cardio keeps the rest that closes the last window', () {
+    const timer = AdvancedTimer(
+      work: Duration(seconds: 10),
+      rest: Duration(seconds: 10),
+      rounds: 2,
+      restAfterLast: true,
+    );
+    expect(timer.sessionLength, const Duration(seconds: 40));
+
+    final running = beginWork(timer: timer);
+    final lastRest = running.tick(start.add(const Duration(seconds: 5 + 30)));
+    expect(lastRest.timer.segment, TimerSegment.rest);
+    expect(lastRest.timer.round, 2);
+
+    final finished = running.tick(start.add(const Duration(seconds: 5 + 40)));
+    expect(finished.timer.segment, TimerSegment.finished);
+  });
+
   test('a late tick catches up to the segment still in progress', () {
     final running = beginWork();
     final caughtUp = running.tick(

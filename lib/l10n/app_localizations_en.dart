@@ -131,7 +131,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get durationEmom => '30-60 min';
 
   @override
-  String get durationCardio => '15-30 min';
+  String get durationCardio => '15-60 min';
 
   @override
   String get durationStrength => '90 min';
@@ -160,10 +160,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cardioDetail =>
-      'Improves conditioning. Short hard efforts and brief recoveries for VO2Max.';
+      'Sprint intervals, 30-minute intervals, or easy zone 2.';
 
   @override
-  String get cardioSpec => '8 rounds · 0:45 / 0:15';
+  String get cardioSpec => '15 min · 30 min · zone 2';
+
+  @override
+  String get cardioModes => 'Sprint · 30 min · Zone 2';
 
   @override
   String get lightCardioMode => 'Zone 2';
@@ -1707,4 +1710,61 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get progressionRest => 'Rest';
+
+  @override
+  String get cardioSetupTitle => 'Set up cardio';
+
+  @override
+  String get cardioSetupType => 'Type';
+
+  @override
+  String get cardioSprint => 'Sprint';
+
+  @override
+  String get cardioSteady => '30 min';
+
+  @override
+  String get cardioZoneTab => 'Zone 2';
+
+  @override
+  String get cardioWindow => 'Window';
+
+  @override
+  String get cardioEvery => 'Every';
+
+  @override
+  String get cardioZoneDuration => 'Duration';
+
+  @override
+  String cardioMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String cardioSprintSummary(String rest, int rounds) {
+    return '10 s sprint · $rest rest · $rounds rounds';
+  }
+
+  @override
+  String cardioSteadySummary(String rest, int rounds) {
+    return '$rest rest · $rounds rounds';
+  }
+
+  @override
+  String get cardioSprintHint =>
+      'Start easy. The 10 s sprint comes at the end of the window. The window runs from 3:00 down to 2:00, about 15 min.';
+
+  @override
+  String get cardioSteadyHint =>
+      'Start easy. 15–30 s at 80–90% comes at the end of each window, every 1:30 to 3:00. About 30 min.';
+
+  @override
+  String get cardioZoneHint =>
+      '30–60 min in heart-rate zone 2. Recovery, with no progress target.';
+
+  @override
+  String get cardioSprintSession => 'Sprint intervals';
+
+  @override
+  String get cardioSteadySession => '30 min intervals';
 }

@@ -24,6 +24,13 @@ func TestDecodeKeepsEmomCardioAndAnExtraField(t *testing.T) {
 	}
 }
 
+func TestDecodeAcceptsThreeCardioTypes(t *testing.T) {
+	raw := []byte(`{"cardio":{"mode":"sprint","sprint":{"workSeconds":10,"windowSeconds":180,"modality":"airBike"},"steady":{"workSeconds":30,"windowSeconds":120,"modality":"rowing"},"zone2":{"minutes":30,"modality":"running"}}}`)
+	if _, err := DecodePlans(raw); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestDecodeAcceptsStrengthAndAStandardInterval(t *testing.T) {
 	raw := []byte(`{
 		"strength": {"third":"strengthSquat","sets":4,"setSeconds":30,"setRestSeconds":120,"exerciseRestSeconds":180},
@@ -83,6 +90,8 @@ func TestDecodeRejectsAPlanTheAppCannotRestore(t *testing.T) {
 		`{"emom":{"level":"gold","breakSeconds":0,"slots":[]}}`,
 		`{"emom":{"level":"gold","breakSeconds":0,"slots":[{"move":"goldChin","emoms":1.5}]}}`,
 		`{"cardio":{"workSeconds":45,"restSeconds":15,"rounds":8,"modality":"swim"}}`,
+		`{"cardio":{"mode":"easy"}}`,
+		`{"cardio":{"mode":"sprint","sprint":{"workSeconds":45,"windowSeconds":180,"modality":"bike"},"steady":{"workSeconds":15,"windowSeconds":180,"modality":"bike"},"zone2":{"minutes":45,"modality":"bike"}}}`,
 		`{"strength":{"third":"strengthBench","sets":5,"setRestSeconds":180,"exerciseRestSeconds":180}}`,
 	}
 	for _, sample := range samples {

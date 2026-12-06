@@ -339,7 +339,7 @@ abstract class AppLocalizations {
   /// No description provided for @durationCardio.
   ///
   /// In en, this message translates to:
-  /// **'15-30 min'**
+  /// **'15-60 min'**
   String get durationCardio;
 
   /// No description provided for @durationStrength.
@@ -393,14 +393,20 @@ abstract class AppLocalizations {
   /// No description provided for @cardioDetail.
   ///
   /// In en, this message translates to:
-  /// **'Improves conditioning. Short hard efforts and brief recoveries for VO2Max.'**
+  /// **'Sprint intervals, 30-minute intervals, or easy zone 2.'**
   String get cardioDetail;
 
   /// No description provided for @cardioSpec.
   ///
   /// In en, this message translates to:
-  /// **'8 rounds · 0:45 / 0:15'**
+  /// **'15 min · 30 min · zone 2'**
   String get cardioSpec;
+
+  /// No description provided for @cardioModes.
+  ///
+  /// In en, this message translates to:
+  /// **'Sprint · 30 min · Zone 2'**
+  String get cardioModes;
 
   /// No description provided for @lightCardioMode.
   ///
@@ -3125,6 +3131,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rest'**
   String get progressionRest;
+
+  /// No description provided for @cardioSetupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up cardio'**
+  String get cardioSetupTitle;
+
+  /// No description provided for @cardioSetupType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get cardioSetupType;
+
+  /// No description provided for @cardioSprint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sprint'**
+  String get cardioSprint;
+
+  /// No description provided for @cardioSteady.
+  ///
+  /// In en, this message translates to:
+  /// **'30 min'**
+  String get cardioSteady;
+
+  /// No description provided for @cardioZoneTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Zone 2'**
+  String get cardioZoneTab;
+
+  /// No description provided for @cardioWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Window'**
+  String get cardioWindow;
+
+  /// No description provided for @cardioEvery.
+  ///
+  /// In en, this message translates to:
+  /// **'Every'**
+  String get cardioEvery;
+
+  /// No description provided for @cardioZoneDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get cardioZoneDuration;
+
+  /// No description provided for @cardioMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String cardioMinutes(int minutes);
+
+  /// No description provided for @cardioSprintSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'10 s sprint · {rest} rest · {rounds} rounds'**
+  String cardioSprintSummary(String rest, int rounds);
+
+  /// No description provided for @cardioSteadySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{rest} rest · {rounds} rounds'**
+  String cardioSteadySummary(String rest, int rounds);
+
+  /// No description provided for @cardioSprintHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Start easy. The 10 s sprint comes at the end of the window. The window runs from 3:00 down to 2:00, about 15 min.'**
+  String get cardioSprintHint;
+
+  /// No description provided for @cardioSteadyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Start easy. 15–30 s at 80–90% comes at the end of each window, every 1:30 to 3:00. About 30 min.'**
+  String get cardioSteadyHint;
+
+  /// No description provided for @cardioZoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'30–60 min in heart-rate zone 2. Recovery, with no progress target.'**
+  String get cardioZoneHint;
+
+  /// No description provided for @cardioSprintSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Sprint intervals'**
+  String get cardioSprintSession;
+
+  /// No description provided for @cardioSteadySession.
+  ///
+  /// In en, this message translates to:
+  /// **'30 min intervals'**
+  String get cardioSteadySession;
 }
 
 class _AppLocalizationsDelegate

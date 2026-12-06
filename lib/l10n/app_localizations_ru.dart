@@ -131,7 +131,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get durationEmom => '30-60 мин';
 
   @override
-  String get durationCardio => '15-30 мин';
+  String get durationCardio => '15-60 мин';
 
   @override
   String get durationStrength => '90 мин';
@@ -160,10 +160,13 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get cardioDetail =>
-      'Для улучшения кондиции. Короткие тяжёлые отрезки и короткий отдых для VO2Max.';
+      'Спринтерские интервалы, 30-минутные интервалы или лёгкая 2-я зона.';
 
   @override
-  String get cardioSpec => '8 кругов · 0:45 / 0:15';
+  String get cardioSpec => '15 мин · 30 мин · 2-я зона';
+
+  @override
+  String get cardioModes => 'Спринт · 30 мин · 2-я зона';
 
   @override
   String get lightCardioMode => '2-я зона';
@@ -1700,4 +1703,61 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get progressionRest => 'Отдых';
+
+  @override
+  String get cardioSetupTitle => 'Настройка кардио';
+
+  @override
+  String get cardioSetupType => 'Тип';
+
+  @override
+  String get cardioSprint => 'Спринт';
+
+  @override
+  String get cardioSteady => '30 мин';
+
+  @override
+  String get cardioZoneTab => '2-я зона';
+
+  @override
+  String get cardioWindow => 'Окно';
+
+  @override
+  String get cardioEvery => 'Каждые';
+
+  @override
+  String get cardioZoneDuration => 'Длительность';
+
+  @override
+  String cardioMinutes(int minutes) {
+    return '$minutes мин';
+  }
+
+  @override
+  String cardioSprintSummary(String rest, int rounds) {
+    return '10 с спринт · $rest отдых · $rounds кругов';
+  }
+
+  @override
+  String cardioSteadySummary(String rest, int rounds) {
+    return '$rest отдых · $rounds кругов';
+  }
+
+  @override
+  String get cardioSprintHint =>
+      'Сначала легко. Спринт 10 с в конце окна. Окно от 3:00 до 2:00, около 15 мин.';
+
+  @override
+  String get cardioSteadyHint =>
+      'Сначала легко. 15–30 с на 80–90 % в конце каждого окна, каждые 1:30–3:00. Около 30 мин.';
+
+  @override
+  String get cardioZoneHint =>
+      '30–60 минут во 2-й зоне. Восстановление, без цели по прогрессу.';
+
+  @override
+  String get cardioSprintSession => 'Спринтерские интервалы';
+
+  @override
+  String get cardioSteadySession => 'Интервалы 30 мин';
 }

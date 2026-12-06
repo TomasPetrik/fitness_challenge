@@ -29,6 +29,8 @@ final class AdvancedTimer {
     this.work = const Duration(minutes: 2),
     this.rest = const Duration(minutes: 2),
     this.rounds = 6,
+    this.restAfterLast = false,
+    this.restFirst = false,
     this.exerciseCount = 1,
     this.emomsPerExercise = defaultEmomsPerExercise,
     this.emomCounts = const <int>[],
@@ -49,6 +51,9 @@ final class AdvancedTimer {
 
   static const int minimumRounds = 1;
   static const int maximumRounds = 12;
+
+  /// Cardio windows can fill 30 minutes down to a 1:30 repeat, which is 20.
+  static const int maximumCardioRounds = 20;
   static const int defaultEmomsPerExercise = 10;
   static const int minimumExercises = 1;
   static const int maximumExercises = 12;
@@ -83,6 +88,13 @@ final class AdvancedTimer {
   final Duration work;
   final Duration rest;
   final int rounds;
+
+  /// Cardio keeps the rest that finishes the last window. Other intervals
+  /// end when the last work ends.
+  final bool restAfterLast;
+
+  /// Cardio starts each window easy. The sprint or the effort comes at the end.
+  final bool restFirst;
   final int exerciseCount;
   final int emomsPerExercise;
 
@@ -153,7 +165,11 @@ final class AdvancedTimer {
         exerciseRest: exerciseBreak,
       );
     }
-    final rests = rounds > 1 ? rounds - 1 : 0;
+    final rests = restAfterLast || restFirst
+        ? rounds
+        : rounds > 1
+        ? rounds - 1
+        : 0;
     return Duration(
       microseconds: work.inMicroseconds * rounds + rest.inMicroseconds * rests,
     );
@@ -630,12 +646,34 @@ final class AdvancedTimer {
     );
   }
 
+  AdvancedTimer applyCardioPlan({
+    required Duration work,
+    required Duration rest,
+    required int rounds,
+  }) {
+    if (!canEdit) {
+      return this;
+    }
+    final cleanWork = _clampSpan(work);
+    return copyWith(
+      mode: AdvancedTimerMode.interval,
+      work: cleanWork,
+      rest: _clampSpan(rest),
+      rounds: rounds.clamp(minimumRounds, maximumCardioRounds),
+      held: cleanWork,
+      restAfterLast: false,
+      restFirst: true,
+    );
+  }
+
   AdvancedTimer reset() {
     return AdvancedTimer(
       mode: mode,
       work: work,
       rest: rest,
       rounds: rounds,
+      restAfterLast: restAfterLast,
+      restFirst: restFirst,
       exerciseCount: exerciseCount,
       emomsPerExercise: emomsPerExercise,
       emomCounts: emomCounts,
@@ -664,7 +702,7 @@ final class AdvancedTimer {
       AdvancedTimerMode.emom => emomMinuteTotal + emomExerciseTotal + 4,
       AdvancedTimerMode.strength =>
         exerciseCount * rounds * 2 + exerciseCount + 4,
-      _ => maximumRounds * 2 + 4,
+      _ => rounds * 2 + 6,
     };
     while (current.segmentEndsAt != null &&
         !now.isBefore(current.segmentEndsAt!) &&
@@ -726,11 +764,57 @@ final class AdvancedTimer {
       return _advanceStrength(endedAt);
     }
     if (segment == TimerSegment.intro) {
+      if (restFirst && rest > Duration.zero) {
+        return copyWith(
+          segment: TimerSegment.rest,
+          round: 1,
+          held: rest,
+          segmentEndsAt: endedAt.add(rest),
+          spokenCues: const <String>[],
+        );
+      }
       return copyWith(
         segment: TimerSegment.work,
         round: 1,
         held: work,
         segmentEndsAt: endedAt.add(work),
+        spokenCues: const <String>[],
+      );
+    }
+    if (restFirst && segment == TimerSegment.rest) {
+      return copyWith(
+        segment: TimerSegment.work,
+        held: work,
+        segmentEndsAt: endedAt.add(work),
+        spokenCues: const <String>[],
+      );
+    }
+    if (restFirst && segment == TimerSegment.work) {
+      if (round >= rounds) {
+        return copyWith(
+          running: false,
+          segment: TimerSegment.finished,
+          held: Duration.zero,
+          clearSegmentEndsAt: true,
+          spokenCues: const <String>[],
+        );
+      }
+      return copyWith(
+        segment: TimerSegment.rest,
+        round: round + 1,
+        held: rest,
+        segmentEndsAt: endedAt.add(rest),
+        spokenCues: const <String>[],
+      );
+    }
+    if (segment == TimerSegment.work &&
+        round >= rounds &&
+        restAfterLast &&
+        rest > Duration.zero) {
+      return copyWith(
+        segment: TimerSegment.rest,
+        held: rest,
+        segmentEndsAt: endedAt.add(rest),
         spokenCues: const <String>[],
       );
     }
@@ -1009,6 +1093,8 @@ final class AdvancedTimer {
     Duration? work,
     Duration? rest,
     int? rounds,
+    bool? restAfterLast,
+    bool? restFirst,
     int? exerciseCount,
     int? emomsPerExercise,
     List<int>? emomCounts,
@@ -1033,6 +1119,8 @@ final class AdvancedTimer {
       work: work ?? this.work,
       rest: rest ?? this.rest,
       rounds: rounds ?? this.rounds,
+      restAfterLast: restAfterLast ?? this.restAfterLast,
+      restFirst: restFirst ?? this.restFirst,
       exerciseCount: exerciseCount ?? this.exerciseCount,
       emomsPerExercise: emomsPerExercise ?? this.emomsPerExercise,
       emomCounts: emomCounts ?? this.emomCounts,
@@ -1098,7 +1186,5 @@ final class TimedPiece {
 }
 
 List<TimedPiece> _closed(List<TimedPiece?> pieces) {
-  return <TimedPiece>[
-    for (final TimedPiece? piece in pieces) ?piece,
-  ];
+  return <TimedPiece>[for (final TimedPiece? piece in pieces) ?piece];
 }

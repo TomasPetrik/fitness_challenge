@@ -11,7 +11,7 @@ func TestDescribePlansShowsTheSharedSetup(t *testing.T) {
 		"gold": json.RawMessage(`{"workSeconds":120,"restSeconds":120,"rounds":6,"modality":null}`),
 	}
 	newer := map[string]json.RawMessage{
-		"cardio":   json.RawMessage(`{"workSeconds":45,"restSeconds":15,"rounds":8,"modality":"airBike"}`),
+		"cardio":   json.RawMessage(`{"mode":"steady","sprint":{"workSeconds":10,"windowSeconds":180,"modality":"airBike"},"steady":{"workSeconds":15,"windowSeconds":180,"modality":"rowing"},"zone2":{"minutes":45,"modality":"running"}}`),
 		"strength": json.RawMessage(`{"third":"strengthDeadlift","sets":5,"setSeconds":30,"setRestSeconds":180,"exerciseRestSeconds":180}`),
 	}
 	view := describePlans(mergeForTest(older, newer))
@@ -23,10 +23,12 @@ func TestDescribePlansShowsTheSharedSetup(t *testing.T) {
 		got[line.Name] = line.Detail
 	}
 	want := map[string]string{
-		"EMOM":     "Gold · Chin × 10, Burpee × 10",
-		"Strength": "Chin, dip, deadlift · 5 × 30 s · rest 3:00 · between 3:00",
-		"Gold":     "2:00 work · 2:00 rest · 6 rounds",
-		"Cardio":   "Air bike · 45 s work · 15 s rest · 8 rounds",
+		"EMOM":          "Gold · Chin × 10, Burpee × 10",
+		"Strength":      "Chin, dip, deadlift · 5 × 30 s · rest 3:00 · between 3:00",
+		"Gold":          "2:00 work · 2:00 rest · 6 rounds",
+		"Cardio sprint": "Air bike · 10 s sprint · 2:50 rest · 5 rounds",
+		"Cardio 30 min": "Rowing · 15 s work · 2:45 rest · 10 rounds · selected",
+		"Cardio zone 2": "Running · 45 min",
 	}
 	for name, detail := range want {
 		if got[name] != detail {

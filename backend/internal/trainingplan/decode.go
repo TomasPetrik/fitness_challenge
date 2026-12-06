@@ -69,6 +69,8 @@ func validatePlan(kind string, raw json.RawMessage) error {
 		return validateEmom(body)
 	case "strength":
 		return validateStrength(body)
+	case "cardio":
+		return validateCardio(body)
 	default:
 		if !intervalKinds[kind] {
 			return ErrInvalid
@@ -124,6 +126,64 @@ func validateStrength(body map[string]any) error {
 		}
 	}
 	if !validSpan(body["setRestSeconds"]) || !validSpan(body["exerciseRestSeconds"]) {
+		return ErrInvalid
+	}
+	return nil
+}
+
+func validateCardio(body map[string]any) error {
+	if _, legacy := body["workSeconds"]; legacy && body["mode"] == nil {
+		return validateInterval(body)
+	}
+	mode, _ := body["mode"].(string)
+	switch mode {
+	case "sprint", "steady", "zone2":
+	default:
+		return ErrInvalid
+	}
+	if err := validateCardioBlock(body["sprint"], true); err != nil {
+		return err
+	}
+	if err := validateCardioBlock(body["steady"], false); err != nil {
+		return err
+	}
+	zone, ok := body["zone2"].(map[string]any)
+	if !ok {
+		return ErrInvalid
+	}
+	minutes, ok := asInt(zone["minutes"])
+	if !ok || minutes < 30 || minutes > 60 || minutes%5 != 0 {
+		return ErrInvalid
+	}
+	return optionalModality(zone["modality"])
+}
+
+func validateCardioBlock(raw any, sprint bool) error {
+	block, ok := raw.(map[string]any)
+	if !ok {
+		return ErrInvalid
+	}
+	work, workOK := asInt(block["workSeconds"])
+	window, windowOK := asInt(block["windowSeconds"])
+	if !workOK || !windowOK || window <= work {
+		return ErrInvalid
+	}
+	if sprint {
+		if work != 10 || window < 120 || window > 180 || window%15 != 0 {
+			return ErrInvalid
+		}
+	} else if work < 15 || work > 30 || work%5 != 0 || window < 90 || window > 180 || window%15 != 0 {
+		return ErrInvalid
+	}
+	return optionalModality(block["modality"])
+}
+
+func optionalModality(value any) error {
+	if value == nil {
+		return nil
+	}
+	name, ok := value.(string)
+	if !ok || !modalities[name] {
 		return ErrInvalid
 	}
 	return nil

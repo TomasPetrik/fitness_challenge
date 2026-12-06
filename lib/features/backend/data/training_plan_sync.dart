@@ -2,6 +2,7 @@ import 'package:fitness_challenge/features/backend/backend_providers.dart';
 import 'package:fitness_challenge/features/backend/data/fitness_api.dart';
 import 'package:fitness_challenge/features/backend/data/training_plans.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
+import 'package:fitness_challenge/features/training_session/data/cardio_plan_store.dart';
 import 'package:fitness_challenge/features/training_session/data/emom_plan_store.dart';
 import 'package:fitness_challenge/features/training_session/data/interval_plan_store.dart';
 import 'package:fitness_challenge/features/training_session/data/strength_plan_store.dart';
@@ -121,6 +122,7 @@ final class TrainingPlanSync {
     return TrainingPlans(
       emom: await _ref.read(emomPlanStoreProvider).load(),
       strength: await _ref.read(strengthPlanStoreProvider).load(),
+      cardio: await _ref.read(cardioPlanStoreProvider).load(),
       intervals: await _ref.read(intervalPlanStoreProvider).loadAll(),
     );
   }
@@ -137,6 +139,10 @@ final class TrainingPlanSync {
     if (strength != null) {
       await _ref.read(strengthPlanStoreProvider).save(strength);
       _ref.invalidate(lastStrengthPlanProvider);
+    }
+    final cardio = remote.cardio;
+    if (cardio != null) {
+      await _ref.read(cardioPlanStoreProvider).save(cardio);
     }
     final IntervalPlanStore intervals = _ref.read(intervalPlanStoreProvider);
     for (final MapEntry<TrainingKind, IntervalPlan> entry

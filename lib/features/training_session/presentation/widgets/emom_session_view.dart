@@ -449,20 +449,25 @@ class _RestPhase extends ConsumerWidget {
     };
     final nextStep = step + 1;
     final l10n = context.l10n;
-    final pause = switch (kind) {
-      TrainingKind.cardio => l10n.pauseAfterRound(step),
-      TrainingKind.strength when !betweenExercises => l10n.pauseAfterSet(step),
-      _ => l10n.pauseAfterExercise(step),
-    };
-    final prepare = nextStep <= steps
-        ? switch (kind) {
+    final cardioEasy = kind == TrainingKind.cardio && timer.restFirst;
+    final pause = cardioEasy
+        ? l10n.prepareRound(step)
+        : switch (kind) {
+            TrainingKind.cardio => l10n.pauseAfterRound(step),
+            TrainingKind.strength when !betweenExercises => l10n.pauseAfterSet(
+              step,
+            ),
+            _ => l10n.pauseAfterExercise(step),
+          };
+    final prepare = cardioEasy || nextStep > steps
+        ? null
+        : switch (kind) {
             TrainingKind.cardio => l10n.prepareRound(nextStep),
             TrainingKind.strength when !betweenExercises => l10n.prepareSet(
               nextStep,
             ),
             _ => l10n.prepareExercise(nextStep),
-          }
-        : null;
+          };
     final restInk = AppPalette.of(context).rest;
     final nextLift = betweenExercises
         ? _nextStrengthLift(context, timer, strengthPlan)
