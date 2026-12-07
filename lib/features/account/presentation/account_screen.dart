@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:fitness_challenge/core/network/auth_failure.dart';
 import 'package:fitness_challenge/features/account/account_providers.dart';
@@ -6,8 +7,10 @@ import 'package:fitness_challenge/features/account/domain/account_state.dart';
 import 'package:fitness_challenge/features/entry/entry_flow.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:pdfx/pdfx.dart';
 
 class AccountPage extends ConsumerStatefulWidget {
   const AccountPage({super.key});
@@ -62,9 +65,6 @@ class _AccountPageState extends ConsumerState<AccountPage> {
       body: ListView(
         children: <Widget>[
           ListTile(title: Text(session.email)),
-          ListTile(
-            title: Text(session.premium ? l10n.premiumOn : l10n.premiumOff),
-          ),
           ListTile(title: Text(l10n.myPrograms)),
           if (session.programs.isEmpty)
             ListTile(title: Text(l10n.noPrograms))
@@ -129,8 +129,86 @@ class ProgramPage extends ConsumerStatefulWidget {
 }
 
 class _ProgramPageState extends ConsumerState<ProgramPage> {
+  PdfControllerPinch? _pdf;
+  File? _file;
   String? _error;
-  var _busy = false;
+  var _saving = false;
+  var _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      unawaited(_open());
+    });
+  }
+
+  @override
+  void dispose() {
+    _pdf?.dispose();
+    super.dispose();
+  }
+
+  Future<void> _open() async {
+    try {
+      final File file = await ref
+          .read(accountControllerProvider.notifier)
+          .programPdf(widget.productId);
+      final PdfControllerPinch pdf = PdfControllerPinch(
+        document: PdfDocument.openFile(file.path),
+      );
+      if (!mounted) {
+        pdf.dispose();
+        return;
+      }
+      setState(() {
+        _file = file;
+        _pdf = pdf;
+        _loading = false;
+      });
+    } on AuthFailure {
+      _showFailure();
+    } on FileSystemException {
+      _showFailure();
+    }
+  }
+
+  void _showFailure() {
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _error = context.l10n.downloadFailed;
+      _loading = false;
+    });
+  }
+
+  Future<void> _save(BuildContext buttonContext, String name) async {
+    final File? file = _file;
+    if (file == null || _saving) {
+      return;
+    }
+    setState(() => _saving = true);
+    try {
+      await ref
+          .read(accountControllerProvider.notifier)
+          .shareProgramFile(
+            file,
+            name: name,
+            sharePositionOrigin: _shareOrigin(buttonContext),
+          );
+    } on AuthFailure {
+      _showFailure();
+    } on FileSystemException {
+      _showFailure();
+    } on PlatformException {
+      _showFailure();
+    } finally {
+      if (mounted) {
+        setState(() => _saving = false);
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -147,48 +225,70 @@ class _ProgramPageState extends ConsumerState<ProgramPage> {
         }
       }
     }
+    final String title = program?.name ?? l10n.myPrograms;
+    final PdfControllerPinch? pdf = _pdf;
     return Scaffold(
-      appBar: AppBar(title: Text(program?.name ?? l10n.myPrograms)),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            if (program == null)
-              Text(l10n.noPrograms)
-            else ...<Widget>[
-              Text(program.name),
-              const SizedBox(height: 16),
-              FilledButton(
-                onPressed: _busy
-                    ? null
-                    : () async {
-                        setState(() {
-                          _busy = true;
-                          _error = null;
-                        });
-                        try {
-                          await ref
-                              .read(accountControllerProvider.notifier)
-                              .shareProgram(widget.productId);
-                        } on AuthFailure {
-                          setState(() => _error = l10n.downloadFailed);
-                        } finally {
-                          if (mounted) {
-                            setState(() => _busy = false);
-                          }
-                        }
-                      },
-                child: Text(l10n.downloadPdf),
+      appBar: AppBar(title: Text(title)),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Expanded(
+            child: pdf == null
+                ? Center(
+                    child: _loading
+                        ? const CircularProgressIndicator()
+                        : Text(_error ?? l10n.downloadFailed),
+                  )
+                : PdfViewPinch(
+                    controller: pdf,
+                    padding: 0,
+                    backgroundDecoration: BoxDecoration(
+                      color: Theme.of(context).scaffoldBackgroundColor,
+                    ),
+                    onDocumentError: (Object _) {
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        _showFailure();
+                      });
+                    },
+                  ),
+          ),
+          if (_error != null && pdf != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: Text(_error!),
+            ),
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Builder(
+                builder: (BuildContext buttonContext) {
+                  return FilledButton(
+                    onPressed: _file == null || _saving
+                        ? null
+                        : () {
+                            unawaited(_save(buttonContext, title));
+                          },
+                    child: Text(l10n.downloadPdf),
+                  );
+                },
               ),
-            ],
-            if (_error != null) ...<Widget>[
-              const SizedBox(height: 12),
-              Text(_error!),
-            ],
-          ],
-        ),
+            ),
+          ),
+        ],
       ),
     );
   }
+}
+
+Rect _shareOrigin(BuildContext context) {
+  final RenderObject? object = context.findRenderObject();
+  if (object is! RenderBox || !object.hasSize) {
+    return const Rect.fromLTWH(0, 0, 1, 1);
+  }
+  final Rect rect = object.localToGlobal(Offset.zero) & object.size;
+  if (rect.isEmpty) {
+    return const Rect.fromLTWH(0, 0, 1, 1);
+  }
+  return rect;
 }

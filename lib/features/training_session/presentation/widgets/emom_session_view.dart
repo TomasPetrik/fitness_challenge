@@ -234,7 +234,7 @@ List<_DialLine> _workLines(
         large: true,
       ),
       if (!standard)
-        _DialLine(_roundLine(context, timer, kind), accent, large: large),
+        _DialLine(_roundLine(context, timer, kind), accent, large: true),
     ],
   };
 }
@@ -649,7 +649,7 @@ class _SessionMark extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final done = switch (kind) {
-      TrainingKind.emom => timer.emomMinutesThrough(timer.exercise),
+      TrainingKind.emom => timer.emomOverallMinute,
       TrainingKind.strength => _strengthSetsDone(timer),
       _ => timer.round > timer.rounds ? timer.rounds : timer.round,
     };
@@ -820,43 +820,53 @@ class _PhaseDialState extends State<_PhaseDial>
                       ? 16
                       : 36,
                 ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: <Widget>[
-                    if (widget.showClock)
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          _minuteClock(timer.shown(DateTime.now())),
-                          style: _timeStyle.copyWith(color: timeColor),
-                        ),
-                      ),
-                    for (
-                      var index = 0;
-                      index < widget.lines.length;
-                      index++
-                    ) ...<Widget>[
-                      if (widget.showClock || index > 0)
-                        SizedBox(height: widget.lines[index].large ? 8 : 2),
-                      if (widget.lines[index].large)
-                        _InsideRingText(
-                          text: widget.lines[index].text,
-                          style: _nextLiftStyle(widget.lines[index].color),
-                          ring: size,
-                        )
-                      else
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            widget.lines[index].text,
-                            maxLines: 1,
-                            style: !widget.showClock && index == 0
-                                ? _dialTitleStyle(widget.lines[index].color)
-                                : _dialLineStyle(widget.lines[index].color),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: SizedBox(
+                    width:
+                        size -
+                        (widget.lines.any((_DialLine line) => line.large)
+                            ? 32
+                            : 72),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        if (widget.showClock)
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              _minuteClock(timer.shown(DateTime.now())),
+                              style: _timeStyle.copyWith(color: timeColor),
+                            ),
                           ),
-                        ),
-                    ],
-                  ],
+                        for (
+                          var index = 0;
+                          index < widget.lines.length;
+                          index++
+                        ) ...<Widget>[
+                          if (widget.showClock || index > 0)
+                            SizedBox(height: widget.lines[index].large ? 8 : 2),
+                          if (widget.lines[index].large)
+                            _InsideRingText(
+                              text: widget.lines[index].text,
+                              style: _nextLiftStyle(widget.lines[index].color),
+                              ring: size,
+                            )
+                          else
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                widget.lines[index].text,
+                                maxLines: 1,
+                                style: !widget.showClock && index == 0
+                                    ? _dialTitleStyle(widget.lines[index].color)
+                                    : _dialLineStyle(widget.lines[index].color),
+                              ),
+                            ),
+                        ],
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ],

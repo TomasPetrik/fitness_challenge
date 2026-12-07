@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:ui';
 
 import 'package:dio/dio.dart';
 import 'package:fitness_challenge/core/network/auth_failure.dart';
@@ -123,20 +124,47 @@ class AccountApi {
     await _guard(_client.deleteSession(id));
   }
 
-  Future<void> shareProgramPdf(String productId) async {
-    final Response<List<int>> response = await _dio.get<List<int>>(
-      '/api/v1/me/programs/$productId/pdf',
-      options: Options(responseType: ResponseType.bytes),
-    );
-    final List<int>? bytes = response.data;
-    if (bytes == null || bytes.isEmpty) {
-      throw const AuthFailure('unavailable');
+  Future<File> programPdf(String productId) async {
+    try {
+      final Response<List<int>> response = await _dio.get<List<int>>(
+        '/api/v1/me/programs/$productId/pdf',
+        options: Options(responseType: ResponseType.bytes),
+      );
+      final List<int>? bytes = response.data;
+      if (bytes == null || bytes.isEmpty) {
+        throw const AuthFailure('unavailable');
+      }
+      final Directory dir = await getTemporaryDirectory();
+      final String safeId = productId.replaceAll(
+        RegExp(r'[^A-Za-z0-9._-]'),
+        '_',
+      );
+      final File file = File('${dir.path}/$safeId.pdf');
+      await file.writeAsBytes(bytes, flush: true);
+      return file;
+    } on DioException catch (error) {
+      throw AuthFailure.fromException(error) ?? const AuthFailure('internal');
     }
+  }
+
+  Future<void> shareProgramFile(
+    File file, {
+    required String name,
+    Rect? sharePositionOrigin,
+  }) async {
+    final String title = _pdfFileTitle(name);
     final Directory dir = await getTemporaryDirectory();
-    final File file = File('${dir.path}/$productId.pdf');
-    await file.writeAsBytes(bytes, flush: true);
+    final File named = File('${dir.path}/$title.pdf');
+    final File shared = named.path == file.path
+        ? file
+        : await file.copy(named.path);
     await SharePlus.instance.share(
-      ShareParams(files: <XFile>[XFile(file.path)]),
+      ShareParams(
+        files: <XFile>[
+          XFile(shared.path, mimeType: 'application/pdf', name: '$title.pdf'),
+        ],
+        sharePositionOrigin: sharePositionOrigin,
+      ),
     );
   }
 
@@ -170,4 +198,18 @@ class AccountApi {
       throw AuthFailure.fromException(error) ?? const AuthFailure('internal');
     }
   }
+}
+
+String _pdfFileTitle(String name) {
+  final String cleaned = name
+      .replaceAll(RegExp(r'[\\/:*?"<>|]'), ' ')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
+  if (cleaned.isEmpty) {
+    return 'plan';
+  }
+  if (cleaned.length <= 80) {
+    return cleaned;
+  }
+  return cleaned.substring(0, 80).trim();
 }

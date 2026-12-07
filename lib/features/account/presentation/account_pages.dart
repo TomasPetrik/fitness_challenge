@@ -640,29 +640,22 @@ class _AccountSectionState extends ConsumerState<AccountSection> {
             onTap: () => context.push('/welcome/email'),
           ),
         ] else ...<Widget>[
-          ListTile(
-            title: Text(l10n.email),
-            subtitle: Text(session.email),
-          ),
-          ListTile(
-            title: Text(l10n.syncSection),
-            subtitle: Text(_syncLabel(l10n, record)),
-          ),
-          ListTile(
-            title: Text(session.premium ? l10n.premiumOn : l10n.premiumOff),
-          ),
-          ListTile(
-            title: Text(l10n.myPrograms),
-            subtitle: Text(
-              session.programs.isEmpty
-                  ? l10n.noPrograms
-                  : session.programs
-                        .map((PurchasedProgram program) => program.name)
-                        .join(', '),
-            ),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push('/settings/account'),
-          ),
+          ListTile(title: Text(l10n.email), subtitle: Text(session.email)),
+          if (session.programs.isEmpty)
+            ListTile(
+              title: Text(l10n.myPrograms),
+              subtitle: Text(l10n.noPrograms),
+            )
+          else
+            for (final PurchasedProgram program in session.programs)
+              ListTile(
+                title: Text(l10n.myPrograms),
+                subtitle: Text(program.name),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push(
+                  '/settings/programs/${Uri.encodeComponent(program.id)}',
+                ),
+              ),
           if (record.historyArchived)
             ListTile(
               title: Text(l10n.restoreHistory),
@@ -693,15 +686,6 @@ class _AccountSectionState extends ConsumerState<AccountSection> {
       ],
     );
   }
-}
-
-String _syncLabel(AppLocalizations l10n, EntryRecord record) {
-  return switch (record.sync) {
-    EntryRecord.syncSynced => l10n.syncSynced,
-    EntryRecord.syncPending => l10n.syncPending,
-    EntryRecord.syncFailed => l10n.syncFailed,
-    _ => l10n.syncLocal,
-  };
 }
 
 Future<void> _confirmDelete(

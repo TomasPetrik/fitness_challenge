@@ -40,6 +40,10 @@ void main() {
     expect(find.text('STOP'), findsOneWidget);
     expect(find.textContaining('CVIK 2 Z 4'), findsOneWidget);
     expect(find.text('7 / 10'), findsOneWidget);
+    expect(find.text('17 / 40'), findsOneWidget);
+    final exercise = tester.widget<Text>(find.textContaining('CVIK 2 Z 4'));
+    final minute = tester.widget<Text>(find.text('7 / 10'));
+    expect(minute.style?.fontSize, exercise.style?.fontSize);
     expect(find.text('PRACOVNÝ INTERVAL · MAXIMÁLNE ÚSILIE'), findsNothing);
     expect(find.text('FÁZA ODPOČINOK'), findsNothing);
     expect(find.text('AKTUÁLNY TEP'), findsNothing);
@@ -70,6 +74,31 @@ void main() {
       tester.widget<HeartRateChart>(find.byType(HeartRateChart)).chartHeight,
       160,
     );
+  });
+
+  testWidgets('the corner counts the minute now playing', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(
+        timer: const AdvancedTimer(
+          mode: AdvancedTimerMode.emom,
+          exerciseCount: 6,
+          emomsPerExercise: 10,
+          exercise: 1,
+          round: 1,
+          segment: TimerSegment.work,
+          running: true,
+        ),
+      ),
+    );
+
+    expect(find.text('1 / 60'), findsOneWidget);
+    expect(find.text('10 / 60'), findsNothing);
+    final exercise = tester.widget<Text>(find.textContaining('CVIK 1 Z 6'));
+    final minute = tester.widget<Text>(find.text('1 / 10'));
+    expect(minute.style?.fontSize, exercise.style?.fontSize);
+    expect(minute.style?.fontSize, 30);
   });
 
   testWidgets('finding a strap does not zoom the heart chart', (

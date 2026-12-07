@@ -1,9 +1,12 @@
+import 'dart:io';
+import 'dart:ui';
+
 import 'package:fitness_challenge/core/config/app_config.dart';
-import 'package:fitness_challenge/features/access/presentation/access_preview_controller.dart';
 import 'package:fitness_challenge/core/network/api_dio.dart';
 import 'package:fitness_challenge/core/network/auth_rest_client.dart';
 import 'package:fitness_challenge/core/network/user_dio.dart';
 import 'package:fitness_challenge/core/storage/secure_store.dart';
+import 'package:fitness_challenge/features/access/presentation/access_preview_controller.dart';
 import 'package:fitness_challenge/features/account/data/account_api.dart';
 import 'package:fitness_challenge/features/account/domain/account_state.dart';
 import 'package:fitness_challenge/features/device/data/device_info_source.dart';
@@ -149,8 +152,22 @@ class AccountController extends AsyncNotifier<AccountSession?> {
     }
   }
 
-  Future<void> shareProgram(String productId) {
-    return ref.read(accountApiProvider).shareProgramPdf(productId);
+  Future<File> programPdf(String productId) {
+    return ref.read(accountApiProvider).programPdf(productId);
+  }
+
+  Future<void> shareProgramFile(
+    File file, {
+    required String name,
+    Rect? sharePositionOrigin,
+  }) {
+    return ref
+        .read(accountApiProvider)
+        .shareProgramFile(
+          file,
+          name: name,
+          sharePositionOrigin: sharePositionOrigin,
+        );
   }
 
   Future<void> refresh() async {

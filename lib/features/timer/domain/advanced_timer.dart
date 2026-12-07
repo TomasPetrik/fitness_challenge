@@ -167,6 +167,19 @@ final class AdvancedTimer {
     return sum;
   }
 
+  /// The minute now playing, counted from the start of the session.
+  int get emomOverallMinute {
+    final minute = emomMinutesThrough(exercise - 1) + round;
+    final total = emomMinuteTotal;
+    if (minute < 1) {
+      return 1;
+    }
+    if (total > 0 && minute > total) {
+      return total;
+    }
+    return minute;
+  }
+
   /// Work for every round, rest only between rounds.
   Duration get sessionLength {
     if (mode == AdvancedTimerMode.emom) {
