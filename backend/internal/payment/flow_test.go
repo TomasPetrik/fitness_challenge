@@ -1,11 +1,19 @@
 package payment
 
 import (
+	"context"
 	"strings"
 	"testing"
 
 	"fitness_challenge/backend/internal/gopay"
 )
+
+func TestCreateRequiresDigitalContentConsent(t *testing.T) {
+	_, err := (&Service{}).Create(context.Background(), "product", "a@b.c", "https://vorkaut.com/payment/success.html", false)
+	if err == nil || err.Error() != "digital content consent required" {
+		t.Fatalf("missing consent must be refused, got %v", err)
+	}
+}
 
 func TestPaidMismatchDoesNotGrant(t *testing.T) {
 	if Decide("PAID", 100, "EUR", 2900, "EUR") != OutcomeReject {

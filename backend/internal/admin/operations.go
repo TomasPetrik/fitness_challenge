@@ -25,6 +25,8 @@ type shopUser struct {
 	Verified   bool
 	LastLogin  string
 	CustomerID string
+	Deleted    bool
+	DeletedAt  string
 }
 
 type shopOrder struct {
@@ -203,11 +205,12 @@ func (h *Handler) renderUser(w http.ResponseWriter, r *http.Request, id, trainin
 	var email, status, accessMode string
 	var verified sql.NullTime
 	var last sql.NullTime
+	var deleted sql.NullTime
 	var created time.Time
 	err := h.DB.QueryRowContext(ctx, `
-		SELECT email, status, COALESCE(access_mode, ''), email_verified_at, last_login_at, created_at
+		SELECT email, status, COALESCE(access_mode, ''), email_verified_at, last_login_at, created_at, deleted_at
 		FROM users WHERE id = ?`, id).
-		Scan(&email, &status, &accessMode, &verified, &last, &created)
+		Scan(&email, &status, &accessMode, &verified, &last, &created, &deleted)
 	if err == sql.ErrNoRows {
 		http.NotFound(w, r)
 		return
@@ -235,6 +238,8 @@ func (h *Handler) renderUser(w http.ResponseWriter, r *http.Request, id, trainin
 		"Users": h.listPeople(ctx, 200), "SelectedID": id,
 		"ID": id, "Email": email, "Status": status,
 		"Verified": verified.Valid, "LastLogin": formatNullTime(last),
+		"DeletedAt":  deletedWhen(deleted),
+		"Former":     h.formerAccounts(ctx, id, email, deleted.Valid),
 		"CustomerID": customerID, "Emails": h.userEmails(ctx, id), "CSRF": csrfFrom(r),
 		"Orders":        h.userOrders(ctx, id),
 		"CurrentOK":     current != nil,
@@ -344,9 +349,24 @@ func (h *Handler) recentUsers(ctx context.Context) []shopUser {
 }
 
 func (h *Handler) listPeople(ctx context.Context, limit int) []shopUser {
+	return h.people(ctx, `
+		WHERE deleted_at IS NULL
+		ORDER BY COALESCE(last_login_at, created_at) DESC LIMIT ?`, limit)
+}
+
+func (h *Handler) formerAccounts(ctx context.Context, id, email string, deleted bool) []shopUser {
+	if deleted || email == "" {
+		return nil
+	}
+	return h.people(ctx, `
+		WHERE email = ? AND deleted_at IS NOT NULL AND id <> ?
+		ORDER BY deleted_at DESC`, email, id)
+}
+
+func (h *Handler) people(ctx context.Context, where string, args ...any) []shopUser {
 	rows, err := h.DB.QueryContext(ctx, `
-		SELECT id, email, email_verified_at IS NOT NULL, last_login_at
-		FROM users ORDER BY COALESCE(last_login_at, created_at) DESC LIMIT ?`, limit)
+		SELECT id, email, email_verified_at IS NOT NULL, last_login_at, deleted_at
+		FROM users `+where, args...)
 	if err != nil {
 		return nil
 	}
@@ -354,14 +374,23 @@ func (h *Handler) listPeople(ctx context.Context, limit int) []shopUser {
 	var list []shopUser
 	for rows.Next() {
 		var item shopUser
-		var last sql.NullTime
-		if err := rows.Scan(&item.ID, &item.Email, &item.Verified, &last); err != nil {
+		var last, deleted sql.NullTime
+		if err := rows.Scan(&item.ID, &item.Email, &item.Verified, &last, &deleted); err != nil {
 			return list
 		}
 		item.LastLogin = formatNullTime(last)
+		item.Deleted = deleted.Valid
+		item.DeletedAt = deletedWhen(deleted)
 		list = append(list, item)
 	}
 	return list
+}
+
+func deletedWhen(value sql.NullTime) string {
+	if !value.Valid {
+		return ""
+	}
+	return formatTime(value.Time)
 }
 
 func (h *Handler) unlinkedPaid(ctx context.Context) []shopUser {

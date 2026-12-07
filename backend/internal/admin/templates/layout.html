@@ -253,6 +253,14 @@
     }
     .record:hover { background: var(--surface); }
     .record.active, .record.active:hover { border-color: var(--amber); background: var(--surface); }
+    .record.deleted,
+    .record.deleted:hover,
+    .record.deleted.active,
+    .record.deleted.active:hover {
+      background: color-mix(in srgb, var(--rest) 22%, transparent);
+      border-color: color-mix(in srgb, var(--rest) 48%, transparent);
+    }
+    .record.deleted.active, .record.deleted.active:hover { border-color: var(--amber); }
     .record::after {
       content: "›"; position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
       color: var(--outline); font-size: 18px; line-height: 1;
@@ -261,6 +269,7 @@
       margin-top: 0; font-family: var(--font-display); font-size: 15px; font-weight: 600;
       letter-spacing: 0.3px; line-height: 1.2; text-transform: uppercase;
     }
+    .record.deleted .name { text-decoration: underline; }
     .record .eyebrow + .name { margin-top: 2px; }
     .record .meta { margin-top: 2px; font-size: 12px; line-height: 16px; color: var(--on-surface-variant); }
     label { display: block; font-size: 14px; font-weight: 600; letter-spacing: 0.02em; margin-top: .85rem; color: var(--on-surface); }

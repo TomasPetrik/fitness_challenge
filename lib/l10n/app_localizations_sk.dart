@@ -1489,7 +1489,11 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get deleteAccountBody =>
-      'Účet, jeho profil a tréningová história uložená preň sa zo servera odstránia. Tento telefón sa odhlási. Nákup s týmto e-mailom sa dá znova otvoriť prihlásením rovnakým e-mailom.';
+      'Tento telefón sa odhlási. Stratíš históriu tréningov, onboarding (vek, pohlavie, hmotnosť, pokojový tep a štandardy) a nastavenia tréningu uložené k účtu.';
+
+  @override
+  String get deleteAccountPurchase =>
+      'Zakúpený tréningový plán ostáva. Kedykoľvek sa môžeš prihlásiť rovnakým e-mailom a appku znova prepnúť do Premium.';
 
   @override
   String get deleteAccountConfirm => 'Vymazať účet';

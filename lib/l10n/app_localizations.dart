@@ -2721,8 +2721,14 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAccountBody.
   ///
   /// In en, this message translates to:
-  /// **'The account, its profile and the training history stored for it are removed from the server. This phone is signed out. A purchase made with this email can be opened again by signing in with the same email.'**
+  /// **'This phone is signed out. You lose the training history, the onboarding (age, sex, weight, resting heart rate and standards) and the training settings saved with the account.'**
   String get deleteAccountBody;
+
+  /// No description provided for @deleteAccountPurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'The purchased training plan stays. You can sign in with the same email at any time and turn the app back to Premium.'**
+  String get deleteAccountPurchase;
 
   /// No description provided for @deleteAccountConfirm.
   ///

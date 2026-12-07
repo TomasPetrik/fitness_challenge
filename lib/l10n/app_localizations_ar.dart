@@ -1476,7 +1476,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get deleteAccountBody =>
-      'يُزال الحساب وملفه وسجل التدريبات المحفوظ له من الخادم. يخرج هذا الهاتف. يمكن فتح شراء تم بهذا البريد مجددًا بتسجيل الدخول بالبريد نفسه.';
+      'يخرج هذا الهاتف من الحساب. ستفقد سجل التدريبات، وبيانات البدء (العمر والجنس والوزن ونبض الراحة والمعايير) وإعدادات التدريب المحفوظة للحساب.';
+
+  @override
+  String get deleteAccountPurchase =>
+      'خطة التدريب المشتراة تبقى. يمكنك تسجيل الدخول بالبريد نفسه في أي وقت وإعادة التطبيق إلى Premium.';
 
   @override
   String get deleteAccountConfirm => 'حذف الحساب';

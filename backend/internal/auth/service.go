@@ -3,7 +3,9 @@ package auth
 import (
 	"context"
 	"crypto/rand"
+	"crypto/sha256"
 	"database/sql"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"math/big"
@@ -138,7 +140,7 @@ func (s *Service) Login(ctx context.Context, email, password string, session Ses
 		SELECT u.id, u.email, COALESCE(u.password_hash, ''), u.status, u.email_verified_at
 		FROM user_emails e
 		JOIN users u ON u.id = e.user_id
-		WHERE e.email_normalized = ?`, normalized).Scan(&id, &primary, &hash, &status, &verified)
+		WHERE e.email_normalized = ? AND u.deleted_at IS NULL`, normalized).Scan(&id, &primary, &hash, &status, &verified)
 	if errors.Is(err, sql.ErrNoRows) || !VerifyPassword(hash, password) {
 		return Tokens{}, errCredentials
 	}
@@ -170,7 +172,7 @@ func (s *Service) ForgotPassword(ctx context.Context, email, ip string) error {
 		SELECT u.id
 		FROM user_emails e
 		JOIN users u ON u.id = e.user_id
-		WHERE e.email_normalized = ? AND u.status = 'active'`, normalized).Scan(&id)
+		WHERE e.email_normalized = ? AND u.status = 'active' AND u.deleted_at IS NULL`, normalized).Scan(&id)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil
 	}
@@ -412,66 +414,164 @@ func (s *Service) DeleteAccount(ctx context.Context, userID string) error {
 		return err
 	}
 	defer func() { _ = tx.Rollback() }()
-	var email string
-	err = tx.QueryRowContext(ctx, `SELECT email_normalized FROM users WHERE id = ?`, userID).Scan(&email)
+	var normalized string
+	var deleted sql.NullTime
+	err = tx.QueryRowContext(ctx, `
+		SELECT email_normalized, deleted_at FROM users WHERE id = ? FOR UPDATE`, userID).
+		Scan(&normalized, &deleted)
 	if errors.Is(err, sql.ErrNoRows) {
 		return errNotFound
 	}
 	if err != nil {
 		return err
 	}
-	rows, err := tx.QueryContext(ctx, `SELECT id FROM devices WHERE user_id = ?`, userID)
+	if deleted.Valid {
+		return nil
+	}
+	aliases, err := accountEmails(ctx, tx, userID)
 	if err != nil {
 		return err
 	}
-	var devices []string
-	for rows.Next() {
-		var id string
-		if err := rows.Scan(&id); err != nil {
-			rows.Close()
-			return err
-		}
-		devices = append(devices, id)
+	if !containsEmail(aliases, normalized) {
+		aliases = append(aliases, normalized)
 	}
-	if err := rows.Err(); err != nil {
-		rows.Close()
+	devices, err := accountDevices(ctx, tx, userID)
+	if err != nil {
 		return err
 	}
-	rows.Close()
-	if len(devices) > 0 {
-		marks := "?"
-		args := make([]any, len(devices))
-		for i, id := range devices {
-			if i > 0 {
-				marks += ",?"
-			}
-			args[i] = id
-		}
-		for _, query := range []string{
-			`DELETE FROM trainings WHERE device_id IN (` + marks + `)`,
-			`DELETE FROM device_profiles WHERE device_id IN (` + marks + `)`,
-		} {
-			if _, err := tx.ExecContext(ctx, query, args...); err != nil {
-				return err
-			}
+	for _, deviceID := range devices {
+		if err := archiveDevice(ctx, tx, deviceID, userID); err != nil {
+			return err
 		}
 	}
 	for _, query := range []string{
 		`UPDATE customers SET user_id = NULL WHERE user_id = ?`,
 		`UPDATE entitlements SET user_id = NULL WHERE user_id = ?`,
-		`UPDATE audit_logs SET user_id = NULL WHERE user_id = ?`,
 	} {
 		if _, err := tx.ExecContext(ctx, query, userID); err != nil {
 			return err
 		}
 	}
-	if _, err := tx.ExecContext(ctx, `DELETE FROM otp_challenges WHERE email_normalized = ?`, email); err != nil {
+	for _, alias := range aliases {
+		if _, err := tx.ExecContext(ctx, `DELETE FROM otp_challenges WHERE email_normalized = ?`, alias); err != nil {
+			return err
+		}
+	}
+	for _, alias := range aliases {
+		if _, err := tx.ExecContext(ctx, `
+			UPDATE user_emails SET email_normalized = ?
+			WHERE user_id = ? AND email_normalized = ?`,
+			deletedAliasKey(userID, alias), userID, alias); err != nil {
+			return err
+		}
+	}
+	now := s.now()
+	if _, err := tx.ExecContext(ctx, `
+		UPDATE user_sessions SET revoked_at = ?
+		WHERE user_id = ? AND revoked_at IS NULL`, now, userID); err != nil {
 		return err
 	}
-	if _, err := tx.ExecContext(ctx, `DELETE FROM users WHERE id = ?`, userID); err != nil {
+	if _, err := tx.ExecContext(ctx, `
+		UPDATE users SET deleted_at = ?, email_normalized = ? WHERE id = ?`,
+		now, deletedEmailKey(userID), userID); err != nil {
 		return err
 	}
 	return tx.Commit()
+}
+
+func deletedEmailKey(userID string) string {
+	return "d#" + userID
+}
+
+func deletedAliasKey(userID, email string) string {
+	sum := sha256.Sum256([]byte(userID + "\n" + email))
+	return "d#" + hex.EncodeToString(sum[:16])
+}
+
+func containsEmail(list []string, email string) bool {
+	for _, item := range list {
+		if item == email {
+			return true
+		}
+	}
+	return false
+}
+
+func accountEmails(ctx context.Context, tx *sql.Tx, userID string) ([]string, error) {
+	rows, err := tx.QueryContext(ctx, `
+		SELECT email_normalized FROM user_emails WHERE user_id = ?`, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var list []string
+	for rows.Next() {
+		var email string
+		if err := rows.Scan(&email); err != nil {
+			return nil, err
+		}
+		list = append(list, email)
+	}
+	return list, rows.Err()
+}
+
+func accountDevices(ctx context.Context, tx *sql.Tx, userID string) ([]string, error) {
+	rows, err := tx.QueryContext(ctx, `SELECT id FROM devices WHERE user_id = ?`, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var list []string
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		list = append(list, id)
+	}
+	return list, rows.Err()
+}
+
+// archiveDevice keeps the phone's token and installation, and moves the
+// account's trainings, profile and settings onto a device the phone cannot open.
+func archiveDevice(ctx context.Context, tx *sql.Tx, liveID, userID string) error {
+	archiveID := uuid.Must(uuid.NewV7()).String()
+	installationID := uuid.Must(uuid.NewV7()).String()
+	token := make([]byte, 32)
+	if _, err := rand.Read(token); err != nil {
+		return err
+	}
+	res, err := tx.ExecContext(ctx, `
+		INSERT INTO devices (
+			id, user_id, platform, environment, installation_id, token_hash,
+			manufacturer, model, os_version, app_version, app_build, status, last_seen_at
+		)
+		SELECT ?, ?, platform, environment, ?, ?,
+			manufacturer, model, os_version, app_version, app_build, status, last_seen_at
+		FROM devices WHERE id = ?`,
+		archiveID, userID, installationID, token, liveID)
+	if err != nil {
+		return err
+	}
+	copied, err := res.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if copied == 0 {
+		return nil
+	}
+	for _, query := range []string{
+		`UPDATE trainings SET device_id = ?, account_id = NULL WHERE device_id = ?`,
+		`UPDATE device_profiles SET device_id = ? WHERE device_id = ?`,
+		`UPDATE device_settings SET device_id = ? WHERE device_id = ?`,
+		`UPDATE device_training_plans SET device_id = ? WHERE device_id = ?`,
+	} {
+		if _, err := tx.ExecContext(ctx, query, archiveID, liveID); err != nil {
+			return err
+		}
+	}
+	_, err = tx.ExecContext(ctx, `UPDATE devices SET user_id = NULL WHERE id = ?`, liveID)
+	return err
 }
 
 func (s *Service) Me(ctx context.Context, userID string) (User, error) {

@@ -680,7 +680,13 @@ class _AccountSectionState extends ConsumerState<AccountSection> {
           ListTile(
             title: Text(l10n.deleteAccount),
             onTap: () {
-              unawaited(_confirmDelete(context, ref));
+              unawaited(
+                _confirmDelete(
+                  context,
+                  ref,
+                  hasPurchase: session.programs.isNotEmpty,
+                ),
+              );
             },
           ),
         ],
@@ -698,14 +704,28 @@ String _syncLabel(AppLocalizations l10n, EntryRecord record) {
   };
 }
 
-Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
+Future<void> _confirmDelete(
+  BuildContext context,
+  WidgetRef ref, {
+  required bool hasPurchase,
+}) async {
   final AppLocalizations l10n = context.l10n;
   final bool? yes = await showDialog<bool>(
     context: context,
     builder: (BuildContext context) {
       return AlertDialog(
         title: Text(l10n.deleteAccountTitle),
-        content: Text(l10n.deleteAccountBody),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(l10n.deleteAccountBody),
+            if (hasPurchase) ...<Widget>[
+              const SizedBox(height: 12),
+              Text(l10n.deleteAccountPurchase),
+            ],
+          ],
+        ),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.pop(context, false),

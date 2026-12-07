@@ -40,6 +40,34 @@ func TestAccountDetailOpensBesideTheList(t *testing.T) {
 	}
 }
 
+func TestDeletedAccountStaysUnderlined(t *testing.T) {
+	tmpl, err := LoadTemplates()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var buf bytes.Buffer
+	err = tmpl.ExecuteTemplate(&buf, "users.html", map[string]any{
+		"Users": []shopUser{{
+			ID: "new", Email: "app@user.com",
+		}},
+		"SelectedID": "new", "ID": "new", "Email": "app@user.com", "Status": "active",
+		"Emails": []string{"app@user.com"},
+		"Former": []shopUser{{
+			ID: "old", Email: "app@user.com", Deleted: true, DeletedAt: "07.12.2026 12:00",
+		}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := buf.String()
+	if strings.Contains(body, "record deleted sub") {
+		t.Fatal("deleted account is still a sub-item of the list")
+	}
+	if !strings.Contains(body, "Previous deleted accounts") || !strings.Contains(body, `href="/admin/users/old"`) {
+		t.Fatal("previous deleted accounts are not listed under the current account")
+	}
+}
+
 func TestAccountTrainingOpensBesideTheList(t *testing.T) {
 	tmpl, err := LoadTemplates()
 	if err != nil {

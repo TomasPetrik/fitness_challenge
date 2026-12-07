@@ -2,8 +2,21 @@
 <div class="stack flush">
   <div class="detail-title">
     <h2>{{.Email}}</h2>
-    <p class="card-lead">{{.Status}}{{if .Verified}} · email confirmed{{else}} · email not confirmed{{end}}{{if .LastLogin}} · last sign-in {{.LastLogin}}{{end}}</p>
+    <p class="card-lead">{{if .DeletedAt}}deleted · {{.DeletedAt}}{{else}}{{.Status}}{{end}}{{if .Verified}} · email confirmed{{else}} · email not confirmed{{end}}{{if .LastLogin}} · last sign-in {{.LastLogin}}{{end}}</p>
   </div>
+  {{if .Former}}
+  <section class="card compact">
+    <h2>Previous deleted accounts</h2>
+    <div class="stack tight">
+      {{range .Former}}
+      <a class="record deleted" href="/admin/users/{{.ID}}">
+        <div class="name">{{.Email}}</div>
+        <div class="meta">deleted{{if .DeletedAt}} · {{.DeletedAt}}{{end}}</div>
+      </a>
+      {{end}}
+    </div>
+  </section>
+  {{end}}
   <div class="pair">
     <section class="card compact">
       <h2>General</h2>
@@ -111,6 +124,7 @@
           <button type="submit" class="outline">Sign out every phone</button>
         </form>
         {{end}}
+        {{if not .DeletedAt}}
         <form method="post" action="/admin/users/{{.ID}}/wipe">
           <input type="hidden" name="csrf" value="{{.CSRF}}">
           <button type="submit" class="outline">Clear the app</button>
@@ -119,6 +133,7 @@
           <input type="hidden" name="csrf" value="{{.CSRF}}">
           <button type="submit" class="danger">Delete</button>
         </form>
+        {{end}}
       </div>
     </section>
     <section class="card compact">

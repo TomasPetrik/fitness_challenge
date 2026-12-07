@@ -19,18 +19,19 @@ func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 		ProductID string `json:"product_id"`
 		Email     string `json:"customer_email"`
 		ReturnURL string `json:"return_url"`
+		Consent   bool   `json:"digital_content_consent"`
 	}
 	if err := json.NewDecoder(io.LimitReader(r.Body, 1<<20)).Decode(&body); err != nil {
 		httpapi.WriteError(w, http.StatusBadRequest, "invalid_request", "invalid json")
 		return
 	}
-	created, err := h.Service.Create(r.Context(), body.ProductID, body.Email, body.ReturnURL)
+	created, err := h.Service.Create(r.Context(), body.ProductID, body.Email, body.ReturnURL, body.Consent)
 	if err != nil {
 		if err.Error() == "gopay not configured" {
 			httpapi.WriteError(w, http.StatusServiceUnavailable, "gopay_unconfigured", "payments are not configured")
 			return
 		}
-		if err.Error() == "invalid email" || err.Error() == "invalid return url" || err.Error() == "product unavailable" {
+		if err.Error() == "invalid email" || err.Error() == "invalid return url" || err.Error() == "product unavailable" || err.Error() == "digital content consent required" {
 			httpapi.WriteError(w, http.StatusBadRequest, "invalid_request", err.Error())
 			return
 		}

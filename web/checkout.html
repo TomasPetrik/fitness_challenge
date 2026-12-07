@@ -46,13 +46,15 @@
 </div>
 </main>
 <footer class="w-full border-t border-outline-variant/30 bg-surface-container-lowest">
-<div class="w-full max-w-7xl mx-auto px-space-lg lg:px-margin py-space-xl">
+<div class="w-full max-w-7xl mx-auto px-space-lg lg:px-margin py-space-xl flex flex-col gap-space-md">
 <nav class="flex flex-wrap items-center gap-x-space-lg gap-y-space-sm">
 <a class="font-label-caps text-label-caps uppercase tracking-widest text-on-surface-variant hover:text-on-surface transition-colors" href="/#plany">Plány</a>
 <a class="font-label-caps text-label-caps uppercase tracking-widest text-on-surface-variant hover:text-on-surface transition-colors" href="/terms.html">Obchodné podmienky</a>
 <a class="font-label-caps text-label-caps uppercase tracking-widest text-on-surface-variant hover:text-on-surface transition-colors" href="/privacy.html">Ochrana údajov</a>
 <a class="font-label-caps text-label-caps uppercase tracking-widest text-on-surface-variant hover:text-on-surface transition-colors" href="/withdrawal.html">Odstúpenie od zmluvy</a>
+<a class="font-label-caps text-label-caps uppercase tracking-widest text-on-surface-variant hover:text-on-surface transition-colors" href="/contact.html">Kontakt</a>
 </nav>
+<p class="font-body-md text-body-md text-on-surface-variant">Petrik IT Solutions s. r. o. · IČO 55 247 865 · Ladislava Dérera 4, 831 01 Bratislava</p>
 </div>
 </footer>
 <script>
@@ -136,14 +138,16 @@ form.addEventListener("submit", function (event) {
   const button = form.querySelector("button");
   button.disabled = true;
   const data = new FormData(form);
+  const body = {
+    product_id: data.get("product_id"),
+    customer_email: String(data.get("email") || "").trim(),
+    return_url: "https://vorkaut.com/payment/success.html"
+  };
+  if (data.get("consent")) body.digital_content_consent = true;
   fetch("/api/v1/payments/gopay/create", {
     method: "POST",
     headers: { "Content-Type": "application/json", "Accept": "application/json" },
-    body: JSON.stringify({
-      product_id: data.get("product_id"),
-      customer_email: String(data.get("email") || "").trim(),
-      return_url: "https://vorkaut.com/payment/success.html"
-    })
+    body: JSON.stringify(body)
   })
     .then(function (response) {
       return response.json().catch(function () { return {}; }).then(function (body) {

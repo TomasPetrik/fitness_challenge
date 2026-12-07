@@ -1491,7 +1491,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccountBody =>
-      'The account, its profile and the training history stored for it are removed from the server. This phone is signed out. A purchase made with this email can be opened again by signing in with the same email.';
+      'This phone is signed out. You lose the training history, the onboarding (age, sex, weight, resting heart rate and standards) and the training settings saved with the account.';
+
+  @override
+  String get deleteAccountPurchase =>
+      'The purchased training plan stays. You can sign in with the same email at any time and turn the app back to Premium.';
 
   @override
   String get deleteAccountConfirm => 'Delete account';

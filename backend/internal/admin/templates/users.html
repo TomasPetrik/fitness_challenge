@@ -9,9 +9,9 @@
     <p class="page-intro">One person. A purchase email and an app email can both sign in to the same account.</p>
     <div class="stack tight">
       {{range .Users}}
-      <a class="record{{if eq $.SelectedID .ID}} active{{end}}" href="/admin/users/{{.ID}}">
+      <a class="record{{if .Deleted}} deleted{{end}}{{if eq $.SelectedID .ID}} active{{end}}" href="/admin/users/{{.ID}}">
         <div class="name">{{.Email}}</div>
-        <div class="meta">{{if .Verified}}confirmed{{else}}unconfirmed{{end}}{{if .LastLogin}} · last sign-in {{.LastLogin}}{{end}}</div>
+        <div class="meta">{{if .Deleted}}deleted{{if .DeletedAt}} · {{.DeletedAt}}{{end}}{{else}}{{if .Verified}}confirmed{{else}}unconfirmed{{end}}{{if .LastLogin}} · last sign-in {{.LastLogin}}{{end}}{{end}}</div>
       </a>
       {{else}}
       <div class="card"><div class="empty-detail"><strong>No accounts yet</strong><span>An account appears after a purchase or a sign-in.</span></div></div>

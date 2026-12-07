@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui';
 
 import 'package:fitness_challenge/app/theme/app_palette.dart';
 import 'package:fitness_challenge/core/network/auth_failure.dart';
@@ -7,9 +8,34 @@ import 'package:fitness_challenge/features/account/presentation/account_pages.da
 import 'package:fitness_challenge/features/entry/entry_flow.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:video_player/video_player.dart';
+
+/// Grayscale at 125% contrast, the grade on the Stitch welcome still.
+const ColorFilter _welcomeGrade = ColorFilter.matrix(<double>[
+  0.26575,
+  0.894,
+  0.09025,
+  0,
+  -32,
+  0.26575,
+  0.894,
+  0.09025,
+  0,
+  -32,
+  0.26575,
+  0.894,
+  0.09025,
+  0,
+  -32,
+  0,
+  0,
+  0,
+  1,
+  0,
+]);
 
 class WelcomePage extends ConsumerStatefulWidget {
   const WelcomePage({super.key});
@@ -63,79 +89,141 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
     final AppLocalizations l10n = context.l10n;
     final TextTheme text = Theme.of(context).textTheme;
     final VideoPlayerController? video = _video;
-    return Scaffold(
-      backgroundColor: Colors.black,
-      body: Stack(
-        fit: StackFit.expand,
-        children: <Widget>[
-          if (video != null && video.value.isInitialized)
-            FittedBox(
-              fit: BoxFit.cover,
-              child: SizedBox(
-                width: video.value.size.width,
-                height: video.value.size.height,
-                child: VideoPlayer(video),
+    final ButtonStyle actionStyle = _welcomeActionStyle(text);
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light.copyWith(
+        statusBarColor: const Color(0x00000000),
+        systemNavigationBarColor: AppColors.canvas,
+      ),
+      child: Scaffold(
+        backgroundColor: AppColors.canvas,
+        body: Stack(
+          fit: StackFit.expand,
+          children: <Widget>[
+            if (video != null && video.value.isInitialized)
+              ColorFiltered(
+                colorFilter: _welcomeGrade,
+                child: FittedBox(
+                  fit: BoxFit.cover,
+                  child: SizedBox(
+                    width: video.value.size.width,
+                    height: video.value.size.height,
+                    child: VideoPlayer(video),
+                  ),
+                ),
+              ),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: <Color>[
+                    Color(0xE60A0E17),
+                    Color(0x330A0E17),
+                    Color(0xF20A0E17),
+                  ],
+                ),
               ),
             ),
-          const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: <Color>[
-                  Color(0x8C000000),
-                  Color(0x00000000),
-                  Color(0x00000000),
-                  Color(0xE6000000),
-                ],
-                stops: <double>[0, 0.28, 0.48, 1],
+            SafeArea(
+              minimum: const EdgeInsets.fromLTRB(16, 48, 16, 32),
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 448),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      Text(
+                        l10n.welcomeTitle.toUpperCase(),
+                        style: text.displaySmall?.copyWith(
+                          color: AppColors.onSurface,
+                          height: 36 / 32,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        l10n.welcomeBody,
+                        style: text.bodyMedium?.copyWith(
+                          color: AppColors.onSurfaceVariant,
+                        ),
+                      ),
+                      const Spacer(),
+                      FilledButton(
+                        key: WelcomePage.emailKey,
+                        style: actionStyle,
+                        onPressed: () => context.push('/welcome/email'),
+                        child: Text(l10n.continueWithEmail),
+                      ),
+                      const SizedBox(height: 8),
+                      _GuestContinueButton(
+                        label: l10n.continueWithoutAccount,
+                        onPressed: () {
+                          unawaited(ref.read(entryFlowProvider).chooseGuest());
+                        },
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        l10n.guestDataWarning,
+                        textAlign: TextAlign.center,
+                        style: text.bodySmall?.copyWith(
+                          color: AppColors.onSurfaceVariant.withValues(
+                            alpha: 0.8,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+ButtonStyle _welcomeActionStyle(TextTheme text) {
+  return FilledButton.styleFrom(
+    backgroundColor: AppColors.amber,
+    foregroundColor: AppColors.onAmber,
+    minimumSize: const Size.fromHeight(56),
+    textStyle: text.labelLarge,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.all(Radius.circular(4)),
+    ),
+  );
+}
+
+class _GuestContinueButton extends StatelessWidget {
+  const _GuestContinueButton({required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final TextTheme text = Theme.of(context).textTheme;
+    return ClipRRect(
+      borderRadius: const BorderRadius.all(Radius.circular(4)),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
+        child: OutlinedButton(
+          key: WelcomePage.guestKey,
+          style: OutlinedButton.styleFrom(
+            foregroundColor: AppColors.onSurface,
+            backgroundColor: AppColors.canvas.withValues(alpha: 0.7),
+            minimumSize: const Size.fromHeight(56),
+            side: BorderSide(color: AppColors.onSurface.withValues(alpha: 0.4)),
+            textStyle: text.labelLarge,
+            shape: const RoundedRectangleBorder(
+              borderRadius: BorderRadius.all(Radius.circular(4)),
             ),
           ),
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  Text(
-                    l10n.welcomeTitle,
-                    style: text.headlineMedium?.copyWith(color: Colors.white),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    l10n.welcomeBody,
-                    style: text.bodyLarge?.copyWith(color: Colors.white),
-                  ),
-                  const Spacer(),
-                  FilledButton(
-                    key: WelcomePage.emailKey,
-                    onPressed: () => context.push('/welcome/email'),
-                    child: Text(l10n.continueWithEmail),
-                  ),
-                  const SizedBox(height: 12),
-                  OutlinedButton(
-                    key: WelcomePage.guestKey,
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.white,
-                      backgroundColor: const Color(0x66000000),
-                      side: const BorderSide(color: Colors.white),
-                    ),
-                    onPressed: () {
-                      unawaited(ref.read(entryFlowProvider).chooseGuest());
-                    },
-                    child: Text(l10n.continueWithoutAccount),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    l10n.guestDataWarning,
-                    style: text.bodyMedium?.copyWith(color: Colors.white),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
+          onPressed: onPressed,
+          child: Text(label),
+        ),
       ),
     );
   }
@@ -203,10 +291,7 @@ class _EmailContinuePageState extends ConsumerState<EmailContinuePage> {
           ),
           if (_error != null) ...<Widget>[
             const SizedBox(height: 12),
-            Text(
-              _error!,
-              style: TextStyle(color: AppPalette.of(context).rest),
-            ),
+            Text(_error!, style: TextStyle(color: AppPalette.of(context).rest)),
           ],
           const SizedBox(height: 16),
           FilledButton(

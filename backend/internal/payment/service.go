@@ -41,7 +41,10 @@ func (s *Service) now() time.Time {
 	return time.Now().UTC()
 }
 
-func (s *Service) Create(ctx context.Context, productID, email, returnURL string) (Created, error) {
+func (s *Service) Create(ctx context.Context, productID, email, returnURL string, consent bool) (Created, error) {
+	if !consent {
+		return Created{}, errors.New("digital content consent required")
+	}
 	if s.GoPay == nil || !s.GoPay.Enabled() {
 		return Created{}, errors.New("gopay not configured")
 	}
@@ -72,9 +75,9 @@ func (s *Service) Create(ctx context.Context, productID, email, returnURL string
 	}
 	orderID := uuid.Must(uuid.NewV7()).String()
 	_, err = s.DB.ExecContext(ctx, `
-		INSERT INTO orders (id, customer_id, product_id, email, amount_minor, currency, payment_provider, payment_status)
-		VALUES (?, ?, ?, ?, ?, ?, 'gopay', 'pending')`,
-		orderID, customerID, productID, email, amount, currency)
+		INSERT INTO orders (id, customer_id, product_id, email, amount_minor, currency, payment_provider, payment_status, digital_content_consent, digital_content_consent_at)
+		VALUES (?, ?, ?, ?, ?, ?, 'gopay', 'pending', 1, ?)`,
+		orderID, customerID, productID, email, amount, currency, s.now())
 	if err != nil {
 		return Created{}, err
 	}

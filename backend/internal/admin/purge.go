@@ -6,6 +6,8 @@ import (
 	"net/http"
 	"strings"
 
+	"fitness_challenge/backend/internal/auth"
+
 	"github.com/google/uuid"
 )
 
@@ -94,6 +96,15 @@ func (h *Handler) UserWipe(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
+	deleted, err := h.userDeleted(r.Context(), id)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	if deleted {
+		http.Redirect(w, r, "/admin/users/"+id, http.StatusSeeOther)
+		return
+	}
 	if r.Form.Get("confirm") != "1" {
 		h.renderPurgeConfirm(w, r, purgeConfirm{
 			Kind:    "account",
@@ -130,18 +141,27 @@ func (h *Handler) UserDelete(w http.ResponseWriter, r *http.Request) {
 		h.renderPurgeConfirm(w, r, purgeConfirm{
 			Kind:    "customer",
 			Label:   email,
-			Warning: "This removes both sign-in emails and revokes Premium. The payment record stays, and it can no longer open the app. Each removed phone registers as a new device the next time the app opens. This cannot be undone.",
+			Warning: "This marks the account deleted. The phone is signed out and no longer sees its history, onboarding or training settings. The account stays here, including its trainings. A later sign-in with the same email can turn Premium back on.",
 			Action:  "/admin/users/" + id + "/delete",
 			Back:    "/admin/users/" + id,
 		})
 		return
 	}
-	if err := h.purgeUser(r.Context(), id); err != nil {
+	if err := (&auth.Service{DB: h.DB}).DeleteAccount(r.Context(), id); err != nil {
 		writePurgeErr(w, r, err)
 		return
 	}
 	h.audit(r, "user.delete", "user", id, map[string]string{"email": email})
-	http.Redirect(w, r, "/admin/users", http.StatusSeeOther)
+	http.Redirect(w, r, "/admin/users/"+id, http.StatusSeeOther)
+}
+
+func (h *Handler) userDeleted(ctx context.Context, id string) (bool, error) {
+	var deleted sql.NullTime
+	err := h.DB.QueryRowContext(ctx, `SELECT deleted_at FROM users WHERE id = ?`, id).Scan(&deleted)
+	if err != nil {
+		return false, err
+	}
+	return deleted.Valid, nil
 }
 
 type purgeConfirm struct {
@@ -221,44 +241,6 @@ func (h *Handler) purgeAccount(ctx context.Context, id string) error {
 		return err
 	}
 	if _, err := tx.ExecContext(ctx, `DELETE FROM accounts WHERE id = ?`, id); err != nil {
-		return err
-	}
-	return tx.Commit()
-}
-
-func (h *Handler) purgeUser(ctx context.Context, id string) error {
-	tx, err := h.DB.BeginTx(ctx, nil)
-	if err != nil {
-		return err
-	}
-	defer func() { _ = tx.Rollback() }()
-	var normalized string
-	if err := tx.QueryRowContext(ctx, `SELECT email_normalized FROM users WHERE id = ?`, id).Scan(&normalized); err != nil {
-		return err
-	}
-	if err := purgeUserDevices(ctx, tx, id); err != nil {
-		return err
-	}
-	if _, err := tx.ExecContext(ctx, `
-		UPDATE entitlements e
-		LEFT JOIN customers c ON c.id = e.customer_id
-		SET e.status = 'revoked'
-		WHERE e.status = 'active' AND (e.user_id = ? OR c.user_id = ?)`, id, id); err != nil {
-		return err
-	}
-	for _, query := range []string{
-		`UPDATE customers SET user_id = NULL WHERE user_id = ?`,
-		`UPDATE entitlements SET user_id = NULL WHERE user_id = ?`,
-		`UPDATE audit_logs SET user_id = NULL WHERE user_id = ?`,
-	} {
-		if _, err := tx.ExecContext(ctx, query, id); err != nil {
-			return err
-		}
-	}
-	if _, err := tx.ExecContext(ctx, `DELETE FROM otp_challenges WHERE email_normalized = ?`, normalized); err != nil {
-		return err
-	}
-	if _, err := tx.ExecContext(ctx, `DELETE FROM users WHERE id = ?`, id); err != nil {
 		return err
 	}
 	return tx.Commit()
