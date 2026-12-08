@@ -61,6 +61,11 @@ final class BleHeartRateDataSource implements HeartRateDataSource {
   StreamSubscription<Uint8List>? _valueSub;
   Timer? _scanTimer;
 
+  /// Bumps on every notification teardown so an older drop cannot unsubscribe
+  /// the subscription that a reconnect just opened.
+  var _notifyGeneration = 0;
+  Future<void>? _notifyRelease;
+
   String? _connectedId;
   var _scanning = false;
   var _userDisconnect = false;
@@ -149,7 +154,9 @@ final class BleHeartRateDataSource implements HeartRateDataSource {
       throw const DeviceNotFoundFailure();
     }
     if (_connectedId == deviceId) {
-      return _deviceFor(peripheral, HeartRateConnectionStatus.connected);
+      await _bindMeasurement(peripheral);
+      return _discovered[deviceId] ??
+          _deviceFor(peripheral, HeartRateConnectionStatus.connected);
     }
 
     await stopScan();
@@ -167,20 +174,7 @@ final class BleHeartRateDataSource implements HeartRateDataSource {
     try {
       await peripheral.connect(timeout: heartRateConnectTimeout);
       await peripheral.discoverServices(timeout: heartRateConnectTimeout);
-      final measurement = await peripheral.getCharacteristic(
-        heartRateMeasurementUuid,
-        service: heartRateServiceUuid,
-        timeout: heartRateConnectTimeout,
-      );
-      await _releaseNotifications(_connectedId);
-      _valueSub = measurement.onValueReceived.listen((List<int> bytes) {
-        final parsed = parseHeartRateMeasurement(bytes, DateTime.now());
-        if (parsed == null || _measurementsController.isClosed) {
-          return;
-        }
-        _measurementsController.add(parsed);
-      });
-      await _subscribe(measurement);
+      await _bindMeasurement(peripheral);
       final location = await _readSensorLocation(peripheral);
       _connectedId = deviceId;
       _emitLink(deviceId, HeartRateConnectionStatus.connected);
@@ -206,7 +200,7 @@ final class BleHeartRateDataSource implements HeartRateDataSource {
     final deviceId = _connectedId;
     _userDisconnect = true;
     _connectedId = null;
-    await _releaseNotifications(deviceId);
+    await _retireNotifications(deviceId);
     await _connectionSub?.cancel();
     _connectionSub = null;
     if (deviceId == null) {
@@ -253,6 +247,34 @@ final class BleHeartRateDataSource implements HeartRateDataSource {
     await _devicesController.close();
     await _measurementsController.close();
     await _linkController.close();
+  }
+
+  /// Subscribes to heart-rate notifications after any in-flight teardown from
+  /// a drop has finished. Otherwise that teardown unsubscribes the new link
+  /// and the strap looks connected while no beats arrive.
+  Future<void> _bindMeasurement(BleDevice peripheral) async {
+    final measurement = await peripheral.getCharacteristic(
+      heartRateMeasurementUuid,
+      service: heartRateServiceUuid,
+      timeout: heartRateConnectTimeout,
+    );
+    await _retireNotifications(peripheral.deviceId);
+    _valueSub = measurement.onValueReceived.listen((List<int> bytes) {
+      final parsed = parseHeartRateMeasurement(bytes, DateTime.now());
+      if (parsed == null || _measurementsController.isClosed) {
+        return;
+      }
+      _measurementsController.add(parsed);
+    });
+    await _subscribe(measurement);
+  }
+
+  Future<void> _retireNotifications(String? deviceId) async {
+    final pending = _notifyRelease;
+    if (pending != null) {
+      await pending;
+    }
+    await _releaseNotifications(deviceId);
   }
 
   Future<void> _subscribe(BleCharacteristic measurement) async {
@@ -377,8 +399,37 @@ final class BleHeartRateDataSource implements HeartRateDataSource {
   }
 
   void _addAdapter(HeartRateAdapterStatus status) {
+    if (status == HeartRateAdapterStatus.off) {
+      _radioTurnedOff();
+    }
     if (!_adapterController.isClosed) {
       _adapterController.add(status);
+    }
+  }
+
+  /// The phone radio is gone. Drop the scan and the strap link so the next
+  /// power-on can connect again instead of trusting a dead session.
+  void _radioTurnedOff() {
+    _scanTimer?.cancel();
+    _scanTimer = null;
+    if (_scanning) {
+      _setScanning(false);
+      unawaited(_stopScanQuietly());
+    }
+    final deviceId = _connectedId;
+    if (deviceId == null) {
+      return;
+    }
+    _connectedId = null;
+    unawaited(_releaseNotifications(deviceId));
+    _emitLink(deviceId, HeartRateConnectionStatus.disconnected);
+  }
+
+  Future<void> _stopScanQuietly() async {
+    try {
+      await UniversalBle.stopScan();
+    } on UniversalBleException {
+      // The radio is already off.
     }
   }
 
@@ -406,10 +457,22 @@ final class BleHeartRateDataSource implements HeartRateDataSource {
     };
   }
 
-  Future<void> _releaseNotifications(String? deviceId) async {
-    await _valueSub?.cancel();
+  Future<void> _releaseNotifications(String? deviceId) {
+    final generation = ++_notifyGeneration;
+    final subscription = _valueSub;
     _valueSub = null;
-    if (deviceId == null) {
+    final pending = _finishRelease(deviceId, generation, subscription);
+    _notifyRelease = pending;
+    return pending;
+  }
+
+  Future<void> _finishRelease(
+    String? deviceId,
+    int generation,
+    StreamSubscription<Uint8List>? subscription,
+  ) async {
+    await subscription?.cancel();
+    if (generation != _notifyGeneration || deviceId == null) {
       return;
     }
     try {
@@ -425,7 +488,7 @@ final class BleHeartRateDataSource implements HeartRateDataSource {
 
   Future<void> _abandon(BleDevice device) async {
     _connectedId = null;
-    await _releaseNotifications(device.deviceId);
+    await _retireNotifications(device.deviceId);
     try {
       await device.disconnect();
     } on UniversalBleException {

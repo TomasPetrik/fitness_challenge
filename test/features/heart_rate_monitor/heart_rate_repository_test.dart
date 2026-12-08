@@ -45,7 +45,7 @@ void main() {
     expect(source.disconnectCount, 1);
   });
 
-  test('does not connect again when that strap is already connected', () async {
+  test('refreshes the link when that strap is already connected', () async {
     final source = _FakeSource();
     final repository = HeartRateRepositoryImpl(source);
     addTearDown(repository.dispose);
@@ -53,7 +53,8 @@ void main() {
     await repository.connect('a');
     await repository.connect('a');
 
-    expect(source.connectedIds, <String>['a']);
+    expect(source.connectedIds, <String>['a', 'a']);
+    expect(source.disconnectCount, 0);
   });
 
   test('propagates a scan failure and allows a retry', () async {

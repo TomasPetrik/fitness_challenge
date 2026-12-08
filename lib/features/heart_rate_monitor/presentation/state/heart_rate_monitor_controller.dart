@@ -42,6 +42,12 @@ class HeartRateMonitorController extends Notifier<HeartRateMonitorState> {
   var _autoAttempted = false;
   String? _preferredId;
 
+  /// Pulse kept across an unexpected drop so the training curve survives
+  /// the reconnect. A manual disconnect clears it.
+  HeartRateSession? _carriedSession;
+  String? _carriedDeviceId;
+  DateTime? _carriedConnectedAt;
+
   bool get _autoConnect => ref.read(strapAutoConnectProvider);
 
   void setAutoConnect(bool enabled) {
@@ -103,6 +109,10 @@ class HeartRateMonitorController extends Notifier<HeartRateMonitorState> {
     try {
       await ref.read(heartRateRepositoryProvider).startScan();
     } on HeartRateFailure catch (failure) {
+      if (state is HeartRateMonitorLive ||
+          state is HeartRateMonitorConnecting) {
+        return;
+      }
       _showFailure(failure);
     }
   }
@@ -132,6 +142,11 @@ class HeartRateMonitorController extends Notifier<HeartRateMonitorState> {
       return;
     }
     if (current is HeartRateMonitorLive && current.device.id == deviceId) {
+      try {
+        await ref.read(heartRateRepositoryProvider).connect(deviceId);
+      } on HeartRateFailure catch (failure) {
+        _showFailure(failure);
+      }
       return;
     }
     final known = _devices.where((HeartRateDevice device) {
@@ -149,13 +164,19 @@ class HeartRateMonitorController extends Notifier<HeartRateMonitorState> {
       final connected = await ref
           .read(heartRateRepositoryProvider)
           .connect(deviceId);
+      final restore = _carriedDeviceId == connected.id;
       _emit(
         HeartRateMonitorLive(
           device: connected,
-          session: const HeartRateSession.empty(),
-          connectedAt: DateTime.now(),
+          session: restore
+              ? (_carriedSession ?? const HeartRateSession.empty())
+              : const HeartRateSession.empty(),
+          connectedAt: restore
+              ? (_carriedConnectedAt ?? DateTime.now())
+              : DateTime.now(),
         ),
       );
+      _clearCarried();
       final String? previous = _preferredId;
       _preferredId = connected.id;
       try {
@@ -252,6 +273,7 @@ class HeartRateMonitorController extends Notifier<HeartRateMonitorState> {
 
   Future<void> disconnect() async {
     _disconnecting = true;
+    _clearCarried();
     ref.read(strapAutoConnectProvider.notifier).setEnabled(false);
     try {
       await ref.read(heartRateRepositoryProvider).disconnect();
@@ -266,6 +288,8 @@ class HeartRateMonitorController extends Notifier<HeartRateMonitorState> {
   void _onAdapter(HeartRateAdapterStatus status) {
     switch (status) {
       case HeartRateAdapterStatus.off:
+        _carryLive();
+        _autoAttempted = false;
         _emit(const HeartRateMonitorBluetoothOff());
       case HeartRateAdapterStatus.unauthorized:
         _emit(const HeartRateMonitorPermissionDenied());
@@ -275,6 +299,7 @@ class HeartRateMonitorController extends Notifier<HeartRateMonitorState> {
         if (state is HeartRateMonitorChecking ||
             state is HeartRateMonitorBluetoothOff ||
             state is HeartRateMonitorPermissionDenied) {
+          _autoAttempted = false;
           _emit(HeartRateMonitorReady(devices: _devices));
           _beginAutoConnect();
         }
@@ -325,10 +350,27 @@ class HeartRateMonitorController extends Notifier<HeartRateMonitorState> {
     }
     if (event.status == HeartRateConnectionStatus.disconnected &&
         state is HeartRateMonitorLive) {
+      _carryLive();
       _autoAttempted = false;
       _emit(HeartRateMonitorReady(devices: _devices));
       _beginAutoConnect();
     }
+  }
+
+  void _carryLive() {
+    final current = state;
+    if (current is! HeartRateMonitorLive) {
+      return;
+    }
+    _carriedSession = current.session;
+    _carriedDeviceId = current.device.id;
+    _carriedConnectedAt = current.connectedAt;
+  }
+
+  void _clearCarried() {
+    _carriedSession = null;
+    _carriedDeviceId = null;
+    _carriedConnectedAt = null;
   }
 
   void _onStreamError(Object error, StackTrace stackTrace) {

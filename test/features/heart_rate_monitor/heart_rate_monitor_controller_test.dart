@@ -200,13 +200,86 @@ void main() {
       await pumpEventQueue();
 
       final state = container.read(heartRateMonitorProvider);
-      expect(
-        state.devices.map((HeartRateDevice device) => device.id),
-        <String>['strap-1'],
-      );
+      expect(state.devices.map((HeartRateDevice device) => device.id), <String>[
+        'strap-1',
+      ]);
       expect(state, isA<HeartRateMonitorScanning>());
     },
   );
+
+  test(
+    'keeps the pulse curve when the strap drops and connects again',
+    () async {
+      final notifier = container.read(heartRateMonitorProvider.notifier);
+      await notifier.connect('strap-1');
+      final first = DateTime.utc(2026, 1, 1, 12);
+      repository.measurements.add(
+        HeartRateMeasurement(bpm: 72, timestamp: first),
+      );
+      await pumpEventQueue();
+
+      repository.link.add(
+        const HeartRateLinkEvent(
+          deviceId: 'strap-1',
+          status: HeartRateConnectionStatus.disconnected,
+        ),
+      );
+      await pumpEventQueue();
+
+      await notifier.connect('strap-1');
+      repository.measurements.add(
+        HeartRateMeasurement(
+          bpm: 90,
+          timestamp: first.add(const Duration(seconds: 1)),
+        ),
+      );
+      await pumpEventQueue();
+
+      final live =
+          container.read(heartRateMonitorProvider) as HeartRateMonitorLive;
+      expect(live.session.chartSamples.map((sample) => sample.bpm), <int>[
+        72,
+        90,
+      ]);
+      expect(live.session.latest?.bpm, 90);
+    },
+  );
+
+  test('connects again when Bluetooth turns back on', () async {
+    final notifier = container.read(heartRateMonitorProvider.notifier);
+    await notifier.connect('strap-1');
+    final first = DateTime.utc(2026, 1, 1, 12);
+    repository.measurements.add(
+      HeartRateMeasurement(bpm: 72, timestamp: first),
+    );
+    await pumpEventQueue();
+
+    final scansBefore = repository.startScanCount;
+    repository.adapter.add(HeartRateAdapterStatus.off);
+    await pumpEventQueue();
+    expect(
+      container.read(heartRateMonitorProvider),
+      isA<HeartRateMonitorBluetoothOff>(),
+    );
+
+    repository.adapter.add(HeartRateAdapterStatus.on);
+    await pumpEventQueue();
+    expect(repository.startScanCount, greaterThan(scansBefore));
+
+    repository.devices.add(const <HeartRateDevice>[
+      HeartRateDevice(
+        id: 'strap-1',
+        name: 'Polar H10',
+        connectionStatus: HeartRateConnectionStatus.disconnected,
+      ),
+    ]);
+    await pumpEventQueue();
+
+    final live =
+        container.read(heartRateMonitorProvider) as HeartRateMonitorLive;
+    expect(live.device.id, 'strap-1');
+    expect(live.session.latest?.bpm, 72);
+  });
 
   test('returns to ready when the user disconnects', () async {
     final notifier = container.read(heartRateMonitorProvider.notifier);

@@ -16,7 +16,6 @@ final class HeartRateRepositoryImpl implements HeartRateRepository {
       if (event.status == HeartRateConnectionStatus.disconnected &&
           event.deviceId == _connectedId) {
         _connectedId = null;
-        _connectedDevice = null;
       }
     });
   }
@@ -26,7 +25,6 @@ final class HeartRateRepositoryImpl implements HeartRateRepository {
   StreamSubscription<HeartRateLinkEvent>? _linkSub;
   var _scanInProgress = false;
   String? _connectedId;
-  HeartRateDevice? _connectedDevice;
 
   @override
   Stream<HeartRateAdapterStatus> watchAdapterStatus() {
@@ -71,22 +69,20 @@ final class HeartRateRepositoryImpl implements HeartRateRepository {
 
   @override
   Future<HeartRateDevice> connect(String deviceId) async {
-    if (_connectedId == deviceId && _connectedDevice != null) {
-      return _connectedDevice!;
-    }
-    // The radio holds one link. Drop the previous strap before opening
-    // the next one. If the new connection fails, nothing stays connected.
-    if (_connectedId != null) {
+    // The same strap can already be the active link while its measurement
+    // notifications were torn down by a drop. Ask the radio to bind them
+    // again instead of pretending the stream is still alive.
+    if (_connectedId != null && _connectedId != deviceId) {
+      // The radio holds one link. Drop the previous strap before opening
+      // the next one. If the new connection fails, nothing stays connected.
       await disconnect();
     }
     try {
       final device = await _source.connect(deviceId);
       _connectedId = device.id;
-      _connectedDevice = device;
       return device;
     } on HeartRateFailure {
       _connectedId = null;
-      _connectedDevice = null;
       rethrow;
     }
   }
@@ -95,7 +91,6 @@ final class HeartRateRepositoryImpl implements HeartRateRepository {
   Future<void> disconnect() async {
     await _source.disconnect();
     _connectedId = null;
-    _connectedDevice = null;
   }
 
   @override
@@ -103,7 +98,6 @@ final class HeartRateRepositoryImpl implements HeartRateRepository {
     await _source.unpair(deviceId);
     if (_connectedId == deviceId) {
       _connectedId = null;
-      _connectedDevice = null;
     }
   }
 

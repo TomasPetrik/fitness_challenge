@@ -700,12 +700,7 @@ class _SessionMark extends StatelessWidget {
 }
 
 class _DialLine {
-  const _DialLine(
-    this.text,
-    this.color, {
-    this.large = false,
-    this.child,
-  });
+  const _DialLine(this.text, this.color, {this.large = false, this.child});
 
   final String text;
   final Color color;
@@ -1326,6 +1321,8 @@ class _ChartStrapPrompt extends StatelessWidget {
 }
 
 /// Heart icon and the latest BPM, beside the session control.
+///
+/// With no live strap the number is blank. A dropped link is not a pulse.
 class SessionHeartReadout extends StatelessWidget {
   const SessionHeartReadout({
     required this.heart,
