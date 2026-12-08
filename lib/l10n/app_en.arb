@@ -667,7 +667,7 @@
   "strengthSets": "Sets",
   "strengthReps": "3-5 reps",
   "restBetweenSets": "Rest between sets",
-  "strengthSetOf": "Set {current} of {total}",
+  "strengthSetOf": "Set {current} / {total}",
   "@strengthSetOf": {
     "placeholders": {
       "current": {

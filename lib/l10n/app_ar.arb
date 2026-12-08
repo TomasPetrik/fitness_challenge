@@ -338,7 +338,7 @@
   "strengthSets": "مجموعات",
   "strengthReps": "3-5 تكرارات",
   "restBetweenSets": "راحة بين المجموعات",
-  "strengthSetOf": "مجموعة {current} من {total}",
+  "strengthSetOf": "مجموعة {current} / {total}",
   "pauseAfterSet": "استراحة بعد المجموعة {set}",
   "prepareSet": "استعد للمجموعة {set}",
   "doneSet": "المجموعة اكتملت",

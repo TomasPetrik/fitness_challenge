@@ -1161,7 +1161,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String strengthSetOf(int current, int total) {
-    return 'Set $current of $total';
+    return 'Set $current / $total';
   }
 
   @override

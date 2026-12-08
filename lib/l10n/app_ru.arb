@@ -338,7 +338,7 @@
   "strengthSets": "Подходы",
   "strengthReps": "3-5 повторений",
   "restBetweenSets": "Отдых между подходами",
-  "strengthSetOf": "Подход {current} из {total}",
+  "strengthSetOf": "Подход {current} / {total}",
   "pauseAfterSet": "Пауза после подхода {set}",
   "prepareSet": "Приготовьтесь к подходу {set}",
   "doneSet": "Подход готов",

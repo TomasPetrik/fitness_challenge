@@ -1151,7 +1151,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String strengthSetOf(int current, int total) {
-    return 'مجموعة $current من $total';
+    return 'مجموعة $current / $total';
   }
 
   @override

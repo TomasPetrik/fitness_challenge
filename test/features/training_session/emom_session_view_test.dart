@@ -425,10 +425,10 @@ void main() {
       ),
     );
 
-    expect(find.text('DIPY SO ZÁŤAŽOU'), findsOneWidget);
+    expect(find.text('DIPY\nSO ZÁŤAŽOU'), findsOneWidget);
     expect(find.textContaining('ZHYBY'), findsNothing);
     expect(find.textContaining('→'), findsNothing);
-    final label = tester.widget<Text>(find.text('DIPY SO ZÁŤAŽOU'));
+    final label = tester.widget<Text>(find.text('DIPY\nSO ZÁŤAŽOU'));
     expect(label.style?.fontSize, 30);
     expect(
       tester.widget<ExerciseFigure>(find.byType(ExerciseFigure)).moves,
@@ -456,8 +456,10 @@ void main() {
       ),
     );
 
-    final restLabel = tester.widget<Text>(find.text('SÉRIA 1 → 2'));
+    final restLabel = tester.widget<Text>(find.text('SÉRIA 1'));
     expect(restLabel.style?.fontSize, 30);
+    expect(find.text('2'), findsOneWidget);
+    expect(find.textContaining('→'), findsNothing);
 
     await tester.pumpWidget(
       _host(
@@ -475,8 +477,8 @@ void main() {
       ),
     );
 
-    final lift = tester.widget<Text>(find.text('DIPY SO ZÁŤAŽOU'));
-    final set = tester.widget<Text>(find.text('SÉRIA 4 Z 4'));
+    final lift = tester.widget<Text>(find.text('DIPY\nSO ZÁŤAŽOU'));
+    final set = tester.widget<Text>(find.text('SÉRIA 4 / 4'));
     expect(lift.style?.fontSize, 30);
     expect(set.style?.fontSize, restLabel.style?.fontSize);
   });

@@ -338,7 +338,7 @@
   "strengthSets": "Série",
   "strengthReps": "3-5 opakovaní",
   "restBetweenSets": "Prestávka medzi sériami",
-  "strengthSetOf": "Séria {current} z {total}",
+  "strengthSetOf": "Séria {current} / {total}",
   "pauseAfterSet": "Pauza po sérii {set}",
   "prepareSet": "Priprav sériu {set}",
   "doneSet": "Hotová séria",

@@ -1160,7 +1160,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String strengthSetOf(int current, int total) {
-    return 'Подход $current из $total';
+    return 'Подход $current / $total';
   }
 
   @override

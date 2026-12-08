@@ -2133,7 +2133,7 @@ abstract class AppLocalizations {
   /// No description provided for @strengthSetOf.
   ///
   /// In en, this message translates to:
-  /// **'Set {current} of {total}'**
+  /// **'Set {current} / {total}'**
   String strengthSetOf(int current, int total);
 
   /// No description provided for @pauseAfterSet.

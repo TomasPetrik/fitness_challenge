@@ -307,11 +307,6 @@ String? _strengthDoneLabel(
   return context.l10n.doneSet.toUpperCase();
 }
 
-String _strengthRestLine(BuildContext context, AdvancedTimer timer) {
-  final nextSet = timer.round >= timer.rounds ? 1 : timer.round + 1;
-  return context.l10n.strengthSetArrow(timer.round, nextSet).toUpperCase();
-}
-
 /// The lift that starts when this between-exercise rest ends.
 String? _nextStrengthLift(
   BuildContext context,
@@ -499,6 +494,7 @@ class _RestPhase extends ConsumerWidget {
     final nextLift = betweenExercises
         ? _nextStrengthLift(context, timer, strengthPlan)
         : null;
+    final setArrow = !cooldown && nextLift == null;
     final nextMove = betweenExercises
         ? strengthPlan?.moveAt(timer.exercise + 1)
         : null;
@@ -532,9 +528,18 @@ class _RestPhase extends ConsumerWidget {
                   _DialLine(
                     cooldown
                         ? l10n.strengthCooldown.toUpperCase()
-                        : (nextLift ?? _strengthRestLine(context, timer)),
+                        : (nextLift ?? ''),
                     phaseInk,
                     large: true,
+                    child: setArrow
+                        ? _SetHandoff(
+                            from: timer.round,
+                            to: timer.round >= timer.rounds
+                                ? 1
+                                : timer.round + 1,
+                            color: phaseInk,
+                          )
+                        : null,
                   ),
                 ]
               : cardioEasy
@@ -685,13 +690,21 @@ class _SessionMark extends StatelessWidget {
 }
 
 class _DialLine {
-  const _DialLine(this.text, this.color, {this.large = false});
+  const _DialLine(
+    this.text,
+    this.color, {
+    this.large = false,
+    this.child,
+  });
 
   final String text;
   final Color color;
 
   /// Same size as the next-lift caption under the clock.
   final bool large;
+
+  /// Replaces [text]. Used for the drawn arrow between strength sets.
+  final Widget? child;
 }
 
 class _PhaseDial extends StatefulWidget {
@@ -846,7 +859,12 @@ class _PhaseDialState extends State<_PhaseDial>
                         ) ...<Widget>[
                           if (widget.showClock || index > 0)
                             SizedBox(height: widget.lines[index].large ? 8 : 2),
-                          if (widget.lines[index].large)
+                          if (widget.lines[index].child != null)
+                            _InsideRingChild(
+                              ring: size,
+                              child: widget.lines[index].child!,
+                            )
+                          else if (widget.lines[index].large)
                             _InsideRingText(
                               text: widget.lines[index].text,
                               style: _nextLiftStyle(widget.lines[index].color),
@@ -1519,6 +1537,115 @@ TextStyle _nextLiftStyle(Color color) {
     fontVariations: const <FontVariation>[FontVariation('wght', 700)],
     color: color,
   );
+}
+
+/// Set handoff under the clock: the word and numbers stay type, the arrow
+/// is drawn so it sits on the vertical center of the digits.
+class _SetHandoff extends StatelessWidget {
+  const _SetHandoff({
+    required this.from,
+    required this.to,
+    required this.color,
+  });
+
+  final int from;
+  final int to;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = context.l10n.strengthSetArrow(from, to).toUpperCase();
+    final parts = label.split('→');
+    final before = parts.first.trim();
+    final after = parts.length > 1 ? parts.last.trim() : '';
+    final style = _nextLiftStyle(color);
+    final forward = Directionality.of(context) == TextDirection.ltr;
+    // Oswald lining figures sit on the baseline and rise to the cap height.
+    // The line box is taller than that, so the arrow is shifted onto the digits.
+    final capHeight = (style.fontSize ?? 30) * 0.81;
+    final direction = Directionality.of(context);
+    final probe = TextPainter(
+      text: TextSpan(text: '1', style: style),
+      textDirection: direction,
+    )..layout();
+    final line = probe.computeLineMetrics().single;
+    final shift = line.baseline - capHeight / 2 - line.height / 2;
+    probe.dispose();
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: <Widget>[
+        Text(before, style: style),
+        const SizedBox(width: 10),
+        Transform.translate(
+          offset: Offset(0, shift),
+          child: Transform.flip(
+            flipX: !forward,
+            child: CustomPaint(
+              size: Size(32, capHeight),
+              painter: _SetArrowPainter(color),
+            ),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Text(after, style: style),
+      ],
+    );
+  }
+}
+
+/// Filled arrow, symmetric around its vertical middle.
+class _SetArrowPainter extends CustomPainter {
+  const _SetArrowPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final mid = size.height / 2;
+    const shaft = 3.5;
+    const head = 12.0;
+    const headHalf = 8.0;
+    final tip = size.width;
+    final neck = tip - head;
+    final path = Path()
+      ..moveTo(0, mid - shaft / 2)
+      ..lineTo(neck, mid - shaft / 2)
+      ..lineTo(neck, mid - headHalf)
+      ..lineTo(tip, mid)
+      ..lineTo(neck, mid + headHalf)
+      ..lineTo(neck, mid + shaft / 2)
+      ..lineTo(0, mid + shaft / 2)
+      ..close();
+    canvas.drawPath(path, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(covariant _SetArrowPainter oldDelegate) {
+    return oldDelegate.color != color;
+  }
+}
+
+/// Scales one dial child so it stays inside the ring on a single line.
+class _InsideRingChild extends StatelessWidget {
+  const _InsideRingChild({required this.ring, required this.child});
+
+  final double ring;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final limit = _ringChord(ring);
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final room = math.min(limit, constraints.maxWidth);
+        return SizedBox(
+          width: room,
+          child: FittedBox(fit: BoxFit.scaleDown, child: child),
+        );
+      },
+    );
+  }
 }
 
 /// A large dial label. It stays one line while it fits the circle, and wraps

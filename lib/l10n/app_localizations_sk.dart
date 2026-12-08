@@ -1160,7 +1160,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String strengthSetOf(int current, int total) {
-    return 'Séria $current z $total';
+    return 'Séria $current / $total';
   }
 
   @override
