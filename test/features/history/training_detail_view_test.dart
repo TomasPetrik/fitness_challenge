@@ -350,6 +350,97 @@ void main() {
     expect(find.text('This training'), findsNothing);
     expect(find.text('Previous training'), findsNothing);
   });
+
+  testWidgets('cardio compares only the heart-rate graph with the same type', (
+    WidgetTester tester,
+  ) async {
+    final DateTime earlier = started.subtract(const Duration(days: 3));
+    final SavedTraining current = _cardioSession(
+      id: 'now',
+      at: started,
+      workSeconds: 10,
+    );
+    await tester.pumpWidget(
+      _host(
+        current,
+        history: <SavedTraining>[
+          current,
+          _cardioSession(id: 'sprint-before', at: earlier, workSeconds: 10),
+          _cardioSession(
+            id: 'tempo-before',
+            at: earlier.add(const Duration(days: 1)),
+            workSeconds: 20,
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('PERFORMANCE'), findsNothing);
+    expect(find.text('Previous training'), findsOneWidget);
+    expect(find.text('This training'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a different cardio type is not drawn on the heart-rate graph', (
+    WidgetTester tester,
+  ) async {
+    final SavedTraining current = _cardioSession(
+      id: 'now',
+      at: started,
+      workSeconds: 10,
+    );
+    await tester.pumpWidget(
+      _host(
+        current,
+        history: <SavedTraining>[
+          current,
+          _cardioSession(
+            id: 'tempo-before',
+            at: started.subtract(const Duration(days: 2)),
+            workSeconds: 20,
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Previous training'), findsNothing);
+    expect(find.text('This training'), findsNothing);
+  });
+}
+
+SavedTraining _cardioSession({
+  required String id,
+  required DateTime at,
+  required int workSeconds,
+}) {
+  return SavedTraining(
+    id: id,
+    startedAt: at,
+    endedAt: at.add(const Duration(minutes: 15)),
+    kind: TrainingKind.cardio,
+    samples: <HeartRateMeasurement>[
+      HeartRateMeasurement(
+        bpm: 140,
+        timestamp: at.add(const Duration(seconds: 5)),
+      ),
+      HeartRateMeasurement(
+        bpm: 170,
+        timestamp: at.add(const Duration(minutes: 2)),
+      ),
+    ],
+    effortSpans: <EffortSpan>[
+      EffortSpan(
+        phase: EffortPhase.work,
+        exercise: 0,
+        round: 0,
+        startedAt: at,
+        endedAt: at.add(Duration(seconds: workSeconds)),
+        prescribedSeconds: workSeconds,
+      ),
+    ],
+  );
 }
 
 Widget _host(

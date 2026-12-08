@@ -543,5 +543,12 @@
   "cardioSteadyHint": "تبدأ بسهولة. 15–30 ث عند 70–80٪ في نهاية كل نافذة، كل 1:30 إلى 3:00. نحو 30 د.",
   "cardioZoneHint": "30–60 دقيقة في المنطقة 2. استشفاء بلا هدف تقدم.",
   "cardioSprintSession": "فترات السرعة",
-  "cardioSteadySession": "تمبو ٧٠–٨٠٪"
+  "cardioSteadySession": "تمبو ٧٠–٨٠٪",
+  "progressionHeart": "النبض",
+  "progressionMeanPeak": "متوسط الذروة BPM",
+  "progressionMeanDrop": "متوسط الانخفاض",
+  "progressionMeanFloor": "متوسط الحد الأدنى",
+  "progressionAfterMinute": "بعد 1 د",
+  "progressionAfterRest": "بعد الراحة",
+  "progressionBeforeMinute": "قبل الدقيقة"
 }

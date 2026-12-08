@@ -1804,4 +1804,25 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get cardioSteadySession => 'Tempo 70–80 %';
+
+  @override
+  String get progressionHeart => 'Tep';
+
+  @override
+  String get progressionMeanPeak => 'Priemerná špička BPM';
+
+  @override
+  String get progressionMeanDrop => 'Priemerný pokles';
+
+  @override
+  String get progressionMeanFloor => 'Priemerná spodná hranica';
+
+  @override
+  String get progressionAfterMinute => 'Po 1 min';
+
+  @override
+  String get progressionAfterRest => 'Po oddychu';
+
+  @override
+  String get progressionBeforeMinute => 'Pred minútou';
 }

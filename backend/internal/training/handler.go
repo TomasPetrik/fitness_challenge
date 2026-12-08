@@ -19,16 +19,17 @@ type sampleBody struct {
 }
 
 type recordBody struct {
-	ID        string          `json:"id"`
-	StartedAt string          `json:"started_at"`
-	EndedAt   string          `json:"ended_at"`
-	Deleted   bool            `json:"deleted"`
-	Reps      json.RawMessage `json:"exercise_reps"`
-	Weights   json.RawMessage `json:"exercise_weights"`
-	Sets      json.RawMessage `json:"exercise_set_reps"`
-	Spans     json.RawMessage `json:"effort_spans"`
-	Kind      string          `json:"kind"`
-	Samples   []sampleBody    `json:"samples"`
+	ID         string          `json:"id"`
+	StartedAt  string          `json:"started_at"`
+	EndedAt    string          `json:"ended_at"`
+	Deleted    bool            `json:"deleted"`
+	Reps       json.RawMessage `json:"exercise_reps"`
+	Weights    json.RawMessage `json:"exercise_weights"`
+	Sets       json.RawMessage `json:"exercise_set_reps"`
+	Spans      json.RawMessage `json:"effort_spans"`
+	Kind       string          `json:"kind"`
+	CardioMode string          `json:"cardio_mode"`
+	Samples    []sampleBody    `json:"samples"`
 }
 
 type batchBody struct {
@@ -92,6 +93,9 @@ func trainingJSON(item Listed, deletedAt any) map[string]any {
 		"exercise_reps": jsonReps(work.Reps),
 		"kind":          item.Kind,
 		"samples":       json.RawMessage(item.Samples),
+	}
+	if item.CardioMode != "" {
+		row["cardio_mode"] = item.CardioMode
 	}
 	if len(work.Weights) > 0 {
 		row["exercise_weights"] = work.Weights
@@ -161,13 +165,14 @@ func (h *Handler) Save(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		records = append(records, Record{
-			ClientID:  item.ID,
-			StartedAt: started,
-			EndedAt:   ended,
-			Deleted:   item.Deleted,
-			Work:      work,
-			Kind:      item.Kind,
-			Samples:   samples,
+			ClientID:   item.ID,
+			StartedAt:  started,
+			EndedAt:    ended,
+			Deleted:    item.Deleted,
+			Work:       work,
+			Kind:       item.Kind,
+			CardioMode: item.CardioMode,
+			Samples:    samples,
 		})
 	}
 	saved, err := h.Service.Save(r.Context(), deviceID, accountID, records)

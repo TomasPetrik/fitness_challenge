@@ -3,6 +3,7 @@ package training
 import (
 	"encoding/json"
 	"testing"
+	"time"
 )
 
 func TestDecodeStoredKeepsTheOldRepetitionList(t *testing.T) {
@@ -41,6 +42,60 @@ func TestEncodeStoredRoundTripsStrength(t *testing.T) {
 	}
 	if decoded.Sets[0][0] == nil || *decoded.Sets[0][0] != five || *decoded.Sets[0][1] != four || decoded.Sets[0][2] != nil {
 		t.Fatalf("sets = %#v", decoded.Sets)
+	}
+}
+
+func TestRegularSprintUsesTwoFiftyAndTen(t *testing.T) {
+	start := time.Date(2026, 12, 4, 13, 44, 20, 664253000, time.UTC)
+	window := 180 * time.Second
+	spans := make([]Span, 0, 9)
+	for lap := 0; lap < 4; lap++ {
+		at := start.Add(time.Duration(lap) * window)
+		spans = append(spans, Span{
+			Phase:             "work",
+			Exercise:          lap,
+			StartedAt:         at,
+			EndedAt:           at.Add(165 * time.Second),
+			PrescribedSeconds: 165,
+		}, Span{
+			Phase:             "rest",
+			Exercise:          lap,
+			StartedAt:         at.Add(165 * time.Second),
+			EndedAt:           at.Add(window),
+			PrescribedSeconds: 15,
+		})
+	}
+	last := start.Add(4 * window)
+	spans = append(spans, Span{
+		Phase:             "work",
+		Exercise:          4,
+		StartedAt:         last,
+		EndedAt:           last.Add(165 * time.Second),
+		PrescribedSeconds: 165,
+	})
+
+	got := regularSprintSpans(spans)
+	if len(got) != 9 {
+		t.Fatalf("spans = %d", len(got))
+	}
+	for lap := 0; lap < 4; lap++ {
+		easy := got[lap*2]
+		hard := got[lap*2+1]
+		at := start.Add(time.Duration(lap) * window)
+		if easy.Phase != "rest" || easy.PrescribedSeconds != 170 || !easy.EndedAt.Equal(at.Add(170*time.Second)) {
+			t.Fatalf("easy %d = %+v", lap, easy)
+		}
+		if hard.Phase != "work" || hard.PrescribedSeconds != 10 || !hard.StartedAt.Equal(at.Add(170*time.Second)) || !hard.EndedAt.Equal(at.Add(window)) {
+			t.Fatalf("sprint %d = %+v", lap, hard)
+		}
+	}
+	tail := got[8]
+	if tail.Phase != "rest" || tail.PrescribedSeconds != 170 || tail.Exercise != 4 {
+		t.Fatalf("unfinished lap = %+v", tail)
+	}
+	again := regularSprintSpans(got)
+	if len(again) != len(got) || again[1].PrescribedSeconds != 10 || again[0].PrescribedSeconds != 170 {
+		t.Fatalf("second pass changed the sprint")
 	}
 }
 

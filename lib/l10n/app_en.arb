@@ -997,5 +997,12 @@
   "cardioSteadyHint": "Start easy. 15–30 s at 70–80% comes at the end of each window, every 1:30 to 3:00. About 30 min.",
   "cardioZoneHint": "30–60 min in heart-rate zone 2. Recovery, with no progress target.",
   "cardioSprintSession": "Sprint intervals",
-  "cardioSteadySession": "Tempo 70–80%"
+  "cardioSteadySession": "Tempo 70–80%",
+  "progressionHeart": "Heart rate",
+  "progressionMeanPeak": "Average peak BPM",
+  "progressionMeanDrop": "Average drop",
+  "progressionMeanFloor": "Average lower bound",
+  "progressionAfterMinute": "After 1 min",
+  "progressionAfterRest": "After rest",
+  "progressionBeforeMinute": "Before the minute"
 }

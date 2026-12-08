@@ -6,7 +6,10 @@ import 'package:fitness_challenge/app/theme/protocol_mark.dart';
 import 'package:fitness_challenge/app/units/measurement_system.dart';
 import 'package:fitness_challenge/app/units/measurement_system_controller.dart';
 import 'package:fitness_challenge/features/backend/backend_providers.dart';
+import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_zones.dart';
+import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_profile.dart';
 import 'package:fitness_challenge/features/history/data/training_history_sync.dart';
+import 'package:fitness_challenge/features/history/domain/cardio_style.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/history/history_providers.dart';
@@ -88,6 +91,7 @@ class _ProgressionPageState extends ConsumerState<ProgressionPage> {
           final EmomPlan? plan = ref.watch(lastEmomPlanProvider).asData?.value;
           return ProgressionBody(
             trainings: trainings,
+            zones: ref.watch(heartRateZonesProvider),
             units: ref.watch(measurementSystemProvider),
             emomMoveNames: plan == null
                 ? const <String>[]
@@ -107,6 +111,7 @@ class ProgressionBody extends StatelessWidget {
   const ProgressionBody({
     required this.trainings,
     required this.units,
+    this.zones,
     this.emomMoveNames = const <String>[],
     required this.onRefresh,
     super.key,
@@ -114,6 +119,7 @@ class ProgressionBody extends StatelessWidget {
 
   final List<SavedTraining> trainings;
   final MeasurementSystem units;
+  final HeartRateZoneScale? zones;
 
   /// Names from the saved EMOM plan, used when a session stored no move names.
   final List<String> emomMoveNames;
@@ -141,7 +147,7 @@ class ProgressionBody extends StatelessWidget {
         ),
         children: <Widget>[
           for (final ProgressGroup group in progress.groups) ...<Widget>[
-            _TrainingCard(group: group, units: units),
+            _TrainingCard(group: group, units: units, zones: zones),
             const SizedBox(height: 12),
           ],
         ],
@@ -189,16 +195,22 @@ class _Message extends StatelessWidget {
 }
 
 class _TrainingCard extends StatelessWidget {
-  const _TrainingCard({required this.group, required this.units});
+  const _TrainingCard({
+    required this.group,
+    required this.units,
+    required this.zones,
+  });
 
   final ProgressGroup group;
   final MeasurementSystem units;
+  final HeartRateZoneScale? zones;
 
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
     final AppLocalizations l10n = context.l10n;
     final Color mark = protocolMarkColor(group.kind, palette);
+    final CardioStyle? cardio = group.cardio;
     final bool night = palette.brightness == Brightness.dark;
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -219,12 +231,16 @@ class _TrainingCard extends StatelessWidget {
               ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                child: Text(_badge(group.kind), style: _strap(mark)),
+                child: Text(
+                  cardio == null ? _badge(group.kind) : cardioBadge(cardio),
+                  style: _strap(mark),
+                ),
               ),
             ),
             const SizedBox(height: 8),
             Text(
-              group.kind.label.toUpperCase(),
+              (cardio == null ? group.kind.label : cardioName(cardio))
+                  .toUpperCase(),
               style: TextStyle(
                 fontFamily: AppFonts.display,
                 fontSize: 22,
@@ -238,6 +254,8 @@ class _TrainingCard extends StatelessWidget {
               group.charts,
               mark: mark,
               units: units,
+              zones: zones,
+              palette: palette,
               l10n: l10n,
               brightness: palette.brightness,
             ),
@@ -264,6 +282,8 @@ List<Widget> _chartBlocks(
   List<ProgressChart> charts, {
   required Color mark,
   required MeasurementSystem units,
+  required HeartRateZoneScale? zones,
+  required AppPalette palette,
   required AppLocalizations l10n,
   required Brightness brightness,
 }) {
@@ -288,6 +308,8 @@ List<Widget> _chartBlocks(
         chart: chart,
         mark: mark,
         units: units,
+        zones: zones,
+        palette: palette,
         l10n: l10n,
         lineColors: share && _perExercise(chart) ? colors : null,
       ),
@@ -365,6 +387,8 @@ class _ChartBlock extends StatelessWidget {
     required this.chart,
     required this.mark,
     required this.units,
+    required this.zones,
+    required this.palette,
     required this.l10n,
     this.lineColors,
   });
@@ -372,6 +396,8 @@ class _ChartBlock extends StatelessWidget {
   final ProgressChart chart;
   final Color mark;
   final MeasurementSystem units;
+  final HeartRateZoneScale? zones;
+  final AppPalette palette;
   final AppLocalizations l10n;
 
   /// Exercise colors shared with the other chart. Hides this chart's own legend.
@@ -384,18 +410,26 @@ class _ChartBlock extends StatelessWidget {
     final DateFormat dates = DateFormat.MMMd(locale);
     final int count = chart.series.length;
     final bool shared = lineColors != null;
+    final bool bpm =
+        chart.measure == ProgressMeasure.sessionHeart ||
+        chart.measure == ProgressMeasure.intervalHeart;
+    final HeartRateZoneScale? scale = zones;
+    Color zoned(double value) => heartCurveColor(palette, scale!, value);
+
     final List<ProgressionLine> lines = <ProgressionLine>[
       for (var index = 0; index < count; index++)
         ProgressionLine(
-          color:
-              lineColors?[chart.series[index].key] ??
-              _lineColor(
-                chart.series[index].key,
-                index,
-                count,
-                mark,
-                palette.brightness,
-              ),
+          color: bpm && scale != null && chart.series[index].points.isNotEmpty
+              ? zoned(chart.series[index].points.last.value)
+              : lineColors?[chart.series[index].key] ??
+                    _lineColor(
+                      chart.series[index].key,
+                      index,
+                      count,
+                      mark,
+                      palette.brightness,
+                    ),
+          strokeWidth: bpm ? (index == 0 ? 2.8 : 2.4) : 2.5,
           dots: <ProgressionDot>[
             for (final ProgressPoint point in chart.series[index].points)
               ProgressionDot(
@@ -403,6 +437,7 @@ class _ChartBlock extends StatelessWidget {
                 value: _shown(point.value),
                 valueLabel: _label(_shown(point.value)),
                 dateLabel: dates.format(point.at.toLocal()),
+                color: bpm && scale != null ? zoned(_shown(point.value)) : null,
               ),
           ],
         ),
@@ -434,7 +469,13 @@ class _ChartBlock extends StatelessWidget {
           ],
         ],
         SizedBox(height: shared ? 8 : 4),
-        ProgressionChart(lines: lines, dateColor: palette.onSurfaceVariant),
+        ProgressionChart(
+          lines: lines,
+          dateColor: palette.onSurfaceVariant,
+          band: bpm,
+          bpmAxis: bpm,
+          bpmColor: bpm && scale != null ? zoned : null,
+        ),
       ],
     );
   }
@@ -456,7 +497,9 @@ class _ChartBlock extends StatelessWidget {
       ProgressMeasure.workMinutes => _clock(
         Duration(seconds: (value * 60).round()),
       ),
-      ProgressMeasure.pulseDrop => value.round().toString(),
+      ProgressMeasure.pulseDrop ||
+      ProgressMeasure.intervalHeart ||
+      ProgressMeasure.sessionHeart => value.round().toString(),
       ProgressMeasure.intervalLoad => _clock(Duration(seconds: value.round())),
       _ => _number(value),
     };
@@ -486,6 +529,24 @@ String _seriesLabel(AppLocalizations l10n, String key) {
   }
   if (key == 'restClock') {
     return l10n.progressionRest;
+  }
+  if (key == 'meanPeak') {
+    return l10n.progressionMeanPeak;
+  }
+  if (key == 'meanDrop') {
+    return l10n.progressionMeanDrop;
+  }
+  if (key == 'meanFloor') {
+    return l10n.progressionAfterMinute;
+  }
+  if (key == 'meanTrough') {
+    return l10n.progressionMeanFloor;
+  }
+  if (key == 'meanAfterRest') {
+    return l10n.progressionAfterRest;
+  }
+  if (key == 'meanBeforeMinute') {
+    return l10n.progressionBeforeMinute;
   }
   final RegExpMatch? exercise = RegExp(
     r'^(?:exercise|lift)(\d+)$',
@@ -544,6 +605,46 @@ class _LegendRow extends StatelessWidget {
   }
 }
 
+/// Zone colors from the heart-rate chart. Zone 5 uses the chart line's red.
+Color heartCurveColor(
+  AppPalette palette,
+  HeartRateZoneScale zones,
+  double bpm,
+) {
+  final List<Color> colors = <Color>[
+    palette.zone(1),
+    palette.zone(2),
+    palette.zone(3),
+    palette.zone(4),
+    palette.rest,
+  ];
+  final List<HeartRateZone> steps = zones.zones;
+  if (bpm <= steps.first.lowerBpm) {
+    return colors.first;
+  }
+  if (bpm >= steps.last.upperBpm) {
+    return colors.last;
+  }
+  for (var index = 0; index < steps.length; index++) {
+    final HeartRateZone zone = steps[index];
+    final double start = zone.lowerBpm.toDouble();
+    final double end = zone.upperBpm.toDouble();
+    if (bpm > end && index < steps.length - 1) {
+      continue;
+    }
+    final double span = end - start;
+    final double t = span <= 0 ? 1.0 : ((bpm - start) / span).clamp(0.0, 1.0);
+    final Color here = colors[index];
+    final Color previous = index == 0 ? here : colors[index - 1];
+    final Color next = index == colors.length - 1 ? here : colors[index + 1];
+    if (t < 0.5) {
+      return Color.lerp(previous, here, t + 0.5)!;
+    }
+    return Color.lerp(here, next, t - 0.5)!;
+  }
+  return colors.last;
+}
+
 String _hint(
   AppLocalizations l10n,
   ProgressMeasure measure,
@@ -560,6 +661,8 @@ String _hint(
     ProgressMeasure.finishSeconds => l10n.progressionTime,
     ProgressMeasure.averageHeart => l10n.progressionAverageHeart,
     ProgressMeasure.pulseDrop => l10n.progressionPulseDrop,
+    ProgressMeasure.intervalHeart ||
+    ProgressMeasure.sessionHeart => l10n.progressionHeart,
     ProgressMeasure.intervalLoad => l10n.progressionInterval,
   };
 }

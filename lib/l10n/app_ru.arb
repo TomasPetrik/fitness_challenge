@@ -543,5 +543,12 @@
   "cardioSteadyHint": "Сначала легко. 15–30 с на 70–80 % в конце каждого окна, каждые 1:30–3:00. Около 30 мин.",
   "cardioZoneHint": "30–60 минут во 2-й зоне. Восстановление, без цели по прогрессу.",
   "cardioSprintSession": "Спринтерские интервалы",
-  "cardioSteadySession": "Темп 70–80 %"
+  "cardioSteadySession": "Темп 70–80 %",
+  "progressionHeart": "Пульс",
+  "progressionMeanPeak": "Средний пик BPM",
+  "progressionMeanDrop": "Среднее падение",
+  "progressionMeanFloor": "Средняя нижняя граница",
+  "progressionAfterMinute": "Через 1 мин",
+  "progressionAfterRest": "После отдыха",
+  "progressionBeforeMinute": "Перед минутой"
 }

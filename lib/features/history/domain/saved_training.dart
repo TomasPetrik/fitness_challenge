@@ -16,6 +16,7 @@ final class SavedTraining {
     this.exerciseMoves = const <String>[],
     this.effortSpans = const <EffortSpan>[],
     this.kind = TrainingKind.gold,
+    this.cardioMode,
     this.deletedAt,
   });
 
@@ -46,6 +47,10 @@ final class SavedTraining {
   /// Work and rest stretches, in the order the timer closed them.
   final List<EffortSpan> effortSpans;
   final TrainingKind kind;
+
+  /// Stored cardio type: `sprint`, `steady`, or `zone2`.
+  /// Empty when the session was saved before types were recorded.
+  final String? cardioMode;
   final DateTime? deletedAt;
 
   String get name => kind.label;
@@ -92,6 +97,7 @@ final class SavedTraining {
       ),
       effortSpans: effortSpans,
       kind: kind,
+      cardioMode: cardioMode,
       deletedAt: deletedAt,
     );
   }
@@ -109,6 +115,7 @@ final class SavedTraining {
       exerciseMoves: exerciseMoves,
       effortSpans: effortSpans,
       kind: kind,
+      cardioMode: cardioMode,
       deletedAt: deletedAt,
     );
   }
@@ -146,6 +153,7 @@ final class SavedTraining {
     List<String> exerciseMoves = const <String>[],
     List<EffortSpan> effortSpans = const <EffortSpan>[],
     TrainingKind kind = TrainingKind.gold,
+    String? cardioMode,
   }) {
     return SavedTraining(
       id: startedAt.toUtc().millisecondsSinceEpoch.toString(),
@@ -161,6 +169,7 @@ final class SavedTraining {
       exerciseMoves: List<String>.unmodifiable(exerciseMoves),
       effortSpans: List<EffortSpan>.unmodifiable(effortSpans),
       kind: kind,
+      cardioMode: cardioMode,
     );
   }
 }

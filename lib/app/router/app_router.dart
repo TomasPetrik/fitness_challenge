@@ -255,6 +255,7 @@ GoRouter createAppRouter({
                     builder: (BuildContext context, GoRouterState state) {
                       final kind = state.extra;
                       return TrainingSessionPage(
+                        key: state.pageKey,
                         kind: kind is TrainingKind ? kind : TrainingKind.gold,
                       );
                     },

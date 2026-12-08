@@ -131,7 +131,9 @@ void main() {
     expect(find.text('Weighted pull-ups'), findsOneWidget);
     expect(find.text('Weighted dips'), findsOneWidget);
     expect(find.text('KG × REPETITIONS'), findsOneWidget);
-    expect(find.text('PULSE DROP'), findsOneWidget);
+    expect(find.text('HEART RATE'), findsOneWidget);
+    expect(find.text('Average peak BPM'), findsOneWidget);
+    expect(find.text('After rest'), findsOneWidget);
   });
 
   testWidgets('a standard shares the exercise legend across both graphs', (
@@ -198,7 +200,9 @@ void main() {
     expect(find.text('Chin-ups'), findsOneWidget);
     expect(find.text('Dips'), findsOneWidget);
     expect(find.text('REPETITIONS'), findsOneWidget);
-    expect(find.text('PULSE DROP'), findsOneWidget);
+    expect(find.text('HEART RATE'), findsOneWidget);
+    expect(find.text('Average peak BPM'), findsOneWidget);
+    expect(find.text('After rest'), findsOneWidget);
     expect(find.text('WORK AND REST'), findsOneWidget);
     expect(find.text('Work'), findsWidgets);
     expect(find.text('Rest'), findsOneWidget);

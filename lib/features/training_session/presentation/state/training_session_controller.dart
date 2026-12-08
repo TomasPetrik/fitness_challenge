@@ -53,6 +53,7 @@ class TrainingSessionController extends Notifier<TrainingSessionState> {
     List<String> exerciseMoves = const <String>[],
     List<List<int?>> exerciseSetReps = const <List<int?>>[],
     List<EffortSpan> effortSpans = const <EffortSpan>[],
+    String? cardioMode,
     bool persist = true,
   }) async {
     final current = state;
@@ -80,6 +81,7 @@ class TrainingSessionController extends Notifier<TrainingSessionState> {
       ]),
       effortSpans: List<EffortSpan>.unmodifiable(effortSpans),
       kind: kind,
+      cardioMode: cardioMode,
       awaitingSaveChoice: ask,
     );
     unawaited(subscription?.cancel());

@@ -10,3 +10,12 @@ func TestNormalizeKindKeepsStrength(t *testing.T) {
 		t.Fatalf("unknown kind stored as %q", got)
 	}
 }
+
+func TestNormalizeCardioMode(t *testing.T) {
+	if got := normalizeCardioMode("sprint"); got != "sprint" {
+		t.Fatalf("sprint stored as %q", got)
+	}
+	if got := normalizeCardioMode("tempo"); got != "" {
+		t.Fatalf("unknown mode stored as %q", got)
+	}
+}

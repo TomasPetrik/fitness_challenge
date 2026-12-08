@@ -34,6 +34,7 @@ final class TrainingSessionFinished extends TrainingSessionState {
     this.exerciseSetReps = const <List<int?>>[],
     this.effortSpans = const <EffortSpan>[],
     this.kind = TrainingKind.gold,
+    this.cardioMode,
     this.awaitingSaveChoice = false,
   });
 
@@ -62,6 +63,7 @@ final class TrainingSessionFinished extends TrainingSessionState {
   final List<List<int?>> exerciseSetReps;
   final List<EffortSpan> effortSpans;
   final TrainingKind kind;
+  final String? cardioMode;
 
   /// The session is shorter than two minutes and is not in history yet.
   final bool awaitingSaveChoice;
@@ -86,6 +88,7 @@ final class TrainingSessionFinished extends TrainingSessionState {
       exerciseSetReps: exerciseSetReps ?? this.exerciseSetReps,
       effortSpans: effortSpans,
       kind: kind,
+      cardioMode: cardioMode,
       awaitingSaveChoice: awaitingSaveChoice ?? this.awaitingSaveChoice,
     );
   }
@@ -102,6 +105,7 @@ final class TrainingSessionFinished extends TrainingSessionState {
       exerciseMoves: exerciseMoves,
       effortSpans: effortSpans,
       kind: kind,
+      cardioMode: cardioMode,
     );
   }
 }

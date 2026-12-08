@@ -26,6 +26,49 @@ type Work struct {
 	Spans   []Span
 }
 
+// The 4 December 2026 sprint was stored with 2:45 labeled as work and the
+// 15 s effort labeled as rest. A regular sprint is 2:50 easy and 0:10 hard.
+const legacySprintClientID = "1796391855664"
+
+func regularSprintSpans(spans []Span) []Span {
+	if len(spans) == 0 {
+		return spans
+	}
+	out := make([]Span, 0, len(spans)+1)
+	for i := 0; i < len(spans); i++ {
+		span := spans[i]
+		if span.Phase == "work" && span.PrescribedSeconds == 165 && i+1 < len(spans) {
+			next := spans[i+1]
+			if next.Phase == "rest" && next.PrescribedSeconds == 15 && next.Exercise == span.Exercise {
+				split := span.StartedAt.Add(170 * time.Second)
+				out = append(out, Span{
+					Phase:             "rest",
+					Exercise:          span.Exercise,
+					Round:             span.Round,
+					StartedAt:         span.StartedAt,
+					EndedAt:           split,
+					PrescribedSeconds: 170,
+				}, Span{
+					Phase:             "work",
+					Exercise:          span.Exercise,
+					Round:             span.Round,
+					StartedAt:         split,
+					EndedAt:           next.EndedAt,
+					PrescribedSeconds: 10,
+				})
+				i++
+				continue
+			}
+		}
+		if span.Phase == "work" && span.PrescribedSeconds == 165 {
+			span.Phase = "rest"
+			span.PrescribedSeconds = 170
+		}
+		out = append(out, span)
+	}
+	return out
+}
+
 func (w Work) empty() bool {
 	return len(w.Reps) == 0 && len(w.Weights) == 0 && len(w.Sets) == 0 && len(w.Spans) == 0
 }

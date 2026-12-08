@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:fitness_challenge/app/theme/app_theme.dart';
 import 'package:fitness_challenge/app/theme/glass_bar.dart';
+import 'package:fitness_challenge/features/history/domain/cardio_style.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
+import 'package:fitness_challenge/features/history/presentation/training_started_label.dart';
 import 'package:fitness_challenge/features/history/presentation/widgets/training_detail_view.dart';
 import 'package:fitness_challenge/features/history/presentation/widgets/training_export_menu.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
@@ -33,8 +35,8 @@ class TrainingEndScreen extends StatelessWidget {
       extendBodyBehindAppBar: true,
       backgroundColor: AppPalette.of(context).canvas,
       appBar: GlassAppBar.page(
-        darkTitle: training.name,
-        lightTitle: training.name,
+        darkTitle: trainingDisplayName(training),
+        lightTitle: trainingDisplayName(training),
         subtitle: trainingStartedLabel(context, training.startedAt),
         showCrest: false,
         showProfile: false,

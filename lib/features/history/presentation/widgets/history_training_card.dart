@@ -2,15 +2,15 @@ import 'package:fitness_challenge/app/theme/app_theme.dart';
 import 'package:fitness_challenge/app/theme/protocol_mark.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_zones.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_profile.dart';
-import 'package:fitness_challenge/features/profile/domain/athlete_profile.dart';
-import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';
+import 'package:fitness_challenge/features/history/domain/cardio_style.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
-import 'package:fitness_challenge/features/training_session/domain/energy_expenditure.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
+import 'package:fitness_challenge/features/history/presentation/training_started_label.dart';
+import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';
+import 'package:fitness_challenge/features/training_session/domain/energy_expenditure.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
 /// One saved training, laid out like the history cards in the Stitch designs.
 class HistoryTrainingCard extends ConsumerWidget {
@@ -56,24 +56,29 @@ class HistoryTrainingCard extends ConsumerWidget {
                         children: <Widget>[
                           Row(
                             children: <Widget>[
-                              _KindBadge(kind: training.kind),
+                              _KindBadge(
+                                kind: training.kind,
+                                label: _badge(training),
+                              ),
                               const SizedBox(width: 8),
                               Flexible(
                                 child: Text(
-                                  _when(
+                                  trainingStartedLabel(
                                     context,
                                     training.startedAt,
-                                  ).toUpperCase(),
+                                  ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: _label(palette.outline),
+                                  style: _label(palette.outline).copyWith(
+                                    letterSpacing: 0,
+                                  ),
                                 ),
                               ),
                             ],
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            training.name.toUpperCase(),
+                            trainingDisplayName(training).toUpperCase(),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -177,9 +182,10 @@ class HistoryTrainingCard extends ConsumerWidget {
 }
 
 class _KindBadge extends StatelessWidget {
-  const _KindBadge({required this.kind});
+  const _KindBadge({required this.kind, required this.label});
 
   final TrainingKind kind;
+  final String label;
 
   @override
   Widget build(BuildContext context) {
@@ -192,7 +198,7 @@ class _KindBadge extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-        child: Text(_badge(kind), style: _label(color)),
+        child: Text(label, style: _label(color)),
       ),
     );
   }
@@ -350,8 +356,12 @@ TextStyle _label(Color color) {
   );
 }
 
-String _badge(TrainingKind kind) {
-  return switch (kind) {
+String _badge(SavedTraining training) {
+  final CardioStyle? style = cardioStyleOf(training);
+  if (style != null) {
+    return cardioBadge(style);
+  }
+  return switch (training.kind) {
     TrainingKind.emom => 'EMOM',
     TrainingKind.gold => 'FC GOLD',
     TrainingKind.silver => 'FC SILVER',
@@ -361,22 +371,6 @@ String _badge(TrainingKind kind) {
     TrainingKind.strength => 'STRENGTH',
     TrainingKind.lightCardio => 'LIGHT CARDIO',
   };
-}
-
-String _when(BuildContext context, DateTime startedAt) {
-  final local = startedAt.toLocal();
-  final now = DateTime.now();
-  final today = DateTime(now.year, now.month, now.day);
-  final day = DateTime(local.year, local.month, local.day);
-  final locale = Localizations.localeOf(context).toString();
-  final clock = DateFormat.Hm(locale).format(local);
-  if (day == today.subtract(const Duration(days: 1))) {
-    return '${context.l10n.historyYesterday}, $clock';
-  }
-  if (day == today) {
-    return clock;
-  }
-  return '${DateFormat.MMMd(locale).format(local)}, $clock';
 }
 
 String _duration(SavedTraining training) {

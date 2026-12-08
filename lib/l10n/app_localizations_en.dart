@@ -1808,4 +1808,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cardioSteadySession => 'Tempo 70–80%';
+
+  @override
+  String get progressionHeart => 'Heart rate';
+
+  @override
+  String get progressionMeanPeak => 'Average peak BPM';
+
+  @override
+  String get progressionMeanDrop => 'Average drop';
+
+  @override
+  String get progressionMeanFloor => 'Average lower bound';
+
+  @override
+  String get progressionAfterMinute => 'After 1 min';
+
+  @override
+  String get progressionAfterRest => 'After rest';
+
+  @override
+  String get progressionBeforeMinute => 'Before the minute';
 }

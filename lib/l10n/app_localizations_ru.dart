@@ -1801,4 +1801,25 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get cardioSteadySession => 'Темп 70–80 %';
+
+  @override
+  String get progressionHeart => 'Пульс';
+
+  @override
+  String get progressionMeanPeak => 'Средний пик BPM';
+
+  @override
+  String get progressionMeanDrop => 'Среднее падение';
+
+  @override
+  String get progressionMeanFloor => 'Средняя нижняя граница';
+
+  @override
+  String get progressionAfterMinute => 'Через 1 мин';
+
+  @override
+  String get progressionAfterRest => 'После отдыха';
+
+  @override
+  String get progressionBeforeMinute => 'Перед минутой';
 }

@@ -3,9 +3,11 @@ import 'package:fitness_challenge/app/theme/glass_bar.dart';
 import 'package:fitness_challenge/app/theme/protocol_mark.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_zones.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_profile.dart';
+import 'package:fitness_challenge/features/history/domain/cardio_style.dart';
 import 'package:fitness_challenge/features/history/domain/emom_reps.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
+import 'package:fitness_challenge/features/history/history_providers.dart';
 import 'package:fitness_challenge/features/history/presentation/widgets/emom_output_chart.dart';
 import 'package:fitness_challenge/features/history/presentation/widgets/performance_chart.dart';
 import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';
@@ -18,7 +20,6 @@ import 'package:fitness_challenge/features/training_session/presentation/widgets
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
 /// Finished-training detail. The name sits in the app bar.
 /// The work block follows the kind: a named standard, recorded reps, or lifts.
@@ -68,6 +69,11 @@ class TrainingDetailView extends ConsumerWidget {
       l10n,
       plan: strengthPlan,
     );
+    final SavedTraining? previous = previousSameCardio(
+      ref.watch(trainingHistoryProvider).asData?.value ??
+          const <SavedTraining>[],
+      training,
+    );
     return ListView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: glassContentPadding(
@@ -101,6 +107,9 @@ class TrainingDetailView extends ConsumerWidget {
             zones: zones,
             startedAt: training.startedAt,
             endedAt: training.endedAt,
+            previous: previous?.samples ?? const [],
+            previousStartedAt: previous?.startedAt,
+            previousEndedAt: previous?.endedAt,
           ),
         ],
         if (shares != null) ...<Widget>[
@@ -443,10 +452,7 @@ class _EmomRepRow extends StatelessWidget {
                         horizontal: 8,
                         vertical: 4,
                       ),
-                      child: Text(
-                        markValue,
-                        style: _label(palette.onSurface),
-                      ),
+                      child: Text(markValue, style: _label(palette.onSurface)),
                     ),
                   ),
               ],
@@ -711,23 +717,6 @@ String _clock(Duration duration) {
   final minutes = duration.inMinutes.remainder(60).toString().padLeft(2, '0');
   final seconds = duration.inSeconds.remainder(60).toString().padLeft(2, '0');
   return '$hours:$minutes:$seconds';
-}
-
-/// Date and clock of a finished training, without its length.
-String trainingStartedLabel(BuildContext context, DateTime startedAt) {
-  final DateTime local = startedAt.toLocal();
-  final DateTime now = DateTime.now();
-  final DateTime today = DateTime(now.year, now.month, now.day);
-  final DateTime day = DateTime(local.year, local.month, local.day);
-  final String locale = Localizations.localeOf(context).toString();
-  final String clock = DateFormat.Hm(locale).format(local);
-  if (day == today.subtract(const Duration(days: 1))) {
-    return '${context.l10n.historyYesterday}, $clock';
-  }
-  if (day == today) {
-    return clock;
-  }
-  return '${DateFormat.MMMd(locale).format(local)}, $clock';
 }
 
 TextStyle _headline(Color color, double size) {

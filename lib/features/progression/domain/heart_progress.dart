@@ -1,33 +1,56 @@
 part of 'training_progress.dart';
 
-/// One line per exercise: the mean pulse drop across that session's efforts.
+/// Two lines for the whole session: the mean peak, and the mean pulse after rest.
 ///
+/// EMOM reads the pulse at the start of the next minute. Strength and the
+/// standards read the pulse when the rest ends, including a final cooldown.
 /// Older sessions have no stretches, so they add no point. Volume stays.
 List<ProgressChart> _heartCharts(
   TrainingKind kind,
-  List<SavedTraining> sessions, {
-  List<String> emomMoveNames = const <String>[],
-}) {
-  final Map<String, List<ProgressPoint>> drops =
-      <String, List<ProgressPoint>>{};
+  List<SavedTraining> sessions,
+) {
+  final List<ProgressPoint> peaks = <ProgressPoint>[];
+  final List<ProgressPoint> afterRest = <ProgressPoint>[];
   final List<ProgressPoint> workClock = <ProgressPoint>[];
   final List<ProgressPoint> restClock = <ProgressPoint>[];
   for (final SavedTraining session in sessions) {
-    final Map<int, List<int>> byExercise = <int, List<int>>{};
-    for (final BoutPulse pulse in boutPulses(session)) {
-      final int? drop = pulse.drop;
-      if (drop == null) {
-        continue;
+    final List<BoutPulse> pulses = boutPulses(session).toList()
+      ..sort((BoutPulse a, BoutPulse b) => a.startedAt.compareTo(b.startedAt));
+    if (pulses.isNotEmpty) {
+      var peakSum = 0;
+      for (final BoutPulse pulse in pulses) {
+        peakSum += pulse.peak;
       }
-      (byExercise[pulse.exercise] ??= <int>[]).add(drop);
-    }
-    for (final MapEntry<int, List<int>> entry in byExercise.entries) {
-      _add(
-        drops,
-        _heartKey(kind, session, entry.key, emomMoveNames),
-        session,
-        _meanDrop(entry.value),
+      peaks.add(
+        ProgressPoint(
+          sessionId: session.id,
+          at: session.startedAt,
+          value: peakSum / pulses.length,
+        ),
       );
+      var floorSum = 0;
+      var floorCount = 0;
+      for (var index = 0; index < pulses.length; index++) {
+        final int? drop = pulses[index].drop;
+        if (drop == null) {
+          continue;
+        }
+        final bool last = index == pulses.length - 1;
+        if (kind == TrainingKind.emom && last) {
+          continue;
+        }
+        floorSum += pulses[index].peak - drop;
+        floorCount += 1;
+      }
+      if (floorCount > 0) {
+        afterRest.add(
+          ProgressPoint(
+            sessionId: session.id,
+            at: session.startedAt,
+            value: floorSum / floorCount,
+          ),
+        );
+      }
     }
     if (kind == TrainingKind.gold ||
         kind == TrainingKind.silver ||
@@ -54,8 +77,19 @@ List<ProgressChart> _heartCharts(
       }
     }
   }
+  final String floorKey = kind == TrainingKind.emom
+      ? 'meanBeforeMinute'
+      : 'meanAfterRest';
   return _present(<ProgressChart?>[
-    _multi(ProgressMeasure.pulseDrop, drops, kind),
+    if (peaks.isNotEmpty || afterRest.isNotEmpty)
+      ProgressChart(
+        measure: ProgressMeasure.sessionHeart,
+        series: <ProgressSeries>[
+          if (peaks.isNotEmpty) ProgressSeries(key: 'meanPeak', points: peaks),
+          if (afterRest.isNotEmpty)
+            ProgressSeries(key: floorKey, points: afterRest),
+        ],
+      ),
     if (workClock.isNotEmpty || restClock.isNotEmpty)
       ProgressChart(
         measure: ProgressMeasure.intervalLoad,
@@ -69,42 +103,6 @@ List<ProgressChart> _heartCharts(
   ]);
 }
 
-ProgressChart? _multi(
-  ProgressMeasure measure,
-  Map<String, List<ProgressPoint>> buckets,
-  TrainingKind kind,
-) {
-  if (buckets.isEmpty) {
-    return null;
-  }
-  final List<String> keys = kind == TrainingKind.strength
-      ? _orderedStrength(buckets.keys)
-      : buckets.keys.toList();
-  return ProgressChart(
-    measure: measure,
-    series: <ProgressSeries>[
-      for (final String key in keys)
-        ProgressSeries(key: key, points: buckets[key]!),
-    ],
-  );
-}
-
-String _heartKey(
-  TrainingKind kind,
-  SavedTraining session,
-  int exercise,
-  List<String> emomMoveNames,
-) {
-  return switch (kind) {
-    TrainingKind.strength => _liftKey(session, exercise),
-    TrainingKind.emom => _moveKey(session, exercise, emomMoveNames),
-    TrainingKind.gold ||
-    TrainingKind.silver ||
-    TrainingKind.bronze => _standardKey(kind, session, exercise),
-    _ => 'exercise$exercise',
-  };
-}
-
 int? _prescribed(SavedTraining session, EffortPhase phase) {
   for (final EffortSpan span in session.effortSpans) {
     if (span.phase == phase && span.prescribedSeconds > 0) {
@@ -112,12 +110,4 @@ int? _prescribed(SavedTraining session, EffortPhase phase) {
     }
   }
   return null;
-}
-
-double _meanDrop(List<int> drops) {
-  var sum = 0;
-  for (final int drop in drops) {
-    sum += drop;
-  }
-  return sum / drops.length;
 }

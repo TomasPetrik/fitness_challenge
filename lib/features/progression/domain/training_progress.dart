@@ -1,3 +1,4 @@
+import 'package:fitness_challenge/features/history/domain/cardio_style.dart';
 import 'package:fitness_challenge/features/history/domain/effort_span.dart';
 import 'package:fitness_challenge/features/history/domain/emom_reps.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
@@ -35,6 +36,12 @@ enum ProgressMeasure {
 
   /// Prescribed work and rest, in seconds. Standards grow this each week.
   intervalLoad,
+
+  /// Mean peak and mean drop of one cardio type, both in BPM.
+  intervalHeart,
+
+  /// Mean peak and the mean pulse after rest, both in BPM.
+  sessionHeart,
 }
 
 /// One plotted session on a line.
@@ -69,10 +76,13 @@ final class ProgressChart {
 
 /// Every chart that belongs under one training name.
 final class ProgressGroup {
-  const ProgressGroup({required this.kind, required this.charts});
+  const ProgressGroup({required this.kind, required this.charts, this.cardio});
 
   final TrainingKind kind;
   final List<ProgressChart> charts;
+
+  /// Set when [kind] is cardio and the lines belong to one type only.
+  final CardioStyle? cardio;
 }
 
 /// Progression for the trainings that have some.
@@ -133,7 +143,9 @@ TrainingProgress trainingProgress(
     counted: kept.length,
     groups: <ProgressGroup>[
       for (final TrainingKind kind in _kindOrder)
-        if (_sessions(kept, kind) case final List<SavedTraining> sessions
+        if (kind == TrainingKind.cardio)
+          ..._cardioGroups(_sessions(kept, kind))
+        else if (_sessions(kept, kind) case final List<SavedTraining> sessions
             when sessions.isNotEmpty)
           if (_charts(kind, sessions, emomMoveNames)
               case final List<ProgressChart> charts when charts.isNotEmpty)
@@ -150,6 +162,117 @@ List<SavedTraining> _sessions(
     for (final training in trainings)
       if (training.kind == kind) training,
   ];
+}
+
+/// One card per cardio type. Sprint uses the mean floor instead of the drop.
+List<ProgressGroup> _cardioGroups(List<SavedTraining> sessions) {
+  return <ProgressGroup>[
+    for (final CardioStyle style in <CardioStyle>[
+      CardioStyle.sprint,
+      CardioStyle.steady,
+    ])
+      if (_intervalHeart(<SavedTraining>[
+            for (final SavedTraining session in sessions)
+              if (cardioStyleOf(session) == style) session,
+          ], floor: style == CardioStyle.sprint)
+          case final ProgressChart chart)
+        ProgressGroup(
+          kind: TrainingKind.cardio,
+          charts: <ProgressChart>[chart],
+          cardio: style,
+        ),
+  ];
+}
+
+/// Average of each interval's peak, and either the pulse one minute later or the mean drop.
+ProgressChart? _intervalHeart(
+  List<SavedTraining> sessions, {
+  required bool floor,
+}) {
+  final List<ProgressPoint> peaks = <ProgressPoint>[];
+  final List<ProgressPoint> lows = <ProgressPoint>[];
+  final List<ProgressPoint> troughs = <ProgressPoint>[];
+  for (final SavedTraining session in sessions) {
+    final List<BoutPulse> pulses = boutPulses(session);
+    if (pulses.isEmpty) {
+      continue;
+    }
+    var peakSum = 0;
+    for (final BoutPulse pulse in pulses) {
+      peakSum += pulse.peak;
+    }
+    peaks.add(
+      ProgressPoint(
+        sessionId: session.id,
+        at: session.startedAt,
+        value: peakSum / pulses.length,
+      ),
+    );
+    if (floor) {
+      final List<int> afterMinute = minuteFloors(session);
+      if (afterMinute.isNotEmpty) {
+        var sum = 0;
+        for (final int bpm in afterMinute) {
+          sum += bpm;
+        }
+        lows.add(
+          ProgressPoint(
+            sessionId: session.id,
+            at: session.startedAt,
+            value: sum / afterMinute.length,
+          ),
+        );
+      }
+      final List<int> bottoms = recoveryTroughs(session);
+      if (bottoms.isNotEmpty) {
+        var troughSum = 0;
+        for (final int bpm in bottoms) {
+          troughSum += bpm;
+        }
+        troughs.add(
+          ProgressPoint(
+            sessionId: session.id,
+            at: session.startedAt,
+            value: troughSum / bottoms.length,
+          ),
+        );
+      }
+      continue;
+    }
+    var dropSum = 0;
+    var dropCount = 0;
+    for (final BoutPulse pulse in pulses) {
+      final int? drop = pulse.drop;
+      if (drop == null) {
+        continue;
+      }
+      dropSum += drop;
+      dropCount += 1;
+    }
+    if (dropCount == 0) {
+      continue;
+    }
+    lows.add(
+      ProgressPoint(
+        sessionId: session.id,
+        at: session.startedAt,
+        value: dropSum / dropCount,
+      ),
+    );
+  }
+  if (peaks.isEmpty && lows.isEmpty && troughs.isEmpty) {
+    return null;
+  }
+  return ProgressChart(
+    measure: ProgressMeasure.intervalHeart,
+    series: <ProgressSeries>[
+      if (peaks.isNotEmpty) ProgressSeries(key: 'meanPeak', points: peaks),
+      if (lows.isNotEmpty)
+        ProgressSeries(key: floor ? 'meanFloor' : 'meanDrop', points: lows),
+      if (troughs.isNotEmpty)
+        ProgressSeries(key: 'meanTrough', points: troughs),
+    ],
+  );
 }
 
 List<ProgressChart> _charts(
@@ -171,15 +294,7 @@ List<ProgressChart> _charts(
         _finishSeconds,
       ),
     ]),
-    TrainingKind.cardio => _present(<ProgressChart?>[
-      _duration(sessions),
-      _single(
-        ProgressMeasure.averageHeart,
-        'averageHeart',
-        sessions,
-        _averageHeart,
-      ),
-    ]),
+    TrainingKind.cardio => const <ProgressChart>[],
     TrainingKind.lightCardio => const <ProgressChart>[],
   };
 }
@@ -259,7 +374,7 @@ List<ProgressChart> _emomCharts(
         ];
   return <ProgressChart>[
     ...volume,
-    ..._heartCharts(TrainingKind.emom, sessions, emomMoveNames: emomMoveNames),
+    ..._heartCharts(TrainingKind.emom, sessions),
   ];
 }
 
@@ -458,14 +573,6 @@ double _finishSeconds(SavedTraining training) {
     return 0;
   }
   return milliseconds / 1000;
-}
-
-double? _averageHeart(SavedTraining training) {
-  final int? bpm = training.averageBpm;
-  if (bpm == null) {
-    return null;
-  }
-  return bpm.toDouble();
 }
 
 /// A plain number with an optional unit suffix, or null when it is a note.

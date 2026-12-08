@@ -101,9 +101,11 @@ final class FileTrainingHistoryRepository implements TrainingHistoryRepository {
               : training.exerciseMoves,
           effortSpans: keepSpans ? existing.effortSpans : training.effortSpans,
           kind: training.kind,
+          cardioMode: training.cardioMode,
         );
       }
       stored = _keepingKind(stored, existing.kind);
+      stored = _keepingCardio(stored, existing.cardioMode);
       break;
     }
     final next = <SavedTraining>[
@@ -231,6 +233,29 @@ SavedTraining _keepingKind(SavedTraining incoming, TrainingKind stored) {
     exerciseMoves: incoming.exerciseMoves,
     effortSpans: incoming.effortSpans,
     kind: kind,
+    cardioMode: incoming.cardioMode,
+  );
+}
+
+SavedTraining _keepingCardio(SavedTraining incoming, String? stored) {
+  final String? mode = incoming.cardioMode;
+  if ((mode != null && mode.isNotEmpty) || stored == null || stored.isEmpty) {
+    return incoming;
+  }
+  return SavedTraining(
+    id: incoming.id,
+    startedAt: incoming.startedAt,
+    endedAt: incoming.endedAt,
+    samples: incoming.samples,
+    deletedAt: incoming.deletedAt,
+    exerciseReps: incoming.exerciseReps,
+    exerciseWeights: incoming.exerciseWeights,
+    exerciseSetReps: incoming.exerciseSetReps,
+    emomCounts: incoming.emomCounts,
+    exerciseMoves: incoming.exerciseMoves,
+    effortSpans: incoming.effortSpans,
+    kind: incoming.kind,
+    cardioMode: stored,
   );
 }
 
@@ -240,6 +265,7 @@ Map<String, Object> _encode(SavedTraining training) {
     'startedAt': training.startedAt.toUtc().toIso8601String(),
     'endedAt': training.endedAt.toUtc().toIso8601String(),
     'kind': training.kind.name,
+    if (training.cardioMode != null) 'cardioMode': training.cardioMode!,
     if (training.deletedAt != null)
       'deletedAt': training.deletedAt!.toUtc().toIso8601String(),
     if (training.hasExerciseReps)
@@ -306,6 +332,9 @@ SavedTraining _decode(Map<String, dynamic> json) {
       setReps: setReps,
       moves: moves,
     ),
+    cardioMode: json['cardioMode'] is String
+        ? json['cardioMode'] as String
+        : null,
     samples: List<HeartRateMeasurement>.unmodifiable(samples),
   );
 }

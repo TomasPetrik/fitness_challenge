@@ -8,12 +8,16 @@ class ProgressionDot {
     required this.value,
     required this.valueLabel,
     required this.dateLabel,
+    this.color,
   });
 
   final DateTime at;
   final double value;
   final String valueLabel;
   final String dateLabel;
+
+  /// Zone color of this point. The stroke keeps it until the next point.
+  final Color? color;
 }
 
 /// One exercise or measure drawn across repeated sessions.
@@ -37,6 +41,9 @@ class ProgressionChart extends StatelessWidget {
     required this.lines,
     required this.dateColor,
     this.expand = false,
+    this.band = false,
+    this.bpmAxis = false,
+    this.bpmColor,
     super.key,
   });
 
@@ -46,18 +53,30 @@ class ProgressionChart extends StatelessWidget {
   /// Fills the parent. The full-screen page uses this.
   final bool expand;
 
+  /// Smooth curves with a fill between the first two lines, like the performance graph.
+  final bool band;
+
+  /// Left-hand bpm scale instead of a number on every dot.
+  final bool bpmAxis;
+
+  /// Smooth color along the curve, sampled from the bpm at each height.
+  final Color Function(double bpm)? bpmColor;
+
   static const double height = 196;
 
   @override
   Widget build(BuildContext context) {
-    final bool showValues = lines.every(
-      (ProgressionLine line) => line.dots.length <= 6,
-    );
+    final bool showValues =
+        !bpmAxis &&
+        lines.every((ProgressionLine line) => line.dots.length <= 6);
     final Widget paint = CustomPaint(
       painter: _ProgressPainter(
         lines: lines,
         dateColor: dateColor,
         showValues: showValues,
+        band: band,
+        bpmAxis: bpmAxis,
+        bpmColor: bpmColor,
       ),
       child: const SizedBox.expand(),
     );
@@ -73,66 +92,95 @@ class _ProgressPainter extends CustomPainter {
     required this.lines,
     required this.dateColor,
     required this.showValues,
+    required this.band,
+    required this.bpmAxis,
+    required this.bpmColor,
   });
 
   final List<ProgressionLine> lines;
   final Color dateColor;
   final bool showValues;
+  final bool band;
+  final bool bpmAxis;
+  final Color Function(double bpm)? bpmColor;
 
   static const double _top = 18;
   static const double _bottom = 22;
   static const double _side = 16;
+  static const double _bpmGutter = 34;
 
   @override
   void paint(Canvas canvas, Size size) {
     if (lines.isEmpty || size.width <= 0 || size.height <= 0) {
       return;
     }
+    final double left = bpmAxis ? _bpmGutter : _side;
     final double plotHeight = size.height - _top - _bottom;
-    final double plotWidth = size.width - _side * 2;
+    final double plotWidth = size.width - left - _side;
     if (plotHeight <= 0 || plotWidth <= 0) {
       return;
     }
-    DateTime? first;
-    DateTime? last;
-    var peak = 0.0;
+    final List<DateTime> sessions = <DateTime>[];
+    double? low;
+    double? high;
     for (final ProgressionLine line in lines) {
       for (final ProgressionDot dot in line.dots) {
-        if (first == null || dot.at.isBefore(first)) {
-          first = dot.at;
-        }
-        if (last == null || dot.at.isAfter(last)) {
-          last = dot.at;
-        }
-        if (dot.value > peak) {
-          peak = dot.value;
-        }
+        sessions.add(dot.at);
+        low = low == null || dot.value < low ? dot.value : low;
+        high = high == null || dot.value > high ? dot.value : high;
       }
     }
-    if (first == null || last == null) {
+    if (sessions.isEmpty || low == null || high == null) {
       return;
     }
-    if (peak <= 0) {
-      peak = 1;
+    final double floorValue;
+    final double ceiling;
+    if (bpmAxis) {
+      if (high <= low) {
+        high = low + 10;
+      }
+      final double pad = (high - low) * 0.12;
+      floorValue = low - pad;
+      ceiling = high + pad;
+    } else {
+      floorValue = 0;
+      ceiling = high <= 0 ? 1 : high * 1.18;
     }
-    final int span = last.difference(first).inMicroseconds;
-    final double ceiling = peak * 1.18;
+    sessions.sort();
+    final List<DateTime> places = <DateTime>[];
+    for (final DateTime at in sessions) {
+      if (places.isEmpty || places.last != at) {
+        places.add(at);
+      }
+    }
+    final Map<DateTime, int> placeOf = <DateTime, int>{
+      for (var index = 0; index < places.length; index++) places[index]: index,
+    };
+    final double span = ceiling - floorValue;
     Offset at(DateTime when, double value) {
-      final double t = span == 0
-          ? 0.5
-          : when.difference(first!).inMicroseconds / span;
-      final double y = _top + (1 - (value / ceiling)) * plotHeight;
-      return Offset(_side + t * plotWidth, y);
+      final double t = progressionFraction(placeOf[when] ?? 0, places.length);
+      final double fraction = span <= 0 ? 0.5 : (value - floorValue) / span;
+      final double y = _top + (1 - fraction.clamp(0.0, 1.0)) * plotHeight;
+      return Offset(left + t * plotWidth, y);
     }
 
     final double floor = _top + plotHeight;
+    if (bpmAxis) {
+      _bpmAxis(canvas, floorValue, ceiling, plotHeight);
+    }
     canvas.drawLine(
-      Offset(_side, floor),
+      Offset(left, floor),
       Offset(size.width - _side, floor),
       Paint()
         ..color = dateColor.withValues(alpha: 0.45)
         ..strokeWidth = 1,
     );
+
+    final Rect plot = Rect.fromLTWH(left, _top, plotWidth, plotHeight);
+    final Shader? gradient = _bpmShader(plot, floorValue, ceiling);
+    if (band && lines.length >= 2) {
+      _band(canvas, lines[0], lines.last, at, gradient);
+    }
 
     final Set<int> dated = <int>{};
     for (final ProgressionLine line in lines) {
@@ -140,7 +188,8 @@ class _ProgressPainter extends CustomPainter {
         continue;
       }
       final Paint stroke = Paint()
-        ..color = line.color
+        ..color = gradient == null ? line.color : const Color(0xFFFFFFFF)
+        ..shader = gradient
         ..style = PaintingStyle.stroke
         ..strokeWidth = line.strokeWidth
         ..strokeJoin = StrokeJoin.round
@@ -148,16 +197,33 @@ class _ProgressPainter extends CustomPainter {
       if (line.dots.length > 1) {
         final Offset start = at(line.dots.first.at, line.dots.first.value);
         final Path path = Path()..moveTo(start.dx, start.dy);
+        Offset previous = start;
         for (var index = 1; index < line.dots.length; index++) {
           final Offset point = at(line.dots[index].at, line.dots[index].value);
-          path.lineTo(point.dx, point.dy);
+          if (band || gradient != null) {
+            final double controlX = (previous.dx + point.dx) / 2;
+            path.cubicTo(
+              controlX,
+              previous.dy,
+              controlX,
+              point.dy,
+              point.dx,
+              point.dy,
+            );
+          } else {
+            path.lineTo(point.dx, point.dy);
+          }
+          previous = point;
         }
         canvas.drawPath(path, stroke);
       }
-      final Paint fill = Paint()..color = line.color;
       for (final ProgressionDot dot in line.dots) {
         final Offset point = at(dot.at, dot.value);
-        canvas.drawCircle(point, line.dotRadius, fill);
+        canvas.drawCircle(
+          point,
+          line.dotRadius,
+          Paint()..color = bpmColor?.call(dot.value) ?? dot.color ?? line.color,
+        );
         if (showValues) {
           _text(
             canvas,
@@ -183,6 +249,112 @@ class _ProgressPainter extends CustomPainter {
         }
       }
     }
+  }
+
+  Shader? _bpmShader(Rect plot, double low, double high) {
+    final Color Function(double bpm)? colorFor = bpmColor;
+    if (colorFor == null || plot.height <= 0) {
+      return null;
+    }
+    const int steps = 48;
+    final List<Color> colors = <Color>[];
+    final List<double> stops = <double>[];
+    for (var step = 0; step <= steps; step++) {
+      final double t = step / steps;
+      colors.add(colorFor(high - (high - low) * t));
+      stops.add(t);
+    }
+    return LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: colors,
+      stops: stops,
+    ).createShader(plot);
+  }
+
+  void _bpmAxis(Canvas canvas, double low, double high, double plotHeight) {
+    _text(
+      canvas,
+      'bpm',
+      const Offset(0, 2),
+      dateColor,
+      _bpmGutter,
+      centered: false,
+      above: true,
+    );
+    for (final int step in <int>[0, 1, 2, 3]) {
+      final double bpm = low + ((high - low) * step / 3);
+      final double y = _top + (1 - step / 3) * plotHeight;
+      _text(
+        canvas,
+        '${bpm.round()}',
+        Offset(0, y - 7),
+        dateColor,
+        _bpmGutter,
+        centered: false,
+        above: true,
+      );
+    }
+  }
+
+  void _band(
+    Canvas canvas,
+    ProgressionLine upper,
+    ProgressionLine lower,
+    Offset Function(DateTime when, double value) at,
+    Shader? gradient,
+  ) {
+    final Map<int, Offset> below = <int, Offset>{
+      for (final ProgressionDot dot in lower.dots)
+        dot.at.millisecondsSinceEpoch: at(dot.at, dot.value),
+    };
+    final List<Offset> top = <Offset>[];
+    final List<Offset> bottom = <Offset>[];
+    for (final ProgressionDot dot in upper.dots) {
+      final Offset? floor = below[dot.at.millisecondsSinceEpoch];
+      if (floor == null) {
+        continue;
+      }
+      top.add(at(dot.at, dot.value));
+      bottom.add(floor);
+    }
+    if (top.length < 2) {
+      return;
+    }
+    final Path path = Path()..moveTo(top.first.dx, top.first.dy);
+    for (var index = 1; index < top.length; index++) {
+      final double controlX = (top[index - 1].dx + top[index].dx) / 2;
+      path.cubicTo(
+        controlX,
+        top[index - 1].dy,
+        controlX,
+        top[index].dy,
+        top[index].dx,
+        top[index].dy,
+      );
+    }
+    path.lineTo(bottom.last.dx, bottom.last.dy);
+    for (var index = bottom.length - 1; index > 0; index--) {
+      final double controlX = (bottom[index].dx + bottom[index - 1].dx) / 2;
+      path.cubicTo(
+        controlX,
+        bottom[index].dy,
+        controlX,
+        bottom[index - 1].dy,
+        bottom[index - 1].dx,
+        bottom[index - 1].dy,
+      );
+    }
+    path.close();
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = gradient == null
+            ? upper.color.withValues(alpha: 0.18)
+            : const Color(0x38FFFFFF)
+        ..shader = gradient
+        ..style = PaintingStyle.fill,
+    );
   }
 
   void _text(
@@ -222,6 +394,8 @@ class _ProgressPainter extends CustomPainter {
   bool shouldRepaint(covariant _ProgressPainter oldDelegate) {
     if (oldDelegate.dateColor != dateColor ||
         oldDelegate.showValues != showValues ||
+        oldDelegate.band != band ||
+        oldDelegate.bpmAxis != bpmAxis ||
         oldDelegate.lines.length != lines.length) {
       return true;
     }
@@ -241,6 +415,21 @@ class _ProgressPainter extends CustomPainter {
     }
     return false;
   }
+}
+
+/// Horizontal place of session [index] among [count] sessions.
+///
+/// The first session sits on the left edge. Up to eight sessions then step
+/// by 12.5% of the width. More than eight share the width in equal steps
+/// and the last session sits on the right edge.
+double progressionFraction(int index, int count) {
+  if (count <= 1) {
+    return 0;
+  }
+  if (count <= 8) {
+    return index / 8;
+  }
+  return index / (count - 1);
 }
 
 /// Same hue as the protocol mark, spread so several lines stay distinct.

@@ -127,16 +127,104 @@ DateTime _end(List<EffortSpan> spans) {
 }
 
 int? _peak(List<HeartRateMeasurement> samples, DateTime start, DateTime end) {
-  int? peak;
+  return _peakSample(samples, start, end)?.bpm;
+}
+
+HeartRateMeasurement? _peakSample(
+  List<HeartRateMeasurement> samples,
+  DateTime start,
+  DateTime end,
+) {
+  HeartRateMeasurement? peak;
   for (final HeartRateMeasurement sample in samples) {
     if (sample.timestamp.isBefore(start) || !sample.timestamp.isBefore(end)) {
       continue;
     }
-    if (peak == null || sample.bpm > peak) {
-      peak = sample.bpm;
+    if (peak == null || sample.bpm > peak.bpm) {
+      peak = sample;
     }
   }
   return peak;
+}
+
+/// Pulse one minute after each effort's peak.
+List<int> minuteFloors(SavedTraining training) {
+  final List<int> floors = <int>[];
+  for (final HeartRateMeasurement peak in _effortPeaks(training)) {
+    final int? later = _nearest(
+      training.samples,
+      peak.timestamp.add(const Duration(minutes: 1)),
+    );
+    if (later == null) {
+      continue;
+    }
+    floors.add(later);
+  }
+  return floors;
+}
+
+/// Lowest pulse after a peak and before the next peak starts to climb.
+List<int> recoveryTroughs(SavedTraining training) {
+  final List<HeartRateMeasurement> peaks = _effortPeaks(training);
+  final List<int> troughs = <int>[];
+  for (var index = 0; index < peaks.length; index++) {
+    final DateTime after = peaks[index].timestamp;
+    final DateTime? before = index + 1 < peaks.length
+        ? peaks[index + 1].timestamp
+        : null;
+    int? low;
+    for (final HeartRateMeasurement sample in training.samples) {
+      if (!sample.timestamp.isAfter(after)) {
+        continue;
+      }
+      if (before != null && !sample.timestamp.isBefore(before)) {
+        continue;
+      }
+      if (low == null || sample.bpm < low) {
+        low = sample.bpm;
+      }
+    }
+    if (low != null) {
+      troughs.add(low);
+    }
+  }
+  return troughs;
+}
+
+List<HeartRateMeasurement> _effortPeaks(SavedTraining training) {
+  if (training.samples.isEmpty || training.effortSpans.isEmpty) {
+    return const <HeartRateMeasurement>[];
+  }
+  final Map<String, List<EffortSpan>> grouped = <String, List<EffortSpan>>{};
+  for (final EffortSpan span in training.effortSpans) {
+    if (!span.isWork) {
+      continue;
+    }
+    (grouped['${span.exercise}:${span.round}'] ??= <EffortSpan>[]).add(span);
+  }
+  final List<List<EffortSpan>> bouts = grouped.values.toList()
+    ..sort(
+      (List<EffortSpan> a, List<EffortSpan> b) =>
+          _start(a).compareTo(_start(b)),
+    );
+  final List<HeartRateMeasurement> peaks = <HeartRateMeasurement>[];
+  for (var index = 0; index < bouts.length; index++) {
+    final DateTime start = _start(bouts[index]);
+    final DateTime workEnd = _end(bouts[index]);
+    final bool hasNext = index + 1 < bouts.length;
+    final DateTime end = hasNext
+        ? _start(bouts[index + 1])
+        : _cooldownEnd(training, bouts[index], workEnd);
+    final HeartRateMeasurement? peak = _peakSample(
+      training.samples,
+      start,
+      end,
+    );
+    if (peak != null) {
+      peaks.add(peak);
+    }
+  }
+  return peaks;
 }
 
 int? _nearest(List<HeartRateMeasurement> samples, DateTime instant) {

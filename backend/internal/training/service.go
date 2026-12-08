@@ -12,13 +12,14 @@ import (
 )
 
 type Listed struct {
-	ClientID  string
-	StartedAt time.Time
-	EndedAt   time.Time
-	DeletedAt sql.NullTime
-	Samples   json.RawMessage
-	Reps      json.RawMessage
-	Kind      string
+	ClientID   string
+	StartedAt  time.Time
+	EndedAt    time.Time
+	DeletedAt  sql.NullTime
+	Samples    json.RawMessage
+	Reps       json.RawMessage
+	Kind       string
+	CardioMode string
 }
 
 const maxBatch = 50
@@ -30,13 +31,14 @@ type Sample struct {
 }
 
 type Record struct {
-	ClientID  string
-	StartedAt time.Time
-	EndedAt   time.Time
-	Deleted   bool
-	Samples   []Sample
-	Work      Work
-	Kind      string
+	ClientID   string
+	StartedAt  time.Time
+	EndedAt    time.Time
+	Deleted    bool
+	Samples    []Sample
+	Work       Work
+	Kind       string
+	CardioMode string
 }
 
 type Service struct {
@@ -58,7 +60,8 @@ func (s *Service) List(ctx context.Context, deviceID, accountID, userID string, 
 		var item Listed
 		// NULL reps cannot be scanned straight into json.RawMessage.
 		var samples, reps []byte
-		if err := rows.Scan(&item.ClientID, &item.StartedAt, &item.EndedAt, &item.DeletedAt, &samples, &reps, &item.Kind); err != nil {
+		var cardioMode sql.NullString
+		if err := rows.Scan(&item.ClientID, &item.StartedAt, &item.EndedAt, &item.DeletedAt, &samples, &reps, &item.Kind, &cardioMode); err != nil {
 			return nil, "", err
 		}
 		if len(samples) == 0 {
@@ -68,6 +71,9 @@ func (s *Service) List(ctx context.Context, deviceID, accountID, userID string, 
 		}
 		if len(reps) > 0 {
 			item.Reps = reps
+		}
+		if cardioMode.Valid {
+			item.CardioMode = cardioMode.String
 		}
 		list = append(list, item)
 	}
@@ -152,6 +158,9 @@ func (s *Service) Save(ctx context.Context, deviceID, accountID string, records 
 			}
 			record.Work.Spans = kept
 		}
+		if record.ClientID == legacySprintClientID {
+			record.Work.Spans = regularSprintSpans(record.Work.Spans)
+		}
 		var reps any
 		encoded, err := EncodeStored(record.Work)
 		if err != nil {
@@ -160,11 +169,16 @@ func (s *Service) Save(ctx context.Context, deviceID, accountID string, records 
 		if len(encoded) > 0 {
 			reps = encoded
 		}
+		var cardioMode any
+		if mode := normalizeCardioMode(record.CardioMode); mode != "" {
+			cardioMode = mode
+		}
 		res, err := tx.ExecContext(ctx, `
 			INSERT INTO trainings (
 				id, client_id, device_id, account_id, started_at, ended_at,
-				avg_bpm, max_bpm, sample_count, samples_json, deleted_at, reps_json, kind
-			) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) AS new
+				avg_bpm, max_bpm, sample_count, samples_json, deleted_at, reps_json, kind,
+				cardio_mode
+			) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) AS new
 			ON DUPLICATE KEY UPDATE
 				account_id = new.account_id,
 				started_at = new.started_at,
@@ -175,9 +189,10 @@ func (s *Service) Save(ctx context.Context, deviceID, accountID string, records 
 				samples_json = new.samples_json,
 				deleted_at = COALESCE(trainings.deleted_at, new.deleted_at),
 				reps_json = COALESCE(new.reps_json, trainings.reps_json),
-				kind = IF(new.kind = 'gold' AND trainings.kind <> 'gold', trainings.kind, new.kind)`,
+				kind = IF(new.kind = 'gold' AND trainings.kind <> 'gold', trainings.kind, new.kind),
+				cardio_mode = IF(new.cardio_mode IS NULL, trainings.cardio_mode, new.cardio_mode)`,
 			uuid.Must(uuid.NewV7()).String(), record.ClientID, deviceID, account,
-			record.StartedAt.UTC(), record.EndedAt.UTC(), avg, maxBPM, len(record.Samples), payload, deletedAt, reps, normalizeKind(record.Kind))
+			record.StartedAt.UTC(), record.EndedAt.UTC(), avg, maxBPM, len(record.Samples), payload, deletedAt, reps, normalizeKind(record.Kind), cardioMode)
 		if err != nil {
 			return 0, err
 		}
@@ -278,6 +293,15 @@ func marks(n int) string {
 		out += ",?"
 	}
 	return out
+}
+
+func normalizeCardioMode(mode string) string {
+	switch mode {
+	case "sprint", "steady", "zone2":
+		return mode
+	default:
+		return ""
+	}
 }
 
 func normalizeKind(kind string) string {

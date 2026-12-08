@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:fitness_challenge/app/theme/glass_bar.dart';
 import 'package:fitness_challenge/features/backend/backend_providers.dart';
 import 'package:fitness_challenge/features/history/data/training_history_sync.dart';
+import 'package:fitness_challenge/features/history/domain/cardio_style.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/history/history_providers.dart';
+import 'package:fitness_challenge/features/history/presentation/training_started_label.dart';
 import 'package:fitness_challenge/features/history/presentation/widgets/history_training_card.dart';
 import 'package:fitness_challenge/features/history/presentation/widgets/training_detail_view.dart';
 import 'package:fitness_challenge/features/history/presentation/widgets/training_export_menu.dart';
@@ -159,8 +161,12 @@ class TrainingHistoryDetailPage extends ConsumerWidget {
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: GlassAppBar.page(
-        darkTitle: saved?.name ?? l10n.appBarDetail,
-        lightTitle: saved?.name ?? l10n.appBarDetail,
+        darkTitle: saved == null
+            ? l10n.appBarDetail
+            : trainingDisplayName(saved),
+        lightTitle: saved == null
+            ? l10n.appBarDetail
+            : trainingDisplayName(saved),
         subtitle: saved == null
             ? null
             : trainingStartedLabel(context, saved.startedAt),

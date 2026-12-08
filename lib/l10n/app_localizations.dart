@@ -3293,6 +3293,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tempo 70–80%'**
   String get cardioSteadySession;
+
+  /// No description provided for @progressionHeart.
+  ///
+  /// In en, this message translates to:
+  /// **'Heart rate'**
+  String get progressionHeart;
+
+  /// No description provided for @progressionMeanPeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Average peak BPM'**
+  String get progressionMeanPeak;
+
+  /// No description provided for @progressionMeanDrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Average drop'**
+  String get progressionMeanDrop;
+
+  /// No description provided for @progressionMeanFloor.
+  ///
+  /// In en, this message translates to:
+  /// **'Average lower bound'**
+  String get progressionMeanFloor;
+
+  /// No description provided for @progressionAfterMinute.
+  ///
+  /// In en, this message translates to:
+  /// **'After 1 min'**
+  String get progressionAfterMinute;
+
+  /// No description provided for @progressionAfterRest.
+  ///
+  /// In en, this message translates to:
+  /// **'After rest'**
+  String get progressionAfterRest;
+
+  /// No description provided for @progressionBeforeMinute.
+  ///
+  /// In en, this message translates to:
+  /// **'Before the minute'**
+  String get progressionBeforeMinute;
 }
 
 class _AppLocalizationsDelegate

@@ -7,9 +7,10 @@ import 'package:fitness_challenge/features/backend/data/training_plan_sync.dart'
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_monitor_controller.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_monitor_state.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_profile.dart';
-import 'package:fitness_challenge/features/history/history_providers.dart';
+import 'package:fitness_challenge/features/history/domain/cardio_style.dart';
 import 'package:fitness_challenge/features/history/domain/effort_span.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
+import 'package:fitness_challenge/features/history/history_providers.dart';
 import 'package:fitness_challenge/features/standards/presentation/standards_text.dart';
 import 'package:fitness_challenge/features/timer/domain/advanced_timer.dart';
 import 'package:fitness_challenge/features/timer/presentation/state/advanced_timer_controller.dart';
@@ -66,12 +67,38 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
   Future<bool?>? _shortChoice;
   var _shortChoiceApplied = false;
 
+  /// This visit moved the session from recording to finished.
+  /// A summary left by the previous training must not fill this screen.
+  var _ownsFinish = false;
+  var _visit = 0;
+
   @override
   void initState() {
     super.initState();
+    _scheduleVisit();
+  }
+
+  @override
+  void didUpdateWidget(TrainingSessionPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.kind == widget.kind) {
+      return;
+    }
+    _ownsFinish = false;
+    _screenReady = false;
+    _allowLeave = false;
+    _scheduleVisit();
+  }
+
+  void _scheduleVisit() {
+    final visit = ++_visit;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) {
+      if (!mounted || visit != _visit) {
         return;
+      }
+      final leftover = ref.read(trainingSessionProvider);
+      if (leftover is TrainingSessionFinished && !_ownsFinish) {
+        ref.read(trainingSessionProvider.notifier).discard();
       }
       if (widget.kind == TrainingKind.speedFit) {
         unawaited(_showSpeedFitIntroOnce());
@@ -119,7 +146,9 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     final timer = ref.watch(advancedTimerProvider);
     final session = ref.watch(trainingSessionProvider);
     final heart = ref.watch(heartRateMonitorProvider);
-    final finished = session is TrainingSessionFinished ? session : null;
+    final finished = _ownsFinish && session is TrainingSessionFinished
+        ? session
+        : null;
     ref.listen(advancedTimerProvider, (
       AdvancedTimer? previous,
       AdvancedTimer next,
@@ -138,6 +167,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
                 exerciseMoves: _finishedMoves(),
                 exerciseSetReps: _finishedStrengthSets(next),
                 effortSpans: _effortSpans(),
+                cardioMode: _savedCardioMode,
               ),
         );
       }
@@ -146,6 +176,10 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
       TrainingSessionState? previous,
       TrainingSessionState next,
     ) {
+      if (next is TrainingSessionFinished &&
+          previous is! TrainingSessionFinished) {
+        _ownsFinish = true;
+      }
       if (next is! TrainingSessionFinished || !next.awaitingSaveChoice) {
         return;
       }
@@ -547,6 +581,21 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     return widget.kind;
   }
 
+  String? get _savedCardioMode {
+    if (widget.kind == TrainingKind.lightCardio || _showingZone2) {
+      return CardioStyle.zone2.name;
+    }
+    final CardioSetup? setup = _cardio;
+    if (widget.kind != TrainingKind.cardio || setup == null) {
+      return null;
+    }
+    return switch (setup.mode) {
+      CardioMode.sprint => CardioStyle.sprint.name,
+      CardioMode.steady => CardioStyle.steady.name,
+      CardioMode.zone2 => CardioStyle.zone2.name,
+    };
+  }
+
   CardioModality? get _activeModality {
     final setup = _cardio;
     if (setup == null) {
@@ -931,7 +980,11 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
       unawaited(
         ref
             .read(trainingSessionProvider.notifier)
-            .stop(kind: _savedKind, effortSpans: _effortSpans()),
+            .stop(
+              kind: _savedKind,
+              effortSpans: _effortSpans(),
+              cardioMode: _savedCardioMode,
+            ),
       );
     }
   }
@@ -1048,6 +1101,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
             exerciseMoves: exerciseMoves,
             exerciseSetReps: strengthSets,
             effortSpans: spans,
+            cardioMode: _savedCardioMode,
             persist: false,
           );
       await ref.read(trainingSessionProvider.notifier).persistFinished();
@@ -1091,6 +1145,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
               exerciseMoves: exerciseMoves,
               exerciseSetReps: strengthSets,
               effortSpans: spans,
+              cardioMode: _savedCardioMode,
             );
       }
     }

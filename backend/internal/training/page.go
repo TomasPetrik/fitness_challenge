@@ -61,7 +61,7 @@ func listQuery(deviceID, accountID, userID string, cursor PageCursor, limit int)
 	var b strings.Builder
 	args := make([]any, 0, 8)
 	b.WriteString(`
-		SELECT client_id, started_at, ended_at, deleted_at, samples_json, reps_json, kind
+		SELECT client_id, started_at, ended_at, deleted_at, samples_json, reps_json, kind, cardio_mode
 		FROM trainings
 		WHERE `)
 	if accountID == "" && userID == "" {

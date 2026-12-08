@@ -19,6 +19,9 @@ class TrainingSummaryChart extends StatefulWidget {
     required this.zones,
     required this.startedAt,
     required this.endedAt,
+    this.previous = const <HeartRateMeasurement>[],
+    this.previousStartedAt,
+    this.previousEndedAt,
     this.expanded = false,
     this.initialCursor,
     super.key,
@@ -28,6 +31,11 @@ class TrainingSummaryChart extends StatefulWidget {
   final HeartRateZoneScale zones;
   final DateTime startedAt;
   final DateTime endedAt;
+
+  /// Heart-rate trace of the previous session of the same cardio type.
+  final List<HeartRateMeasurement> previous;
+  final DateTime? previousStartedAt;
+  final DateTime? previousEndedAt;
 
   /// Fills the parent. The fullscreen page uses this.
   final bool expanded;
@@ -103,6 +111,9 @@ class _TrainingSummaryChartState extends State<TrainingSummaryChart> {
               zones: widget.zones,
               startedAt: widget.startedAt,
               endedAt: widget.endedAt,
+              previous: widget.previous,
+              previousStartedAt: widget.previousStartedAt,
+              previousEndedAt: widget.previousEndedAt,
               initialCursor: index,
             );
           },
@@ -137,6 +148,9 @@ class _TrainingSummaryChartState extends State<TrainingSummaryChart> {
               zones: widget.zones,
               startedAt: widget.startedAt,
               endedAt: widget.endedAt,
+              previous: widget.previous,
+              previousStartedAt: widget.previousStartedAt,
+              previousEndedAt: widget.previousEndedAt,
               palette: palette,
               selected: selected,
             ),
@@ -151,10 +165,15 @@ class _TrainingSummaryChartState extends State<TrainingSummaryChart> {
       expanded: widget.expanded,
       onFullScreen: _openFullScreen,
     );
+    final bool compared =
+        widget.previous.isNotEmpty &&
+        widget.previousStartedAt != null &&
+        widget.previousEndedAt != null;
     return Column(
       mainAxisSize: widget.expanded ? MainAxisSize.max : MainAxisSize.min,
       children: <Widget>[
         toolbar,
+        if (compared) const _ComparisonLegend(),
         if (widget.expanded)
           Expanded(child: plot)
         else
@@ -238,12 +257,64 @@ class _ChartToolbar extends StatelessWidget {
   }
 }
 
+class _ComparisonLegend extends StatelessWidget {
+  const _ComparisonLegend();
+
+  static const Color previous = Color(0xFFFF7A18);
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = AppPalette.of(context);
+    final AppLocalizations l10n = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Row(
+        children: <Widget>[
+          _LegendDot(color: previous.withValues(alpha: 0.85)),
+          const SizedBox(width: 6),
+          Text(l10n.performancePrevious, style: _legendStyle(palette)),
+          const SizedBox(width: 12),
+          _LegendDot(color: palette.rest),
+          const SizedBox(width: 6),
+          Text(l10n.performanceCurrent, style: _legendStyle(palette)),
+        ],
+      ),
+    );
+  }
+}
+
+TextStyle _legendStyle(AppPalette palette) {
+  return TextStyle(
+    fontFamily: AppFonts.body,
+    fontSize: 12,
+    height: 16 / 12,
+    color: palette.onSurface,
+  );
+}
+
+class _LegendDot extends StatelessWidget {
+  const _LegendDot({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+      child: const SizedBox.square(dimension: 8),
+    );
+  }
+}
+
 class _FullScreenSummaryChart extends StatefulWidget {
   const _FullScreenSummaryChart({
     required this.samples,
     required this.zones,
     required this.startedAt,
     required this.endedAt,
+    required this.previous,
+    required this.previousStartedAt,
+    required this.previousEndedAt,
     required this.initialCursor,
   });
 
@@ -251,6 +322,9 @@ class _FullScreenSummaryChart extends StatefulWidget {
   final HeartRateZoneScale zones;
   final DateTime startedAt;
   final DateTime endedAt;
+  final List<HeartRateMeasurement> previous;
+  final DateTime? previousStartedAt;
+  final DateTime? previousEndedAt;
   final int? initialCursor;
 
   @override
@@ -301,6 +375,9 @@ class _FullScreenSummaryChartState extends State<_FullScreenSummaryChart> {
                   zones: widget.zones,
                   startedAt: widget.startedAt,
                   endedAt: widget.endedAt,
+                  previous: widget.previous,
+                  previousStartedAt: widget.previousStartedAt,
+                  previousEndedAt: widget.previousEndedAt,
                   expanded: true,
                   initialCursor: widget.initialCursor,
                 ),
@@ -331,6 +408,9 @@ class _TrainingSummaryPainter extends CustomPainter {
     required this.zones,
     required this.startedAt,
     required this.endedAt,
+    required this.previous,
+    required this.previousStartedAt,
+    required this.previousEndedAt,
     required this.palette,
     required this.selected,
   });
@@ -339,6 +419,9 @@ class _TrainingSummaryPainter extends CustomPainter {
   final HeartRateZoneScale zones;
   final DateTime startedAt;
   final DateTime endedAt;
+  final List<HeartRateMeasurement> previous;
+  final DateTime? previousStartedAt;
+  final DateTime? previousEndedAt;
   final AppPalette palette;
   final HeartRateMeasurement? selected;
 
@@ -348,13 +431,23 @@ class _TrainingSummaryPainter extends CustomPainter {
     if (plot.width <= 0 || plot.height <= 0) {
       return;
     }
-    final lowest = samples.isEmpty
+    final bool compared = previous.isNotEmpty;
+    final List<HeartRateMeasurement> ranged = compared
+        ? <HeartRateMeasurement>[...samples, ...previous]
+        : samples;
+    final lowest = ranged.isEmpty
         ? zones.zone1.lowerBpm
-        : samples
+        : ranged
               .map((HeartRateMeasurement sample) => sample.bpm)
               .reduce(math.min);
     final plotMin = math.min(zones.zone1.lowerBpm, lowest).toDouble();
-    final plotMax = zones.maxBpm.toDouble();
+    var plotMax = zones.maxBpm.toDouble();
+    if (compared) {
+      final int highest = ranged
+          .map((HeartRateMeasurement sample) => sample.bpm)
+          .reduce(math.max);
+      plotMax = math.max(plotMax, highest.toDouble());
+    }
 
     double yOf(double bpm) {
       final span = plotMax - plotMin;
@@ -382,7 +475,20 @@ class _TrainingSummaryPainter extends CustomPainter {
         Paint()..color = palette.zoneBand(zone.number),
       );
     }
-    _paintTrace(canvas, plot, yOf);
+    final DateTime? earlierStart = previousStartedAt;
+    final DateTime? earlierEnd = previousEndedAt;
+    if (previous.isNotEmpty && earlierStart != null && earlierEnd != null) {
+      _paintTrace(
+        canvas,
+        plot,
+        yOf,
+        previous,
+        earlierStart,
+        earlierEnd,
+        _ComparisonLegend.previous.withValues(alpha: 0.72),
+      );
+    }
+    _paintTrace(canvas, plot, yOf, samples, startedAt, endedAt, palette.rest);
     final cursor = selected;
     if (cursor != null) {
       _paintCursor(canvas, plot, yOf, cursor);
@@ -418,15 +524,28 @@ class _TrainingSummaryPainter extends CustomPainter {
     }
   }
 
-  void _paintTrace(Canvas canvas, Rect plot, double Function(double) yOf) {
-    if (samples.isEmpty) {
+  void _paintTrace(
+    Canvas canvas,
+    Rect plot,
+    double Function(double) yOf,
+    List<HeartRateMeasurement> series,
+    DateTime origin,
+    DateTime end,
+    Color color,
+  ) {
+    if (series.isEmpty) {
       return;
     }
-    final durationMicros = math.max(1, _duration.inMicroseconds);
+    final Duration span = end.difference(origin);
+    final int durationMicros = math.max(
+      1,
+      (span <= Duration.zero ? const Duration(seconds: 1) : span)
+          .inMicroseconds,
+    );
     final path = Path();
-    for (var index = 0; index < samples.length; index++) {
-      final sample = samples[index];
-      final elapsed = sample.timestamp.difference(startedAt).inMicroseconds;
+    for (var index = 0; index < series.length; index++) {
+      final sample = series[index];
+      final elapsed = sample.timestamp.difference(origin).inMicroseconds;
       final x =
           plot.left + (elapsed / durationMicros).clamp(0.0, 1.0) * plot.width;
       final y = yOf(sample.bpm.toDouble());
@@ -439,7 +558,7 @@ class _TrainingSummaryPainter extends CustomPainter {
     canvas.drawPath(
       path,
       Paint()
-        ..color = palette.rest
+        ..color = color
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2
         ..strokeJoin = StrokeJoin.round
@@ -494,6 +613,8 @@ class _TrainingSummaryPainter extends CustomPainter {
         oldDelegate.startedAt != startedAt ||
         oldDelegate.zones.maxBpm != zones.maxBpm ||
         oldDelegate.samples.length != samples.length ||
+        oldDelegate.previous.length != previous.length ||
+        oldDelegate.previousStartedAt != previousStartedAt ||
         oldDelegate.selected?.timestamp != selected?.timestamp ||
         oldDelegate.selected?.bpm != selected?.bpm ||
         oldDelegate.palette.brightness != palette.brightness;

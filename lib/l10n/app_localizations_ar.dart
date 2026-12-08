@@ -1793,4 +1793,25 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get cardioSteadySession => 'تمبو ٧٠–٨٠٪';
+
+  @override
+  String get progressionHeart => 'النبض';
+
+  @override
+  String get progressionMeanPeak => 'متوسط الذروة BPM';
+
+  @override
+  String get progressionMeanDrop => 'متوسط الانخفاض';
+
+  @override
+  String get progressionMeanFloor => 'متوسط الحد الأدنى';
+
+  @override
+  String get progressionAfterMinute => 'بعد 1 د';
+
+  @override
+  String get progressionAfterRest => 'بعد الراحة';
+
+  @override
+  String get progressionBeforeMinute => 'قبل الدقيقة';
 }

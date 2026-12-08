@@ -543,5 +543,12 @@
   "cardioSteadyHint": "Začínaš zľahka. 15–30 s na 70–80 % príde na konci každého okna, každé 1:30 až 3:00. Asi 30 min.",
   "cardioZoneHint": "30–60 minút v druhej srdcovej zóne. Regenerácia, bez cieľového progresu.",
   "cardioSprintSession": "Šprintové intervaly",
-  "cardioSteadySession": "Tempo 70–80 %"
+  "cardioSteadySession": "Tempo 70–80 %",
+  "progressionHeart": "Tep",
+  "progressionMeanPeak": "Priemerná špička BPM",
+  "progressionMeanDrop": "Priemerný pokles",
+  "progressionMeanFloor": "Priemerná spodná hranica",
+  "progressionAfterMinute": "Po 1 min",
+  "progressionAfterRest": "Po oddychu",
+  "progressionBeforeMinute": "Pred minútou"
 }
