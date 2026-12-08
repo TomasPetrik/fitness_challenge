@@ -1144,6 +1144,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get strengthSets => 'مجموعات';
 
   @override
+  String get strengthDoneSets => 'مجموعات مكتملة';
+
+  @override
   String get strengthReps => '3-5 تكرارات';
 
   @override

@@ -483,6 +483,49 @@ void main() {
     expect(set.style?.fontSize, restLabel.style?.fontSize);
   });
 
+  testWidgets('the corner steps up when the rest between sets ends', (
+    WidgetTester tester,
+  ) async {
+    final plan = StrengthPlan.standard();
+    await tester.pumpWidget(
+      _host(
+        kind: TrainingKind.strength,
+        strengthPlan: plan,
+        timer: const AdvancedTimer(
+          mode: AdvancedTimerMode.strength,
+          exerciseCount: 3,
+          rounds: 5,
+          exercise: 1,
+          round: 1,
+          segment: TimerSegment.rest,
+          running: true,
+          held: Duration(seconds: 1),
+        ),
+      ),
+    );
+
+    expect(find.text('HOTOVÉ SÉRIE'), findsOneWidget);
+    expect(find.text('1 / 15'), findsOneWidget);
+
+    await tester.pumpWidget(
+      _host(
+        kind: TrainingKind.strength,
+        strengthPlan: plan,
+        timer: const AdvancedTimer(
+          mode: AdvancedTimerMode.strength,
+          exerciseCount: 3,
+          rounds: 5,
+          exercise: 1,
+          round: 2,
+          segment: TimerSegment.work,
+          running: true,
+        ),
+      ),
+    );
+
+    expect(find.text('2 / 15'), findsOneWidget);
+  });
+
   testWidgets('the last strength set shows a one-minute cooldown', (
     WidgetTester tester,
   ) async {

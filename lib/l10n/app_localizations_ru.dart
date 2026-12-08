@@ -1153,6 +1153,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get strengthSets => 'Подходы';
 
   @override
+  String get strengthDoneSets => 'Сделанные подходы';
+
+  @override
   String get strengthReps => '3-5 повторений';
 
   @override

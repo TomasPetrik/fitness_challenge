@@ -233,7 +233,19 @@ List<_DialLine> _workLines(
         accent,
         large: true,
       ),
-      if (!standard)
+      if (!standard && kind == TrainingKind.strength)
+        _DialLine(
+          '',
+          accent,
+          large: true,
+          child: Text(
+            _roundLine(context, timer, kind),
+            maxLines: 1,
+            softWrap: false,
+            style: _nextLiftStyle(accent),
+          ),
+        )
+      else if (!standard)
         _DialLine(_roundLine(context, timer, kind), accent, large: true),
     ],
   };
@@ -386,13 +398,11 @@ StandardMove? _sessionMove(
   return _standardMove(kind, timer.round);
 }
 
-/// Sets already finished, including the one whose rest is on screen.
+/// The set now underway, counted across every lift. Rest keeps the set that
+/// just finished, and the next set steps the corner up when that rest ends.
 int _strengthSetsDone(AdvancedTimer timer) {
   final before = (timer.exercise - 1) * timer.rounds;
-  if (timer.segment == TimerSegment.rest) {
-    return before + timer.round;
-  }
-  return before + timer.round - 1;
+  return before + timer.round;
 }
 
 StandardMove? _standardMove(TrainingKind kind, int round) {
@@ -664,7 +674,7 @@ class _SessionMark extends StatelessWidget {
       _ => timer.rounds,
     };
     final label = kind == TrainingKind.strength
-        ? l10n.strengthSets
+        ? l10n.strengthDoneSets
         : l10n.roundLabel;
     final palette = AppPalette.of(context);
     final numberColor = palette.brightness == Brightness.dark

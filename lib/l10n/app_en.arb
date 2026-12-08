@@ -665,6 +665,7 @@
   "deviceConnected": "Connected",
   "strengthSetupTitle": "Set up strength",
   "strengthSets": "Sets",
+  "strengthDoneSets": "Done sets",
   "strengthReps": "3-5 reps",
   "restBetweenSets": "Rest between sets",
   "strengthSetOf": "Set {current} / {total}",

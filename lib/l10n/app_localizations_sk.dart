@@ -1153,6 +1153,9 @@ class AppLocalizationsSk extends AppLocalizations {
   String get strengthSets => 'Série';
 
   @override
+  String get strengthDoneSets => 'Hotové série';
+
+  @override
   String get strengthReps => '3-5 opakovaní';
 
   @override

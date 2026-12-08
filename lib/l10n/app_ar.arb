@@ -336,6 +336,7 @@
   "deviceConnected": "متصل",
   "strengthSetupTitle": "إعداد تدريب القوة",
   "strengthSets": "مجموعات",
+  "strengthDoneSets": "مجموعات مكتملة",
   "strengthReps": "3-5 تكرارات",
   "restBetweenSets": "راحة بين المجموعات",
   "strengthSetOf": "مجموعة {current} / {total}",

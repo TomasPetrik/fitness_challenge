@@ -336,6 +336,7 @@
   "deviceConnected": "Подключено",
   "strengthSetupTitle": "Настройка силовой",
   "strengthSets": "Подходы",
+  "strengthDoneSets": "Сделанные подходы",
   "strengthReps": "3-5 повторений",
   "restBetweenSets": "Отдых между подходами",
   "strengthSetOf": "Подход {current} / {total}",

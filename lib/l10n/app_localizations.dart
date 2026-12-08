@@ -2118,6 +2118,12 @@ abstract class AppLocalizations {
   /// **'Sets'**
   String get strengthSets;
 
+  /// No description provided for @strengthDoneSets.
+  ///
+  /// In en, this message translates to:
+  /// **'Done sets'**
+  String get strengthDoneSets;
+
   /// No description provided for @strengthReps.
   ///
   /// In en, this message translates to:

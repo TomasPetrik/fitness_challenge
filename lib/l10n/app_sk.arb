@@ -336,6 +336,7 @@
   "deviceConnected": "Pripojené",
   "strengthSetupTitle": "Nastav silový tréning",
   "strengthSets": "Série",
+  "strengthDoneSets": "Hotové série",
   "strengthReps": "3-5 opakovaní",
   "restBetweenSets": "Prestávka medzi sériami",
   "strengthSetOf": "Séria {current} / {total}",
