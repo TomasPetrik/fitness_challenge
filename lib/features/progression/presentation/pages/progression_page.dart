@@ -430,6 +430,7 @@ class _ChartBlock extends StatelessWidget {
                       palette.brightness,
                     ),
           strokeWidth: bpm ? (index == 0 ? 2.8 : 2.4) : 2.5,
+          dashed: chart.series[index].key == 'meanFloor',
           dots: <ProgressionDot>[
             for (final ProgressPoint point in chart.series[index].points)
               ProgressionDot(

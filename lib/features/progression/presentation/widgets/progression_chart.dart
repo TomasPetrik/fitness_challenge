@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:fitness_challenge/app/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
@@ -26,13 +28,15 @@ class ProgressionLine {
     required this.color,
     required this.dots,
     this.strokeWidth = 2.5,
-    this.dotRadius = 4,
+    this.dashed = false,
   });
 
   final Color color;
   final List<ProgressionDot> dots;
   final double strokeWidth;
-  final double dotRadius;
+
+  /// The After 1 min curve is broken so it stays distinct from the peak.
+  final bool dashed;
 }
 
 /// Time on the horizontal axis, one line per exercise or measure.
@@ -108,6 +112,8 @@ class _ProgressPainter extends CustomPainter {
   static const double _bottom = 22;
   static const double _side = 16;
   static const double _bpmGutter = 34;
+  static const double _ringRadius = 2.2;
+  static const double _ringStroke = 1.1;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -178,13 +184,17 @@ class _ProgressPainter extends CustomPainter {
 
     final Rect plot = Rect.fromLTWH(left, _top, plotWidth, plotHeight);
     final Shader? gradient = _bpmShader(plot, floorValue, ceiling);
+    final List<Offset> rings = <Offset>[
+      for (final ProgressionLine line in lines)
+        for (final ProgressionDot dot in line.dots) at(dot.at, dot.value),
+    ];
+    canvas.save();
+    canvas.clipPath(_aroundRings(size, rings));
     if (band && lines.length >= 2) {
       _band(canvas, lines[0], lines.last, at, gradient);
     }
-
-    final Set<int> dated = <int>{};
     for (final ProgressionLine line in lines) {
-      if (line.dots.isEmpty) {
+      if (line.dots.length < 2) {
         continue;
       }
       final Paint stroke = Paint()
@@ -193,36 +203,38 @@ class _ProgressPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = line.strokeWidth
         ..strokeJoin = StrokeJoin.round
-        ..strokeCap = StrokeCap.round;
-      if (line.dots.length > 1) {
-        final Offset start = at(line.dots.first.at, line.dots.first.value);
-        final Path path = Path()..moveTo(start.dx, start.dy);
-        Offset previous = start;
-        for (var index = 1; index < line.dots.length; index++) {
-          final Offset point = at(line.dots[index].at, line.dots[index].value);
-          if (band || gradient != null) {
-            final double controlX = (previous.dx + point.dx) / 2;
-            path.cubicTo(
-              controlX,
-              previous.dy,
-              controlX,
-              point.dy,
-              point.dx,
-              point.dy,
-            );
-          } else {
-            path.lineTo(point.dx, point.dy);
-          }
-          previous = point;
-        }
-        canvas.drawPath(path, stroke);
+        ..strokeCap = StrokeCap.butt;
+      final Offset start = at(line.dots.first.at, line.dots.first.value);
+      final Path path = Path()..moveTo(start.dx, start.dy);
+      Offset previous = start;
+      for (var index = 1; index < line.dots.length; index++) {
+        final Offset point = at(line.dots[index].at, line.dots[index].value);
+        final double controlX = (previous.dx + point.dx) / 2;
+        path.cubicTo(
+          controlX,
+          previous.dy,
+          controlX,
+          point.dy,
+          point.dx,
+          point.dy,
+        );
+        previous = point;
       }
+      canvas.drawPath(line.dashed ? _dashed(path) : path, stroke);
+    }
+    canvas.restore();
+
+    final Set<int> dated = <int>{};
+    for (final ProgressionLine line in lines) {
       for (final ProgressionDot dot in line.dots) {
         final Offset point = at(dot.at, dot.value);
         canvas.drawCircle(
           point,
-          line.dotRadius,
-          Paint()..color = bpmColor?.call(dot.value) ?? dot.color ?? line.color,
+          _ringRadius,
+          Paint()
+            ..color = bpmColor?.call(dot.value) ?? dot.color ?? line.color
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = _ringStroke,
         );
         if (showValues) {
           _text(
@@ -249,6 +261,40 @@ class _ProgressPainter extends CustomPainter {
         }
       }
     }
+  }
+
+  Path _aroundRings(Size size, List<Offset> rings) {
+    final Path clip = Path()
+      ..fillType = PathFillType.evenOdd
+      ..addRect(Rect.fromLTWH(-4, -4, size.width + 8, size.height + 8));
+    const double hole = _ringRadius + _ringStroke / 2;
+    for (final Offset center in rings) {
+      clip.addOval(Rect.fromCircle(center: center, radius: hole));
+    }
+    return clip;
+  }
+
+  Path _dashed(Path source) {
+    const List<double> pattern = <double>[7, 5];
+    final Path dashed = Path();
+    for (final ui.PathMetric metric in source.computeMetrics()) {
+      var distance = 0.0;
+      var draw = true;
+      var index = 0;
+      while (distance < metric.length) {
+        final double span = pattern[index % pattern.length];
+        final double next = distance + span > metric.length
+            ? metric.length
+            : distance + span;
+        if (draw) {
+          dashed.addPath(metric.extractPath(distance, next), Offset.zero);
+        }
+        distance = next;
+        draw = !draw;
+        index++;
+      }
+    }
+    return dashed;
   }
 
   Shader? _bpmShader(Rect plot, double low, double high) {
@@ -403,6 +449,7 @@ class _ProgressPainter extends CustomPainter {
       final ProgressionLine previous = oldDelegate.lines[index];
       final ProgressionLine next = lines[index];
       if (previous.color != next.color ||
+          previous.dashed != next.dashed ||
           previous.dots.length != next.dots.length) {
         return true;
       }
