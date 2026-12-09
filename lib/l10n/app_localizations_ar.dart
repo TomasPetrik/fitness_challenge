@@ -436,6 +436,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get start => 'ابدأ';
 
   @override
+  String get tapToStart => 'انقر للبدء';
+
+  @override
   String get reset => 'إعادة ضبط';
 
   @override

@@ -2,9 +2,41 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:fitness_challenge/features/standards/domain/standard_exercise.dart';
+import 'package:fitness_challenge/features/standards/presentation/chroma_key_video.dart';
 import 'package:flutter/material.dart';
 
+const String _pullupVideo = 'assets/exercises/pullup.mp4';
+const String _squatPullVideo = 'assets/exercises/squat_pull.mp4';
+const String _dipsVideo = 'assets/exercises/dips.mp4';
+const String _lungeVideo = 'assets/exercises/lunge.mp4';
+const String _toesToBarVideo = 'assets/exercises/toes_to_bar.mp4';
+const String _burpeePressVideo = 'assets/exercises/burpee_press.mp4';
+
+/// Keyed clips play instead of the stick figure.
+bool exercisePlaysClip(StandardMove move) {
+  return _clipAsset(<StandardMove>[move]) != null;
+}
+
+String? _clipAsset(List<StandardMove> moves) {
+  if (moves.length != 1) {
+    return null;
+  }
+  return switch (moves.first) {
+    StandardMove.goldChin ||
+    StandardMove.speedFitPullUp ||
+    StandardMove.strengthChin => _pullupVideo,
+    StandardMove.goldSquatPull => _squatPullVideo,
+    StandardMove.goldDips => _dipsVideo,
+    StandardMove.goldLunge || StandardMove.speedFitLunge => _lungeVideo,
+    StandardMove.goldToes => _toesToBarVideo,
+    StandardMove.goldBurpee => _burpeePressVideo,
+    _ => null,
+  };
+}
+
 /// Loops [moves] in order. One move repeats that exercise.
+///
+/// A keyed clip plays its video instead of the stick figure.
 class ExerciseFigure extends StatefulWidget {
   const ExerciseFigure({
     required this.color,
@@ -25,31 +57,44 @@ class ExerciseFigure extends StatefulWidget {
 
 class _ExerciseFigureState extends State<ExerciseFigure>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _cycle;
+  AnimationController? _cycle;
 
   @override
   void initState() {
     super.initState();
-    _cycle = AnimationController(
+    if (_clipAsset(widget.moves) != null) {
+      return;
+    }
+    final AnimationController cycle = AnimationController(
       vsync: this,
       duration: Duration(milliseconds: 1500 * math.max(widget.moves.length, 1)),
     );
-    unawaited(_cycle.repeat());
+    _cycle = cycle;
+    unawaited(cycle.repeat());
   }
 
   @override
   void dispose() {
-    _cycle.dispose();
+    _cycle?.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final Size size = Size(widget.width, widget.height);
+    final String? clip = _clipAsset(widget.moves);
+    if (clip != null) {
+      return SizedBox(
+        width: size.width,
+        height: size.height,
+        child: ChromaKeyVideo(asset: clip),
+      );
+    }
     return RepaintBoundary(
       child: CustomPaint(
-        size: Size(widget.width, widget.height),
+        size: size,
         painter: _AthletePainter(
-          progress: _cycle,
+          progress: _cycle!,
           color: widget.color,
           moves: widget.moves,
         ),

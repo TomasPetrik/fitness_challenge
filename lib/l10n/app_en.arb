@@ -247,6 +247,7 @@
   "modeStopwatch": "Stopwatch",
   "pause": "Pause",
   "start": "Start",
+  "tapToStart": "Tap to start",
   "reset": "Reset",
   "work": "Work",
   "rest": "Rest",

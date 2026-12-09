@@ -439,6 +439,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get start => 'Start';
 
   @override
+  String get tapToStart => 'Tap to start';
+
+  @override
   String get reset => 'Reset';
 
   @override

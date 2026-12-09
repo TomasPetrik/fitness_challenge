@@ -440,6 +440,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get start => 'Старт';
 
   @override
+  String get tapToStart => 'Нажми, чтобы начать';
+
+  @override
   String get reset => 'Сброс';
 
   @override

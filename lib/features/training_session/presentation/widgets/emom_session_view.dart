@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
 import 'package:fitness_challenge/app/theme/app_theme.dart';
-import 'package:fitness_challenge/app/theme/protocol_mark.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_measurement.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_zones.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_monitor_state.dart';
@@ -11,6 +10,7 @@ import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/widgets/heart_rate_chart.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/standards/domain/standard_exercise.dart';
+import 'package:fitness_challenge/features/standards/presentation/chroma_key_video.dart';
 import 'package:fitness_challenge/features/standards/presentation/exercise_figure.dart';
 import 'package:fitness_challenge/features/standards/presentation/standards_text.dart';
 import 'package:fitness_challenge/features/timer/domain/advanced_timer.dart';
@@ -167,6 +167,7 @@ class _WorkPhase extends ConsumerWidget {
             kind,
           ),
           running: timer.running,
+          idlePrompt: kind == TrainingKind.cardio && timer.canEdit,
           idleLabel: context.l10n.start.toUpperCase(),
           onStartOrPause: onStartOrPause,
           onReset: onReset,
@@ -181,12 +182,7 @@ class _WorkPhase extends ConsumerWidget {
             chartFrom: chartFrom,
           ),
           athlete: _sessionMove(kind, plan, strengthPlan, timer),
-          athleteColor: _figureColor(
-            context,
-            kind,
-            plan,
-            emomFallback: AppPalette.of(context).amber,
-          ),
+          athleteColor: _exerciseFigureColor,
           mark: _dialMark(timer, kind, target),
         ),
         const SizedBox(height: 16),
@@ -205,7 +201,9 @@ List<_DialLine> _workLines(
   TrainingKind kind,
 ) {
   final l10n = context.l10n;
-  final accent = _timerPhaseColor(AppPalette.of(context), timer);
+  final palette = AppPalette.of(context);
+  final accent = _timerPhaseColor(palette, timer);
+  final nameInk = _dialNameInk(palette);
   final large = kind == TrainingKind.strength || kind == TrainingKind.cardio;
   final standard =
       kind == TrainingKind.gold ||
@@ -230,8 +228,10 @@ List<_DialLine> _workLines(
     _ => <_DialLine>[
       _DialLine(
         _activeLine(context, timer, plan, strengthPlan, cardioModality, kind),
-        accent,
+        kind == TrainingKind.strength ? nameInk : accent,
         large: true,
+        wide: kind == TrainingKind.strength,
+        fontSize: _exerciseName(kind) ? _exerciseNameSize : null,
       ),
       if (!standard && kind == TrainingKind.strength)
         _DialLine(
@@ -365,19 +365,24 @@ String sessionScreenTitle(AppLocalizations l10n, TrainingKind kind) {
   };
 }
 
-Color _figureColor(
-  BuildContext context,
-  TrainingKind kind,
-  EmomPlan? plan, {
-  required Color emomFallback,
-}) {
-  if (kind == TrainingKind.emom) {
-    if (plan == null) {
-      return emomFallback;
-    }
-    return protocolMarkColor(plan.level.kind, AppPalette.of(context));
-  }
-  return protocolMarkColor(kind, AppPalette.of(context));
+/// The stick figure keeps one purple on every training that draws it.
+const Color _exerciseFigureColor = Color(0xFF818CF8);
+
+/// Exercise names inside the dial. Other labels keep the smaller caption size.
+const double _exerciseNameSize = 44;
+
+bool _exerciseName(TrainingKind kind) {
+  return kind == TrainingKind.strength ||
+      kind == TrainingKind.emom ||
+      kind == TrainingKind.gold ||
+      kind == TrainingKind.silver ||
+      kind == TrainingKind.bronze;
+}
+
+Color _dialNameInk(AppPalette palette) {
+  return palette.brightness == Brightness.dark
+      ? const Color(0xFFFFFFFF)
+      : palette.onSurface;
 }
 
 StandardMove? _sessionMove(
@@ -396,6 +401,25 @@ StandardMove? _sessionMove(
     return _cardioFigure;
   }
   return _standardMove(kind, timer.round);
+}
+
+/// The exercise that starts when this Gold, Silver, or Bronze rest ends.
+///
+/// A rest keeps the round that just finished, so the next one is the following
+/// round. A rest that already points at the coming round stays on that round.
+/// The cooldown after the last effort has no next exercise.
+StandardMove? _upcomingStandardMove(TrainingKind kind, AdvancedTimer timer) {
+  if (timer.standardCooldown ||
+      (kind != TrainingKind.gold &&
+          kind != TrainingKind.silver &&
+          kind != TrainingKind.bronze)) {
+    return null;
+  }
+  final int nextRound = timer.restFirst ? timer.round : timer.round + 1;
+  if (nextRound > timer.rounds) {
+    return null;
+  }
+  return _standardMove(kind, nextRound);
 }
 
 /// The set now underway, counted across every lift. Rest keeps the set that
@@ -501,6 +525,7 @@ class _RestPhase extends ConsumerWidget {
           };
     final palette = AppPalette.of(context);
     final phaseInk = _timerPhaseColor(palette, timer);
+    final nameInk = _dialNameInk(palette);
     final nextLift = betweenExercises
         ? _nextStrengthLift(context, timer, strengthPlan)
         : null;
@@ -508,6 +533,7 @@ class _RestPhase extends ConsumerWidget {
     final nextMove = betweenExercises
         ? strengthPlan?.moveAt(timer.exercise + 1)
         : null;
+    final StandardMove? nextStandard = _upcomingStandardMove(kind, timer);
     return ListView(
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
       children: <Widget>[
@@ -535,12 +561,21 @@ class _RestPhase extends ConsumerWidget {
                 ]
               : kind == TrainingKind.strength
               ? <_DialLine>[
+                  if (!cooldown)
+                    _DialLine(
+                      l10n.rest.toUpperCase(),
+                      phaseInk,
+                      large: true,
+                      above: true,
+                    ),
                   _DialLine(
                     cooldown
                         ? l10n.strengthCooldown.toUpperCase()
                         : (nextLift ?? ''),
-                    phaseInk,
+                    nextLift != null ? nameInk : phaseInk,
                     large: true,
+                    wide: nextLift != null,
+                    fontSize: nextLift != null ? _exerciseNameSize : null,
                     child: setArrow
                         ? _SetHandoff(
                             from: timer.round,
@@ -564,13 +599,27 @@ class _RestPhase extends ConsumerWidget {
                     kind == TrainingKind.silver ||
                     kind == TrainingKind.bronze
               ? <_DialLine>[
-                  _DialLine(
-                    timer.standardCooldown
-                        ? l10n.strengthCooldown.toUpperCase()
-                        : l10n.rest.toUpperCase(),
-                    phaseInk,
-                    large: true,
-                  ),
+                  if (timer.standardCooldown)
+                    _DialLine(
+                      l10n.strengthCooldown.toUpperCase(),
+                      phaseInk,
+                      large: true,
+                    )
+                  else ...<_DialLine>[
+                    if (nextStandard != null)
+                      _DialLine(
+                        standardMoveTitle(l10n, nextStandard).toUpperCase(),
+                        nameInk,
+                        large: true,
+                        fontSize: _exerciseNameSize,
+                      ),
+                    _DialLine(
+                      l10n.rest.toUpperCase(),
+                      phaseInk,
+                      large: true,
+                      above: true,
+                    ),
+                  ],
                 ]
               : <_DialLine>[
                   _DialLine(
@@ -595,13 +644,11 @@ class _RestPhase extends ConsumerWidget {
             zones: zones,
             chartFrom: chartFrom,
           ),
-          athlete: nextMove ?? _sessionMove(kind, plan, strengthPlan, timer),
-          athleteColor: _figureColor(
-            context,
-            kind,
-            plan,
-            emomFallback: phaseInk,
-          ),
+          athlete:
+              nextMove ??
+              nextStandard ??
+              _sessionMove(kind, plan, strengthPlan, timer),
+          athleteColor: _exerciseFigureColor,
           mark: _dialMark(timer, kind, target),
         ),
         const SizedBox(height: 16),
@@ -700,7 +747,15 @@ class _SessionMark extends StatelessWidget {
 }
 
 class _DialLine {
-  const _DialLine(this.text, this.color, {this.large = false, this.child});
+  const _DialLine(
+    this.text,
+    this.color, {
+    this.large = false,
+    this.child,
+    this.above = false,
+    this.fontSize,
+    this.wide = false,
+  });
 
   final String text;
   final Color color;
@@ -710,6 +765,263 @@ class _DialLine {
 
   /// Replaces [text]. Used for the drawn arrow between strength sets.
   final Widget? child;
+
+  /// Sits above the clock. Preparation, cooldown, and the exercise stay below.
+  final bool above;
+
+  /// Overrides the large caption size. Strength names use this.
+  final double? fontSize;
+
+  /// Uses the full width inside the ring, so a short name can grow.
+  final bool wide;
+}
+
+/// Puts the exercise name on the ring center and keeps the set line under it.
+class _NameCenteredDelegate extends MultiChildLayoutDelegate {
+  _NameCenteredDelegate();
+
+  static const String nameId = 'name';
+  static const String captionId = 'caption';
+
+  @override
+  Size getSize(BoxConstraints constraints) => constraints.biggest;
+
+  @override
+  void performLayout(Size size) {
+    const gap = 8.0;
+    final loose = math.max(size.width - 16, 24.0);
+    final name = layoutChild(nameId, BoxConstraints(maxWidth: loose));
+    final caption = layoutChild(captionId, BoxConstraints(maxWidth: loose));
+    positionChild(
+      nameId,
+      Offset((size.width - name.width) / 2, (size.height - name.height) / 2),
+    );
+    positionChild(
+      captionId,
+      Offset(
+        (size.width - caption.width) / 2,
+        (size.height + name.height) / 2 + gap,
+      ),
+    );
+  }
+
+  @override
+  bool shouldRelayout(covariant _NameCenteredDelegate oldDelegate) => false;
+}
+
+class _RingSlot {
+  const _RingSlot(this.child, this.gap);
+
+  final Widget child;
+  final double gap;
+}
+
+List<_RingSlot> _dialSlots({
+  required List<_DialLine> lines,
+  required double ring,
+  required bool showClock,
+  required Widget? clock,
+}) {
+  final List<_RingSlot> slots = <_RingSlot>[];
+  final List<double> heights = <double>[];
+  var carried = 0.0;
+  void keep(Widget child, double gap, double height) {
+    slots.add(_RingSlot(child, gap));
+    heights.add(height);
+  }
+
+  for (var index = 0; index < lines.length; index++) {
+    if (!lines[index].above) {
+      continue;
+    }
+    keep(
+      _dialLineFace(lines[index], ring, title: !showClock && index == 0),
+      carried,
+      _dialLineHeight(lines[index]),
+    );
+    carried = lines[index].large ? 8 : 2;
+  }
+  if (clock != null) {
+    keep(clock, carried, 88);
+    carried = 0;
+  }
+  for (var index = 0; index < lines.length; index++) {
+    if (lines[index].above) {
+      continue;
+    }
+    final double own = showClock || index > 0
+        ? (lines[index].large ? 8 : 2)
+        : 0;
+    keep(
+      const SizedBox.shrink(),
+      math.max(own, carried),
+      _dialLineHeight(lines[index]),
+    );
+    carried = 0;
+  }
+  var total = 0.0;
+  for (var index = 0; index < slots.length; index++) {
+    total += slots[index].gap + heights[index];
+  }
+  var top = (ring - total) / 2;
+  final List<double> orbits = <double>[];
+  for (var index = 0; index < slots.length; index++) {
+    top += slots[index].gap;
+    orbits.add(top + heights[index] / 2 - ring / 2);
+    top += heights[index];
+  }
+  final List<_RingSlot> placed = <_RingSlot>[];
+  var slot = 0;
+  carried = 0;
+  for (var index = 0; index < lines.length; index++) {
+    if (!lines[index].above) {
+      continue;
+    }
+    placed.add(
+      _RingSlot(
+        _dialLineFace(
+          lines[index],
+          ring,
+          title: !showClock && index == 0,
+          circleCenter: orbits[slot],
+        ),
+        slots[slot].gap,
+      ),
+    );
+    slot += 1;
+  }
+  if (clock != null) {
+    placed.add(_RingSlot(clock, slots[slot].gap));
+    slot += 1;
+  }
+  for (var index = 0; index < lines.length; index++) {
+    if (lines[index].above) {
+      continue;
+    }
+    placed.add(
+      _RingSlot(
+        _dialLineFace(
+          lines[index],
+          ring,
+          title: !showClock && index == 0,
+          lowerHalf: showClock,
+          circleCenter: orbits[slot],
+        ),
+        slots[slot].gap,
+      ),
+    );
+    slot += 1;
+  }
+  return placed;
+}
+
+double _dialLineHeight(_DialLine line) {
+  if (line.child != null) {
+    return 34;
+  }
+  final double font = line.fontSize ?? 30;
+  final double lineHeight = font + 4;
+  final int lines = line.text.contains('\n') ? 2 : 1;
+  return lineHeight * lines;
+}
+
+class _RingColumn extends StatelessWidget {
+  const _RingColumn({required this.slots});
+
+  final List<_RingSlot> slots;
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomMultiChildLayout(
+      delegate: _RingColumnDelegate(<double>[
+        for (final _RingSlot slot in slots) slot.gap,
+      ]),
+      children: <Widget>[
+        for (var index = 0; index < slots.length; index++)
+          LayoutId(id: index, child: slots[index].child),
+      ],
+    );
+  }
+}
+
+class _RingColumnDelegate extends MultiChildLayoutDelegate {
+  _RingColumnDelegate(this.gaps);
+
+  final List<double> gaps;
+
+  @override
+  Size getSize(BoxConstraints constraints) => constraints.biggest;
+
+  @override
+  void performLayout(Size size) {
+    final double loose = math.max(size.width - 16, 24);
+    final List<Size> sizes = <Size>[];
+    for (var index = 0; index < gaps.length; index++) {
+      sizes.add(layoutChild(index, BoxConstraints(maxWidth: loose)));
+    }
+    var total = 0.0;
+    for (var index = 0; index < sizes.length; index++) {
+      total += gaps[index] + sizes[index].height;
+    }
+    var top = (size.height - total) / 2;
+    for (var index = 0; index < gaps.length; index++) {
+      top += gaps[index];
+      positionChild(index, Offset((size.width - sizes[index].width) / 2, top));
+      top += sizes[index].height;
+    }
+  }
+
+  @override
+  bool shouldRelayout(covariant _RingColumnDelegate oldDelegate) {
+    if (oldDelegate.gaps.length != gaps.length) {
+      return true;
+    }
+    for (var index = 0; index < gaps.length; index++) {
+      if (oldDelegate.gaps[index] != gaps[index]) {
+        return true;
+      }
+    }
+    return false;
+  }
+}
+
+Widget _dialLineFace(
+  _DialLine line,
+  double ring, {
+  required bool title,
+  bool lowerHalf = false,
+  double? circleCenter,
+}) {
+  if (line.above) {
+    return Text(
+      line.text,
+      maxLines: 1,
+      softWrap: false,
+      textAlign: TextAlign.center,
+      style: _nextLiftStyle(line.color),
+    );
+  }
+  if (line.child != null) {
+    return _InsideRingChild(ring: ring, child: line.child!);
+  }
+  if (line.large) {
+    return _InsideRingText(
+      text: line.text,
+      style: _nextLiftStyle(line.color, size: line.fontSize ?? 30),
+      ring: ring,
+      wide: line.wide || lowerHalf,
+      lowerHalf: lowerHalf,
+      circleCenter: circleCenter,
+    );
+  }
+  return FittedBox(
+    fit: BoxFit.scaleDown,
+    child: Text(
+      line.text,
+      maxLines: 1,
+      style: title ? _dialTitleStyle(line.color) : _dialLineStyle(line.color),
+    ),
+  );
 }
 
 class _PhaseDial extends StatefulWidget {
@@ -718,6 +1030,7 @@ class _PhaseDial extends StatefulWidget {
     required this.color,
     required this.lines,
     required this.running,
+    this.idlePrompt = false,
     required this.idleLabel,
     required this.onStartOrPause,
     required this.onReset,
@@ -735,6 +1048,10 @@ class _PhaseDial extends StatefulWidget {
   final Color color;
   final List<_DialLine> lines;
   final bool running;
+
+  /// The interval has not started. The dial offers a tap instead of the
+  /// first window, which has not begun.
+  final bool idlePrompt;
   final String idleLabel;
   final VoidCallback onStartOrPause;
   final VoidCallback onReset;
@@ -805,6 +1122,7 @@ class _PhaseDialState extends State<_PhaseDial>
     final palette = AppPalette.of(context);
     final night = palette.brightness == Brightness.dark;
     final timeColor = night ? const Color(0xFFFFFFFF) : palette.onSurface;
+    final awaitingStart = widget.idlePrompt;
     final primaryInk = widget.color == palette.rest
         ? palette.onRest
         : (night ? const Color(0xFF020617) : palette.onAmber);
@@ -815,6 +1133,16 @@ class _PhaseDialState extends State<_PhaseDial>
           constraints.maxWidth,
         );
         final side = (constraints.maxWidth - size) / 2;
+        final StandardMove? athlete = widget.athlete;
+        final bool clip = athlete != null && exercisePlaysClip(athlete);
+        final double figureHeight = clip ? size / 2 : (side - 4) * 132 / 120;
+        final double figureWidth = clip
+            ? math.max(side - 4, figureHeight * ChromaKeyVideo.frameAspect)
+            : side - 4;
+        final strengthNameCentered =
+            !widget.showClock &&
+            widget.lines.length >= 2 &&
+            widget.lines.every((_DialLine line) => !line.above);
         final ring = SizedBox(
           width: size,
           height: size,
@@ -832,66 +1160,59 @@ class _PhaseDialState extends State<_PhaseDial>
                   child: const SizedBox.expand(),
                 ),
               ),
-              Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: widget.lines.any((_DialLine line) => line.large)
-                      ? 16
-                      : 36,
-                ),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: SizedBox(
-                    width:
-                        size -
-                        (widget.lines.any((_DialLine line) => line.large)
-                            ? 32
-                            : 72),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
+              strengthNameCentered
+                  ? CustomMultiChildLayout(
+                      delegate: _NameCenteredDelegate(),
                       children: <Widget>[
-                        if (widget.showClock)
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              _minuteClock(timer.shown(DateTime.now())),
-                              style: _timeStyle.copyWith(color: timeColor),
-                            ),
+                        LayoutId(
+                          id: _NameCenteredDelegate.nameId,
+                          child: _dialLineFace(
+                            widget.lines.first,
+                            size,
+                            title: true,
+                            circleCenter: 0,
                           ),
-                        for (
-                          var index = 0;
-                          index < widget.lines.length;
-                          index++
-                        ) ...<Widget>[
-                          if (widget.showClock || index > 0)
-                            SizedBox(height: widget.lines[index].large ? 8 : 2),
-                          if (widget.lines[index].child != null)
-                            _InsideRingChild(
-                              ring: size,
-                              child: widget.lines[index].child!,
-                            )
-                          else if (widget.lines[index].large)
-                            _InsideRingText(
-                              text: widget.lines[index].text,
-                              style: _nextLiftStyle(widget.lines[index].color),
-                              ring: size,
-                            )
-                          else
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text(
-                                widget.lines[index].text,
-                                maxLines: 1,
-                                style: !widget.showClock && index == 0
-                                    ? _dialTitleStyle(widget.lines[index].color)
-                                    : _dialLineStyle(widget.lines[index].color),
-                              ),
-                            ),
-                        ],
+                        ),
+                        LayoutId(
+                          id: _NameCenteredDelegate.captionId,
+                          child: _dialLineFace(
+                            widget.lines[1],
+                            size,
+                            title: false,
+                          ),
+                        ),
                       ],
+                    )
+                  : awaitingStart
+                  ? GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: widget.onStartOrPause,
+                      child: Center(
+                        child: _InsideRingText(
+                          text: context.l10n.tapToStart.toUpperCase(),
+                          style: _nextLiftStyle(timeColor),
+                          ring: size,
+                          wide: true,
+                          circleCenter: 0,
+                        ),
+                      ),
+                    )
+                  : _RingColumn(
+                      slots: _dialSlots(
+                        lines: widget.lines,
+                        ring: size,
+                        showClock: widget.showClock,
+                        clock: widget.showClock
+                            ? FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  _minuteClock(timer.shown(DateTime.now())),
+                                  style: _timeStyle.copyWith(color: timeColor),
+                                ),
+                              )
+                            : null,
+                      ),
                     ),
-                  ),
-                ),
-              ),
             ],
           ),
         );
@@ -924,19 +1245,19 @@ class _PhaseDialState extends State<_PhaseDial>
                         child: widget.mark,
                       ),
                     ),
-                  if (widget.athlete != null && side > 8)
+                  if (widget.athlete != null && (clip || side > 8))
                     Positioned(
                       left: 0,
                       bottom: 4,
-                      width: side,
+                      width: clip ? math.max(side, figureWidth) : side,
                       child: Align(
                         alignment: Alignment.bottomRight,
                         child: ExerciseFigure(
                           key: ValueKey<StandardMove>(widget.athlete!),
                           color: widget.athleteColor ?? widget.color,
                           moves: <StandardMove>[widget.athlete!],
-                          width: side - 4,
-                          height: (side - 4) * 132 / 120,
+                          width: figureWidth,
+                          height: figureHeight,
                         ),
                       ),
                     ),
@@ -1534,11 +1855,11 @@ TextStyle _dialLineStyle(Color color) {
   );
 }
 
-TextStyle _nextLiftStyle(Color color) {
+TextStyle _nextLiftStyle(Color color, {double size = 30}) {
   return TextStyle(
     fontFamily: AppFonts.display,
-    fontSize: 30,
-    height: 34 / 30,
+    fontSize: size,
+    height: (size + 4) / size,
     fontWeight: FontWeight.w700,
     letterSpacing: 1.1,
     fontVariations: const <FontVariation>[FontVariation('wght', 700)],
@@ -1655,60 +1976,253 @@ class _InsideRingChild extends StatelessWidget {
   }
 }
 
-/// A large dial label. It stays one line while it fits the circle, and wraps
-/// once a line would meet the ring.
+/// A large dial label. It stays on at most two lines in every language, and
+/// shrinks when a line would otherwise break again.
 class _InsideRingText extends StatelessWidget {
   const _InsideRingText({
     required this.text,
     required this.style,
     required this.ring,
+    this.wide = false,
+    this.lowerHalf = false,
+    this.circleCenter,
   });
 
   final String text;
   final TextStyle style;
   final double ring;
+  final bool wide;
+
+  /// The label sits under the clock, where the circle gets narrower.
+  final bool lowerHalf;
+
+  /// Distance from the ring center to this label's center. When set, the
+  /// label keeps the default size and shrinks only to stay inside the circle.
+  final double? circleCenter;
 
   @override
   Widget build(BuildContext context) {
     final limit = _ringChord(ring);
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
-        final room = math.min(limit, constraints.maxWidth);
-        final direction = Directionality.of(context);
-        final full = TextPainter(
-          text: TextSpan(text: text, style: style),
-          textDirection: direction,
-          maxLines: 1,
-        )..layout();
-        var longest = 0.0;
-        for (final word in text.split(RegExp(r'[\s\n]+'))) {
-          if (word.isEmpty) {
-            continue;
-          }
-          final painter = TextPainter(
-            text: TextSpan(text: word, style: style),
-            textDirection: direction,
-            maxLines: 1,
-          )..layout();
-          longest = math.max(longest, painter.width);
-          painter.dispose();
+        var available = wide
+            ? constraints.maxWidth
+            : math.min(limit, constraints.maxWidth);
+        if (!available.isFinite || available <= 0) {
+          available = 160;
         }
-        final fits = !text.contains('\n') && full.width <= room;
-        full.dispose();
-        final wrapWidth = fits ? room : math.max(longest, room);
+        final direction = Directionality.of(context);
+        final bool oneWord = !text.contains(RegExp(r'\s'));
+        var shown = text;
+        if (lowerHalf && text.contains('\n')) {
+          final String balanced = _longerLineFirst(text, style, direction);
+          if (_widthForTwoLines(balanced, style, direction, available) <
+              _widthForTwoLines(text, style, direction, available)) {
+            shown = balanced;
+          }
+        }
+        final double natural = _widthForTwoLines(
+          shown,
+          style,
+          direction,
+          available,
+        );
+        var room = available;
+        final double? orbit = circleCenter;
+        if (orbit != null) {
+          final double lineHeight =
+              (style.fontSize ?? 30) * (style.height ?? 1);
+          final int lineCount = shown.split('\n').length.clamp(1, 2);
+          final double scale = _scaleInsideCircle(
+            radius: ring / 2 - 8,
+            centerOffset: orbit,
+            width: natural,
+            height: lineHeight * lineCount,
+          );
+          room = natural * scale;
+        }
+        final double box = natural > room ? room : natural;
         return SizedBox(
-          width: room,
+          width: math.max(box, 1),
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: SizedBox(
-              width: wrapWidth,
-              child: Text(text, textAlign: TextAlign.center, style: style),
+              width: math.max(natural, 1),
+              child: Text(
+                shown,
+                textAlign: TextAlign.center,
+                maxLines: oneWord ? 1 : 2,
+                softWrap: !oneWord,
+                style: style,
+              ),
             ),
           ),
         );
       },
     );
   }
+}
+
+/// Breaks [text] into two lines without changing the word order.
+///
+/// The first line keeps taking the next word until it is at least as wide as
+/// what remains. That leaves the shorter tail on the second line, where the
+/// circle is narrower. "DIPY SO ZÁŤAŽOU" becomes "DIPY SO" / "ZÁŤAŽOU".
+String _longerLineFirst(String text, TextStyle style, TextDirection direction) {
+  final List<String> words = text
+      .split(RegExp(r'\s+'))
+      .where((String word) => word.isNotEmpty)
+      .toList();
+  if (words.length < 2) {
+    return text;
+  }
+  double widthOf(String value) {
+    final painter = TextPainter(
+      text: TextSpan(text: value, style: style),
+      textDirection: direction,
+      maxLines: 1,
+    )..layout();
+    final double width = painter.width;
+    painter.dispose();
+    return width;
+  }
+
+  var split = words.length - 1;
+  for (var count = 1; count < words.length; count++) {
+    final double head = widthOf(words.take(count).join(' '));
+    final double tail = widthOf(words.skip(count).join(' '));
+    if (head >= tail) {
+      split = count;
+      break;
+    }
+  }
+  return '${words.take(split).join(' ')}\n${words.skip(split).join(' ')}';
+}
+
+/// Width of [text] at the default size. A single line that does not fit [room]
+/// wraps onto two lines when that still fits; otherwise the result is wider
+/// than [room] and the label scales down.
+double _widthForTwoLines(
+  String text,
+  TextStyle style,
+  TextDirection direction,
+  double room,
+) {
+  double measure(String value) {
+    final painter = TextPainter(
+      text: TextSpan(text: value, style: style),
+      textDirection: direction,
+      maxLines: 1,
+    )..layout();
+    final double width = painter.width;
+    painter.dispose();
+    return width;
+  }
+
+  bool overflows(double width) {
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textAlign: TextAlign.center,
+      textDirection: direction,
+      maxLines: 2,
+    )..layout(maxWidth: width);
+    final overflow = painter.didExceedMaxLines;
+    painter.dispose();
+    return overflow;
+  }
+
+  final List<String> words = text
+      .split(RegExp(r'\s+'))
+      .where((String word) => word.isNotEmpty)
+      .toList();
+  if (words.length <= 1) {
+    return math.max(measure(text.replaceAll('\n', '')), 1);
+  }
+  final List<String> parts = text.split('\n');
+  if (parts.length >= 2) {
+    var widest = 0.0;
+    for (final String part in parts) {
+      widest = math.max(widest, measure(part));
+    }
+    return math.max(widest, 1);
+  }
+  final double oneLine = measure(text);
+  if (oneLine <= room) {
+    return math.max(oneLine, 1);
+  }
+  var low = room;
+  var high = math.max(oneLine, room);
+  if (!overflows(high)) {
+    for (var step = 0; step < 12; step++) {
+      final double mid = (low + high) / 2;
+      if (overflows(mid)) {
+        low = mid;
+      } else {
+        high = mid;
+      }
+    }
+  }
+  return math.max(high, 1);
+}
+
+/// Largest scale at which a label of [width] by [height], centered [centerOffset]
+/// below the ring center, stays inside the circle.
+double _scaleInsideCircle({
+  required double radius,
+  required double centerOffset,
+  required double width,
+  required double height,
+}) {
+  double widthAt(double dy) {
+    final double distance = dy.abs();
+    if (distance >= radius) {
+      return 0;
+    }
+    return 2 * math.sqrt(radius * radius - distance * distance);
+  }
+
+  bool fits(double scale) {
+    final double boxWidth = width * scale + 10;
+    final double boxHeight = height * scale;
+    final double top = centerOffset - boxHeight / 2;
+    final double bottom = centerOffset + boxHeight / 2;
+    return boxWidth <= widthAt(top) && boxWidth <= widthAt(bottom);
+  }
+
+  if (fits(1)) {
+    return 1;
+  }
+  var low = 0.35;
+  var high = 1.0;
+  for (var step = 0; step < 14; step++) {
+    final double mid = (low + high) / 2;
+    if (fits(mid)) {
+      low = mid;
+    } else {
+      high = mid;
+    }
+  }
+  return low;
+}
+
+/// Full width of the circle at the top and bottom of a label whose center is
+/// [centerOffset] below the ring center.
+double _circleChord(double radius, double centerOffset, double height) {
+  double half(double dy) {
+    final double distance = dy.abs();
+    if (distance >= radius) {
+      return 4;
+    }
+    return math.sqrt(radius * radius - distance * distance);
+  }
+
+  final double top = centerOffset - height / 2;
+  final double bottom = centerOffset + height / 2;
+  final double inset = math.min(
+    half(top),
+    math.min(half(centerOffset), half(bottom)),
+  );
+  return math.max(24, inset * 2 - 4);
 }
 
 /// Width inside the ring where the name sits, under the clock.

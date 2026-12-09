@@ -10,11 +10,61 @@ import 'package:fitness_challenge/features/training_session/domain/strength_plan
 import 'package:fitness_challenge/features/training_session/presentation/widgets/emom_session_view.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 void main() {
+  testWidgets('a sprint that has not started asks for a tap inside the dial', (
+    WidgetTester tester,
+  ) async {
+    var started = 0;
+    await tester.pumpWidget(
+      _host(
+        kind: TrainingKind.cardio,
+        onStartOrPause: () => started += 1,
+        timer: const AdvancedTimer(
+          mode: AdvancedTimerMode.interval,
+          work: Duration(seconds: 10),
+          rest: Duration(seconds: 50),
+          rounds: 2,
+          sprintCues: true,
+        ),
+      ),
+    );
+
+    expect(find.text('ŤUKNI PRE ŠTART'), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.text('ŤUKNI PRE ŠTART')).style?.fontSize,
+      30,
+    );
+    expect(find.text('0:10'), findsNothing);
+    expect(find.text('ŠPRINT'), findsNothing);
+
+    await tester.tap(find.text('ŤUKNI PRE ŠTART'));
+    await tester.pump();
+    expect(started, 1);
+
+    await tester.pumpWidget(
+      _host(
+        kind: TrainingKind.cardio,
+        timer: const AdvancedTimer(
+          mode: AdvancedTimerMode.interval,
+          work: Duration(seconds: 10),
+          rest: Duration(seconds: 50),
+          rounds: 2,
+          segment: TimerSegment.work,
+          held: Duration(seconds: 10),
+          sprintCues: true,
+        ),
+      ),
+    );
+    expect(find.text('0:10'), findsOneWidget);
+    expect(find.text('ŠPRINT'), findsOneWidget);
+    expect(find.text('ŤUKNI PRE ŠTART'), findsNothing);
+  });
+
   testWidgets('the work minute shows the amber dial and the heart chart', (
     WidgetTester tester,
   ) async {
@@ -43,7 +93,8 @@ void main() {
     expect(find.text('17 / 40'), findsOneWidget);
     final exercise = tester.widget<Text>(find.textContaining('CVIK 2 Z 4'));
     final minute = tester.widget<Text>(find.text('7 / 10'));
-    expect(minute.style?.fontSize, exercise.style?.fontSize);
+    expect(exercise.style?.fontSize, 44);
+    expect(minute.style?.fontSize, 30);
     expect(find.text('PRACOVNÝ INTERVAL · MAXIMÁLNE ÚSILIE'), findsNothing);
     expect(find.text('FÁZA ODPOČINOK'), findsNothing);
     expect(find.text('AKTUÁLNY TEP'), findsNothing);
@@ -97,7 +148,7 @@ void main() {
     expect(find.text('10 / 60'), findsNothing);
     final exercise = tester.widget<Text>(find.textContaining('CVIK 1 Z 6'));
     final minute = tester.widget<Text>(find.text('1 / 10'));
-    expect(minute.style?.fontSize, exercise.style?.fontSize);
+    expect(exercise.style?.fontSize, 44);
     expect(minute.style?.fontSize, 30);
   });
 
@@ -216,7 +267,7 @@ void main() {
     expect(find.text('ZHYBY NADHMATOM'), findsOneWidget);
     expect(
       tester.widget<Text>(find.text('ZHYBY NADHMATOM')).style?.fontSize,
-      30,
+      44,
     );
     expect(find.text('ŠPRINT'), findsNothing);
     expect(find.text('KOLO 1 Z 6'), findsNothing);
@@ -260,6 +311,21 @@ void main() {
     );
 
     expect(find.text('ODDYCH'), findsOneWidget);
+    expect(find.text('DIPY'), findsOneWidget);
+    final double restTop = tester.getCenter(find.text('ODDYCH')).dy;
+    final double clockTop = tester.getCenter(find.text('0:03')).dy;
+    final double exerciseTop = tester.getCenter(find.text('DIPY')).dy;
+    expect(restTop, lessThan(clockTop));
+    expect(exerciseTop, greaterThan(clockTop));
+    expect(
+      tester.widget<Text>(find.text('DIPY')).style?.color,
+      const Color(0xFFFFFFFF),
+    );
+    final ExerciseFigure figure = tester.widget<ExerciseFigure>(
+      find.byType(ExerciseFigure),
+    );
+    expect(figure.moves, <StandardMove>[StandardMove.goldDips]);
+    expect(figure.color, const Color(0xFF818CF8));
     expect(find.text('ODDYCH (REST)'), findsNothing);
     expect(find.text('PAUZA PO CVIKU 2'), findsNothing);
     expect(find.text('PRIPRAV SA NA CVIK 3'), findsNothing);
@@ -324,16 +390,16 @@ void main() {
     );
     expect(painted.left, greaterThan(ringRect.left + 10));
     expect(painted.right, lessThan(ringRect.right - 10));
-    final style = tester.widget<Text>(name).style!;
-    final natural = TextPainter(
-      text: TextSpan(text: 'SED-ĽAH SO ZÁŤAŽOU', style: style),
-      textDirection: TextDirection.ltr,
-      maxLines: 1,
-    )..layout();
-    if (natural.width > painted.width + 1) {
-      expect(painted.height, greaterThan((style.fontSize ?? 30) * 1.5));
-    }
-    natural.dispose();
+    const silverName = 'SED-ĽAH SO ZÁŤAŽOU';
+    final paragraph = tester.renderObject<RenderParagraph>(name);
+    expect(
+      paragraph
+          .getBoxesForSelection(
+            const TextSelection(baseOffset: 0, extentOffset: silverName.length),
+          )
+          .length,
+      lessThanOrEqualTo(2),
+    );
   });
 
   testWidgets('light cardio shows the chosen time beside the ring', (
@@ -425,11 +491,53 @@ void main() {
       ),
     );
 
-    expect(find.text('DIPY\nSO ZÁŤAŽOU'), findsOneWidget);
+    expect(find.text('DIPY SO\nZÁŤAŽOU'), findsOneWidget);
+    expect(find.text('DIPY\nSO ZÁŤAŽOU'), findsNothing);
+    expect(find.text('ODDYCH'), findsOneWidget);
+    expect(tester.widget<Text>(find.text('ODDYCH')).style?.fontSize, 30);
     expect(find.textContaining('ZHYBY'), findsNothing);
     expect(find.textContaining('→'), findsNothing);
-    final label = tester.widget<Text>(find.text('DIPY\nSO ZÁŤAŽOU'));
-    expect(label.style?.fontSize, 30);
+    final Text label = tester.widget<Text>(find.text('DIPY SO\nZÁŤAŽOU'));
+    expect(label.style?.fontSize, 44);
+    expect(label.style?.color, const Color(0xFFFFFFFF));
+    expect(
+      tester.getCenter(find.text('ODDYCH')).dy,
+      lessThan(tester.getCenter(find.text('2:47')).dy),
+    );
+    expect(
+      tester.getCenter(find.text('DIPY SO\nZÁŤAŽOU')).dy,
+      greaterThan(tester.getCenter(find.text('2:47')).dy),
+    );
+    final RenderBox nameBox = tester.renderObject<RenderBox>(
+      find.text('DIPY SO\nZÁŤAŽOU'),
+    );
+    final Rect painted = MatrixUtils.transformRect(
+      nameBox.getTransformTo(null),
+      Offset.zero & nameBox.size,
+    );
+    RenderBox? ring;
+    for (final element in find.byType(CustomPaint).evaluate()) {
+      final paint = element.renderObject! as RenderBox;
+      final side = paint.size.shortestSide;
+      if ((paint.size.width - paint.size.height).abs() < 1 &&
+          side > 80 &&
+          side < 500) {
+        ring = paint;
+        break;
+      }
+    }
+    expect(ring, isNotNull);
+    final Rect ringRect = MatrixUtils.transformRect(
+      ring!.getTransformTo(null),
+      Offset.zero & ring.size,
+    );
+    expect(painted.left, greaterThan(ringRect.left + 8));
+    expect(painted.right, lessThan(ringRect.right - 8));
+    expect(painted.bottom, lessThan(ringRect.bottom - 4));
+    expect(
+      tester.widget<ExerciseFigure>(find.byType(ExerciseFigure)).color,
+      const Color(0xFF818CF8),
+    );
     expect(
       tester.widget<ExerciseFigure>(find.byType(ExerciseFigure)).moves,
       <StandardMove>[StandardMove.strengthDip],
@@ -479,8 +587,55 @@ void main() {
 
     final lift = tester.widget<Text>(find.text('DIPY\nSO ZÁŤAŽOU'));
     final set = tester.widget<Text>(find.text('SÉRIA 4 / 4'));
-    expect(lift.style?.fontSize, 30);
-    expect(set.style?.fontSize, restLabel.style?.fontSize);
+    expect(lift.style?.fontSize, 44);
+    expect(lift.style?.color, const Color(0xFFFFFFFF));
+    expect(set.style?.fontSize, 30);
+    final liftCenter = tester.getCenter(find.text('DIPY\nSO ZÁŤAŽOU'));
+    final setCenter = tester.getCenter(find.text('SÉRIA 4 / 4'));
+    expect(setCenter.dy, greaterThan(liftCenter.dy));
+    RenderBox? ring;
+    for (final element in find.byType(CustomPaint).evaluate()) {
+      final paint = element.renderObject! as RenderBox;
+      final side = paint.size.shortestSide;
+      if ((paint.size.width - paint.size.height).abs() < 1 &&
+          side > 80 &&
+          side < 500) {
+        ring = paint;
+        break;
+      }
+    }
+    expect(ring, isNotNull);
+    final ringCenter = MatrixUtils.transformRect(
+      ring!.getTransformTo(null),
+      Offset.zero & ring.size,
+    ).center;
+    expect((liftCenter.dy - ringCenter.dy).abs(), lessThan(12));
+
+    await tester.pumpWidget(
+      _host(
+        kind: TrainingKind.strength,
+        strengthPlan: StrengthPlan.standard(),
+        timer: const AdvancedTimer(
+          mode: AdvancedTimerMode.strength,
+          exerciseCount: 3,
+          rounds: 4,
+          exercise: 1,
+          round: 1,
+          segment: TimerSegment.work,
+          running: true,
+        ),
+      ),
+    );
+    const chinText = 'ZHYBY\nSO ZÁŤAŽOU';
+    final chin = tester.renderObject<RenderParagraph>(find.text(chinText));
+    expect(
+      chin
+          .getBoxesForSelection(
+            const TextSelection(baseOffset: 0, extentOffset: chinText.length),
+          )
+          .length,
+      2,
+    );
   });
 
   testWidgets('the corner steps up when the rest between sets ends', (
@@ -548,6 +703,18 @@ void main() {
     );
 
     expect(find.text('VYCHLADNUTIE'), findsOneWidget);
+    expect(
+      tester
+          .renderObject<RenderParagraph>(find.text('VYCHLADNUTIE'))
+          .getBoxesForSelection(
+            const TextSelection(
+              baseOffset: 0,
+              extentOffset: 'VYCHLADNUTIE'.length,
+            ),
+          )
+          .length,
+      1,
+    );
     expect(find.text('1:00'), findsOneWidget);
     expect(find.textContaining('→'), findsNothing);
     expect(find.text('PRESKOČIŤ ODDYCH'), findsNothing);
@@ -560,6 +727,7 @@ Widget _host({
   StrengthPlan? strengthPlan,
   Duration? target,
   VoidCallback? onSkipRest,
+  VoidCallback? onStartOrPause,
 }) {
   return ProviderScope(
     child: MaterialApp(
@@ -581,7 +749,7 @@ Widget _host({
             strengthPlan: strengthPlan,
             target: target,
             heart: const HeartRateMonitorReady(),
-            onStartOrPause: () {},
+            onStartOrPause: onStartOrPause ?? () {},
             onReset: () {},
             onSkipRest: onSkipRest,
             chartFrom: DateTime(2026, 11, 29, 12),

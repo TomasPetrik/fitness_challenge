@@ -87,6 +87,10 @@ flutter:
     - assets/cues/
     - assets/speed_fit/
     - assets/welcome/intro.mp4
+    - assets/exercises/
+
+  shaders:
+    - shaders/chroma_key.frag
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

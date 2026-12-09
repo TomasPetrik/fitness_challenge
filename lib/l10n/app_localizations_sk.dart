@@ -440,6 +440,9 @@ class AppLocalizationsSk extends AppLocalizations {
   String get start => 'Štart';
 
   @override
+  String get tapToStart => 'Ťukni pre štart';
+
+  @override
   String get reset => 'Reset';
 
   @override
