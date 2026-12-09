@@ -295,7 +295,6 @@ func purgeDeviceTx(ctx context.Context, tx *sql.Tx, id string) error {
 	}
 	for _, query := range []string{
 		`DELETE FROM trainings WHERE device_id = ?`,
-		`DELETE FROM device_profiles WHERE device_id = ?`,
 		`DELETE FROM device_settings WHERE device_id = ?`,
 		`DELETE FROM device_training_plans WHERE device_id = ?`,
 		`DELETE FROM devices WHERE id = ?`,

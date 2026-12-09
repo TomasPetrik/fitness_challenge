@@ -84,7 +84,7 @@
         <div><dt>Trainings</dt><dd>{{.Selected.Trainings}}</dd></div>
         <div><dt>Last seen</dt><dd>{{.Selected.LastSeen}}</dd></div>
         <div><dt>Registered</dt><dd>{{.Selected.Created}}</dd></div>
-        <div class="wide"><dt>Account</dt><dd>{{if .Selected.AccountID}}<a href="/admin/accounts/{{.Selected.AccountID}}">{{.Selected.AccountID}}</a>{{else}}No account yet{{end}}</dd></div>
+        <div class="wide"><dt>Account</dt><dd>{{with .Account}}{{if .ID}}<a href="/admin/users/{{.ID}}">{{.Email}}</a>{{else}}No account yet{{end}}{{else}}No account yet{{end}}</dd></div>
       </dl>
     </div>
     <div class="card compact">
@@ -100,7 +100,7 @@
   </div>
   <div class="pair">
     <div class="card compact">
-      <h2>Onboarding</h2>
+      <h2>Account onboarding</h2>
       {{if .Onboarding.Saved}}
       <dl class="facts">
         <div><dt>Age</dt><dd>{{.Onboarding.Age}}</dd></div>
@@ -110,7 +110,7 @@
         <div class="wide"><dt>Standards</dt><dd>{{.Onboarding.Standards}}</dd></div>
       </dl>
       {{else}}
-      <p class="muted">This device has not saved onboarding.</p>
+      <p class="muted">This phone is not signed in. Onboarding belongs to the account, not to the phone.</p>
       {{end}}
     </div>
     <div class="card compact">

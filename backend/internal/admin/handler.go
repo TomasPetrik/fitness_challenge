@@ -178,6 +178,7 @@ func (h *Handler) renderDevice(w http.ResponseWriter, r *http.Request, id, train
 	data := map[string]any{
 		"Devices": list, "SelectedID": id,
 		"Selected": pane["Selected"], "Onboarding": pane["Onboarding"],
+		"Account":  pane["Account"],
 		"Settings": pane["Settings"], "Trainings": pane["Trainings"],
 		"AccessNow": pane["AccessNow"], "GlobalMode": h.globalMode(),
 		"CSRF": csrfFrom(r), "AccessNext": "/admin/devices/" + id,
@@ -289,6 +290,10 @@ func (h *Handler) devicePaneData(ctx context.Context, deviceID, trainingBase, tr
 	if err != nil {
 		return nil, err
 	}
+	account, err := h.deviceAccount(ctx, deviceID)
+	if err != nil {
+		return nil, err
+	}
 	stored, saved, err := (&devicestate.Service{DB: h.DB}).LoadSettings(ctx, deviceID)
 	if err != nil {
 		return nil, err
@@ -302,13 +307,34 @@ func (h *Handler) devicePaneData(ctx context.Context, deviceID, trainingBase, tr
 		return nil, err
 	}
 	return map[string]any{
-		"Selected": device, "Onboarding": profile, "Settings": settingsFrom(stored, saved),
+		"Selected": device, "Onboarding": profile, "Account": account, "Settings": settingsFrom(stored, saved),
 		"Trainings":  markTrainings(trainings, trainingBase, trainingID),
 		"Narrow":     trainingID != "",
 		"AccessNow":  accessViewFrom(accesspreview.PictureOf(device.AccessMode, accountMode, h.globalMode(), entitled)),
 		"GlobalMode": h.globalMode(),
 		"CSRF":       csrf, "AccessNext": accessNext,
 	}, nil
+}
+
+type deviceAccount struct {
+	ID    string
+	Email string
+}
+
+func (h *Handler) deviceAccount(ctx context.Context, deviceID string) (deviceAccount, error) {
+	userID, ok, err := (&devicestate.Service{DB: h.DB}).SignedInUserID(ctx, deviceID)
+	if err != nil || !ok {
+		return deviceAccount{}, err
+	}
+	var email string
+	err = h.DB.QueryRowContext(ctx, `SELECT email FROM users WHERE id = ?`, userID).Scan(&email)
+	if errors.Is(err, sql.ErrNoRows) {
+		return deviceAccount{}, nil
+	}
+	if err != nil {
+		return deviceAccount{}, err
+	}
+	return deviceAccount{ID: userID, Email: email}, nil
 }
 
 func (h *Handler) globalMode() string {

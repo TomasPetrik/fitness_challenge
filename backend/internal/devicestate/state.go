@@ -8,7 +8,7 @@ import (
 	"fmt"
 )
 
-// Profile is the onboarding record for one device.
+// Profile is the onboarding record of one account.
 type Profile struct {
 	AgeYears   int
 	Sex        string
@@ -47,26 +47,16 @@ type Service struct {
 	DB *sql.DB
 }
 
+// LoadProfileSource returns the onboarding of the account this device is signed
+// in to. Onboarding belongs to the account only: a phone without an account
+// has none on the server, whatever it uploaded before. The source is `user`
+// or `none`.
 func (s *Service) LoadProfileSource(ctx context.Context, deviceID string) (Profile, string, error) {
-	var userID sql.NullString
-	err := s.DB.QueryRowContext(ctx, `SELECT user_id FROM devices WHERE id = ?`, deviceID).Scan(&userID)
-	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return Profile{}, "", err
-	}
-	if userID.Valid {
-		profile, ok, err := s.LoadUserProfile(ctx, userID.String)
-		if err != nil {
-			return Profile{}, "", err
-		}
-		if ok {
-			return profile, "user", nil
-		}
-	}
-	profile, ok, err := loadDeviceProfile(ctx, s.DB, deviceID)
+	profile, ok, err := s.LoadProfile(ctx, deviceID)
 	if err != nil || !ok {
 		return Profile{}, "none", err
 	}
-	return profile, "device", nil
+	return profile, "user", nil
 }
 
 // AllowUserOverwrite reports whether an upload may change the account profile.
@@ -103,25 +93,28 @@ func sameOptionalInt(left, right *int) bool {
 	return *left == *right
 }
 
+// SignedInUserID is the account this phone is signed in to right now.
+// A user id left on the device after sign-out does not count: onboarding
+// belongs to the account, and only a live session may read or write it.
+func (s *Service) SignedInUserID(ctx context.Context, deviceID string) (string, bool, error) {
+	return signedInUserID(ctx, s.DB, deviceID)
+}
+
 func (s *Service) LoadProfile(ctx context.Context, deviceID string) (Profile, bool, error) {
-	var userID sql.NullString
-	err := s.DB.QueryRowContext(ctx, `SELECT user_id FROM devices WHERE id = ?`, deviceID).Scan(&userID)
-	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+	userID, ok, err := s.SignedInUserID(ctx, deviceID)
+	if err != nil || !ok {
 		return Profile{}, false, err
 	}
-	if userID.Valid {
-		profile, ok, err := s.LoadUserProfile(ctx, userID.String)
-		if err != nil || ok {
-			return profile, ok, err
-		}
-	}
-	return loadDeviceProfile(ctx, s.DB, deviceID)
+	return s.LoadUserProfile(ctx, userID)
 }
 
 func (s *Service) LoadUserProfile(ctx context.Context, userID string) (Profile, bool, error) {
 	return loadUserProfile(ctx, s.DB, userID)
 }
 
+// SaveProfile stores onboarding on the account this device is signed in to.
+// A device without an account has nowhere to keep it, so the upload is
+// accepted and dropped: the phone keeps its own copy.
 func (s *Service) SaveProfile(ctx context.Context, deviceID string, profile Profile, replaceUser bool) error {
 	normalized, err := NormalizeProfile(profile)
 	if err != nil {
@@ -136,48 +129,18 @@ func (s *Service) SaveProfile(ctx context.Context, deviceID string, profile Prof
 		return err
 	}
 	defer func() { _ = tx.Rollback() }()
-	if err := upsertDeviceProfile(ctx, tx, deviceID, normalized, raw); err != nil {
+	userID, signedIn, err := signedInUserID(ctx, tx, deviceID)
+	if err != nil {
 		return err
 	}
-	var userID sql.NullString
-	err = tx.QueryRowContext(ctx, `SELECT user_id FROM devices WHERE id = ?`, deviceID).Scan(&userID)
-	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return err
-	}
-	if userID.Valid {
-		existing, exists, err := loadUserProfile(ctx, tx, userID.String)
+	if signedIn {
+		existing, exists, err := loadUserProfile(ctx, tx, userID)
 		if err != nil {
 			return err
 		}
 		if AllowUserOverwrite(exists, exists && sameProfile(existing, normalized), replaceUser) {
-			if err := upsertUserProfile(ctx, tx, userID.String, normalized, raw); err != nil {
+			if err := upsertUserProfile(ctx, tx, userID, normalized, raw); err != nil {
 				return err
-			}
-			rows, err := tx.QueryContext(ctx, `SELECT id FROM devices WHERE user_id = ?`, userID.String)
-			if err != nil {
-				return err
-			}
-			var ids []string
-			for rows.Next() {
-				var id string
-				if err := rows.Scan(&id); err != nil {
-					rows.Close()
-					return err
-				}
-				ids = append(ids, id)
-			}
-			if err := rows.Err(); err != nil {
-				rows.Close()
-				return err
-			}
-			rows.Close()
-			for _, id := range ids {
-				if id == deviceID {
-					continue
-				}
-				if err := upsertDeviceProfile(ctx, tx, id, normalized, raw); err != nil {
-					return err
-				}
 			}
 		}
 	}
@@ -188,10 +151,25 @@ type profileQuery interface {
 	QueryRowContext(context.Context, string, ...any) *sql.Row
 }
 
-func loadDeviceProfile(ctx context.Context, q profileQuery, deviceID string) (Profile, bool, error) {
-	return scanProfile(q.QueryRowContext(ctx, `
-		SELECT age_years, sex, standards, weight_kg, resting_bpm
-		FROM device_profiles WHERE device_id = ?`, deviceID))
+func signedInUserID(ctx context.Context, q profileQuery, deviceID string) (string, bool, error) {
+	var userID string
+	err := q.QueryRowContext(ctx, `
+		SELECT d.user_id
+		FROM devices d
+		JOIN user_sessions s
+			ON s.user_id = d.user_id
+			AND s.revoked_at IS NULL
+			AND s.expires_at > UTC_TIMESTAMP(6)
+			AND (s.device_id = d.id OR s.device_id = d.installation_id)
+		WHERE d.id = ?
+		LIMIT 1`, deviceID).Scan(&userID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", false, nil
+	}
+	if err != nil {
+		return "", false, err
+	}
+	return userID, true, nil
 }
 
 func loadUserProfile(ctx context.Context, q profileQuery, userID string) (Profile, bool, error) {
@@ -220,22 +198,6 @@ func scanProfile(row *sql.Row) (Profile, bool, error) {
 	profile.WeightKg = nullInt(weight)
 	profile.RestingBpm = nullInt(resting)
 	return profile, true, nil
-}
-
-func upsertDeviceProfile(ctx context.Context, tx *sql.Tx, deviceID string, profile Profile, raw []byte) error {
-	_, err := tx.ExecContext(ctx, `
-		INSERT INTO device_profiles (
-			device_id, age_years, sex, standards, weight_kg, resting_bpm
-		) VALUES (?, ?, ?, ?, ?, ?)
-		ON DUPLICATE KEY UPDATE
-			age_years = VALUES(age_years),
-			sex = VALUES(sex),
-			standards = VALUES(standards),
-			weight_kg = VALUES(weight_kg),
-			resting_bpm = VALUES(resting_bpm)`,
-		deviceID, profile.AgeYears, profile.Sex, raw,
-		nullableInt(profile.WeightKg), nullableInt(profile.RestingBpm))
-	return err
 }
 
 func upsertUserProfile(ctx context.Context, tx *sql.Tx, userID string, profile Profile, raw []byte) error {

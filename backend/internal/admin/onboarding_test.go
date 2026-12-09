@@ -62,7 +62,7 @@ func TestDevicePageShowsOnboarding(t *testing.T) {
 		t.Fatal(err)
 	}
 	body := page.String()
-	for _, text := range []string{"General info", "Device info", "Onboarding", "30", "Male", "80 kg", "Gold", "Environment", "dev", "Device ID", "install-1", "Settings", "Dark", "Metric", "Slovak", "Polar H10"} {
+	for _, text := range []string{"General info", "Device info", "Account onboarding", "30", "Male", "80 kg", "Gold", "Environment", "dev", "Device ID", "install-1", "Settings", "Dark", "Metric", "Slovak", "Polar H10"} {
 		if !strings.Contains(body, text) {
 			t.Fatalf("device page missing %q", text)
 		}

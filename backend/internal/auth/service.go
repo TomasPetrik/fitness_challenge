@@ -246,6 +246,9 @@ func (s *Service) ResetPassword(ctx context.Context, token, password string) err
 	if _, err := tx.ExecContext(ctx, `UPDATE user_sessions SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL`, now, userID); err != nil {
 		return err
 	}
+	if _, err := tx.ExecContext(ctx, `UPDATE devices SET user_id = NULL WHERE user_id = ?`, userID); err != nil {
+		return err
+	}
 	return tx.Commit()
 }
 
@@ -398,14 +401,31 @@ func (s *Service) Refresh(ctx context.Context, refreshToken, ip string) (Tokens,
 
 func (s *Service) Logout(ctx context.Context, userID, sessionID string) error {
 	now := s.now()
-	_, err := s.DB.ExecContext(ctx, `UPDATE user_sessions SET revoked_at = ? WHERE id = ? AND user_id = ? AND revoked_at IS NULL`, now, sessionID, userID)
-	return err
+	var deviceKey sql.NullString
+	_ = s.DB.QueryRowContext(ctx, `SELECT device_id FROM user_sessions WHERE id = ? AND user_id = ?`, sessionID, userID).Scan(&deviceKey)
+	if _, err := s.DB.ExecContext(ctx, `UPDATE user_sessions SET revoked_at = ? WHERE id = ? AND user_id = ? AND revoked_at IS NULL`, now, sessionID, userID); err != nil {
+		return err
+	}
+	if deviceKey.Valid {
+		return releaseSignedOutDevice(ctx, s.DB, deviceKey.String)
+	}
+	return nil
 }
 
 func (s *Service) LogoutAll(ctx context.Context, userID string) error {
 	now := s.now()
-	_, err := s.DB.ExecContext(ctx, `UPDATE user_sessions SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL`, now, userID)
-	return err
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback() }()
+	if _, err := tx.ExecContext(ctx, `UPDATE user_sessions SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL`, now, userID); err != nil {
+		return err
+	}
+	if _, err := tx.ExecContext(ctx, `UPDATE devices SET user_id = NULL WHERE user_id = ?`, userID); err != nil {
+		return err
+	}
+	return tx.Commit()
 }
 
 func (s *Service) DeleteAccount(ctx context.Context, userID string) error {
@@ -533,7 +553,7 @@ func accountDevices(ctx context.Context, tx *sql.Tx, userID string) ([]string, e
 }
 
 // archiveDevice keeps the phone's token and installation, and moves the
-// account's trainings, profile and settings onto a device the phone cannot open.
+// account's trainings and settings onto a device the phone cannot open.
 func archiveDevice(ctx context.Context, tx *sql.Tx, liveID, userID string) error {
 	archiveID := uuid.Must(uuid.NewV7()).String()
 	installationID := uuid.Must(uuid.NewV7()).String()
@@ -562,7 +582,6 @@ func archiveDevice(ctx context.Context, tx *sql.Tx, liveID, userID string) error
 	}
 	for _, query := range []string{
 		`UPDATE trainings SET device_id = ?, account_id = NULL WHERE device_id = ?`,
-		`UPDATE device_profiles SET device_id = ? WHERE device_id = ?`,
 		`UPDATE device_settings SET device_id = ? WHERE device_id = ?`,
 		`UPDATE device_training_plans SET device_id = ? WHERE device_id = ?`,
 	} {
@@ -622,6 +641,14 @@ func (s *Service) Sessions(ctx context.Context, userID, currentID string) ([]Ses
 
 func (s *Service) RevokeSession(ctx context.Context, userID, sessionID string) error {
 	now := s.now()
+	var deviceKey sql.NullString
+	err := s.DB.QueryRowContext(ctx, `SELECT device_id FROM user_sessions WHERE id = ? AND user_id = ? AND revoked_at IS NULL`, sessionID, userID).Scan(&deviceKey)
+	if errors.Is(err, sql.ErrNoRows) {
+		return errNotFound
+	}
+	if err != nil {
+		return err
+	}
 	res, err := s.DB.ExecContext(ctx, `UPDATE user_sessions SET revoked_at = ? WHERE id = ? AND user_id = ? AND revoked_at IS NULL`, now, sessionID, userID)
 	if err != nil {
 		return err
@@ -630,7 +657,29 @@ func (s *Service) RevokeSession(ctx context.Context, userID, sessionID string) e
 	if n == 0 {
 		return errNotFound
 	}
+	if deviceKey.Valid {
+		return releaseSignedOutDevice(ctx, s.DB, deviceKey.String)
+	}
 	return nil
+}
+
+// releaseSignedOutDevice drops the account link once this phone has no live
+// session. Onboarding stays on the account and is not kept on the phone.
+func releaseSignedOutDevice(ctx context.Context, exec interface {
+	ExecContext(context.Context, string, ...any) (sql.Result, error)
+}, sessionDeviceID string) error {
+	_, err := exec.ExecContext(ctx, `
+		UPDATE devices d
+		SET d.user_id = NULL
+		WHERE (d.id = ? OR d.installation_id = ?)
+			AND NOT EXISTS (
+				SELECT 1 FROM user_sessions s
+				WHERE s.revoked_at IS NULL
+					AND s.expires_at > UTC_TIMESTAMP(6)
+					AND s.user_id = d.user_id
+					AND (s.device_id = d.id OR s.device_id = d.installation_id)
+			)`, sessionDeviceID, sessionDeviceID)
+	return err
 }
 
 func (s *Service) issueCode(ctx context.Context, email, purpose, ip string) error {
@@ -737,19 +786,6 @@ func (s *Service) insertSessionFamily(ctx context.Context, tx *sql.Tx, userID, e
 		_, _ = tx.ExecContext(ctx, `
 			UPDATE devices SET user_id = ? WHERE installation_id = ? OR id = ?`,
 			userID, session.DeviceID, session.DeviceID)
-		_, _ = tx.ExecContext(ctx, `
-			INSERT INTO device_profiles (device_id, age_years, sex, standards, weight_kg, resting_bpm)
-			SELECT d.id, u.age_years, u.sex, u.standards, u.weight_kg, u.resting_bpm
-			FROM devices d
-			JOIN user_onboarding u ON u.user_id = ?
-			WHERE d.user_id = ? AND (d.installation_id = ? OR d.id = ?)
-			ON DUPLICATE KEY UPDATE
-				age_years = VALUES(age_years),
-				sex = VALUES(sex),
-				standards = VALUES(standards),
-				weight_kg = VALUES(weight_kg),
-				resting_bpm = VALUES(resting_bpm)`,
-			userID, userID, session.DeviceID, session.DeviceID)
 	}
 	access, err := signAccess(s.Cfg.JWTSecret, userID, email, sessionID, s.Cfg.AccessTTL, now)
 	if err != nil {

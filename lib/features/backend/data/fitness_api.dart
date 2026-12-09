@@ -149,7 +149,9 @@ class FitnessApi {
 
   Future<AthleteProfile?> downloadProfile() async {
     final RemoteProfile report = await downloadProfileReport();
-    return report.profile;
+    // Onboarding belongs to the account. A copy tied only to this phone is
+    // not a reason to skip the form.
+    return report.source == 'user' ? report.profile : null;
   }
 
   Future<RemoteProfile> downloadProfileReport() async {

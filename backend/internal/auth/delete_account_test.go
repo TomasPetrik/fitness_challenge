@@ -86,11 +86,6 @@ func TestDeleteAccountKeepsHistoryOffThePhone(t *testing.T) {
 		t.Fatal(err)
 	}
 	if _, err := db.ExecContext(ctx, `
-		INSERT INTO device_profiles (device_id, age_years, sex, standards)
-		VALUES (?, 30, 'male', ?)`, liveID, `["gold"]`); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := db.ExecContext(ctx, `
 		INSERT INTO device_training_plans (device_id, plans) VALUES (?, ?)`,
 		liveID, `{}`); err != nil {
 		t.Fatal(err)
@@ -152,19 +147,15 @@ func TestDeleteAccountKeepsHistoryOffThePhone(t *testing.T) {
 	if len(listed) != 0 {
 		t.Fatalf("live device still returns %d trainings", len(listed))
 	}
-	var profileMoved, plansMoved int
-	if err := db.QueryRowContext(ctx, `
-		SELECT COUNT(*) FROM device_profiles WHERE device_id = ?`, liveID).Scan(&profileMoved); err != nil {
-		t.Fatal(err)
-	}
+	var plansMoved int
 	if err := db.QueryRowContext(ctx, `
 		SELECT COUNT(*) FROM device_training_plans p
 		JOIN devices d ON d.id = p.device_id
 		WHERE d.user_id = ?`, userID).Scan(&plansMoved); err != nil {
 		t.Fatal(err)
 	}
-	if profileMoved != 0 || plansMoved != 1 {
-		t.Fatalf("profile still on phone %d, plans archived %d", profileMoved, plansMoved)
+	if plansMoved != 1 {
+		t.Fatalf("plans archived %d", plansMoved)
 	}
 
 	if err := svc.Register(ctx, email, "correct horse", ""); err != nil {
@@ -281,14 +272,6 @@ func createDeleteFixture(ctx context.Context, db *sql.DB) error {
 			superseded_at DATETIME(6) NULL,
 			UNIQUE KEY trainings_device_client_uq (device_id, client_id)
 		)`,
-		`CREATE TABLE device_profiles (
-			device_id CHAR(36) NOT NULL PRIMARY KEY,
-			age_years TINYINT UNSIGNED NOT NULL,
-			sex VARCHAR(8) NOT NULL,
-			standards JSON NOT NULL,
-			weight_kg SMALLINT UNSIGNED NULL,
-			resting_bpm SMALLINT UNSIGNED NULL
-		)`,
 		`CREATE TABLE device_settings (
 			device_id CHAR(36) NOT NULL PRIMARY KEY,
 			theme VARCHAR(8) NULL
@@ -347,7 +330,7 @@ func createDeleteFixture(ctx context.Context, db *sql.DB) error {
 func dropDeleteFixture(ctx context.Context, db *sql.DB) {
 	for _, table := range []string{
 		"user_sessions", "otp_challenges", "entitlements", "customers",
-		"device_training_plans", "device_settings", "device_profiles",
+		"device_training_plans", "device_settings",
 		"trainings", "devices", "user_onboarding", "user_emails", "users",
 	} {
 		_, _ = db.ExecContext(ctx, `DROP TABLE IF EXISTS `+table)

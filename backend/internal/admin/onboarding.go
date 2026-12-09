@@ -40,7 +40,7 @@ func onboardingFrom(profile devicestate.Profile, ok bool) onboardingView {
 			Age: "—", Sex: "—", Weight: "—", Resting: "—", Standards: "—",
 			MaxBpm: maxBpm, Bounds: bounds,
 			Note: fmt.Sprintf(
-				"No onboarding is saved for this device. The chart uses age 30 and the men's formula (%d bpm).",
+				"This phone is not signed in. Onboarding is kept on the account, not on the phone. The chart uses age 30 and the men's formula (%d bpm).",
 				maxBpm,
 			),
 		}
