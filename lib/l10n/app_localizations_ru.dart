@@ -147,7 +147,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get speedFitDetail =>
-      'Тест скорости. Бёрпи, подтягивания и выпады. По десять повторений.';
+      'Тест скорости. Бёрпи и жим, подтягивания и выпады. По десять повторений.';
 
   @override
   String get speedFitSpec => '3 упражнения · 10 повторений';
@@ -508,16 +508,13 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get speedFitInstructions =>
-      'Бёрпи, подтягивания и выпады. По десять повторений. Закончите как можно быстрее.';
+      'Бёрпи и жим, подтягивания и выпады. По десять повторений. Закончите как можно быстрее.';
 
   @override
   String get speedFitAbout => 'О дисциплине Speed Fit';
 
   @override
   String get speedFitCourseLead => 'Сделай эти 3 упражнения как можно быстрее.';
-
-  @override
-  String get speedFitCourseBurpees => 'Бёрпи';
 
   @override
   String get speedFitCoursePullUps => 'Подтягивания';
@@ -527,7 +524,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get speedFitCourseStep1 =>
-      'Начни с бёрпи. Сделай 10 бёрпи с гантелями в каждом положении.';
+      'Начни с бёрпи и жима. Сделай 10 повторений с гантелями и после каждого жми их над головой в стоя.';
 
   @override
   String get speedFitCourseStep2 =>
@@ -957,10 +954,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get stdStrengthSquatBody =>
       'Штанга на плечах. Присед, пока бёдра не опустятся ниже колен, и возврат в стойку.';
-
-  @override
-  String get stdSpeedFitBurpeeBody =>
-      'Сделай 10 бёрпи с гантелями в каждом положении.';
 
   @override
   String get stdSpeedFitPullUpBody =>

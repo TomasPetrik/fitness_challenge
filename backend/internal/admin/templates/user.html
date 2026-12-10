@@ -80,29 +80,13 @@
       <details class="fold">
         <summary>Add entitlement</summary>
         <div class="fold-body">
-          <form method="post" action="/admin/entitlements" class="add-row">
+          <form method="post" action="/admin/entitlements" class="add-row entitlement-grant">
             <input type="hidden" name="csrf" value="{{.CSRF}}">
             <input type="hidden" name="email" value="{{.Email}}">
             <input type="hidden" name="next" value="/admin/users/{{.ID}}">
-            <label>Type
-              <select name="type" required>
-                <option value="purchased_program">Purchased training plan</option>
-                <option value="premium">Premium</option>
-                <option value="subscription">Subscription</option>
-              </select>
-            </label>
-            <label>Training plan
-              <select name="product_id">
-                <option value="">None</option>
-                {{range .Products}}<option value="{{.ID}}">{{.Name}}</option>{{end}}
-              </select>
-            </label>
-            <label>Valid until
-              <input name="valid_until" type="datetime-local">
-            </label>
+            {{template "entitlement-grant-fields" .}}
             <button type="submit">Add</button>
           </form>
-          <p class="card-lead">Empty end means it does not expire. Time is Europe/Bratislava. A purchased plan needs a training plan.</p>
         </div>
       </details>
     </section>

@@ -147,7 +147,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get speedFitDetail =>
-      'A speed test. Burpees, pull-ups, and lunges. Ten repetitions each.';
+      'A speed test. Burpee press, pull-ups, and lunges. Ten repetitions each.';
 
   @override
   String get speedFitSpec => '3 exercises · 10 reps';
@@ -507,16 +507,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get speedFitInstructions =>
-      'Burpees, pull-ups, and lunges. Ten repetitions each. Finish as fast as you can.';
+      'Burpee press, pull-ups, and lunges. Ten repetitions each. Finish as fast as you can.';
 
   @override
   String get speedFitAbout => 'About Speed Fit';
 
   @override
   String get speedFitCourseLead => 'Do these 3 exercises as fast as possible.';
-
-  @override
-  String get speedFitCourseBurpees => 'Burpees';
 
   @override
   String get speedFitCoursePullUps => 'Pull-ups';
@@ -526,7 +523,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get speedFitCourseStep1 =>
-      'Start with burpees. Do 10 burpees while holding dumbbells in every position.';
+      'Start with burpee press. Do 10 reps with dumbbells and press overhead to standing each time.';
 
   @override
   String get speedFitCourseStep2 =>
@@ -958,10 +955,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get stdStrengthSquatBody =>
       'Squat until the hips pass the knees, then stand back up with the bar on the shoulders.';
-
-  @override
-  String get stdSpeedFitBurpeeBody =>
-      'Do 10 burpees while holding dumbbells in every position.';
 
   @override
   String get stdSpeedFitPullUpBody =>

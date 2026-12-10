@@ -26,7 +26,6 @@ enum StandardMove {
   strengthDip,
   strengthDeadlift,
   strengthSquat,
-  speedFitBurpee,
   speedFitPullUp,
   speedFitLunge,
 }
@@ -41,7 +40,7 @@ const List<StandardMove> strengthMoves = <StandardMove>[
 
 /// The three stops on the Speed Fit course. Ten repetitions each.
 const List<StandardMove> speedFitMoves = <StandardMove>[
-  StandardMove.speedFitBurpee,
+  StandardMove.goldBurpee,
   StandardMove.speedFitPullUp,
   StandardMove.speedFitLunge,
 ];

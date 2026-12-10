@@ -35,10 +35,15 @@ func (h *Handler) EntitlementGrant(w http.ResponseWriter, r *http.Request) {
 		}
 		until = &parsed
 	}
+	entType := r.Form.Get("type")
+	productID := r.Form.Get("product_id")
+	if entType != "purchased_program" {
+		productID = ""
+	}
 	_, err = h.Entitlements.Grant(r.Context(), entitlement.Grant{
 		Email:      email,
-		Type:       r.Form.Get("type"),
-		ProductID:  r.Form.Get("product_id"),
+		Type:       entType,
+		ProductID:  productID,
 		ValidUntil: until,
 		Source:     "admin",
 		AdminID:    adminIDFrom(r),

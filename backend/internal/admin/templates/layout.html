@@ -493,6 +493,26 @@
     btn.addEventListener("click", function () { applyTheme(btn.getAttribute("data-theme-choice")); });
   });
   applyTheme(document.documentElement.getAttribute("data-theme") || "dark");
+
+  document.querySelectorAll("form.entitlement-grant").forEach(function (form) {
+    var type = form.querySelector("[data-entitlement-type]");
+    var planField = form.querySelector("[data-entitlement-plan-field]");
+    var plan = form.querySelector("[data-entitlement-plan]");
+    var hintProgram = form.querySelector("[data-entitlement-hint-program]");
+    var hintAccess = form.querySelector("[data-entitlement-hint-access]");
+    if (!type || !planField || !plan) return;
+    function sync() {
+      var program = type.value === "purchased_program";
+      planField.hidden = !program;
+      plan.disabled = !program;
+      plan.required = program;
+      if (!program) plan.value = "";
+      if (hintProgram) hintProgram.hidden = !program;
+      if (hintAccess) hintAccess.hidden = program;
+    }
+    type.addEventListener("change", sync);
+    sync();
+  });
 })();
 </script>
 </body>

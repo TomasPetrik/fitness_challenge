@@ -147,7 +147,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get speedFitDetail =>
-      'Test rýchlosti. Angličáky, zhyby a výpady. Desať opakovaní z každého.';
+      'Test rýchlosti. Angličák a tlak, zhyby a výpady. Desať opakovaní z každého.';
 
   @override
   String get speedFitSpec => '3 cviky · 10 opakovaní';
@@ -508,16 +508,13 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get speedFitInstructions =>
-      'Angličáky, zhyby a výpady. Desať opakovaní z každého. Dokonči čo najrýchlejšie.';
+      'Angličák a tlak, zhyby a výpady. Desať opakovaní z každého. Dokonči čo najrýchlejšie.';
 
   @override
   String get speedFitAbout => 'O disciplíne Speed Fit';
 
   @override
   String get speedFitCourseLead => 'Sprav tieto 3 cviky čo najrýchlejšie.';
-
-  @override
-  String get speedFitCourseBurpees => 'Angličáky';
 
   @override
   String get speedFitCoursePullUps => 'Zhyby';
@@ -527,7 +524,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get speedFitCourseStep1 =>
-      'Začni angličákmi. Sprav 10 angličákov s jednoručkami v každej polohe.';
+      'Začni angličákom a tlakom. Sprav 10 opakovaní s jednoručkami a po každom vytlač nad hlavu do stoja.';
 
   @override
   String get speedFitCourseStep2 =>
@@ -958,10 +955,6 @@ class AppLocalizationsSk extends AppLocalizations {
   @override
   String get stdStrengthSquatBody =>
       'Tyč na pleciach. Drep, kým boky neklesnú pod kolená, a návrat do stoja.';
-
-  @override
-  String get stdSpeedFitBurpeeBody =>
-      'Sprav 10 angličákov s jednoručkami v každej polohe.';
 
   @override
   String get stdSpeedFitPullUpBody =>

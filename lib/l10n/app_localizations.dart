@@ -369,7 +369,7 @@ abstract class AppLocalizations {
   /// No description provided for @speedFitDetail.
   ///
   /// In en, this message translates to:
-  /// **'A speed test. Burpees, pull-ups, and lunges. Ten repetitions each.'**
+  /// **'A speed test. Burpee press, pull-ups, and lunges. Ten repetitions each.'**
   String get speedFitDetail;
 
   /// No description provided for @speedFitSpec.
@@ -1011,7 +1011,7 @@ abstract class AppLocalizations {
   /// No description provided for @speedFitInstructions.
   ///
   /// In en, this message translates to:
-  /// **'Burpees, pull-ups, and lunges. Ten repetitions each. Finish as fast as you can.'**
+  /// **'Burpee press, pull-ups, and lunges. Ten repetitions each. Finish as fast as you can.'**
   String get speedFitInstructions;
 
   /// No description provided for @speedFitAbout.
@@ -1025,12 +1025,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Do these 3 exercises as fast as possible.'**
   String get speedFitCourseLead;
-
-  /// No description provided for @speedFitCourseBurpees.
-  ///
-  /// In en, this message translates to:
-  /// **'Burpees'**
-  String get speedFitCourseBurpees;
 
   /// No description provided for @speedFitCoursePullUps.
   ///
@@ -1047,7 +1041,7 @@ abstract class AppLocalizations {
   /// No description provided for @speedFitCourseStep1.
   ///
   /// In en, this message translates to:
-  /// **'Start with burpees. Do 10 burpees while holding dumbbells in every position.'**
+  /// **'Start with burpee press. Do 10 reps with dumbbells and press overhead to standing each time.'**
   String get speedFitCourseStep1;
 
   /// No description provided for @speedFitCourseStep2.
@@ -1769,12 +1763,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Squat until the hips pass the knees, then stand back up with the bar on the shoulders.'**
   String get stdStrengthSquatBody;
-
-  /// No description provided for @stdSpeedFitBurpeeBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Do 10 burpees while holding dumbbells in every position.'**
-  String get stdSpeedFitBurpeeBody;
 
   /// No description provided for @stdSpeedFitPullUpBody.
   ///

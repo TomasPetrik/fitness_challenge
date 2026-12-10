@@ -147,7 +147,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get speedFitDetail =>
-      'اختبار سرعة. بيربي، عقلة، واندفاع. عشرة تكرارات لكل منها.';
+      'اختبار سرعة. بيربي وضغط، عقلة، واندفاع. عشرة تكرارات لكل منها.';
 
   @override
   String get speedFitSpec => '3 تمارين · 10 تكرارات';
@@ -503,16 +503,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get speedFitInstructions =>
-      'بيربي وعقلة واندفاع. عشرة تكرارات لكل منها. أنهِ بأسرع ما يمكن.';
+      'بيربي وضغط وعقلة واندفاع. عشرة تكرارات لكل منها. أنهِ بأسرع ما يمكن.';
 
   @override
   String get speedFitAbout => 'عن تمرين Speed Fit';
 
   @override
   String get speedFitCourseLead => 'نفّذ هذه التمارين الثلاثة بأسرع ما يمكن.';
-
-  @override
-  String get speedFitCourseBurpees => 'بيربي';
 
   @override
   String get speedFitCoursePullUps => 'عقلة';
@@ -522,7 +519,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get speedFitCourseStep1 =>
-      'ابدأ بالبيربي. نفّذ 10 بيربي مع الدمبل في كل وضع.';
+      'ابدأ ببيربي وضغط. نفّذ 10 تكرارات مع دامبلز واضغطهما فوق الرأس إلى وضع الوقوف في كل مرة.';
 
   @override
   String get speedFitCourseStep2 =>
@@ -951,9 +948,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get stdStrengthSquatBody =>
       'البار على الكتفين. انزل حتى تهبط الوركان تحت الركبتين ثم عد إلى الوقوف.';
-
-  @override
-  String get stdSpeedFitBurpeeBody => 'نفّذ 10 بيربي مع الدمبل في كل وضع.';
 
   @override
   String get stdSpeedFitPullUpBody =>
