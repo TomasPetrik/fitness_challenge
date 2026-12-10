@@ -140,7 +140,8 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
     if (wordmark) {
       title = _Wordmark(
         subtitle: (night ? darkSubtitle : lightTitle)!,
-        subtitleColor: night ? palette.outline : palette.gold,
+        accentColor: _wordmarkAccent(palette),
+        subtitleColor: palette.onSurfaceVariant,
       );
     } else {
       title = _PageTitle(
@@ -190,19 +191,30 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
   }
 }
 
+/// Wordmark accent from Stitch training dashboard (`primary` token).
+Color _wordmarkAccent(AppPalette palette) {
+  return palette.brightness == Brightness.dark
+      ? palette.gold
+      : const Color(0xFF8D4B00);
+}
+
 class _Wordmark extends StatelessWidget {
-  const _Wordmark({required this.subtitle, required this.subtitleColor});
+  const _Wordmark({
+    required this.subtitle,
+    required this.accentColor,
+    required this.subtitleColor,
+  });
 
   final String subtitle;
+  final Color accentColor;
   final Color subtitleColor;
 
   @override
   Widget build(BuildContext context) {
-    final palette = AppPalette.of(context);
     return Row(
       children: <Widget>[
-        const _Crest(),
-        const SizedBox(width: 8),
+        Icon(Icons.fitness_center, size: 22, color: accentColor),
+        const SizedBox(width: 12),
         Expanded(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -212,7 +224,7 @@ class _Wordmark extends StatelessWidget {
                 'FITNESS CHALLENGE',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: _headline(palette.onSurface),
+                style: _headline(accentColor),
               ),
               Text(
                 subtitle.toUpperCase(),

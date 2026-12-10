@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:fitness_challenge/app/theme/app_palette.dart';
+import 'package:fitness_challenge/app/theme/app_theme.dart';
 import 'package:fitness_challenge/app/theme/glass_bar.dart';
 import 'package:fitness_challenge/features/account/account_providers.dart';
 import 'package:fitness_challenge/features/premium/domain/feature_policy.dart';
@@ -23,65 +23,149 @@ class AppTabs extends ConsumerWidget {
     final FeaturePolicy policy = ref.watch(featurePolicyProvider);
     final bool historyOpen = policy.allows(PremiumFeature.history);
     final bool progressionOpen = policy.allows(PremiumFeature.progress);
+    final l10n = context.l10n;
+    final destinations = <_TabDestination>[
+      _TabDestination(
+        icon: Icons.timer_outlined,
+        selectedIcon: Icons.timer,
+        label: l10n.tabTraining,
+      ),
+      _TabDestination(
+        icon: Icons.trending_up,
+        selectedIcon: Icons.trending_up,
+        label: l10n.tabProgression,
+        locked: !progressionOpen,
+      ),
+      _TabDestination(
+        icon: Icons.accessibility_new_outlined,
+        selectedIcon: Icons.accessibility_new,
+        label: l10n.tabStandards,
+      ),
+      _TabDestination(
+        icon: Icons.history,
+        selectedIcon: Icons.history,
+        label: l10n.tabHistory,
+        locked: !historyOpen,
+      ),
+      _TabDestination(
+        icon: Icons.settings_outlined,
+        selectedIcon: Icons.settings,
+        label: l10n.tabSettings,
+      ),
+    ];
     return Scaffold(
       extendBody: true,
       body: navigationShell,
       bottomNavigationBar: GlassBackdrop(
         edge: GlassEdge.top,
-        child: NavigationBar(
-          backgroundColor: const Color(0x00000000),
-          elevation: 0,
-          shadowColor: const Color(0x00000000),
-          surfaceTintColor: const Color(0x00000000),
-          selectedIndex: navigationShell.currentIndex,
-          onDestinationSelected: (int index) {
-            if ((index == historyIndex && !historyOpen) ||
-                (index == progressionIndex && !progressionOpen)) {
-              unawaited(context.push('/paywall'));
-              return;
-            }
-            navigationShell.goBranch(
-              index,
-              initialLocation: index == navigationShell.currentIndex,
-            );
-          },
-          destinations: <NavigationDestination>[
-            NavigationDestination(
-              icon: const Icon(Icons.timer_outlined),
-              selectedIcon: const Icon(Icons.timer),
-              label: context.l10n.tabTraining.toUpperCase(),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(8, 8, 8, 6),
+            child: Row(
+              children: <Widget>[
+                for (int i = 0; i < destinations.length; i++)
+                  Expanded(
+                    child: _TacticalTab(
+                      destination: destinations[i],
+                      selected: navigationShell.currentIndex == i,
+                      onTap: () {
+                        if ((i == historyIndex && !historyOpen) ||
+                            (i == progressionIndex && !progressionOpen)) {
+                          unawaited(context.push('/paywall'));
+                          return;
+                        }
+                        navigationShell.goBranch(
+                          i,
+                          initialLocation: i == navigationShell.currentIndex,
+                        );
+                      },
+                    ),
+                  ),
+              ],
             ),
-            NavigationDestination(
-              icon: Icon(
-                Icons.insights_outlined,
-                color: progressionOpen
-                    ? null
-                    : AppPalette.of(context).onSurfaceVariant,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TabDestination {
+  const _TabDestination({
+    required this.icon,
+    required this.selectedIcon,
+    required this.label,
+    this.locked = false,
+  });
+
+  final IconData icon;
+  final IconData selectedIcon;
+  final String label;
+  final bool locked;
+}
+
+class _TacticalTab extends StatelessWidget {
+  const _TacticalTab({
+    required this.destination,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final _TabDestination destination;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
+    final night = palette.brightness == Brightness.dark;
+    final Color idle = palette.onSurfaceVariant;
+    // Stitch HUD tab pill uses primary-container (amber), not wordmark primary (gold).
+    final Color activeBg = palette.amber;
+    final Color activeFg = night
+        ? const Color(0xFF613B00)
+        : palette.onAmber;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+          decoration: BoxDecoration(
+            color: selected ? activeBg : Colors.transparent,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Icon(
+                selected ? destination.selectedIcon : destination.icon,
+                size: 20,
+                color: destination.locked
+                    ? idle.withValues(alpha: 0.55)
+                    : (selected ? activeFg : idle),
               ),
-              selectedIcon: const Icon(Icons.insights),
-              label: context.l10n.tabProgression.toUpperCase(),
-            ),
-            NavigationDestination(
-              icon: const Icon(Icons.accessibility_new_outlined),
-              selectedIcon: const Icon(Icons.accessibility_new),
-              label: context.l10n.tabStandards.toUpperCase(),
-            ),
-            NavigationDestination(
-              icon: Icon(
-                Icons.history,
-                color: historyOpen
-                    ? null
-                    : AppPalette.of(context).onSurfaceVariant,
+              const SizedBox(height: 2),
+              Text(
+                destination.label.toUpperCase(),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontFamily: AppFonts.body,
+                  fontSize: 10,
+                  height: 14 / 10,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.8,
+                  color: destination.locked
+                      ? idle.withValues(alpha: 0.55)
+                      : (selected ? activeFg : idle),
+                ),
               ),
-              selectedIcon: const Icon(Icons.history),
-              label: context.l10n.tabHistory.toUpperCase(),
-            ),
-            NavigationDestination(
-              icon: const Icon(Icons.settings_outlined),
-              selectedIcon: const Icon(Icons.settings),
-              label: context.l10n.tabSettings.toUpperCase(),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
