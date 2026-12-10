@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fitness_challenge/app/theme/app_theme.dart';
+import 'package:fitness_challenge/app/widgets/primary_cta_button.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -166,9 +167,9 @@ class _PaywallPageState extends State<PaywallPage>
                   ),
                 );
               },
-              child: FilledButton(
+              child: PrimaryCtaButton(
+                label: l10n.paywallContinue,
                 onPressed: () {},
-                child: Text(l10n.paywallContinue.toUpperCase()),
               ),
             ),
           ],

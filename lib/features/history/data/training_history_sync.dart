@@ -1,7 +1,21 @@
 import 'package:fitness_challenge/features/backend/data/fitness_api.dart';
+import 'package:fitness_challenge/features/entry/domain/entry_gate.dart';
 import 'package:fitness_challenge/features/history/domain/manual_volume.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/history/domain/training_history_repository.dart';
+
+/// Skips guests and phones that have not finished account reconcile.
+Future<void> syncTrainingHistoryWhenAllowed({
+  required EntryRecord record,
+  required String? signedInEmail,
+  required FitnessApi api,
+  required TrainingHistoryRepository local,
+}) async {
+  if (entryRecordBlocksAccountDataSync(record, signedInEmail)) {
+    return;
+  }
+  await syncTrainingHistory(api: api, local: local);
+}
 
 /// Uploads every local training, including ones removed on the phone,
 /// then stores the server copy without bringing a deletion back.

@@ -5,7 +5,11 @@ import 'package:fitness_challenge/app/theme/theme_preference_store.dart';
 import 'package:fitness_challenge/app/units/measurement_preference_store.dart';
 import 'package:fitness_challenge/app/units/measurement_system.dart';
 import 'package:fitness_challenge/app/units/measurement_system_controller.dart';
+import 'package:fitness_challenge/features/account/account_providers.dart';
 import 'package:fitness_challenge/features/backend/backend_providers.dart';
+import 'package:fitness_challenge/features/entry/account_data_sync.dart';
+import 'package:fitness_challenge/features/entry/data/entry_store.dart';
+import 'package:fitness_challenge/features/entry/domain/entry_gate.dart';
 import 'package:fitness_challenge/features/backend/data/app_settings.dart';
 import 'package:fitness_challenge/features/backend/data/fitness_api.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/data/saved_straps_store.dart';
@@ -39,6 +43,15 @@ SettingsSyncPlan settingsSyncPlan({
 /// A phone that already chose settings sends them. A later launch of a device
 /// the server already knows takes the server copy when this phone has none.
 Future<void> syncAppSettings(Ref ref) async {
+  final EntryRecord record = await ref.read(entryStoreProvider).load();
+  final String? email = ref
+      .read(accountControllerProvider)
+      .asData
+      ?.value
+      ?.email;
+  if (entryRecordBlocksAccountDataDownload(record, email)) {
+    return;
+  }
   final FitnessApi api = ref.read(fitnessApiProvider);
   final bool known;
   try {
@@ -64,8 +77,37 @@ Future<void> syncAppSettings(Ref ref) async {
         await _upload(api, effective.withStraps(await _strapNote(ref)));
         return;
       }
-      await _apply(ref, remote);
+      await applyDownloadedAppSettings(ref, remote);
   }
+}
+
+/// Applies account settings on this phone (sign-in and startup download).
+Future<void> applyDownloadedAppSettings(Ref ref, AppSettings settings) async {
+  await _apply(ref, settings);
+}
+
+/// Reads settings from the signed-in account and applies them when present.
+Future<void> pullAppSettingsFromAccount(Ref ref) async {
+  final EntryRecord record = await ref.read(entryStoreProvider).load();
+  final String? email = ref
+      .read(accountControllerProvider)
+      .asData
+      ?.value
+      ?.email;
+  if (entryRecordBlocksAccountDataDownload(record, email)) {
+    return;
+  }
+  final FitnessApi api = ref.read(fitnessApiProvider);
+  final AppSettings? remote;
+  try {
+    remote = await api.downloadSettings();
+  } on Object {
+    return;
+  }
+  if (remote == null || remote.isEmpty) {
+    return;
+  }
+  await applyDownloadedAppSettings(ref, remote);
 }
 
 Future<void> _upload(FitnessApi api, AppSettings settings) async {

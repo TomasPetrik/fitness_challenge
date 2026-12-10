@@ -55,14 +55,9 @@ final class EntryRecord {
   final String sync;
   final bool historyArchived;
 
-  bool blocksTrainingUpload(String? email) {
-    if (hold) {
-      return true;
-    }
-    if (email != null && email.isNotEmpty && reconciledEmail != email) {
-      return true;
-    }
-    return false;
+  /// Training uploads and every other account-owned server write.
+  bool blocksTrainingUpload(String? signedInEmail) {
+    return entryRecordBlocksAccountDataSync(this, signedInEmail);
   }
 
   EntryRecord copyWith({
@@ -138,6 +133,44 @@ ProfileAction planProfile({
   return ProfileAction.ask;
 }
 
+/// Reads from the account (guest/local-only phones never download user data).
+bool entryRecordBlocksAccountDataDownload(
+  EntryRecord record,
+  String? signedInEmail,
+) {
+  if (record.guest) {
+    return true;
+  }
+  if (signedInEmail == null || signedInEmail.isEmpty) {
+    return true;
+  }
+  if (record.reconciledEmail != null &&
+      record.reconciledEmail != signedInEmail) {
+    return true;
+  }
+  return false;
+}
+
+/// Uploads and two-way sync while a conflict is open or before reconcile finishes.
+bool entryRecordBlocksAccountDataSync(
+  EntryRecord record,
+  String? signedInEmail,
+) {
+  if (record.guest) {
+    return true;
+  }
+  if (signedInEmail == null || signedInEmail.isEmpty) {
+    return true;
+  }
+  if (record.hold) {
+    return true;
+  }
+  if (record.reconciledEmail != signedInEmail) {
+    return true;
+  }
+  return false;
+}
+
 /// Visible trainings on the phone and on the account, split by id.
 final class HistoryPlan {
   const HistoryPlan({
@@ -154,6 +187,10 @@ final class HistoryPlan {
 
   /// Both sides have history and the account has workouts this phone lacks.
   bool get ask => phone.isNotEmpty && accountOnly.isNotEmpty;
+
+  /// Resulting history after merge (same rules as [applyHistory] for merge).
+  List<SavedTraining> get mergedPreview =>
+      applyHistory(HistoryChoice.merge, this).keep;
 }
 
 HistoryPlan planHistory({

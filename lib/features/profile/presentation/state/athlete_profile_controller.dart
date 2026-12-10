@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:fitness_challenge/features/account/account_providers.dart';
+import 'package:fitness_challenge/features/entry/account_data_sync.dart';
 import 'package:fitness_challenge/features/entry/data/entry_store.dart';
 import 'package:fitness_challenge/features/entry/domain/entry_gate.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_zones.dart';
@@ -85,10 +87,6 @@ class AthleteProfileController extends Notifier<AthleteProfileState> {
         // uploaded over that profile.
         if (profile.weightKg != null) {
           state = AthleteProfileReady(profile);
-          final EntryRecord record = await ref.read(entryStoreProvider).load();
-          if (record.guest && !record.hold) {
-            unawaited(ref.read(athleteProfileSyncProvider).upload(profile));
-          }
           return;
         }
         await _pull(
@@ -117,6 +115,24 @@ class AthleteProfileController extends Notifier<AthleteProfileState> {
     required bool revealForm,
   }) async {
     final EntryRecord record = await ref.read(entryStoreProvider).load();
+    final String? email = ref
+        .read(accountControllerProvider)
+        .asData
+        ?.value
+        ?.email;
+    if (entryRecordBlocksAccountDataSync(record, email)) {
+      if (!ref.mounted || state is AthleteProfileReady) {
+        return;
+      }
+      if (local != null) {
+        state = AthleteProfileReady(local);
+        return;
+      }
+      if (revealForm) {
+        state = AthleteProfileNeeded(suggested: suggested);
+      }
+      return;
+    }
     if (record.hold) {
       if (!ref.mounted || state is AthleteProfileReady) {
         return;
@@ -178,9 +194,7 @@ class AthleteProfileController extends Notifier<AthleteProfileState> {
       return;
     }
     state = AthleteProfileReady(next);
-    unawaited(
-      ref.read(athleteProfileSyncProvider).upload(next, replaceUser: true),
-    );
+    unawaited(_uploadProfileWhenAllowed(next));
   }
 
   /// Shows [profile] on this phone without sending it to the account.
@@ -201,6 +215,7 @@ class AthleteProfileController extends Notifier<AthleteProfileState> {
   Future<void> publish(
     AthleteProfile profile, {
     required bool replaceUser,
+    bool reportFailure = false,
   }) async {
     final AthleteProfile? next = _validated(profile);
     if (next == null) {
@@ -209,6 +224,18 @@ class AthleteProfileController extends Notifier<AthleteProfileState> {
     await _persist(next);
     if (ref.mounted) {
       state = AthleteProfileReady(next);
+    }
+    final EntryRecord record = await ref.read(entryStoreProvider).load();
+    final String? email = ref
+        .read(accountControllerProvider)
+        .asData
+        ?.value
+        ?.email;
+    if (entryRecordBlocksAccountDataSync(record, email)) {
+      if (reportFailure) {
+        throw StateError('profile_sync_blocked');
+      }
+      return;
     }
     await ref
         .read(athleteProfileSyncProvider)
@@ -259,9 +286,22 @@ class AthleteProfileController extends Notifier<AthleteProfileState> {
     } on FileSystemException {
       return;
     }
-    unawaited(
-      ref.read(athleteProfileSyncProvider).upload(next, replaceUser: true),
-    );
+    unawaited(_uploadProfileWhenAllowed(next));
+  }
+
+  Future<void> _uploadProfileWhenAllowed(AthleteProfile profile) async {
+    final EntryRecord record = await ref.read(entryStoreProvider).load();
+    final String? email = ref
+        .read(accountControllerProvider)
+        .asData
+        ?.value
+        ?.email;
+    if (entryRecordBlocksAccountDataSync(record, email)) {
+      return;
+    }
+    await ref
+        .read(athleteProfileSyncProvider)
+        .upload(profile, replaceUser: true);
   }
 
   AthleteProfile? _validated(AthleteProfile profile) {

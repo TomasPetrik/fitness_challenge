@@ -2,10 +2,12 @@ import 'dart:async';
 
 import 'package:fitness_challenge/app/app.dart';
 import 'package:fitness_challenge/app/app_orientation.dart';
+import 'package:fitness_challenge/features/account/account_providers.dart';
 import 'package:fitness_challenge/features/backend/backend_providers.dart';
 import 'package:fitness_challenge/features/backend/data/api_athlete_profile_sync.dart';
 import 'package:fitness_challenge/features/backend/data/app_settings.dart';
-import 'package:fitness_challenge/features/backend/data/fitness_api.dart';
+import 'package:fitness_challenge/features/entry/data/entry_store.dart';
+import 'package:fitness_challenge/features/entry/domain/entry_gate.dart';
 import 'package:fitness_challenge/features/profile/data/athlete_profile_sync.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -20,9 +22,8 @@ Future<void> main() async {
           (Ref ref) => ApiAthleteProfileSync(ref.watch(fitnessApiProvider)),
         ),
         appSettingsPublisherProvider.overrideWith((Ref ref) {
-          final FitnessApi api = ref.watch(fitnessApiProvider);
           return (AppSettings settings) {
-            unawaited(_uploadSettings(api, settings));
+            unawaited(_uploadSettingsIfAllowed(ref, settings));
           };
         }),
       ],
@@ -31,9 +32,18 @@ Future<void> main() async {
   );
 }
 
-Future<void> _uploadSettings(FitnessApi api, AppSettings settings) async {
+Future<void> _uploadSettingsIfAllowed(Ref ref, AppSettings settings) async {
+  final EntryRecord record = await ref.read(entryStoreProvider).load();
+  final String? email = ref
+      .read(accountControllerProvider)
+      .asData
+      ?.value
+      ?.email;
+  if (record.blocksTrainingUpload(email)) {
+    return;
+  }
   try {
-    await api.uploadSettings(settings);
+    await ref.read(fitnessApiProvider).uploadSettings(settings);
   } on Object {
     // The phone keeps the choice and uploads it on the next start.
   }

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:ui';
 
 import 'package:fitness_challenge/app/theme/app_palette.dart';
+import 'package:fitness_challenge/app/widgets/primary_cta_button.dart';
 import 'package:fitness_challenge/core/network/auth_failure.dart';
 import 'package:fitness_challenge/features/account/account_providers.dart';
 import 'package:fitness_challenge/features/account/presentation/account_pages.dart';
@@ -89,7 +90,6 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
     final AppLocalizations l10n = context.l10n;
     final TextTheme text = Theme.of(context).textTheme;
     final VideoPlayerController? video = _video;
-    final ButtonStyle actionStyle = _welcomeActionStyle(text);
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light.copyWith(
         statusBarColor: const Color(0x00000000),
@@ -149,11 +149,11 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
                         ),
                       ),
                       const Spacer(),
-                      FilledButton(
+                      PrimaryCtaButton(
                         key: WelcomePage.emailKey,
-                        style: actionStyle,
+                        label: l10n.continueWithEmail,
+                        uppercase: false,
                         onPressed: () => context.push('/welcome/email'),
-                        child: Text(l10n.continueWithEmail),
                       ),
                       const SizedBox(height: 8),
                       _GuestContinueButton(
@@ -182,18 +182,6 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
       ),
     );
   }
-}
-
-ButtonStyle _welcomeActionStyle(TextTheme text) {
-  return FilledButton.styleFrom(
-    backgroundColor: AppColors.amber,
-    foregroundColor: AppColors.onAmber,
-    minimumSize: const Size.fromHeight(56),
-    textStyle: text.labelLarge,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.all(Radius.circular(4)),
-    ),
-  );
 }
 
 class _GuestContinueButton extends StatelessWidget {

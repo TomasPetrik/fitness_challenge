@@ -2,6 +2,8 @@ import 'package:fitness_challenge/features/account/account_providers.dart';
 import 'package:fitness_challenge/features/account/domain/account_state.dart';
 import 'package:fitness_challenge/features/backend/backend_providers.dart';
 import 'package:fitness_challenge/features/backend/data/fitness_api.dart';
+import 'package:fitness_challenge/features/backend/data/settings_sync.dart';
+import 'package:fitness_challenge/features/backend/data/training_plan_sync.dart';
 import 'package:fitness_challenge/features/entry/data/entry_store.dart';
 import 'package:fitness_challenge/features/entry/domain/entry_gate.dart';
 import 'package:fitness_challenge/features/history/data/file_training_history_repository.dart';
@@ -133,7 +135,13 @@ class EntryFlow {
     if (!current.hold && current.reconciledEmail == session.email) {
       return;
     }
-    await _write(current.copyWith(hold: true, sync: EntryRecord.syncPending));
+    await _write(
+      current.copyWith(
+        hold: true,
+        sync: EntryRecord.syncPending,
+        guest: false,
+      ),
+    );
     try {
       final RemoteProfile remote = await _ref
           .read(fitnessApiProvider)
@@ -141,11 +149,13 @@ class EntryFlow {
       final AthleteProfile? phoneProfile =
           _phoneProfile() ??
           (remote.source == 'device' ? remote.profile : null);
-      final ProfileAction profile = planProfile(
-        local: phoneProfile,
-        remote: remote.profile,
-        source: remote.source,
-      );
+      final AthleteProfile? accountProfile =
+          remote.source == 'user' ? remote.profile : null;
+      await pullAppSettingsFromAccount(_ref);
+      await _ref.read(trainingPlanSyncProvider).pullFromAccount();
+      if (accountProfile != null) {
+        await _ref.read(athleteProfileProvider.notifier).adopt(accountProfile);
+      }
       final List<SavedTraining> local = await _ref
           .read(localTrainingHistoryRepositoryProvider)
           .loadAll();
@@ -156,31 +166,29 @@ class EntryFlow {
         local: local,
         remote: accountTrainings,
       );
-      final bool askProfile = profile == ProfileAction.ask;
       final bool askHistory = history.ask;
       _ref.read(syncPreviewProvider.notifier).show(SyncPreview(
         phoneProfile: phoneProfile,
-        accountProfile: remote.source == 'user' ? remote.profile : null,
+        accountProfile: accountProfile,
         history: history,
       ));
-      if (!askProfile) {
-        await _applyProfile(profile, phoneProfile, remote.profile);
-      }
       if (!askHistory) {
         await _applyQuietHistory(history);
+        await _publishPhoneProfileIfNeeded(
+          accountProfile: accountProfile,
+          phoneProfile: phoneProfile,
+        );
       }
       if (phoneProfile == null && remote.source != 'user') {
         _ref.read(athleteProfileProvider.notifier).revealIfLoading();
       }
       await _write(
         (await _current()).copyWith(
-          hold: askProfile || askHistory,
-          profilePending: askProfile,
+          hold: askHistory,
+          profilePending: false,
           historyPending: askHistory,
           reconciledEmail: session.email,
-          sync: askProfile || askHistory
-              ? EntryRecord.syncPending
-              : EntryRecord.syncSynced,
+          sync: askHistory ? EntryRecord.syncPending : EntryRecord.syncSynced,
           guest: false,
         ),
       );
@@ -273,6 +281,13 @@ class EntryFlow {
             ?.email,
       ),
     );
+    final SyncPreview? after = preview;
+    if (after != null) {
+      await _publishPhoneProfileIfNeeded(
+        accountProfile: after.accountProfile,
+        phoneProfile: after.phoneProfile ?? _phoneProfile(),
+      );
+    }
     _ref.invalidate(trainingHistoryProvider);
   }
 
@@ -316,29 +331,20 @@ class EntryFlow {
     _ref.invalidate(trainingHistoryProvider);
   }
 
-  Future<void> _applyProfile(
-    ProfileAction action,
-    AthleteProfile? phone,
-    AthleteProfile? remote,
-  ) async {
-    switch (action) {
-      case ProfileAction.uploadPhone:
-        final AthleteProfile? profile = phone ?? _phoneProfile();
-        if (profile != null) {
-          await _ref
-              .read(athleteProfileProvider.notifier)
-              .publish(profile, replaceUser: true);
-        }
-        return;
-      case ProfileAction.adoptAccount:
-        if (remote != null) {
-          await _ref.read(athleteProfileProvider.notifier).adopt(remote);
-        }
-        return;
-      case ProfileAction.unchanged:
-      case ProfileAction.ask:
-        return;
+  Future<void> _publishPhoneProfileIfNeeded({
+    required AthleteProfile? accountProfile,
+    required AthleteProfile? phoneProfile,
+  }) async {
+    if (accountProfile != null) {
+      return;
     }
+    final AthleteProfile? phone = phoneProfile ?? _phoneProfile();
+    if (phone == null) {
+      return;
+    }
+    await _ref
+        .read(athleteProfileProvider.notifier)
+        .publish(phone, replaceUser: true);
   }
 
   Future<void> _applyQuietHistory(HistoryPlan history) async {

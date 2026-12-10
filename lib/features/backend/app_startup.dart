@@ -43,9 +43,11 @@ final appBootstrapProvider = Provider<Future<void> Function()>((Ref ref) {
       record = const EntryRecord();
     }
     final bool blocked = record.blocksTrainingUpload(session?.email);
-    if (!blocked) {
+    if (session != null && !blocked) {
       try {
-        await syncTrainingHistory(
+        await syncTrainingHistoryWhenAllowed(
+          record: record,
+          signedInEmail: session.email,
           api: api,
           local: ref.read(localTrainingHistoryRepositoryProvider),
         );
@@ -53,20 +55,22 @@ final appBootstrapProvider = Provider<Future<void> Function()>((Ref ref) {
         // Registration and history upload retry on the next start.
       }
     }
-    try {
-      await syncAppSettings(ref);
-    } on Object {
-      // Settings upload and download retry on the next start.
-    }
-    try {
-      await ref.read(trainingPlanSyncProvider).sync();
-    } on Object {
-      // A plan that could not be sent stays on the phone until the next start.
-    }
-    try {
-      await ref.read(athleteProfileProvider.notifier).syncFromServer();
-    } on Object {
-      // A profile that could not be read stays until the next start.
+    if (session != null && !blocked) {
+      try {
+        await syncAppSettings(ref);
+      } on Object {
+        // Settings upload and download retry on the next start.
+      }
+      try {
+        await ref.read(trainingPlanSyncProvider).sync();
+      } on Object {
+        // A plan that could not be sent stays on the phone until the next start.
+      }
+      try {
+        await ref.read(athleteProfileProvider.notifier).syncFromServer();
+      } on Object {
+        // A profile that could not be read stays until the next start.
+      }
     }
     if (session != null) {
       try {
@@ -77,7 +81,9 @@ final appBootstrapProvider = Provider<Future<void> Function()>((Ref ref) {
       final EntryRecord after = ref.read(entryRecordProvider).asData?.value ?? record;
       if (!after.blocksTrainingUpload(session.email)) {
         try {
-          await syncTrainingHistory(
+          await syncTrainingHistoryWhenAllowed(
+            record: after,
+            signedInEmail: session.email,
             api: api,
             local: ref.read(localTrainingHistoryRepositoryProvider),
           );

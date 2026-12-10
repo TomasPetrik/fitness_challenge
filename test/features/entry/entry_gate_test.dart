@@ -189,6 +189,65 @@ void main() {
     expect(applied.upload.single.exerciseReps, <int?>[3]);
   });
 
+  test('merge preview is eleven when the phone adds one unique workout', () {
+    final DateTime phoneDay = DateTime.utc(2026, 12, 9, 8);
+    final List<SavedTraining> account = <SavedTraining>[
+      for (var index = 0; index < 10; index += 1)
+        _training(
+          'account-$index',
+          start: DateTime.utc(2026, 11, 22 + index, 8),
+        ),
+    ];
+    final HistoryPlan plan = planHistory(
+      local: <SavedTraining>[_training('phone-only', start: phoneDay)],
+      remote: account,
+    );
+    expect(plan.phone.length, 1);
+    expect(plan.phoneOnly.length, 1);
+    expect(plan.mergedPreview.length, 11);
+  });
+
+  test('merge preview is ten when the phone workout is already on the account', () {
+    final SavedTraining shared = _training(
+      'same-id',
+      start: DateTime.utc(2026, 12, 9, 8),
+    );
+    final List<SavedTraining> accountOnly = <SavedTraining>[
+      for (var index = 0; index < 9; index += 1)
+        _training(
+          'account-$index',
+          start: DateTime.utc(2026, 11, 22 + index, 8),
+        ),
+    ];
+    final HistoryPlan plan = planHistory(
+      local: <SavedTraining>[shared],
+      remote: <SavedTraining>[shared, ...accountOnly],
+    );
+    expect(plan.phone.length, 1);
+    expect(plan.phoneOnly, isEmpty);
+    expect(plan.mergedPreview.length, 10);
+  });
+
+  test('merge preview is ten when the phone copy is the same session by time', () {
+    final DateTime start = DateTime.utc(2026, 12, 9, 8);
+    final List<SavedTraining> account = <SavedTraining>[
+      for (var index = 0; index < 9; index += 1)
+        _training(
+          'account-$index',
+          start: DateTime.utc(2026, 11, 22 + index, 8),
+        ),
+      _training('account-dec-9', start: start, reps: 5),
+    ];
+    final HistoryPlan plan = planHistory(
+      local: <SavedTraining>[
+        _training('phone-copy', start: start, reps: 8),
+      ],
+      remote: account,
+    );
+    expect(plan.phoneOnly.length, 1);
+    expect(plan.mergedPreview.length, 10);
+  });
+
   test('merge keeps both workouts, results and a single copy of a duplicate', () {
     final DateTime start = DateTime.utc(2026, 5, 1, 8);
     final SavedTraining phone = _training(
@@ -239,6 +298,27 @@ void main() {
     expect(merged, hasLength(1));
     expect(merged.single.samples, hasLength(5));
     expect(merged.single.exerciseReps, <int?>[6]);
+  });
+
+  test('guest and signed-out phones never upload account data', () {
+    const EntryRecord guest = EntryRecord(guest: true);
+    expect(guest.blocksTrainingUpload('a@b.c'), isTrue);
+    expect(
+      entryRecordBlocksAccountDataDownload(guest, 'a@b.c'),
+      isTrue,
+    );
+    const EntryRecord fresh = EntryRecord();
+    expect(fresh.blocksTrainingUpload(null), isTrue);
+    expect(fresh.blocksTrainingUpload('a@b.c'), isTrue);
+    const EntryRecord synced = EntryRecord(
+      reconciledEmail: 'a@b.c',
+      sync: EntryRecord.syncSynced,
+    );
+    expect(synced.blocksTrainingUpload('a@b.c'), isFalse);
+    expect(
+      entryRecordBlocksAccountDataDownload(synced, 'a@b.c'),
+      isFalse,
+    );
   });
 
   test('a held sync blocks an upload, including a repeat after a failure', () {

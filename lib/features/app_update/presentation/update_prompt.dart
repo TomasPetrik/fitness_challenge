@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fitness_challenge/app/theme/app_theme.dart';
+import 'package:fitness_challenge/app/widgets/primary_cta_button.dart';
 import 'package:fitness_challenge/features/app_update/presentation/app_update_controller.dart';
 import 'package:fitness_challenge/features/device/device_providers.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
@@ -190,24 +191,12 @@ class UpdateRequiredPage extends ConsumerWidget {
                   ),
                 ],
                 const SizedBox(height: 24),
-                FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(56),
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    textStyle: Theme.of(context).textTheme.headlineMedium
-                        ?.copyWith(
-                          fontWeight: FontWeight.w700,
-                          fontVariations: const <FontVariation>[
-                            FontVariation('wght', 700),
-                          ],
-                          letterSpacing: 0.8,
-                        ),
-                  ),
+                PrimaryCtaButton.icon(
+                  icon: Icons.system_update_alt,
+                  label: l10n.updateApp,
                   onPressed: () {
                     unawaited(openUpdateLink(context, policy?.updateUrl ?? ''));
                   },
-                  icon: const Icon(Icons.system_update_alt, size: 24),
-                  label: Text(l10n.updateApp.toUpperCase()),
                 ),
                 const Spacer(),
               ],

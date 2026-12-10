@@ -1,7 +1,10 @@
 import 'dart:async';
 
 import 'package:fitness_challenge/app/theme/glass_bar.dart';
+import 'package:fitness_challenge/features/account/account_providers.dart';
 import 'package:fitness_challenge/features/backend/backend_providers.dart';
+import 'package:fitness_challenge/features/entry/data/entry_store.dart';
+import 'package:fitness_challenge/features/entry/domain/entry_gate.dart';
 import 'package:fitness_challenge/features/history/data/training_history_sync.dart';
 import 'package:fitness_challenge/features/history/domain/cardio_style.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
@@ -42,7 +45,15 @@ class _TrainingHistoryPageState extends ConsumerState<TrainingHistoryPage> {
     }
     setState(() => _syncing = true);
     try {
-      await syncTrainingHistory(
+      final EntryRecord record = await ref.read(entryStoreProvider).load();
+      final String? email = ref
+          .read(accountControllerProvider)
+          .asData
+          ?.value
+          ?.email;
+      await syncTrainingHistoryWhenAllowed(
+        record: record,
+        signedInEmail: email,
         api: ref.read(fitnessApiProvider),
         local: ref.read(localTrainingHistoryRepositoryProvider),
       );

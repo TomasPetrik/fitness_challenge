@@ -1,4 +1,7 @@
 import 'package:fitness_challenge/features/backend/backend_providers.dart';
+import 'package:fitness_challenge/features/entry/account_data_sync.dart';
+import 'package:fitness_challenge/features/entry/data/entry_store.dart';
+import 'package:fitness_challenge/features/entry/domain/entry_gate.dart';
 import 'package:fitness_challenge/features/backend/data/fitness_api.dart';
 import 'package:fitness_challenge/features/backend/data/training_plans.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
@@ -31,6 +34,11 @@ final class TrainingPlanSync {
     return _enqueue(_reconcile);
   }
 
+  /// Takes the account training setup without sending guest-local plans.
+  Future<void> pullFromAccount() {
+    return _enqueue(_pullFromAccount);
+  }
+
   /// Returns when [kind] is on the phone, or when the server has nothing
   /// to give. A training that is already saved does not wait on the network.
   Future<void> ensurePresent(TrainingKind kind) async {
@@ -51,7 +59,33 @@ final class TrainingPlanSync {
     return run;
   }
 
+  Future<void> _pullFromAccount() async {
+    if (await _downloadBlocked()) {
+      return;
+    }
+    try {
+      final TrainingPlans? remote = await _ref
+          .read(fitnessApiProvider)
+          .downloadTrainingPlans();
+      if (remote != null && !remote.isEmpty) {
+        await _adopt(remote);
+      }
+      _reconciled = true;
+    } on Object {
+      // Opening a training still works from whatever is already on the phone.
+    }
+  }
+
+  Future<bool> _downloadBlocked() async {
+    final EntryRecord record = await _ref.read(entryStoreProvider).load();
+    final String? email = signedInEmail(_ref);
+    return entryRecordBlocksAccountDataDownload(record, email);
+  }
+
   Future<void> _reconcile() async {
+    if (await accountDataSyncBlocked(_ref)) {
+      return;
+    }
     try {
       final TrainingPlans local = await _read();
       final FitnessApi api = _ref.read(fitnessApiProvider);
@@ -102,6 +136,9 @@ final class TrainingPlanSync {
   }
 
   Future<void> _push() async {
+    if (await accountDataSyncBlocked(_ref)) {
+      return;
+    }
     try {
       final TrainingPlans local = await _read();
       if (local.isEmpty) {

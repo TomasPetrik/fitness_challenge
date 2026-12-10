@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:fitness_challenge/app/theme/app_theme.dart';
+import 'package:fitness_challenge/app/widgets/primary_cta_button.dart';
 import 'package:fitness_challenge/app/theme/glass_bar.dart';
 import 'package:fitness_challenge/app/theme/protocol_mark.dart';
 import 'package:fitness_challenge/app/units/measurement_system.dart';
@@ -366,19 +367,11 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
               16,
               12 + MediaQuery.paddingOf(context).bottom,
             ),
-            child: SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: _canSubmit(units)
-                    ? () => unawaited(_submit())
-                    : null,
-                child: Text(
-                  (widget.editing
-                          ? l10n.onboardingSave
-                          : l10n.onboardingContinue)
-                      .toUpperCase(),
-                ),
-              ),
+            child: PrimaryCtaButton(
+              label: widget.editing
+                  ? l10n.onboardingSave
+                  : l10n.onboardingContinue,
+              onPressed: _canSubmit(units) ? () => unawaited(_submit()) : null,
             ),
           ),
         ],

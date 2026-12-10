@@ -1,4 +1,5 @@
 import 'package:fitness_challenge/app/theme/app_theme.dart';
+import 'package:fitness_challenge/app/widgets/primary_cta_button.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_device.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -300,53 +301,41 @@ class StrapActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (prominent) {
+      return PrimaryCtaButton.icon(
+        icon: Icons.bluetooth,
+        label: label,
+        busy: busy,
+        onPressed: onPressed,
+      );
+    }
     final palette = AppPalette.of(context);
     final enabled = onPressed != null && !busy;
-    final background = prominent ? palette.amber : palette.surfaceHigh;
-    final foreground = prominent ? palette.onAmber : palette.onSurface;
+    final background = palette.surfaceHigh;
+    final foreground = palette.onSurface;
     return Material(
       color: background,
       borderRadius: BorderRadius.circular(8),
       child: InkWell(
         onTap: enabled ? onPressed : null,
         borderRadius: BorderRadius.circular(8),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(8),
-            boxShadow: prominent
-                ? <BoxShadow>[
-                    BoxShadow(
-                      color: palette.amber.withValues(alpha: 0.22),
-                      blurRadius: 16,
-                    ),
-                  ]
-                : null,
-          ),
-          child: SizedBox(
-            width: prominent ? double.infinity : null,
-            height: prominent ? 56 : 40,
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: prominent ? 16 : 14),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                mainAxisSize: prominent ? MainAxisSize.max : MainAxisSize.min,
-                children: <Widget>[
-                  if (!busy && prominent) ...<Widget>[
-                    Icon(Icons.bluetooth, size: 20, color: foreground),
-                    const SizedBox(width: 8),
-                  ],
-                  Flexible(
-                    child: Text(
-                      label.toUpperCase(),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: prominent
-                          ? _headline(foreground)
-                          : _compact(foreground),
-                    ),
+        child: SizedBox(
+          height: 40,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Flexible(
+                  child: Text(
+                    label.toUpperCase(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: _compact(foreground),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),
