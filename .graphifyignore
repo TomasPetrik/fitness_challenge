@@ -1,0 +1,7 @@
+# Binary / media assets (not code structure)
+assets/exercises/
+assets/welcome/
+*.mp4
+
+# Generated Dart (retrofit / json_serializable)
+*.g.dart

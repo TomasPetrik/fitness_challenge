@@ -1,3 +1,6 @@
+# Graphify knowledge graph (rebuild locally: graphify update .)
+graphify-out/
+
 # Miscellaneous
 *.class
 *.log
