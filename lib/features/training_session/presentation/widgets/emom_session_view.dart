@@ -181,7 +181,7 @@ class _WorkPhase extends ConsumerWidget {
             zones: zones,
             chartFrom: chartFrom,
           ),
-          athlete: _sessionMove(kind, plan, strengthPlan, timer),
+          athlete: _dialFigureMove(timer, kind, plan, strengthPlan),
           athleteColor: _exerciseFigureColor,
           mark: _dialMark(timer, kind, target),
         ),
@@ -383,6 +383,25 @@ Color _dialNameInk(AppPalette palette) {
   return palette.brightness == Brightness.dark
       ? const Color(0xFFFFFFFF)
       : palette.onSurface;
+}
+
+bool _sessionCooldown(AdvancedTimer timer) =>
+    timer.strengthCooldown ||
+    timer.cardioCooldown ||
+    timer.standardCooldown;
+
+/// Figure beside the dial is hidden during the final cooldown minute.
+StandardMove? _dialFigureMove(
+  AdvancedTimer timer,
+  TrainingKind kind,
+  EmomPlan? plan,
+  StrengthPlan? strengthPlan, {
+  StandardMove? prefer,
+}) {
+  if (_sessionCooldown(timer)) {
+    return null;
+  }
+  return prefer ?? _sessionMove(kind, plan, strengthPlan, timer);
 }
 
 StandardMove? _sessionMove(
@@ -644,10 +663,13 @@ class _RestPhase extends ConsumerWidget {
             zones: zones,
             chartFrom: chartFrom,
           ),
-          athlete:
-              nextMove ??
-              nextStandard ??
-              _sessionMove(kind, plan, strengthPlan, timer),
+          athlete: _dialFigureMove(
+            timer,
+            kind,
+            plan,
+            strengthPlan,
+            prefer: nextMove ?? nextStandard,
+          ),
           athleteColor: _exerciseFigureColor,
           mark: _dialMark(timer, kind, target),
         ),
