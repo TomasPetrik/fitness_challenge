@@ -104,19 +104,21 @@ class AppLocalizationsRu extends AppLocalizations {
   String get tournamentMode => 'Турнирный режим';
 
   @override
-  String get intervals => 'Интервалы';
+  String get intervals => 'Высокая интенсивность';
 
   @override
   String get standardDetail =>
-      'Работа и отдых точными кругами. Шесть упражнений этого уровня.';
+      'Нагрузочный тест силы, выносливости, взрывной силы и аэробной ёмкости.';
 
   @override
   String get standardSpec => '6 упражнений · 6 кругов · 2:00 / 2:00';
 
   @override
-  String emomDetail(String standard) {
-    return 'Одно упражнение каждую минуту, шесть упражнений уровня $standard. Развивает мышечную выносливость.';
-  }
+  String get emomDetail =>
+      'Одно упражнение каждую минуту, от одного до шести упражнений. Развивает мышечную выносливость.';
+
+  @override
+  String get emomVolume => 'Объём';
 
   @override
   String get emomSpec => '1-6 упражнений · по 1:00';
@@ -143,11 +145,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sprintProtocol => 'Спринт-протокол';
 
   @override
-  String get forTime => 'На время';
+  String get explosiveness => 'Взрывность';
 
   @override
-  String get speedFitDetail =>
-      'Тест скорости. Бёрпи и жим, подтягивания и выпады. По десять повторений.';
+  String get speedFitDetail => 'Тест скорости трёх упражнений подряд.';
 
   @override
   String get speedFitSpec => '3 упражнения · 10 повторений';
@@ -160,10 +161,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get cardioDetail =>
-      'Спринт на 100 % и темп на 70–80 %. Интервалы или лёгкая 2-я зона сердца.';
+      'Развивает скорость, выносливость в темпе и аэробную базу для восстановления во 2-й зоне.';
 
   @override
-  String get cardioSpec => '10 с · 70–80 % · 2-я зона';
+  String get cardioSpec => 'SPRINT · 70–80 % · 2-я зона';
 
   @override
   String get cardioModes => 'Спринт / Темп / Лёгкое';
@@ -991,8 +992,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Три упражнения для развития и поддержания максимальной силы: подтягивание, брусья и становая тяга или присед.';
 
   @override
-  String get strengthSpec =>
-      '3 упражнения · подтягивание, брусья, тяга или присед';
+  String get strengthSpec => '3 упражнения · подтягивание, брусья, DL / присед';
 
   @override
   String get strengthInstructions =>

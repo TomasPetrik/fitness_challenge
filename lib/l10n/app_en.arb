@@ -38,17 +38,11 @@
   "unavailable": "Unavailable",
   "chooseProtocol": "Choose a training protocol",
   "tournamentMode": "Tournament mode",
-  "intervals": "Intervals",
-  "standardDetail": "Work and rest in exact rounds. Six exercises at this standard.",
+  "intervals": "High intensity",
+  "standardDetail": "A load test of strength, endurance, explosiveness, and aerobic capacity.",
   "standardSpec": "6 exercises · 6 rounds · 2:00 / 2:00",
-  "emomDetail": "One exercise every minute, using the six {standard} exercises. Builds muscular endurance.",
-  "@emomDetail": {
-    "placeholders": {
-      "standard": {
-        "type": "String"
-      }
-    }
-  },
+  "emomDetail": "One exercise every minute, from one up to six exercises. Builds muscular endurance.",
+  "emomVolume": "Volume",
   "emomSpec": "1-6 exercises · 1:00 each",
   "emomBadge": "Endurance",
   "durationStandard": "11-22 min",
@@ -57,13 +51,13 @@
   "durationStrength": "90 min",
   "durationSpeedFit": "1 min",
   "sprintProtocol": "Sprint protocol",
-  "forTime": "For time",
-  "speedFitDetail": "A speed test. Burpee press, pull-ups, and lunges. Ten repetitions each.",
+  "explosiveness": "Explosiveness",
+  "speedFitDetail": "A speed test of three exercises performed back to back.",
   "speedFitSpec": "3 exercises · 10 reps",
   "intervalTraining": "Interval training",
   "conditioning": "Conditioning",
-  "cardioDetail": "Sprint intervals at 100% intensity and tempo intervals at 70–80% intensity, or an easy heart-rate zone 2.",
-  "cardioSpec": "10 s · 70–80% · zone 2",
+  "cardioDetail": "Builds sprint speed, threshold stamina, and an aerobic base for recovery in zone 2.",
+  "cardioSpec": "SPRINT · 70–80% · zone 2",
   "cardioModes": "Sprint / Tempo / Light",
   "lightCardioMode": "Zone 2",
   "lightCardioDetail": "Recovery in heart-rate zone 2. No progress target.",
@@ -579,7 +573,7 @@
   "strengthBadge": "Max strength",
   "strengthMode": "Heavy",
   "strengthDetail": "Three lifts to build and keep maximum strength: a pull-up, a dip, and a deadlift or squat.",
-  "strengthSpec": "3 exercises · pull-up, dip, deadlift or squat",
+  "strengthSpec": "3 exercises · pull-up, dip, DL / squat",
   "strengthInstructions": "Build and keep maximum strength. Pull-up, dip, and a deadlift or squat. Rest as long as the next heavy set needs.",
   "historyHighZones": "{percent}% in Z4 / Z5",
   "@historyHighZones": {

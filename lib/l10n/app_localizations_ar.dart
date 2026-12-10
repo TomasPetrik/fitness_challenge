@@ -104,19 +104,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tournamentMode => 'وضع البطولة';
 
   @override
-  String get intervals => 'فترات';
+  String get intervals => 'شدة عالية';
 
   @override
   String get standardDetail =>
-      'عمل وراحة في جولات دقيقة. ستة تمارين بهذا المستوى.';
+      'اختبار عبء للقوة والتحمل والانفجارية والقدرة الهوائية.';
 
   @override
   String get standardSpec => '6 تمارين · 6 جولات · 2:00 / 2:00';
 
   @override
-  String emomDetail(String standard) {
-    return 'تمرين واحد كل دقيقة، باستخدام تمارين $standard الستة. يبني تحمل العضلات.';
-  }
+  String get emomDetail =>
+      'تمرين واحد كل دقيقة، من تمرين واحد حتى ستة تمارين. يبني تحمل العضلات.';
+
+  @override
+  String get emomVolume => 'حجم';
 
   @override
   String get emomSpec => '1-6 تمارين · دقيقة لكل تمرين';
@@ -143,11 +145,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sprintProtocol => 'بروتوكول السرعة';
 
   @override
-  String get forTime => 'على الوقت';
+  String get explosiveness => 'انفجارية';
 
   @override
-  String get speedFitDetail =>
-      'اختبار سرعة. بيربي وضغط، عقلة، واندفاع. عشرة تكرارات لكل منها.';
+  String get speedFitDetail => 'اختبار سرعة لثلاثة تمارين متتالية.';
 
   @override
   String get speedFitSpec => '3 تمارين · 10 تكرارات';
@@ -160,10 +161,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get cardioDetail =>
-      'سرعة عند ١٠٠٪ وتمبو عند ٧٠–٨٠٪. فترات أو المنطقة القلبية 2 الخفيفة.';
+      'يبني السرعة والتحمل الإيقاعي والقاعدة الهوائية للاستشفاء في المنطقة 2.';
 
   @override
-  String get cardioSpec => '10 ث · ٧٠–٨٠٪ · المنطقة 2';
+  String get cardioSpec => 'SPRINT · 70–80% · المنطقة 2';
 
   @override
   String get cardioModes => 'سرعة / تمبو / خفيف';
@@ -985,7 +986,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'ثلاثة تمارين لبناء القوة القصوى والحفاظ عليها: عقلة، غطس، ورفعة ميتة أو قرفصاء.';
 
   @override
-  String get strengthSpec => '3 تمارين · عقلة، غطس، رفعة ميتة أو قرفصاء';
+  String get strengthSpec => '3 تمارين · عقلة، غطس، DL / قرفصاء';
 
   @override
   String get strengthInstructions =>

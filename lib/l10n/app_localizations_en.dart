@@ -104,19 +104,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tournamentMode => 'Tournament mode';
 
   @override
-  String get intervals => 'Intervals';
+  String get intervals => 'High intensity';
 
   @override
   String get standardDetail =>
-      'Work and rest in exact rounds. Six exercises at this standard.';
+      'A load test of strength, endurance, explosiveness, and aerobic capacity.';
 
   @override
   String get standardSpec => '6 exercises · 6 rounds · 2:00 / 2:00';
 
   @override
-  String emomDetail(String standard) {
-    return 'One exercise every minute, using the six $standard exercises. Builds muscular endurance.';
-  }
+  String get emomDetail =>
+      'One exercise every minute, from one up to six exercises. Builds muscular endurance.';
+
+  @override
+  String get emomVolume => 'Volume';
 
   @override
   String get emomSpec => '1-6 exercises · 1:00 each';
@@ -143,11 +145,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sprintProtocol => 'Sprint protocol';
 
   @override
-  String get forTime => 'For time';
+  String get explosiveness => 'Explosiveness';
 
   @override
   String get speedFitDetail =>
-      'A speed test. Burpee press, pull-ups, and lunges. Ten repetitions each.';
+      'A speed test of three exercises performed back to back.';
 
   @override
   String get speedFitSpec => '3 exercises · 10 reps';
@@ -160,10 +162,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cardioDetail =>
-      'Sprint intervals at 100% intensity and tempo intervals at 70–80% intensity, or an easy heart-rate zone 2.';
+      'Builds sprint speed, threshold stamina, and an aerobic base for recovery in zone 2.';
 
   @override
-  String get cardioSpec => '10 s · 70–80% · zone 2';
+  String get cardioSpec => 'SPRINT · 70–80% · zone 2';
 
   @override
   String get cardioModes => 'Sprint / Tempo / Light';
@@ -993,7 +995,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Three lifts to build and keep maximum strength: a pull-up, a dip, and a deadlift or squat.';
 
   @override
-  String get strengthSpec => '3 exercises · pull-up, dip, deadlift or squat';
+  String get strengthSpec => '3 exercises · pull-up, dip, DL / squat';
 
   @override
   String get strengthInstructions =>

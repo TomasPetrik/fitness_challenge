@@ -291,13 +291,13 @@ abstract class AppLocalizations {
   /// No description provided for @intervals.
   ///
   /// In en, this message translates to:
-  /// **'Intervals'**
+  /// **'High intensity'**
   String get intervals;
 
   /// No description provided for @standardDetail.
   ///
   /// In en, this message translates to:
-  /// **'Work and rest in exact rounds. Six exercises at this standard.'**
+  /// **'A load test of strength, endurance, explosiveness, and aerobic capacity.'**
   String get standardDetail;
 
   /// No description provided for @standardSpec.
@@ -309,8 +309,14 @@ abstract class AppLocalizations {
   /// No description provided for @emomDetail.
   ///
   /// In en, this message translates to:
-  /// **'One exercise every minute, using the six {standard} exercises. Builds muscular endurance.'**
-  String emomDetail(String standard);
+  /// **'One exercise every minute, from one up to six exercises. Builds muscular endurance.'**
+  String get emomDetail;
+
+  /// No description provided for @emomVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume'**
+  String get emomVolume;
 
   /// No description provided for @emomSpec.
   ///
@@ -360,16 +366,16 @@ abstract class AppLocalizations {
   /// **'Sprint protocol'**
   String get sprintProtocol;
 
-  /// No description provided for @forTime.
+  /// No description provided for @explosiveness.
   ///
   /// In en, this message translates to:
-  /// **'For time'**
-  String get forTime;
+  /// **'Explosiveness'**
+  String get explosiveness;
 
   /// No description provided for @speedFitDetail.
   ///
   /// In en, this message translates to:
-  /// **'A speed test. Burpee press, pull-ups, and lunges. Ten repetitions each.'**
+  /// **'A speed test of three exercises performed back to back.'**
   String get speedFitDetail;
 
   /// No description provided for @speedFitSpec.
@@ -393,13 +399,13 @@ abstract class AppLocalizations {
   /// No description provided for @cardioDetail.
   ///
   /// In en, this message translates to:
-  /// **'Sprint intervals at 100% intensity and tempo intervals at 70–80% intensity, or an easy heart-rate zone 2.'**
+  /// **'Builds sprint speed, threshold stamina, and an aerobic base for recovery in zone 2.'**
   String get cardioDetail;
 
   /// No description provided for @cardioSpec.
   ///
   /// In en, this message translates to:
-  /// **'10 s · 70–80% · zone 2'**
+  /// **'SPRINT · 70–80% · zone 2'**
   String get cardioSpec;
 
   /// No description provided for @cardioModes.
@@ -1833,7 +1839,7 @@ abstract class AppLocalizations {
   /// No description provided for @strengthSpec.
   ///
   /// In en, this message translates to:
-  /// **'3 exercises · pull-up, dip, deadlift or squat'**
+  /// **'3 exercises · pull-up, dip, DL / squat'**
   String get strengthSpec;
 
   /// No description provided for @strengthInstructions.

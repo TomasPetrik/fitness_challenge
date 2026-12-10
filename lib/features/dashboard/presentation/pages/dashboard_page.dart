@@ -6,7 +6,6 @@ import 'package:fitness_challenge/app/theme/protocol_mark.dart';
 import 'package:fitness_challenge/features/account/account_providers.dart';
 import 'package:fitness_challenge/features/app_update/presentation/update_prompt.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
-import 'package:fitness_challenge/features/profile/presentation/standard_name.dart';
 import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -23,9 +22,6 @@ class DashboardPage extends ConsumerWidget {
       AthleteProfileReady(:final profile) => profile.standards,
       _ => const <TrainingStandard>[],
     };
-    final emomStandards = standards.isEmpty
-        ? const <TrainingStandard>[TrainingStandard.gold]
-        : standards;
     final l10n = context.l10n;
     return Scaffold(
       extendBodyBehindAppBar: true,
@@ -61,17 +57,9 @@ class DashboardPage extends ConsumerWidget {
             accent: protocolMarkColor(TrainingKind.emom, palette),
             badge: l10n.emomBadge,
             badgeColor: protocolMarkColor(TrainingKind.emom, palette),
-            mode: emomStandards
-                .map((TrainingStandard standard) => standard.shortLabel)
-                .join(' · '),
+            mode: l10n.emomVolume,
             title: 'EMOM',
-            detail: l10n.emomDetail(
-              emomStandards
-                  .map(
-                    (TrainingStandard standard) => standardName(l10n, standard),
-                  )
-                  .join(' · '),
-            ),
+            detail: l10n.emomDetail,
             spec: l10n.emomSpec,
             specIcon: Icons.timer,
             duration: l10n.durationEmom,
@@ -119,7 +107,7 @@ class DashboardPage extends ConsumerWidget {
             accent: protocolMarkColor(TrainingKind.speedFit, palette),
             badge: l10n.sprintProtocol,
             badgeColor: protocolMarkColor(TrainingKind.speedFit, palette),
-            mode: l10n.forTime,
+            mode: l10n.explosiveness,
             title: 'SPEED FIT',
             detail: l10n.speedFitDetail,
             spec: l10n.speedFitSpec,

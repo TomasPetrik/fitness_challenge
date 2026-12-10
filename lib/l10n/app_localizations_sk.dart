@@ -104,19 +104,21 @@ class AppLocalizationsSk extends AppLocalizations {
   String get tournamentMode => 'Turnajový režim';
 
   @override
-  String get intervals => 'Intervaly';
+  String get intervals => 'Vysoká intenzita';
 
   @override
   String get standardDetail =>
-      'Práca a pauza v presných kolách. Šesť cvikov na tejto úrovni.';
+      'Zaťažovací test sily, vytrvalosti, explozivity a aeróbnej kapacity.';
 
   @override
   String get standardSpec => '6 cvikov · 6 kôl · 2:00 / 2:00';
 
   @override
-  String emomDetail(String standard) {
-    return 'Každú minútu jeden cvik, šesť cvikov úrovne $standard. Buduje svalovú vytrvalosť.';
-  }
+  String get emomDetail =>
+      'Každú minútu jeden cvik, od jedného až po šesť cvikov. Buduje svalovú vytrvalosť.';
+
+  @override
+  String get emomVolume => 'Objem';
 
   @override
   String get emomSpec => '1-6 cvikov · 1:00 každý';
@@ -143,11 +145,10 @@ class AppLocalizationsSk extends AppLocalizations {
   String get sprintProtocol => 'Šprintový protokol';
 
   @override
-  String get forTime => 'Na čas';
+  String get explosiveness => 'Explozívnosť';
 
   @override
-  String get speedFitDetail =>
-      'Test rýchlosti. Angličák a tlak, zhyby a výpady. Desať opakovaní z každého.';
+  String get speedFitDetail => 'Test rýchlosti troch cvikov za sebou.';
 
   @override
   String get speedFitSpec => '3 cviky · 10 opakovaní';
@@ -160,10 +161,10 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get cardioDetail =>
-      'Šprint na 100 % a tempo na 70–80 %. Intervaly, alebo ľahká 2. srdcová zóna.';
+      'Rozvíja rýchlosť, vytrvalosť v tempe a aeróbnu základňu na regeneráciu v 2. zóne.';
 
   @override
-  String get cardioSpec => '10 s · 70–80 % · 2. zóna';
+  String get cardioSpec => 'SPRINT · 70–80 % · 2. zóna';
 
   @override
   String get cardioModes => 'Šprint / Tempo / Ľahké';
@@ -992,7 +993,7 @@ class AppLocalizationsSk extends AppLocalizations {
       'Tri cviky na budovanie a udržiavanie maximálnej sily: zhyb, dip a mŕtvy ťah alebo drep.';
 
   @override
-  String get strengthSpec => '3 cviky · zhyb, dip, mŕtvy ťah alebo drep';
+  String get strengthSpec => '3 cviky · zhyb, dip, DL / drep';
 
   @override
   String get strengthInstructions =>
