@@ -1,4 +1,5 @@
 import 'package:fitness_challenge/app/theme/app_theme.dart';
+import 'package:fitness_challenge/app/theme/hud_card.dart';
 import 'package:fitness_challenge/app/theme/protocol_mark.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_zones.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_profile.dart';
@@ -12,7 +13,7 @@ import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// One saved training, laid out like the history cards in the Stitch designs.
+/// One saved training in the tactical HUD history feed (Stitch).
 class HistoryTrainingCard extends ConsumerWidget {
   const HistoryTrainingCard({
     required this.training,
@@ -28,109 +29,72 @@ class HistoryTrainingCard extends ConsumerWidget {
     final palette = AppPalette.of(context);
     final l10n = context.l10n;
     final night = palette.brightness == Brightness.dark;
+    final accent = protocolMarkColor(training.kind, palette);
     final zones = ref.watch(heartRateZonesProvider);
     final shares = _zoneShares(training, zones);
     final high = shares == null ? 0 : ((shares[3] + shares[4]) * 100).round();
+    final calories = caloriesForAthlete(
+      switch (ref.watch(athleteProfileProvider)) {
+        AthleteProfileReady(:final profile) => profile,
+        _ => null,
+      },
+      kind: training.kind,
+      samples: training.samples,
+      startedAt: training.startedAt,
+      endedAt: training.endedAt,
+    );
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       child: Material(
-        color: night ? palette.surfaceLow : palette.surfaceLow,
-        shape: RoundedRectangleBorder(
-          borderRadius: const BorderRadius.all(Radius.circular(12)),
-          side: BorderSide(color: palette.outlineVariant),
-        ),
+        color: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
-          borderRadius: const BorderRadius.all(Radius.circular(12)),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
+          child: Ink(
+            decoration: hudCardDecoration(accent: accent, night: night),
+            padding: const EdgeInsets.all(12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      child: Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 8,
+                        runSpacing: 4,
                         children: <Widget>[
-                          Row(
-                            children: <Widget>[
-                              _KindBadge(
-                                kind: training.kind,
-                                label: _badge(training),
-                              ),
-                              const SizedBox(width: 8),
-                              Flexible(
-                                child: Text(
-                                  trainingStartedLabel(
-                                    context,
-                                    training.startedAt,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: _label(palette.outline).copyWith(
-                                    letterSpacing: 0,
-                                  ),
-                                ),
-                              ),
-                            ],
+                          _ProtocolChip(
+                            kind: training.kind,
+                            label: trainingDisplayName(training),
+                            night: night,
                           ),
-                          const SizedBox(height: 4),
                           Text(
-                            trainingDisplayName(training).toUpperCase(),
-                            maxLines: 2,
+                            trainingStartedLabel(context, training.startedAt),
+                            maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontFamily: AppFonts.display,
-                              fontSize: 18,
-                              height: 24 / 18,
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: 0.36,
-                              color: palette.onSurface,
-                            ),
+                            style: _chipCompanion(palette.onSurfaceVariant),
                           ),
                         ],
                       ),
                     ),
-                    night
-                        ? Icon(
-                            Icons.chevron_right,
-                            color: palette.outline,
-                            size: 20,
-                          )
-                        : DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: palette.surfaceHigh,
-                              shape: BoxShape.circle,
-                            ),
-                            child: SizedBox(
-                              width: 36,
-                              height: 36,
-                              child: Icon(
-                                Icons.chevron_right,
-                                color: palette.onSurfaceVariant,
-                                size: 20,
-                              ),
-                            ),
-                          ),
+                    Icon(
+                      Icons.chevron_right,
+                      size: 16,
+                      color: palette.onSurfaceVariant.withValues(
+                        alpha: night ? 0.75 : 1,
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 8),
-                _Metrics(
+                _TelemetryTray(
                   time: _duration(training),
                   average: training.averageBpm,
                   max: training.maxBpm,
-                  calories: caloriesForAthlete(
-                    switch (ref.watch(athleteProfileProvider)) {
-                      AthleteProfileReady(:final profile) => profile,
-                      _ => null,
-                    },
-                    kind: training.kind,
-                    samples: training.samples,
-                    startedAt: training.startedAt,
-                    endedAt: training.endedAt,
-                  ),
+                  calories: calories,
+                  night: night,
                 ),
                 if (shares != null) ...<Widget>[
                   const SizedBox(height: 8),
@@ -139,38 +103,18 @@ class HistoryTrainingCard extends ConsumerWidget {
                       Expanded(
                         child: Text(
                           l10n.historyLoad.toUpperCase(),
-                          style: _label(palette.outline),
+                          style: _loadLabel(palette.onSurfaceVariant),
                         ),
                       ),
                       if (high > 0)
                         Text(
                           l10n.historyHighZones(high),
-                          style: _label(palette.gold),
+                          style: _loadLabel(palette.amber),
                         ),
                     ],
                   ),
-                  const SizedBox(height: 4),
-                  ClipRRect(
-                    borderRadius: const BorderRadius.all(Radius.circular(99)),
-                    child: SizedBox(
-                      height: 8,
-                      child: Row(
-                        children: <Widget>[
-                          for (var index = 0; index < shares.length; index++)
-                            if (shares[index] > 0)
-                              Expanded(
-                                flex: (shares[index] * 1000).round().clamp(
-                                  1,
-                                  1000,
-                                ),
-                                child: ColoredBox(
-                                  color: palette.zone(index + 1),
-                                ),
-                              ),
-                        ],
-                      ),
-                    ),
-                  ),
+                  const SizedBox(height: 6),
+                  _ZoneStrip(shares: shares, night: night, palette: palette),
                 ],
               ],
             ),
@@ -181,60 +125,80 @@ class HistoryTrainingCard extends ConsumerWidget {
   }
 }
 
-class _KindBadge extends StatelessWidget {
-  const _KindBadge({required this.kind, required this.label});
+/// Same chip treatment as protocol cards on the training tab.
+class _ProtocolChip extends StatelessWidget {
+  const _ProtocolChip({
+    required this.kind,
+    required this.label,
+    required this.night,
+  });
 
   final TrainingKind kind;
   final String label;
+  final bool night;
 
   @override
   Widget build(BuildContext context) {
     final color = protocolMarkColor(kind, AppPalette.of(context));
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
-        borderRadius: const BorderRadius.all(Radius.circular(4)),
-        border: Border.all(color: color.withValues(alpha: 0.4)),
+        color: color.withValues(alpha: night ? 0.14 : 0.08),
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(
+          color: color.withValues(alpha: night ? 0.45 : 0.3),
+        ),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-        child: Text(label, style: _label(color)),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        child: Text(
+          label.toUpperCase(),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: _chipLabel(color),
+        ),
       ),
     );
   }
 }
 
-class _Metrics extends StatelessWidget {
-  const _Metrics({
+class _TelemetryTray extends StatelessWidget {
+  const _TelemetryTray({
     required this.time,
     required this.average,
     required this.max,
     required this.calories,
+    required this.night,
   });
 
   final String time;
   final int? average;
   final int? max;
   final int? calories;
+  final bool night;
 
   @override
   Widget build(BuildContext context) {
     final palette = AppPalette.of(context);
     final l10n = context.l10n;
-    final night = palette.brightness == Brightness.dark;
-    final cells = <Widget>[
-      _Metric(
+    final trayFill = night
+        ? palette.shell.withValues(alpha: 0.7)
+        : palette.shell.withValues(alpha: 0.65);
+    final divider = night
+        ? const Color(0xFFFFFFFF).withValues(alpha: 0.05)
+        : palette.outlineVariant;
+    final cells = <_TrayCell>[
+      _TrayCell(
         label: l10n.historyTime,
         value: time,
         valueColor: palette.onSurface,
       ),
-      _Metric(
+      _TrayCell(
         label: l10n.historyAvgHeart,
         value: '${average ?? '--'}',
         unit: 'BPM',
-        valueColor: palette.gold,
+        valueColor: palette.amber,
       ),
-      _Metric(
+      _TrayCell(
         label: l10n.historyMax,
         value: '${max ?? '--'}',
         unit: 'BPM',
@@ -242,51 +206,49 @@ class _Metrics extends StatelessWidget {
         icon: Icons.favorite,
       ),
       if (calories != null)
-        _Metric(
+        _TrayCell(
           label: l10n.historyCalories,
           value: '$calories',
           unit: 'kcal',
           valueColor: palette.onSurface,
         ),
     ];
-    if (night) {
-      return DecoratedBox(
-        decoration: BoxDecoration(
-          color: palette.surface,
-          borderRadius: const BorderRadius.all(Radius.circular(8)),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: trayFill,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(
+          color: night
+              ? const Color(0xFFFFFFFF).withValues(alpha: 0.05)
+              : palette.outlineVariant,
         ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+        child: IntrinsicHeight(
           child: Row(
-            children: <Widget>[for (final cell in cells) Expanded(child: cell)],
+            children: <Widget>[
+              for (int i = 0; i < cells.length; i++)
+                Expanded(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      border: i == 0
+                          ? null
+                          : Border(left: BorderSide(color: divider)),
+                    ),
+                    child: _TrayMetric(cell: cells[i], muted: palette.onSurfaceVariant),
+                  ),
+                ),
+            ],
           ),
         ),
-      );
-    }
-    return Row(
-      children: <Widget>[
-        for (var index = 0; index < cells.length; index++) ...<Widget>[
-          if (index > 0) const SizedBox(width: 8),
-          Expanded(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: palette.surface,
-                borderRadius: const BorderRadius.all(Radius.circular(8)),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-                child: cells[index],
-              ),
-            ),
-          ),
-        ],
-      ],
+      ),
     );
   }
 }
 
-class _Metric extends StatelessWidget {
-  const _Metric({
+class _TrayCell {
+  const _TrayCell({
     required this.label,
     required this.value,
     required this.valueColor,
@@ -299,43 +261,54 @@ class _Metric extends StatelessWidget {
   final Color valueColor;
   final String? unit;
   final IconData? icon;
+}
+
+class _TrayMetric extends StatelessWidget {
+  const _TrayMetric({required this.cell, required this.muted});
+
+  final _TrayCell cell;
+  final Color muted;
 
   @override
   Widget build(BuildContext context) {
-    final palette = AppPalette.of(context);
     return Column(
       children: <Widget>[
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
-            if (icon != null) ...<Widget>[
-              Icon(icon, size: 12, color: valueColor),
+            if (cell.icon != null) ...<Widget>[
+              Icon(cell.icon, size: 10, color: cell.valueColor),
               const SizedBox(width: 2),
             ],
             Flexible(
               child: Text(
-                label.toUpperCase(),
+                cell.label.toUpperCase(),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: _label(palette.outline),
+                textAlign: TextAlign.center,
+                style: _telemetryLabel(muted),
               ),
             ),
           ],
         ),
+        const SizedBox(height: 2),
         Text.rich(
           TextSpan(
-            text: value,
+            text: cell.value,
             style: TextStyle(
               fontFamily: AppFonts.display,
               fontSize: 18,
               height: 24 / 18,
               fontWeight: FontWeight.w600,
-              color: valueColor,
+              color: cell.valueColor,
               fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
             ),
             children: <InlineSpan>[
-              if (unit != null)
-                TextSpan(text: ' $unit', style: _label(palette.outline)),
+              if (cell.unit != null)
+                TextSpan(
+                  text: ' ${cell.unit}',
+                  style: _telemetryUnit(muted),
+                ),
             ],
           ),
           textAlign: TextAlign.center,
@@ -345,32 +318,110 @@ class _Metric extends StatelessWidget {
   }
 }
 
-TextStyle _label(Color color) {
+class _ZoneStrip extends StatelessWidget {
+  const _ZoneStrip({
+    required this.shares,
+    required this.night,
+    required this.palette,
+  });
+
+  final List<double> shares;
+  final bool night;
+  final AppPalette palette;
+
+  @override
+  Widget build(BuildContext context) {
+    final track = night ? palette.shell : palette.shell;
+    final segments = <Widget>[];
+    for (var index = 0; index < shares.length; index++) {
+      if (shares[index] <= 0) {
+        continue;
+      }
+      if (segments.isNotEmpty) {
+        segments.add(const SizedBox(width: 2));
+      }
+      segments.add(
+        Expanded(
+          flex: (shares[index] * 1000).round().clamp(1, 1000),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(99),
+            child: SizedBox(
+              height: 6,
+              child: ColoredBox(
+                color: palette.zone(index + 1).withValues(
+                  alpha: night ? 0.85 : 1,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(99),
+      child: ColoredBox(
+        color: track,
+        child: SizedBox(
+          height: 6,
+          child: Row(children: segments),
+        ),
+      ),
+    );
+  }
+}
+
+TextStyle _chipLabel(Color color) {
   return TextStyle(
     fontFamily: AppFonts.body,
-    fontSize: 10,
-    height: 14 / 10,
+    fontSize: 11,
+    height: 14 / 11,
     fontWeight: FontWeight.w700,
-    letterSpacing: 0.8,
+    letterSpacing: 0.6,
     color: color,
   );
 }
 
-String _badge(SavedTraining training) {
-  final CardioStyle? style = cardioStyleOf(training);
-  if (style != null) {
-    return cardioBadge(style);
-  }
-  return switch (training.kind) {
-    TrainingKind.emom => 'EMOM',
-    TrainingKind.gold => 'FC GOLD',
-    TrainingKind.silver => 'FC SILVER',
-    TrainingKind.bronze => 'FC BRONZE',
-    TrainingKind.speedFit => 'SPEED FIT',
-    TrainingKind.cardio => 'CARDIO',
-    TrainingKind.strength => 'STRENGTH',
-    TrainingKind.lightCardio => 'LIGHT CARDIO',
-  };
+TextStyle _chipCompanion(Color color) {
+  return TextStyle(
+    fontFamily: AppFonts.body,
+    fontSize: 11,
+    height: 14 / 11,
+    fontWeight: FontWeight.w700,
+    letterSpacing: 0.6,
+    color: color,
+  );
+}
+
+TextStyle _loadLabel(Color color) {
+  return TextStyle(
+    fontFamily: AppFonts.display,
+    fontSize: 10,
+    height: 14 / 10,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 1.2,
+    color: color,
+  );
+}
+
+TextStyle _telemetryLabel(Color color) {
+  return TextStyle(
+    fontFamily: AppFonts.display,
+    fontSize: 10,
+    height: 14 / 10,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 0.6,
+    color: color,
+  );
+}
+
+TextStyle _telemetryUnit(Color color) {
+  return TextStyle(
+    fontFamily: AppFonts.body,
+    fontSize: 10,
+    height: 14 / 10,
+    fontWeight: FontWeight.w400,
+    color: color,
+  );
 }
 
 String _duration(SavedTraining training) {

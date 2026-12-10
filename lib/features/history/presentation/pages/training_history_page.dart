@@ -119,7 +119,7 @@ class _HistoryList extends ConsumerWidget {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: glassContentPadding(
               context,
-              const EdgeInsets.only(top: 8, bottom: 24),
+              const EdgeInsets.fromLTRB(0, 16, 0, 96),
             ),
             itemCount: trainings.length,
             itemBuilder: (BuildContext context, int index) {

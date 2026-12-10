@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fitness_challenge/app/theme/app_theme.dart';
 import 'package:fitness_challenge/app/theme/glass_bar.dart';
+import 'package:fitness_challenge/app/theme/hud_card.dart';
 import 'package:fitness_challenge/app/theme/protocol_mark.dart';
 import 'package:fitness_challenge/features/account/account_providers.dart';
 import 'package:fitness_challenge/features/app_update/presentation/update_prompt.dart';
@@ -216,7 +217,7 @@ class _ProtocolCard extends StatelessWidget {
       child: InkWell(
         onTap: onOpen,
         child: Ink(
-          decoration: _hudCardDecoration(accent: accent, night: night),
+          decoration: hudCardDecoration(accent: accent, night: night),
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
@@ -340,56 +341,6 @@ class _ProtocolCard extends StatelessWidget {
       ),
     );
   }
-}
-
-BoxDecoration _hudCardDecoration({
-  required Color accent,
-  required bool night,
-}) {
-  final base = night ? const Color(0xFF141923) : Colors.white;
-  final List<BoxShadow> shadows;
-  if (night) {
-    shadows = <BoxShadow>[
-      BoxShadow(
-        color: Colors.black.withValues(alpha: 0.65),
-        blurRadius: 24,
-        offset: const Offset(0, 8),
-        spreadRadius: -8,
-      ),
-    ];
-  } else {
-    shadows = <BoxShadow>[
-      BoxShadow(
-        color: const Color(0xFF0F172A).withValues(alpha: 0.06),
-        blurRadius: 16,
-        offset: const Offset(0, 4),
-        spreadRadius: -4,
-      ),
-      BoxShadow(
-        color: const Color(0xFF0F172A).withValues(alpha: 0.04),
-        blurRadius: 3,
-        offset: const Offset(0, 1),
-      ),
-    ];
-  }
-  final glow = Color.alphaBlend(
-    accent.withValues(alpha: night ? 0.16 : 0.08),
-    base,
-  );
-  return BoxDecoration(
-    borderRadius: BorderRadius.circular(12),
-    color: base,
-    border: Border.all(
-      color: accent.withValues(alpha: night ? 0.34 : 0.28),
-    ),
-    boxShadow: shadows,
-    gradient: RadialGradient(
-      center: const Alignment(0.82, -0.72),
-      radius: 1.05,
-      colors: <Color>[glow, base],
-      stops: const <double>[0, 0.6],
-    ),
-  );
 }
 
 class _Chip extends StatelessWidget {
