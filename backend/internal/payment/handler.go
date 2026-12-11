@@ -113,3 +113,14 @@ func (h *Handler) ProgramPDF(w http.ResponseWriter, r *http.Request, userID stri
 	w.Header().Set("Content-Disposition", "attachment; filename=\""+name+"\"")
 	_, _ = io.Copy(w, file)
 }
+
+func (h *Handler) ProgramPlan(w http.ResponseWriter, r *http.Request, userID string) {
+	productID := r.PathValue("productID")
+	h.Service.RecordPlanAccess(r.Context(), userID, productID, httpapi.ClientIP(r), r.UserAgent())
+	view, err := h.Service.PlanViewForUser(r.Context(), userID, productID)
+	if err != nil {
+		httpapi.WriteError(w, http.StatusForbidden, "unavailable", "plan is not available")
+		return
+	}
+	httpapi.WriteJSON(w, http.StatusOK, view)
+}

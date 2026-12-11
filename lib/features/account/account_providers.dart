@@ -9,6 +9,7 @@ import 'package:fitness_challenge/core/storage/secure_store.dart';
 import 'package:fitness_challenge/features/access/presentation/access_preview_controller.dart';
 import 'package:fitness_challenge/features/account/data/account_api.dart';
 import 'package:fitness_challenge/features/account/domain/account_state.dart';
+import 'package:fitness_challenge/features/account/domain/training_plan.dart';
 import 'package:fitness_challenge/features/device/data/device_info_source.dart';
 import 'package:fitness_challenge/features/device/data/device_installation.dart';
 import 'package:fitness_challenge/features/premium/domain/feature_policy.dart';
@@ -150,6 +151,10 @@ class AccountController extends AsyncNotifier<AccountSession?> {
       await ref.read(secureStoreProvider).clearUserSession();
       state = const AsyncData<AccountSession?>(null);
     }
+  }
+
+  Future<TrainingPlanDocument> programPlan(String productId) {
+    return ref.read(accountApiProvider).programPlan(productId);
   }
 
   Future<File> programPdf(String productId) {

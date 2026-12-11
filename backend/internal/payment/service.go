@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"fitness_challenge/backend/internal/catalog"
 	"fitness_challenge/backend/internal/deliveryproof"
 	"fitness_challenge/backend/internal/entitlement"
 	"fitness_challenge/backend/internal/gopay"
@@ -273,6 +274,73 @@ func (s *Service) OpenForUser(ctx context.Context, userID, productID string) (*o
 		return nil, "", err
 	}
 	return file, name, nil
+}
+
+const planHTMLForUserSQL = `
+		SELECT COALESCE(p.plan_html, '')
+		FROM entitlements e
+		JOIN products p ON p.id = e.product_id
+		WHERE e.entitlement_type = 'purchased_program'
+		  AND e.status = 'active'
+		  AND (e.valid_until IS NULL OR e.valid_until > ?)
+		  AND e.product_id = ?
+		  AND (e.user_id = ? OR e.customer_id IN (SELECT id FROM customers WHERE user_id = ?))`
+
+func (s *Service) PlanHTMLForUser(ctx context.Context, userID, productID string) (string, error) {
+	var html string
+	err := s.DB.QueryRowContext(ctx, planHTMLForUserSQL, s.now(), productID, userID, userID).Scan(&html)
+	if err != nil {
+		return "", errors.New("unavailable")
+	}
+	if strings.TrimSpace(html) == "" {
+		return "", errors.New("unavailable")
+	}
+	lic, err := s.planLicensee(ctx, userID, productID)
+	if err != nil {
+		return "", errors.New("unavailable")
+	}
+	return catalog.PersonalizePlanForApp(html, lic), nil
+}
+
+func (s *Service) PlanViewForUser(ctx context.Context, userID, productID string) (catalog.PlanView, error) {
+	var html string
+	err := s.DB.QueryRowContext(ctx, planHTMLForUserSQL, s.now(), productID, userID, userID).Scan(&html)
+	if err != nil {
+		return catalog.PlanView{}, errors.New("unavailable")
+	}
+	if strings.TrimSpace(html) == "" {
+		return catalog.PlanView{}, errors.New("unavailable")
+	}
+	lic, err := s.planLicensee(ctx, userID, productID)
+	if err != nil {
+		return catalog.PlanView{}, errors.New("unavailable")
+	}
+	return catalog.BuildPlanView(html, lic)
+}
+
+const planLicenseeSQL = `
+		SELECT COALESCE(dp.buyer_first_name, ''), COALESCE(dp.buyer_last_name, ''),
+			COALESCE(NULLIF(dp.buyer_email, ''), u.email, ''), u.id
+		FROM entitlements e
+		JOIN users u ON u.id = ?
+		LEFT JOIN delivery_proofs dp ON dp.order_id = e.order_id AND dp.product_code = e.product_id
+		WHERE e.entitlement_type = 'purchased_program'
+		  AND e.status = 'active'
+		  AND (e.valid_until IS NULL OR e.valid_until > ?)
+		  AND e.product_id = ?
+		  AND (e.user_id = ? OR e.customer_id IN (SELECT id FROM customers WHERE user_id = ?))
+		ORDER BY dp.ordered_at DESC
+		LIMIT 1`
+
+func (s *Service) planLicensee(ctx context.Context, userID, productID string) (catalog.PlanLicensee, error) {
+	var lic catalog.PlanLicensee
+	err := s.DB.QueryRowContext(ctx, planLicenseeSQL, userID, s.now(), productID, userID, userID).Scan(
+		&lic.FirstName, &lic.LastName, &lic.Email, &lic.UserID,
+	)
+	if err != nil {
+		return catalog.PlanLicensee{}, err
+	}
+	return lic, nil
 }
 
 func (s *Service) customer(ctx context.Context, email string) (customerID, userID string, err error) {

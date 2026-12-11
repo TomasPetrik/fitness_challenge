@@ -2,6 +2,7 @@ package admin
 
 import (
 	"bytes"
+	"errors"
 	"io"
 	"net/http"
 	"strconv"
@@ -19,6 +20,27 @@ func (h *Handler) ProductDetail(w http.ResponseWriter, r *http.Request) {
 	h.renderProducts(w, r, r.PathValue("id"))
 }
 
+func (h *Handler) ProductPreview(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	item, err := h.Catalog.Get(r.Context(), id)
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	html := strings.TrimSpace(item.PlanHTML)
+	if html == "" {
+		http.NotFound(w, r)
+		return
+	}
+	rendered, err := h.Catalog.RenderPlanHTML(html)
+	if err != nil {
+		http.Error(w, "could not render plan", http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	_, _ = io.WriteString(w, rendered)
+}
+
 func (h *Handler) ProductCreate(w http.ResponseWriter, r *http.Request) {
 	in, file, ok := h.productForm(w, r)
 	if !ok {
@@ -26,6 +48,10 @@ func (h *Handler) ProductCreate(w http.ResponseWriter, r *http.Request) {
 	}
 	id, err := h.Catalog.Create(r.Context(), in)
 	if err != nil {
+		if errors.Is(err, catalog.ErrPlanSlug) || errors.Is(err, catalog.ErrPlanHTMLSize) {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
 		http.Error(w, "could not create product", http.StatusBadRequest)
 		return
 	}
@@ -45,6 +71,10 @@ func (h *Handler) ProductUpdate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := h.Catalog.Update(r.Context(), id, in); err != nil {
+		if errors.Is(err, catalog.ErrPlanSlug) || errors.Is(err, catalog.ErrPlanHTMLSize) {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
 		http.Error(w, "could not save product", http.StatusBadRequest)
 		return
 	}
@@ -127,6 +157,16 @@ func (h *Handler) productForm(w http.ResponseWriter, r *http.Request) (catalog.S
 	if !ok {
 		return catalog.SaveInput{}, nil, false
 	}
+	planSlug, err := catalog.NormalizePlanSlug(r.FormValue("plan_slug"))
+	if err != nil {
+		http.Error(w, "plan slug", http.StatusBadRequest)
+		return catalog.SaveInput{}, nil, false
+	}
+	planHTML := r.FormValue("plan_html")
+	if err := catalog.ValidatePlanHTMLForForm(planHTML); err != nil {
+		http.Error(w, "plan html", http.StatusBadRequest)
+		return catalog.SaveInput{}, nil, false
+	}
 	return catalog.SaveInput{
 		Name:            name,
 		Description:     r.FormValue("description"),
@@ -138,6 +178,8 @@ func (h *Handler) productForm(w http.ResponseWriter, r *http.Request) (catalog.S
 		PriceSuffix:     priceSuffix,
 		ButtonLabel:     buttonLabel,
 		Footnote:        footnote,
+		PlanSlug:        planSlug,
+		PlanHTML:        planHTML,
 		PriceMinor:      price,
 		IncludesPremium: true,
 		Featured:        r.FormValue("is_featured") == "1",
@@ -167,11 +209,26 @@ func (h *Handler) renderProducts(w http.ResponseWriter, r *http.Request, id stri
 		}
 		selected = &item
 	}
+	tab := r.URL.Query().Get("tab")
+	if tab != "preview" {
+		tab = "content"
+	}
+	var previewHTML string
+	if selected != nil && tab == "preview" && strings.TrimSpace(selected.PlanHTML) != "" {
+		rendered, err := h.Catalog.RenderPlanHTML(selected.PlanHTML)
+		if err != nil {
+			http.Error(w, "could not render plan preview", http.StatusInternalServerError)
+			return
+		}
+		previewHTML = rendered
+	}
 	_ = h.Tmpl.ExecuteTemplate(w, "products.html", map[string]any{
-		"Products": rows,
-		"Selected": selected,
-		"CSRF":     csrfFrom(r),
-		"Price":    priceOf(selected),
+		"Products":    rows,
+		"Selected":    selected,
+		"CSRF":        csrfFrom(r),
+		"Price":       priceOf(selected),
+		"Tab":         tab,
+		"PreviewHTML": previewHTML,
 	})
 }
 

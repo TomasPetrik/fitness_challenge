@@ -6,6 +6,7 @@ type Program struct {
 	ProductID string `json:"product_id"`
 	Name      string `json:"name"`
 	Status    string `json:"status"`
+	PlanSlug  string `json:"plan_slug,omitempty"`
 }
 
 type Summary struct {
@@ -20,6 +21,7 @@ type Row struct {
 	Until     *time.Time
 	ProductID string
 	Name      string
+	PlanSlug  string
 }
 
 func Summarize(rows []Row, now time.Time) Summary {
@@ -39,6 +41,7 @@ func Summarize(rows []Row, now time.Time) Summary {
 				ProductID: row.ProductID,
 				Name:      row.Name,
 				Status:    "active",
+				PlanSlug:  row.PlanSlug,
 			})
 		case "premium", "subscription":
 			out.Premium = true

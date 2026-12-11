@@ -26,6 +26,8 @@ type Product struct {
 	PriceSuffix     string
 	ButtonLabel     string
 	Footnote        string
+	PlanSlug        string
+	PlanHTML        string
 	PriceMinor      int
 	Currency        string
 	PDFPath         string
@@ -55,11 +57,13 @@ type PublicProduct struct {
 const productColumns = `id, name, COALESCE(description, ''), COALESCE(card_label, ''), COALESCE(subtitle, ''),
 	COALESCE(point_1, ''), COALESCE(point_2, ''), COALESCE(point_3, ''),
 	COALESCE(price_suffix, ''), COALESCE(button_label, ''), COALESCE(footnote, ''),
+	COALESCE(plan_slug, ''), COALESCE(plan_html, ''),
 	price_minor, currency, COALESCE(pdf_path, ''), includes_premium, is_featured, is_active, sort_order`
 
 type Service struct {
-	DB  *sql.DB
-	Dir string
+	DB      *sql.DB
+	Dir     string
+	WebRoot string
 }
 
 func (s *Service) Active(ctx context.Context) ([]PublicProduct, error) {
@@ -131,6 +135,8 @@ type SaveInput struct {
 	PriceSuffix     string
 	ButtonLabel     string
 	Footnote        string
+	PlanSlug        string
+	PlanHTML        string
 	PriceMinor      int
 	IncludesPremium bool
 	Featured        bool
@@ -141,16 +147,27 @@ type SaveInput struct {
 }
 
 func (s *Service) Create(ctx context.Context, in SaveInput) (string, error) {
+	planHTML, err := s.preparePlanHTML(in.PlanHTML)
+	if err != nil {
+		return "", err
+	}
+	if err := validatePlanHTML(planHTML); err != nil {
+		return "", err
+	}
+	in.PlanHTML = planHTML
 	id := uuid.Must(uuid.NewV7()).String()
-	_, err := s.DB.ExecContext(ctx, `
+	_, err = s.DB.ExecContext(ctx, `
 		INSERT INTO products (
 			id, name, description, card_label, subtitle, point_1, point_2, point_3,
-			price_suffix, button_label, footnote, price_minor, currency, includes_premium,
+			price_suffix, button_label, footnote, plan_slug, plan_html,
+			price_minor, currency, includes_premium,
 			is_featured, is_active, sort_order
 		) VALUES (?, ?, NULLIF(?, ''), NULLIF(?, ''), NULLIF(?, ''), NULLIF(?, ''), NULLIF(?, ''), NULLIF(?, ''),
-			NULLIF(?, ''), NULLIF(?, ''), NULLIF(?, ''), ?, 'EUR', ?, ?, ?, ?)`,
+			NULLIF(?, ''), NULLIF(?, ''), NULLIF(?, ''), NULLIF(?, ''), NULLIF(?, ''),
+			?, 'EUR', ?, ?, ?, ?)`,
 		id, strings.TrimSpace(in.Name), strings.TrimSpace(in.Description), in.CardLabel, in.Subtitle,
 		in.Point1, in.Point2, in.Point3, in.PriceSuffix, in.ButtonLabel, in.Footnote,
+		nullIfEmpty(in.PlanSlug), nullPlanHTML(in.PlanHTML),
 		in.PriceMinor, boolInt(in.IncludesPremium), boolInt(in.Featured), boolInt(in.Active), in.SortOrder)
 	if err != nil {
 		return "", err
@@ -158,10 +175,21 @@ func (s *Service) Create(ctx context.Context, in SaveInput) (string, error) {
 	s.audit(ctx, in.AdminID, in.IP, "product.create", id, map[string]any{
 		"price_minor": in.PriceMinor, "is_active": in.Active, "includes_premium": in.IncludesPremium,
 	})
+	if err := s.syncPlanToWeb(in.PlanSlug, in.PlanHTML); err != nil {
+		return "", err
+	}
 	return id, nil
 }
 
 func (s *Service) Update(ctx context.Context, id string, in SaveInput) error {
+	planHTML, err := s.preparePlanHTML(in.PlanHTML)
+	if err != nil {
+		return err
+	}
+	if err := validatePlanHTML(planHTML); err != nil {
+		return err
+	}
+	in.PlanHTML = planHTML
 	current, err := s.Get(ctx, id)
 	if err != nil {
 		return err
@@ -171,10 +199,12 @@ func (s *Service) Update(ctx context.Context, id string, in SaveInput) error {
 		SET name = ?, description = NULLIF(?, ''), card_label = NULLIF(?, ''), subtitle = NULLIF(?, ''),
 			point_1 = NULLIF(?, ''), point_2 = NULLIF(?, ''), point_3 = NULLIF(?, ''),
 			price_suffix = NULLIF(?, ''), button_label = NULLIF(?, ''), footnote = NULLIF(?, ''),
+			plan_slug = NULLIF(?, ''), plan_html = NULLIF(?, ''),
 			price_minor = ?, includes_premium = ?, is_featured = ?, is_active = ?, sort_order = ?
 		WHERE id = ?`,
 		strings.TrimSpace(in.Name), strings.TrimSpace(in.Description), in.CardLabel, in.Subtitle,
 		in.Point1, in.Point2, in.Point3, in.PriceSuffix, in.ButtonLabel, in.Footnote,
+		nullIfEmpty(in.PlanSlug), nullPlanHTML(in.PlanHTML),
 		in.PriceMinor, boolInt(in.IncludesPremium), boolInt(in.Featured), boolInt(in.Active), in.SortOrder, id)
 	if err != nil {
 		return err
@@ -190,7 +220,65 @@ func (s *Service) Update(ctx context.Context, id string, in SaveInput) error {
 	if current.IncludesPremium != in.IncludesPremium {
 		s.audit(ctx, in.AdminID, in.IP, "product.premium", id, map[string]any{"includes_premium": in.IncludesPremium})
 	}
+	if current.PlanSlug != in.PlanSlug || current.PlanHTML != in.PlanHTML {
+		s.audit(ctx, in.AdminID, in.IP, "product.plan_page", id, map[string]any{"plan_slug": in.PlanSlug})
+	}
+	if err := s.syncPlanToWeb(in.PlanSlug, in.PlanHTML); err != nil {
+		return err
+	}
 	return nil
+}
+
+func (s *Service) GetByPlanSlug(ctx context.Context, slug string) (Product, error) {
+	row := s.DB.QueryRowContext(ctx, `SELECT `+productColumns+` FROM products WHERE plan_slug = ? AND is_active = 1`, slug)
+	item, err := scanProduct(row)
+	if errors.Is(err, sql.ErrNoRows) {
+		return Product{}, err
+	}
+	return item, err
+}
+
+func (s *Service) RepublishAllWebPlans(ctx context.Context) error {
+	if s.WebRoot == "" {
+		return nil
+	}
+	rows, err := s.DB.QueryContext(ctx, `SELECT id, COALESCE(plan_slug, ''), COALESCE(plan_html, '') FROM products WHERE plan_slug IS NOT NULL`)
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var id, slug, html string
+		if err := rows.Scan(&id, &slug, &html); err != nil {
+			return err
+		}
+		bundled, err := s.preparePlanHTML(html)
+		if err != nil {
+			return err
+		}
+		if bundled != html {
+			if _, err := s.DB.ExecContext(ctx, `UPDATE products SET plan_html = ? WHERE id = ?`, nullPlanHTML(bundled), id); err != nil {
+				return err
+			}
+			html = bundled
+		}
+		if err := s.syncPlanToWeb(slug, html); err != nil {
+			return err
+		}
+	}
+	return rows.Err()
+}
+
+func (s *Service) PlanHTML(ctx context.Context, productID string) (string, error) {
+	var html sql.NullString
+	err := s.DB.QueryRowContext(ctx, `SELECT plan_html FROM products WHERE id = ?`, productID).Scan(&html)
+	if err != nil {
+		return "", err
+	}
+	if !html.Valid || strings.TrimSpace(html.String) == "" {
+		return "", sql.ErrNoRows
+	}
+	return html.String, nil
 }
 
 func (s *Service) SavePDF(ctx context.Context, id string, r io.Reader, adminID, ip string) error {
@@ -250,6 +338,7 @@ func scanProduct(row scanner) (Product, error) {
 	err := row.Scan(
 		&item.ID, &item.Name, &item.Description, &item.CardLabel, &item.Subtitle,
 		&item.Point1, &item.Point2, &item.Point3, &item.PriceSuffix, &item.ButtonLabel, &item.Footnote,
+		&item.PlanSlug, &item.PlanHTML,
 		&item.PriceMinor, &item.Currency, &item.PDFPath, &premium, &featured, &active, &item.SortOrder,
 	)
 	item.IncludesPremium = premium == 1
@@ -276,6 +365,13 @@ func boolInt(value bool) int {
 }
 
 func nullIfEmpty(value string) any {
+	if strings.TrimSpace(value) == "" {
+		return nil
+	}
+	return value
+}
+
+func nullPlanHTML(value string) any {
 	if strings.TrimSpace(value) == "" {
 		return nil
 	}

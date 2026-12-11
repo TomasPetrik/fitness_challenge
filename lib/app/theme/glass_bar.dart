@@ -73,7 +73,8 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
        onBack = null,
        onProfile = null,
        showCrest = false,
-       showProfile = false;
+       showProfile = false,
+       accentTitle = false;
 
   const GlassAppBar.page({
     required this.darkTitle,
@@ -85,6 +86,7 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.bottom,
     this.showCrest = true,
     this.showProfile = true,
+    this.accentTitle = false,
     super.key,
   }) : darkSubtitle = null,
        lightTitle = null,
@@ -114,6 +116,9 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   /// Short line under a pushed title, such as the training date.
   final String? subtitle;
+
+  /// Gold title like the PETRIK FITNESS wordmark on the dashboard.
+  final bool accentTitle;
 
   final List<Widget>? actions;
 
@@ -148,6 +153,7 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
         label: night ? darkTitle! : (lightPageTitle ?? darkTitle!),
         subtitle: subtitle,
         showCrest: showCrest,
+        titleColor: accentTitle ? _wordmarkAccent(palette) : null,
       );
     }
     return AppBar(
@@ -245,11 +251,13 @@ class _PageTitle extends StatelessWidget {
     required this.label,
     required this.showCrest,
     this.subtitle,
+    this.titleColor,
   });
 
   final String label;
   final String? subtitle;
   final bool showCrest;
+  final Color? titleColor;
 
   @override
   Widget build(BuildContext context) {
@@ -267,7 +275,7 @@ class _PageTitle extends StatelessWidget {
                 label.toUpperCase(),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: _headline(palette.onSurface),
+                style: _headline(titleColor ?? palette.onSurface),
               ),
               if (line != null)
                 Text(

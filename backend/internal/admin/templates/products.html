@@ -1,4 +1,20 @@
 {{template "header" .}}
+<style>
+  .product-page { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+  .product-tabs { display: flex; gap: 8px; flex: none; }
+  .product-tabs a {
+    padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    background: var(--surface); color: var(--on-surface);
+  }
+  .product-tabs a.active { background: var(--surface-high); color: var(--amber); }
+  .product-panel { display: none; }
+  .product-panel.active { display: block; }
+  .plan-html { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; min-height: 28rem; }
+  .plan-preview {
+    width: 100%; height: min(80vh, 900px); min-height: 480px;
+    border: 1px solid var(--outline-variant); border-radius: 8px; background: #0A0E17;
+  }
+</style>
 <div class="split">
   <aside class="column">
     <h1>Training plans</h1>
@@ -11,68 +27,148 @@
       <a class="record{{if and $.Selected (eq $.Selected.ID .ID)}} active{{end}}" href="/admin/products/{{.ID}}">
         <div class="eyebrow">{{if .Active}}Published{{else}}Hidden{{end}}</div>
         <div class="name">{{.Name}}</div>
-        <div class="meta">{{.Currency}} {{.PriceLabel}}{{if .PDFPath}} · PDF{{end}}</div>
+        <div class="meta">{{.Currency}} {{.PriceLabel}}{{if .PDFPath}} · PDF{{end}}{{if .PlanSlug}} · page{{end}}</div>
       </a>
       {{else}}
       <div class="card"><div class="empty-detail"><strong>No training plans yet</strong><span>Create one to set its price.</span></div></div>
       {{end}}
     </div>
   </aside>
-  <section class="column">
+  <section class="column product-page">
+    {{if .Selected}}
+    <div class="product-tabs" role="tablist">
+      <a href="/admin/products/{{.Selected.ID}}?tab=content" class="{{if eq .Tab "content"}}active{{end}}" role="tab">Content</a>
+      <a href="/admin/products/{{.Selected.ID}}?tab=preview" class="{{if eq .Tab "preview"}}active{{end}}" role="tab">Preview</a>
+    </div>
+  {{end}}
     <div class="card">
       {{if .Selected}}
       <h2>{{.Selected.Name}}</h2>
-      <form method="post" action="/admin/products/{{.Selected.ID}}" enctype="multipart/form-data">
+      {{if eq .Tab "preview"}}
+      <div class="product-panel active" id="panel-preview">
+        {{if .PreviewHTML}}
+        <p class="card-lead">Self-contained preview. Site CSS and the logo are inlined when you save.</p>
+        <iframe class="plan-preview" title="Plan preview" sandbox="allow-same-origin" srcdoc="{{.PreviewHTML}}"></iframe>
+        {{else}}
+        <div class="empty-detail"><strong>No plan page yet</strong><span>Add HTML in the Content tab and save.</span></div>
+        {{end}}
+      </div>
       {{else}}
-      <h2>New training plan</h2>
-      <form method="post" action="/admin/products" enctype="multipart/form-data">
-      {{end}}
+      <form method="post" action="/admin/products/{{.Selected.ID}}" enctype="multipart/form-data">
         <input type="hidden" name="csrf" value="{{.CSRF}}">
         <label>Card label
-          <input name="card_label" maxlength="80" placeholder="ÚROVEŇ 01" value="{{if .Selected}}{{.Selected.CardLabel}}{{end}}">
+          <input name="card_label" maxlength="80" placeholder="ÚROVEŇ 01" value="{{.Selected.CardLabel}}">
         </label>
         <label>Name
-          <input name="name" required maxlength="200" value="{{if .Selected}}{{.Selected.Name}}{{end}}">
+          <input name="name" required maxlength="200" value="{{.Selected.Name}}">
         </label>
         <label>Subtitle
-          <input name="subtitle" maxlength="200" value="{{if .Selected}}{{.Selected.Subtitle}}{{end}}">
+          <input name="subtitle" maxlength="200" value="{{.Selected.Subtitle}}">
         </label>
         <label>Description
-          <textarea name="description" rows="4">{{if .Selected}}{{.Selected.Description}}{{end}}</textarea>
+          <textarea name="description" rows="4">{{.Selected.Description}}</textarea>
         </label>
         <label>Point 1
-          <input name="point_1" maxlength="200" value="{{if .Selected}}{{.Selected.Point1}}{{end}}">
+          <input name="point_1" maxlength="200" value="{{.Selected.Point1}}">
         </label>
         <label>Point 2
-          <input name="point_2" maxlength="200" value="{{if .Selected}}{{.Selected.Point2}}{{end}}">
+          <input name="point_2" maxlength="200" value="{{.Selected.Point2}}">
         </label>
         <label>Point 3
-          <input name="point_3" maxlength="200" value="{{if .Selected}}{{.Selected.Point3}}{{end}}">
+          <input name="point_3" maxlength="200" value="{{.Selected.Point3}}">
         </label>
         <label>Price in EUR
           <input name="price" required inputmode="decimal" placeholder="29.00" value="{{.Price}}">
         </label>
         <label>Text beside the price
-          <input name="price_suffix" maxlength="40" placeholder="/ jednorazovo" value="{{if .Selected}}{{.Selected.PriceSuffix}}{{end}}">
+          <input name="price_suffix" maxlength="40" placeholder="/ jednorazovo" value="{{.Selected.PriceSuffix}}">
         </label>
         <label>Button label
-          <input name="button_label" maxlength="80" placeholder="KÚPIŤ PLÁN" value="{{if .Selected}}{{.Selected.ButtonLabel}}{{end}}">
+          <input name="button_label" maxlength="80" placeholder="KÚPIŤ PLÁN" value="{{.Selected.ButtonLabel}}">
         </label>
         <label>Note on the card
-          <textarea name="footnote" rows="2" maxlength="300">{{if .Selected}}{{.Selected.Footnote}}{{end}}</textarea>
+          <textarea name="footnote" rows="2" maxlength="300">{{.Selected.Footnote}}</textarea>
         </label>
         <label>Order on the page
-          <input name="sort_order" inputmode="numeric" value="{{if .Selected}}{{.Selected.SortOrder}}{{end}}">
+          <input name="sort_order" inputmode="numeric" value="{{.Selected.SortOrder}}">
         </label>
         <p class="card-lead">These fields are the card on the website. A paid plan still includes Premium in the app, with no end date.</p>
-        <label class="check"><input type="checkbox" name="is_featured" value="1" {{if and .Selected .Selected.Featured}}checked{{end}}> Highlight this card</label>
-        <label class="check"><input type="checkbox" name="is_active" value="1" {{if and .Selected .Selected.Active}}checked{{end}}> Published</label>
+        <label class="check"><input type="checkbox" name="is_featured" value="1" {{if .Selected.Featured}}checked{{end}}> Highlight this card</label>
+        <label class="check"><input type="checkbox" name="is_active" value="1" {{if .Selected.Active}}checked{{end}}> Published</label>
         <label>PDF plan
           <input name="pdf" type="file" accept="application/pdf,.pdf">
         </label>
-        {{if and .Selected .Selected.PDFPath}}<p class="card-lead">A PDF is stored. It is not on the public website.</p>{{end}}
+        {{if .Selected.PDFPath}}<p class="card-lead">A PDF is stored. It is not on the public website.</p>{{end}}
+        <hr style="margin:1.25rem 0;border:0;border-top:1px solid var(--outline-variant)">
+        <h3 style="margin:0 0 .5rem;font-family:var(--font-display);text-transform:uppercase">Plan page (web &amp; app)</h3>
+        <p class="card-lead">Paste the plan HTML with <code>/styles.css</code> and <code>/logo-v1.png</code> as on the public site. Save inlines them into one file; Google Fonts still load from the network.</p>
+        <label>URL slug
+          <input name="plan_slug" maxlength="80" placeholder="plan-profesional" value="{{.Selected.PlanSlug}}">
+        </label>
+        <p class="card-lead">Published at <code>/{{if .Selected.PlanSlug}}{{.Selected.PlanSlug}}{{else}}your-slug{{end}}.html</code> when saved (requires <code>WEB_ROOT</code> on the server).</p>
+        <label>HTML
+          <textarea class="plan-html" name="plan_html" spellcheck="false">{{.Selected.PlanHTML}}</textarea>
+        </label>
         <button type="submit">Save</button>
       </form>
+      {{end}}
+      {{else}}
+      <h2>New training plan</h2>
+      <form method="post" action="/admin/products" enctype="multipart/form-data">
+        <input type="hidden" name="csrf" value="{{.CSRF}}">
+        <label>Card label
+          <input name="card_label" maxlength="80" placeholder="ÚROVEŇ 01" value="">
+        </label>
+        <label>Name
+          <input name="name" required maxlength="200" value="">
+        </label>
+        <label>Subtitle
+          <input name="subtitle" maxlength="200" value="">
+        </label>
+        <label>Description
+          <textarea name="description" rows="4"></textarea>
+        </label>
+        <label>Point 1
+          <input name="point_1" maxlength="200" value="">
+        </label>
+        <label>Point 2
+          <input name="point_2" maxlength="200" value="">
+        </label>
+        <label>Point 3
+          <input name="point_3" maxlength="200" value="">
+        </label>
+        <label>Price in EUR
+          <input name="price" required inputmode="decimal" placeholder="29.00" value="">
+        </label>
+        <label>Text beside the price
+          <input name="price_suffix" maxlength="40" placeholder="/ jednorazovo" value="">
+        </label>
+        <label>Button label
+          <input name="button_label" maxlength="80" placeholder="KÚPIŤ PLÁN" value="">
+        </label>
+        <label>Note on the card
+          <textarea name="footnote" rows="2" maxlength="300"></textarea>
+        </label>
+        <label>Order on the page
+          <input name="sort_order" inputmode="numeric" value="">
+        </label>
+        <p class="card-lead">These fields are the card on the website. A paid plan still includes Premium in the app, with no end date.</p>
+        <label class="check"><input type="checkbox" name="is_featured" value="1"> Highlight this card</label>
+        <label class="check"><input type="checkbox" name="is_active" value="1"> Published</label>
+        <label>PDF plan
+          <input name="pdf" type="file" accept="application/pdf,.pdf">
+        </label>
+        <hr style="margin:1.25rem 0;border:0;border-top:1px solid var(--outline-variant)">
+        <h3 style="margin:0 0 .5rem;font-family:var(--font-display);text-transform:uppercase">Plan page (web &amp; app)</h3>
+        <label>URL slug
+          <input name="plan_slug" maxlength="80" placeholder="plan-profesional" value="">
+        </label>
+        <label>HTML
+          <textarea class="plan-html" name="plan_html" spellcheck="false"></textarea>
+        </label>
+        <button type="submit">Save</button>
+      </form>
+      {{end}}
     </div>
   </section>
 </div>

@@ -2,6 +2,7 @@ import 'package:fitness_challenge/app/shell/app_tabs.dart';
 import 'package:fitness_challenge/core/config/app_config.dart';
 import 'package:fitness_challenge/features/account/presentation/account_pages.dart';
 import 'package:fitness_challenge/features/account/presentation/account_screen.dart';
+import 'package:fitness_challenge/features/account/presentation/program_plan_page.dart';
 import 'package:fitness_challenge/features/app_update/presentation/app_update_controller.dart';
 import 'package:fitness_challenge/features/app_update/presentation/update_prompt.dart';
 import 'package:fitness_challenge/features/dashboard/presentation/pages/dashboard_page.dart';
@@ -331,7 +332,7 @@ GoRouter createAppRouter({
                     path: 'programs/:id',
                     parentNavigatorKey: rootNavigatorKey,
                     builder: (BuildContext context, GoRouterState state) {
-                      return ProgramPage(
+                      return ProgramPlanPage(
                         productId: state.pathParameters['id']!,
                       );
                     },

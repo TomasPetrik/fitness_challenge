@@ -32,7 +32,7 @@ func (s *Service) ForUser(ctx context.Context, userID string) (Summary, error) {
 		return Summary{}, err
 	}
 	rows, err := s.DB.QueryContext(ctx, `
-		SELECT e.entitlement_type, e.status, e.valid_until, COALESCE(p.id, ''), COALESCE(p.name, '')
+		SELECT e.entitlement_type, e.status, e.valid_until, COALESCE(p.id, ''), COALESCE(p.name, ''), COALESCE(p.plan_slug, '')
 		FROM entitlements e
 		LEFT JOIN products p ON p.id = e.product_id
 		WHERE e.user_id = ?
@@ -45,7 +45,7 @@ func (s *Service) ForUser(ctx context.Context, userID string) (Summary, error) {
 	for rows.Next() {
 		var row Row
 		var until sql.NullTime
-		if err := rows.Scan(&row.Type, &row.Status, &until, &row.ProductID, &row.Name); err != nil {
+		if err := rows.Scan(&row.Type, &row.Status, &until, &row.ProductID, &row.Name, &row.PlanSlug); err != nil {
 			return Summary{}, err
 		}
 		if until.Valid {

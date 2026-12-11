@@ -141,9 +141,13 @@ func runServe(log *slog.Logger) error {
 		log.Warn("access preview unavailable", "err", err)
 	}
 	proofSvc := &deliveryproof.Service{DB: sqlDB}
+	catalogSvc := &catalog.Service{DB: sqlDB, Dir: cfg.ProgramsDir, WebRoot: cfg.WebRoot}
+	if err := catalogSvc.RepublishAllWebPlans(context.Background()); err != nil {
+		log.Warn("could not publish plan pages to web root", "err", err)
+	}
 	adminH := &admin.Handler{
 		Store: &admin.Store{DB: sqlDB}, DB: sqlDB, Updates: updateSvc, Access: accessSvc,
-		Catalog:      &catalog.Service{DB: sqlDB, Dir: cfg.ProgramsDir},
+		Catalog:      catalogSvc,
 		Entitlements: &entitlement.Service{DB: sqlDB}, Proof: proofSvc, Tmpl: tmpl,
 	}
 	deviceH := &device.Handler{Service: deviceSvc}
@@ -190,7 +194,9 @@ func runServe(log *slog.Logger) error {
 		})
 	})
 	mux.HandleFunc("GET /api/v1/app/config", (&appupdate.Handler{Service: updateSvc, Access: accessSvc}).Config)
-	mux.HandleFunc("GET /api/v1/products", (&catalog.Handler{Service: adminH.Catalog}).List)
+	catalogH := &catalog.Handler{Service: adminH.Catalog}
+	mux.HandleFunc("GET /api/v1/products", catalogH.List)
+	mux.HandleFunc("GET /plans/{slug}", catalogH.PlanPage)
 	payH := &payment.Handler{Service: &payment.Service{
 		DB: sqlDB,
 		GoPay: &gopay.Client{
@@ -218,6 +224,13 @@ func runServe(log *slog.Logger) error {
 			return
 		}
 		payH.ProgramPDF(w, r, userID)
+	})
+	mux.HandleFunc("GET /api/v1/me/programs/{productID}/plan", func(w http.ResponseWriter, r *http.Request) {
+		userID, ok := authH.UserID(w, r)
+		if !ok {
+			return
+		}
+		payH.ProgramPlan(w, r, userID)
 	})
 
 	registerLimit := httpapi.NewIPRateLimiter(30, time.Minute)
@@ -301,6 +314,7 @@ func runServe(log *slog.Logger) error {
 	mux.Handle("GET /admin/products", adminH.RequireAuth(http.HandlerFunc(adminH.ProductsGet)))
 	mux.Handle("POST /admin/products", adminH.RequireAuth(http.HandlerFunc(adminH.ProductCreate)))
 	mux.Handle("GET /admin/products/{id}", adminH.RequireAuth(http.HandlerFunc(adminH.ProductDetail)))
+	mux.Handle("GET /admin/products/{id}/preview", adminH.RequireAuth(http.HandlerFunc(adminH.ProductPreview)))
 	mux.Handle("POST /admin/products/{id}", adminH.RequireAuth(http.HandlerFunc(adminH.ProductUpdate)))
 	mux.Handle("GET /admin/access", adminH.RequireAuth(http.HandlerFunc(adminH.AccessGet)))
 	mux.Handle("POST /admin/access", adminH.RequireAuth(http.HandlerFunc(adminH.AccessPost)))

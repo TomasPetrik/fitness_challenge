@@ -213,9 +213,9 @@ Pravidlá:
 
 ## 8. Zobrazenie plánu a ochrana obsahu
 
-- Plán sa zobrazuje **len v appke vo webview** (HTML), načítaný zo servera po overení oprávnenia. **Bez PDF a bez stiahnutia.**
+- Plán sa zobrazuje **len v appke** ako natívny Flutter reader (JSON zo servera po overení oprávnenia; HTML ostáva zdroj v admine a na webe). **Bez PDF a bez stiahnutia.**
 - Webview nemá tlačidlá na zdieľanie, tlač ani kopírovanie textu.
-- **Hlavička a pätička na každej strane / obrazovke:** `Licencované pre: Meno Priezvisko · email · ID účtu` – vykreslí server pri načítaní obsahu.
+- **Hlavička (sticky):** názov aktuálnej kapitoly plánu. **Pätička:** `Licencované pre Meno Priezvisko, email` (ak meno chýba, len e-mail; bez ID účtu).
 - Voliteľne jemný polopriehľadný vodoznak s e-mailom cez obsah.
 - **Android:** pri prezeraní plánu nastaviť `FLAG_SECURE` – zablokuje screenshoty aj nahrávanie obrazovky.
 - **iOS:** blokovanie screenshotov iOS neumožňuje. Pri nahrávaní alebo zrkadlení obrazovky (`UIScreen.isCaptured`) sa obsah skryje. Screenshot sa dá zaznamenať (`userDidTakeScreenshotNotification`), napr. na štatistiku.

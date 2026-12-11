@@ -6,6 +6,7 @@ import 'package:fitness_challenge/core/network/auth_failure.dart';
 import 'package:fitness_challenge/core/network/auth_rest_client.dart';
 import 'package:fitness_challenge/core/storage/secure_store.dart';
 import 'package:fitness_challenge/features/account/domain/account_state.dart';
+import 'package:fitness_challenge/features/account/domain/training_plan.dart';
 import 'package:fitness_challenge/features/device/data/device_info_source.dart';
 import 'package:fitness_challenge/features/device/data/device_installation.dart';
 import 'package:path_provider/path_provider.dart';
@@ -122,6 +123,23 @@ class AccountApi {
 
   Future<void> revokeSession(String id) async {
     await _guard(_client.deleteSession(id));
+  }
+
+  Future<TrainingPlanDocument> programPlan(String productId) async {
+    try {
+      final Response<Object?> response = await _dio.get<Object?>(
+        '/api/v1/me/programs/$productId/plan',
+      );
+      final TrainingPlanDocument? document = TrainingPlanDocument.fromJson(
+        response.data,
+      );
+      if (document == null) {
+        throw const AuthFailure('unavailable');
+      }
+      return document;
+    } on DioException catch (error) {
+      throw AuthFailure.fromException(error) ?? const AuthFailure('internal');
+    }
   }
 
   Future<File> programPdf(String productId) async {
