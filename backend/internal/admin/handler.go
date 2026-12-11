@@ -16,6 +16,7 @@ import (
 	"fitness_challenge/backend/internal/accesspreview"
 	"fitness_challenge/backend/internal/appupdate"
 	"fitness_challenge/backend/internal/catalog"
+	"fitness_challenge/backend/internal/deliveryproof"
 	"fitness_challenge/backend/internal/devicestate"
 	"fitness_challenge/backend/internal/entitlement"
 	"fitness_challenge/backend/internal/mail"
@@ -28,6 +29,7 @@ type Handler struct {
 	Access       *accesspreview.Service
 	Catalog      *catalog.Service
 	Entitlements *entitlement.Service
+	Proof        *deliveryproof.Service
 	Mail         mail.Sender
 	Tmpl         *template.Template
 }

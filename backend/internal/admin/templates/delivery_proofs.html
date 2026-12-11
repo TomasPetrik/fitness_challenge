@@ -1,0 +1,32 @@
+{{template "header" .}}
+<nav class="crumb"><span>Doklady o dodaní</span></nav>
+<h1>Doklady o dodaní</h1>
+<p class="page-intro">Dôkazné záznamy ku platbám cez GoPay (retencia min. 10 rokov). Vyhľadávaj podľa čísla objednávky, ID platby GoPay alebo e-mailu kupujúceho.</p>
+<form class="card stack tight" method="get" action="/admin/delivery-proofs">
+  <label class="stack tight">
+    <span class="meta">Hľadať</span>
+    <input type="search" name="q" value="{{.Query}}" placeholder="Objednávka, GoPay ID, e-mail" style="width:100%;max-width:28rem;padding:.5rem .75rem;border-radius:var(--radius);border:1px solid var(--outline-variant);background:var(--surface-low);color:var(--on-surface)">
+  </label>
+  <div style="display:flex;flex-wrap:wrap;gap:1rem">
+    <label class="stack tight">
+      <span class="meta">Od dátumu</span>
+      <input type="date" name="from" value="{{.DateFrom}}">
+    </label>
+    <label class="stack tight">
+      <span class="meta">Do dátumu</span>
+      <input type="date" name="until" value="{{.DateUntil}}">
+    </label>
+    <button type="submit" class="btn" style="align-self:flex-end">Filtrovať</button>
+  </div>
+</form>
+<div class="stack tight" style="margin-top:1rem">
+  {{range .Proofs}}
+  <a class="record" href="/admin/delivery-proofs/{{.ID}}" style="text-decoration:none;color:inherit">
+    <div class="name">{{.BuyerEmail}} · {{.ProductName}}</div>
+    <div class="meta">Objednávka {{.OrderNumber}}{{if .GoPayPaymentID}} · GoPay {{.GoPayPaymentID}}{{end}} · {{.OrderedAt.Format "2006-01-02 15:04 UTC"}}</div>
+  </a>
+  {{else}}
+  <div class="card"><p>Žiadne doklady nezodpovedajú filtru.</p></div>
+  {{end}}
+</div>
+{{template "footer" .}}

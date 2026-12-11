@@ -9,5 +9,8 @@ import (
 var templatesFS embed.FS
 
 func LoadTemplates() (*template.Template, error) {
-	return template.ParseFS(templatesFS, "templates/*.html")
+	funcs := template.FuncMap{
+		"formatMinorEUR": formatMinor,
+	}
+	return template.New("").Funcs(funcs).ParseFS(templatesFS, "templates/*.html")
 }

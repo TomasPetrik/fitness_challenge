@@ -29,10 +29,29 @@ type RecordingSender struct {
 	Provider string
 }
 
+type ReturningID interface {
+	SendReturningID(ctx context.Context, msg Message) (string, error)
+}
+
+func (s RecordingSender) SendReturningID(ctx context.Context, msg Message) (string, error) {
+	if next, ok := s.Next.(ReturningID); ok {
+		id, err := next.SendReturningID(ctx, msg)
+		s.recordAttempt(ctx, msg, err)
+		return id, err
+	}
+	err := s.Send(ctx, msg)
+	return "", err
+}
+
 func (s RecordingSender) Send(ctx context.Context, msg Message) error {
 	err := s.Next.Send(ctx, msg)
+	s.recordAttempt(ctx, msg, err)
+	return err
+}
+
+func (s RecordingSender) recordAttempt(ctx context.Context, msg Message, err error) {
 	if s.Record == nil {
-		return err
+		return
 	}
 	delivery := Delivery{
 		Recipient: clip(msg.To, 255),
@@ -47,7 +66,6 @@ func (s RecordingSender) Send(ctx context.Context, msg Message) error {
 	}
 	delivery.Body = clip(storedHTML(msg), 60000)
 	_ = s.Record.RecordEmail(context.WithoutCancel(ctx), delivery)
-	return err
 }
 
 func kindOr(kind string) string {

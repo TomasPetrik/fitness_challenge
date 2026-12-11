@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8">
+  <title>Doklad o dodaní digitálnej služby — {{.Proof.OrderNumber}}</title>
+  <style>
+    body { font-family: "Plus Jakarta Sans", system-ui, sans-serif; color: #0f172a; margin: 2rem; line-height: 1.5; }
+    h1 { font-size: 1.35rem; margin: 0 0 .25rem; }
+    h2 { font-size: 1rem; margin: 1.5rem 0 .5rem; border-bottom: 1px solid #e2e8f0; padding-bottom: .25rem; }
+    .meta { font-size: .9rem; color: #334155; margin: .2rem 0; }
+    .company { font-size: .85rem; color: #64748b; margin-bottom: 1.5rem; }
+    table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+    th, td { text-align: left; padding: .35rem .5rem; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+    blockquote { margin: .5rem 0; padding: .5rem .75rem; border-left: 3px solid #d97706; background: #fffbeb; }
+    @media print { body { margin: 1cm; } a { color: inherit; text-decoration: none; } }
+  </style>
+</head>
+<body>
+  <h1>Doklad o dodaní digitálnej služby</h1>
+  <p class="company">Petrik IT Solutions s. r. o. · IČO 55 247 865 · Ladislava Dérera 2750/4, 831 01 Bratislava – mestská časť Nové Mesto</p>
+
+  <h2>Objednávka</h2>
+  <div class="meta"><strong>Číslo objednávky:</strong> {{.Proof.OrderNumber}}</div>
+  <div class="meta"><strong>Interné ID:</strong> {{.Proof.OrderID}}</div>
+  <div class="meta"><strong>Objednané (UTC):</strong> {{.Proof.OrderedAt.Format "2006-01-02 15:04:05"}}</div>
+
+  <h2>Kupujúci</h2>
+  <div class="meta"><strong>Meno:</strong> {{.Proof.BuyerFirstName}} {{.Proof.BuyerLastName}}</div>
+  <div class="meta"><strong>E-mail:</strong> {{.Proof.BuyerEmail}}</div>
+  <div class="meta"><strong>IP pri objednávke:</strong> {{.Proof.CheckoutIP}}</div>
+
+  <h2>Služba</h2>
+  <div class="meta"><strong>Produkt:</strong> {{.Proof.ProductName}} ({{.Proof.ProductCode}})</div>
+  <div class="meta"><strong>Cena:</strong> {{formatMinorEUR .Proof.AmountMinor}} {{.Proof.Currency}}</div>
+  <div class="meta">Dodanie: sprístupnenie tréningového plánu v mobilnej aplikácii Vorkaut pod účtom kupujúceho.</div>
+
+  <h2>Súhlasy pred platbou</h2>
+  <div class="meta">VOP: {{if .Proof.TermsAccepted}}súhlas{{else}}—{{end}}{{if .Proof.TermsVersion}} (verzia {{.Proof.TermsVersion}}){{end}}</div>
+  <div class="meta">Začatie dodania digitálneho obsahu pred uplynutím lehoty na odstúpenie: {{if .Proof.DigitalContentConsent}}súhlas{{else}}—{{end}}</div>
+  <div class="meta">Čas súhlasu (UTC): {{.Proof.ConsentAcceptedAt.Format "2006-01-02 15:04:05"}}</div>
+  <blockquote>{{.Proof.DigitalContentConsentText}}</blockquote>
+
+  <h2>Platba</h2>
+  {{if .Proof.GoPayPaymentID}}<div class="meta"><strong>GoPay ID:</strong> {{.Proof.GoPayPaymentID}}</div>{{end}}
+  {{if .Proof.PaidAt}}
+  <div class="meta"><strong>Zaplatené (UTC):</strong> {{.Proof.PaidAt.Format "2006-01-02 15:04:05"}}{{if .Proof.PaymentMethod}} · spôsob {{.Proof.PaymentMethod}}{{end}}{{if .Proof.GoPayState}} · stav GoPay {{.Proof.GoPayState}}{{end}}</div>
+  {{else}}<div class="meta">Platba nebola potvrdená.</div>{{end}}
+  {{if .Proof.RetainUntil}}<div class="meta"><strong>Uchovanie do:</strong> {{.Proof.RetainUntil.Format "2006-01-02"}}</div>{{end}}
+
+  <h2>Chronológia udalostí</h2>
+  <table>
+    <thead><tr><th>Čas (UTC)</th><th>Udalosť</th><th>IP / zariadenie</th></tr></thead>
+    <tbody>
+      {{range .Events}}
+      <tr>
+        <td>{{.OccurredAt.Format "2006-01-02 15:04:05"}}</td>
+        <td>{{.EventType}}</td>
+        <td>{{.IPAddress}}{{if .DeviceInfo}} · {{.DeviceInfo}}{{end}}</td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+  <p class="meta" style="margin-top:2rem">Vygenerované z administrácie Vorkaut. Tento doklad slúži na preukázanie objednávky a dodania služby voči platobnej bráne, banke alebo pri reklamácii.</p>
+  <script>window.addEventListener("load", function () { window.print(); });</script>
+</body>
+</html>

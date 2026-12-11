@@ -138,12 +138,18 @@ form.addEventListener("submit", function (event) {
   const button = form.querySelector("button");
   button.disabled = true;
   const data = new FormData(form);
+  const consentLabel = document.querySelector("label[for=consent] span");
   const body = {
     product_id: data.get("product_id"),
     customer_email: String(data.get("email") || "").trim(),
-    return_url: "https://vorkaut.com/payment/success.html"
+    return_url: "https://vorkaut.com/payment/success.html",
+    terms_accepted: !!data.get("consent"),
+    terms_version: "2025-12"
   };
-  if (data.get("consent")) body.digital_content_consent = true;
+  if (data.get("consent")) {
+    body.digital_content_consent = true;
+    if (consentLabel) body.digital_content_consent_text = consentLabel.textContent.trim();
+  }
   fetch("/api/v1/payments/gopay/create", {
     method: "POST",
     headers: { "Content-Type": "application/json", "Accept": "application/json" },

@@ -27,12 +27,13 @@ type Client struct {
 }
 
 type Payment struct {
-	ID          int64  `json:"id"`
-	OrderNumber string `json:"order_number"`
-	State       string `json:"state"`
-	Amount      int    `json:"amount"`
-	Currency    string `json:"currency"`
-	GatewayURL  string `json:"gw_url"`
+	ID                int64  `json:"id"`
+	OrderNumber       string `json:"order_number"`
+	State             string `json:"state"`
+	Amount            int    `json:"amount"`
+	Currency          string `json:"currency"`
+	GatewayURL        string `json:"gw_url"`
+	PaymentInstrument string `json:"payment_instrument"`
 }
 
 func (c *Client) Enabled() bool {

@@ -19,6 +19,7 @@ import (
 	"fitness_challenge/backend/internal/catalog"
 	"fitness_challenge/backend/internal/config"
 	"fitness_challenge/backend/internal/db"
+	"fitness_challenge/backend/internal/deliveryproof"
 	"fitness_challenge/backend/internal/device"
 	"fitness_challenge/backend/internal/devicestate"
 	"fitness_challenge/backend/internal/entitlement"
@@ -139,10 +140,11 @@ func runServe(log *slog.Logger) error {
 	if err := accessSvc.Reload(context.Background()); err != nil {
 		log.Warn("access preview unavailable", "err", err)
 	}
+	proofSvc := &deliveryproof.Service{DB: sqlDB}
 	adminH := &admin.Handler{
 		Store: &admin.Store{DB: sqlDB}, DB: sqlDB, Updates: updateSvc, Access: accessSvc,
 		Catalog:      &catalog.Service{DB: sqlDB, Dir: cfg.ProgramsDir},
-		Entitlements: &entitlement.Service{DB: sqlDB}, Tmpl: tmpl,
+		Entitlements: &entitlement.Service{DB: sqlDB}, Proof: proofSvc, Tmpl: tmpl,
 	}
 	deviceH := &device.Handler{Service: deviceSvc}
 	trainingH := &training.Handler{Service: &training.Service{DB: sqlDB}}
@@ -162,8 +164,9 @@ func runServe(log *slog.Logger) error {
 		log.Warn("JWT_ACCESS_SECRET is empty; account routes stay unavailable")
 	}
 	authH := &auth.Handler{Service: &auth.Service{
-		DB:   sqlDB,
-		Mail: sender,
+		DB:      sqlDB,
+		Mail:    sender,
+		OnLogin: proofSvc,
 		Cfg: auth.Config{
 			JWTSecret:      cfg.JWTSecret,
 			AccessTTL:      cfg.AccessTTL,
@@ -196,6 +199,7 @@ func runServe(log *slog.Logger) error {
 			ClientSecret: cfg.GoPayClientSecret,
 		},
 		Entitlements:  adminH.Entitlements,
+		Proof:         proofSvc,
 		Mail:          sender,
 		ProgramsDir:   cfg.ProgramsDir,
 		LinkSecret:    cfg.DeviceIDHMACKey,
@@ -204,6 +208,7 @@ func runServe(log *slog.Logger) error {
 	mux.HandleFunc("POST /api/v1/payments/gopay/create", payH.Create)
 	mux.HandleFunc("GET /api/v1/payments/gopay/webhook", payH.Webhook)
 	mux.HandleFunc("POST /api/v1/payments/gopay/webhook", payH.Webhook)
+	mux.HandleFunc("POST /api/v1/webhooks/resend", proofSvc.ResendWebhook)
 	mux.HandleFunc("GET /api/v1/orders/{id}/download", payH.Download)
 	mux.HandleFunc("GET /api/v1/me/programs/{productID}/pdf", func(w http.ResponseWriter, r *http.Request) {
 		userID, ok := authH.UserID(w, r)
@@ -274,6 +279,10 @@ func runServe(log *slog.Logger) error {
 	mux.Handle("GET /admin/operations", adminH.RequireAuth(http.HandlerFunc(adminH.Operations)))
 	mux.Handle("GET /admin/orders", adminH.RequireAuth(http.HandlerFunc(adminH.Orders)))
 	mux.Handle("GET /admin/payments", adminH.RequireAuth(http.HandlerFunc(adminH.Payments)))
+	mux.Handle("GET /admin/delivery-proofs", adminH.RequireAuth(http.HandlerFunc(adminH.DeliveryProofsList)))
+	mux.Handle("GET /admin/delivery-proofs/{id}", adminH.RequireAuth(http.HandlerFunc(adminH.DeliveryProofDetail)))
+	mux.Handle("GET /admin/delivery-proofs/{id}/export.json", adminH.RequireAuth(http.HandlerFunc(adminH.DeliveryProofExportJSON)))
+	mux.Handle("GET /admin/delivery-proofs/{id}/print", adminH.RequireAuth(http.HandlerFunc(adminH.DeliveryProofPrint)))
 	mux.Handle("GET /admin/mail", adminH.RequireAuth(http.HandlerFunc(adminH.MailGet)))
 	mux.Handle("POST /admin/mail", adminH.RequireAuth(http.HandlerFunc(adminH.MailPost)))
 	mux.Handle("GET /admin/users", adminH.RequireAuth(http.HandlerFunc(adminH.Users)))

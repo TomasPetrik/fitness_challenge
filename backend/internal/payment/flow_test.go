@@ -9,7 +9,7 @@ import (
 )
 
 func TestCreateRequiresDigitalContentConsent(t *testing.T) {
-	_, err := (&Service{}).Create(context.Background(), "product", "a@b.c", "https://vorkaut.com/payment/success.html", false)
+	_, err := (&Service{}).Create(context.Background(), "product", "a@b.c", "https://vorkaut.com/payment/success.html", false, CheckoutContext{TermsAccepted: true})
 	if err == nil || err.Error() != "digital content consent required" {
 		t.Fatalf("missing consent must be refused, got %v", err)
 	}

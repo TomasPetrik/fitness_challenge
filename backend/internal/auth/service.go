@@ -35,11 +35,16 @@ type Config struct {
 	ReplyTo        string
 }
 
+type LoginHook interface {
+	RecordAccountFirstLogin(ctx context.Context, userID, ip, userAgent, deviceInfo string) error
+}
+
 type Service struct {
-	DB   *sql.DB
-	Mail mail.Sender
-	Cfg  Config
-	Now  func() time.Time
+	DB        *sql.DB
+	Mail      mail.Sender
+	Cfg       Config
+	Now       func() time.Time
+	OnLogin   LoginHook
 }
 
 type SessionInput struct {
@@ -335,7 +340,7 @@ func (s *Service) VerifyCode(ctx context.Context, email, code, purpose, currentU
 	if err := tx.Commit(); err != nil {
 		return Tokens{}, err
 	}
-	_, _ = s.DB.ExecContext(ctx, `UPDATE users SET last_login_at = ? WHERE id = ?`, now, userID)
+	s.markLogin(ctx, userID, session.IP, session.UserAgent, session.Platform, session.DeviceName, now)
 	return tokens, nil
 }
 
@@ -757,8 +762,19 @@ func (s *Service) openSession(ctx context.Context, userID, email string, verifie
 	if err := tx.Commit(); err != nil {
 		return Tokens{}, err
 	}
-	_, _ = s.DB.ExecContext(ctx, `UPDATE users SET last_login_at = ? WHERE id = ?`, now, userID)
+	s.markLogin(ctx, userID, session.IP, session.UserAgent, session.Platform, session.DeviceName, now)
 	return tokens, nil
+}
+
+func (s *Service) markLogin(ctx context.Context, userID, ip, ua, platform, deviceName string, now time.Time) {
+	var last sql.NullTime
+	_ = s.DB.QueryRowContext(ctx, `SELECT last_login_at FROM users WHERE id = ?`, userID).Scan(&last)
+	first := !last.Valid
+	_, _ = s.DB.ExecContext(ctx, `UPDATE users SET last_login_at = ? WHERE id = ?`, now, userID)
+	if first && s.OnLogin != nil {
+		info := strings.TrimSpace(strings.Join([]string{platform, deviceName}, " "))
+		_ = s.OnLogin.RecordAccountFirstLogin(ctx, userID, ip, ua, info)
+	}
 }
 
 func (s *Service) insertSession(ctx context.Context, tx *sql.Tx, userID, email string, verified bool, session SessionInput, now time.Time) (Tokens, error) {

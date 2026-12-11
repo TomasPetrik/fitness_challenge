@@ -7,6 +7,9 @@ import (
 	"os"
 	"strconv"
 
+	"strings"
+
+	"fitness_challenge/backend/internal/deliveryproof"
 	"fitness_challenge/backend/internal/httpapi"
 )
 
@@ -18,20 +21,39 @@ func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		ProductID string `json:"product_id"`
 		Email     string `json:"customer_email"`
+		FirstName string `json:"customer_first_name"`
+		LastName  string `json:"customer_last_name"`
 		ReturnURL string `json:"return_url"`
 		Consent   bool   `json:"digital_content_consent"`
+		ConsentText string `json:"digital_content_consent_text"`
+		TermsAccepted bool `json:"terms_accepted"`
+		TermsVersion  string `json:"terms_version"`
 	}
 	if err := json.NewDecoder(io.LimitReader(r.Body, 1<<20)).Decode(&body); err != nil {
 		httpapi.WriteError(w, http.StatusBadRequest, "invalid_request", "invalid json")
 		return
 	}
-	created, err := h.Service.Create(r.Context(), body.ProductID, body.Email, body.ReturnURL, body.Consent)
+	termsAccepted := body.TermsAccepted
+	if !termsAccepted && body.Consent {
+		// Checkout checkbox covers VOP reference + digital delivery consent.
+		termsAccepted = true
+	}
+	checkout := CheckoutContext{
+		IP: httpapi.ClientIP(r), UserAgent: r.UserAgent(),
+		BuyerFirstName: body.FirstName, BuyerLastName: body.LastName,
+		TermsAccepted: termsAccepted, TermsVersion: body.TermsVersion,
+		DigitalContentConsentText: body.ConsentText,
+	}
+	if strings.TrimSpace(checkout.DigitalContentConsentText) == "" {
+		checkout.DigitalContentConsentText = deliveryproof.DefaultDigitalContentConsentText
+	}
+	created, err := h.Service.Create(r.Context(), body.ProductID, body.Email, body.ReturnURL, body.Consent, checkout)
 	if err != nil {
 		if err.Error() == "gopay not configured" {
 			httpapi.WriteError(w, http.StatusServiceUnavailable, "gopay_unconfigured", "payments are not configured")
 			return
 		}
-		if err.Error() == "invalid email" || err.Error() == "invalid return url" || err.Error() == "product unavailable" || err.Error() == "digital content consent required" {
+		if err.Error() == "invalid email" || err.Error() == "invalid return url" || err.Error() == "product unavailable" || err.Error() == "digital content consent required" || err.Error() == "terms acceptance required" {
 			httpapi.WriteError(w, http.StatusBadRequest, "invalid_request", err.Error())
 			return
 		}
@@ -75,7 +97,9 @@ func (h *Handler) Download(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) ProgramPDF(w http.ResponseWriter, r *http.Request, userID string) {
-	file, name, err := h.Service.OpenForUser(r.Context(), userID, r.PathValue("productID"))
+	productID := r.PathValue("productID")
+	h.Service.RecordPlanAccess(r.Context(), userID, productID, httpapi.ClientIP(r), r.UserAgent())
+	file, name, err := h.Service.OpenForUser(r.Context(), userID, productID)
 	if err != nil {
 		status := http.StatusForbidden
 		if os.IsNotExist(err) {

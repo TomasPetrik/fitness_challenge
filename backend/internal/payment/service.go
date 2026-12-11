@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"fitness_challenge/backend/internal/deliveryproof"
 	"fitness_challenge/backend/internal/entitlement"
 	"fitness_challenge/backend/internal/gopay"
 	"fitness_challenge/backend/internal/mail"
@@ -22,11 +23,22 @@ type Service struct {
 	DB            *sql.DB
 	GoPay         *gopay.Client
 	Entitlements  *entitlement.Service
+	Proof         *deliveryproof.Service
 	Mail          mail.Sender
 	ProgramsDir   string
 	LinkSecret    []byte
 	PublicBaseURL string
 	Now           func() time.Time
+}
+
+type CheckoutContext struct {
+	IP                      string
+	UserAgent               string
+	BuyerFirstName          string
+	BuyerLastName           string
+	TermsAccepted           bool
+	TermsVersion            string
+	DigitalContentConsentText string
 }
 
 type Created struct {
@@ -41,9 +53,12 @@ func (s *Service) now() time.Time {
 	return time.Now().UTC()
 }
 
-func (s *Service) Create(ctx context.Context, productID, email, returnURL string, consent bool) (Created, error) {
+func (s *Service) Create(ctx context.Context, productID, email, returnURL string, consent bool, checkout CheckoutContext) (Created, error) {
 	if !consent {
 		return Created{}, errors.New("digital content consent required")
+	}
+	if !checkout.TermsAccepted {
+		return Created{}, errors.New("terms acceptance required")
 	}
 	if s.GoPay == nil || !s.GoPay.Enabled() {
 		return Created{}, errors.New("gopay not configured")
@@ -69,7 +84,7 @@ func (s *Service) Create(ctx context.Context, productID, email, returnURL string
 	if err != nil {
 		return Created{}, err
 	}
-	customerID, err := s.customer(ctx, email)
+	customerID, userID, err := s.customer(ctx, email)
 	if err != nil {
 		return Created{}, err
 	}
@@ -80,6 +95,25 @@ func (s *Service) Create(ctx context.Context, productID, email, returnURL string
 		orderID, customerID, productID, email, amount, currency, s.now())
 	if err != nil {
 		return Created{}, err
+	}
+	if s.Proof != nil {
+		consentText := checkout.DigitalContentConsentText
+		if strings.TrimSpace(consentText) == "" {
+			consentText = deliveryproof.DefaultDigitalContentConsentText
+		}
+		termsVersion := checkout.TermsVersion
+		if strings.TrimSpace(termsVersion) == "" {
+			termsVersion = deliveryproof.DefaultTermsVersion
+		}
+		_ = s.Proof.RecordOrder(ctx, deliveryproof.OrderSnapshot{
+			OrderID: orderID, OrderNumber: orderID, UserID: userID,
+			BuyerFirstName: checkout.BuyerFirstName, BuyerLastName: checkout.BuyerLastName,
+			BuyerEmail: email, ProductCode: productID, ProductName: name,
+			AmountMinor: amount, Currency: currency,
+			CheckoutIP: checkout.IP, CheckoutUserAgent: checkout.UserAgent,
+			TermsAccepted: checkout.TermsAccepted, TermsVersion: termsVersion,
+			DigitalContentConsent: true, DigitalContentConsentText: consentText,
+		})
 	}
 	notify := strings.TrimRight(s.PublicBaseURL, "/") + "/api/v1/payments/gopay/webhook"
 	created, err := s.GoPay.Create(ctx, orderID, email, name, returnURL, notify, amount, currency)
@@ -126,12 +160,19 @@ func (s *Service) HandleNotification(ctx context.Context, gopayID string) error 
 	next := OrderStatus(outcome, payment.State)
 	switch outcome {
 	case OutcomeGrant:
+		paidAt := s.now()
 		if _, err := s.DB.ExecContext(ctx, `
 			UPDATE orders SET payment_status = 'paid', paid_at = ? WHERE id = ? AND payment_status = 'pending'`,
-			s.now(), orderID); err != nil {
+			paidAt, orderID); err != nil {
 			return err
 		}
 		ref := strconv.FormatInt(payment.ID, 10)
+		if s.Proof != nil {
+			_ = s.Proof.RecordPaymentConfirmed(ctx, deliveryproof.PaymentConfirmed{
+				OrderID: orderID, GoPayPaymentID: ref, PaidAt: paidAt,
+				PaymentMethod: payment.PaymentInstrument, GoPayState: payment.State,
+			})
+		}
 		if _, err := s.Entitlements.Grant(ctx, entitlement.Grant{
 			Email: email, Type: "purchased_program", ProductID: productID,
 			Source: "gopay", OrderID: orderID, ExternalRef: ref + ":program",
@@ -143,6 +184,10 @@ func (s *Service) HandleNotification(ctx context.Context, gopayID string) error 
 			Source: "gopay", OrderID: orderID, ExternalRef: ref + ":premium",
 		}); err != nil {
 			return err
+		}
+		if s.Proof != nil {
+			ids, plans, _ := deliveryproof.EntitlementIDsForOrder(ctx, s.DB, orderID)
+			_ = s.Proof.RecordEntitlementsGranted(ctx, orderID, ids, plans)
 		}
 		s.sendReady(ctx, email, name, orderID)
 		return s.finish(ctx, payment, orderID, "processed")
@@ -158,6 +203,9 @@ func (s *Service) HandleNotification(ctx context.Context, gopayID string) error 
 		_, err = s.DB.ExecContext(ctx, `UPDATE entitlements SET status = 'refunded' WHERE order_id = ? AND status = 'active'`, orderID)
 		if err != nil {
 			return err
+		}
+		if s.Proof != nil {
+			_ = s.Proof.RecordRefundOrRevocation(ctx, orderID, payment.State, amount, currency)
 		}
 		return s.finish(ctx, payment, orderID, "processed")
 	case OutcomePending:
@@ -226,18 +274,22 @@ func (s *Service) OpenForUser(ctx context.Context, userID, productID string) (*o
 	return file, name, nil
 }
 
-func (s *Service) customer(ctx context.Context, email string) (string, error) {
-	var id string
-	err := s.DB.QueryRowContext(ctx, `SELECT id FROM customers WHERE email_normalized = ?`, email).Scan(&id)
+func (s *Service) customer(ctx context.Context, email string) (customerID, userID string, err error) {
+	var linked sql.NullString
+	err = s.DB.QueryRowContext(ctx, `SELECT id, user_id FROM customers WHERE email_normalized = ?`, email).
+		Scan(&customerID, &linked)
 	if err == nil {
-		return id, nil
+		if linked.Valid {
+			userID = linked.String
+		}
+		return customerID, userID, nil
 	}
 	if !errors.Is(err, sql.ErrNoRows) {
-		return "", err
+		return "", "", err
 	}
-	id = uuid.Must(uuid.NewV7()).String()
-	_, err = s.DB.ExecContext(ctx, `INSERT INTO customers (id, email, email_normalized) VALUES (?, ?, ?)`, id, email, email)
-	return id, err
+	customerID = uuid.Must(uuid.NewV7()).String()
+	_, err = s.DB.ExecContext(ctx, `INSERT INTO customers (id, email, email_normalized) VALUES (?, ?, ?)`, customerID, email, email)
+	return customerID, "", err
 }
 
 var errDuplicate = errors.New("duplicate event")
@@ -276,7 +328,23 @@ func (s *Service) sendReady(ctx context.Context, email, name, orderID string) {
 		strconv.FormatInt(exp.Unix(), 10) + "&sig=" + sig
 	msg := mail.PurchaseReady(name, orderID, link)
 	msg.To = email
-	_ = s.Mail.Send(ctx, msg)
+	var providerID string
+	if withID, ok := s.Mail.(mail.ReturningID); ok {
+		providerID, _ = withID.SendReturningID(ctx, msg)
+	} else {
+		_ = s.Mail.Send(ctx, msg)
+	}
+	if s.Proof != nil {
+		_ = s.Proof.RecordConfirmationEmailSent(ctx, orderID, email, providerID)
+	}
+}
+
+func (s *Service) RecordPlanAccess(ctx context.Context, userID, productID, ip, userAgent string) {
+	if s.Proof == nil {
+		return
+	}
+	device := strings.TrimSpace(userAgent)
+	_ = s.Proof.RecordPlanAccessed(ctx, userID, productID, ip, userAgent, device)
 }
 
 func (s *Service) returnURL(raw string) (string, error) {
