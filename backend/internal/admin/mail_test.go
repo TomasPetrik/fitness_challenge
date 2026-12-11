@@ -15,7 +15,8 @@ func TestMailTemplateRenders(t *testing.T) {
 	preview := mail.VerificationCode(mail.PreviewCode, 5).HTML
 	var buf strings.Builder
 	err = tmpl.ExecuteTemplate(&buf, "mail.html", map[string]any{
-		"Sent": 2, "SentWeek": 1, "Failed": 1, "Codes": 1,
+		"EmailFrom": "verification@fitness.petrixon.com",
+		"Sent":      2, "SentWeek": 1, "Failed": 1, "Codes": 1,
 		"View": "messages",
 		"Nav":  mailNav("messages"),
 		"Messages": []mailRow{{
@@ -58,7 +59,8 @@ func TestMailPreviewUsesTypedCode(t *testing.T) {
 	code := "111222"
 	var buf strings.Builder
 	err = tmpl.ExecuteTemplate(&buf, "mail.html", map[string]any{
-		"Sent": 0, "SentWeek": 0, "Failed": 0, "Codes": 0,
+		"EmailFrom": "verification@fitness.petrixon.com",
+		"Sent":      0, "SentWeek": 0, "Failed": 0, "Codes": 0,
 		"View": "preview", "Template": "otp", "Code": code,
 		"Nav":     mailNav("preview"),
 		"Preview": mail.VerificationCode(code, 5).HTML,

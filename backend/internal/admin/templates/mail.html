@@ -119,7 +119,7 @@
       {{else}}
       <form class="card mail-compose" method="post" action="/admin/mail">
         <h2>Plain text</h2>
-        <p class="card-lead">Sent from verification@vorkaut.com. The words you write are stored with the message.</p>
+        <p class="card-lead">Sent from {{.EmailFrom}}. The words you write are stored with the message.</p>
         <input type="hidden" name="csrf" value="{{.CSRF}}">
         <input type="hidden" name="template" value="plain">
         <label>To

@@ -26,7 +26,7 @@
         android:name="android.permission.ACCESS_COARSE_LOCATION"
         android:maxSdkVersion="28" />
     <application
-        android:label="fitness_challenge"
+        android:label="PETRIK FITNESS CHALLENGE"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:localeConfig="@xml/locales_config">
@@ -62,6 +62,14 @@
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="https"/>
                 <data android:host="vorkaut.com"/>
+                <data android:pathPrefix="/reset-password"/>
+            </intent-filter>
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https"/>
+                <data android:host="fitness.petrixon.com"/>
                 <data android:pathPrefix="/reset-password"/>
             </intent-filter>
         </activity>

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"strconv"
+	"strings"
 	"time"
 )
 
@@ -11,7 +12,8 @@ type Config struct {
 	Environment       string
 	HTTPAddr          string
 	DatabaseDSN       string
-	PublicBaseURL     string
+	PublicBaseURL       string
+	LegacyReturnHosts   []string
 	DeviceIDHMACKey   []byte
 	JWTSecret         []byte
 	AccessTTL         time.Duration
@@ -41,8 +43,9 @@ func Load() (Config, error) {
 		Environment:   env,
 		HTTPAddr:      getenv("HTTP_ADDR", "127.0.0.1:8092"),
 		DatabaseDSN:   os.Getenv("DATABASE_DSN"),
-		PublicBaseURL: getenv("PUBLIC_BASE_URL", "https://vorkaut.com"),
+		PublicBaseURL: getenv("PUBLIC_BASE_URL", "https://fitness.petrixon.com"),
 	}
+	cfg.LegacyReturnHosts = splitHosts(getenv("LEGACY_RETURN_HOSTS", "vorkaut.com,www.vorkaut.com"))
 	key := os.Getenv("DEVICE_ID_HMAC_KEY")
 	if key == "" {
 		return Config{}, fmt.Errorf("DEVICE_ID_HMAC_KEY is required")
@@ -63,8 +66,8 @@ func Load() (Config, error) {
 	cfg.OTPCooldown = time.Duration(intEnv("OTP_RESEND_COOLDOWN_SECONDS", 60)) * time.Second
 	cfg.EmailProvider = getenv("EMAIL_PROVIDER", "log")
 	cfg.EmailAPIKey = os.Getenv("EMAIL_API_KEY")
-	cfg.EmailFrom = getenv("EMAIL_FROM_ADDRESS", "verification@vorkaut.com")
-	cfg.EmailFromName = getenv("EMAIL_FROM_NAME", "Vorkaut")
+	cfg.EmailFrom = getenv("EMAIL_FROM_ADDRESS", "verification@fitness.petrixon.com")
+	cfg.EmailFromName = getenv("EMAIL_FROM_NAME", "PETRIK FITNESS CHALLENGE")
 	cfg.EmailReplyTo = os.Getenv("EMAIL_REPLY_TO")
 	cfg.ProgramsDir = getenv("PROGRAMS_DIR", "/var/lib/fch-api/programs")
 	cfg.GoPayGoID = os.Getenv("GOPAY_GOID")
@@ -103,4 +106,16 @@ func getenv(key, fallback string) string {
 		return value
 	}
 	return fallback
+}
+
+func splitHosts(raw string) []string {
+	parts := strings.Split(raw, ",")
+	out := make([]string, 0, len(parts))
+	for _, part := range parts {
+		host := strings.TrimSpace(part)
+		if host != "" {
+			out = append(out, host)
+		}
+	}
+	return out
 }

@@ -601,7 +601,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateAvailableBody =>
-      'A newer version of Fitness Challenge is available.';
+      'A newer version of PETRIK FITNESS CHALLENGE is available.';
 
   @override
   String get later => 'Later';
@@ -614,7 +614,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateRequiredBody =>
-      'Please update Fitness Challenge to keep using the app.';
+      'Please update PETRIK FITNESS CHALLENGE to keep using the app.';
 
   @override
   String updateVersionStep(String from, String to) {
@@ -1372,7 +1372,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get continueWithoutAccount => 'Continue without an account';
 
   @override
-  String get welcomeTitle => 'Fitness Challenge';
+  String get welcomeTitle => 'PETRIK FITNESS CHALLENGE';
 
   @override
   String get welcomeBody =>

@@ -20,7 +20,7 @@ void main() {
         latestBuild: 9,
         latestVersion: '1.0.2',
         updateUrl: 'https://example.test/app',
-        message: 'Please update Fitness Challenge to keep using the app.',
+        message: 'Please update PETRIK FITNESS CHALLENGE to keep using the app.',
       ),
     );
 

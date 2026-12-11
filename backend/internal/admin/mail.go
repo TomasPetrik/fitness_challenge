@@ -166,6 +166,7 @@ func (h *Handler) renderMail(w http.ResponseWriter, r *http.Request, sent bool, 
 		}
 	}
 	_ = h.Tmpl.ExecuteTemplate(w, "mail.html", map[string]any{
+		"EmailFrom":      mail.LetterFromEmail,
 		"Sent":           summary.Sent,
 		"SentWeek":       summary.SentWeek,
 		"Failed":         summary.Failed,
@@ -235,11 +236,11 @@ func previewTemplate(raw string) string {
 func previewMessage(name, code string) mail.Message {
 	switch name {
 	case "reset":
-		return mail.PasswordReset("https://vorkaut.com/reset-password", 30)
+		return mail.PasswordReset("https://fitness.petrixon.com/reset-password", 30)
 	case "purchase":
-		return mail.PurchaseReady("POKROČILÝ", "preview", "https://vorkaut.com")
+		return mail.PurchaseReady("POKROČILÝ", "preview", "https://fitness.petrixon.com")
 	case "plain":
-		return mail.Manual("A note from Vorkaut", "This is a plain message written in the console.")
+		return mail.Manual("A note from PETRIK FITNESS CHALLENGE", "This is a plain message written in the console.")
 	default:
 		return mail.VerificationCode(code, 5)
 	}

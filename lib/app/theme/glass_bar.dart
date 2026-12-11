@@ -221,7 +221,7 @@ class _Wordmark extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Text(
-                'FITNESS CHALLENGE',
+                'PETRIK FITNESS',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: _headline(accentColor),
@@ -297,7 +297,7 @@ class _Crest extends StatelessWidget {
     return Image.asset(
       'brand/logo-v1.png',
       height: 32,
-      semanticLabel: 'Fitness Challenge crest',
+      semanticLabel: 'PETRIK FITNESS CHALLENGE',
     );
   }
 }

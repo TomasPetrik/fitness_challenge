@@ -15,8 +15,11 @@ func TestLoadDefaultsToDev(t *testing.T) {
 	if cfg.Environment != "dev" {
 		t.Fatalf("environment = %q", cfg.Environment)
 	}
-	if cfg.PublicBaseURL != "https://vorkaut.com" {
+	if cfg.PublicBaseURL != "https://fitness.petrixon.com" {
 		t.Fatalf("public base url = %q", cfg.PublicBaseURL)
+	}
+	if len(cfg.LegacyReturnHosts) != 2 {
+		t.Fatalf("legacy return hosts = %v", cfg.LegacyReturnHosts)
 	}
 }
 

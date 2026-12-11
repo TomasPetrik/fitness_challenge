@@ -10,7 +10,7 @@ final class AppConfig {
   final AppEnvironment environment;
   final String apiBaseUrl;
 
-  static const String sharedApiBaseUrl = 'https://vorkaut.com';
+  static const String sharedApiBaseUrl = 'https://fitness.petrixon.com';
 
   static final AppConfig current = parse(
     const String.fromEnvironment('APP_ENV', defaultValue: 'dev'),

@@ -27,7 +27,8 @@ type Service struct {
 	Mail          mail.Sender
 	ProgramsDir   string
 	LinkSecret    []byte
-	PublicBaseURL string
+	PublicBaseURL     string
+	LegacyReturnHosts []string
 	Now           func() time.Time
 }
 
@@ -355,9 +356,25 @@ func (s *Service) returnURL(raw string) (string, error) {
 	if err != nil || parsed.Scheme != "https" {
 		return "", errors.New("invalid return url")
 	}
-	base, err := url.Parse(s.PublicBaseURL)
-	if err != nil || !strings.EqualFold(parsed.Host, base.Host) {
+	if !s.allowedReturnHost(parsed.Host) {
 		return "", errors.New("invalid return url")
 	}
 	return raw, nil
+}
+
+func (s *Service) allowedReturnHost(host string) bool {
+	host = strings.ToLower(strings.TrimSpace(host))
+	if host == "" {
+		return false
+	}
+	base, err := url.Parse(s.PublicBaseURL)
+	if err == nil && strings.EqualFold(host, base.Host) {
+		return true
+	}
+	for _, legacy := range s.LegacyReturnHosts {
+		if strings.EqualFold(host, strings.TrimSpace(legacy)) {
+			return true
+		}
+	}
+	return false
 }

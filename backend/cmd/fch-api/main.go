@@ -150,6 +150,7 @@ func runServe(log *slog.Logger) error {
 	trainingH := &training.Handler{Service: &training.Service{DB: sqlDB}}
 	stateH := &devicestate.Handler{Service: &devicestate.Service{DB: sqlDB}}
 	planH := &trainingplan.Handler{Service: &trainingplan.Service{DB: sqlDB}}
+	mail.LetterFromEmail = cfg.EmailFrom
 	provider := "log"
 	var next mail.Sender = mail.LogSender{Log: log, FromName: cfg.EmailFromName, FromEmail: cfg.EmailFrom}
 	if cfg.EmailProvider == "resend" && cfg.EmailAPIKey != "" {
@@ -203,7 +204,8 @@ func runServe(log *slog.Logger) error {
 		Mail:          sender,
 		ProgramsDir:   cfg.ProgramsDir,
 		LinkSecret:    cfg.DeviceIDHMACKey,
-		PublicBaseURL: cfg.PublicBaseURL,
+		PublicBaseURL:     cfg.PublicBaseURL,
+		LegacyReturnHosts: cfg.LegacyReturnHosts,
 	}}
 	mux.HandleFunc("POST /api/v1/payments/gopay/create", payH.Create)
 	mux.HandleFunc("GET /api/v1/payments/gopay/webhook", payH.Webhook)

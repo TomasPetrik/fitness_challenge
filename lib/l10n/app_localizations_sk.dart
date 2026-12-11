@@ -601,7 +601,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get updateAvailableBody =>
-      'Je dostupná novšia verzia Fitness Challenge.';
+      'Je dostupná novšia verzia PETRIK FITNESS CHALLENGE.';
 
   @override
   String get later => 'Neskôr';
@@ -614,7 +614,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get updateRequiredBody =>
-      'Aktualizuj Fitness Challenge, aby si mohol aplikáciu ďalej používať.';
+      'Aktualizuj PETRIK FITNESS CHALLENGE, aby si mohol aplikáciu ďalej používať.';
 
   @override
   String updateVersionStep(String from, String to) {
@@ -1369,7 +1369,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get continueWithoutAccount => 'Pokračovať bez prihlásenia';
 
   @override
-  String get welcomeTitle => 'Fitness Challenge';
+  String get welcomeTitle => 'PETRIK FITNESS CHALLENGE';
 
   @override
   String get welcomeBody =>

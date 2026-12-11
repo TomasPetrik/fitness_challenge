@@ -6,7 +6,15 @@ import (
 	"strings"
 )
 
+// LetterFromEmail is shown in HTML footers; set from cfg.EmailFrom at API startup.
+var LetterFromEmail = "verification@fitness.petrixon.com"
+
 func letterHTML(title, preheader, lead, rows, note string) string {
+	from := LetterFromEmail
+	if from == "" {
+		from = "verification@fitness.petrixon.com"
+	}
+	footer := "PETRIK FITNESS CHALLENGE · " + html.EscapeString(from)
 	leadRow := ""
 	if lead != "" {
 		leadRow = `<tr><td style="background:#141922;padding:12px 28px 0;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:22px;color:#B7C0D0;">` +
@@ -31,13 +39,13 @@ func letterHTML(title, preheader, lead, rows, note string) string {
 <table role="presentation" width="100%%" cellpadding="0" cellspacing="0" style="max-width:440px;">
 <tr><td style="height:4px;background:#F59E0B;border-radius:4px 4px 0 0;font-size:0;line-height:0;">&nbsp;</td></tr>
 <tr><td style="background:#141922;padding:28px 28px 8px;font-family:Arial,Helvetica,sans-serif;">
-<div style="font-size:13px;font-weight:700;letter-spacing:0.18em;color:#F59E0B;">VORKAUT</div>
+<div style="font-size:11px;font-weight:700;letter-spacing:0.12em;color:#F59E0B;">PETRIK FITNESS CHALLENGE</div>
 </td></tr>
 <tr><td style="background:#141922;padding:8px 28px 0;font-family:Arial,Helvetica,sans-serif;font-size:26px;line-height:32px;font-weight:700;letter-spacing:0.02em;color:#F4F6FB;">%s</td></tr>
 %s
 %s
 %s
-<tr><td align="center" style="padding:16px 8px 0;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:16px;color:#6B7280;">Vorkaut · verification@vorkaut.com</td></tr>
+<tr><td align="center" style="padding:16px 8px 0;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:16px;color:#6B7280;">%s</td></tr>
 </table>
 </td></tr>
 </table>
@@ -49,6 +57,7 @@ func letterHTML(title, preheader, lead, rows, note string) string {
 		leadRow,
 		rows,
 		noteRow,
+		footer,
 	)
 }
 

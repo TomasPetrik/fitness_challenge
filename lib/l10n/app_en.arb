@@ -344,11 +344,11 @@
     }
   },
   "updateAvailable": "Update available",
-  "updateAvailableBody": "A newer version of Fitness Challenge is available.",
+  "updateAvailableBody": "A newer version of PETRIK FITNESS CHALLENGE is available.",
   "later": "Later",
   "update": "Update",
   "updateRequired": "Required app update",
-  "updateRequiredBody": "Please update Fitness Challenge to keep using the app.",
+  "updateRequiredBody": "Please update PETRIK FITNESS CHALLENGE to keep using the app.",
   "updateVersionStep": "{from} → {to}",
   "@updateVersionStep": {
     "placeholders": {
@@ -789,7 +789,7 @@
   "accountSection": "Account",
   "continueWithEmail": "Continue with email",
   "continueWithoutAccount": "Continue without an account",
-  "welcomeTitle": "Fitness Challenge",
+  "welcomeTitle": "PETRIK FITNESS CHALLENGE",
   "welcomeBody": "Train with an account, or start on this phone and sign in later.",
   "guestDataWarning": "Without an account, trainings stay on this phone. Uninstalling the app or losing the phone can erase them. You can sign in later and sync.",
   "emailContinueBody": "Enter your email. We will send a six-digit code.",

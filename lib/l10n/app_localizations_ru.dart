@@ -599,7 +599,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get updateAvailable => 'Доступно обновление';
 
   @override
-  String get updateAvailableBody => 'Доступна новая версия Fitness Challenge.';
+  String get updateAvailableBody =>
+      'Доступна новая версия PETRIK FITNESS CHALLENGE.';
 
   @override
   String get later => 'Позже';
@@ -612,7 +613,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get updateRequiredBody =>
-      'Обновите Fitness Challenge, чтобы продолжить пользоваться приложением.';
+      'Обновите PETRIK FITNESS CHALLENGE, чтобы продолжить пользоваться приложением.';
 
   @override
   String updateVersionStep(String from, String to) {
@@ -1368,7 +1369,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get continueWithoutAccount => 'Продолжить без входа';
 
   @override
-  String get welcomeTitle => 'Fitness Challenge';
+  String get welcomeTitle => 'PETRIK FITNESS CHALLENGE';
 
   @override
   String get welcomeBody =>

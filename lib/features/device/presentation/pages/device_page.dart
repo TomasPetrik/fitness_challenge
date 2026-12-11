@@ -31,8 +31,8 @@ const _inset = EdgeInsets.symmetric(horizontal: 16);
 /// Space between a section bar and the content that sits before the next bar.
 const _sectionGap = 20.0;
 
-const _privacyPolicyUrl = 'https://vorkaut.com/privacy.html';
-const _termsOfUseUrl = 'https://vorkaut.com/terms.html';
+const _privacyPolicyUrl = 'https://fitness.petrixon.com/privacy.html';
+const _termsOfUseUrl = 'https://fitness.petrixon.com/terms.html';
 
 Future<void> _openLegal(BuildContext context, String url) async {
   final Uri? uri = Uri.tryParse(url);

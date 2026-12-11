@@ -1167,7 +1167,7 @@ abstract class AppLocalizations {
   /// No description provided for @updateAvailableBody.
   ///
   /// In en, this message translates to:
-  /// **'A newer version of Fitness Challenge is available.'**
+  /// **'A newer version of PETRIK FITNESS CHALLENGE is available.'**
   String get updateAvailableBody;
 
   /// No description provided for @later.
@@ -1191,7 +1191,7 @@ abstract class AppLocalizations {
   /// No description provided for @updateRequiredBody.
   ///
   /// In en, this message translates to:
-  /// **'Please update Fitness Challenge to keep using the app.'**
+  /// **'Please update PETRIK FITNESS CHALLENGE to keep using the app.'**
   String get updateRequiredBody;
 
   /// No description provided for @updateVersionStep.
@@ -2523,7 +2523,7 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Fitness Challenge'**
+  /// **'PETRIK FITNESS CHALLENGE'**
   String get welcomeTitle;
 
   /// No description provided for @welcomeBody.

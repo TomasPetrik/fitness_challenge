@@ -48,7 +48,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pump();
 
-    expect(find.text('FITNESS CHALLENGE'), findsOneWidget);
+    expect(find.text('PETRIK FITNESS'), findsOneWidget);
     expect(find.text('FITNESS CHALLENGE GOLD'), findsOneWidget);
     expect(find.text('FITNESS CHALLENGE SILVER'), findsOneWidget);
     expect(find.text('FITNESS CHALLENGE BRONZE'), findsOneWidget);

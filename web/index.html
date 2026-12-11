@@ -392,13 +392,6 @@ function showPlans(list) {
     buy.href = "/checkout.html?product=" + encodeURIComponent(product.id);
     buy.textContent = product.button_label || "KÚPIŤ PLÁN";
     foot.appendChild(priceRow);
-    if (product.id === "01a2f3c0-7c11-7a11-9c01-000000000049") {
-      const read = document.createElement("a");
-      read.className = "w-full inline-flex items-center justify-center bg-surface-bright text-primary font-label-caps text-label-caps uppercase py-space-md rounded mb-space-sm hover:text-on-surface transition-all duration-300";
-      read.href = "/plan-profesional.html";
-      read.textContent = "ČÍTAŤ PLÁN";
-      foot.appendChild(read);
-    }
     foot.appendChild(buy);
     card.appendChild(body);
     card.appendChild(foot);

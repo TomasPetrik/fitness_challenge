@@ -81,7 +81,7 @@ func TestVerificationHTMLShowsTheCode(t *testing.T) {
 	if strings.Contains(msg.ArchiveHTML, PreviewCode) {
 		t.Fatal("archive kept the sample code")
 	}
-	if !strings.Contains(msg.HTML, "VORKAUT") || !strings.Contains(msg.HTML, "#F59E0B") {
+	if !strings.Contains(msg.HTML, "PETRIK FITNESS CHALLENGE") || !strings.Contains(msg.HTML, "#F59E0B") {
 		t.Fatal(msg.HTML)
 	}
 }
@@ -105,7 +105,7 @@ func TestLettersShareTheVerificationShell(t *testing.T) {
 		Manual("Hello", "See you"),
 	}
 	for _, msg := range msgs {
-		for _, want := range []string{"VORKAUT", "#F59E0B", "#141922", "#0A0E17", "verification@vorkaut.com"} {
+		for _, want := range []string{"PETRIK FITNESS CHALLENGE", "#F59E0B", "#141922", "#0A0E17", "verification@fitness.petrixon.com"} {
 			if !strings.Contains(msg.HTML, want) {
 				t.Fatalf("%s missing %s", msg.Kind, want)
 			}
@@ -118,7 +118,7 @@ func TestLettersShareTheVerificationShell(t *testing.T) {
 	if strings.Contains(reset.HTML, `&next="x"`) || !strings.Contains(reset.HTML, "&amp;next=&#34;x&#34;") {
 		t.Fatal(reset.HTML)
 	}
-	if strings.Contains(reset.ArchiveHTML, "secret") || !strings.Contains(reset.ArchiveHTML, "https://vorkaut.com/reset-password") {
+	if strings.Contains(reset.ArchiveHTML, "secret") || !strings.Contains(reset.ArchiveHTML, "https://fitness.petrixon.com/reset-password") {
 		t.Fatal(reset.ArchiveHTML)
 	}
 	purchase := msgs[2]

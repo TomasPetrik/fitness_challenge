@@ -148,7 +148,7 @@ Ručne: migrácia `0012` je na spoločnej databáze `fch` spustená. Ďalší pr
 
 ## Fáza 3 — Účet e-mailom a heslom
 
-Len backend. Appka sa správa tak ako dnes. Registrácia a prihlásenie fungujú vo voľnom aj v premium režime. Všetky e-maily odchádzajú z `verification@vorkaut.com`, meno odosielateľa je Vorkaut.
+Len backend. Appka sa správa tak ako dnes. Registrácia a prihlásenie fungujú vo voľnom aj v premium režime. Všetky e-maily odchádzajú z `verification@fitness.petrixon.com`, meno odosielateľa je PETRIK FITNESS CHALLENGE.
 
 - [x] Pridať rozhranie odosielateľa e-mailov. Vývojový ovládač správu zaznamená a kód ani heslo do logov nezapíše. Resend je prvý skutočný ovládač, vybraný cez `EMAIL_PROVIDER`.
 - [x] Registrácia a prihlásenie e-mailom a heslom. Heslo sa ukladá len ako Argon2id hash. Používateľ si práva správcu nepridelí.
@@ -176,14 +176,14 @@ Scenáre, zatiaľ cez API, kým nie sú obrazovky:
 
 Ručne, kým má e-mail naozaj odísť. Dnes je `EMAIL_PROVIDER=log`, takže správa ostane v logu API. Kód a heslo sa do logu nezapisujú.
 
-Na [Resend](https://resend.com/) overiť doménu `vorkaut.com` a odosielateľa `verification@vorkaut.com`. Do `/etc/fch-api/prod.env` dopísať:
+Na [Resend](https://resend.com/) overiť doménu **`fitness.petrixon.com`** a odosielateľa `verification@fitness.petrixon.com`. Do `/etc/fch-api/prod.env` dopísať:
 
 - `EMAIL_PROVIDER=resend`
 - `EMAIL_API_KEY` z Resend
-- `EMAIL_FROM_ADDRESS=verification@vorkaut.com` a `EMAIL_FROM_NAME=Vorkaut` nechať
+- `EMAIL_FROM_ADDRESS=verification@fitness.petrixon.com` a `EMAIL_FROM_NAME=PETRIK FITNESS CHALLENGE`
 - `EMAIL_REPLY_TO` len vtedy, keď má odpoveď chodiť na inú schránku
 
-DNS ostáva na Websupporte. Podľa Resend doplniť SPF, DKIM a DMARC. MX nechať na `mailin1.vorkaut.com` a `mailin2.vorkaut.com`.
+DNS na Websupporte: DKIM/SPF (a voliteľne DMARC) **pre subdoménu `fitness.petrixon.com`**. A záznam fitness na VPS nechaj. Kontakt zákazníkov môže ostať na `support@vorkaut.com`, kým ho nepresunieš.
 
 `JWT_ACCESS_SECRET` je na serveri doplnený a do gitu nepatrí. Odkaz na nové heslo mieri na `https://vorkaut.com/reset-password?token=...`. Stránka, ktorá heslo nastaví, príde vo fáze 7. Po úprave súboru reštartovať `fch-api-prod`.
 
@@ -307,7 +307,7 @@ Ručne: nič. Kľúče, DNS ani konzola sa nemenia.
 
 ## Fáza 9 — Voliteľné prihlásenie v appke
 
-Vstupom ostáva nástenka. Registrácia a prihlásenie e-mailom a heslom sú dostupné vo voľnom aj v premium režime. Obnova hesla príde z `verification@vorkaut.com`.
+Vstupom ostáva nástenka. Registrácia a prihlásenie e-mailom a heslom sú dostupné vo voľnom aj v premium režime. Obnova hesla príde z `verification@fitness.petrixon.com`.
 
 - [x] Obrazovky registrácie, prihlásenia a zabudnutého hesla.
 - [x] V nastaveniach otvoriť „I already purchased a training program“.
