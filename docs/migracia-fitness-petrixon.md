@@ -47,7 +47,7 @@ Aktualizovaný plán (vychádza z pôvodného dokumentu o presune z `vorkaut.com
 - [x] `/admin`  
 - [x] `vorkaut.com` regresia  
 - [x] `petrixon.com/vpn/`  
-- [x] Platba + PDF e-mail na fitness doméne  
+- [x] Platba + potvrzovací e-mail na fitness doméne (do úpravy produktu ešte s PDF — cieľ len appka, pozri [05-web-a-treningove-plany.md](05-web-a-treningove-plany.md))  
 - [x] Transakčný mail From: `PETRIK FITNESS CHALLENGE <verification@fitness.petrixon.com>` (Signed-by `fitness.petrixon.com`)  
 - [ ] OTP / reset hesla v **appke** po budúcom store builde  
 - [ ] App Links / universal links na fyzickom zariadení  
@@ -151,7 +151,7 @@ Plánované línie pod hlavičkou PETRIK FITNESS CHALLENGE:
 - PETRIK PERFORMANCE  
 - PETRIK METHOD  
 
-Technické dôsledky už teraz: katalóg `products` v DB, entitlement, training kinds — **nemení sa schéma kvôli rebrandu**; názvy v admin konzole a PDF podľa novej značky. Kód nechať pripravený na viac programov (už existuje).
+Technické dôsledky už teraz: katalóg `products` v DB, entitlement, training kinds — **nemení sa schéma kvôli rebrandu**; názvy v admin konzole a v plánoch v appke podľa novej značky. Kód nechať pripravený na viac programov (už existuje).
 
 ---
 
@@ -340,7 +340,7 @@ Oficiálne zakázané názvy appky: Petrik Fitness App, Petrixon Fitness, Vorkau
 
 ## Fáza 0b — Inventár a brand assets (nová, paralelne s 0–1)
 
-- [ ] **(0b-N1)** Prejsť inventár Vorkaut / app name (sekcia vyššie); doplniť chýbajúce (PDF šablóny, admin produkty v DB).  
+- [ ] **(0b-N1)** Prejsť inventár Vorkaut / app name (sekcia vyššie); doplniť chýbajúce (obsah plánov v appke, admin produkty v DB).  
 - [ ] **(0b-N2)** Logo, favicon, apple-touch-icon, OG image — návrh alebo placeholder PFC.  
 - [ ] **(0b-N3)** Zoznam stránok pre SEO mapu.  
 
@@ -491,7 +491,7 @@ Testy mailov, return URL, webhook path.
 
 **Nové:**
 
-- [x] **(5-N1)** Test e-mailu — FROM **PETRIK FITNESS CHALLENGE** + `verification@fitness.petrixon.com`; nákup PDF OK.  
+- [x] **(5-N1)** Test e-mailu — FROM **PETRIK FITNESS CHALLENGE** + `verification@fitness.petrixon.com`; nákup plánu OK.  
 - [ ] **(5-N2)** Admin delivery proof text — skontrolovať print šablónu oproti PFC.  
 
 ### E-mail odosielateľ `verification@fitness.petrixon.com` (Resend) — hotové
@@ -507,9 +507,9 @@ Testy mailov, return URL, webhook path.
 
 ## Fáza 6 — GoPay
 
-**Stav: funkčne hotové (2026-12-11)** — webhook na fitness, testný nákup plánu + e-mail s PDF.
+**Stav: funkčne hotové (2026-12-11)** — webhook na fitness, testný nákup plánu + potvrzovací e-mail (medzistav ešte s PDF; cieľ bez PDF, pozri [postup-predaj-treningovych-planov.md](postup-predaj-treningovych-planov.md)).
 
-**Pôvodné (zachované):** [x] webhook, [x] test platby, [x] entitlement, [x] PDF mail.
+**Pôvodné (zachované):** [x] webhook, [x] test platby, [x] entitlement, [x] mail po nákupe.
 
 **Nové:**
 
@@ -624,7 +624,7 @@ Použiť pred verejným launchom a marketingom:
 - ~~E-mail `@petrixon.com` pre transakčnú poštu.~~ — nahradené `verification@fitness.petrixon.com` (hotové).  
 - CSP hardening, PWA.  
 - Cookie banner (ak zatiaľ necollectujete marketing cookies).  
-- PDF/certifikáty visual rebrand (ak šablóny ešte nemajú PFC).  
+- Obsah plánov v appke a certifikáty — visual rebrand (ak ešte nemajú PFC).  
 - Sociálne profily a kampane.  
 
 ---

@@ -37,7 +37,7 @@ Supplementy a opasky: skôr nie predaj. Možno odporúčanie, aké vybavenie je 
 
 ## Čo autor ešte doplní
 
-- Texty štandardov prevedenia, ak sa majú v PDF líšiť od toho, čo už je v appke.
+- Texty štandardov prevedenia, ak sa majú v pláne v appke líšiť od toho, čo už je pri samotnom tréningu.
 - Presný obsah EMOM, vrátane poslednej série.
 - Ktoré cviky idú do active movement a v akom poradí.
 - FAQ. Smer je v `01`, otázky nie.

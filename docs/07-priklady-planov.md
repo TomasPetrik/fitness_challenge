@@ -1,6 +1,6 @@
 # Príklady tréningových plánov
 
-Podklad pre PDF. Čísla sú z zadania prípravy, pravidlá sú v [03-treningovy-system.md](03-treningovy-system.md).
+Podklad pre rozpisy tréningových plánov v aplikácii. Čísla sú z zadania prípravy, pravidlá sú v [03-treningovy-system.md](03-treningovy-system.md).
 
 Tri okná:
 
@@ -10,9 +10,9 @@ Tri okná:
 
 Mesiac v týchto tabuľkách má štyri týždne. Posledné štyri týždne každého plánu idú štvordňovým cyklom. Dovtedy ide šesťdňový cyklus. Krok váhy, simulácie a intervalov je jeden za týždeň aj vtedy, keď sa tréning v poslednom mesiaci zopakuje skôr.
 
-## Vety, ktoré majú byť v PDF
+## Vety, ktoré majú byť v úvode plánu v appke
 
-Progres. EMOM zapisuje opakovania po cvikoch a celkový objem tréningu. Z jednotlivých tréningov sa dajú porovnať grafy a appka z nich zloží graf progresu. Plán s tým počíta: cvičenec progres nehľadá v PDF, zapisuje ho v appke a na grafe vidí, ako sa na cvikoch zlepšuje.
+Progres. EMOM zapisuje opakovania po cvikoch a celkový objem tréningu. Z jednotlivých tréningov sa dajú porovnať grafy a appka z nich zloží graf progresu. Plán s tým počíta: cvičenec progres nehľadá v statickom texte plánu, zapisuje ho v appke a na grafe vidí, ako sa na cvikoch zlepšuje.
 
 Dve rýchlosti. Dvojmesačná príprava je agresívnejšia a náročnejšia. Šesťmesačná trvá dlhšie a je kvalitnejšia na postupné rozvinutie sily, vytrvalosti a objemu. Štyri mesiace sú stred medzi nimi.
 

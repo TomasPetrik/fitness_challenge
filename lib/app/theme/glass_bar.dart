@@ -4,6 +4,7 @@ import 'package:fitness_challenge/app/theme/app_theme.dart';
 import 'package:fitness_challenge/features/premium/presentation/widgets/premium_header_button.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 /// Which edge of a glass bar keeps a hairline against the content.
@@ -156,21 +157,27 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
         titleColor: accentTitle ? _wordmarkAccent(palette) : null,
       );
     }
-    return AppBar(
+    return Consumer(
+      builder: (BuildContext context, WidgetRef ref, Widget? child) {
+        final String location = GoRouter.of(context).state.matchedLocation;
+        final bool paywallCrown =
+            wordmark && showPremiumPaywallCrown(ref, location);
+        return AppBar(
       toolbarHeight: barHeight,
       automaticallyImplyLeading: onBack == null && implyLeading,
-      leading: onBack == null
-          ? null
-          : IconButton(
+      leading: onBack != null
+          ? IconButton(
               tooltip: context.l10n.back,
               onPressed: onBack,
               icon: const Icon(Icons.arrow_back),
-            ),
+            )
+          : paywallCrown
+          ? paywallCrownHeaderButton(context)
+          : null,
       titleSpacing: 12,
       title: title,
       actions: <Widget>[
         ...?actions,
-        if (wordmark) const PremiumHeaderButton(),
         if (showProfile)
           Padding(
             padding: const EdgeInsets.only(right: 12),
@@ -193,6 +200,8 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
         edge: GlassEdge.bottom,
         child: SizedBox.expand(),
       ),
+        );
+      },
     );
   }
 }

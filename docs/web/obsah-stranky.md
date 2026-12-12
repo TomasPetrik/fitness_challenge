@@ -2,7 +2,7 @@
 
 Propagačná stránka Vorkaut. Jedna dlhá stránka, minimalistická. Nie obchodný katalóg a nie aplikácia. Texty sú po slovensky.
 
-Zdroj obsahu sú poznámky v `docs/`. Tento súbor drží len to, čo je rozhodnutie o stránke: skladbu, farby a vety, ktoré inde nie sú. Disciplíny sú v [02-discipliny.md](../02-discipliny.md), tréning v [03-treningovy-system.md](../03-treningovy-system.md), nákup v [05-web-a-pdf-plany.md](../05-web-a-pdf-plany.md), životopis v [01-vizia-a-produkty.md](../01-vizia-a-produkty.md), značka v [06-znacka-a-otvorene-otazky.md](../06-znacka-a-otvorene-otazky.md). Farby sú z `brand/logo-v2.png`. Rozhodnutie o hlavičke, fotkách a štúdiách je z 28. novembra 2026.
+Zdroj obsahu sú poznámky v `docs/`. Tento súbor drží len to, čo je rozhodnutie o stránke: skladbu, farby a vety, ktoré inde nie sú. Disciplíny sú v [02-discipliny.md](../02-discipliny.md), tréning v [03-treningovy-system.md](../03-treningovy-system.md), nákup v [05-web-a-treningove-plany.md](../05-web-a-treningove-plany.md), životopis v [01-vizia-a-produkty.md](../01-vizia-a-produkty.md), značka v [06-znacka-a-otvorene-otazky.md](../06-znacka-a-otvorene-otazky.md). Farby sú z `brand/logo-v2.png`. Rozhodnutie o hlavičke, fotkách a štúdiách je z 28. novembra 2026.
 
 ## Farby
 
@@ -32,7 +32,7 @@ Pri nadpise je veľká súťažná fotografia postavy. Ďalšie dve až tri fotk
 
 ## Čo stránka povie
 
-Jednorazový tréningový plán. Nie je to predplatné.
+Jednorazový tréningový plán — po zaplatení sa odomkne v aplikácii, nie ako súbor na stiahnutie. Nie je to predplatné na webe.
 
 Pomenuje dve disciplíny a štyri typy tréningu. Čísla, záťaže a tabuľky neopisuje znova, berie ich z `02` a `03`.
 

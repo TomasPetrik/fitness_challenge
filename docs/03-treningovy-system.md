@@ -2,7 +2,7 @@
 
 Test nie je tréning, ktorý sa robí stále. Odporúčaná frekvencia testu je **raz za týždeň alebo dvakrát do mesiaca**. Appka má mať na test vlastný tracking.
 
-Príprava na súťaž trvá **2 až 6 mesiacov**. Plán vzniká kombináciou dvoch vecí, ktoré sa v Gold, Silver aj Bronze menia: počtu cvikov a pomeru práce a oddychu. Okolo simulácie beží stále ten istý týždenný cyklus. Konkrétne mriežky na 2, 4 a 6 mesiacov sú v [07-priklady-planov.md](07-priklady-planov.md). Tieto poznámky sú podklad pre PDF tréningového plánu.
+Príprava na súťaž trvá **2 až 6 mesiacov**. Plán vzniká kombináciou dvoch vecí, ktoré sa v Gold, Silver aj Bronze menia: počtu cvikov a pomeru práce a oddychu. Okolo simulácie beží stále ten istý týždenný cyklus. Konkrétne mriežky na 2, 4 a 6 mesiacov sú v [07-priklady-planov.md](07-priklady-planov.md). Tieto poznámky sú podklad pre tréningové plány v aplikácii.
 
 ## Čo sa z tréningu ukladá
 
@@ -24,7 +24,7 @@ Graf objemu a graf poklesu tepu sú na karte Progres. Cviky tam majú tie isté 
 
 Kým nie je uložený žiadny tréning, ktorý do progresu patrí, karta povie, nech človek začne trénovať, a že údaje progresu sa začnú ukazovať po ukončení aspoň dvoch tréningov. Po jednom ukončenom tréningu sa graf aj tak nakreslí, s hodnotami toho tréningu. Ďalší bod na čiare pribudne, keď sa ten istý tréning zopakuje. Keď sila alebo EMOM ešte nemajú zapísaný objem, graf ukáže dĺžku toho tréningu.
 
-V PDF plánu má byť veta, že tento progres sa zapisuje a v appke je na karte Progres. PDF samo grafy nekreslí. Vysvetľuje, že sa zapisujú, a ukáže, na čo sa človek pozerá.
+V úvode plánu v appke má byť veta, že tento progres sa zapisuje a na karte Progres sú grafy. Plán grafy nekreslí. Vysvetľuje, že sa zapisujú, a ukáže, na čo sa človek pozerá.
 
 ## Cyklus
 
@@ -79,7 +79,7 @@ Zaokrúhľuje sa na najbližší povolený kotúč. Keď surová hodnota padne p
 
 Druhý tréning v cykle. Väčšinou všetkých šesť cvikov danej úrovne. Posledná séria má vyšší počet opakovaní, prípadne ide na maximum.
 
-Presný recept opakovaní autor ešte doplní. Do PDF ho zatiaľ nedávať ako hotové číslo. Do PDF patrí vysvetlenie objemu a grafu progresu z odseku vyššie.
+Presný recept opakovaní autor ešte doplní. Do plánu ho zatiaľ nedávať ako hotové číslo. Do plánu patrí vysvetlenie objemu a grafu progresu z odseku vyššie.
 
 Za EMOM idú 30-minútové intervaly z časti 4.
 
@@ -177,7 +177,7 @@ Pri tomto karde sa nehľadá žiadny progres. Slúži regenerácii. Zoznam konkr
 
 ## Dve rýchlosti prípravy
 
-PDF má ukázať oba póly a povedať rozdiel.
+Plán v appke má ukázať oba póly a povedať rozdiel.
 
 Dvojmesačná príprava je agresívnejšia a náročnejšia. Simulácia skáče po 15 sekundách a plných 6 × 2:00 je až v ôsmom týždni. Sila ide po 2,5 kg. Intervaly prejdú celý rebríček za osem týždňov.
 

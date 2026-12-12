@@ -25,7 +25,7 @@ Trvanie plnej verzie je **22 minút**: 6 × 2 minúty práce a 5 × 2 minúty pr
 | Silver | 6 cvikov, ľahších oproti Gold. |
 | Bronze | 6 cvikov, ešte ľahších oproti Silver. |
 
-Názvy cvikov v príprave, nohy v zostave a rozdiely záťaže medzi úrovňami sú v [03-treningovy-system.md](03-treningovy-system.md). Štandardy prevedenia, ak sa majú v PDF líšiť od appky, sú otvorené v [06-znacka-a-otvorene-otazky.md](06-znacka-a-otvorene-otazky.md).
+Názvy cvikov v príprave, nohy v zostave a rozdiely záťaže medzi úrovňami sú v [03-treningovy-system.md](03-treningovy-system.md). Štandardy prevedenia, ak sa majú v texte plánu v appke líšiť od štandardov pri tréningu, sú otvorené v [06-znacka-a-otvorene-otazky.md](06-znacka-a-otvorene-otazky.md).
 
 ### Príprava
 

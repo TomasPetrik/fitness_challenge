@@ -1,4 +1,5 @@
 # Fitness Challenge – predaj tréningových plánov
+
 ## Technické zadanie: web (GoPay), aplikácia (Apple / Google), plány, prístup a ochrana obsahu
 
 Dokument je zadanie pre vývojára. Popisuje, ako predávať tréningové plány (Začiatočník, Pokročilý, Profesionál) a predplatné, ako ich sprístupniť v aplikácii a ako sťažiť ich zdieľanie.
@@ -8,7 +9,7 @@ Dokument je zadanie pre vývojára. Popisuje, ako predávať tréningové plány
 ## 1. Princíp riešenia
 
 1. **Tréningový plán je dostupný iba v aplikácii.** Nepredáva sa PDF, predáva sa **členstvo v aplikácii s tréningovým plánom**.
-2. Plán sa v appke zobrazuje vo **web zobrazení (webview)**, bez možnosti stiahnutia.
+2. Plán sa v appke zobrazuje **natívnym čítačom** (JSON zo servera po overení oprávnenia; HTML je zdroj v admine), bez možnosti stiahnutia.
 3. Na **každej strane plánu** je v hlavičke a v pätičke **meno a priezvisko kupujúceho** (a e-mail).
 4. Na Androide je pri prezeraní plánu **zakázaný screenshot**, na iOS sa obsah pri nahrávaní obrazovky **skryje**.
 5. Plány a upgrady sa dajú kúpiť **na webe cez GoPay** alebo **priamo v appke cez Apple / Google**. **Predplatné sa dá kúpiť iba v appke.**
@@ -20,6 +21,7 @@ Dokument je zadanie pre vývojára. Popisuje, ako predávať tréningové plány
 ## 2. Produkty
 
 ### 2.1 Jednorazové tréningové plány
+
 | Plán | Obsahuje |
 |---|---|
 | Začiatočník | plán Začiatočník |
@@ -27,6 +29,7 @@ Dokument je zadanie pre vývojára. Popisuje, ako predávať tréningové plány
 | Profesionál | plán Profesionál **+ automaticky Pokročilý a Začiatočník** |
 
 ### 2.2 Upgrady (nižšia cena za prechod)
+
 | Upgrade | Podmienka zobrazenia |
 |---|---|
 | Začiatočník → Pokročilý | používateľ vlastní Začiatočníka |
@@ -36,7 +39,9 @@ Dokument je zadanie pre vývojára. Popisuje, ako predávať tréningové plány
 Upgrade je samostatný produkt s nižšou cenou, ktorý sa zobrazí len používateľovi spĺňajúcemu podmienku.
 
 ### 2.3 Predplatné (mesačné / ročné) – bez tréningového plánu
+
 Za nízku sumu dostane predplatiteľ:
+
 - knižnicu tréningov s vlastnými parametrami,
 - sledovanie výsledkov a rekordov,
 - **bez rozpisu plánu** (žiadny „dnešný tréning“ z plánu).
@@ -75,24 +80,29 @@ sequenceDiagram
 ```
 
 ### Krok 1 – Objednávka
+
 - Povinné polia: **meno, priezvisko, e-mail** (idú do hlavičky a pätičky plánu).
 - Povinné súhlasy: VOP a licencia, začatie dodania digitálneho obsahu (kap. 12).
 - Backend vytvorí záznam v `orders` so stavom `CREATED`.
 
 ### Krok 2 – Založenie platby
+
 - `POST /api/payments/payment` s: sumou, menou (EUR), `order_number`, údajmi platiteľa, `callback.return_url`, `callback.notification_url`.
 - GoPay vráti `id` platby a `gw_url`, backend uloží `id` k objednávke a presmeruje zákazníka.
 
 ### Krok 3 – Notifikácia a overenie
+
 - Notifikácii samotnej sa neverí. Backend vždy zavolá `GET /api/payments/payment/{id}` a overí: `state == "PAID"`, sumu, menu a `order_number`.
 - Spracovanie je **idempotentné** (notifikácia môže prísť viackrát, oprávnenie aj e-mail sa vytvoria iba raz).
 - `return_url` stav iba zobrazí, o prístupe nerozhoduje.
 
 ### Krok 4 – Účet a oprávnenia
+
 - Ak účet s e-mailom neexistuje, vytvorí sa (s menom a priezviskom, bez hesla).
 - Do `entitlements` sa zapíše kúpený plán aj plány, ktoré obsahuje (kap. 2.1), so zdrojom `web`.
 
 ### Krok 5 – E-mail
+
 - Transakčná e-mailová služba (napr. Resend, Postmark), doména s nastaveným SPF, DKIM a DMARC.
 - Obsah: poďakovanie, názov plánu, **jednorazový odkaz na nastavenie hesla** (platný napr. 72 h), odkazy na App Store a Google Play, veta „Plán je licencovaný len pre teba a je označený tvojím menom.“
 - **Žiadne PDF, žiadne prílohy.**
@@ -102,11 +112,13 @@ sequenceDiagram
 ## 4. Nákupy v aplikácii (Apple / Google)
 
 ### 4.1 Platby
+
 - iOS: **Apple In-App Purchase** (StoreKit). Android: **Google Play Billing**. GoPay sa v appke nepoužíva.
 - Prihlásiť sa do **App Store Small Business Program** a do 15 % programu Google Play (poplatok 15 % namiesto 30 % do 1 mil. USD ročne).
 - Odporúčaná knižnica na zjednodušenie: napr. RevenueCat (spája Apple aj Google nákupy a predplatné na jednom mieste), alebo vlastné riešenie.
 
 ### 4.2 Produkty v obchodoch
+
 | Produkt | Typ v App Store / Google Play |
 |---|---|
 | Začiatočník, Pokročilý, Profesionál | jednorazový nákup (non-consumable / one-time product) |
@@ -114,21 +126,25 @@ sequenceDiagram
 | Predplatné mesačné, ročné | automaticky obnovované predplatné (auto-renewable subscription) |
 
 ### 4.3 Povinné prihlásenie pred nákupom
+
 - Apple ani Google neposkytnú meno ani e-mail kupujúceho.
 - Pred nákupom v appke je preto **povinné prihlásenie / registrácia**, pri ktorej používateľ zadá **aspoň meno a priezvisko** (a e-mail).
 - Nákup sa vždy priradí k prihlásenému účtu.
 
 ### 4.4 Overenie nákupu na serveri
+
 - Po nákupe appka pošle údaje o transakcii na backend.
 - Backend nákup overí cez **App Store Server API** (Apple) alebo **Google Play Developer API** a až potom zapíše oprávnenie do `entitlements` so zdrojom `apple` / `google`.
 - Backend prijíma **App Store Server Notifications** (Apple) a **Real-time developer notifications** (Google) – obnovenie, zrušenie a vypršanie predplatného, refundácie.
 
 ### 4.5 Obnovenie nákupov
+
 - V appke (paywall aj nastavenia) musí byť tlačidlo **„Obnoviť nákupy“** – Apple ho vyžaduje pri jednorazových nákupoch.
 - Po stlačení appka načíta nákupy z Apple / Google, pošle ich na backend na overenie a backend obnoví oprávnenia pre prihlásený účet.
 - Ak je nákup už priradený k inému účtu, appka zobrazí správu a nákup nepresunie automaticky (ochrana proti zdieľaniu).
 
 ### 4.6 Paywall – obsah obrazovky
+
 - Všetky plány (Začiatočník, Pokročilý, Profesionál) s popisom a cenou z obchodu.
 - Upgrady, ak ich používateľ môže využiť.
 - Sekcia **mesačné / ročné predplatné** bez plánu.
@@ -138,6 +154,7 @@ sequenceDiagram
 - **Bez ceny z webu a bez odkazov na nákup na webe.**
 
 ### 4.7 Aktivácia plánu v appke
+
 - Obrazovka „Moje plány“ zobrazí všetky typy plánov: vlastnené (s tlačidlom **Aktivovať**) a nevlastnené (s odkazom na paywall).
 
 ---
@@ -164,6 +181,7 @@ Všetky zdroje prístupu zapisujú do jednej tabuľky `entitlements`. Appka aj w
 | `manual` | administrátor (napr. darček, reklamácia) |
 
 Pravidlá:
+
 - Kúpa vyššieho plánu zapíše aj nižšie plány (kap. 2.1).
 - Používateľ má prístup k plánu, ak má aspoň jedno aktívne oprávnenie z akéhokoľvek zdroja.
 - Refundácia alebo vypršanie predplatného nastaví príslušné oprávnenie `active = false`, ostatné oprávnenia ostávajú.
@@ -175,18 +193,22 @@ Pravidlá:
 ## 7. Knižnica tréningov a tréningové plány
 
 ### 7.1 Knižnica tréningov
+
 - Všetky tréningy sú v appke **iba raz**: Strength, EMOM, Fitness Challenge (Gold, Silver, Bronze), Cardio (Sprint, Tempo, Light Z2), Speedfit.
 - Každý tréning má **nastaviteľné parametre**: počet opakovaní, čas, kolá, pauzy (podľa typu tréningu).
 
 ### 7.2 Plán je rozpis, nie balík
+
 - Plán = rozpis po týždňoch a dňoch, každý deň odkazuje na tréning z knižnice.
 - Jeden tréning môže byť vo viacerých plánoch; oprava tréningu sa prejaví všade.
 
 ### 7.3 Úroveň cez parametre
+
 - Ten istý tréning má pre každý plán iné hodnoty. Príklad: EMOM má v Začiatočníkovi 10 minút, v Profesionálovi 20 minút.
 - Netreba robiť tri verzie toho istého tréningu.
 
 ### 7.4 Predvolené parametre podľa plánu a onboardingu
+
 - Predvolené parametre tréningu = parametre plánu, upravené podľa odpovedí z onboardingu.
 - Logika sa zapíše ako tabuľka: **plán × odpoveď z onboardingu → predvolené hodnoty pre každý typ tréningu**.
 - Príklad formátu (hodnoty doplní Tomáš):
@@ -201,11 +223,13 @@ Pravidlá:
 - Predplatitelia bez plánu nastavujú parametre sami (predvyplnené podľa onboardingu).
 
 ### 7.5 Prepínanie plánov a progres
+
 - Používateľ môže vlastniť viac plánov, naraz má **jeden aktívny**, ktorý určuje „dnešný tréning“.
 - **Progres sa ukladá zvlášť pre každý plán** – po prepnutí späť pokračuje tam, kde skončil.
 - **Výsledky tréningov** (opakovania, časy, rekordy) sa ukladajú **spoločne** – celkový progres naprieč plánmi.
 
 ### 7.6 Prístup k tréningom
+
 - S plánom: rozpis plánu + tréningy z plánu.
 - S predplatným: celá knižnica tréningov s vlastnými parametrami, sledovanie výsledkov a rekordy, bez rozpisu plánu.
 
@@ -309,6 +333,7 @@ Pravidlá:
 ## 15. Kontrolný zoznam pre vývojára
 
 **Web a GoPay**
+
 - [ ] Plány a upgrady v databáze (predplatné iba ako produkty v obchodoch)
 - [ ] Objednávkový formulár (meno, priezvisko, e-mail, súhlasy)
 - [ ] Napojenie GoPay API, idempotentné spracovanie notifikácie
@@ -316,6 +341,7 @@ Pravidlá:
 - [ ] Transakčný e-mail s nastavením hesla (SPF, DKIM, DMARC)
 
 **Aplikácia – nákupy**
+
 - [ ] Povinné prihlásenie s menom a priezviskom pred nákupom
 - [ ] Apple In-App Purchase a Google Play Billing (plány, upgrady, predplatné)
 - [ ] Overenie nákupov na serveri a notifikácie od Apple / Google
@@ -325,11 +351,13 @@ Pravidlá:
 - [ ] Obrazovka „Moje plány“ s aktiváciou plánu
 
 **Oprávnenia**
+
 - [ ] Spoločná tabuľka `entitlements` pre web, Apple, Google a manuálne pridelenie
 - [ ] Vyšší plán odomyká nižšie plány
 - [ ] Refundácie a vypršanie predplatného zamknú prístup
 
 **Plány a tréningy**
+
 - [ ] Jedna knižnica tréningov s parametrami
 - [ ] Plány ako rozpisy po týždňoch a dňoch
 - [ ] Tabuľka predvolených parametrov podľa plánu a onboardingu
@@ -337,12 +365,14 @@ Pravidlá:
 - [ ] Prístup pre predplatiteľov bez rozpisu plánu
 
 **Ochrana obsahu**
-- [ ] Zobrazenie plánu vo webview bez stiahnutia, zdieľania a kopírovania
+
+- [ ] Zobrazenie plánu v appke bez stiahnutia, zdieľania a kopírovania
 - [ ] Meno a priezvisko (+ e-mail) v hlavičke a pätičke každej strany
 - [ ] Android `FLAG_SECURE`, iOS skrytie obsahu pri nahrávaní obrazovky
 - [ ] Limit zariadení
 
 **Schválenie a legislatíva**
+
 - [ ] Zmazanie účtu v appke
 - [ ] Testovací účet pre Apple / Google review
 - [ ] VOP, licencia a GDPR skontrolované právnikom

@@ -1,20 +1,22 @@
 # Účty, platby a premium
 
-Poradie stavby zákazníckych účtov, predaja PDF na webe a brány funkcií v appke. Každá fáza je jeden krok na posúdenie. Ďalšia fáza začne až po skontrolovaní a prijatí tej aktuálnej.
+Poradie stavby zákazníckych účtov, predaja tréningových plánov a brány funkcií v appke. Každá fáza je jeden krok na posúdenie. Ďalšia fáza začne až po skontrolovaní a prijatí tej aktuálnej.
+
+**Produkt:** tréningový plán sa nepredáva ako PDF. Obsah je výhradne v aplikácii. [05-web-a-treningove-plany.md](05-web-a-treningove-plany.md), [postup-predaj-treningovych-planov.md](postup-predaj-treningovych-planov.md).
 
 Obhliadka je hotová. Beží Go API v `backend/`, MySQL 8.0 databáza `fch`, statická stránka vo `web/` a Flutter appka. Synchronizácia zariadenia, tréningy a prihlásenie do konzoly ostávajú tak, ako sú.
 
-## Dva produkty
+## Dva kanály predaja
 
-Sú to rôzne predaje. Platba v appke neobsahuje PDF. Platba na webe neprechádza cez Apple ani Google.
+Platba na webe neprechádza cez Apple ani Google. Predplatné sa na webe nepredáva.
 
-**Tréningový program na webe.** Kupujúci zaplatí raz cez GoPay a dostane to PDF a premium v appke bez dátumu konca. Nevznikne z nej predplatné v App Store ani v Obchode Play.
+**Web (GoPay).** Kupujúci zaplatí raz za plán alebo upgrade. Dostane e-mail s potvrdením, odkazom na nastavenie hesla a inštrukciou nainštalovať appku. Po prihlásení rovnakým e-mailom sa odomkne tréningový plán v appke a premium bez dátumu konca. Žiadne PDF, žiadna príloha.
 
-**Odomknutie v appke.** Pre toho, kto PDF nikdy nekúpil. Buď zaplatí v appke, alebo ostane pri voľných funkciách. Predaj v appke je predplatné alebo jednorazová platba cez Apple a Google. Odomkne len premium. Neobsahuje tréningový program a nedodá PDF.
+**Appka (Apple / Google).** Plány, upgrady a predplatné. Nákup v obchode zapíše oprávnenie na serveri. Predplatné dá premium a knižnicu tréningov bez rozpisu plánu. Jednorazový plán v appke odomkne rozpis v appke rovnako ako nákup z webu.
 
-Telefón bez oboch nákupov ostáva voľný: tréning je dostupný, história, analytika a progres nie. Kupujúci z webu, ktorý ten e-mail v appke ešte neoveril, ostáva pri voľných funkciách až do overenia. Kupujúci v appke zakúpený program nevidí, kým si ho nekúpi aj na webe.
+Telefón bez plánu alebo premium ostáva voľný: tréning je dostupný, história, analytika a progres nie. Kupujúci z webu, ktorý ten e-mail v appke ešte neoveril, ostáva pri voľných funkciách až do prihlásenia.
 
-Platby v obchodoch sú neskoršia fáza. Táto stavba rozdelenie zapíše a premium udeľuje len z GoPay. V appke sa nič neúčtuje.
+Časť fáz 4–11 bola nasadená s doručením PDF a odkazom na stiahnutie. To je medzistav — cieľová podoba je plán len v appke (checklist v [postup-predaj-treningovych-planov.md](postup-predaj-treningovych-planov.md)).
 
 ## Rozhodnutia
 
@@ -24,7 +26,7 @@ Platby v obchodoch sú neskoršia fáza. Táto stavba rozdelenie zapíše a prem
 - Tréningy, nastavenia a onboarding sa naďalej synchronizujú tokenom zariadenia na každom telefóne. Neskorší nákup vie ukázať históriu, ktorá sa už zaznamenala. Samotná obrazovka histórie ostáva zatvorená, kým nie je premium.
 - GoPay beží na webe pre jednorazový tréningový plán. Server sa GoPay opýta na stav platby skôr, než pridelí plán a premium. Každý zaplatený plán dá premium bez dátumu konca. Aplikácie pre iOS a Android nikoho na GoPay neposielajú.
 - Kým kupujúci z webu v appke neoverí ten istý e-mail, telefón ostáva pri voľných funkciách.
-- Názov produktu, opis, PDF a cena sa upravujú v existujúcej konzole. Pokladňa číta cenu z MySQL.
+- Názov produktu, opis, cena a väzba na plán v appke sa upravujú v konzole. Pokladňa číta cenu z MySQL.
 - Dev aj prod držia jednu spoločnú databázu `fch`.
 - Identita prihlásenia je nový riadok v `users`. Stojí vedľa existujúcej tabuľky zariadení `accounts`. Operátori konzoly ostávajú v `admins`.
 - Zákaznícke API cesty sú pod `/api/v1/`.
@@ -132,7 +134,7 @@ Jedna nová goose migrácia, `0012`. Existujúce tabuľky ostávajú, ako sú. �
 - [x] Pridať `otp_challenges` s hashom kódu, účelom, počtom pokusov, expiráciou a časom spotrebovania.
 - [x] Pridať `user_sessions` s SHA-256 hashom obnovovacieho tokenu, rodinou tokenu, poľami zariadenia, expiráciou a zrušením.
 - [x] Pridať `password_resets` pre jednorazovú obnovu hesla.
-- [x] Pridať `products` len pre PDF programy na webe: cena v najmenších jednotkách, mena, umiestnenie PDF, príznak aktivity a príznak `includes_premium`. Produkty z obchodov nie sú riadky v tomto katalógu.
+- [x] Pridať `products` pre programy na predaj na webe: cena v najmenších jednotkách, mena, príznak aktivity a príznak `includes_premium`. (Schéma ešte obsahuje pole pre PDF — odstráni sa pri úprave na plán len v appke.) Produkty z obchodov nie sú riadky v tomto katalógu.
 - [x] Pridať `orders` so zákazníkom, produktom, sumou, menou, referenciou poskytovateľa a stavom platby.
 - [x] Pridať `entitlements` pre `purchased_program`, `premium` a `subscription`, zo zdrojov `gopay`, `apple`, `google` alebo `admin`. Každá zaplatená objednávka z GoPay zapíše plán aj premium bez dátumu konca. Predaj cez Apple alebo Google zapisuje `premium` alebo `subscription`.
 - [x] Pridať `payment_events` s jedinečným identifikátorom udalosti poskytovateľa.
@@ -192,7 +194,7 @@ DNS na Websupporte: DKIM/SPF (a voliteľne DMARC) **pre subdoménu `fitness.petr
 Majiteľ nastaví katalóg bez zmeny kódu. Verejná stránka zatiaľ nepredáva.
 
 - [x] Stránky v konzole na vytvorenie produktu, úpravu názvu a opisu, nastavenie ceny v EUR, zverejnenie a skrytie.
-- [x] Nahrať PDF plánu do úložiska mimo `/var/www/vorkaut`. Verejná stránka tú cestu neprečíta.
+- [x] (Medzistav) Nahrať PDF plánu do úložiska mimo `/var/www/vorkaut`. **Cieľ:** spravovať rozpis plánu a texty v admine, API vracia JSON do appky.
 - [x] `GET /api/v1/products` vráti aktívne produkty a cenu z databázy.
 - [x] Záznam v audite pri každej zmene ceny a zverejnenia.
 
@@ -200,13 +202,13 @@ Scenáre:
 
 - [ ] Správca založí program, nastaví cenu, skryje ho a znova ho zverejní. Skrytý program verejný zoznam neukáže.
 - [ ] Zmena ceny je v audite aj s tým, kto ju urobil.
-- [ ] Adresa PDF na webe súbor nevráti. Súbor leží mimo verejného priečinka.
+- [ ] Obsah plánu nie je verejne stiahnuteľný mimo appky po overení oprávnenia.
 
 Ručne, v konzole na `https://vorkaut.com/admin/products`:
 
-- Založiť tréningový plán, cenu v EUR, opis a PDF. Zaplatený plán sám odomkne premium v appke bez dátumu konca.
+- Založiť produkt plánu, cenu v EUR a opis. Zaplatený plán odomkne rozpis v appke a premium bez dátumu konca.
 - Program zverejniť. Skrytý sa v `GET /api/v1/products` neobjaví a kúpiť sa nedá.
-- PDF sa uloží na server do `/var/lib/fch-api/programs`, mimo `/var/www/vorkaut`.
+- (Do úpravy produktu) PDF v `/var/lib/fch-api/programs` nahradí správa obsahu plánu pre appku.
 - Ceny na marketingovej stránke katalóg nie sú. Pokladňa berie cenu z tohto formulára.
 
 ## Fáza 5 — Oprávnenia
@@ -239,7 +241,7 @@ Len platby na webe. Najprv skúšobné prostredie.
 - [x] Pri `PAID` označí objednávku ako zaplatenú a zákazníkovi udelí plán aj premium bez dátumu konca. Každý zaplatený plán premium obsahuje.
 - [x] Pri `CANCELED`, `TIMEOUTED`, `REFUNDED` a `PARTIALLY_REFUNDED` aktualizuje objednávku a vezme prístup, keď platba už neplatí.
 - [x] Opakované hlásenia nechajú jednu objednávku a jeden pár oprávnení.
-- [x] Poslať potvrdenie nákupu. Správa nesie názov programu, referenciu objednávky a bezpečný odkaz na stiahnutie.
+- [x] Poslať potvrdenie nákupu. Správa nesie názov programu, referenciu objednávky a ďalší krok (appka, heslo). **Cieľ:** bez odkazu na stiahnutie súboru, pozri [postup-predaj-treningovych-planov.md](postup-predaj-treningovych-planov.md) kap. 3.
 - [x] Návratová adresa v prehliadači zmení len stránku. Premium neudelí.
 
 Scenáre, najprv v skúšobnom GoPay:
@@ -251,7 +253,7 @@ Scenáre, najprv v skúšobnom GoPay:
 - [ ] Návrat prehliadača na stránku úspechu sám nič neodomkne.
 - [ ] Hlásenie s inou sumou alebo menou oprávnenie nevytvorí.
 - [ ] Druhé hlásenie tej istej platby druhú objednávku nevytvorí.
-- [ ] Kupujúci dostane e-mail s názvom programu a odkazom na stiahnutie.
+- [ ] Kupujúci dostane e-mail s názvom programu a inštrukciou prihlásenia v appke (bez PDF).
 
 Ručne, kým má vzniknúť skutočná platba. Bez údajov obchodníka `POST /api/v1/payments/gopay/create` vracia 503 a prístup neudeľuje.
 
@@ -263,7 +265,7 @@ Na [GoPay](https://www.gopay.com/) založiť obchodnícky účet. Do `/etc/fch-a
 
 V GoPay nastaviť adresu hlásení na `https://vorkaut.com/api/v1/payments/gopay/webhook` a zapnúť spôsoby platby vrátane karty. Návrat prehliadača smeruje na `https://vorkaut.com`. Stránky úspechu a neúspechu stavia fáza 7. Hlásenie program pridelí aj bez nich.
 
-Po úprave súboru reštartovať `fch-api-prod`. Skúšku zaplatiť kartou zo skúšobnej dokumentácie GoPay, na zverejnenom programe z fázy 4. E-mail s odkazom na PDF odíde až keď je doplnený Resend z fázy 3.
+Po úprave súboru reštartovať `fch-api-prod`. Skúšku zaplatiť kartou zo skúšobnej dokumentácie GoPay, na zverejnenom programe z fázy 4. Potvrzovací e-mail odíde až keď je doplnený Resend z fázy 3.
 
 ## Fáza 7 — Pokladňa na webe
 
@@ -271,20 +273,20 @@ Statická stránka platbu začne. O úspechu platby nerozhoduje.
 
 - [x] Krok pokladne na `vorkaut.com`: vybrať aktívny program, zadať e-mail a pokračovať na GoPay.
 - [x] Stránka ukáže cenu, ktorú vráti `GET /api/v1/products`.
-- [x] Stránky úspechu a neúspechu vysvetlia ďalší krok: stiahnuť appku a overiť ten istý e-mail.
+- [x] Stránky úspechu a neúspechu vysvetlia ďalší krok: nainštalovať appku, nastaviť heslo a prihlásiť sa rovnakým e-mailom.
 - [x] Právne stránky ostávajú prepojené pred prvou ostrou platbou. Texty sú na `/terms.html`, `/privacy.html` a `/withdrawal.html`. Predávajúci je Petrik IT Solutions s. r. o.
 
 Scenáre:
 
 - [ ] Človek vyberie zverejnený program, napíše e-mail a dostane sa na GoPay. Cena je tá z konzoly.
 - [ ] Skrytý program sa kúpiť nedá.
-- [ ] Stránka po návrate z GoPay povie stiahnuť appku a overiť ten istý e-mail. Sama nič neodomkne.
+- [ ] Stránka po návrate z GoPay povie nainštalovať appku a prihlásiť sa rovnakým e-mailom. Sama nič neodomkne.
 - [ ] Neúspešná platba tiež nič neodomkne.
 
 Ručne, pred prvou ostrou platbou:
 
-- Doplniť text pokladne a stránok po návrate z GoPay: stiahnuť appku a overiť ten istý e-mail.
-- Pokladňa odkáže na obchodné podmienky, ochranu údajov a odstúpenie od zmluvy. Pred platbou bude súhlas s dodaním PDF pred koncom lehoty na odstúpenie, vo znení z týchto podmienok. Predávajúci na stránkach je Petrik IT Solutions s. r. o.
+- Doplniť text pokladne a stránok po návrate z GoPay: appka a prihlásenie rovnakým e-mailom.
+- Pokladňa odkáže na obchodné podmienky, ochranu údajov a odstúpenie od zmluvy. Pred platbou bude súhlas s okamžitým sprístupnením digitálneho plánu v aplikácii pred koncom lehoty na odstúpenie, vo znení z týchto podmienok. Predávajúci na stránkach je Petrik IT Solutions s. r. o.
 - Skúšobnú platbu z fázy 6 nechať prejsť skôr, než sa `GOPAY_GATEWAY_URL` prepne na `https://gate.gopay.cz/api`.
 - Stránka ide von cez `./web/deploy.sh`. Cenu píše konzola, nie HTML.
 
@@ -355,24 +357,24 @@ Scenáre:
 
 Ručne: v App Store ani v Obchode Play sa zatiaľ nič nezakladá. Sumy 7,99 €, 39 € a 99 € sú text na paywalle. Produkty v obchodoch a ich identifikátory sú v časti „Neskôr“.
 
-## Fáza 11 — Programy, PDF a účet
+## Fáza 11 — Plány v účte
 
-Prihlásený kupujúci vidí, čo predaj na webe pridelil.
+Prihlásený kupujúci vidí, čo predaj pridelil, a otvorí plán v appke.
 
 - [x] Moje programy, z odpovede oprávnení.
-- [x] Detail programu a stiahnutie PDF, ktoré API pošle len pri aktívnom oprávnení.
+- [x] (Medzistav) Detail programu a stiahnutie PDF z API. **Cieľ:** čítač plánu v appke (JSON zo servera), aktivácia plánu, bez stiahnutia.
 - [x] Obrazovka účtu: e-mail, stav premium, programy a odhlásenie.
 - [x] Aktívne relácie, zrušenie jednej relácie a odhlásenie všade.
-- [x] Vrátenie platby alebo odobratie oprávnenia skryje PDF pri najbližšom obnovení oprávnení.
+- [x] Vrátenie platby alebo odobratie oprávnenia skryje plán pri najbližšom obnovení oprávnení.
 
 Scenáre:
 
-- [ ] Prihlásený kupujúci vidí len svoje programy a stiahne PDF.
-- [ ] Cudzí program v zozname nie je a jeho odkaz súbor nevráti.
-- [ ] Po vrátení platby PDF pri ďalšom obnovení zmizne.
+- [ ] Prihlásený kupujúci vidí len svoje plány a otvorí ich v appke.
+- [ ] Cudzí plán v zozname nie je a API obsah nevráti.
+- [ ] Po vrátení platby plán pri ďalšom obnovení zmizne.
 - [ ] Účet ukáže e-mail, stav premium, relácie, odhlásenie jedného telefónu a odhlásenie všade.
 
-Ručne: pri programe vo fáze 4 musí byť nahraté PDF. Bez súboru odkaz na stiahnutie súbor nevráti. Nový kľúč táto fáza nepýta.
+Ručne: produkt vo fáze 4 musí mať obsah plánu pripravený pre appku. Nový kľúč táto fáza nepýta.
 
 ## Fáza 12 — Správa v konzole a kontroly pred vydaním
 
@@ -424,7 +426,7 @@ Scenáre:
 - [ ] V konzole nie je vidno overovací kód, heslo ani obnovovací token.
 - [ ] Zmena ceny a zmena Free / Premium je v audite aj s menom správcu.
 
-Ručne, pred vydaním skontrolovať, že sú doplnené kroky z fáz 3, 4, 6 a 7: Resend, aspoň jeden zverejnený program s PDF, produkčné GoPay (`GOPAY_GATEWAY_URL=https://gate.gopay.cz/api`) a právne stránky. Všetko patrí do `/etc/fch-api/prod.env` na serveri. Po zmene reštartovať `fch-api-prod`.
+Ručne, pred vydaním skontrolovať, že sú doplnené kroky z fáz 3, 4, 6 a 7: Resend, aspoň jeden zverejnený program s obsahom plánu v appke, produkčné GoPay (`GOPAY_GATEWAY_URL=https://gate.gopay.cz/api`) a právne stránky. Všetko patrí do `/etc/fch-api/prod.env` na serveri. Po zmene reštartovať `fch-api-prod`.
 
 Súbor na serveri sa do gitu nekopíruje. Vzor mien premenných je v `backend/deploy/env.prod.example`.
 
@@ -438,7 +440,7 @@ Pred prvým skutočným nákupom v appke sa v oboch obchodoch založia tri produ
 - Ročne 39 €: automaticky obnovované predplatné.
 - Lifetime 99 €: jednorazový nenakupovateľný produkt, nie predplatné.
 
-V App Store Connect pri aplikácii `com.petrixon.fch` a v Google Play Console pri tej istej aplikácii. Identifikátory produktov sa potom zapíšu do prostredia servera. Samotné nákupy PDF na webe cez GoPay tieto produkty nepotrebujú.
+V App Store Connect pri aplikácii `com.petrixon.fch` a v Google Play Console pri tej istej aplikácii. Identifikátory produktov sa potom zapíšu do prostredia servera. Nákupy plánov na webe cez GoPay tieto produkty nepotrebujú (okrem rovnakého entitlementu na serveri).
 
 Ručne, až keď sa táto časť začne stavať. GoPay a Resend sa tu nemenia.
 
@@ -461,7 +463,7 @@ Identifikátor z každého obchodu sa zapíše do prostredia servera v tej fáze
 
 - [ ] Predplatné Apple a jednorazové odomknutie Apple, overené serverom z potvrdenia obchodu.
 - [ ] Predplatné Google Play a jednorazové odomknutie Google Play, overené rovnako.
-- [ ] Každý overený nákup v obchode zapíše `premium` alebo `subscription` so zdrojom `apple` alebo `google`. Nezapíše `purchased_program` a nepripojí PDF.
+- [ ] Každý overený nákup plánu v obchode zapíše oprávnenie na plán (a premium, ak produkt obsahuje). Predplatné zapíše `subscription` / premium bez plánu. Žiadny súbor na stiahnutie.
 - [ ] Skončené predplatné premium vezme. Jednorazové odomknutie v obchode ostáva, kým ho správca neodoberie.
 - [ ] Obrazovka premium spustí nákup v obchode. GoPay stále neotvorí.
 - [ ] Obnovenie nákupov ide cez Apple a Google, oddelene od e-mailového kódu. Server potvrdenie overí a zapíše oprávnenie.
@@ -469,7 +471,7 @@ Identifikátor z každého obchodu sa zapíše do prostredia servera v tej fáze
 
 Scenáre:
 
-- [ ] Predplatné alebo jednorazový nákup v obchode odomkne premium a PDF nepridá.
+- [ ] Predplatné odomkne premium bez rozpisu plánu. Jednorazový plán v obchode odomkne plán v appke rovnako ako GoPay.
 - [ ] Skončené predplatné premium vezme. Jednorazové odomknutie ostane.
 - [ ] Obnovenie nákupov nežiada e-mailový kód.
 - [ ] Účet, ktorý premium už má, paywall na ten istý nákup znova neponúkne.

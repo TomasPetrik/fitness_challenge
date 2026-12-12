@@ -121,7 +121,7 @@ graphify affected "backend/internal/trainingplan/service.go"
 graphify outline lib/features/backend/data/training_plan_sync.dart
 ```
 
-Docs / PDF do grafu sémanticky: v Cursore `/graphify .` alebo `/graphify ./docs --update` (môže použiť LLM v IDE pre dokumenty).
+Dokumentáciu do grafu sémanticky: v Cursore `/graphify .` alebo `/graphify ./docs --update` (môže použiť LLM v IDE pre dokumenty).
 
 ## Časté problémy
 

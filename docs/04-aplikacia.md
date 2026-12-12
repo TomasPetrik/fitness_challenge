@@ -1,6 +1,6 @@
 # Mobilná aplikácia
 
-Appka je nástroj, v ktorom sa tréningové plány odcvičia, na telefóne aj na hodinkách. Nie je to len čítačka PDF. Disciplíny sú v [02-discipliny.md](02-discipliny.md). Čo sa z tréningu ukladá, prepočet sily, LIGHT CARDIO a graf progresu sú v [03-treningovy-system.md](03-treningovy-system.md).
+Appka je nástroj, v ktorom sú tréningové plány, odcvičia sa v nej a meria sa v nej, na telefóne aj na hodinkách. Plán sa tu nepredáva ako súbor na stiahnutie. Disciplíny sú v [02-discipliny.md](02-discipliny.md). Čo sa z tréningu ukladá, prepočet sily, LIGHT CARDIO a graf progresu sú v [03-treningovy-system.md](03-treningovy-system.md).
 
 ## Fitness Challenge v appke
 

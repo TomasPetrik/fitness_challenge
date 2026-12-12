@@ -8,7 +8,8 @@ Zdroj produktových poznámok je hlasový report. Pôvodný prepis je v [`prepis
 | [02-discipliny.md](02-discipliny.md) | Fitness Challenge Individual a Individual Speed Fit |
 | [03-treningovy-system.md](03-treningovy-system.md) | Ako často testovať a štyri typy tréningu okolo testu |
 | [04-aplikacia.md](04-aplikacia.md) | Čo robí telefón a hodinky, tep a čo prežije preinštalovanie |
-| [05-web-a-pdf-plany.md](05-web-a-pdf-plany.md) | Jednorazový nákup a čo je v PDF oproti appke |
+| [05-web-a-treningove-plany.md](05-web-a-treningove-plany.md) | Predaj plánu na webe a v appke — obsah plánu len v appke |
+| [postup-predaj-treningovych-planov.md](postup-predaj-treningovych-planov.md) | Technické zadanie predaja plánov, oprávnení a ochrany obsahu |
 | [06-znacka-a-otvorene-otazky.md](06-znacka-a-otvorene-otazky.md) | Značka a veci, ktoré ešte nie sú rozhodnuté |
 | [07-priklady-planov.md](07-priklady-planov.md) | Tabuľky prípravy na 2, 4 a 6 mesiacov |
 | [plan.md](plan.md) | Celkový plán stavby, bežiaci systém a čo staršie plány neplatí |
@@ -21,7 +22,7 @@ Zdroj produktových poznámok je hlasový report. Pôvodný prepis je v [`prepis
 
 ## Ako to čítať
 
-Najprv vízia a disciplíny, potom tréningový systém, potom appka a PDF. Otvorené otázky sú oddelené, aby sa pri stavbe nezobrali ako hotové rozhodnutia. Plán stavby je až potom. Tabuľky v `07` sa nemenia, keď sa upravuje plán stavby.
+Najprv vízia a disciplíny, potom tréningový systém, potom appka a tréningové plány (výhradne v appke). Otvorené otázky sú oddelené, aby sa pri stavbe nezobrali ako hotové rozhodnutia. Plán stavby je až potom. Tabuľky v `07` sa nemenia, keď sa upravuje plán stavby.
 
 ## Čo prepis pokazil a ako je to v poznámkach
 
