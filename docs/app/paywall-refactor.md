@@ -2,7 +2,7 @@
 
 Implementačný plán pre paywall a obrazovku „Moje plány“ podľa [postup-predaj-treningovych-planov.md](../postup-predaj-treningovych-planov.md) (§4.5–4.7, §12, §15). Produkty sa **spravujú v admin konzole**; web (GoPay) a appka čítajú ten istý katalóg. V appke sa ceny **zobrazujú z Apple / Google**, keď je produkt namapovaný; dovtedy mock alebo cena z konzoly. Živý nákup v appke (IAP) je [fáza D](#fáza-d--iap-a-overenie-na-serveri).
 
-**Stav:** plán schválený, implementácia nezačatá.
+**Stav:** fázy **0, A, C** hotové; **B** (katalóg z API) hotové okrem `StorePriceSource`; **D** a **E** čakajú. Ďalšie kroky: [poradie po fáze C](#ďalšie-kroky-po-fáze-c--platné-poradie).
 
 ## Rozhodnutia (konflikty vyriešené)
 
@@ -168,11 +168,75 @@ Bez živého IAP; ceny predplatného z API (7,99 / 39,99) alebo l10n fallback zh
 
 ## Poradie práce
 
-1. **0** — schéma + konzola + predplatné v DB (7,99 / 39,99).  
-2. **A** + **B** — paywall + API klient.  
-3. **C** — Moje plány.  
-4. **D** — store ceny v appke + IAP + admin sync obchodov (ak nebolo v 0).  
+1. **0** — schéma + konzola + predplatné v DB (7,99 / 39,99). ✅  
+2. **A** + **B** — paywall + API klient. ✅ (B: `StorePriceSource` ešte nie)  
+3. **C** — Moje plány. ✅  
+4. **D** — store ceny v appke + IAP + overenie na serveri. ← **teraz**  
 5. **E** — docs.
+
+Detailný checklist po fáze C je nižšie — **držíme sa toho poradia** pri ďalšej práci.
+
+---
+
+## Ďalšie kroky (po fáze C) — platné poradie
+
+Toto je dohodnutá postupnosť po dokončení Moje plány. Ne preskakovať bez dôvodu.
+
+1. **Sandbox SKU v Apple / Google Play**  
+   - [x] **Google Play:** 5 SKU Active (`premium_monthly`, `premium_yearly`, `plan_beginner`, `plan_advanced`, `plan_pro`) pri `com.petrixon.fch`; internal draft `1.0.0-iap-setup` (`versionCode` 2, `BILLING`). Pred sandbox testom **publish** draft len do Internal testing + testeri.  
+   - [ ] **App Store Connect:** čaká na dokončenie migrácie účtu individual → organization (HTTP 500 pri vytvorení app). Po migrácii: app + 5 Apple SKU (rovnaké ID ako v [tabuľke mapovania](#mapovanie-store-sku--admin-katalóg)). Paid Apps, banka, dane, 2× Sandbox tester, Bundle ID `com.petrixon.fch` sú ready.  
+   - [x] **DB / API:** migrácia `0034_store_product_ids.sql` zapíše `google_product_id` a plánované `apple_product_id` do `products` (admin konzola ich zobrazí po `migrate up`).  
+   - [ ] **Upgrady:** v API zatiaľ nie sú riadky `product_kind=upgrade`; v obchodoch nezakladané. Šablóna SKU: [nižšie](#upgrady-budúce-sku).  
+   - **Žiadny lifetime 99 €.**  
+   - Sandbox / licenční testeri (Google Internal Testers Group; Apple po migrácii).
+
+2. **Fáza D — IAP v appke**  
+   - `in_app_purchase`, nákup podľa store ID z API.  
+   - `StorePriceSource` — localized ceny pre namapované produkty (dokončenie fázy B).  
+   - Funkčné **Obnoviť nákupy**.  
+   - Pred nákupom **prihlásenie s menom** (postup §4.3).  
+   - Odporúčaný prvý E2E test: mesačné predplatné → verify → refresh entitlements → paywall / Moje plány.
+
+3. **Backend + credentials**  
+   - Overenie nákupov na serveri (Apple App Store Server API, Google Play Developer API).  
+   - Zápis do `entitlements` (bez RevenueCat).  
+   - Kľúče v `/etc/fch-api/prod.env` (`.p8`, Play service account JSON).
+
+4. **Upgrady v konzole**  
+   - Ak v DB chýbajú tri riadky `upgrade` (`upg_beg_adv`, `upg_beg_pro`, `upg_adv_pro`), doplniť v admin + rovnaké SKU v obchodoch. Paywall ich už filtruje.
+
+5. **Aktívny plán → rozvrh**  
+   - Dnes: `ActiveProgramStore` je lokálny stub.  
+   - Neskôr: sync s `user_plan_progress` / server active plan, keď bude API špec.
+
+6. **Doplnky (mimo kritickej cesty D)**  
+   - [ ] `./web/deploy.sh` ak ešte nebežal po vyfiltrovaní predplatného na webe.  
+   - [ ] Fáza **E** — zosúladiť [08](../08-accounts-and-payments.md) (bez lifetime v IAP), [postup](../postup-predaj-treningovych-planov.md) §15.  
+   - [ ] Admin „načítať SKU z obchodov“ — až po ručnom mapovaní stačí; automatizácia môže počkať.
+
+---
+
+## Mapovanie store SKU ↔ admin katalóg
+
+Platné po nastavení Play Console (2026-03) a migrácii `0034`. Overiť: `GET https://fitness.petrixon.com/api/v1/products`.
+
+| Produkt (konzola) | `products.id` | `google_product_id` | `apple_product_id` |
+| --- | --- | --- | --- |
+| PREMIUM MESAČNE | `01a2f3c0-7c11-7a11-9c01-0000000000b1` | `premium_monthly` | `com.petrixon.fch.premium.month` |
+| PREMIUM ROČNE | `01a2f3c0-7c11-7a11-9c01-0000000000b2` | `premium_yearly` | `com.petrixon.fch.premium.year` |
+| ZAČIATOČNÍK | `01a23b76-bb8e-7160-896f-170f6c3958df` | `plan_beginner` | `com.petrixon.fch.plan.beginner` |
+| POKROČILÝ | `01a2390c-d897-7ccb-9f3b-081c23f74ac7` | `plan_advanced` | `com.petrixon.fch.plan.advanced` |
+| PROFESSIONAL | `01a2f3c0-7c11-7a11-9c01-000000000049` | `plan_pro` | `com.petrixon.fch.plan.pro` |
+
+### Upgrady (budúce SKU)
+
+Keď v admin konzole pribudnú tri riadky `upgrade`, v oboch obchodoch jednorazové / Non-Consumable:
+
+| Upgrade | `google_product_id` | `apple_product_id` |
+| --- | --- | --- |
+| Začiatočník → Pokročilý | `upg_beg_adv` | `com.petrixon.fch.upg.beg_adv` |
+| Začiatočník → Profesionál | `upg_beg_pro` | `com.petrixon.fch.upg.beg_pro` |
+| Pokročilý → Profesionál | `upg_adv_pro` | `com.petrixon.fch.upg.adv_pro` |
 
 ---
 

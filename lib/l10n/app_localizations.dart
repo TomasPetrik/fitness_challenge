@@ -2409,7 +2409,7 @@ abstract class AppLocalizations {
   /// No description provided for @paywallTitle.
   ///
   /// In en, this message translates to:
-  /// **'Premium'**
+  /// **'Unlock Premium'**
   String get paywallTitle;
 
   /// No description provided for @paywallBenefitAds.
@@ -2489,6 +2489,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'one-time'**
   String get paywallOnce;
+
+  /// No description provided for @paywallTopChoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Top choice'**
+  String get paywallTopChoice;
+
+  /// No description provided for @paywallPlanBeginner.
+  ///
+  /// In en, this message translates to:
+  /// **'Beginner'**
+  String get paywallPlanBeginner;
+
+  /// No description provided for @paywallPlanBeginnerDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Before your first clean rep. The plan builds your first pull-up and dip.'**
+  String get paywallPlanBeginnerDescription;
+
+  /// No description provided for @paywallPlanAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
+  String get paywallPlanAdvanced;
+
+  /// No description provided for @paywallPlanAdvancedDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have first reps. The plan grows your working sets.'**
+  String get paywallPlanAdvancedDescription;
+
+  /// No description provided for @paywallPlanPro.
+  ///
+  /// In en, this message translates to:
+  /// **'Pro'**
+  String get paywallPlanPro;
+
+  /// No description provided for @paywallPlanProDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'You can hold a set. Volume, fatigue, and peak performance.'**
+  String get paywallPlanProDescription;
+
+  /// No description provided for @paywallSubscriptionMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium monthly'**
+  String get paywallSubscriptionMonthly;
+
+  /// No description provided for @paywallSubscriptionYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium yearly'**
+  String get paywallSubscriptionYearly;
+
+  /// No description provided for @paywallPriceSuffixOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'/ one-time'**
+  String get paywallPriceSuffixOnce;
+
+  /// No description provided for @paywallPriceSuffixMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'/ month'**
+  String get paywallPriceSuffixMonth;
+
+  /// No description provided for @paywallPriceSuffixYear.
+  ///
+  /// In en, this message translates to:
+  /// **'/ year'**
+  String get paywallPriceSuffixYear;
 
   /// No description provided for @paywallContinue.
   ///

@@ -1312,7 +1312,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get paywallPage => 'Paywall';
 
   @override
-  String get paywallTitle => 'Premium';
+  String get paywallTitle => 'Unlock Premium';
 
   @override
   String get paywallBenefitAds => 'Без рекламы';
@@ -1352,6 +1352,45 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get paywallOnce => 'разово';
+
+  @override
+  String get paywallTopChoice => 'Top choice';
+
+  @override
+  String get paywallPlanBeginner => 'Beginner';
+
+  @override
+  String get paywallPlanBeginnerDescription =>
+      'Before your first clean rep. The plan builds your first pull-up and dip.';
+
+  @override
+  String get paywallPlanAdvanced => 'Advanced';
+
+  @override
+  String get paywallPlanAdvancedDescription =>
+      'You already have first reps. The plan grows your working sets.';
+
+  @override
+  String get paywallPlanPro => 'Pro';
+
+  @override
+  String get paywallPlanProDescription =>
+      'You can hold a set. Volume, fatigue, and peak performance.';
+
+  @override
+  String get paywallSubscriptionMonthly => 'Premium monthly';
+
+  @override
+  String get paywallSubscriptionYearly => 'Premium yearly';
+
+  @override
+  String get paywallPriceSuffixOnce => '/ one-time';
+
+  @override
+  String get paywallPriceSuffixMonth => '/ month';
+
+  @override
+  String get paywallPriceSuffixYear => '/ year';
 
   @override
   String get paywallContinue => 'Продолжить';

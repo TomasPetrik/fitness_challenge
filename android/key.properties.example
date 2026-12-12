@@ -1,0 +1,6 @@
+# Copy to android/key.properties (gitignored) and fill in after creating the upload keystore.
+# See docs/android-play-release.md
+storePassword=change-me
+keyPassword=change-me
+keyAlias=upload
+storeFile=/absolute/path/to/upload-keystore.jks

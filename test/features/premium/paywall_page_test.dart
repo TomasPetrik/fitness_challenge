@@ -10,7 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 final List<CatalogProduct> _sampleCatalog = <CatalogProduct>[
   const CatalogProduct(
     id: 'plan-1',
-    name: 'Beginner',
+    name: 'Začiatočník',
     productKind: CatalogProduct.kindPlan,
     priceLabel: '€29.00',
     includesPremium: true,
@@ -18,8 +18,24 @@ final List<CatalogProduct> _sampleCatalog = <CatalogProduct>[
     priceSuffix: '/ one-time',
   ),
   const CatalogProduct(
+    id: 'plan-2',
+    name: 'Pokročilý',
+    productKind: CatalogProduct.kindPlan,
+    priceLabel: '€49.00',
+    includesPremium: true,
+    priceSuffix: '/ one-time',
+  ),
+  const CatalogProduct(
+    id: 'plan-3',
+    name: 'Profesionál',
+    productKind: CatalogProduct.kindPlan,
+    priceLabel: '€79.00',
+    includesPremium: true,
+    priceSuffix: '/ one-time',
+  ),
+  const CatalogProduct(
     id: 'sub-month',
-    name: 'Premium monthly',
+    name: 'Premium mesačne',
     productKind: CatalogProduct.kindSubscription,
     priceLabel: '€7.99',
     includesPremium: true,
@@ -28,7 +44,7 @@ final List<CatalogProduct> _sampleCatalog = <CatalogProduct>[
   ),
   const CatalogProduct(
     id: 'sub-year',
-    name: 'Premium yearly',
+    name: 'Premium ročne',
     productKind: CatalogProduct.kindSubscription,
     priceLabel: '€39.99',
     includesPremium: true,
@@ -60,7 +76,7 @@ Widget _paywallHost({
 }
 
 void main() {
-  testWidgets('paywall shows catalog benefits and subscription prices', (
+  testWidgets('paywall shows five products and every purchase action', (
     WidgetTester tester,
   ) async {
     tester.view.physicalSize = const Size(800, 1400);
@@ -72,22 +88,42 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    expect(find.byType(Scrollable), findsNothing);
     expect(find.text('No ads'), findsNothing);
-    expect(find.text('Full training history'), findsOneWidget);
-    expect(find.text('Training library with your own parameters'), findsOneWidget);
-    expect(find.text('€7.99'), findsOneWidget);
-    expect(find.text('€39.99'), findsOneWidget);
     expect(find.text('€99.00'), findsNothing);
+    _expectOnScreen(tester, 'BEGINNER');
+    _expectOnScreen(tester, 'ADVANCED');
+    _expectOnScreen(tester, 'PRO');
+    expect(find.text('ZAČIATOČNÍK'), findsNothing);
+    _expectOnScreen(tester, 'PREMIUM MONTHLY');
+    _expectOnScreen(tester, 'PREMIUM YEARLY');
+    _expectOnScreen(tester, '€7.99');
+    _expectOnScreen(tester, '€39.99');
     expect(find.text('TRAINING PLANS'), findsOneWidget);
+    expect(find.text('ONE-TIME'), findsOneWidget);
+    expect(find.text('TOP CHOICE'), findsNothing);
     expect(find.text('SUBSCRIPTION'), findsOneWidget);
-    expect(find.text('Already purchased on the web?'), findsOneWidget);
-    expect(find.text('Terms of use'), findsOneWidget);
+    _expectSameRow(tester, 'BEGINNER', 'ADVANCED', 'PRO');
+    _expectPortraitPlanCards(tester);
+    _expectSameRow(tester, 'PREMIUM MONTHLY', 'PREMIUM YEARLY');
+    expect(
+      tester.getCenter(find.text('PREMIUM MONTHLY')).dy,
+      greaterThan(tester.getCenter(find.text('BEGINNER')).dy),
+    );
+    _expectOnScreen(tester, 'CONTINUE');
+    _expectOnScreen(tester, 'RESTORE PURCHASES');
+    _expectOnScreen(tester, 'I ALREADY HAVE A TRAINING PLAN');
+    _expectOnScreen(tester, 'Terms of use');
+    _expectOnScreen(tester, 'Privacy policy');
+    expect(
+      find.textContaining('Subscriptions renew automatically'),
+      findsOneWidget,
+    );
 
     await tester.tap(find.text('CONTINUE'));
     await tester.pump();
     expect(find.text('In-app purchase is coming soon.'), findsOneWidget);
-    expect(find.text('Skip'), findsOneWidget);
-    expect(_skipAlpha(tester), greaterThan(0.6));
+    expect(find.text('Skip'), findsNothing);
     expect(
       tester.widget<IconButton>(find.byType(IconButton)).onPressed,
       isNotNull,
@@ -95,7 +131,7 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('skip and close wait five seconds, then leave the screen', (
+  testWidgets('close waits five seconds, then leaves the screen', (
     WidgetTester tester,
   ) async {
     tester.view.physicalSize = const Size(800, 1400);
@@ -127,8 +163,7 @@ void main() {
     await tester.tap(find.text('open'));
     await tester.pump();
 
-    expect(find.text('Skip'), findsOneWidget);
-    expect(_skipAlpha(tester), lessThan(0.5));
+    expect(find.text('Skip'), findsNothing);
     expect(
       tester.widget<IconButton>(find.byType(IconButton)).onPressed,
       isNull,
@@ -143,31 +178,16 @@ void main() {
           .value,
       closeTo(0.5, 0.05),
     );
-    expect(_skipAlpha(tester), lessThan(0.5));
-    await tester.tap(find.text('Skip'));
+    await tester.tap(find.byTooltip('Close'));
     await tester.pump();
-    expect(find.text('PREMIUM'), findsOneWidget);
-
-    await tester.tap(find.byType(IconButton));
-    await tester.pump();
-    expect(find.text('PREMIUM'), findsOneWidget);
+    expect(find.text('UNLOCK PREMIUM'), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 2500));
-    expect(find.text('Skip'), findsOneWidget);
-    expect(_skipAlpha(tester), greaterThan(0.6));
     expect(
       tester.widget<IconButton>(find.byType(IconButton)).onPressed,
       isNotNull,
     );
 
-    await tester.tap(find.text('Skip'));
-    await tester.pumpAndSettle();
-    expect(find.text('open'), findsOneWidget);
-
-    await tester.tap(find.text('open'));
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 5));
-    await tester.pump();
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
     expect(find.text('open'), findsOneWidget);
@@ -205,7 +225,6 @@ void main() {
     await tester.pump();
     await tester.pumpAndSettle();
 
-    expect(_skipAlpha(tester), greaterThan(0.6));
     expect(
       tester.widget<IconButton>(find.byType(IconButton)).onPressed,
       isNotNull,
@@ -219,15 +238,15 @@ void main() {
       1,
     );
 
-    await tester.tap(find.text('Skip'));
+    await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
     expect(find.text('open'), findsOneWidget);
   });
 
-  testWidgets('compact height keeps continue below catalog offers', (
+  testWidgets('short phone keeps every offer and action on screen', (
     WidgetTester tester,
   ) async {
-    tester.view.physicalSize = const Size(375, 820);
+    tester.view.physicalSize = const Size(320, 568);
     tester.view.devicePixelRatio = 1;
     tester.view.padding = const FakeViewPadding(top: 20);
     tester.view.viewPadding = const FakeViewPadding(top: 20);
@@ -236,17 +255,89 @@ void main() {
       _paywallHost(locale: const Locale('en'), child: const PaywallPage()),
     );
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('€39.99'), 48);
-    await tester.pump();
 
+    expect(tester.takeException(), isNull);
+    expect(find.byType(Scrollable), findsNothing);
+    _expectOnScreen(tester, 'BEGINNER');
+    _expectOnScreen(tester, 'ADVANCED');
+    _expectOnScreen(tester, 'PRO');
+    _expectOnScreen(tester, 'PREMIUM MONTHLY');
+    _expectOnScreen(tester, 'PREMIUM YEARLY');
+    _expectOnScreen(tester, 'ONE-TIME');
+    _expectOnScreen(tester, 'CONTINUE');
+    _expectOnScreen(tester, 'RESTORE PURCHASES');
+    _expectOnScreen(tester, 'Terms of use');
+    _expectOnScreen(tester, 'Privacy policy');
+    expect(find.text('Skip'), findsNothing);
     final double offerBottom = tester.getRect(find.text('€39.99')).bottom;
     final double continueTop = tester.getRect(find.text('CONTINUE')).top;
     expect(offerBottom, lessThan(continueTop));
     expect(find.text('No ads'), findsNothing);
-    expect(tester.getSize(find.text('Skip')).height, lessThan(20));
+  });
+
+  testWidgets('slovak locale uses slovak paywall copy throughout', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      _paywallHost(locale: const Locale('sk'), child: const PaywallPage()),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('ODOMKNI PRÉMIUM'), findsOneWidget);
+    expect(find.text('TRÉNINGOVÉ PLÁNY'), findsOneWidget);
+    expect(find.text('JEDNORAZOVO'), findsOneWidget);
+    expect(find.text('PREDPLATNÉ'), findsOneWidget);
+    expect(find.text('ZAČIATOČNÍK'), findsOneWidget);
+    expect(find.text('POKROČILÝ'), findsOneWidget);
+    expect(find.text('PROFÍK'), findsOneWidget);
+    expect(
+      find.textContaining('Ešte bez prvého čistého opakovania'),
+      findsOneWidget,
+    );
+    expect(find.text('PREMIUM MESAČNE'), findsOneWidget);
+    expect(find.text('PREMIUM ROČNE'), findsOneWidget);
+    expect(find.text('POKRAČOVAŤ'), findsOneWidget);
+    expect(find.text('OBNOVIŤ NÁKUPY'), findsOneWidget);
+    expect(find.text('Obchodné podmienky'), findsOneWidget);
+    expect(find.text('CONTINUE'), findsNothing);
+    expect(find.text('TRAINING PLANS'), findsNothing);
+    expect(find.text('BEGINNER'), findsNothing);
   });
 }
 
-double _skipAlpha(WidgetTester tester) {
-  return tester.widget<Text>(find.text('Skip')).style!.color!.a;
+void _expectOnScreen(WidgetTester tester, String text) {
+  expect(find.text(text), findsOneWidget);
+  final Rect rect = tester.getRect(find.text(text));
+  final Size size = tester.view.physicalSize / tester.view.devicePixelRatio;
+  expect(rect.top, greaterThanOrEqualTo(0));
+  expect(rect.left, greaterThanOrEqualTo(0));
+  expect(rect.bottom, lessThanOrEqualTo(size.height + 0.5));
+  expect(rect.right, lessThanOrEqualTo(size.width + 0.5));
 }
+
+void _expectPortraitPlanCards(WidgetTester tester) {
+  final Finder aspects = find.byType(AspectRatio);
+  expect(aspects, findsNWidgets(3));
+  final List<double> widths = <double>[];
+  for (final Element element in aspects.evaluate()) {
+    final Rect rect = tester.getRect(
+      find.byElementPredicate((Element e) => e == element),
+    );
+    expect(rect.height, greaterThan(rect.width * 1.15));
+    widths.add(rect.width);
+  }
+  expect(widths[0], closeTo(widths[1], 1));
+  expect(widths[1], closeTo(widths[2], 1));
+}
+
+void _expectSameRow(WidgetTester tester, String a, String b, [String? c]) {
+  final double y = tester.getCenter(find.text(a)).dy;
+  expect(tester.getCenter(find.text(b)).dy, closeTo(y, 1));
+  if (c != null) {
+    expect(tester.getCenter(find.text(c)).dy, closeTo(y, 1));
+  }
+}
+

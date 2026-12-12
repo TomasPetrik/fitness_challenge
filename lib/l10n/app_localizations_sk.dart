@@ -1312,7 +1312,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get paywallPage => 'Paywall';
 
   @override
-  String get paywallTitle => 'Premium';
+  String get paywallTitle => 'Odomkni prémium';
 
   @override
   String get paywallBenefitAds => 'Žiadne reklamy';
@@ -1352,6 +1352,45 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get paywallOnce => 'jednorazovo';
+
+  @override
+  String get paywallTopChoice => 'Top voľba';
+
+  @override
+  String get paywallPlanBeginner => 'Začiatočník';
+
+  @override
+  String get paywallPlanBeginnerDescription =>
+      'Ešte bez prvého čistého opakovania. Plán ťa dostane k prvému zhybu a dipu.';
+
+  @override
+  String get paywallPlanAdvanced => 'Pokročilý';
+
+  @override
+  String get paywallPlanAdvancedDescription =>
+      'Už dávaš prvé opakovania. Plán ťa posunie k dlhšej sérii.';
+
+  @override
+  String get paywallPlanPro => 'Profík';
+
+  @override
+  String get paywallPlanProDescription =>
+      'Sériu už udržíš. Výkon, únava a práca na rekord.';
+
+  @override
+  String get paywallSubscriptionMonthly => 'Premium mesačne';
+
+  @override
+  String get paywallSubscriptionYearly => 'Premium ročne';
+
+  @override
+  String get paywallPriceSuffixOnce => '/ jednorazovo';
+
+  @override
+  String get paywallPriceSuffixMonth => '/ mesiac';
+
+  @override
+  String get paywallPriceSuffixYear => '/ rok';
 
   @override
   String get paywallContinue => 'Pokračovať';
