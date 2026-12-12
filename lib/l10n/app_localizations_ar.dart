@@ -1332,7 +1332,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get paywallPriceMonthly => '€7.99';
 
   @override
-  String get paywallPriceYearly => '€39.00';
+  String get paywallPriceYearly => '€39.99';
 
   @override
   String get paywallPriceLifetime => '€99.00';

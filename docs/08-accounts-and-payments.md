@@ -336,6 +336,8 @@ Ručne: nová premenná prostredia nie je. Kód a obnova hesla odídu len vtedy,
 
 ## Fáza 10 — Brána premium
 
+> **Paywall UI:** Pôvodný cieľ tejto fázy (tri ceny vrátane lifetime, štyri benefitové body vrátane reklám) nahradzuje [app/paywall-refactor.md](app/paywall-refactor.md). Tu ostáva politika funkcií, gate histórie/progresu a scenáre správania appky; checklist paywall obrazovky rieš v tom dokumente.
+
 Jedna politika rozhoduje, čo smie voľný telefón otvoriť. Prvá zatvorená sada je história, analytika a progres. Progres je karta Progres v spodnej lište.
 
 - [x] Pridať jednu politiku funkcií čítanú z `GET /api/v1/me/entitlements`. Odhlásený telefón používa voľnú politiku.

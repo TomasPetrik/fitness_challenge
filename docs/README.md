@@ -17,6 +17,7 @@ Zdroj produktových poznámok je hlasový report. Pôvodný prepis je v [`prepis
 | [web/obsah-stranky.md](web/obsah-stranky.md) | Text, farby a skladba verejnej stránky |
 | [app/3_bluetooth_hearh_rate_belt.md](app/3_bluetooth_hearh_rate_belt.md) | Implementácia hrudného pásu |
 | [app/flutter_senior_developer_code_standards.md](app/flutter_senior_developer_code_standards.md) | Pravidlá Flutter kódu |
+| [app/paywall-refactor.md](app/paywall-refactor.md) | Paywall a Moje plány: katalóg v konzole, mapovanie App Store / Play, IAP neskôr |
 | [graphify.md](graphify.md) | Lokálny Graphify — mapa kódu, Cursor agent, update grafu |
 | [prepis-zdroj.md](prepis-zdroj.md) | Doslovný prepis |
 

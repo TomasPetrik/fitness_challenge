@@ -2463,7 +2463,7 @@ abstract class AppLocalizations {
   /// No description provided for @paywallPriceYearly.
   ///
   /// In en, this message translates to:
-  /// **'€39.00'**
+  /// **'€39.99'**
   String get paywallPriceYearly;
 
   /// No description provided for @paywallPriceLifetime.

@@ -347,8 +347,7 @@ Pravidlá:
 - [ ] Overenie nákupov na serveri a notifikácie od Apple / Google
 - [ ] Tlačidlo Obnoviť nákupy
 - [ ] Apple Offer Codes a Google Play promo kódy
-- [ ] Paywall bez reklám, bez webových cien a odkazov
-- [ ] Obrazovka „Moje plány“ s aktiváciou plánu
+- [ ] Paywall a Moje plány — detailný plán v [app/paywall-refactor.md](app/paywall-refactor.md) (mock ceny z API, IAP neskôr)
 
 **Oprávnenia**
 

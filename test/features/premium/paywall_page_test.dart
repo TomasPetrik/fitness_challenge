@@ -30,7 +30,7 @@ void main() {
     );
     expect(find.text('All training types unlocked'), findsOneWidget);
     expect(find.text('€7.99'), findsOneWidget);
-    expect(find.text('€39.00'), findsOneWidget);
+    expect(find.text('€39.99'), findsOneWidget);
     expect(find.text('€99.00'), findsOneWidget);
     expect(find.text('MONTHLY'), findsOneWidget);
     expect(find.text('YEARLY'), findsOneWidget);
