@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:fitness_challenge/app/theme/app_theme.dart';
 import 'package:fitness_challenge/app/widgets/primary_cta_button.dart';
 import 'package:fitness_challenge/features/account/account_providers.dart';
-import 'package:fitness_challenge/features/account/domain/account_state.dart';
+import 'package:fitness_challenge/features/premium/domain/catalog_filters.dart';
 import 'package:fitness_challenge/features/premium/domain/catalog_product.dart';
 import 'package:fitness_challenge/features/premium/premium_providers.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
@@ -111,7 +111,9 @@ class _PaywallPageState extends ConsumerState<PaywallPage>
     final AsyncValue<List<CatalogProduct>> catalog = ref.watch(
       catalogProductsProvider,
     );
-    final Set<String> owned = _ownedProgramIds(ref);
+    final Set<String> owned = ownedProgramIds(
+      ref.watch(accountControllerProvider).asData?.value,
+    );
 
     return Scaffold(
       body: SafeArea(
@@ -157,9 +159,17 @@ class _PaywallPageState extends ConsumerState<PaywallPage>
                 ),
                 data: (List<CatalogProduct> products) {
                   _pickDefault(products);
-                  final List<CatalogProduct> plans = _plans(products, owned);
-                  final List<CatalogProduct> upgrades = _upgrades(products, owned);
-                  final List<CatalogProduct> subs = _subscriptions(products);
+                  final List<CatalogProduct> plans = catalogPaywallPlans(
+                    products,
+                    owned,
+                  );
+                  final List<CatalogProduct> upgrades = catalogPaywallUpgrades(
+                    products,
+                    owned,
+                  );
+                  final List<CatalogProduct> subs = catalogSubscriptions(
+                    products,
+                  );
                   return ListView(
                     padding: EdgeInsets.fromLTRB(16, short ? 4 : 12, 16, 8),
                     children: <Widget>[
@@ -290,43 +300,6 @@ class _PaywallPageState extends ConsumerState<PaywallPage>
       ),
     );
   }
-}
-
-Set<String> _ownedProgramIds(WidgetRef ref) {
-  final AccountSession? session = ref
-      .watch(accountControllerProvider)
-      .asData
-      ?.value;
-  if (session == null) {
-    return <String>{};
-  }
-  return session.programs.map((PurchasedProgram p) => p.id).toSet();
-}
-
-List<CatalogProduct> _plans(List<CatalogProduct> all, Set<String> owned) {
-  return all
-      .where(
-        (CatalogProduct p) =>
-            p.productKind == CatalogProduct.kindPlan && !owned.contains(p.id),
-      )
-      .toList();
-}
-
-List<CatalogProduct> _upgrades(List<CatalogProduct> all, Set<String> owned) {
-  return all
-      .where(
-        (CatalogProduct p) =>
-            p.productKind == CatalogProduct.kindUpgrade &&
-            p.upgradeRequiresProductId != null &&
-            owned.contains(p.upgradeRequiresProductId),
-      )
-      .toList();
-}
-
-List<CatalogProduct> _subscriptions(List<CatalogProduct> all) {
-  return all
-      .where((CatalogProduct p) => p.productKind == CatalogProduct.kindSubscription)
-      .toList();
 }
 
 class _SectionTitle extends StatelessWidget {

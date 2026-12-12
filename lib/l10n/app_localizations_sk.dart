@@ -1671,6 +1671,24 @@ class AppLocalizationsSk extends AppLocalizations {
   String get myPrograms => 'Moje tréningové plány';
 
   @override
+  String get myPlansActivate => 'Aktivovať';
+
+  @override
+  String get myPlansActive => 'Aktívny';
+
+  @override
+  String get myPlansGetPlan => 'Získať plán';
+
+  @override
+  String get myPlansOpenPlan => 'Otvoriť plán';
+
+  @override
+  String get myPlansBrowseHint => 'Prehľad plánov a aktivácia vlastnených';
+
+  @override
+  String get myPlansActivated => 'Tento plán je teraz váš aktívny rozvrh.';
+
+  @override
   String get downloadPdf => 'Stiahnuť PDF';
 
   @override

@@ -3060,6 +3060,42 @@ abstract class AppLocalizations {
   /// **'My training plans'**
   String get myPrograms;
 
+  /// No description provided for @myPlansActivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Activate'**
+  String get myPlansActivate;
+
+  /// No description provided for @myPlansActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get myPlansActive;
+
+  /// No description provided for @myPlansGetPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Get plan'**
+  String get myPlansGetPlan;
+
+  /// No description provided for @myPlansOpenPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Open plan'**
+  String get myPlansOpenPlan;
+
+  /// No description provided for @myPlansBrowseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse plans and activate what you own'**
+  String get myPlansBrowseHint;
+
+  /// No description provided for @myPlansActivated.
+  ///
+  /// In en, this message translates to:
+  /// **'This plan is now your active schedule.'**
+  String get myPlansActivated;
+
   /// No description provided for @downloadPdf.
   ///
   /// In en, this message translates to:

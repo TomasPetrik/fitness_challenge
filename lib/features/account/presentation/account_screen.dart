@@ -62,16 +62,14 @@ class _AccountPageState extends ConsumerState<AccountPage> {
       body: ListView(
         children: <Widget>[
           ListTile(title: Text(session.email)),
-          ListTile(title: Text(l10n.myPrograms)),
-          if (session.programs.isEmpty)
-            ListTile(title: Text(l10n.noPrograms))
-          else
-            for (final PurchasedProgram program in session.programs)
-              ListTile(
-                title: Text(program.name),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => context.push('/settings/programs/${program.id}'),
-              ),
+          ListTile(
+            title: Text(l10n.myPrograms),
+            subtitle: Text(
+              session.programs.isEmpty ? l10n.noPrograms : l10n.myPlansBrowseHint,
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/settings/plans'),
+          ),
           ListTile(title: Text(l10n.sessions)),
           for (final AccountDeviceSession item in _sessions)
             ListTile(

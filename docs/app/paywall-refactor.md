@@ -144,8 +144,8 @@ Bez živého IAP; ceny predplatného z API (7,99 / 39,99) alebo l10n fallback zh
 
 ## Fáza C — Moje plány
 
-- [ ] Plný katalóg `plan` z API + entitlements.
-- [ ] Aktivovať / paywall CTA (postup §4.7).
+- [x] Plný katalóg `plan` z API + entitlements (`/settings/plans`, `MyPlansPage`).
+- [x] Aktivovať / paywall CTA (postup §4.7); aktívny plán lokálne (`ActiveProgramStore`).
 
 ---
 

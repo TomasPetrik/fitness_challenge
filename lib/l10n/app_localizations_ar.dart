@@ -1661,6 +1661,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get myPrograms => 'خطط التدريب';
 
   @override
+  String get myPlansActivate => 'تفعيل';
+
+  @override
+  String get myPlansActive => 'نشط';
+
+  @override
+  String get myPlansGetPlan => 'احصل على الخطة';
+
+  @override
+  String get myPlansOpenPlan => 'فتح الخطة';
+
+  @override
+  String get myPlansBrowseHint => 'تصفّح الخطط وفعّل ما تملكه';
+
+  @override
+  String get myPlansActivated => 'هذه الخطة هي جدولك النشط الآن.';
+
+  @override
   String get downloadPdf => 'تنزيل PDF';
 
   @override

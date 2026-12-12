@@ -1675,6 +1675,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get myPrograms => 'My training plans';
 
   @override
+  String get myPlansActivate => 'Activate';
+
+  @override
+  String get myPlansActive => 'Active';
+
+  @override
+  String get myPlansGetPlan => 'Get plan';
+
+  @override
+  String get myPlansOpenPlan => 'Open plan';
+
+  @override
+  String get myPlansBrowseHint => 'Browse plans and activate what you own';
+
+  @override
+  String get myPlansActivated => 'This plan is now your active schedule.';
+
+  @override
   String get downloadPdf => 'Download PDF';
 
   @override

@@ -1667,6 +1667,24 @@ class AppLocalizationsRu extends AppLocalizations {
   String get myPrograms => 'Мои тренировочные планы';
 
   @override
+  String get myPlansActivate => 'Активировать';
+
+  @override
+  String get myPlansActive => 'Активный';
+
+  @override
+  String get myPlansGetPlan => 'Получить план';
+
+  @override
+  String get myPlansOpenPlan => 'Открыть план';
+
+  @override
+  String get myPlansBrowseHint => 'Каталог планов и активация купленных';
+
+  @override
+  String get myPlansActivated => 'Этот план теперь ваш активный график.';
+
+  @override
   String get downloadPdf => 'Скачать PDF';
 
   @override

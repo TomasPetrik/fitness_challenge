@@ -639,23 +639,22 @@ class _AccountSectionState extends ConsumerState<AccountSection> {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push('/welcome/email'),
           ),
+          ListTile(
+            title: Text(l10n.myPrograms),
+            subtitle: Text(l10n.myPlansBrowseHint),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => unawaited(context.push('/settings/plans')),
+          ),
         ] else ...<Widget>[
           ListTile(title: Text(l10n.email), subtitle: Text(session.email)),
-          if (session.programs.isEmpty)
-            ListTile(
-              title: Text(l10n.myPrograms),
-              subtitle: Text(l10n.noPrograms),
-            )
-          else
-            for (final PurchasedProgram program in session.programs)
-              ListTile(
-                title: Text(l10n.myPrograms),
-                subtitle: Text(program.name),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => context.push(
-                  '/settings/programs/${Uri.encodeComponent(program.id)}',
-                ),
-              ),
+          ListTile(
+            title: Text(l10n.myPrograms),
+            subtitle: Text(
+              session.programs.isEmpty ? l10n.noPrograms : l10n.myPlansBrowseHint,
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => unawaited(context.push('/settings/plans')),
+          ),
           if (record.historyArchived)
             ListTile(
               title: Text(l10n.restoreHistory),
