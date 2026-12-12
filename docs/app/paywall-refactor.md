@@ -115,29 +115,29 @@ Bez živého IAP; ceny predplatného z API (7,99 / 39,99) alebo l10n fallback zh
 
 ### A.1 Layout
 
-- [ ] Sekcie: Plány | Upgrady | Predplatné | Web unlock | legal footer.
-- [ ] Odstrániť lifetime a benefit o reklamách.
-- [ ] CTA nákup: placeholder do fázy D.
+- [x] Sekcie: Plány | Upgrady | Predplatné | Web unlock | legal footer.
+- [x] Odstrániť lifetime a benefit o reklamách.
+- [x] CTA nákup: placeholder do fázy D.
 
 ### A.2 Legal a predplatné
 
-- [ ] Footer VOP + privacy (`fitness.petrixon.com`).
-- [ ] Predplatné: dve položky z API (`product_kind=subscription`), ceny **7,99 €** a **39,99 €** z `price_minor`.
-- [ ] Texty auto-obnovenia (l10n).
+- [x] Footer VOP + privacy (`fitness.petrixon.com`).
+- [x] Predplatné: dve položky z API (`product_kind=subscription`), ceny **7,99 €** a **39,99 €** z `price_minor`.
+- [x] Texty auto-obnovenia (l10n).
 
 ### A.3–A.5
 
-- [ ] Unlock blok + `/settings/unlock`.
-- [ ] Restore purchases (disabled do fázy D).
-- [ ] Testy paywall.
+- [x] Unlock blok + `/settings/unlock`.
+- [x] Restore purchases (hint + snackbar do fázy D).
+- [x] Testy paywall.
 
 ---
 
 ## Fáza B — App: katalóg z API a ceny
 
-- [ ] `ProductsRepository` → rozšírené `GET /api/v1/products`.
-- [ ] Filtrovanie: plány, upgrady podľa `upgrade_requires` + entitlements.
-- [ ] Predplatné vždy z API (nie l10n), razítko 7,99 / 39,99 z konzoly.
+- [x] `CatalogApi` + `catalogProductsProvider` → `GET /api/v1/products`.
+- [x] Filtrovanie: plány, upgrady podľa `upgrade_requires` + entitlements.
+- [x] Predplatné z API (nie l10n).
 - [ ] Pripraviť rozhranie `StorePriceSource` — zatiaľ no-op; fáza D napojí Play / App Store.
 
 ---
