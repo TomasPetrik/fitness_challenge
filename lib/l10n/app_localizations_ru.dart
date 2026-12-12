@@ -1452,6 +1452,32 @@ class AppLocalizationsRu extends AppLocalizations {
   String get paywallRestoreSuccess => 'Purchases restored.';
 
   @override
+  String get paywallActivateAccess => 'Activate access';
+
+  @override
+  String get paywallActivateAccessSubtitle =>
+      'Already paid on vorkaut.com or in Google Play? Sign in with your email, then we load web purchases and restore in-app billing.';
+
+  @override
+  String get paywallActivateSuccess => 'Access activated. Premium is unlocked.';
+
+  @override
+  String get paywallActivateNothingFound =>
+      'No purchase found for this account. Use the email you paid with on the web, or the Google account on this phone for Play purchases.';
+
+  @override
+  String get paywallActivateStoreError =>
+      'Could not verify in-app purchases. Try again.';
+
+  @override
+  String get paywallActivateWebOnlyHint =>
+      'Sign in with the email you used on vorkaut.com. In-app restore needs Google Play on Android.';
+
+  @override
+  String get paywallPurchaseLinkedElsewhere =>
+      'This Google Play purchase is already linked to another Vorkaut account. Sign in with that email or contact support.';
+
+  @override
   String get paywallSubscriptionLegal =>
       'Subscriptions renew automatically. Cancel anytime in your App Store or Google Play account settings.';
 

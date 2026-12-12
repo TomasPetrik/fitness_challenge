@@ -16,12 +16,13 @@ type Summary struct {
 }
 
 type Row struct {
-	Type      string
-	Status    string
-	Until     *time.Time
-	ProductID string
-	Name      string
-	PlanSlug  string
+	Type             string
+	Status           string
+	Until            *time.Time
+	ProductID        string
+	Name             string
+	PlanSlug         string
+	IncludesPremium  bool
 }
 
 func Summarize(rows []Row, now time.Time) Summary {
@@ -43,6 +44,10 @@ func Summarize(rows []Row, now time.Time) Summary {
 				Status:    "active",
 				PlanSlug:  row.PlanSlug,
 			})
+			if row.IncludesPremium {
+				out.Premium = true
+				openEnded = true
+			}
 		case "premium", "subscription":
 			out.Premium = true
 			if row.Until == nil {

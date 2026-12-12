@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:in_app_purchase/in_app_purchase.dart';
+import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 
 /// Thin wrapper over the platform in-app purchase plugin.
 class StoreBilling {
@@ -36,5 +39,25 @@ class StoreBilling {
 
   Future<void> restorePurchases() {
     return _iap.restorePurchases();
+  }
+
+  /// Owned INAPP/SUBS not yet delivered through the purchase stream.
+  Future<List<PurchaseDetails>> queryPastPurchases() async {
+    if (!Platform.isAndroid) {
+      return const <PurchaseDetails>[];
+    }
+    final InAppPurchaseAndroidPlatformAddition addition = _iap
+        .getPlatformAddition<InAppPurchaseAndroidPlatformAddition>();
+    final QueryPurchaseDetailsResponse response = await addition
+        .queryPastPurchases();
+    if (response.error != null) {
+      throw IAPError(
+        source: response.error!.source,
+        code: response.error!.code,
+        message: response.error!.message,
+        details: response.error!.details,
+      );
+    }
+    return response.pastPurchases;
   }
 }

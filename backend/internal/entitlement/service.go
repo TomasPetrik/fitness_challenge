@@ -32,7 +32,8 @@ func (s *Service) ForUser(ctx context.Context, userID string) (Summary, error) {
 		return Summary{}, err
 	}
 	rows, err := s.DB.QueryContext(ctx, `
-		SELECT e.entitlement_type, e.status, e.valid_until, COALESCE(p.id, ''), COALESCE(p.name, ''), COALESCE(p.plan_slug, '')
+		SELECT e.entitlement_type, e.status, e.valid_until, COALESCE(p.id, ''), COALESCE(p.name, ''),
+			COALESCE(p.plan_slug, ''), COALESCE(p.includes_premium, 0)
 		FROM entitlements e
 		LEFT JOIN products p ON p.id = e.product_id
 		WHERE e.user_id = ?
@@ -45,13 +46,17 @@ func (s *Service) ForUser(ctx context.Context, userID string) (Summary, error) {
 	for rows.Next() {
 		var row Row
 		var until sql.NullTime
-		if err := rows.Scan(&row.Type, &row.Status, &until, &row.ProductID, &row.Name, &row.PlanSlug); err != nil {
+		var includesPremium int
+		if err := rows.Scan(
+			&row.Type, &row.Status, &until, &row.ProductID, &row.Name, &row.PlanSlug, &includesPremium,
+		); err != nil {
 			return Summary{}, err
 		}
 		if until.Valid {
 			value := until.Time
 			row.Until = &value
 		}
+		row.IncludesPremium = includesPremium != 0
 		list = append(list, row)
 	}
 	if err := rows.Err(); err != nil {
@@ -70,6 +75,29 @@ type Grant struct {
 	ExternalRef string
 	AdminID     string
 	IP          string
+}
+
+// ActiveOwnerForRef returns the user id when an active entitlement already uses ref.
+func (s *Service) ActiveOwnerForRef(ctx context.Context, source, ref string) (string, error) {
+	ref = strings.TrimSpace(ref)
+	if ref == "" {
+		return "", nil
+	}
+	var userID sql.NullString
+	err := s.DB.QueryRowContext(ctx, `
+		SELECT user_id FROM entitlements
+		WHERE source = ? AND external_reference = ? AND status = 'active'
+		LIMIT 1`, source, ref).Scan(&userID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", nil
+	}
+	if err != nil {
+		return "", err
+	}
+	if userID.Valid {
+		return userID.String, nil
+	}
+	return "", nil
 }
 
 func (s *Service) Grant(ctx context.Context, in Grant) (string, error) {

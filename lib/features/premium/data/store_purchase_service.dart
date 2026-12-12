@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:fitness_challenge/core/network/auth_failure.dart';
 import 'package:fitness_challenge/features/account/account_providers.dart';
 import 'package:fitness_challenge/features/premium/data/store_billing.dart';
 import 'package:fitness_challenge/features/premium/domain/catalog_product.dart';
@@ -8,6 +9,7 @@ import 'package:fitness_challenge/features/premium/premium_providers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
+import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 
 final storeBillingProvider = Provider<StoreBilling>((Ref ref) {
   return StoreBilling();
@@ -79,7 +81,13 @@ class StorePurchaseService {
     }
   }
 
-  Future<void> restore() async {
+  /// Play refused a new charge because the SKU is already owned — sync and verify.
+  Future<void> recoverOwned(CatalogProduct product) {
+    return restore(catalogProductId: product.id);
+  }
+
+  /// Re-verify Play purchases (query past purchases first — required for one-time INAPP).
+  Future<void> restore({String? catalogProductId}) async {
     if (!supportsStorePurchase) {
       throw const StorePurchaseException('platform');
     }
@@ -89,18 +97,38 @@ class StorePurchaseService {
     }
     final Completer<void> waiter = Completer<void>();
     _purchaseWaiter = waiter;
-    _pendingCatalogProductId = null;
-    try {
-      await billing.restorePurchases();
-      await waiter.future.timeout(
-        const Duration(minutes: 2),
-        onTimeout: () {
-          throw const StorePurchaseException('timeout');
-        },
+    _pendingCatalogProductId = catalogProductId;
+    String? storeProductId;
+    if (catalogProductId != null) {
+      final List<CatalogProduct> catalog = await _ref.read(
+        catalogProductsProvider.future,
       );
+      for (final CatalogProduct item in catalog) {
+        if (item.id == catalogProductId) {
+          storeProductId = item.storeProductId(android: Platform.isAndroid);
+          break;
+        }
+      }
+    }
+    try {
+      final bool synced = await _syncPastPurchases(
+        storeProductId: storeProductId,
+      );
+      if (!synced) {
+        await billing.restorePurchases();
+        await waiter.future.timeout(
+          const Duration(seconds: 45),
+          onTimeout: () {
+            throw const StorePurchaseException('already_owned_sync');
+          },
+        );
+      } else if (!waiter.isCompleted) {
+        waiter.complete();
+      }
     } finally {
       if (identical(_purchaseWaiter, waiter)) {
         _purchaseWaiter = null;
+        _pendingCatalogProductId = null;
       }
     }
   }
@@ -117,21 +145,89 @@ class StorePurchaseService {
     }
     final Completer<void>? waiter = _purchaseWaiter;
     if (purchase.status == PurchaseStatus.error) {
-      waiter?.completeError(
-        StorePurchaseException(
-          purchase.error?.message ?? 'error',
-        ),
-      );
+      if (isAlreadyOwnedStoreSignal(
+        code: purchase.error?.code,
+        message: purchase.error?.message,
+      )) {
+        if (waiter != null && !waiter.isCompleted) {
+          final bool synced = await _syncPastPurchases(
+            storeProductId: purchase.productID,
+          );
+          if (!waiter.isCompleted) {
+            if (synced) {
+              waiter.complete();
+            } else {
+              waiter.completeError(
+                const StorePurchaseException('already_owned_sync'),
+              );
+            }
+          }
+        }
+        return;
+      }
+      if (waiter != null && !waiter.isCompleted) {
+        waiter.completeError(
+          StorePurchaseException(
+            purchase.error?.message ?? 'error',
+          ),
+        );
+      }
       return;
     }
     if (purchase.status == PurchaseStatus.canceled) {
-      waiter?.completeError(const StorePurchaseException('canceled'));
+      if (waiter != null && !waiter.isCompleted) {
+        waiter.completeError(const StorePurchaseException('canceled'));
+      }
       return;
     }
     if (purchase.status != PurchaseStatus.purchased &&
         purchase.status != PurchaseStatus.restored) {
       return;
     }
+    final bool ok = await _deliverPurchase(
+      purchase,
+      waiter: waiter,
+      failWaiterOnError: true,
+    );
+    if (!ok && waiter != null && !waiter.isCompleted) {
+      waiter.completeError(const StorePurchaseException('verify_failed'));
+    }
+  }
+
+  Future<bool> _syncPastPurchases({String? storeProductId}) async {
+    final StoreBilling billing = _ref.read(storeBillingProvider);
+    final List<PurchaseDetails> past = await billing.queryPastPurchases();
+    var sawCandidate = false;
+    for (final PurchaseDetails purchase in past) {
+      if (storeProductId != null && purchase.productID != storeProductId) {
+        continue;
+      }
+      if (purchase.status == PurchaseStatus.error &&
+          isAlreadyOwnedStoreSignal(
+            code: purchase.error?.code,
+            message: purchase.error?.message,
+          )) {
+        continue;
+      }
+      sawCandidate = true;
+      purchase.status = PurchaseStatus.restored;
+      final bool ok = await _deliverPurchase(
+        purchase,
+        waiter: _purchaseWaiter,
+        failWaiterOnError: false,
+      );
+      if (ok) {
+        return true;
+      }
+    }
+    return sawCandidate && _purchaseWaiter?.isCompleted == true;
+  }
+
+  Future<bool> _deliverPurchase(
+    PurchaseDetails purchase, {
+    Completer<void>? waiter,
+    required bool failWaiterOnError,
+  }) async {
     try {
       if (!Platform.isAndroid) {
         throw const StorePurchaseException('platform');
@@ -140,7 +236,7 @@ class StorePurchaseService {
       if (catalogId == null) {
         throw const StorePurchaseException('unknown_product');
       }
-      final String token = purchase.verificationData.serverVerificationData;
+      final String token = _purchaseToken(purchase);
       if (token.isEmpty) {
         throw const StorePurchaseException('no_token');
       }
@@ -148,12 +244,38 @@ class StorePurchaseService {
         catalogProductId: catalogId,
         purchaseToken: token,
       );
-      await _ref.read(storeBillingProvider).complete(purchase);
+      try {
+        await _ref.read(storeBillingProvider).complete(purchase);
+      } on Object {
+        // Item may already be acknowledged on Play after a prior verify.
+      }
       await _ref.read(accountControllerProvider.notifier).refresh();
-      waiter?.complete();
+      if (waiter != null && !waiter.isCompleted) {
+        waiter.complete();
+      }
+      return true;
+    } on AuthFailure catch (error, stack) {
+      if (waiter != null && !waiter.isCompleted) {
+        waiter.completeError(error, stack);
+      }
+      rethrow;
     } on Object catch (error, stack) {
-      waiter?.completeError(error, stack);
+      if (failWaiterOnError && waiter != null && !waiter.isCompleted) {
+        waiter.completeError(error, stack);
+      }
+      return false;
     }
+  }
+
+  String _purchaseToken(PurchaseDetails purchase) {
+    if (Platform.isAndroid && purchase is GooglePlayPurchaseDetails) {
+      final String fromClient =
+          purchase.billingClientPurchase.purchaseToken.trim();
+      if (fromClient.isNotEmpty) {
+        return fromClient;
+      }
+    }
+    return purchase.verificationData.serverVerificationData.trim();
   }
 
   String? _catalogIdForPurchase(PurchaseDetails purchase) {
@@ -179,4 +301,16 @@ class StorePurchaseException implements Exception {
 
   @override
   String toString() => 'StorePurchaseException($code)';
+}
+
+bool isAlreadyOwnedStoreSignal({String? code, String? message}) {
+  final String blob = '${code ?? ''} ${message ?? ''}'.toLowerCase();
+  return blob.contains('already own') ||
+      blob.contains('item_already_owned') ||
+      blob.contains('itemalreadyowned');
+}
+
+bool isAlreadyOwnedStoreError(StorePurchaseException error) {
+  return isAlreadyOwnedStoreSignal(code: error.code, message: error.code) ||
+      error.code == 'already_owned_sync';
 }

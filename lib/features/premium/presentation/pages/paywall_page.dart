@@ -5,11 +5,13 @@ import 'package:fitness_challenge/app/theme/app_theme.dart';
 import 'package:fitness_challenge/core/network/auth_failure.dart';
 import 'package:fitness_challenge/features/account/account_providers.dart';
 import 'package:fitness_challenge/features/account/domain/account_state.dart';
+import 'package:fitness_challenge/features/premium/activate_purchased_access.dart';
 import 'package:fitness_challenge/features/premium/data/store_purchase_service.dart';
 import 'package:fitness_challenge/features/premium/pending_store_purchase.dart';
 import 'package:fitness_challenge/features/premium/domain/catalog_filters.dart';
 import 'package:fitness_challenge/features/premium/domain/catalog_paywall_copy.dart';
 import 'package:fitness_challenge/features/premium/domain/catalog_product.dart';
+import 'package:fitness_challenge/features/backend/backend_providers.dart';
 import 'package:fitness_challenge/features/premium/premium_providers.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -74,6 +76,9 @@ class _PaywallPageState extends ConsumerState<PaywallPage>
   var _canClose = false;
   var _purchasing = false;
   var _autoPurchaseAttempted = false;
+  var _autoActivateAttempted = false;
+  var _activating = false;
+  var _leavingAfterPurchase = false;
 
   @override
   void initState() {
@@ -83,6 +88,7 @@ class _PaywallPageState extends ConsumerState<PaywallPage>
         prefetchCatalogProducts(ref.read(catalogProductsProvider.future));
         ref.read(storePurchaseServiceProvider);
         unawaited(_maybeResumePurchaseAfterSignIn());
+        unawaited(_maybeResumeActivateAfterSignIn());
       }
     });
     _closeGate = AnimationController(vsync: this, duration: _closeDelay);
@@ -109,6 +115,7 @@ class _PaywallPageState extends ConsumerState<PaywallPage>
   void _leavePaywall() {
     ref.read(paywallCheckoutActiveProvider.notifier).deactivate();
     ref.read(pendingStorePurchaseProvider.notifier).clear();
+    ref.read(pendingActivateAccessProvider.notifier).clear();
     ref.read(paywallAutoResumeGateProvider.notifier).reset();
     final GoRouter? router = GoRouter.maybeOf(context);
     if (router != null) {
@@ -220,11 +227,80 @@ class _PaywallPageState extends ConsumerState<PaywallPage>
     await _onContinue();
   }
 
-  void _openWebUnlock() {
-    ref.read(paywallCheckoutActiveProvider.notifier).deactivate();
-    ref.read(pendingStorePurchaseProvider.notifier).clear();
-    ref.read(paywallAutoResumeGateProvider.notifier).reset();
-    unawaited(context.push('/settings/unlock'));
+  Future<void> _maybeResumeActivateAfterSignIn() async {
+    if (_autoActivateAttempted || _activating || _purchasing) {
+      return;
+    }
+    if (ref.read(pendingActivateAccessProvider) == null) {
+      return;
+    }
+    final AccountSession? session = ref
+        .read(accountControllerProvider)
+        .asData
+        ?.value;
+    if (session == null) {
+      return;
+    }
+    _autoActivateAttempted = true;
+    await _runActivateAccess(clearPending: true);
+  }
+
+  Future<void> _onActivateAccess() async {
+    if (_purchasing || _activating) {
+      return;
+    }
+    final AccountSession? session = ref
+        .read(accountControllerProvider)
+        .asData
+        ?.value;
+    if (session == null) {
+      ref.read(pendingActivateAccessProvider.notifier).stash(
+        returnPath: _paywallReturnPath(),
+      );
+      unawaited(context.push('/welcome/email'));
+      return;
+    }
+    await _runActivateAccess(clearPending: true);
+  }
+
+  Future<void> _runActivateAccess({required bool clearPending}) async {
+    final AppLocalizations l10n = context.l10n;
+    setState(() => _activating = true);
+    try {
+      final ActivateAccessResult result = await activatePurchasedAccess(ref);
+      if (!mounted) {
+        return;
+      }
+      if (clearPending) {
+        ref.read(pendingActivateAccessProvider.notifier).clear();
+      }
+      switch (result.outcome) {
+        case ActivateAccessOutcome.unlocked:
+          _finishPurchaseAndGoHome(l10n.paywallActivateSuccess);
+        case ActivateAccessOutcome.purchaseLinkedElsewhere:
+          _showPurchaseMessage(l10n.paywallPurchaseLinkedElsewhere);
+        case ActivateAccessOutcome.storeUnavailable:
+          _showPurchaseMessage(l10n.paywallActivateWebOnlyHint);
+        case ActivateAccessOutcome.storeError:
+          _showPurchaseMessage(l10n.paywallActivateStoreError);
+        case ActivateAccessOutcome.nothingFound:
+          _showPurchaseMessage(l10n.paywallActivateNothingFound);
+      }
+    } on AuthFailure catch (error) {
+      if (!mounted) {
+        return;
+      }
+      _showPurchaseMessage(_authPurchaseError(l10n, error));
+    } on Object {
+      if (!mounted) {
+        return;
+      }
+      _showPurchaseMessage(l10n.paywallPurchaseFailed);
+    } finally {
+      if (mounted) {
+        setState(() => _activating = false);
+      }
+    }
   }
 
   Future<void> _openLegal(String url) async {
@@ -299,6 +375,37 @@ class _PaywallPageState extends ConsumerState<PaywallPage>
         ref.read(pendingStorePurchaseProvider.notifier).clear();
         return;
       }
+      if (isAlreadyOwnedStoreError(error)) {
+        try {
+          await billing.recoverOwned(product);
+          if (!mounted) {
+            return;
+          }
+          _finishPurchaseAndGoHome(l10n.paywallPurchaseSuccess);
+          return;
+        } on StorePurchaseException catch (recoverError) {
+          if (!mounted) {
+            return;
+          }
+          _retainCheckoutAfterFailure(selectedId);
+          _showPurchaseMessage(_billingError(l10n, recoverError));
+          return;
+        } on AuthFailure catch (recoverAuth) {
+          if (!mounted) {
+            return;
+          }
+          _retainCheckoutAfterFailure(selectedId);
+          _showPurchaseMessage(_authPurchaseError(l10n, recoverAuth));
+          return;
+        } on Object {
+          if (!mounted) {
+            return;
+          }
+          _retainCheckoutAfterFailure(selectedId);
+          _showPurchaseMessage(l10n.paywallPurchaseFailed);
+          return;
+        }
+      }
       _retainCheckoutAfterFailure(selectedId);
       _showPurchaseMessage(_billingError(l10n, error));
     } on AuthFailure catch (error) {
@@ -320,65 +427,26 @@ class _PaywallPageState extends ConsumerState<PaywallPage>
     }
   }
 
-  Future<void> _onRestore() async {
-    if (_purchasing) {
-      return;
-    }
-    final AppLocalizations l10n = context.l10n;
-    final StorePurchaseService billing = ref.read(storePurchaseServiceProvider);
-    if (!billing.supportsStorePurchase) {
-      _showPurchaseMessage(l10n.paywallStoreUnavailable);
-      return;
-    }
-    final AccountSession? session = ref
-        .read(accountControllerProvider)
-        .asData
-        ?.value;
-    if (session == null) {
-      unawaited(context.push('/welcome/email'));
-      return;
-    }
-    setState(() => _purchasing = true);
-    try {
-      await billing.restore();
-      if (!mounted) {
-        return;
-      }
-      _showPurchaseMessage(l10n.paywallRestoreSuccess);
-    } on StorePurchaseException catch (error) {
-      if (!mounted) {
-        return;
-      }
-      if (error.code != 'canceled') {
-        _showPurchaseMessage(_billingError(l10n, error));
-      }
-    } on AuthFailure catch (error) {
-      if (!mounted) {
-        return;
-      }
-      _showPurchaseMessage(_authPurchaseError(l10n, error));
-    } on Object {
-      if (!mounted) {
-        return;
-      }
-      _showPurchaseMessage(l10n.paywallPurchaseFailed);
-    } finally {
-      if (mounted) {
-        setState(() => _purchasing = false);
-      }
-    }
-  }
-
   void _showPurchaseMessage(String message) {
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(SnackBar(content: Text(message)));
   }
 
+  bool _purchaseUnlocked(AccountSession session) {
+    return session.premium || session.programs.isNotEmpty;
+  }
+
   void _finishPurchaseAndGoHome(String message) {
+    if (!mounted || _leavingAfterPurchase) {
+      return;
+    }
+    _leavingAfterPurchase = true;
     ref.read(pendingStorePurchaseProvider.notifier).clear();
+    ref.read(pendingActivateAccessProvider.notifier).clear();
     ref.read(paywallCheckoutActiveProvider.notifier).deactivate();
     ref.read(paywallAutoResumeGateProvider.notifier).reset();
+    ref.read(routerRefreshProvider).ping();
     context.go('/');
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final BuildContext? root = rootNavigatorKey.currentContext;
@@ -392,9 +460,13 @@ class _PaywallPageState extends ConsumerState<PaywallPage>
   }
 
   String _billingError(AppLocalizations l10n, StorePurchaseException error) {
+    if (isAlreadyOwnedStoreError(error)) {
+      return l10n.paywallRestorePurchasesHint;
+    }
     return switch (error.code) {
       'unavailable' || 'no_sku' || 'unknown_product' => l10n.paywallStoreUnavailable,
-      'timeout' => l10n.paywallPurchaseTimeout,
+      'timeout' || 'already_owned_sync' || 'verify_failed' =>
+        l10n.paywallPurchaseTimeout,
       _ => l10n.paywallPurchaseFailed,
     };
   }
@@ -402,6 +474,12 @@ class _PaywallPageState extends ConsumerState<PaywallPage>
   String _authPurchaseError(AppLocalizations l10n, AuthFailure error) {
     if (error.code == 'unavailable') {
       return l10n.paywallStoreUnavailable;
+    }
+    if (error.code == 'purchase_invalid') {
+      return l10n.paywallRestorePurchasesHint;
+    }
+    if (error.code == 'purchase_linked_elsewhere') {
+      return l10n.paywallPurchaseLinkedElsewhere;
     }
     return l10n.paywallPurchaseFailed;
   }
@@ -413,11 +491,18 @@ class _PaywallPageState extends ConsumerState<PaywallPage>
   @override
   Widget build(BuildContext context) {
     ref.listen<AsyncValue<AccountSession?>>(accountControllerProvider, (
-      _,
+      AsyncValue<AccountSession?>? previous,
       AsyncValue<AccountSession?> next,
     ) {
-      if (next.asData?.value != null) {
+      final AccountSession? session = next.asData?.value;
+      if (session != null) {
         unawaited(_maybeResumePurchaseAfterSignIn());
+        unawaited(_maybeResumeActivateAfterSignIn());
+        if (ref.read(paywallCheckoutActiveProvider) &&
+            _purchasing &&
+            _purchaseUnlocked(session)) {
+          _finishPurchaseAndGoHome(context.l10n.paywallPurchaseSuccess);
+        }
       }
     });
     ref.listen<AsyncValue<List<CatalogProduct>>>(catalogProductsProvider, (
@@ -436,6 +521,7 @@ class _PaywallPageState extends ConsumerState<PaywallPage>
         }
         ref.read(paywallCheckoutActiveProvider.notifier).deactivate();
         ref.read(pendingStorePurchaseProvider.notifier).clear();
+        ref.read(pendingActivateAccessProvider.notifier).clear();
         ref.read(paywallAutoResumeGateProvider.notifier).reset();
       },
       child: _buildScaffold(context),
@@ -543,9 +629,9 @@ class _PaywallPageState extends ConsumerState<PaywallPage>
                         children: <Widget>[
                           child!,
                           SizedBox(height: short ? 6 : 8),
-                          _FooterLinks(
-                            onRestore: () => unawaited(_onRestore()),
-                            onUnlock: _openWebUnlock,
+                          _ActivateAccessFooter(
+                            busy: _activating,
+                            onActivate: () => unawaited(_onActivateAccess()),
                             onTerms: () =>
                                 unawaited(_openLegal(_termsOfUseUrl)),
                             onPrivacy: () =>
@@ -556,7 +642,7 @@ class _PaywallPageState extends ConsumerState<PaywallPage>
                     },
                     child: _PaywallContinueButton(
                       label: l10n.paywallContinue,
-                      busy: _purchasing || !catalogReady,
+                      busy: _purchasing || _activating || !catalogReady,
                       onPressed: catalogReady
                           ? () => unawaited(_onContinue())
                           : null,
@@ -1172,16 +1258,16 @@ List<String> _subscriptionTitleLines(
   ];
 }
 
-class _FooterLinks extends StatelessWidget {
-  const _FooterLinks({
-    required this.onRestore,
-    required this.onUnlock,
+class _ActivateAccessFooter extends StatelessWidget {
+  const _ActivateAccessFooter({
+    required this.busy,
+    required this.onActivate,
     required this.onTerms,
     required this.onPrivacy,
   });
 
-  final VoidCallback onRestore;
-  final VoidCallback onUnlock;
+  final bool busy;
+  final VoidCallback onActivate;
   final VoidCallback onTerms;
   final VoidCallback onPrivacy;
 
@@ -1207,22 +1293,26 @@ class _FooterLinks extends StatelessWidget {
     );
     return Column(
       children: <Widget>[
-        TextButton(
-          style: action,
-          onPressed: onRestore,
-          child: Text(
-            l10n.paywallRestorePurchases.toUpperCase(),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
+        Text(
+          l10n.paywallActivateAccessSubtitle,
+          maxLines: 3,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
+          style: _jakarta(
+            11,
+            FontWeight.w400,
+            0,
+            palette.onSurfaceVariant.withValues(alpha: 0.9),
+            height: 1.35,
           ),
         ),
+        const SizedBox(height: 4),
         TextButton(
           style: action,
-          onPressed: onUnlock,
+          onPressed: busy ? null : onActivate,
           child: Text(
-            l10n.unlockPurchase.toUpperCase(),
-            maxLines: 1,
+            l10n.paywallActivateAccess.toUpperCase(),
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
           ),

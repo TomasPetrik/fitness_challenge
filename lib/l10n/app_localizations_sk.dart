@@ -1451,6 +1451,33 @@ class AppLocalizationsSk extends AppLocalizations {
   String get paywallRestoreSuccess => 'Nákupy obnovené.';
 
   @override
+  String get paywallActivateAccess => 'Aktivovať prístup';
+
+  @override
+  String get paywallActivateAccessSubtitle =>
+      'Už si platil na vorkaut.com alebo v Google Play? Prihlás sa e-mailom – načítame webový nákup a obnovíme platbu v appke.';
+
+  @override
+  String get paywallActivateSuccess =>
+      'Prístup aktivovaný. Premium je odomknuté.';
+
+  @override
+  String get paywallActivateNothingFound =>
+      'Pre tento účet sme nenašli nákup. Použi e-mail z webovej platby alebo rovnaký Google účet v Play na tomto telefóne.';
+
+  @override
+  String get paywallActivateStoreError =>
+      'Nákup v appke sa nepodarilo overiť. Skús znova.';
+
+  @override
+  String get paywallActivateWebOnlyHint =>
+      'Prihlás sa e-mailom z vorkaut.com. Obnova z Google Play vyžaduje Android a účet v Play.';
+
+  @override
+  String get paywallPurchaseLinkedElsewhere =>
+      'Tento nákup v Google Play je už prepojený s iným účtom Vorkaut. Prihlás sa tým e-mailom alebo kontaktuj podporu.';
+
+  @override
   String get paywallSubscriptionLegal =>
       'Predplatné sa automaticky obnovuje. Zrušiť môžeš v nastaveniach účtu v App Store alebo Google Play.';
 

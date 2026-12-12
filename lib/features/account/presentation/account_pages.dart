@@ -54,6 +54,9 @@ class _SignInPageState extends ConsumerState<SignInPage> {
       if (goToPaywallIfPurchasePending(context, ref)) {
         return;
       }
+      if (goToPaywallIfActivatePending(context, ref)) {
+        return;
+      }
       context.go('/');
     } on AuthFailure catch (error) {
       if (error.code == 'verification_required' && mounted) {
@@ -451,6 +454,9 @@ class _VerificationCodePageState extends ConsumerState<VerificationCodePage> {
         return;
       }
       if (goToPaywallIfPurchasePending(context, ref)) {
+        return;
+      }
+      if (goToPaywallIfActivatePending(context, ref)) {
         return;
       }
       final EntryDestination destination = ref.read(entryDestinationProvider);

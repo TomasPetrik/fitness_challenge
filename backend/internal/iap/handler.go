@@ -2,6 +2,7 @@ package iap
 
 import (
 	"encoding/json"
+	"errors"
 	"net/http"
 	"strings"
 
@@ -36,6 +37,10 @@ func (h *Handler) VerifyGoogle(w http.ResponseWriter, r *http.Request, userID st
 		httpapi.ClientIP(r),
 	)
 	if err != nil {
+		if errors.Is(err, errPurchaseLinkedElsewhere) {
+			httpapi.WriteError(w, http.StatusConflict, "purchase_linked_elsewhere", "purchase linked elsewhere")
+			return
+		}
 		switch err.Error() {
 		case "product not found", "product not sold on google play", "product kind not purchasable in app",
 			"purchase token required", "account email not found":

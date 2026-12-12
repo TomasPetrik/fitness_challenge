@@ -15,6 +15,20 @@ func TestSummarizeKeepsProgramWithoutPremium(t *testing.T) {
 	}
 }
 
+func TestSummarizeProgramWithIncludedPremiumOpensPremium(t *testing.T) {
+	now := time.Date(2026, 12, 3, 0, 0, 0, 0, time.UTC)
+	got := Summarize([]Row{{
+		Type:            "purchased_program",
+		Status:          "active",
+		ProductID:       "p1",
+		Name:            "Plan",
+		IncludesPremium: true,
+	}}, now)
+	if !got.Premium || len(got.PurchasedPrograms) != 1 || got.PremiumValidUntil != nil {
+		t.Fatalf("%+v", got)
+	}
+}
+
 func TestSummarizeIgnoresClosedRows(t *testing.T) {
 	now := time.Date(2026, 12, 3, 0, 0, 0, 0, time.UTC)
 	past := now.Add(-time.Hour)

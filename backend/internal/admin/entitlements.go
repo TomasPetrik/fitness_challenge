@@ -53,6 +53,24 @@ func (h *Handler) EntitlementGrant(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
+	if entType == "purchased_program" && productID != "" {
+		product, perr := h.Catalog.Get(r.Context(), productID)
+		if perr == nil && product.IncludesPremium {
+			_, err = h.Entitlements.Grant(r.Context(), entitlement.Grant{
+				Email:      email,
+				Type:       "premium",
+				ProductID:  productID,
+				ValidUntil: until,
+				Source:     "admin",
+				AdminID:    adminIDFrom(r),
+				IP:         httpapi.ClientIP(r),
+			})
+			if err != nil {
+				http.Error(w, err.Error(), http.StatusBadRequest)
+				return
+			}
+		}
+	}
 	http.Redirect(w, r, adminNext(r, "/admin/entitlements"), http.StatusSeeOther)
 }
 

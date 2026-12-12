@@ -2670,6 +2670,48 @@ abstract class AppLocalizations {
   /// **'Purchases restored.'**
   String get paywallRestoreSuccess;
 
+  /// No description provided for @paywallActivateAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Activate access'**
+  String get paywallActivateAccess;
+
+  /// No description provided for @paywallActivateAccessSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Already paid on vorkaut.com or in Google Play? Sign in with your email, then we load web purchases and restore in-app billing.'**
+  String get paywallActivateAccessSubtitle;
+
+  /// No description provided for @paywallActivateSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Access activated. Premium is unlocked.'**
+  String get paywallActivateSuccess;
+
+  /// No description provided for @paywallActivateNothingFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No purchase found for this account. Use the email you paid with on the web, or the Google account on this phone for Play purchases.'**
+  String get paywallActivateNothingFound;
+
+  /// No description provided for @paywallActivateStoreError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not verify in-app purchases. Try again.'**
+  String get paywallActivateStoreError;
+
+  /// No description provided for @paywallActivateWebOnlyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with the email you used on vorkaut.com. In-app restore needs Google Play on Android.'**
+  String get paywallActivateWebOnlyHint;
+
+  /// No description provided for @paywallPurchaseLinkedElsewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'This Google Play purchase is already linked to another Vorkaut account. Sign in with that email or contact support.'**
+  String get paywallPurchaseLinkedElsewhere;
+
   /// No description provided for @paywallSubscriptionLegal.
   ///
   /// In en, this message translates to:

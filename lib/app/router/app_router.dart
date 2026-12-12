@@ -113,6 +113,9 @@ GoRouter createAppRouter({
         return checkoutPaywall;
       }
       if (_isPaywallLocation(location) && _isPaywallCheckout(context, state)) {
+        if (!paywallOffered()) {
+          return '/';
+        }
         return null;
       }
       final bool emailFlow =

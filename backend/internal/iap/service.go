@@ -63,6 +63,9 @@ func (s *Service) ConfirmGoogle(
 	external := token
 	switch product.Kind {
 	case "subscription":
+		if err := s.ensureGoogleRefsFree(ctx, userID, external); err != nil {
+			return entitlement.Summary{}, err
+		}
 		expiry, err := s.Play.Subscription(ctx, product.GoogleProductID, token)
 		if err != nil {
 			return entitlement.Summary{}, err
@@ -75,6 +78,13 @@ func (s *Service) ConfirmGoogle(
 		}
 	case "plan", "upgrade":
 		if err := s.Play.Product(ctx, product.GoogleProductID, token); err != nil {
+			return entitlement.Summary{}, err
+		}
+		refs := []string{external + ":program"}
+		if product.IncludesPremium {
+			refs = append(refs, external+":premium")
+		}
+		if err := s.ensureGoogleRefsFree(ctx, userID, refs...); err != nil {
 			return entitlement.Summary{}, err
 		}
 		if _, err := s.Entitlements.Grant(ctx, entitlement.Grant{
@@ -95,4 +105,17 @@ func (s *Service) ConfirmGoogle(
 		return entitlement.Summary{}, errors.New("product kind not purchasable in app")
 	}
 	return s.Entitlements.ForUser(ctx, userID)
+}
+
+func (s *Service) ensureGoogleRefsFree(ctx context.Context, userID string, refs ...string) error {
+	for _, ref := range refs {
+		owner, err := s.Entitlements.ActiveOwnerForRef(ctx, "google", ref)
+		if err != nil {
+			return err
+		}
+		if owner != "" && owner != userID {
+			return errPurchaseLinkedElsewhere
+		}
+	}
+	return nil
 }

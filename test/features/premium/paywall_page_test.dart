@@ -113,8 +113,7 @@ void main() {
       greaterThan(tester.getCenter(find.text('BEGINNER')).dy),
     );
     _expectOnScreen(tester, 'CONTINUE');
-    _expectOnScreen(tester, 'RESTORE PURCHASES');
-    _expectOnScreen(tester, 'I ALREADY HAVE A TRAINING PLAN');
+    _expectOnScreen(tester, 'ACTIVATE ACCESS');
     _expectOnScreen(tester, 'Terms of use');
     _expectOnScreen(tester, 'Privacy policy');
     expect(
@@ -271,7 +270,7 @@ void main() {
     expect(find.text('PREMIUM'), findsNWidgets(2));
     _expectOnScreen(tester, 'ONE-TIME');
     _expectOnScreen(tester, 'CONTINUE');
-    _expectOnScreen(tester, 'RESTORE PURCHASES');
+    _expectOnScreen(tester, 'ACTIVATE ACCESS');
     _expectOnScreen(tester, 'Terms of use');
     _expectOnScreen(tester, 'Privacy policy');
     expect(find.text('Skip'), findsNothing);
@@ -308,7 +307,7 @@ void main() {
     expect(find.text('PREMIUM'), findsNWidgets(2));
     expect(find.text('— ALEBO —'), findsOneWidget);
     expect(find.text('POKRAČOVAŤ'), findsOneWidget);
-    expect(find.text('OBNOVIŤ NÁKUPY'), findsOneWidget);
+    expect(find.text('AKTIVOVAŤ PRÍSTUP'), findsOneWidget);
     expect(find.text('Obchodné podmienky'), findsOneWidget);
     expect(find.text('CONTINUE'), findsNothing);
     expect(find.text('TRAINING PLANS'), findsNothing);

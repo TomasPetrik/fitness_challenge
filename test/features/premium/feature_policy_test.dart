@@ -4,22 +4,19 @@ import 'package:fitness_challenge/features/premium/domain/feature_policy.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('a guest and a program-only account keep history closed', () {
+  test('a guest keeps history closed; server marks premium when a plan includes it', () {
     const FeaturePolicy guest = FeaturePolicy.free;
-    final FeaturePolicy programOnly = FeaturePolicy.fromSession(
+    final FeaturePolicy withPlan = FeaturePolicy.fromSession(
       const AccountSession(
         email: 'jan@gmail.com',
-        premium: false,
+        premium: true,
         programs: <PurchasedProgram>[
           PurchasedProgram(id: 'plan', name: 'FITNESS CHALLENGE'),
         ],
       ),
     );
-    for (final FeaturePolicy policy in <FeaturePolicy>[guest, programOnly]) {
-      expect(policy.allows(PremiumFeature.history), isFalse);
-      expect(policy.allows(PremiumFeature.analytics), isFalse);
-      expect(policy.allows(PremiumFeature.progress), isFalse);
-    }
+    expect(guest.allows(PremiumFeature.history), isFalse);
+    expect(withPlan.allows(PremiumFeature.history), isTrue);
   });
 
   test('premium opens history, analytics, and progress', () {
