@@ -1,4 +1,5 @@
 import 'package:fitness_challenge/features/account/account_providers.dart';
+import 'package:fitness_challenge/features/premium/premium_providers.dart';
 import 'package:fitness_challenge/features/premium/presentation/widgets/premium_crown.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -16,10 +17,13 @@ bool showPremiumPaywallCrown(WidgetRef ref, String matchedLocation) {
   return true;
 }
 
-Widget paywallCrownHeaderButton(BuildContext context) {
+Widget paywallCrownHeaderButton(BuildContext context, WidgetRef ref) {
   return IconButton(
     tooltip: context.l10n.paywallTitle,
-    onPressed: () => context.push('/paywall'),
+    onPressed: () {
+      prefetchCatalogProducts(ref.read(catalogProductsProvider.future));
+      context.push('/paywall');
+    },
     icon: const PremiumCrown(size: 26),
   );
 }
@@ -36,6 +40,6 @@ class PremiumHeaderButton extends ConsumerWidget {
     )) {
       return const SizedBox.shrink();
     }
-    return paywallCrownHeaderButton(context);
+    return paywallCrownHeaderButton(context, ref);
   }
 }

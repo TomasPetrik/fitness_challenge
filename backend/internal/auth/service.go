@@ -835,6 +835,12 @@ func bindEmail(ctx context.Context, tx *sql.Tx, userID, email string) error {
 }
 
 func (s *Service) finishCode(ctx context.Context, tx *sql.Tx, email, purpose, currentUserID string, now time.Time) (string, string, error) {
+	if purpose == purposePurchaseLink && currentUserID != "" {
+		primary, err := primaryEmail(ctx, tx, currentUserID)
+		if err != nil || primary != email {
+			currentUserID = ""
+		}
+	}
 	if purpose != purposePurchaseLink || currentUserID == "" {
 		userID, err := s.upsertVerifiedUser(ctx, tx, email, now)
 		if err != nil {
@@ -1007,4 +1013,16 @@ func nullIfEmpty(value string) any {
 		return nil
 	}
 	return value
+}
+
+// PrimaryEmail returns the account e-mail used for entitlements and mail.
+func (s *Service) PrimaryEmail(ctx context.Context, userID string) (string, error) {
+	var email string
+	err := s.DB.QueryRowContext(ctx, `
+		SELECT email_normalized FROM user_emails WHERE user_id = ? ORDER BY email_normalized LIMIT 1`,
+		userID).Scan(&email)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", errors.New("account email not found")
+	}
+	return email, err
 }

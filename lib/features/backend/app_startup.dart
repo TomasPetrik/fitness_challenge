@@ -11,6 +11,7 @@ import 'package:fitness_challenge/features/entry/domain/entry_gate.dart';
 import 'package:fitness_challenge/features/entry/entry_flow.dart';
 import 'package:fitness_challenge/features/history/data/training_history_sync.dart';
 import 'package:fitness_challenge/features/history/history_providers.dart';
+import 'package:fitness_challenge/features/premium/premium_providers.dart';
 import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -102,5 +103,6 @@ final appBootstrapProvider = Provider<Future<void> Function()>((Ref ref) {
       // A cached required update stays in place.
     }
     ref.read(athleteProfileProvider.notifier).revealIfLoading();
+    prefetchCatalogProducts(ref.read(catalogProductsProvider.future));
   };
 });

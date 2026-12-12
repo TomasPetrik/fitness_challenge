@@ -151,12 +151,13 @@ Bez živého IAP; ceny predplatného z API (7,99 / 39,99) alebo l10n fallback zh
 
 ## Fáza D — IAP a overenie na serveri
 
-- [ ] `in_app_purchase` — nákup podľa `apple_product_id` / `google_product_id` z API.
-- [ ] Paywall zobrazuje **localized price zo store** pre namapované produkty; plány bez mapovania: fallback konzola alebo skryté.
-- [ ] Konzola: sync a mapovanie musí byť hotové pred produkčným IAP.
-- [ ] Server verify + `entitlements` (`apple` / `google`); notifikácie obchodov.
-- [ ] Obnoviť nákupy funkčné.
-- [ ] Prihlásenie s menom pred nákupom (postup §4.3).
+- [x] `in_app_purchase` (Android) — nákup podľa `google_product_id` z API; paywall Continue + Restore.
+- [x] `POST /api/v1/purchases/google/verify` — Play Subscriptions v2 / Products + zápis `entitlements` (`source=google`).
+- [ ] **Prod:** `GOOGLE_PLAY_SERVICE_ACCOUNT_FILE` na serveri + oprávnenie API k `com.petrixon.fch` (bez toho verify vráti 503).
+- [ ] Paywall zobrazuje **localized price zo store** (`StorePriceSource`); zatiaľ ceny z API.
+- [ ] Apple IAP (čaká App Store Connect po migrácii účtu).
+- [ ] Notifikácie obchodov (RTDN / App Store Server Notifications).
+- [ ] Prihlásenie s menom pred nákupom (postup §4.3) — dnes stačí prihlásený účet.
 
 ---
 
@@ -190,12 +191,12 @@ Toto je dohodnutá postupnosť po dokončení Moje plány. Ne preskakovať bez d
    - **Žiadny lifetime 99 €.**  
    - Sandbox / licenční testeri (Google Internal Testers Group; Apple po migrácii).
 
-2. **Fáza D — IAP v appke**  
-   - `in_app_purchase`, nákup podľa store ID z API.  
-   - `StorePriceSource` — localized ceny pre namapované produkty (dokončenie fázy B).  
-   - Funkčné **Obnoviť nákupy**.  
-   - Pred nákupom **prihlásenie s menom** (postup §4.3).  
-   - Odporúčaný prvý E2E test: mesačné predplatné → verify → refresh entitlements → paywall / Moje plány.
+2. **Fáza D — IAP v appke** (prebieha)  
+   - [x] Android: `in_app_purchase` + verify na serveri.  
+   - [ ] Na serveri nastaviť Play service account JSON (`GOOGLE_PLAY_SERVICE_ACCOUNT_FILE`).  
+   - [ ] Internal testing build publikovaný + tester účet.  
+   - E2E test: **PREMIUM MESAČNE** / `premium_monthly` → verify → refresh entitlements.  
+   - Ďalej: `StorePriceSource`, Apple IAP, meno pred nákupom.
 
 3. **Backend + credentials**  
    - Overenie nákupov na serveri (Apple App Store Server API, Google Play Developer API).  

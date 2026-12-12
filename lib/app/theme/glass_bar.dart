@@ -172,7 +172,7 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
               icon: const Icon(Icons.arrow_back),
             )
           : paywallCrown
-          ? paywallCrownHeaderButton(context)
+          ? paywallCrownHeaderButton(context, ref)
           : null,
       titleSpacing: 12,
       title: title,

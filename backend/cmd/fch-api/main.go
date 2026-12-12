@@ -25,6 +25,7 @@ import (
 	"fitness_challenge/backend/internal/entitlement"
 	"fitness_challenge/backend/internal/gopay"
 	"fitness_challenge/backend/internal/httpapi"
+	"fitness_challenge/backend/internal/iap"
 	"fitness_challenge/backend/internal/mail"
 	"fitness_challenge/backend/internal/payment"
 	"fitness_challenge/backend/internal/training"
@@ -186,6 +187,22 @@ func runServe(log *slog.Logger) error {
 	// Password reset uses a longer window than the six-digit code.
 	authH.Service.Cfg.ResetTTL = cfg.ResetTTL
 
+	var playVerifier iap.PlayVerifier
+	if play, err := iap.NewGooglePlay(context.Background(), cfg.GooglePlayPackage, cfg.GooglePlayCreds); err != nil {
+		if cfg.GooglePlayCreds != "" {
+			log.Warn("google play verify client unavailable", "err", err)
+		}
+	} else {
+		playVerifier = play
+	}
+	iapSvc := &iap.Service{
+		DB:           sqlDB,
+		Entitlements: adminH.Entitlements,
+		Play:         playVerifier,
+		Email:        authH.Service.PrimaryEmail,
+	}
+	iapH := &iap.Handler{Service: iapSvc}
+
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
 		httpapi.WriteJSON(w, http.StatusOK, map[string]string{
@@ -255,6 +272,13 @@ func runServe(log *slog.Logger) error {
 			return
 		}
 		entH.Mine(w, r, userID)
+	})
+	mux.HandleFunc("POST /api/v1/purchases/google/verify", func(w http.ResponseWriter, r *http.Request) {
+		userID, ok := authH.UserID(w, r)
+		if !ok {
+			return
+		}
+		iapH.VerifyGoogle(w, r, userID)
 	})
 	mux.Handle("GET /api/v1/auth/sessions", http.HandlerFunc(authH.Sessions))
 	mux.Handle("DELETE /api/v1/auth/sessions/{id}", http.HandlerFunc(authH.DeleteSession))

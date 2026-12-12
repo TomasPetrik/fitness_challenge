@@ -11,6 +11,8 @@ class CatalogProduct {
     this.priceSuffix,
     this.subscriptionPeriod,
     this.upgradeRequiresProductId,
+    this.googleProductId,
+    this.appleProductId,
     this.featured = false,
   });
 
@@ -25,7 +27,17 @@ class CatalogProduct {
   final String? priceSuffix;
   final String? subscriptionPeriod;
   final String? upgradeRequiresProductId;
+  final String? googleProductId;
+  final String? appleProductId;
   final bool featured;
+
+  String? storeProductId({required bool android}) {
+    final String? id = android ? googleProductId : appleProductId;
+    if (id == null || id.isEmpty) {
+      return null;
+    }
+    return id;
+  }
 
   static const String kindPlan = 'plan';
   static const String kindUpgrade = 'upgrade';
@@ -68,6 +80,12 @@ class CatalogProduct {
       upgradeRequiresProductId:
           json['upgrade_requires_product_id'] is String
           ? json['upgrade_requires_product_id']! as String
+          : null,
+      googleProductId: json['google_product_id'] is String
+          ? json['google_product_id']! as String
+          : null,
+      appleProductId: json['apple_product_id'] is String
+          ? json['apple_product_id']! as String
           : null,
       featured: json['featured'] == true,
     );

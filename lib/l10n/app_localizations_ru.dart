@@ -1354,6 +1354,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get paywallOnce => 'разово';
 
   @override
+  String get paywallOrDivider => '— OR —';
+
+  @override
   String get paywallTopChoice => 'Top choice';
 
   @override
@@ -1426,6 +1429,27 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get paywallPurchaseSoon => 'In-app purchase is coming soon.';
+
+  @override
+  String get paywallSelectProduct => 'Choose a plan or subscription first.';
+
+  @override
+  String get paywallStoreUnavailable =>
+      'In-app billing is not available on this device.';
+
+  @override
+  String get paywallPurchaseSuccess =>
+      'Purchase verified. Premium is unlocked.';
+
+  @override
+  String get paywallPurchaseFailed => 'Purchase could not be completed.';
+
+  @override
+  String get paywallPurchaseTimeout =>
+      'Purchase timed out. Try again or restore purchases.';
+
+  @override
+  String get paywallRestoreSuccess => 'Purchases restored.';
 
   @override
   String get paywallSubscriptionLegal =>

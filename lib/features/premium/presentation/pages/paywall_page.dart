@@ -1,7 +1,12 @@
 import 'dart:async';
 
+import 'package:fitness_challenge/app/router/app_router.dart';
 import 'package:fitness_challenge/app/theme/app_theme.dart';
-import 'package:fitness_challenge/app/widgets/primary_cta_button.dart';
+import 'package:fitness_challenge/core/network/auth_failure.dart';
+import 'package:fitness_challenge/features/account/account_providers.dart';
+import 'package:fitness_challenge/features/account/domain/account_state.dart';
+import 'package:fitness_challenge/features/premium/data/store_purchase_service.dart';
+import 'package:fitness_challenge/features/premium/pending_store_purchase.dart';
 import 'package:fitness_challenge/features/premium/domain/catalog_filters.dart';
 import 'package:fitness_challenge/features/premium/domain/catalog_paywall_copy.dart';
 import 'package:fitness_challenge/features/premium/domain/catalog_product.dart';
@@ -15,6 +20,8 @@ import 'package:url_launcher/url_launcher.dart';
 const _privacyPolicyUrl = 'https://fitness.petrixon.com/privacy.html';
 const _termsOfUseUrl = 'https://fitness.petrixon.com/terms.html';
 const _athleteAsset = 'assets/paywall/athlete.jpg';
+const Radius _paywallCardRadius = Radius.circular(12);
+const BorderRadius _paywallCardShape = BorderRadius.all(_paywallCardRadius);
 
 const List<double> _grayscale = <double>[
   0.2126,
@@ -44,9 +51,14 @@ const List<double> _grayscale = <double>[
 /// Fixed layout: a faded athlete photograph, three training plans, two
 /// subscriptions, then the purchase and legal actions. It does not scroll.
 class PaywallPage extends ConsumerStatefulWidget {
-  const PaywallPage({super.key, this.delayClose = false});
+  const PaywallPage({
+    super.key,
+    this.delayClose = false,
+    this.resumePurchaseProductId,
+  });
 
   final bool delayClose;
+  final String? resumePurchaseProductId;
 
   @override
   ConsumerState<PaywallPage> createState() => _PaywallPageState();
@@ -60,10 +72,19 @@ class _PaywallPageState extends ConsumerState<PaywallPage>
   late final AnimationController _closeGate;
   Timer? _closeTimer;
   var _canClose = false;
+  var _purchasing = false;
+  var _autoPurchaseAttempted = false;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        prefetchCatalogProducts(ref.read(catalogProductsProvider.future));
+        ref.read(storePurchaseServiceProvider);
+        unawaited(_maybeResumePurchaseAfterSignIn());
+      }
+    });
     _closeGate = AnimationController(vsync: this, duration: _closeDelay);
     if (!widget.delayClose) {
       _closeGate.value = 1;
@@ -85,7 +106,19 @@ class _PaywallPageState extends ConsumerState<PaywallPage>
     super.dispose();
   }
 
-  void _close() {
+  void _leavePaywall() {
+    ref.read(paywallCheckoutActiveProvider.notifier).deactivate();
+    ref.read(pendingStorePurchaseProvider.notifier).clear();
+    ref.read(paywallAutoResumeGateProvider.notifier).reset();
+    final GoRouter? router = GoRouter.maybeOf(context);
+    if (router != null) {
+      if (router.canPop()) {
+        router.pop();
+        return;
+      }
+      router.go('/');
+      return;
+    }
     unawaited(Navigator.of(context).maybePop());
   }
 
@@ -118,6 +151,82 @@ class _PaywallPageState extends ConsumerState<PaywallPage>
     }
   }
 
+  String _paywallReturnPath() {
+    final Uri uri = GoRouterState.of(context).uri;
+    final Map<String, String> params = Map<String, String>.from(
+      uri.queryParameters,
+    )
+      ..remove('resumePurchase')
+      ..remove('delay');
+    return Uri(
+      path: uri.path,
+      queryParameters: params.isEmpty ? null : params,
+    ).toString();
+  }
+
+  void _stashPendingPurchase(String catalogProductId) {
+    ref.read(pendingStorePurchaseProvider.notifier).stash(
+      catalogProductId: catalogProductId,
+      returnPath: _paywallReturnPath(),
+    );
+  }
+
+  void _stashPurchaseIntent(String catalogProductId) {
+    ref.read(paywallCheckoutActiveProvider.notifier).activate();
+    _stashPendingPurchase(catalogProductId);
+  }
+
+  void _retainCheckoutAfterFailure(String catalogProductId) {
+    ref.read(paywallCheckoutActiveProvider.notifier).activate();
+    ref.read(pendingStorePurchaseProvider.notifier).stash(
+      catalogProductId: catalogProductId,
+      returnPath: _paywallReturnPath(),
+    );
+  }
+
+  Future<void> _maybeResumePurchaseAfterSignIn() async {
+    if (_autoPurchaseAttempted || _purchasing) {
+      return;
+    }
+    final AccountSession? session = ref
+        .read(accountControllerProvider)
+        .asData
+        ?.value;
+    if (session == null) {
+      return;
+    }
+    final PendingStorePurchase? pending = ref.read(pendingStorePurchaseProvider);
+    final String? resumeId =
+        widget.resumePurchaseProductId ??
+        pending?.catalogProductId;
+    if (resumeId == null || resumeId.isEmpty) {
+      return;
+    }
+    if (!ref.read(paywallAutoResumeGateProvider.notifier).claim(resumeId)) {
+      _autoPurchaseAttempted = true;
+      setState(() => _selectedProductId = resumeId);
+      return;
+    }
+    _autoPurchaseAttempted = true;
+    setState(() => _selectedProductId = resumeId);
+    try {
+      await ref.read(catalogProductsProvider.future);
+    } on Object {
+      return;
+    }
+    if (!mounted) {
+      return;
+    }
+    await _onContinue();
+  }
+
+  void _openWebUnlock() {
+    ref.read(paywallCheckoutActiveProvider.notifier).deactivate();
+    ref.read(pendingStorePurchaseProvider.notifier).clear();
+    ref.read(paywallAutoResumeGateProvider.notifier).reset();
+    unawaited(context.push('/settings/unlock'));
+  }
+
   Future<void> _openLegal(String url) async {
     final Uri? uri = Uri.tryParse(url);
     final bool opened =
@@ -130,14 +239,207 @@ class _PaywallPageState extends ConsumerState<PaywallPage>
     }
   }
 
-  void _onContinue() {
+  Future<void> _onContinue() async {
+    if (_purchasing) {
+      return;
+    }
+    final AppLocalizations l10n = context.l10n;
+    final String? selectedId = _selectedProductId;
+    if (selectedId == null || selectedId.isEmpty) {
+      _showPurchaseMessage(l10n.paywallSelectProduct);
+      return;
+    }
+    final List<CatalogProduct>? products = ref
+        .read(catalogProductsProvider)
+        .asData
+        ?.value;
+    if (products == null) {
+      return;
+    }
+    CatalogProduct? product;
+    for (final CatalogProduct item in products) {
+      if (item.id == selectedId) {
+        product = item;
+        break;
+      }
+    }
+    if (product == null) {
+      return;
+    }
+    final StorePurchaseService billing = ref.read(storePurchaseServiceProvider);
+    if (!billing.supportsStorePurchase) {
+      _showPurchaseMessage(l10n.paywallStoreUnavailable);
+      return;
+    }
+    final AccountSession? session = ref
+        .read(accountControllerProvider)
+        .asData
+        ?.value;
+    if (session == null) {
+      _stashPendingPurchase(selectedId);
+      unawaited(context.push('/welcome/email'));
+      return;
+    }
+    ref.read(paywallAutoResumeGateProvider.notifier).reset();
+    ref.read(paywallCheckoutActiveProvider.notifier).activate();
+    _stashPurchaseIntent(selectedId);
+    setState(() => _purchasing = true);
+    try {
+      await billing.buy(product);
+      if (!mounted) {
+        return;
+      }
+      _finishPurchaseAndGoHome(l10n.paywallPurchaseSuccess);
+    } on StorePurchaseException catch (error) {
+      if (!mounted) {
+        return;
+      }
+      if (error.code == 'canceled') {
+        ref.read(paywallCheckoutActiveProvider.notifier).deactivate();
+        ref.read(pendingStorePurchaseProvider.notifier).clear();
+        return;
+      }
+      _retainCheckoutAfterFailure(selectedId);
+      _showPurchaseMessage(_billingError(l10n, error));
+    } on AuthFailure catch (error) {
+      if (!mounted) {
+        return;
+      }
+      _retainCheckoutAfterFailure(selectedId);
+      _showPurchaseMessage(_authPurchaseError(l10n, error));
+    } on Object {
+      if (!mounted) {
+        return;
+      }
+      _retainCheckoutAfterFailure(selectedId);
+      _showPurchaseMessage(l10n.paywallPurchaseFailed);
+    } finally {
+      if (mounted) {
+        setState(() => _purchasing = false);
+      }
+    }
+  }
+
+  Future<void> _onRestore() async {
+    if (_purchasing) {
+      return;
+    }
+    final AppLocalizations l10n = context.l10n;
+    final StorePurchaseService billing = ref.read(storePurchaseServiceProvider);
+    if (!billing.supportsStorePurchase) {
+      _showPurchaseMessage(l10n.paywallStoreUnavailable);
+      return;
+    }
+    final AccountSession? session = ref
+        .read(accountControllerProvider)
+        .asData
+        ?.value;
+    if (session == null) {
+      unawaited(context.push('/welcome/email'));
+      return;
+    }
+    setState(() => _purchasing = true);
+    try {
+      await billing.restore();
+      if (!mounted) {
+        return;
+      }
+      _showPurchaseMessage(l10n.paywallRestoreSuccess);
+    } on StorePurchaseException catch (error) {
+      if (!mounted) {
+        return;
+      }
+      if (error.code != 'canceled') {
+        _showPurchaseMessage(_billingError(l10n, error));
+      }
+    } on AuthFailure catch (error) {
+      if (!mounted) {
+        return;
+      }
+      _showPurchaseMessage(_authPurchaseError(l10n, error));
+    } on Object {
+      if (!mounted) {
+        return;
+      }
+      _showPurchaseMessage(l10n.paywallPurchaseFailed);
+    } finally {
+      if (mounted) {
+        setState(() => _purchasing = false);
+      }
+    }
+  }
+
+  void _showPurchaseMessage(String message) {
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(SnackBar(content: Text(context.l10n.paywallPurchaseSoon)));
+    ).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  void _finishPurchaseAndGoHome(String message) {
+    ref.read(pendingStorePurchaseProvider.notifier).clear();
+    ref.read(paywallCheckoutActiveProvider.notifier).deactivate();
+    ref.read(paywallAutoResumeGateProvider.notifier).reset();
+    context.go('/');
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final BuildContext? root = rootNavigatorKey.currentContext;
+      if (root == null) {
+        return;
+      }
+      ScaffoldMessenger.of(
+        root,
+      ).showSnackBar(SnackBar(content: Text(message)));
+    });
+  }
+
+  String _billingError(AppLocalizations l10n, StorePurchaseException error) {
+    return switch (error.code) {
+      'unavailable' || 'no_sku' || 'unknown_product' => l10n.paywallStoreUnavailable,
+      'timeout' => l10n.paywallPurchaseTimeout,
+      _ => l10n.paywallPurchaseFailed,
+    };
+  }
+
+  String _authPurchaseError(AppLocalizations l10n, AuthFailure error) {
+    if (error.code == 'unavailable') {
+      return l10n.paywallStoreUnavailable;
+    }
+    return l10n.paywallPurchaseFailed;
   }
 
   void _select(String id) {
     setState(() => _selectedProductId = id);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen<AsyncValue<AccountSession?>>(accountControllerProvider, (
+      _,
+      AsyncValue<AccountSession?> next,
+    ) {
+      if (next.asData?.value != null) {
+        unawaited(_maybeResumePurchaseAfterSignIn());
+      }
+    });
+    ref.listen<AsyncValue<List<CatalogProduct>>>(catalogProductsProvider, (
+      AsyncValue<List<CatalogProduct>>? previous,
+      AsyncValue<List<CatalogProduct>> next,
+    ) {
+      if (next.hasError && !next.isLoading) {
+        ref.invalidate(catalogProductsProvider);
+        prefetchCatalogProducts(ref.read(catalogProductsProvider.future));
+      }
+    });
+    return PopScope(
+      onPopInvokedWithResult: (bool didPop, Object? result) {
+        if (!didPop) {
+          return;
+        }
+        ref.read(paywallCheckoutActiveProvider.notifier).deactivate();
+        ref.read(pendingStorePurchaseProvider.notifier).clear();
+        ref.read(paywallAutoResumeGateProvider.notifier).reset();
+      },
+      child: _buildScaffold(context),
+    );
   }
 
   bool _hasSubscriptions(AsyncValue<List<CatalogProduct>> catalog) {
@@ -148,14 +450,15 @@ class _PaywallPageState extends ConsumerState<PaywallPage>
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
+  Widget _buildScaffold(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
     final AppPalette palette = AppPalette.of(context);
     final bool short = MediaQuery.sizeOf(context).height <= 700;
     final AsyncValue<List<CatalogProduct>> catalog = ref.watch(
       catalogProductsProvider,
     );
+    final List<CatalogProduct>? products = catalog.value;
+    final bool catalogReady = products != null;
 
     return Scaffold(
       backgroundColor: palette.shell,
@@ -198,63 +501,24 @@ class _PaywallPageState extends ConsumerState<PaywallPage>
                         builder: (BuildContext context, Widget? child) {
                           return _CloseGate(
                             progress: _closeGate.value,
-                            onPressed: _canClose ? _close : null,
+                            onPressed: _canClose ? _leavePaywall : null,
                           );
                         },
                       ),
                     ],
                   ),
                   Expanded(
-                    child: catalog.when(
-                      loading: () =>
-                          const Center(child: CircularProgressIndicator()),
-                      error: (_, _) => Center(
-                        child: TextButton(
-                          onPressed: () =>
-                              ref.invalidate(catalogProductsProvider),
-                          child: Text(
-                            l10n.paywallCatalogRetry,
-                            textAlign: TextAlign.center,
+                    child: products == null
+                        ? const Column(children: <Widget>[Spacer()])
+                        : _PaywallOfferColumn(
+                            products: products,
+                            short: short,
+                            selectedProductId: _selectedProductId,
+                            onSelect: _select,
+                            onPickDefault: _pickDefault,
                           ),
-                        ),
-                      ),
-                      data: (List<CatalogProduct> products) {
-                        _pickDefault(products);
-                        final List<CatalogProduct> plans = catalogTrainingPlans(
-                          products,
-                        );
-                        final List<CatalogProduct> subscriptions =
-                            catalogSubscriptions(products);
-                        return Column(
-                          children: <Widget>[
-                            const Spacer(),
-                            if (plans.isNotEmpty) ...<Widget>[
-                              _PlansHeader(onceLabel: l10n.paywallOnce),
-                              const SizedBox(height: 10),
-                              _PlanRow(
-                                plans: plans,
-                                selectedId: _selectedProductId,
-                                onSelect: _select,
-                              ),
-                            ],
-                            if (subscriptions.isNotEmpty) ...<Widget>[
-                              SizedBox(height: short ? 12 : 16),
-                              _SubscriptionHeader(
-                                label: l10n.paywallSectionSubscription,
-                              ),
-                              const SizedBox(height: 6),
-                              _SubscriptionRow(
-                                subscriptions: subscriptions,
-                                selectedId: _selectedProductId,
-                                onSelect: _select,
-                              ),
-                            ],
-                          ],
-                        );
-                      },
-                    ),
                   ),
-                  if (_hasSubscriptions(catalog)) ...<Widget>[
+                  if (products != null && _hasSubscriptions(catalog)) ...<Widget>[
                     SizedBox(height: short ? 8 : 12),
                     Text(
                       l10n.paywallSubscriptionLegal,
@@ -262,14 +526,14 @@ class _PaywallPageState extends ConsumerState<PaywallPage>
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.center,
                       style: _jakarta(
-                        13,
+                        12,
                         FontWeight.w400,
                         0,
-                        palette.onSurfaceVariant.withValues(alpha: 0.8),
+                        palette.onSurfaceVariant.withValues(alpha: 0.85),
                         height: 1.35,
                       ),
                     ),
-                    SizedBox(height: short ? 8 : 12),
+                    SizedBox(height: short ? 10 : 12),
                   ],
                   AnimatedBuilder(
                     animation: _closeGate,
@@ -278,10 +542,10 @@ class _PaywallPageState extends ConsumerState<PaywallPage>
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: <Widget>[
                           child!,
-                          const SizedBox(height: 8),
+                          SizedBox(height: short ? 6 : 8),
                           _FooterLinks(
-                            onRestore: _onContinue,
-                            onUnlock: () => context.push('/settings/unlock'),
+                            onRestore: () => unawaited(_onRestore()),
+                            onUnlock: _openWebUnlock,
                             onTerms: () =>
                                 unawaited(_openLegal(_termsOfUseUrl)),
                             onPrivacy: () =>
@@ -290,9 +554,12 @@ class _PaywallPageState extends ConsumerState<PaywallPage>
                         ],
                       );
                     },
-                    child: PrimaryCtaButton(
+                    child: _PaywallContinueButton(
                       label: l10n.paywallContinue,
-                      onPressed: _onContinue,
+                      busy: _purchasing || !catalogReady,
+                      onPressed: catalogReady
+                          ? () => unawaited(_onContinue())
+                          : null,
                     ),
                   ),
                 ],
@@ -301,6 +568,60 @@ class _PaywallPageState extends ConsumerState<PaywallPage>
           ),
         ],
       ),
+    );
+  }
+}
+
+class _PaywallOfferColumn extends StatelessWidget {
+  const _PaywallOfferColumn({
+    required this.products,
+    required this.short,
+    required this.selectedProductId,
+    required this.onSelect,
+    required this.onPickDefault,
+  });
+
+  final List<CatalogProduct> products;
+  final bool short;
+  final String? selectedProductId;
+  final void Function(String id) onSelect;
+  final void Function(List<CatalogProduct> products) onPickDefault;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+    onPickDefault(products);
+    final List<CatalogProduct> plans = catalogTrainingPlans(products);
+    final List<CatalogProduct> subscriptions = catalogSubscriptions(products);
+    final bool showPlans = plans.isNotEmpty;
+    final bool showSubs = subscriptions.isNotEmpty;
+    return Column(
+      children: <Widget>[
+        const Spacer(),
+        if (showPlans) ...<Widget>[
+          _PlansHeader(onceLabel: l10n.paywallOnce),
+          const SizedBox(height: 10),
+          _PlanRow(
+            plans: plans,
+            selectedId: selectedProductId,
+            onSelect: onSelect,
+          ),
+        ],
+        if (showPlans && showSubs) ...<Widget>[
+          SizedBox(height: short ? 10 : 14),
+          _PaywallOrDivider(label: l10n.paywallOrDivider),
+        ],
+        if (showSubs) ...<Widget>[
+          SizedBox(height: short ? 10 : 14),
+          _SubscriptionHeader(label: l10n.paywallSectionSubscription),
+          const SizedBox(height: 8),
+          _SubscriptionRow(
+            subscriptions: subscriptions,
+            selectedId: selectedProductId,
+            onSelect: onSelect,
+          ),
+        ],
+      ],
     );
   }
 }
@@ -377,29 +698,59 @@ class _PlansHeader extends StatelessWidget {
             l10n.paywallSectionPlans.toUpperCase(),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: _jakarta(12, FontWeight.w600, 0.06, palette.gold),
+            style: _oswald(16, FontWeight.w700, 0.06, palette.gold, height: 1.2),
           ),
         ),
         const SizedBox(width: 8),
         DecoratedBox(
           decoration: BoxDecoration(
-            color: palette.surfaceHigh,
-            borderRadius: BorderRadius.circular(2),
+            color: palette.surfaceLow,
+            borderRadius: BorderRadius.circular(4),
             border: Border.all(color: palette.outlineVariant),
           ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
             child: Text(
               onceLabel.toUpperCase(),
-              style: _jakarta(
-                10,
-                FontWeight.w700,
-                0.08,
-                palette.onSurfaceVariant,
+              style: _jakarta(11, FontWeight.w700, 0.06, palette.onSurface),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _PaywallOrDivider extends StatelessWidget {
+  const _PaywallOrDivider({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = AppPalette.of(context);
+    final Color line = palette.outlineVariant.withValues(alpha: 0.85);
+    return Row(
+      children: <Widget>[
+        Expanded(child: Container(height: 2, color: line)),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: palette.surfaceLow,
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: palette.outlineVariant, width: 2),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+              child: Text(
+                label.toUpperCase(),
+                style: _oswald(12, FontWeight.w700, 0.12, palette.gold),
               ),
             ),
           ),
         ),
+        Expanded(child: Container(height: 2, color: line)),
       ],
     );
   }
@@ -418,11 +769,12 @@ class _SubscriptionHeader extends StatelessWidget {
         label.toUpperCase(),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: _jakarta(
-          10,
+        style: _oswald(
+          16,
           FontWeight.w700,
-          0.08,
-          AppPalette.of(context).onSurfaceVariant,
+          0.06,
+          AppPalette.of(context).onSurface,
+          height: 1.2,
         ),
       ),
     );
@@ -445,7 +797,7 @@ class _PlanRow extends StatelessWidget {
     return Row(
       children: <Widget>[
         for (var i = 0; i < plans.length; i++) ...<Widget>[
-          if (i > 0) const SizedBox(width: 8),
+          if (i > 0) const SizedBox(width: 10),
           Expanded(
             child: _PlanCard(
               product: plans[i],
@@ -483,12 +835,13 @@ class _PlanCard extends StatelessWidget {
       aspectRatio: aspectRatio,
       child: _SelectableSurface(
         selected: selected,
-        fill: selected ? palette.surface : palette.surfaceLow,
+        elevated: true,
+        fill: palette.surfaceLow,
         onTap: onTap,
         child: Padding(
           padding: EdgeInsets.symmetric(
-            horizontal: narrow ? 4 : 8,
-            vertical: short ? 8 : 10,
+            horizontal: narrow ? 6 : 12,
+            vertical: short ? 10 : 12,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -499,36 +852,39 @@ class _PlanCard extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: _oswald(
-                  narrow ? 14 : 16,
-                  FontWeight.w600,
-                  0.02,
+                  narrow ? 15 : 18,
+                  FontWeight.w700,
+                  0.04,
                   selected ? palette.gold : palette.onSurface,
                 ),
               ),
-              SizedBox(height: short ? 4 : 6),
+              SizedBox(height: short ? 6 : 8),
               Expanded(
-                child: Text(
-                  description,
-                  textAlign: TextAlign.center,
-                  maxLines: short ? 4 : 5,
-                  overflow: TextOverflow.ellipsis,
-                  style: _jakarta(
-                    narrow ? 10 : 11,
-                    FontWeight.w400,
-                    0,
-                    palette.onSurfaceVariant,
-                    height: 1.3,
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: Text(
+                    description,
+                    textAlign: TextAlign.center,
+                    maxLines: short ? 4 : 5,
+                    overflow: TextOverflow.ellipsis,
+                    style: _jakarta(
+                      narrow ? 11 : 12.5,
+                      FontWeight.w500,
+                      0,
+                      palette.onSurface.withValues(alpha: 0.88),
+                      height: 1.35,
+                    ),
                   ),
                 ),
               ),
-              SizedBox(height: short ? 4 : 6),
+              SizedBox(height: short ? 8 : 12),
               Text(
                 product.priceLabel,
                 textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: _oswald(
-                  narrow ? 20 : 24,
+                  narrow ? 22 : 26,
                   FontWeight.w700,
                   0,
                   palette.onSurface,
@@ -536,7 +892,7 @@ class _PlanCard extends StatelessWidget {
                   tabular: true,
                 ),
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: 4),
               Text(
                 detail,
                 textAlign: TextAlign.center,
@@ -544,9 +900,9 @@ class _PlanCard extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: _jakarta(
                   narrow ? 10 : 11,
-                  FontWeight.w400,
+                  FontWeight.w600,
                   0,
-                  palette.onSurfaceVariant,
+                  palette.onSurfaceVariant.withValues(alpha: 0.9),
                 ),
               ),
             ],
@@ -575,7 +931,7 @@ class _SubscriptionRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           for (var i = 0; i < subscriptions.length; i++) ...<Widget>[
-            if (i > 0) const SizedBox(width: 12),
+            if (i > 0) const SizedBox(width: 10),
             Expanded(
               child: _SubscriptionCard(
                 product: subscriptions[i],
@@ -606,30 +962,43 @@ class _SubscriptionCard extends StatelessWidget {
     final AppPalette palette = AppPalette.of(context);
     final AppLocalizations l10n = context.l10n;
     final String detail = catalogPaywallPeriodSuffix(l10n, product);
+    final List<String> titleLines = _subscriptionTitleLines(l10n, product);
+    final bool narrow = MediaQuery.sizeOf(context).width < 380;
     return _SelectableSurface(
       selected: selected,
-      fill: selected ? palette.surface : palette.canvas,
-      idleBorder: palette.outlineVariant.withValues(alpha: 0.6),
+      elevated: true,
+      fill: palette.surfaceLow,
+      idleBorder: palette.outlineVariant.withValues(alpha: 0.75),
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        padding: EdgeInsets.symmetric(
+          horizontal: narrow ? 10 : 14,
+          vertical: narrow ? 10 : 12,
+        ),
         child: Row(
           children: <Widget>[
             Expanded(
-              child: Text(
-                catalogPaywallProductTitle(l10n, product).toUpperCase(),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: _jakarta(
-                  12,
-                  FontWeight.w600,
-                  0.04,
-                  palette.onSurfaceVariant,
-                  height: 1.15,
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  for (final String line in titleLines)
+                    Text(
+                      line,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: _oswald(
+                        narrow ? 13 : 15,
+                        FontWeight.w700,
+                        0.02,
+                        palette.onSurface,
+                        height: 1.1,
+                      ),
+                    ),
+                ],
               ),
             ),
-            const SizedBox(width: 6),
+            const SizedBox(width: 8),
             Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.end,
@@ -639,9 +1008,9 @@ class _SubscriptionCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: _oswald(
-                    18,
-                    FontWeight.w600,
-                    0.02,
+                    narrow ? 18 : 22,
+                    FontWeight.w700,
+                    0,
                     palette.onSurface,
                     height: 1,
                     tabular: true,
@@ -653,10 +1022,10 @@ class _SubscriptionCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: _jakarta(
-                      10,
-                      FontWeight.w700,
-                      0.04,
-                      palette.onSurfaceVariant.withValues(alpha: 0.8),
+                      11,
+                      FontWeight.w600,
+                      0,
+                      palette.onSurfaceVariant.withValues(alpha: 0.9),
                     ),
                   ),
               ],
@@ -675,9 +1044,11 @@ class _SelectableSurface extends StatelessWidget {
     required this.onTap,
     required this.child,
     this.idleBorder,
+    this.elevated = false,
   });
 
   final bool selected;
+  final bool elevated;
   final Color fill;
   final Color? idleBorder;
   final VoidCallback onTap;
@@ -686,28 +1057,40 @@ class _SelectableSurface extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
-    final BorderRadius radius = BorderRadius.circular(8);
     return DecoratedBox(
       decoration: BoxDecoration(
-        borderRadius: radius,
-        boxShadow: selected
+        borderRadius: _paywallCardShape,
+        boxShadow: elevated
             ? <BoxShadow>[
                 BoxShadow(
-                  color: palette.amber.withValues(alpha: 0.28),
-                  blurRadius: 16,
+                  color: palette.canvas.withValues(alpha: 0.55),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
                 ),
+                if (selected)
+                  BoxShadow(
+                    color: palette.amber.withValues(alpha: 0.22),
+                    blurRadius: 16,
+                  ),
               ]
-            : null,
+            : (selected
+                  ? <BoxShadow>[
+                      BoxShadow(
+                        color: palette.amber.withValues(alpha: 0.28),
+                        blurRadius: 16,
+                      ),
+                    ]
+                  : null),
       ),
       child: Material(
         color: fill,
         shape: RoundedRectangleBorder(
-          borderRadius: radius,
+          borderRadius: _paywallCardShape,
           side: BorderSide(
             color: selected
                 ? palette.amber
-                : (idleBorder ?? palette.outlineVariant),
-            width: selected ? 2 : 1,
+                : (idleBorder ?? palette.outlineVariant.withValues(alpha: 0.75)),
+            width: 2,
           ),
         ),
         clipBehavior: Clip.antiAlias,
@@ -715,6 +1098,78 @@ class _SelectableSurface extends StatelessWidget {
       ),
     );
   }
+}
+
+class _PaywallContinueButton extends StatelessWidget {
+  const _PaywallContinueButton({
+    required this.label,
+    required this.onPressed,
+    required this.busy,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final bool busy;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = AppPalette.of(context);
+    final Color foreground = palette.brightness == Brightness.dark
+        ? palette.canvas
+        : palette.onAmber;
+    final bool enabled = !busy && onPressed != null;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: _paywallCardShape,
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: palette.amber.withValues(alpha: 0.2),
+            blurRadius: 16,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: FilledButton(
+        onPressed: enabled ? onPressed : null,
+        style: FilledButton.styleFrom(
+          backgroundColor: palette.amber,
+          foregroundColor: foreground,
+          disabledBackgroundColor: palette.surfaceBright,
+          disabledForegroundColor: palette.onSurfaceVariant,
+          minimumSize: const Size.fromHeight(52),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+          elevation: 0,
+          shape: const RoundedRectangleBorder(borderRadius: _paywallCardShape),
+          textStyle: _oswald(20, FontWeight.w700, 0.06, foreground),
+        ),
+        child: busy
+            ? SizedBox(
+                width: 22,
+                height: 22,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: foreground,
+                ),
+              )
+            : Text(label.toUpperCase()),
+      ),
+    );
+  }
+}
+
+List<String> _subscriptionTitleLines(
+  AppLocalizations l10n,
+  CatalogProduct product,
+) {
+  final String title = catalogPaywallProductTitle(l10n, product);
+  final List<String> parts = title.split(RegExp(r'\s+'));
+  if (parts.length < 2) {
+    return <String>[title.toUpperCase()];
+  }
+  return <String>[
+    parts.first.toUpperCase(),
+    parts.sublist(1).join(' ').toUpperCase(),
+  ];
 }
 
 class _FooterLinks extends StatelessWidget {

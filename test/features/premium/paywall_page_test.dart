@@ -95,19 +95,21 @@ void main() {
     _expectOnScreen(tester, 'ADVANCED');
     _expectOnScreen(tester, 'PRO');
     expect(find.text('ZAČIATOČNÍK'), findsNothing);
-    _expectOnScreen(tester, 'PREMIUM MONTHLY');
-    _expectOnScreen(tester, 'PREMIUM YEARLY');
+    _expectOnScreen(tester, 'MONTHLY');
+    _expectOnScreen(tester, 'YEARLY');
+    expect(find.text('PREMIUM'), findsNWidgets(2));
     _expectOnScreen(tester, '€7.99');
     _expectOnScreen(tester, '€39.99');
     expect(find.text('TRAINING PLANS'), findsOneWidget);
     expect(find.text('ONE-TIME'), findsOneWidget);
     expect(find.text('TOP CHOICE'), findsNothing);
     expect(find.text('SUBSCRIPTION'), findsOneWidget);
+    expect(find.text('— OR —'), findsOneWidget);
     _expectSameRow(tester, 'BEGINNER', 'ADVANCED', 'PRO');
     _expectPortraitPlanCards(tester);
-    _expectSameRow(tester, 'PREMIUM MONTHLY', 'PREMIUM YEARLY');
+    _expectSameRow(tester, 'MONTHLY', 'YEARLY');
     expect(
-      tester.getCenter(find.text('PREMIUM MONTHLY')).dy,
+      tester.getCenter(find.text('MONTHLY')).dy,
       greaterThan(tester.getCenter(find.text('BEGINNER')).dy),
     );
     _expectOnScreen(tester, 'CONTINUE');
@@ -122,7 +124,10 @@ void main() {
 
     await tester.tap(find.text('CONTINUE'));
     await tester.pump();
-    expect(find.text('In-app purchase is coming soon.'), findsOneWidget);
+    expect(
+      find.text('In-app billing is not available on this device.'),
+      findsOneWidget,
+    );
     expect(find.text('Skip'), findsNothing);
     expect(
       tester.widget<IconButton>(find.byType(IconButton)).onPressed,
@@ -261,8 +266,9 @@ void main() {
     _expectOnScreen(tester, 'BEGINNER');
     _expectOnScreen(tester, 'ADVANCED');
     _expectOnScreen(tester, 'PRO');
-    _expectOnScreen(tester, 'PREMIUM MONTHLY');
-    _expectOnScreen(tester, 'PREMIUM YEARLY');
+    _expectOnScreen(tester, 'MONTHLY');
+    _expectOnScreen(tester, 'YEARLY');
+    expect(find.text('PREMIUM'), findsNWidgets(2));
     _expectOnScreen(tester, 'ONE-TIME');
     _expectOnScreen(tester, 'CONTINUE');
     _expectOnScreen(tester, 'RESTORE PURCHASES');
@@ -297,8 +303,10 @@ void main() {
       find.textContaining('Ešte bez prvého čistého opakovania'),
       findsOneWidget,
     );
-    expect(find.text('PREMIUM MESAČNE'), findsOneWidget);
-    expect(find.text('PREMIUM ROČNE'), findsOneWidget);
+    expect(find.text('MESAČNE'), findsOneWidget);
+    expect(find.text('ROČNE'), findsOneWidget);
+    expect(find.text('PREMIUM'), findsNWidgets(2));
+    expect(find.text('— ALEBO —'), findsOneWidget);
     expect(find.text('POKRAČOVAŤ'), findsOneWidget);
     expect(find.text('OBNOVIŤ NÁKUPY'), findsOneWidget);
     expect(find.text('Obchodné podmienky'), findsOneWidget);

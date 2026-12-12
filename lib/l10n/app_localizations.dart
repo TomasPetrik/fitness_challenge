@@ -2490,6 +2490,12 @@ abstract class AppLocalizations {
   /// **'one-time'**
   String get paywallOnce;
 
+  /// No description provided for @paywallOrDivider.
+  ///
+  /// In en, this message translates to:
+  /// **'— OR —'**
+  String get paywallOrDivider;
+
   /// No description provided for @paywallTopChoice.
   ///
   /// In en, this message translates to:
@@ -2627,6 +2633,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'In-app purchase is coming soon.'**
   String get paywallPurchaseSoon;
+
+  /// No description provided for @paywallSelectProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a plan or subscription first.'**
+  String get paywallSelectProduct;
+
+  /// No description provided for @paywallStoreUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'In-app billing is not available on this device.'**
+  String get paywallStoreUnavailable;
+
+  /// No description provided for @paywallPurchaseSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase verified. Premium is unlocked.'**
+  String get paywallPurchaseSuccess;
+
+  /// No description provided for @paywallPurchaseFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase could not be completed.'**
+  String get paywallPurchaseFailed;
+
+  /// No description provided for @paywallPurchaseTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase timed out. Try again or restore purchases.'**
+  String get paywallPurchaseTimeout;
+
+  /// No description provided for @paywallRestoreSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases restored.'**
+  String get paywallRestoreSuccess;
 
   /// No description provided for @paywallSubscriptionLegal.
   ///

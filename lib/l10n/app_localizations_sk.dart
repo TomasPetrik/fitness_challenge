@@ -1354,6 +1354,9 @@ class AppLocalizationsSk extends AppLocalizations {
   String get paywallOnce => 'jednorazovo';
 
   @override
+  String get paywallOrDivider => '— ALEBO —';
+
+  @override
   String get paywallTopChoice => 'Top voľba';
 
   @override
@@ -1426,6 +1429,26 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get paywallPurchaseSoon => 'Nákup v appke čoskoro.';
+
+  @override
+  String get paywallSelectProduct => 'Najprv vyber plán alebo predplatné.';
+
+  @override
+  String get paywallStoreUnavailable =>
+      'Nákup v appke na tomto zariadení nie je dostupný.';
+
+  @override
+  String get paywallPurchaseSuccess => 'Nákup overený. Premium je odomknuté.';
+
+  @override
+  String get paywallPurchaseFailed => 'Nákup sa nepodarilo dokončiť.';
+
+  @override
+  String get paywallPurchaseTimeout =>
+      'Nákup vypršal. Skús znova alebo obnov nákupy.';
+
+  @override
+  String get paywallRestoreSuccess => 'Nákupy obnovené.';
 
   @override
   String get paywallSubscriptionLegal =>

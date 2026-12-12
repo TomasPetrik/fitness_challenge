@@ -22,8 +22,65 @@ import 'package:fitness_challenge/features/progression/presentation/pages/progre
 import 'package:fitness_challenge/features/standards/presentation/pages/standards_page.dart';
 import 'package:fitness_challenge/features/timer/presentation/pages/advanced_timer_page.dart';
 import 'package:fitness_challenge/features/training_session/presentation/pages/training_session_page.dart';
+import 'package:fitness_challenge/features/premium/pending_store_purchase.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
+bool _isPaywallLocation(String location) {
+  return location == '/paywall' || location == '/settings/paywall';
+}
+
+bool _isPaywallSignInRoute(String location) {
+  return location == '/welcome' || location.startsWith('/welcome/');
+}
+
+bool _isPaywallWebUnlockRoute(String location) {
+  return location == '/settings/unlock' || location == '/settings/code';
+}
+
+bool _isPaywallCheckout(BuildContext context, GoRouterState state) {
+  if (state.uri.queryParameters.containsKey('resumePurchase')) {
+    return true;
+  }
+  try {
+    final ProviderContainer container = ProviderScope.containerOf(
+      context,
+      listen: false,
+    );
+    if (container.read(paywallCheckoutActiveProvider)) {
+      return true;
+    }
+    return container.read(pendingStorePurchaseProvider) != null;
+  } on Object {
+    return false;
+  }
+}
+
+String? _paywallCheckoutRedirect(BuildContext context, String location) {
+  try {
+    final ProviderContainer container = ProviderScope.containerOf(
+      context,
+      listen: false,
+    );
+    if (!container.read(paywallCheckoutActiveProvider)) {
+      return null;
+    }
+    final PendingStorePurchase? pending = container
+        .read(pendingStorePurchaseProvider);
+    if (pending == null) {
+      return null;
+    }
+    if (_isPaywallLocation(location) ||
+        _isPaywallSignInRoute(location) ||
+        _isPaywallWebUnlockRoute(location)) {
+      return null;
+    }
+    return paywallResumeUri(pending);
+  } on Object {
+    return null;
+  }
+}
 
 final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>(
   debugLabel: 'root',
@@ -51,6 +108,13 @@ GoRouter createAppRouter({
         return onUpdate ? null : '/update-required';
       }
       final String location = state.matchedLocation;
+      final String? checkoutPaywall = _paywallCheckoutRedirect(context, location);
+      if (checkoutPaywall != null) {
+        return checkoutPaywall;
+      }
+      if (_isPaywallLocation(location) && _isPaywallCheckout(context, state)) {
+        return null;
+      }
       final bool emailFlow =
           location == '/welcome/email' || location == '/welcome/code';
       switch (entry()) {
@@ -132,7 +196,11 @@ GoRouter createAppRouter({
         path: '/paywall',
         builder: (BuildContext context, GoRouterState state) {
           return PaywallPage(
-            delayClose: state.uri.queryParameters['delay'] == '1',
+            delayClose:
+                state.uri.queryParameters['delay'] == '1' &&
+                !state.uri.queryParameters.containsKey('resumePurchase'),
+            resumePurchaseProductId:
+                state.uri.queryParameters['resumePurchase'],
           );
         },
       ),
@@ -326,7 +394,10 @@ GoRouter createAppRouter({
                     path: 'paywall',
                     parentNavigatorKey: rootNavigatorKey,
                     builder: (BuildContext context, GoRouterState state) {
-                      return const PaywallPage();
+                      return PaywallPage(
+                        resumePurchaseProductId:
+                            state.uri.queryParameters['resumePurchase'],
+                      );
                     },
                   ),
                   GoRoute(

@@ -4,6 +4,7 @@ import 'package:fitness_challenge/app/theme/app_theme.dart';
 import 'package:fitness_challenge/app/theme/glass_bar.dart';
 import 'package:fitness_challenge/features/account/account_providers.dart';
 import 'package:fitness_challenge/features/premium/domain/feature_policy.dart';
+import 'package:fitness_challenge/features/premium/premium_providers.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -72,6 +73,9 @@ class AppTabs extends ConsumerWidget {
                       onTap: () {
                         if ((i == historyIndex && !historyOpen) ||
                             (i == progressionIndex && !progressionOpen)) {
+                          prefetchCatalogProducts(
+                            ref.read(catalogProductsProvider.future),
+                          );
                           unawaited(context.push('/paywall'));
                           return;
                         }

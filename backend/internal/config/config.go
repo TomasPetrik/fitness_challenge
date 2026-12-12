@@ -33,6 +33,8 @@ type Config struct {
 	GoPayClientID     string
 	GoPayClientSecret string
 	GoPayGatewayURL   string
+	GooglePlayPackage string
+	GooglePlayCreds   string
 }
 
 func Load() (Config, error) {
@@ -76,6 +78,8 @@ func Load() (Config, error) {
 	cfg.GoPayClientID = os.Getenv("GOPAY_CLIENT_ID")
 	cfg.GoPayClientSecret = os.Getenv("GOPAY_CLIENT_SECRET")
 	cfg.GoPayGatewayURL = getenv("GOPAY_GATEWAY_URL", "https://gw.sandbox.gopay.com/api")
+	cfg.GooglePlayPackage = getenv("GOOGLE_PLAY_PACKAGE", "com.petrixon.fch")
+	cfg.GooglePlayCreds = os.Getenv("GOOGLE_PLAY_SERVICE_ACCOUNT_FILE")
 	return cfg, nil
 }
 

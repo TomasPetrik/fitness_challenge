@@ -125,6 +125,21 @@ class AccountApi {
     await _guard(_client.deleteSession(id));
   }
 
+  Future<void> verifyGooglePurchase({
+    required String catalogProductId,
+    required String purchaseToken,
+  }) {
+    return _guard(
+      _dio.post<Object>(
+        '/api/v1/purchases/google/verify',
+        data: <String, String>{
+          'product_id': catalogProductId,
+          'purchase_token': purchaseToken,
+        },
+      ),
+    );
+  }
+
   Future<TrainingPlanDocument> programPlan(String productId) async {
     try {
       final Response<Object?> response = await _dio.get<Object?>(

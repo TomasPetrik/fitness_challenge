@@ -120,6 +120,14 @@ class AccountController extends AsyncNotifier<AccountSession?> {
   }
 
   Future<void> verifyCode(String email, String code, String purpose) async {
+    if (purpose == 'purchase_link') {
+      final AccountSession? session = state.asData?.value;
+      final String entered = email.trim().toLowerCase();
+      final String? current = session?.email.trim().toLowerCase();
+      if (current != null && current.isNotEmpty && current != entered) {
+        await signOut();
+      }
+    }
     await ref.read(accountApiProvider).verifyCode(email, code, purpose);
     state = AsyncData<AccountSession?>(
       await ref.read(accountApiProvider).current(),

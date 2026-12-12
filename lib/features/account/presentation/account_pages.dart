@@ -5,6 +5,7 @@ import 'package:fitness_challenge/core/network/auth_failure.dart';
 import 'package:fitness_challenge/features/account/account_providers.dart';
 import 'package:fitness_challenge/features/account/domain/account_state.dart';
 import 'package:fitness_challenge/features/entry/domain/entry_gate.dart';
+import 'package:fitness_challenge/features/premium/purchase_after_sign_in.dart';
 import 'package:fitness_challenge/features/entry/entry_flow.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -47,9 +48,13 @@ class _SignInPageState extends ConsumerState<SignInPage> {
       await flow.holdForSignIn();
       await account.signIn(email, password);
       await flow.reconcile();
-      if (mounted) {
-        context.go('/');
+      if (!mounted) {
+        return;
       }
+      if (goToPaywallIfPurchasePending(context, ref)) {
+        return;
+      }
+      context.go('/');
     } on AuthFailure catch (error) {
       if (error.code == 'verification_required' && mounted) {
         _openCode('login');
@@ -443,6 +448,9 @@ class _VerificationCodePageState extends ConsumerState<VerificationCodePage> {
       await account.verifyCode(email, code, purpose);
       await flow.reconcile();
       if (!mounted) {
+        return;
+      }
+      if (goToPaywallIfPurchasePending(context, ref)) {
         return;
       }
       final EntryDestination destination = ref.read(entryDestinationProvider);
