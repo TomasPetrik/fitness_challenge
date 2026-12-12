@@ -99,11 +99,11 @@ Rozšírenie JSON (návrh):
 
 Pred paywall UI v appke alebo paralelne.
 
-- [ ] Goose migrácia: `product_kind`, store ID, `subscription_period`, `upgrade_requires_product_id`.
-- [ ] Admin: formulár produktu rozšírený o kind a store mapovanie.
-- [ ] Založiť v konzole plány, upgrady a **dve predplatné** (7,99 € mesačne, 39,99 € ročne) — `price_minor` 799 / 3999.
-- [ ] `catalog.Service.Active` / verejné API filtruje a vracia polia potrebné pre app (kind, store ids, upgrade podmienka).
-- [ ] Dokumentovať v konzole, ktoré ID sú ktoré plány (bez hardcodu v Flutteri).
+- [x] Goose migrácia: `product_kind`, store ID, `subscription_period`, `upgrade_requires_product_id` (`0033_product_kind_store.sql`).
+- [x] Admin: formulár produktu rozšírený o kind a store mapovanie (načítanie SKU z obchodov — neskôr).
+- [x] Seed **dve predplatné** (7,99 € / 39,99 €) v migrácii; plány ostávajú existujúce riadky `plan`.
+- [x] `catalog.Service.Active` vracia `product_kind`, store IDs, `upgrade_requires_product_id`.
+- [x] Web checkout a GoPay odmietajú `subscription`; web katalóg filtruje predplatné.
 
 **Hotovo keď:** jeden katalóg v DB obslúži web GoPay aj JSON pre appku; predplatné sú riadky v `products`.
 

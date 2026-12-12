@@ -406,7 +406,9 @@ fetch("/api/v1/products")
     return response.json();
   })
   .then(function (body) {
-    const list = body.products || [];
+    const list = (body.products || []).filter(function (p) {
+      return p.product_kind !== "subscription";
+    });
     if (!list.length) {
       plansStatus.textContent = "Zverejnený tréningový plán zatiaľ nie je.";
       return;

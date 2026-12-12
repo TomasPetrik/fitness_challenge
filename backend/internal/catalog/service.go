@@ -35,6 +35,11 @@ type Product struct {
 	Featured        bool
 	Active          bool
 	SortOrder       int
+	Kind                  string
+	SubscriptionPeriod    string
+	UpgradeRequiresID     string
+	AppleProductID        string
+	GoogleProductID       string
 }
 
 type PublicProduct struct {
@@ -52,13 +57,20 @@ type PublicProduct struct {
 	Footnote        string   `json:"footnote,omitempty"`
 	Featured        bool     `json:"featured"`
 	IncludesPremium bool     `json:"includes_premium"`
+	ProductKind             string `json:"product_kind"`
+	SubscriptionPeriod      string `json:"subscription_period,omitempty"`
+	UpgradeRequiresProductID string `json:"upgrade_requires_product_id,omitempty"`
+	AppleProductID          string `json:"apple_product_id,omitempty"`
+	GoogleProductID         string `json:"google_product_id,omitempty"`
 }
 
 const productColumns = `id, name, COALESCE(description, ''), COALESCE(card_label, ''), COALESCE(subtitle, ''),
 	COALESCE(point_1, ''), COALESCE(point_2, ''), COALESCE(point_3, ''),
 	COALESCE(price_suffix, ''), COALESCE(button_label, ''), COALESCE(footnote, ''),
 	COALESCE(plan_slug, ''), COALESCE(plan_html, ''),
-	price_minor, currency, COALESCE(pdf_path, ''), includes_premium, is_featured, is_active, sort_order`
+	price_minor, currency, COALESCE(pdf_path, ''), includes_premium, is_featured, is_active, sort_order,
+	product_kind, COALESCE(subscription_period, ''), COALESCE(upgrade_requires_product_id, ''),
+	COALESCE(apple_product_id, ''), COALESCE(google_product_id, '')`
 
 type Service struct {
 	DB      *sql.DB
@@ -71,7 +83,9 @@ func (s *Service) Active(ctx context.Context) ([]PublicProduct, error) {
 		SELECT id, name, COALESCE(description, ''), COALESCE(card_label, ''), COALESCE(subtitle, ''),
 			COALESCE(point_1, ''), COALESCE(point_2, ''), COALESCE(point_3, ''),
 			COALESCE(price_suffix, ''), COALESCE(button_label, ''), COALESCE(footnote, ''),
-			price_minor, currency, includes_premium, is_featured
+			price_minor, currency, includes_premium, is_featured,
+			product_kind, COALESCE(subscription_period, ''), COALESCE(upgrade_requires_product_id, ''),
+			COALESCE(apple_product_id, ''), COALESCE(google_product_id, '')
 		FROM products WHERE is_active = 1 ORDER BY sort_order, name`)
 	if err != nil {
 		return nil, err
@@ -86,6 +100,8 @@ func (s *Service) Active(ctx context.Context) ([]PublicProduct, error) {
 			&item.ID, &item.Name, &item.Description, &item.Label, &item.Subtitle,
 			&point1, &point2, &point3, &item.PriceSuffix, &item.ButtonLabel, &item.Footnote,
 			&item.PriceMinor, &item.Currency, &premium, &featured,
+			&item.ProductKind, &item.SubscriptionPeriod, &item.UpgradeRequiresProductID,
+			&item.AppleProductID, &item.GoogleProductID,
 		); err != nil {
 			return nil, err
 		}
@@ -142,11 +158,21 @@ type SaveInput struct {
 	Featured        bool
 	Active          bool
 	SortOrder       int
+	Kind                  string
+	SubscriptionPeriod    string
+	UpgradeRequiresID     string
+	AppleProductID        string
+	GoogleProductID       string
 	AdminID         string
 	IP              string
 }
 
 func (s *Service) Create(ctx context.Context, in SaveInput) (string, error) {
+	var err error
+	in, err = prepareSave(in)
+	if err != nil {
+		return "", err
+	}
 	planHTML, err := s.preparePlanHTML(in.PlanHTML)
 	if err != nil {
 		return "", err
@@ -161,14 +187,19 @@ func (s *Service) Create(ctx context.Context, in SaveInput) (string, error) {
 			id, name, description, card_label, subtitle, point_1, point_2, point_3,
 			price_suffix, button_label, footnote, plan_slug, plan_html,
 			price_minor, currency, includes_premium,
-			is_featured, is_active, sort_order
+			is_featured, is_active, sort_order,
+			product_kind, subscription_period, upgrade_requires_product_id,
+			apple_product_id, google_product_id
 		) VALUES (?, ?, NULLIF(?, ''), NULLIF(?, ''), NULLIF(?, ''), NULLIF(?, ''), NULLIF(?, ''), NULLIF(?, ''),
 			NULLIF(?, ''), NULLIF(?, ''), NULLIF(?, ''), NULLIF(?, ''), NULLIF(?, ''),
-			?, 'EUR', ?, ?, ?, ?)`,
+			?, 'EUR', ?, ?, ?, ?,
+			?, NULLIF(?, ''), NULLIF(?, ''), NULLIF(?, ''), NULLIF(?, ''))`,
 		id, strings.TrimSpace(in.Name), strings.TrimSpace(in.Description), in.CardLabel, in.Subtitle,
 		in.Point1, in.Point2, in.Point3, in.PriceSuffix, in.ButtonLabel, in.Footnote,
 		nullIfEmpty(in.PlanSlug), nullPlanHTML(in.PlanHTML),
-		in.PriceMinor, boolInt(in.IncludesPremium), boolInt(in.Featured), boolInt(in.Active), in.SortOrder)
+		in.PriceMinor, boolInt(in.IncludesPremium), boolInt(in.Featured), boolInt(in.Active), in.SortOrder,
+		in.Kind, in.SubscriptionPeriod, nullIfEmpty(in.UpgradeRequiresID),
+		nullIfEmpty(in.AppleProductID), nullIfEmpty(in.GoogleProductID))
 	if err != nil {
 		return "", err
 	}
@@ -182,6 +213,11 @@ func (s *Service) Create(ctx context.Context, in SaveInput) (string, error) {
 }
 
 func (s *Service) Update(ctx context.Context, id string, in SaveInput) error {
+	var err error
+	in, err = prepareSave(in)
+	if err != nil {
+		return err
+	}
 	planHTML, err := s.preparePlanHTML(in.PlanHTML)
 	if err != nil {
 		return err
@@ -200,12 +236,16 @@ func (s *Service) Update(ctx context.Context, id string, in SaveInput) error {
 			point_1 = NULLIF(?, ''), point_2 = NULLIF(?, ''), point_3 = NULLIF(?, ''),
 			price_suffix = NULLIF(?, ''), button_label = NULLIF(?, ''), footnote = NULLIF(?, ''),
 			plan_slug = NULLIF(?, ''), plan_html = NULLIF(?, ''),
-			price_minor = ?, includes_premium = ?, is_featured = ?, is_active = ?, sort_order = ?
+			price_minor = ?, includes_premium = ?, is_featured = ?, is_active = ?, sort_order = ?,
+			product_kind = ?, subscription_period = NULLIF(?, ''), upgrade_requires_product_id = NULLIF(?, ''),
+			apple_product_id = NULLIF(?, ''), google_product_id = NULLIF(?, '')
 		WHERE id = ?`,
 		strings.TrimSpace(in.Name), strings.TrimSpace(in.Description), in.CardLabel, in.Subtitle,
 		in.Point1, in.Point2, in.Point3, in.PriceSuffix, in.ButtonLabel, in.Footnote,
 		nullIfEmpty(in.PlanSlug), nullPlanHTML(in.PlanHTML),
-		in.PriceMinor, boolInt(in.IncludesPremium), boolInt(in.Featured), boolInt(in.Active), in.SortOrder, id)
+		in.PriceMinor, boolInt(in.IncludesPremium), boolInt(in.Featured), boolInt(in.Active), in.SortOrder,
+		in.Kind, in.SubscriptionPeriod, nullIfEmpty(in.UpgradeRequiresID),
+		nullIfEmpty(in.AppleProductID), nullIfEmpty(in.GoogleProductID), id)
 	if err != nil {
 		return err
 	}
@@ -340,6 +380,8 @@ func scanProduct(row scanner) (Product, error) {
 		&item.Point1, &item.Point2, &item.Point3, &item.PriceSuffix, &item.ButtonLabel, &item.Footnote,
 		&item.PlanSlug, &item.PlanHTML,
 		&item.PriceMinor, &item.Currency, &item.PDFPath, &premium, &featured, &active, &item.SortOrder,
+		&item.Kind, &item.SubscriptionPeriod, &item.UpgradeRequiresID,
+		&item.AppleProductID, &item.GoogleProductID,
 	)
 	item.IncludesPremium = premium == 1
 	item.Featured = featured == 1
@@ -376,4 +418,27 @@ func nullPlanHTML(value string) any {
 		return nil
 	}
 	return value
+}
+
+func prepareSave(in SaveInput) (SaveInput, error) {
+	kind, err := NormalizeKind(in.Kind)
+	if err != nil {
+		return SaveInput{}, err
+	}
+	period, err := NormalizeSubscriptionPeriod(in.SubscriptionPeriod)
+	if err != nil {
+		return SaveInput{}, err
+	}
+	in.Kind = kind
+	in.SubscriptionPeriod = period
+	in.UpgradeRequiresID = strings.TrimSpace(in.UpgradeRequiresID)
+	in.AppleProductID = strings.TrimSpace(in.AppleProductID)
+	in.GoogleProductID = strings.TrimSpace(in.GoogleProductID)
+	if err := ValidateProductRules(kind, period, in.UpgradeRequiresID); err != nil {
+		return SaveInput{}, err
+	}
+	if in.Kind == KindSubscription {
+		in.IncludesPremium = true
+	}
+	return in, nil
 }

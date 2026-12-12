@@ -17,8 +17,8 @@
 </style>
 <div class="split">
   <aside class="column">
-    <h1>Training plans</h1>
-    <p class="page-intro">These published plans are the cards on the website. A hidden plan stays off the page and cannot be bought.</p>
+    <h1>Products</h1>
+    <p class="page-intro">Plans and upgrades appear on the website (GoPay). Subscriptions are app-only. Map Apple and Google product IDs here; prices in the app will come from the stores once IAP is live.</p>
     <div class="stack tight">
       <a class="record{{if not .Selected}} active{{end}}" href="/admin/products">
         <div class="name">New training plan</div>
@@ -27,7 +27,7 @@
       <a class="record{{if and $.Selected (eq $.Selected.ID .ID)}} active{{end}}" href="/admin/products/{{.ID}}">
         <div class="eyebrow">{{if .Active}}Published{{else}}Hidden{{end}}</div>
         <div class="name">{{.Name}}</div>
-        <div class="meta">{{.Currency}} {{.PriceLabel}}{{if .PDFPath}} · PDF{{end}}{{if .PlanSlug}} · page{{end}}</div>
+        <div class="meta">{{.Kind}}{{if .SubscriptionPeriod}} · {{.SubscriptionPeriod}}{{end}} · {{.Currency}} {{.PriceLabel}}{{if .PDFPath}} · PDF{{end}}{{if .PlanSlug}} · page{{end}}</div>
       </a>
       {{else}}
       <div class="card"><div class="empty-detail"><strong>No training plans yet</strong><span>Create one to set its price.</span></div></div>
@@ -92,7 +92,39 @@
         <label>Order on the page
           <input name="sort_order" inputmode="numeric" value="{{.Selected.SortOrder}}">
         </label>
-        <p class="card-lead">These fields are the card on the website. A paid plan still includes Premium in the app, with no end date.</p>
+        <hr style="margin:1.25rem 0;border:0;border-top:1px solid var(--outline-variant)">
+        <h3 style="margin:0 0 .5rem;font-family:var(--font-display);text-transform:uppercase">Type &amp; stores</h3>
+        <label>Product kind
+          <select name="product_kind" id="product-kind">
+            <option value="plan" {{if eq .Selected.Kind "plan"}}selected{{end}}>Training plan</option>
+            <option value="upgrade" {{if eq .Selected.Kind "upgrade"}}selected{{end}}>Upgrade</option>
+            <option value="subscription" {{if eq .Selected.Kind "subscription"}}selected{{end}}>Subscription (app only)</option>
+          </select>
+        </label>
+        <label id="field-subscription-period">Billing period
+          <select name="subscription_period">
+            <option value="" {{if not .Selected.SubscriptionPeriod}}selected{{end}}>—</option>
+            <option value="month" {{if eq .Selected.SubscriptionPeriod "month"}}selected{{end}}>Monthly</option>
+            <option value="year" {{if eq .Selected.SubscriptionPeriod "year"}}selected{{end}}>Yearly</option>
+          </select>
+        </label>
+        <label id="field-upgrade-requires">Upgrade requires plan
+          <select name="upgrade_requires_product_id">
+            <option value="">—</option>
+            {{range .PlanChoices}}
+            <option value="{{.ID}}" {{if eq $.Selected.UpgradeRequiresID .ID}}selected{{end}}>{{.Name}}</option>
+            {{end}}
+          </select>
+        </label>
+        <label>Apple product ID
+          <input name="apple_product_id" maxlength="128" placeholder="com.petrixon.fch.premium.month" value="{{.Selected.AppleProductID}}">
+        </label>
+        <label>Google Play product ID
+          <input name="google_product_id" maxlength="128" placeholder="premium_monthly" value="{{.Selected.GoogleProductID}}">
+        </label>
+        <p class="card-lead">Loading SKUs from App Store Connect and Play Console will be added in a later release. Enter IDs manually after you create products in each store.</p>
+        <p class="card-lead">Website cards use plan and upgrade rows only. Subscriptions use mock prices in the app until store prices replace them.</p>
+        <label class="check"><input type="checkbox" name="includes_premium" value="1" {{if .Selected.IncludesPremium}}checked{{end}}> Purchase includes Premium in the app</label>
         <label class="check"><input type="checkbox" name="is_featured" value="1" {{if .Selected.Featured}}checked{{end}}> Highlight this card</label>
         <label class="check"><input type="checkbox" name="is_active" value="1" {{if .Selected.Active}}checked{{end}}> Published</label>
         <label>PDF plan
@@ -152,7 +184,38 @@
         <label>Order on the page
           <input name="sort_order" inputmode="numeric" value="">
         </label>
-        <p class="card-lead">These fields are the card on the website. A paid plan still includes Premium in the app, with no end date.</p>
+        <hr style="margin:1.25rem 0;border:0;border-top:1px solid var(--outline-variant)">
+        <h3 style="margin:0 0 .5rem;font-family:var(--font-display);text-transform:uppercase">Type &amp; stores</h3>
+        <label>Product kind
+          <select name="product_kind" id="product-kind">
+            <option value="plan" selected>Training plan</option>
+            <option value="upgrade">Upgrade</option>
+            <option value="subscription">Subscription (app only)</option>
+          </select>
+        </label>
+        <label id="field-subscription-period">Billing period
+          <select name="subscription_period">
+            <option value="" selected>—</option>
+            <option value="month">Monthly</option>
+            <option value="year">Yearly</option>
+          </select>
+        </label>
+        <label id="field-upgrade-requires">Upgrade requires plan
+          <select name="upgrade_requires_product_id">
+            <option value="">—</option>
+            {{range .PlanChoices}}
+            <option value="{{.ID}}">{{.Name}}</option>
+            {{end}}
+          </select>
+        </label>
+        <label>Apple product ID
+          <input name="apple_product_id" maxlength="128" placeholder="com.petrixon.fch.premium.month" value="">
+        </label>
+        <label>Google Play product ID
+          <input name="google_product_id" maxlength="128" placeholder="premium_monthly" value="">
+        </label>
+        <p class="card-lead">Plans and upgrades can be sold on the web. Subscriptions are purchased in the app.</p>
+        <label class="check"><input type="checkbox" name="includes_premium" value="1" checked> Purchase includes Premium in the app</label>
         <label class="check"><input type="checkbox" name="is_featured" value="1"> Highlight this card</label>
         <label class="check"><input type="checkbox" name="is_active" value="1"> Published</label>
         <label>PDF plan
@@ -172,4 +235,19 @@
     </div>
   </section>
 </div>
+<script>
+(function () {
+  var kind = document.getElementById("product-kind");
+  if (!kind) return;
+  var period = document.getElementById("field-subscription-period");
+  var upgrade = document.getElementById("field-upgrade-requires");
+  function sync() {
+    var v = kind.value;
+    period.style.display = v === "subscription" ? "" : "none";
+    upgrade.style.display = v === "upgrade" ? "" : "none";
+  }
+  kind.addEventListener("change", sync);
+  sync();
+})();
+</script>
 {{template "footer" .}}

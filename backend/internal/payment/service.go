@@ -77,10 +77,11 @@ func (s *Service) Create(ctx context.Context, productID, email, returnURL string
 	var amount int
 	var currency string
 	var active int
+	var kind string
 	err = s.DB.QueryRowContext(ctx, `
-		SELECT name, price_minor, currency, is_active FROM products WHERE id = ?`, productID).
-		Scan(&name, &amount, &currency, &active)
-	if errors.Is(err, sql.ErrNoRows) || active != 1 {
+		SELECT name, price_minor, currency, is_active, product_kind FROM products WHERE id = ?`, productID).
+		Scan(&name, &amount, &currency, &active, &kind)
+	if errors.Is(err, sql.ErrNoRows) || active != 1 || !catalog.WebCheckoutAllowed(kind) {
 		return Created{}, errors.New("product unavailable")
 	}
 	if err != nil {

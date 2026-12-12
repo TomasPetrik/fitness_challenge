@@ -2,7 +2,6 @@ package admin
 
 import (
 	"bytes"
-	"errors"
 	"io"
 	"net/http"
 	"strconv"
@@ -48,11 +47,7 @@ func (h *Handler) ProductCreate(w http.ResponseWriter, r *http.Request) {
 	}
 	id, err := h.Catalog.Create(r.Context(), in)
 	if err != nil {
-		if errors.Is(err, catalog.ErrPlanSlug) || errors.Is(err, catalog.ErrPlanHTMLSize) {
-			http.Error(w, err.Error(), http.StatusBadRequest)
-			return
-		}
-		http.Error(w, "could not create product", http.StatusBadRequest)
+		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 	if file != nil {
@@ -71,11 +66,7 @@ func (h *Handler) ProductUpdate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := h.Catalog.Update(r.Context(), id, in); err != nil {
-		if errors.Is(err, catalog.ErrPlanSlug) || errors.Is(err, catalog.ErrPlanHTMLSize) {
-			http.Error(w, err.Error(), http.StatusBadRequest)
-			return
-		}
-		http.Error(w, "could not save product", http.StatusBadRequest)
+		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 	if file != nil {
@@ -167,6 +158,21 @@ func (h *Handler) productForm(w http.ResponseWriter, r *http.Request) (catalog.S
 		http.Error(w, "plan html", http.StatusBadRequest)
 		return catalog.SaveInput{}, nil, false
 	}
+	kind := strings.TrimSpace(r.FormValue("product_kind"))
+	period := strings.TrimSpace(r.FormValue("subscription_period"))
+	upgradeRequires := strings.TrimSpace(r.FormValue("upgrade_requires_product_id"))
+	appleID, ok := formText(w, r.FormValue("apple_product_id"), "apple product id", 128)
+	if !ok {
+		return catalog.SaveInput{}, nil, false
+	}
+	googleID, ok := formText(w, r.FormValue("google_product_id"), "google product id", 128)
+	if !ok {
+		return catalog.SaveInput{}, nil, false
+	}
+	includesPremium := r.FormValue("includes_premium") == "1"
+	if kind == catalog.KindSubscription {
+		includesPremium = true
+	}
 	return catalog.SaveInput{
 		Name:            name,
 		Description:     r.FormValue("description"),
@@ -181,10 +187,15 @@ func (h *Handler) productForm(w http.ResponseWriter, r *http.Request) (catalog.S
 		PlanSlug:        planSlug,
 		PlanHTML:        planHTML,
 		PriceMinor:      price,
-		IncludesPremium: true,
+		IncludesPremium: includesPremium,
 		Featured:        r.FormValue("is_featured") == "1",
 		Active:          r.FormValue("is_active") == "1",
 		SortOrder:       sortOrder,
+		Kind:            kind,
+		SubscriptionPeriod:    period,
+		UpgradeRequiresID:     upgradeRequires,
+		AppleProductID:        appleID,
+		GoogleProductID:       googleID,
 		AdminID:         adminIDFrom(r),
 		IP:              httpapi.ClientIP(r),
 	}, pdf, true
@@ -222,8 +233,15 @@ func (h *Handler) renderProducts(w http.ResponseWriter, r *http.Request, id stri
 		}
 		previewHTML = rendered
 	}
+	planChoices := make([]productRow, 0, len(rows))
+	for _, row := range rows {
+		if row.Kind == catalog.KindPlan {
+			planChoices = append(planChoices, row)
+		}
+	}
 	_ = h.Tmpl.ExecuteTemplate(w, "products.html", map[string]any{
 		"Products":    rows,
+		"PlanChoices": planChoices,
 		"Selected":    selected,
 		"CSRF":        csrfFrom(r),
 		"Price":       priceOf(selected),
