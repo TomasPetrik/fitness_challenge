@@ -2508,6 +2508,66 @@ abstract class AppLocalizations {
   /// **'Close'**
   String get paywallClose;
 
+  /// No description provided for @paywallBenefitLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Training library with your own parameters'**
+  String get paywallBenefitLibrary;
+
+  /// No description provided for @paywallSectionPlans.
+  ///
+  /// In en, this message translates to:
+  /// **'Training plans'**
+  String get paywallSectionPlans;
+
+  /// No description provided for @paywallSectionUpgrades.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrades'**
+  String get paywallSectionUpgrades;
+
+  /// No description provided for @paywallSectionSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription'**
+  String get paywallSectionSubscription;
+
+  /// No description provided for @paywallWebPurchaseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Already purchased on the web?'**
+  String get paywallWebPurchaseTitle;
+
+  /// No description provided for @paywallRestorePurchases.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore purchases'**
+  String get paywallRestorePurchases;
+
+  /// No description provided for @paywallRestorePurchasesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Restores App Store and Google Play purchases once in-app billing is connected.'**
+  String get paywallRestorePurchasesHint;
+
+  /// No description provided for @paywallPurchaseSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'In-app purchase is coming soon.'**
+  String get paywallPurchaseSoon;
+
+  /// No description provided for @paywallSubscriptionLegal.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscriptions renew automatically. Cancel anytime in your App Store or Google Play account settings.'**
+  String get paywallSubscriptionLegal;
+
+  /// No description provided for @paywallCatalogRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load offers. Tap to retry.'**
+  String get paywallCatalogRetry;
+
   /// No description provided for @accountSection.
   ///
   /// In en, this message translates to:

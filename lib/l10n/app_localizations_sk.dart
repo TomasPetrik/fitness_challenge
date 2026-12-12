@@ -1363,6 +1363,40 @@ class AppLocalizationsSk extends AppLocalizations {
   String get paywallClose => 'Zavrieť';
 
   @override
+  String get paywallBenefitLibrary =>
+      'Knižnica tréningov s vlastnými parametrami';
+
+  @override
+  String get paywallSectionPlans => 'Tréningové plány';
+
+  @override
+  String get paywallSectionUpgrades => 'Upgrady';
+
+  @override
+  String get paywallSectionSubscription => 'Predplatné';
+
+  @override
+  String get paywallWebPurchaseTitle => 'Už máš nákup z webu?';
+
+  @override
+  String get paywallRestorePurchases => 'Obnoviť nákupy';
+
+  @override
+  String get paywallRestorePurchasesHint =>
+      'Obnoví nákupy z App Store a Google Play po pripojení platieb v appke.';
+
+  @override
+  String get paywallPurchaseSoon => 'Nákup v appke čoskoro.';
+
+  @override
+  String get paywallSubscriptionLegal =>
+      'Predplatné sa automaticky obnovuje. Zrušiť môžeš v nastaveniach účtu v App Store alebo Google Play.';
+
+  @override
+  String get paywallCatalogRetry =>
+      'Ponuku sa nepodarilo načítať. Klepni pre opakovanie.';
+
+  @override
   String get accountSection => 'Účet';
 
   @override

@@ -2,29 +2,34 @@ import 'dart:async';
 
 import 'package:fitness_challenge/app/theme/app_theme.dart';
 import 'package:fitness_challenge/app/widgets/primary_cta_button.dart';
+import 'package:fitness_challenge/features/account/account_providers.dart';
+import 'package:fitness_challenge/features/account/domain/account_state.dart';
+import 'package:fitness_challenge/features/premium/domain/catalog_product.dart';
+import 'package:fitness_challenge/features/premium/premium_providers.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
-/// Which price is highlighted. Selection stays on this screen.
-enum PaywallPlan { monthly, yearly, lifetime }
+const _privacyPolicyUrl = 'https://fitness.petrixon.com/privacy.html';
+const _termsOfUseUrl = 'https://fitness.petrixon.com/terms.html';
 
-/// Premium offer. It does not buy anything and it does not lock features.
-class PaywallPage extends StatefulWidget {
+/// Premium / paywall. Purchases are wired in a later phase; catalog comes from the API.
+class PaywallPage extends ConsumerStatefulWidget {
   const PaywallPage({super.key, this.delayClose = false});
 
-  /// Locks close and skip for five seconds. Only the offer at app start sets this.
   final bool delayClose;
 
   @override
-  State<PaywallPage> createState() => _PaywallPageState();
+  ConsumerState<PaywallPage> createState() => _PaywallPageState();
 }
 
-class _PaywallPageState extends State<PaywallPage>
+class _PaywallPageState extends ConsumerState<PaywallPage>
     with SingleTickerProviderStateMixin {
   static const Duration _closeDelay = Duration(seconds: 5);
 
-  PaywallPlan _plan = PaywallPlan.yearly;
+  String? _selectedProductId;
   late final AnimationController _closeGate;
   Timer? _closeTimer;
   var _canClose = false;
@@ -57,6 +62,45 @@ class _PaywallPageState extends State<PaywallPage>
     unawaited(Navigator.of(context).maybePop());
   }
 
+  void _pickDefault(List<CatalogProduct> products) {
+    if (_selectedProductId != null) {
+      return;
+    }
+    final Iterable<CatalogProduct> subs = products.where(
+      (CatalogProduct p) =>
+          p.productKind == CatalogProduct.kindSubscription &&
+          p.subscriptionPeriod == 'year',
+    );
+    final CatalogProduct? year = subs.isEmpty ? null : subs.first;
+    if (year != null) {
+      _selectedProductId = year.id;
+      return;
+    }
+    final Iterable<CatalogProduct> anySub = products.where(
+      (CatalogProduct p) => p.productKind == CatalogProduct.kindSubscription,
+    );
+    if (anySub.isNotEmpty) {
+      _selectedProductId = anySub.first.id;
+    }
+  }
+
+  Future<void> _openLegal(String url) async {
+    final Uri? uri = Uri.tryParse(url);
+    final bool opened =
+        uri != null && await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!opened && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.couldNotOpen(url))),
+      );
+    }
+  }
+
+  void _onContinue() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(context.l10n.paywallPurchaseSoon)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
@@ -64,6 +108,11 @@ class _PaywallPageState extends State<PaywallPage>
     final bool short = MediaQuery.sizeOf(context).height <= 700;
     final double benefitGap = short ? 6 : 10;
     final double cardPad = short ? 10 : 14;
+    final AsyncValue<List<CatalogProduct>> catalog = ref.watch(
+      catalogProductsProvider,
+    );
+    final Set<String> owned = _ownedProgramIds(ref);
+
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -98,41 +147,122 @@ class _PaywallPageState extends State<PaywallPage>
               ),
             ),
             Expanded(
-              child: ListView(
-                padding: EdgeInsets.fromLTRB(16, short ? 4 : 12, 16, 8),
-                children: <Widget>[
-                  _Benefit(l10n.paywallBenefitAds, gap: benefitGap),
-                  _Benefit(l10n.paywallBenefitHistory, gap: benefitGap),
-                  _Benefit(l10n.paywallBenefitStats, gap: benefitGap),
-                  _Benefit(l10n.paywallBenefitTypes, gap: benefitGap),
-                  SizedBox(height: short ? 8 : 12),
-                  _PlanCard(
-                    title: l10n.paywallMonthly,
-                    price: l10n.paywallPriceMonthly,
-                    period: l10n.paywallPerMonth,
-                    vertical: cardPad,
-                    selected: _plan == PaywallPlan.monthly,
-                    onTap: () => setState(() => _plan = PaywallPlan.monthly),
+              child: catalog.when(
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (_, __) => Center(
+                  child: TextButton(
+                    onPressed: () => ref.invalidate(catalogProductsProvider),
+                    child: Text(l10n.paywallCatalogRetry),
                   ),
-                  const SizedBox(height: 8),
-                  _PlanCard(
-                    title: l10n.paywallYearly,
-                    price: l10n.paywallPriceYearly,
-                    period: l10n.paywallPerYear,
-                    vertical: cardPad,
-                    selected: _plan == PaywallPlan.yearly,
-                    onTap: () => setState(() => _plan = PaywallPlan.yearly),
-                  ),
-                  const SizedBox(height: 8),
-                  _PlanCard(
-                    title: l10n.paywallLifetime,
-                    price: l10n.paywallPriceLifetime,
-                    period: l10n.paywallOnce,
-                    vertical: cardPad,
-                    selected: _plan == PaywallPlan.lifetime,
-                    onTap: () => setState(() => _plan = PaywallPlan.lifetime),
-                  ),
-                ],
+                ),
+                data: (List<CatalogProduct> products) {
+                  _pickDefault(products);
+                  final List<CatalogProduct> plans = _plans(products, owned);
+                  final List<CatalogProduct> upgrades = _upgrades(products, owned);
+                  final List<CatalogProduct> subs = _subscriptions(products);
+                  return ListView(
+                    padding: EdgeInsets.fromLTRB(16, short ? 4 : 12, 16, 8),
+                    children: <Widget>[
+                      _Benefit(l10n.paywallBenefitHistory, gap: benefitGap),
+                      _Benefit(l10n.paywallBenefitStats, gap: benefitGap),
+                      _Benefit(l10n.paywallBenefitTypes, gap: benefitGap),
+                      _Benefit(l10n.paywallBenefitLibrary, gap: benefitGap),
+                      if (plans.isNotEmpty) ...<Widget>[
+                        SizedBox(height: short ? 10 : 14),
+                        _SectionTitle(l10n.paywallSectionPlans),
+                        const SizedBox(height: 8),
+                        for (final CatalogProduct item in plans)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: _ProductCard(
+                              product: item,
+                              vertical: cardPad,
+                              selected: _selectedProductId == item.id,
+                              onTap: () =>
+                                  setState(() => _selectedProductId = item.id),
+                            ),
+                          ),
+                      ],
+                      if (upgrades.isNotEmpty) ...<Widget>[
+                        SizedBox(height: short ? 6 : 10),
+                        _SectionTitle(l10n.paywallSectionUpgrades),
+                        const SizedBox(height: 8),
+                        for (final CatalogProduct item in upgrades)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: _ProductCard(
+                              product: item,
+                              vertical: cardPad,
+                              selected: _selectedProductId == item.id,
+                              onTap: () =>
+                                  setState(() => _selectedProductId = item.id),
+                            ),
+                          ),
+                      ],
+                      if (subs.isNotEmpty) ...<Widget>[
+                        SizedBox(height: short ? 6 : 10),
+                        _SectionTitle(l10n.paywallSectionSubscription),
+                        const SizedBox(height: 4),
+                        Text(
+                          l10n.paywallSubscriptionLegal,
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: palette.onSurfaceVariant,
+                            height: 1.35,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        for (final CatalogProduct item in subs)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: _ProductCard(
+                              product: item,
+                              vertical: cardPad,
+                              selected: _selectedProductId == item.id,
+                              onTap: () =>
+                                  setState(() => _selectedProductId = item.id),
+                            ),
+                          ),
+                      ],
+                      const SizedBox(height: 12),
+                      _WebUnlockCard(
+                        onUnlock: () => context.push('/settings/unlock'),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        l10n.paywallRestorePurchasesHint,
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: palette.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      TextButton(
+                        onPressed: _onContinue,
+                        child: Text(l10n.paywallRestorePurchases.toUpperCase()),
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: <Widget>[
+                          TextButton(
+                            onPressed: () => unawaited(_openLegal(_termsOfUseUrl)),
+                            child: Text(l10n.termsOfUse),
+                          ),
+                          Text(
+                            '·',
+                            style: TextStyle(color: palette.onSurfaceVariant),
+                          ),
+                          TextButton(
+                            onPressed: () =>
+                                unawaited(_openLegal(_privacyPolicyUrl)),
+                            child: Text(l10n.privacyPolicy),
+                          ),
+                        ],
+                      ),
+                    ],
+                  );
+                },
               ),
             ),
             AnimatedBuilder(
@@ -144,23 +274,6 @@ class _PaywallPageState extends State<PaywallPage>
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
                       child!,
-                      const SizedBox(height: 16),
-                      TextButton(
-                        style: TextButton.styleFrom(
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          visualDensity: VisualDensity.compact,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 8,
-                          ),
-                          minimumSize: Size.zero,
-                        ),
-                        onPressed: () => context.push('/settings/unlock'),
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(l10n.unlockPurchase.toUpperCase()),
-                        ),
-                      ),
                       const SizedBox(height: 12),
                       _SkipLabel(enabled: _canClose, onPressed: _close),
                     ],
@@ -169,8 +282,113 @@ class _PaywallPageState extends State<PaywallPage>
               },
               child: PrimaryCtaButton(
                 label: l10n.paywallContinue,
-                onPressed: () {},
+                onPressed: _onContinue,
               ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+Set<String> _ownedProgramIds(WidgetRef ref) {
+  final AccountSession? session = ref
+      .watch(accountControllerProvider)
+      .asData
+      ?.value;
+  if (session == null) {
+    return <String>{};
+  }
+  return session.programs.map((PurchasedProgram p) => p.id).toSet();
+}
+
+List<CatalogProduct> _plans(List<CatalogProduct> all, Set<String> owned) {
+  return all
+      .where(
+        (CatalogProduct p) =>
+            p.productKind == CatalogProduct.kindPlan && !owned.contains(p.id),
+      )
+      .toList();
+}
+
+List<CatalogProduct> _upgrades(List<CatalogProduct> all, Set<String> owned) {
+  return all
+      .where(
+        (CatalogProduct p) =>
+            p.productKind == CatalogProduct.kindUpgrade &&
+            p.upgradeRequiresProductId != null &&
+            owned.contains(p.upgradeRequiresProductId),
+      )
+      .toList();
+}
+
+List<CatalogProduct> _subscriptions(List<CatalogProduct> all) {
+  return all
+      .where((CatalogProduct p) => p.productKind == CatalogProduct.kindSubscription)
+      .toList();
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = AppPalette.of(context);
+    return Text(
+      label.toUpperCase(),
+      style: TextStyle(
+        fontFamily: AppFonts.display,
+        fontSize: 14,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.8,
+        color: palette.onSurfaceVariant,
+      ),
+    );
+  }
+}
+
+class _WebUnlockCard extends StatelessWidget {
+  const _WebUnlockCard({required this.onUnlock});
+
+  final VoidCallback onUnlock;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+    final AppPalette palette = AppPalette.of(context);
+    return Material(
+      color: palette.surfaceLow,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: palette.outlineVariant),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Text(
+              l10n.paywallWebPurchaseTitle,
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w600,
+                color: palette.onSurface,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              l10n.unlockPurchaseBody,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: palette.onSurfaceVariant,
+                height: 1.35,
+              ),
+            ),
+            const SizedBox(height: 10),
+            TextButton(
+              onPressed: onUnlock,
+              child: Text(l10n.unlockPurchase.toUpperCase()),
             ),
           ],
         ),
@@ -274,19 +492,15 @@ class _Benefit extends StatelessWidget {
   }
 }
 
-class _PlanCard extends StatelessWidget {
-  const _PlanCard({
-    required this.title,
-    required this.price,
-    required this.period,
+class _ProductCard extends StatelessWidget {
+  const _ProductCard({
+    required this.product,
     required this.vertical,
     required this.selected,
     required this.onTap,
   });
 
-  final String title;
-  final String price;
-  final String period;
+  final CatalogProduct product;
   final double vertical;
   final bool selected;
   final VoidCallback onTap;
@@ -294,6 +508,8 @@ class _PlanCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
+    final String subtitle = product.subtitle ?? '';
+    final String period = product.priceSuffix ?? product.periodLabel;
     return Material(
       color: palette.surfaceLow,
       shape: RoundedRectangleBorder(
@@ -328,7 +544,7 @@ class _PlanCard extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
                             Text(
-                              title.toUpperCase(),
+                              product.name.toUpperCase(),
                               style: TextStyle(
                                 fontFamily: AppFonts.display,
                                 fontSize: 18,
@@ -338,17 +554,27 @@ class _PlanCard extends StatelessWidget {
                                 color: palette.onSurface,
                               ),
                             ),
-                            const SizedBox(height: 2),
-                            Text(
-                              period,
-                              style: Theme.of(context).textTheme.bodySmall
-                                  ?.copyWith(color: palette.onSurfaceVariant),
-                            ),
+                            if (subtitle.isNotEmpty) ...<Widget>[
+                              const SizedBox(height: 2),
+                              Text(
+                                subtitle,
+                                style: Theme.of(context).textTheme.bodySmall
+                                    ?.copyWith(color: palette.onSurfaceVariant),
+                              ),
+                            ],
+                            if (period.isNotEmpty) ...<Widget>[
+                              const SizedBox(height: 2),
+                              Text(
+                                period,
+                                style: Theme.of(context).textTheme.bodySmall
+                                    ?.copyWith(color: palette.onSurfaceVariant),
+                              ),
+                            ],
                           ],
                         ),
                       ),
                       Text(
-                        price,
+                        product.priceLabel,
                         style: TextStyle(
                           fontFamily: AppFonts.display,
                           fontSize: 22,

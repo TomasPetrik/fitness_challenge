@@ -1366,6 +1366,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paywallClose => 'Close';
 
   @override
+  String get paywallBenefitLibrary =>
+      'Training library with your own parameters';
+
+  @override
+  String get paywallSectionPlans => 'Training plans';
+
+  @override
+  String get paywallSectionUpgrades => 'Upgrades';
+
+  @override
+  String get paywallSectionSubscription => 'Subscription';
+
+  @override
+  String get paywallWebPurchaseTitle => 'Already purchased on the web?';
+
+  @override
+  String get paywallRestorePurchases => 'Restore purchases';
+
+  @override
+  String get paywallRestorePurchasesHint =>
+      'Restores App Store and Google Play purchases once in-app billing is connected.';
+
+  @override
+  String get paywallPurchaseSoon => 'In-app purchase is coming soon.';
+
+  @override
+  String get paywallSubscriptionLegal =>
+      'Subscriptions renew automatically. Cancel anytime in your App Store or Google Play account settings.';
+
+  @override
+  String get paywallCatalogRetry => 'Could not load offers. Tap to retry.';
+
+  @override
   String get accountSection => 'Account';
 
   @override
