@@ -1008,6 +1008,9 @@ class AppLocalizationsSk extends AppLocalizations {
   String get profileSection => 'Profil';
 
   @override
+  String get onboardingAppBarTitle => 'Nastavenie profilu';
+
+  @override
   String get onboardingInfo =>
       'Tieto údaje sú potrebné na správne zobrazenie hodnôt v aplikácii, ako sú tréningy a maximálna srdcová frekvencia.';
 
@@ -1720,6 +1723,9 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get progressionInterval => 'Práca a oddych';
+
+  @override
+  String get progressionSessionTiming => 'Trvanie, práca a oddych';
 
   @override
   String get progressionRest => 'Oddych';

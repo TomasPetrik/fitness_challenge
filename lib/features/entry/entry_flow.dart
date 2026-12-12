@@ -97,6 +97,19 @@ class EntryFlow {
     );
   }
 
+  /// Undo guest entry before the athlete profile is saved.
+  Future<void> abandonGuest() async {
+    final EntryRecord current = await _current();
+    if (!current.guest) {
+      return;
+    }
+    final AthleteProfileState profile = _ref.read(athleteProfileProvider);
+    if (profile is AthleteProfileReady) {
+      return;
+    }
+    await _write(current.copyWith(guest: false));
+  }
+
   Future<void> holdForSignIn() async {
     final EntryRecord current = await _current();
     await _write(

@@ -1002,6 +1002,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileSection => 'الملف';
 
   @override
+  String get onboardingAppBarTitle => 'إعداد الملف';
+
+  @override
   String get onboardingInfo =>
       'هذه البيانات مطلوبة لعرض القيم بشكل صحيح في التطبيق، مثل التدريبات وأقصى معدل لضربات القلب.';
 
@@ -1711,6 +1714,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get progressionInterval => 'العمل والراحة';
+
+  @override
+  String get progressionSessionTiming => 'المدة والعمل والراحة';
 
   @override
   String get progressionRest => 'الراحة';

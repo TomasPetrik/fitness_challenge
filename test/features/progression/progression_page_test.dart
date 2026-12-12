@@ -136,7 +136,7 @@ void main() {
     expect(find.text('After rest'), findsOneWidget);
   });
 
-  testWidgets('a standard shares the exercise legend across both graphs', (
+  testWidgets('a standard shows timing and heart rate graphs', (
     WidgetTester tester,
   ) async {
     final DateTime started = DateTime.utc(2026, 6, 1, 8);
@@ -197,15 +197,14 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Chin-ups'), findsOneWidget);
-    expect(find.text('Dips'), findsOneWidget);
-    expect(find.text('REPETITIONS'), findsOneWidget);
+    expect(find.text('DURATION, WORK AND REST'), findsOneWidget);
     expect(find.text('HEART RATE'), findsOneWidget);
     expect(find.text('Average peak BPM'), findsOneWidget);
     expect(find.text('After rest'), findsOneWidget);
-    expect(find.text('WORK AND REST'), findsOneWidget);
-    expect(find.text('Work'), findsWidgets);
+    expect(find.text('Time'), findsOneWidget);
+    expect(find.text('Work'), findsOneWidget);
     expect(find.text('Rest'), findsOneWidget);
+    expect(find.text('REPETITIONS'), findsNothing);
   });
 }
 

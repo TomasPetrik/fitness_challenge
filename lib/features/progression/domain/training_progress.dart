@@ -4,8 +4,6 @@ import 'package:fitness_challenge/features/history/domain/emom_reps.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/progression/domain/bout_pulse.dart';
-import 'package:fitness_challenge/features/standards/domain/standard_exercise.dart';
-
 part 'heart_progress.dart';
 
 /// What one line on a progression chart measures.
@@ -36,6 +34,9 @@ enum ProgressMeasure {
 
   /// Prescribed work and rest, in seconds. Standards grow this each week.
   intervalLoad,
+
+  /// Finished session length and prescribed work and rest, all in seconds.
+  sessionTiming,
 
   /// Mean peak and mean drop of one cardio type, both in BPM.
   intervalHeart,
@@ -382,49 +383,63 @@ List<ProgressChart> _standardCharts(
   TrainingKind kind,
   List<SavedTraining> sessions,
 ) {
-  final Map<String, List<ProgressPoint>> reps = <String, List<ProgressPoint>>{};
-  final List<ProgressPoint> counts = <ProgressPoint>[];
+  return <ProgressChart>[
+    ..._present(<ProgressChart?>[_standardTiming(sessions)]),
+    ..._heartCharts(kind, sessions),
+  ];
+}
+
+/// Session duration and the prescribed work and rest clock, all in seconds.
+ProgressChart? _standardTiming(List<SavedTraining> sessions) {
+  final List<ProgressPoint> duration = <ProgressPoint>[];
+  final List<ProgressPoint> workClock = <ProgressPoint>[];
+  final List<ProgressPoint> restClock = <ProgressPoint>[];
   for (final SavedTraining session in sessions) {
-    final int? count = _exerciseCount(session);
-    if (count != null) {
-      counts.add(
+    final int seconds = session.duration.inSeconds;
+    if (seconds > 0) {
+      duration.add(
         ProgressPoint(
           sessionId: session.id,
           at: session.startedAt,
-          value: count.toDouble(),
+          value: seconds.toDouble(),
         ),
       );
     }
-    for (var index = 0; index < session.exerciseReps.length; index++) {
-      final int? value = session.exerciseReps[index];
-      if (value == null || value <= 0) {
-        continue;
-      }
-      _add(reps, _standardKey(kind, session, index), session, value.toDouble());
+    final int? workSeconds = _prescribed(session, EffortPhase.work);
+    final int? restSeconds = _prescribed(session, EffortPhase.rest);
+    if (workSeconds != null) {
+      workClock.add(
+        ProgressPoint(
+          sessionId: session.id,
+          at: session.startedAt,
+          value: workSeconds.toDouble(),
+        ),
+      );
+    }
+    if (restSeconds != null) {
+      restClock.add(
+        ProgressPoint(
+          sessionId: session.id,
+          at: session.startedAt,
+          value: restSeconds.toDouble(),
+        ),
+      );
     }
   }
-  return <ProgressChart>[
-    ..._present(<ProgressChart?>[
-      _duration(sessions),
-      if (counts.isNotEmpty)
-        ProgressChart(
-          measure: ProgressMeasure.exerciseCount,
-          series: <ProgressSeries>[
-            ProgressSeries(key: 'exercises', points: counts),
-          ],
-        ),
-      if (reps.isNotEmpty)
-        ProgressChart(
-          measure: ProgressMeasure.repetitions,
-          series: <ProgressSeries>[
-            for (final MapEntry<String, List<ProgressPoint>> entry
-                in reps.entries)
-              ProgressSeries(key: entry.key, points: entry.value),
-          ],
-        ),
-    ]),
-    ..._heartCharts(kind, sessions),
-  ];
+  if (duration.isEmpty && workClock.isEmpty && restClock.isEmpty) {
+    return null;
+  }
+  return ProgressChart(
+    measure: ProgressMeasure.sessionTiming,
+    series: <ProgressSeries>[
+      if (duration.isNotEmpty)
+        ProgressSeries(key: 'duration', points: duration),
+      if (workClock.isNotEmpty)
+        ProgressSeries(key: 'workClock', points: workClock),
+      if (restClock.isNotEmpty)
+        ProgressSeries(key: 'restClock', points: restClock),
+    ],
+  );
 }
 
 ProgressChart? _duration(List<SavedTraining> sessions) {
@@ -524,39 +539,6 @@ String _moveKey(
     return fallback[index].trim();
   }
   return 'exercise$index';
-}
-
-String _standardKey(TrainingKind kind, SavedTraining training, int index) {
-  final String stored = _moveKey(training, index);
-  if (!stored.startsWith('exercise')) {
-    return stored;
-  }
-  final StandardLevel? level = switch (kind) {
-    TrainingKind.gold => StandardLevel.gold,
-    TrainingKind.silver => StandardLevel.silver,
-    TrainingKind.bronze => StandardLevel.bronze,
-    _ => null,
-  };
-  if (level != null && index < level.moves.length) {
-    return level.moves[index].name;
-  }
-  return stored;
-}
-
-int? _exerciseCount(SavedTraining training) {
-  if (training.hasExerciseReps) {
-    var count = 0;
-    for (final int? reps in training.exerciseReps) {
-      if (reps != null && reps > 0) {
-        count += 1;
-      }
-    }
-    return count > 0 ? count : null;
-  }
-  if (training.exerciseMoves.isNotEmpty) {
-    return training.exerciseMoves.length;
-  }
-  return null;
 }
 
 double _minutes(SavedTraining training) {

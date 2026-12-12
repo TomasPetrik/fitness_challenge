@@ -1860,6 +1860,12 @@ abstract class AppLocalizations {
   /// **'Profile'**
   String get profileSection;
 
+  /// No description provided for @onboardingAppBarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile setup'**
+  String get onboardingAppBarTitle;
+
   /// No description provided for @onboardingInfo.
   ///
   /// In en, this message translates to:
@@ -3161,6 +3167,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Work and rest'**
   String get progressionInterval;
+
+  /// No description provided for @progressionSessionTiming.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration, work and rest'**
+  String get progressionSessionTiming;
 
   /// No description provided for @progressionRest.
   ///

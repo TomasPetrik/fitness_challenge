@@ -8,6 +8,7 @@ import 'package:fitness_challenge/app/theme/protocol_mark.dart';
 import 'package:fitness_challenge/app/units/measurement_system.dart';
 import 'package:fitness_challenge/app/units/measurement_system_controller.dart';
 import 'package:fitness_challenge/features/account/account_providers.dart';
+import 'package:fitness_challenge/features/entry/entry_flow.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_zones.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/premium/domain/feature_policy.dart';
@@ -209,6 +210,14 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     context.go('/');
   }
 
+  Future<void> _leaveGuestOnboarding() async {
+    await ref.read(entryFlowProvider).abandonGuest();
+    if (!mounted) {
+      return;
+    }
+    context.go('/welcome');
+  }
+
   @override
   Widget build(BuildContext context) {
     _applySeed(ref.watch(athleteProfileProvider));
@@ -220,14 +229,29 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     final AppLocalizations l10n = context.l10n;
     final AppPalette palette = AppPalette.of(context);
     final int? bpm = _maxBpm();
-    return Scaffold(
-      extendBodyBehindAppBar: true,
-      appBar: GlassAppBar.tabs(
-        darkSubtitle: l10n.profileSection,
-        lightTitle: l10n.profileSection,
-        implyLeading: widget.editing,
-      ),
-      body: Column(
+    final bool guestOnboarding =
+        !widget.editing &&
+        (ref.watch(entryRecordProvider).value?.guest ?? false);
+    return PopScope(
+      canPop: !guestOnboarding,
+      onPopInvokedWithResult: (bool didPop, Object? result) {
+        if (!didPop && guestOnboarding) {
+          unawaited(_leaveGuestOnboarding());
+        }
+      },
+      child: Scaffold(
+        extendBodyBehindAppBar: true,
+        appBar: GlassAppBar.page(
+          darkTitle: l10n.onboardingAppBarTitle,
+          lightTitle: l10n.onboardingAppBarTitle,
+          showCrest: false,
+          showProfile: false,
+          implyLeading: widget.editing || guestOnboarding,
+          onBack: guestOnboarding
+              ? () => unawaited(_leaveGuestOnboarding())
+              : null,
+        ),
+        body: Column(
         children: <Widget>[
           Expanded(
             child: ListView(
@@ -375,6 +399,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
             ),
           ),
         ],
+        ),
       ),
     );
   }

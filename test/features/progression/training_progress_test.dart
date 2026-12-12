@@ -160,7 +160,7 @@ void main() {
     expect(chart.series[1].points.single.value, 48);
   });
 
-  test('a standard charts work, then exercise count and repetitions', () {
+  test('a standard charts session timing, then heart rate when present', () {
     final TrainingProgress progress = trainingProgress(<SavedTraining>[
       _session(
         id: 'gold',
@@ -171,21 +171,14 @@ void main() {
     ]);
 
     final List<ProgressChart> charts = progress.groups.single.charts;
+    expect(charts.map((ProgressChart chart) => chart.measure), <ProgressMeasure>[
+      ProgressMeasure.sessionTiming,
+    ]);
     expect(
-      charts.map((ProgressChart chart) => chart.measure),
-      <ProgressMeasure>[
-        ProgressMeasure.workMinutes,
-        ProgressMeasure.exerciseCount,
-        ProgressMeasure.repetitions,
-      ],
+      charts.single.series.map((ProgressSeries series) => series.key),
+      <String>['duration'],
     );
-    expect(charts[0].series.single.points.single.value, 12);
-    expect(charts[1].series.single.points.single.value, 2);
-    expect(
-      charts[2].series.map((ProgressSeries series) => series.key),
-      <String>['goldChin', 'goldDips'],
-    );
-    expect(charts[2].series[1].points.single.value, 15);
+    expect(charts.single.series.single.points.single.value, 12 * 60);
   });
 
   test('speed fit charts the finish time', () {

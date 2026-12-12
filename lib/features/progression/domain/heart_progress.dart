@@ -11,8 +11,6 @@ List<ProgressChart> _heartCharts(
 ) {
   final List<ProgressPoint> peaks = <ProgressPoint>[];
   final List<ProgressPoint> afterRest = <ProgressPoint>[];
-  final List<ProgressPoint> workClock = <ProgressPoint>[];
-  final List<ProgressPoint> restClock = <ProgressPoint>[];
   for (final SavedTraining session in sessions) {
     final List<BoutPulse> pulses = boutPulses(session).toList()
       ..sort((BoutPulse a, BoutPulse b) => a.startedAt.compareTo(b.startedAt));
@@ -52,30 +50,6 @@ List<ProgressChart> _heartCharts(
         );
       }
     }
-    if (kind == TrainingKind.gold ||
-        kind == TrainingKind.silver ||
-        kind == TrainingKind.bronze) {
-      final int? workSeconds = _prescribed(session, EffortPhase.work);
-      final int? restSeconds = _prescribed(session, EffortPhase.rest);
-      if (workSeconds != null) {
-        workClock.add(
-          ProgressPoint(
-            sessionId: session.id,
-            at: session.startedAt,
-            value: workSeconds.toDouble(),
-          ),
-        );
-      }
-      if (restSeconds != null) {
-        restClock.add(
-          ProgressPoint(
-            sessionId: session.id,
-            at: session.startedAt,
-            value: restSeconds.toDouble(),
-          ),
-        );
-      }
-    }
   }
   final String floorKey = kind == TrainingKind.emom
       ? 'meanBeforeMinute'
@@ -88,16 +62,6 @@ List<ProgressChart> _heartCharts(
           if (peaks.isNotEmpty) ProgressSeries(key: 'meanPeak', points: peaks),
           if (afterRest.isNotEmpty)
             ProgressSeries(key: floorKey, points: afterRest),
-        ],
-      ),
-    if (workClock.isNotEmpty || restClock.isNotEmpty)
-      ProgressChart(
-        measure: ProgressMeasure.intervalLoad,
-        series: <ProgressSeries>[
-          if (workClock.isNotEmpty)
-            ProgressSeries(key: 'workClock', points: workClock),
-          if (restClock.isNotEmpty)
-            ProgressSeries(key: 'restClock', points: restClock),
         ],
       ),
   ]);

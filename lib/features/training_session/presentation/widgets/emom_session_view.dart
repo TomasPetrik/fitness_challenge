@@ -1689,22 +1689,12 @@ class SessionHeartReadout extends StatelessWidget {
         : null;
     return Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.end,
       children: <Widget>[
         Icon(Icons.favorite, color: AppPalette.of(context).rest, size: 22),
         const SizedBox(height: 6),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: <Widget>[
-              Text(bpm == null ? '--' : '$bpm', style: _bpmStyle),
-              const SizedBox(width: 4),
-              Text(context.l10n.bpm, style: _stripStyle),
-            ],
-          ),
-        ),
+        Text(bpm == null ? '--' : '$bpm', style: _bpmStyle),
+        Text(context.l10n.bpm, style: _stripStyle),
       ],
     );
   }

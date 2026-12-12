@@ -64,13 +64,13 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
     required this.darkSubtitle,
     required this.lightTitle,
     this.implyLeading = false,
+    this.onBack,
     this.bottom,
     super.key,
   }) : darkTitle = null,
        lightPageTitle = null,
        subtitle = null,
        actions = null,
-       onBack = null,
        onProfile = null,
        showCrest = false,
        showProfile = false,
@@ -87,10 +87,10 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.showCrest = true,
     this.showProfile = true,
     this.accentTitle = false,
+    this.implyLeading = true,
     super.key,
   }) : darkSubtitle = null,
        lightTitle = null,
-       implyLeading = true,
        lightPageTitle = lightTitle;
 
   /// Line under FITNESS CHALLENGE on a tab. Settings uses this too.

@@ -1010,6 +1010,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileSection => 'Profile';
 
   @override
+  String get onboardingAppBarTitle => 'Profile setup';
+
+  @override
   String get onboardingInfo =>
       'These details are required so the app can show the right values, such as your trainings and your maximum heart rate.';
 
@@ -1725,6 +1728,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get progressionInterval => 'Work and rest';
+
+  @override
+  String get progressionSessionTiming => 'Duration, work and rest';
 
   @override
   String get progressionRest => 'Rest';

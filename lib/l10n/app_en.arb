@@ -584,6 +584,7 @@
     }
   },
   "profileSection": "Profile",
+  "onboardingAppBarTitle": "Profile setup",
   "onboardingInfo": "These details are required so the app can show the right values, such as your trainings and your maximum heart rate.",
   "onboardingSex": "Sex",
   "onboardingMale": "Male",
@@ -920,6 +921,7 @@
   "progressionDrop": "Drop",
   "progressionPulseDrop": "Pulse drop",
   "progressionInterval": "Work and rest",
+  "progressionSessionTiming": "Duration, work and rest",
   "progressionRest": "Rest",
   "@detailZoneRange": {
     "placeholders": {

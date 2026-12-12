@@ -512,7 +512,10 @@ class _ChartBlock extends StatelessWidget {
       ProgressMeasure.pulseDrop ||
       ProgressMeasure.intervalHeart ||
       ProgressMeasure.sessionHeart => value.round().toString(),
-      ProgressMeasure.intervalLoad => _clock(Duration(seconds: value.round())),
+      ProgressMeasure.intervalLoad ||
+      ProgressMeasure.sessionTiming => _clock(
+        Duration(seconds: value.round()),
+      ),
       _ => _number(value),
     };
   }
@@ -535,6 +538,9 @@ String _seriesLabel(AppLocalizations l10n, String key) {
     if (move.name == key) {
       return standardMoveTitle(l10n, move);
     }
+  }
+  if (key == 'duration') {
+    return l10n.progressionTime;
   }
   if (key == 'workClock') {
     return l10n.progressionWork;
@@ -676,6 +682,7 @@ String _hint(
     ProgressMeasure.intervalHeart ||
     ProgressMeasure.sessionHeart => l10n.progressionHeart,
     ProgressMeasure.intervalLoad => l10n.progressionInterval,
+    ProgressMeasure.sessionTiming => l10n.progressionSessionTiming,
   };
 }
 

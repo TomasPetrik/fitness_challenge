@@ -1008,6 +1008,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get profileSection => 'Профиль';
 
   @override
+  String get onboardingAppBarTitle => 'Настройка профиля';
+
+  @override
   String get onboardingInfo =>
       'Эти данные нужны, чтобы приложение правильно показывало значения, например тренировки и максимальную частоту сердечных сокращений.';
 
@@ -1717,6 +1720,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get progressionInterval => 'Работа и отдых';
+
+  @override
+  String get progressionSessionTiming => 'Длительность, работа и отдых';
 
   @override
   String get progressionRest => 'Отдых';
