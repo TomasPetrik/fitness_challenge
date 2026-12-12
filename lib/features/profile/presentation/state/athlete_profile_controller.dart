@@ -151,14 +151,16 @@ class AthleteProfileController extends Notifier<AthleteProfileState> {
     try {
       remote = await sync.download();
     } on Object {
-      if (!ref.mounted || !revealForm || state is AthleteProfileReady) {
+      if (!ref.mounted || state is AthleteProfileReady) {
         return;
       }
       if (local != null) {
         state = AthleteProfileReady(local);
         return;
       }
-      state = AthleteProfileNeeded(suggested: suggested);
+      if (revealForm) {
+        state = AthleteProfileNeeded(suggested: suggested);
+      }
       return;
     }
     if (!ref.mounted || state is AthleteProfileReady) {
@@ -246,7 +248,7 @@ class AthleteProfileController extends Notifier<AthleteProfileState> {
   /// instead of leaving the screen blank.
   void revealIfLoading() {
     if (state is AthleteProfileLoading) {
-      state = const AthleteProfileNeeded();
+      state = AthleteProfileNeeded(suggested: _suggested);
     }
   }
 

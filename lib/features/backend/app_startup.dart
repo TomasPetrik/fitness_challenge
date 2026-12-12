@@ -66,11 +66,6 @@ final appBootstrapProvider = Provider<Future<void> Function()>((Ref ref) {
       } on Object {
         // A plan that could not be sent stays on the phone until the next start.
       }
-      try {
-        await ref.read(athleteProfileProvider.notifier).syncFromServer();
-      } on Object {
-        // A profile that could not be read stays until the next start.
-      }
     }
     if (session != null) {
       try {
@@ -93,6 +88,11 @@ final appBootstrapProvider = Provider<Future<void> Function()>((Ref ref) {
       }
     }
     try {
+      await ref.read(athleteProfileProvider.notifier).syncFromServer();
+    } on Object {
+      // A profile that could not be read stays until the next start.
+    }
+    try {
       final remote = await api.fetchRemoteConfig();
       await store.write(remote.update);
       updates.apply(remote.update);
@@ -101,5 +101,6 @@ final appBootstrapProvider = Provider<Future<void> Function()>((Ref ref) {
     } on Object {
       // A cached required update stays in place.
     }
+    ref.read(athleteProfileProvider.notifier).revealIfLoading();
   };
 });
