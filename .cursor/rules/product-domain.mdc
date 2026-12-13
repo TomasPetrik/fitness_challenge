@@ -1,0 +1,10 @@
+---
+description: Canonical public URLs for PETRIK FITNESS CHALLENGE (web, API, admin)
+alwaysApply: true
+---
+
+# Product domain
+
+Use **`https://fitness.petrixon.com`** for the live website, API (`/api/`), admin console (`/admin`), checkout, webhooks, password reset, and any user-facing copy that names where to buy or manage plans.
+
+Do **not** use `vorkaut.com` in docs, rules, UI strings, or agent replies except when documenting frozen legacy infrastructure (`LEGACY_RETURN_HOSTS`, migration notes, or historical server paths).

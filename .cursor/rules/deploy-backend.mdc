@@ -13,7 +13,7 @@ From the repo root, with full permissions:
 ./backend/deploy/deploy.sh dev && ./backend/deploy/promote.sh
 ```
 
-Dev receives the new binary. Prod, which serves the admin at https://vorkaut.com, then runs that same binary. A dev-only deploy does not update the console.
+Dev receives the new binary. Prod, which serves the admin at https://fitness.petrixon.com, then runs that same binary. A dev-only deploy does not update the console.
 
 Run `migrate up` on the server only when this change adds a migration. Leave secrets in `/etc/fch-api` untouched.
 

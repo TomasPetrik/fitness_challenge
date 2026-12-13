@@ -339,7 +339,16 @@ func runServe(log *slog.Logger) error {
 	mux.Handle("POST /admin/products", adminH.RequireAuth(http.HandlerFunc(adminH.ProductCreate)))
 	mux.Handle("GET /admin/products/{id}", adminH.RequireAuth(http.HandlerFunc(adminH.ProductDetail)))
 	mux.Handle("GET /admin/products/{id}/preview", adminH.RequireAuth(http.HandlerFunc(adminH.ProductPreview)))
+	mux.Handle("GET /admin/products/{id}/plan-view", adminH.RequireAuth(http.HandlerFunc(adminH.ProductPlanView)))
+	mux.Handle("POST /admin/products/{id}/plan-view", adminH.RequireAuth(http.HandlerFunc(adminH.ProductPlanView)))
 	mux.Handle("POST /admin/products/{id}", adminH.RequireAuth(http.HandlerFunc(adminH.ProductUpdate)))
+	if planPreview, err := admin.PlanPreviewFileServer(); err != nil {
+		log.Warn("admin plan preview static unavailable", "err", err)
+	} else {
+		// Public static shell; parent admin page sends plan JSON via postMessage.
+		mux.Handle("GET /admin/plan-preview/", planPreview)
+		mux.Handle("GET /admin/plan-preview", http.RedirectHandler("/admin/plan-preview/", http.StatusPermanentRedirect))
+	}
 	mux.Handle("GET /admin/access", adminH.RequireAuth(http.HandlerFunc(adminH.AccessGet)))
 	mux.Handle("POST /admin/access", adminH.RequireAuth(http.HandlerFunc(adminH.AccessPost)))
 	mux.Handle("GET /admin/app-versions", adminH.RequireAuth(http.HandlerFunc(adminH.AppVersionsGet)))

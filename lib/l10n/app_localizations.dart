@@ -2691,7 +2691,7 @@ abstract class AppLocalizations {
   /// No description provided for @paywallActivateAccessSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Already paid on vorkaut.com or in Google Play? Sign in with your email, then we load web purchases and restore in-app billing.'**
+  /// **'Already paid on fitness.petrixon.com or in Google Play? Sign in with your email, then we load web purchases and restore in-app billing.'**
   String get paywallActivateAccessSubtitle;
 
   /// No description provided for @paywallActivateSuccess.
@@ -2715,7 +2715,7 @@ abstract class AppLocalizations {
   /// No description provided for @paywallActivateWebOnlyHint.
   ///
   /// In en, this message translates to:
-  /// **'Sign in with the email you used on vorkaut.com. In-app restore needs Google Play on Android.'**
+  /// **'Sign in with the email you used on fitness.petrixon.com. In-app restore needs Google Play on Android.'**
   String get paywallActivateWebOnlyHint;
 
   /// No description provided for @paywallPurchaseLinkedElsewhere.

@@ -1,0 +1,223 @@
+class TrainingPlanDocument {
+  const TrainingPlanDocument({
+    required this.title,
+    required this.license,
+    required this.chapters,
+    required this.pages,
+  });
+
+  final String title;
+  final String license;
+  final List<TrainingPlanChapter> chapters;
+  final List<TrainingPlanPage> pages;
+
+  TrainingPlanChapter? chapterForPage(int pageIndex) {
+    for (final TrainingPlanChapter ch in chapters) {
+      if (pageIndex >= ch.startPage &&
+          pageIndex < ch.startPage + ch.pageCount) {
+        return ch;
+      }
+    }
+    return chapters.isEmpty ? null : chapters.last;
+  }
+
+  static TrainingPlanDocument? fromJson(Object? body) {
+    if (body is! Map) {
+      return null;
+    }
+    final Map<String, Object?> map = Map<String, Object?>.from(body);
+    final Object? title = map['title'];
+    final Object? license = map['license'];
+    final Object? pages = map['pages'];
+    final Object? chapters = map['chapters'];
+    if (license is! String || pages is! List) {
+      return null;
+    }
+    final List<TrainingPlanChapter> parsedChapters = <TrainingPlanChapter>[];
+    if (chapters is List) {
+      for (final Object? item in chapters) {
+        final TrainingPlanChapter? ch = TrainingPlanChapter.fromJson(item);
+        if (ch != null) {
+          parsedChapters.add(ch);
+        }
+      }
+    }
+    final List<TrainingPlanPage> parsedPages = <TrainingPlanPage>[];
+    for (final Object? page in pages) {
+      final TrainingPlanPage? p = TrainingPlanPage.fromJson(page);
+      if (p != null) {
+        parsedPages.add(p);
+      }
+    }
+    if (parsedPages.isEmpty) {
+      return null;
+    }
+    return TrainingPlanDocument(
+      title: title is String ? title : '',
+      license: license,
+      chapters: parsedChapters,
+      pages: parsedPages,
+    );
+  }
+}
+
+class TrainingPlanChapter {
+  const TrainingPlanChapter({
+    required this.id,
+    required this.title,
+    required this.group,
+    required this.startPage,
+    required this.pageCount,
+  });
+
+  final String id;
+  final String title;
+  final int group;
+  final int startPage;
+  final int pageCount;
+
+  static TrainingPlanChapter? fromJson(Object? body) {
+    if (body is! Map) {
+      return null;
+    }
+    final Map<String, Object?> map = Map<String, Object?>.from(body);
+    final Object? id = map['id'];
+    final Object? title = map['title'];
+    final Object? group = map['group'];
+    final Object? start = map['start_page'];
+    final Object? count = map['page_count'];
+    if (id is! String ||
+        title is! String ||
+        group is! int ||
+        start is! int ||
+        count is! int) {
+      return null;
+    }
+    return TrainingPlanChapter(
+      id: id,
+      title: title,
+      group: group,
+      startPage: start,
+      pageCount: count,
+    );
+  }
+}
+
+class TrainingPlanPage {
+  const TrainingPlanPage({required this.blocks});
+
+  final List<TrainingPlanBlock> blocks;
+
+  static TrainingPlanPage? fromJson(Object? body) {
+    if (body is! Map) {
+      return null;
+    }
+    final Object? raw = body['blocks'];
+    if (raw is! List) {
+      return null;
+    }
+    final blocks = <TrainingPlanBlock>[];
+    for (final Object? item in raw) {
+      final TrainingPlanBlock? b = TrainingPlanBlock.fromJson(item);
+      if (b != null) {
+        blocks.add(b);
+      }
+    }
+    return TrainingPlanPage(blocks: blocks);
+  }
+}
+
+class TrainingPlanBlock {
+  const TrainingPlanBlock({
+    required this.type,
+    this.level = 0,
+    this.text = '',
+    this.title = '',
+    this.items = const <String>[],
+    this.columns = const <String>[],
+    this.rows = const <List<String>>[],
+    this.parts = const <TrainingPlanInlinePart>[],
+  });
+
+  final String type;
+  final int level;
+  final String text;
+  final String title;
+  final List<String> items;
+  final List<String> columns;
+  final List<List<String>> rows;
+  final List<TrainingPlanInlinePart> parts;
+
+  static TrainingPlanBlock? fromJson(Object? body) {
+    if (body is! Map) {
+      return null;
+    }
+    final Map<String, Object?> map = Map<String, Object?>.from(body);
+    final Object? type = map['type'];
+    if (type is! String || type.isEmpty) {
+      return null;
+    }
+    final List<TrainingPlanInlinePart> parts = <TrainingPlanInlinePart>[];
+    final Object? rawParts = map['parts'];
+    if (rawParts is List) {
+      for (final Object? item in rawParts) {
+        final TrainingPlanInlinePart? p = TrainingPlanInlinePart.fromJson(item);
+        if (p != null) {
+          parts.add(p);
+        }
+      }
+    }
+    return TrainingPlanBlock(
+      type: type,
+      level: map['level'] is int ? map['level']! as int : 0,
+      text: map['text'] is String ? map['text']! as String : '',
+      title: map['title'] is String ? map['title']! as String : '',
+      items: _stringList(map['items']),
+      columns: _stringList(map['columns']),
+      rows: _rowList(map['rows']),
+      parts: parts,
+    );
+  }
+
+  static List<String> _stringList(Object? raw) {
+    if (raw is! List) {
+      return const <String>[];
+    }
+    return raw
+        .whereType<String>()
+        .where((String s) => s.isNotEmpty)
+        .toList(growable: false);
+  }
+
+  static List<List<String>> _rowList(Object? raw) {
+    if (raw is! List) {
+      return const <List<String>>[];
+    }
+    final rows = <List<String>>[];
+    for (final Object? item in raw) {
+      if (item is List) {
+        rows.add(item.whereType<String>().toList(growable: false));
+      }
+    }
+    return rows;
+  }
+}
+
+class TrainingPlanInlinePart {
+  const TrainingPlanInlinePart({required this.type, required this.text});
+
+  final String type;
+  final String text;
+
+  static TrainingPlanInlinePart? fromJson(Object? body) {
+    if (body is! Map) {
+      return null;
+    }
+    final Object? type = body['type'];
+    final Object? text = body['text'];
+    if (type is! String || text is! String) {
+      return null;
+    }
+    return TrainingPlanInlinePart(type: type, text: text);
+  }
+}

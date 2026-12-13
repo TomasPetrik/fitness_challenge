@@ -1,0 +1,11 @@
+{
+  "name": "FCH plan preview",
+  "short_name": "Plan preview",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0A0E17",
+  "theme_color": "#0A0E17",
+  "description": "Admin console in-app training plan preview",
+  "orientation": "portrait-primary",
+  "prefer_related_applications": false
+}

@@ -1,0 +1,26 @@
+name: fch_design
+description: Shared PETRIK FITNESS CHALLENGE theme tokens and Material themes.
+publish_to: "none"
+version: 0.0.1
+
+environment:
+  sdk: ^3.10.4
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  fonts:
+    - family: Oswald
+      fonts:
+        - asset: fonts/Oswald.ttf
+    - family: Plus Jakarta Sans
+      fonts:
+        - asset: fonts/PlusJakartaSans.ttf

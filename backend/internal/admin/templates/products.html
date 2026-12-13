@@ -14,6 +14,19 @@
     width: 100%; height: min(80vh, 900px); min-height: 480px;
     border: 1px solid var(--outline-variant); border-radius: 8px; background: #0A0E17;
   }
+  .plan-preview-phone { display: block; margin: 0 auto; max-width: 420px; }
+  .preview-kind-tabs, .preview-layout-tabs {
+    display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px;
+  }
+  .preview-kind-tabs button, .preview-layout-tabs button {
+    padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    border: 1px solid var(--outline-variant); background: var(--surface);
+    color: var(--on-surface); cursor: pointer;
+  }
+  .preview-kind-tabs button.active, .preview-layout-tabs button.active {
+    background: var(--surface-high); color: var(--amber); border-color: transparent;
+  }
+  .preview-toolbar { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; flex-wrap: wrap; }
 </style>
 <div class="split">
   <aside class="column">
@@ -46,13 +59,101 @@
       <h2>{{.Selected.Name}}</h2>
       {{if eq .Tab "preview"}}
       <div class="product-panel active" id="panel-preview">
-        {{if .PreviewHTML}}
-        <p class="card-lead">Self-contained preview. Site CSS and the logo are inlined when you save.</p>
-        <iframe class="plan-preview" title="Plan preview" sandbox="allow-same-origin" srcdoc="{{.PreviewHTML}}"></iframe>
-        {{else}}
-        <div class="empty-detail"><strong>No plan page yet</strong><span>Add HTML in the Content tab and save.</span></div>
-        {{end}}
+        <p class="card-lead">App preview uses the same Flutter reader as the phone. Draft HTML from the Content tab is used until you save.</p>
+        <div class="preview-kind-tabs" role="tablist" aria-label="Preview type">
+          <button type="button" class="preview-kind active" data-kind="app">App (Flutter)</button>
+          <button type="button" class="preview-kind" data-kind="web">Web HTML</button>
+        </div>
+        <div class="preview-layout-tabs" id="app-layout-tabs" role="tablist" aria-label="App layout">
+          <button type="button" class="preview-layout active" data-layout="paged">Pages (phone)</button>
+          <button type="button" class="preview-layout" data-layout="continuous">Continuous scroll</button>
+        </div>
+        <div class="preview-toolbar">
+          <button type="button" id="plan-preview-refresh">Refresh preview</button>
+          <span class="card-lead" id="plan-preview-status" style="margin:0"></span>
+        </div>
+        <div id="app-preview-wrap">
+          <iframe id="plan-flutter" class="plan-preview plan-preview-phone" title="App plan preview" src="/admin/plan-preview/"></iframe>
+        </div>
+        <div id="web-preview-wrap" hidden>
+          {{if .PreviewHTML}}
+          <iframe class="plan-preview" title="Web plan preview" sandbox="allow-same-origin" srcdoc="{{.PreviewHTML}}"></iframe>
+          {{else}}
+          <div class="empty-detail"><strong>No plan HTML</strong><span>Add HTML in Content and save for the bundled web page.</span></div>
+          {{end}}
+        </div>
       </div>
+      <script>
+      (function () {
+        const productId = "{{.Selected.ID}}";
+        const draftKey = "fch_plan_draft_" + productId;
+        const iframe = document.getElementById("plan-flutter");
+        const statusEl = document.getElementById("plan-preview-status");
+        const appWrap = document.getElementById("app-preview-wrap");
+        const webWrap = document.getElementById("web-preview-wrap");
+        const layoutTabs = document.getElementById("app-layout-tabs");
+        let layout = "paged";
+        let kind = "app";
+
+        function planHtml() {
+          return sessionStorage.getItem(draftKey) || "";
+        }
+
+        async function refreshAppPreview() {
+          if (!iframe || kind !== "app") return;
+          statusEl.textContent = "Loading…";
+          try {
+            const body = JSON.stringify({ plan_html: planHtml() });
+            const res = await fetch("/admin/products/" + productId + "/plan-view", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              credentials: "same-origin",
+              body: body,
+            });
+            if (!res.ok) {
+              const text = await res.text();
+              throw new Error(text || res.status);
+            }
+            const plan = await res.json();
+            iframe.contentWindow.postMessage({
+              type: "fch-plan-preview",
+              plan: plan,
+              layout: layout,
+            }, window.location.origin);
+            statusEl.textContent = "Updated " + new Date().toLocaleTimeString();
+          } catch (err) {
+            statusEl.textContent = "Preview failed: " + err.message;
+          }
+        }
+
+        document.querySelectorAll(".preview-kind").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll(".preview-kind").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            kind = btn.dataset.kind || "app";
+            const showApp = kind === "app";
+            appWrap.hidden = !showApp;
+            webWrap.hidden = showApp;
+            layoutTabs.hidden = !showApp;
+            if (showApp) refreshAppPreview();
+          });
+        });
+
+        document.querySelectorAll(".preview-layout").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll(".preview-layout").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            layout = btn.dataset.layout || "paged";
+            if (kind === "app") refreshAppPreview();
+          });
+        });
+
+        document.getElementById("plan-preview-refresh")?.addEventListener("click", refreshAppPreview);
+        if (iframe) {
+          iframe.addEventListener("load", refreshAppPreview);
+        }
+      })();
+      </script>
       {{else}}
       <form method="post" action="/admin/products/{{.Selected.ID}}" enctype="multipart/form-data">
         <input type="hidden" name="csrf" value="{{.CSRF}}">
@@ -139,10 +240,20 @@
         </label>
         <p class="card-lead">Published at <code>/{{if .Selected.PlanSlug}}{{.Selected.PlanSlug}}{{else}}your-slug{{end}}.html</code> when saved (requires <code>WEB_ROOT</code> on the server).</p>
         <label>HTML
-          <textarea class="plan-html" name="plan_html" spellcheck="false">{{.Selected.PlanHTML}}</textarea>
+          <textarea class="plan-html" id="plan-html-input" name="plan_html" spellcheck="false">{{.Selected.PlanHTML}}</textarea>
         </label>
         <button type="submit">Save</button>
       </form>
+      <script>
+      (function () {
+        const productId = "{{.Selected.ID}}";
+        const draftKey = "fch_plan_draft_" + productId;
+        const area = document.getElementById("plan-html-input");
+        if (!area) return;
+        sessionStorage.setItem(draftKey, area.value);
+        area.addEventListener("input", () => sessionStorage.setItem(draftKey, area.value));
+      })();
+      </script>
       {{end}}
       {{else}}
       <h2>New training plan</h2>

@@ -1461,7 +1461,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get paywallActivateAccessSubtitle =>
-      'Už si platil na vorkaut.com alebo v Google Play? Prihlás sa e-mailom – načítame webový nákup a obnovíme platbu v appke.';
+      'Už si platil na fitness.petrixon.com alebo v Google Play? Prihlás sa e-mailom – načítame webový nákup a obnovíme platbu v appke.';
 
   @override
   String get paywallActivateSuccess =>
@@ -1477,7 +1477,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get paywallActivateWebOnlyHint =>
-      'Prihlás sa e-mailom z vorkaut.com. Obnova z Google Play vyžaduje Android a účet v Play.';
+      'Prihlás sa e-mailom z fitness.petrixon.com. Obnova z Google Play vyžaduje Android a účet v Play.';
 
   @override
   String get paywallPurchaseLinkedElsewhere =>

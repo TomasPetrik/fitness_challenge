@@ -1,4 +1,4 @@
-import 'package:fitness_challenge/features/account/domain/training_plan.dart';
+import 'package:fch_plan_reader/src/training_plan.dart';
 
 String normalizePlanHeading(String value) {
   return value

@@ -40,7 +40,7 @@ func TestRecordingSenderOmitsSecrets(t *testing.T) {
 		t.Fatalf("delivery: %+v", box.last)
 	}
 
-	reset := PasswordReset("https://vorkaut.com/reset-password?token=secret-token", 30)
+	reset := PasswordReset("https://fitness.petrixon.com/reset-password?token=secret-token", 30)
 	reset.To = "jan@gmail.com"
 	if err := sender.Send(context.Background(), reset); err != nil {
 		t.Fatal(err)
@@ -97,11 +97,11 @@ func TestManualEscapesHTML(t *testing.T) {
 }
 
 func TestLettersShareTheVerificationShell(t *testing.T) {
-	link := `https://vorkaut.com/reset-password?token=secret&next="x"`
+	link := `https://fitness.petrixon.com/reset-password?token=secret&next="x"`
 	msgs := []Message{
 		VerificationCode(PreviewCode, 5),
 		PasswordReset(link, 30),
-		PurchaseReady(`Gold <plan>`, `ord&1`, `https://vorkaut.com/download?exp=1&sig=2`),
+		PurchaseReady(`Gold <plan>`, `ord&1`, `https://fitness.petrixon.com/download?exp=1&sig=2`),
 		Manual("Hello", "See you"),
 	}
 	for _, msg := range msgs {

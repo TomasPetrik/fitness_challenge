@@ -89,7 +89,7 @@ Hotovo. Schéma ani správanie appky sa nemenili.
 - [x] Prečítané Go API, goose migrácie, konzola, Flutter klient a statická stránka.
 - [x] Prečítaná živá schéma MySQL 8.0.46. Použitá migrácia je `0009`. Tabuľky sú `accounts`, `devices`, `trainings`, `device_profiles`, `device_settings`, `device_training_plans`, `admins`, `admin_sessions`, `app_update_policies`.
 - [x] Potvrdené, že `accounts` je prázdna a registrácia ju nepoužíva. Telefón je dnešná identita, cez hash tokenu zariadenia.
-- [x] Potvrdené, že Apache na `vorkaut.com` preposiela `/api/`, `/admin` a `/healthz` na produkčné API.
+- [x] Potvrdené, že Apache na `fitness.petrixon.com` preposiela `/api/`, `/admin` a `/healthz` na produkčné API.
 - [x] Potvrdené, že nie je pokladňa, katalóg produktov, odosielanie e-mailov, GoPay klient ani zákaznícke prihlásenie.
 - [x] Zapísané rozpory so staršími poznámkami o obchode v `docs/plan.md` a vyriešené v rozhodnutiach vyššie.
 
@@ -117,7 +117,7 @@ Scenáre:
 - [x] Zariadenie „ako globálne“ a účet Premium: telefón prepojený s tým účtom dostane Premium. Telefón bez účtu ostane pri globálnom režime.
 - [x] Po zmene v konzole appka nový režim načíta pri návrate do popredia.
 
-Ručne, v konzole na `https://vorkaut.com/admin`:
+Ručne, v konzole na `https://fitness.petrixon.com/admin`:
 
 - Globálny režim je na `/admin/access`.
 - Jedno zariadenie sa prepíše na jeho detaile, jeden účet na detaile účtu.
@@ -187,7 +187,7 @@ Na [Resend](https://resend.com/) overiť doménu **`fitness.petrixon.com`** a od
 
 DNS na Websupporte: DKIM/SPF (a voliteľne DMARC) **pre subdoménu `fitness.petrixon.com`**. A záznam fitness na VPS nechaj. Kontakt zákazníkov môže ostať na `support@vorkaut.com`, kým ho nepresunieš.
 
-`JWT_ACCESS_SECRET` je na serveri doplnený a do gitu nepatrí. Odkaz na nové heslo mieri na `https://vorkaut.com/reset-password?token=...`. Stránka, ktorá heslo nastaví, príde vo fáze 7. Po úprave súboru reštartovať `fch-api-prod`.
+`JWT_ACCESS_SECRET` je na serveri doplnený a do gitu nepatrí. Odkaz na nové heslo mieri na `https://fitness.petrixon.com/reset-password?token=...`. Stránka, ktorá heslo nastaví, príde vo fáze 7. Po úprave súboru reštartovať `fch-api-prod`.
 
 ## Fáza 4 — Produkty v konzole
 
@@ -204,7 +204,7 @@ Scenáre:
 - [ ] Zmena ceny je v audite aj s tým, kto ju urobil.
 - [ ] Obsah plánu nie je verejne stiahnuteľný mimo appky po overení oprávnenia.
 
-Ručne, v konzole na `https://vorkaut.com/admin/products`:
+Ručne, v konzole na `https://fitness.petrixon.com/admin/products`:
 
 - Založiť produkt plánu, cenu v EUR a opis. Zaplatený plán odomkne rozpis v appke a premium bez dátumu konca.
 - Program zverejniť. Skrytý sa v `GET /api/v1/products` neobjaví a kúpiť sa nedá.
@@ -229,7 +229,7 @@ Scenáre:
 - [ ] Jeden účet neprečíta program iného účtu.
 - [ ] Správca oprávnenie udelí a potom ho vezme. Oba kroky sú v audite.
 
-Ručne, na `https://vorkaut.com/admin/entitlements`: podľa e-mailu udeliť alebo vziať program alebo premium. Záznam dostane zdroj `admin`. Platba z toho nevznikne a GoPay sa tu nenastavuje.
+Ručne, na `https://fitness.petrixon.com/admin/entitlements`: podľa e-mailu udeliť alebo vziať program alebo premium. Záznam dostane zdroj `admin`. Platba z toho nevznikne a GoPay sa tu nenastavuje.
 
 ## Fáza 6 — GoPay
 
@@ -263,7 +263,7 @@ Na [GoPay](https://www.gopay.com/) založiť obchodnícky účet. Do `/etc/fch-a
 - `GOPAY_GATEWAY_URL=https://gw.sandbox.gopay.com/api`, kým beží skúška
 - pri ostrej platbe tú istú adresu vymeniť za `https://gate.gopay.cz/api` a použiť produkčné údaje, nie skúšobné
 
-V GoPay nastaviť adresu hlásení na `https://vorkaut.com/api/v1/payments/gopay/webhook` a zapnúť spôsoby platby vrátane karty. Návrat prehliadača smeruje na `https://vorkaut.com`. Stránky úspechu a neúspechu stavia fáza 7. Hlásenie program pridelí aj bez nich.
+V GoPay nastaviť adresu hlásení na `https://fitness.petrixon.com/api/v1/payments/gopay/webhook` a zapnúť spôsoby platby vrátane karty. Návrat prehliadača smeruje na `https://fitness.petrixon.com`. Stránky úspechu a neúspechu stavia fáza 7. Hlásenie program pridelí aj bez nich.
 
 Po úprave súboru reštartovať `fch-api-prod`. Skúšku zaplatiť kartou zo skúšobnej dokumentácie GoPay, na zverejnenom programe z fázy 4. Potvrzovací e-mail odíde až keď je doplnený Resend z fázy 3.
 
@@ -271,7 +271,7 @@ Po úprave súboru reštartovať `fch-api-prod`. Skúšku zaplatiť kartou zo sk
 
 Statická stránka platbu začne. O úspechu platby nerozhoduje.
 
-- [x] Krok pokladne na `vorkaut.com`: vybrať aktívny program, zadať e-mail a pokračovať na GoPay.
+- [x] Krok pokladne na `fitness.petrixon.com`: vybrať aktívny program, zadať e-mail a pokračovať na GoPay.
 - [x] Stránka ukáže cenu, ktorú vráti `GET /api/v1/products`.
 - [x] Stránky úspechu a neúspechu vysvetlia ďalší krok: nainštalovať appku, nastaviť heslo a prihlásiť sa rovnakým e-mailom.
 - [x] Právne stránky ostávajú prepojené pred prvou ostrou platbou. Texty sú na `/terms.html`, `/privacy.html` a `/withdrawal.html`. Predávajúci je Petrik IT Solutions s. r. o.
@@ -332,7 +332,7 @@ Scenáre:
 - [ ] Ten istý účet na druhom telefóne dostane tie isté programy. Odhlásenie na jednom nechá druhý prihlásený.
 - [ ] Keď obnova relácie zlyhá, telefón ostane ako hosť a tréningy na zariadení ostanú.
 
-Ručne: nová premenná prostredia nie je. Kód a obnova hesla odídu len vtedy, keď je v `/etc/fch-api/prod.env` Resend z fázy 3. Stránka `https://vorkaut.com/reset-password` musí stáť z fázy 7, lebo odkaz v e-maile mieri tam.
+Ručne: nová premenná prostredia nie je. Kód a obnova hesla odídu len vtedy, keď je v `/etc/fch-api/prod.env` Resend z fázy 3. Stránka `https://fitness.petrixon.com/reset-password` musí stáť z fázy 7, lebo odkaz v e-maile mieri tam.
 
 ## Fáza 10 — Brána premium
 

@@ -1,0 +1,22 @@
+name: admin_plan_preview
+description: Flutter web shell embedded in the admin console for live plan preview.
+publish_to: "none"
+version: 0.0.1
+
+environment:
+  sdk: ^3.10.4
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  web: ^1.1.1
+  fch_design:
+  fch_plan_reader:
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

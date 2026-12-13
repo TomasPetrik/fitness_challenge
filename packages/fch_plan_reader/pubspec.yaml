@@ -1,0 +1,19 @@
+name: fch_plan_reader
+description: In-app and admin web training plan reader (HTML plan JSON).
+publish_to: "none"
+version: 0.0.1
+
+environment:
+  sdk: ^3.10.4
+
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  fch_design:
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter

@@ -1,6 +1,6 @@
-import 'package:fitness_challenge/app/theme/app_theme.dart';
-import 'package:fitness_challenge/features/account/domain/training_plan.dart';
-import 'package:fitness_challenge/features/account/presentation/plan_chapter_colors.dart';
+import 'package:fch_design/fch_design.dart';
+import 'package:fch_plan_reader/src/plan_chapter_colors.dart';
+import 'package:fch_plan_reader/src/training_plan.dart';
 import 'package:flutter/material.dart';
 
 const double kPlanRailVisualWidth = 15;

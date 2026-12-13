@@ -1,5 +1,4 @@
-import 'package:fitness_challenge/features/account/domain/training_plan.dart';
-import 'package:fitness_challenge/features/account/presentation/plan_page_blocks.dart';
+import 'package:fch_plan_reader/fch_plan_reader.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

@@ -1455,7 +1455,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get paywallActivateAccessSubtitle =>
-      'Already paid on vorkaut.com or in Google Play? Sign in with your email, then we load web purchases and restore in-app billing.';
+      'Already paid on fitness.petrixon.com or in Google Play? Sign in with your email, then we load web purchases and restore in-app billing.';
 
   @override
   String get paywallActivateSuccess => 'Access activated. Premium is unlocked.';
@@ -1470,7 +1470,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get paywallActivateWebOnlyHint =>
-      'Sign in with the email you used on vorkaut.com. In-app restore needs Google Play on Android.';
+      'Sign in with the email you used on fitness.petrixon.com. In-app restore needs Google Play on Android.';
 
   @override
   String get paywallPurchaseLinkedElsewhere =>

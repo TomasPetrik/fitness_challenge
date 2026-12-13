@@ -610,7 +610,7 @@ Použiť pred verejným launchom a marketingom:
 
 | Problém | Rollback |
 |---------|----------|
-| Platby | GoPay webhook + `PUBLIC_BASE_URL` na vorkaut.com |
+| Platby | GoPay webhook + `PUBLIC_BASE_URL` na `fitness.petrixon.com` |
 | VPN rozbitá | Vrátiť DNS/Apache zmeny na petrixon.com; fitness vhost môže ostať |
 | Rebrand na fitness | Revert deploy na `/var/www/fitness-petrixon`; env späť; **`/var/www/vorkaut` sa neobnovuje z git** (ostáva zmrazená záloha) |
 | Omylom prepísaný vorkaut | Obnoviť z tarball zmrazenia (4-N0); opraviť deploy skript |
