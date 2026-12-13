@@ -5,16 +5,15 @@ allprojects {
     }
 }
 
-val newBuildDir: Directory =
-    rootProject.layout.buildDirectory
-        .dir("../build")
-        .get()
-rootProject.layout.buildDirectory.value(newBuildDir)
+// Flutter tools read APK/AAB from <pubspec-dir>/build/app/outputs/…
+val flutterBuildRoot =
+    rootProject.layout.projectDirectory.dir("../build")
+rootProject.layout.buildDirectory.value(flutterBuildRoot)
 
 subprojects {
-    val newSubprojectBuildDir: Directory = newBuildDir.dir(project.name)
-    project.layout.buildDirectory.value(newSubprojectBuildDir)
+    project.layout.buildDirectory.value(flutterBuildRoot.dir(project.name))
 }
+
 subprojects {
     val subproject = this
     pluginManager.withPlugin("com.android.library") {
@@ -30,8 +29,4 @@ subprojects {
 }
 subprojects {
     project.evaluationDependsOn(":app")
-}
-
-tasks.register<Delete>("clean") {
-    delete(rootProject.layout.buildDirectory)
 }

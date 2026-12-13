@@ -7,5 +7,6 @@
     "editor.rulers": [80]
   },
   "dart.lineLength": 80,
-  "yaml.schemaStore.enable": false
+  "yaml.schemaStore.enable": false,
+  "dart.projectSearchPaths": ["apps/mobile"]
 }

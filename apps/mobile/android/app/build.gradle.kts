@@ -8,6 +8,11 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Keep :app artifacts under apps/mobile/build/app (Flutter CLI lookup path).
+layout.buildDirectory.set(
+    rootProject.layout.projectDirectory.dir("../build").dir("app"),
+)
+
 val keystoreProperties = Properties()
 val keystorePropertiesFile = rootProject.file("key.properties")
 if (keystorePropertiesFile.exists()) {
