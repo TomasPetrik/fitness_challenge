@@ -40,6 +40,7 @@ class SyncPreview {
       accountOnly: <SavedTraining>[],
       phoneOnly: <SavedTraining>[],
       shared: <SavedTraining>[],
+      accountSessions: <SavedTraining>[],
     ),
     this.error = false,
   });
@@ -220,6 +221,7 @@ class EntryFlow {
               accountOnly: <SavedTraining>[],
               phoneOnly: <SavedTraining>[],
               shared: <SavedTraining>[],
+              accountSessions: <SavedTraining>[],
             ),
         error: true,
       ));

@@ -1,5 +1,4 @@
 import 'package:fitness_challenge/app/shell/app_tabs.dart';
-import 'package:fitness_challenge/core/config/app_config.dart';
 import 'package:fitness_challenge/features/account/presentation/account_pages.dart';
 import 'package:fitness_challenge/features/account/presentation/account_screen.dart';
 import 'package:fitness_challenge/features/account/presentation/program_plan_page.dart';
@@ -173,10 +172,6 @@ GoRouter createAppRouter({
       }
       if (!paywallOffered() && state.matchedLocation == '/paywall') {
         return '/';
-      }
-      if (state.matchedLocation == '/settings/paywall' &&
-          AppConfig.current.environment == AppEnvironment.prod) {
-        return '/settings';
       }
       return null;
     },

@@ -178,12 +178,16 @@ final class HistoryPlan {
     required this.accountOnly,
     required this.phoneOnly,
     required this.shared,
+    required this.accountSessions,
   });
 
   final List<SavedTraining> phone;
   final List<SavedTraining> accountOnly;
   final List<SavedTraining> phoneOnly;
   final List<SavedTraining> shared;
+
+  /// Visible account workouts, one row per session (same rules as merge).
+  final List<SavedTraining> accountSessions;
 
   /// Both sides have history and the account has workouts this phone lacks.
   bool get ask => phone.isNotEmpty && accountOnly.isNotEmpty;
@@ -199,10 +203,12 @@ HistoryPlan planHistory({
 }) {
   final List<SavedTraining> phone = _visible(local);
   final List<SavedTraining> account = _visible(remote);
+  final List<SavedTraining> accountSessions = mergeTrainings(account);
   final Set<String> phoneIds = <String>{for (final item in phone) item.id};
   final Set<String> accountIds = <String>{for (final item in account) item.id};
   return HistoryPlan(
     phone: phone,
+    accountSessions: accountSessions,
     accountOnly: <SavedTraining>[
       for (final item in account)
         if (!phoneIds.contains(item.id)) item,
@@ -241,10 +247,20 @@ final class HistoryApply {
 HistoryApply applyHistory(HistoryChoice choice, HistoryPlan plan) {
   switch (choice) {
     case HistoryChoice.account:
+      final List<SavedTraining> keep = plan.accountSessions;
+      final Set<String> keepIds = <String>{
+        for (final SavedTraining item in keep) item.id,
+      };
       return HistoryApply(
-        keep: <SavedTraining>[...plan.shared, ...plan.accountOnly],
-        dropLocalIds: <String>{for (final item in plan.phoneOnly) item.id},
-        archiveLocal: plan.phoneOnly,
+        keep: keep,
+        dropLocalIds: <String>{
+          for (final SavedTraining item in plan.phone)
+            if (!keepIds.contains(item.id)) item.id,
+        },
+        archiveLocal: <SavedTraining>[
+          for (final SavedTraining item in plan.phone)
+            if (!keepIds.contains(item.id)) item,
+        ],
         supersede: false,
         keepIds: const <String>[],
         upload: const <SavedTraining>[],

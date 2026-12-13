@@ -271,10 +271,6 @@ class _HistoryChoicePageState extends ConsumerState<HistoryChoicePage> {
       );
     }
     final HistoryPlan plan = preview.history;
-    final List<SavedTraining> account = <SavedTraining>[
-      ...plan.shared,
-      ...plan.accountOnly,
-    ];
     final AppPalette palette = AppPalette.of(context);
     final TextTheme text = Theme.of(context).textTheme;
     final TextStyle optionTitle = _syncOptionTitleStyle(text);
@@ -306,7 +302,7 @@ class _HistoryChoicePageState extends ConsumerState<HistoryChoicePage> {
                   _SyncOptionCard(
                     title: l10n.useAccountHistory,
                     body: l10n.historyAccountBody,
-                    summary: _historyLine(context, account),
+                    summary: _historyLine(context, plan.accountSessions),
                     selected: _selected == HistoryChoice.account,
                     titleStyle: optionTitle,
                     onTap: () =>

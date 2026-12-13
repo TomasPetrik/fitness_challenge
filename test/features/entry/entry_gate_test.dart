@@ -228,6 +228,30 @@ void main() {
     expect(plan.mergedPreview.length, 10);
   });
 
+  test('account sessions ignore duplicate account rows for the same workout', () {
+    final DateTime start = DateTime.utc(2026, 12, 9, 8);
+    final List<SavedTraining> remote = <SavedTraining>[
+      for (var index = 0; index < 8; index += 1)
+        _training(
+          'account-$index',
+          start: DateTime.utc(2026, 11, 22 + index, 8),
+        ),
+      _training('account-a', start: start, reps: 5),
+      _training('account-b', start: start, reps: 7, samples: 3),
+      SavedTraining(
+        id: 'deleted',
+        startedAt: DateTime.utc(2026, 11, 1, 8),
+        endedAt: DateTime.utc(2026, 11, 1, 8, 30),
+        deletedAt: DateTime.utc(2026, 11, 2),
+        exerciseReps: const <int?>[1],
+        samples: const <HeartRateMeasurement>[],
+      ),
+    ];
+    final HistoryPlan plan = planHistory(local: const <SavedTraining>[], remote: remote);
+    expect(plan.accountSessions, hasLength(9));
+    expect(plan.accountSessions.singleWhere((SavedTraining t) => t.startedAt == start).id, 'account-b');
+  });
+
   test('merge preview is ten when the phone copy is the same session by time', () {
     final DateTime start = DateTime.utc(2026, 12, 9, 8);
     final List<SavedTraining> account = <SavedTraining>[

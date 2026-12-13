@@ -47,7 +47,7 @@ final class TrainingRuntime {
     final phaseChanged = title != _title;
     final recent =
         _shownAt != null &&
-        now.difference(_shownAt!) < const Duration(seconds: 5);
+        now.difference(_shownAt!) < const Duration(seconds: 1);
     // The on-screen clock is the wall clock. Pushing the notification on
     // every second stalls that clock.
     if (_active && recent && !phaseChanged) {

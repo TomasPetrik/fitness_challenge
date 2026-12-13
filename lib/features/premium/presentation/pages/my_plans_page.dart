@@ -88,7 +88,7 @@ class _MyPlansPageState extends ConsumerState<MyPlansPage> {
                 isActive: isActive,
                 onActivate: () => _activate(plan.id, session),
                 onOpen: () => _openPlan(plan.id),
-                onGet: () => unawaited(context.push('/settings/paywall')),
+                onGet: _openPaywall,
               );
             },
           );
@@ -116,6 +116,11 @@ class _MyPlansPageState extends ConsumerState<MyPlansPage> {
     unawaited(
       context.push('/settings/programs/${Uri.encodeComponent(productId)}'),
     );
+  }
+
+  void _openPaywall() {
+    prefetchCatalogProducts(ref.read(catalogProductsProvider.future));
+    unawaited(context.push('/paywall'));
   }
 }
 
