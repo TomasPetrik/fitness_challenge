@@ -71,6 +71,9 @@ func TestListQueryPagesTheAccount(t *testing.T) {
 	if !strings.Contains(query, "superseded_at IS NULL") {
 		t.Fatalf("query = %s", query)
 	}
+	if !strings.Contains(query, "deleted_at IS NULL") {
+		t.Fatalf("query = %s", query)
+	}
 	if len(args) != 7 {
 		t.Fatalf("args = %#v", args)
 	}
