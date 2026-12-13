@@ -1,16 +1,56 @@
-# fitness_challenge
+# PETRIK FITNESS CHALLENGE (monorepo)
 
-A new Flutter project.
+Polyglot monorepo for the mobile app, marketing site, API, admin console, and shared packages.
 
-## Getting Started
+## Layout
 
-This project is a starting point for a Flutter application.
+```text
+apps/
+  marketing/          Static HTML + Tailwind (fitness.petrixon.com)
+  backend/            Go REST API + HTML admin (/api/, /admin/)
+  mobile/             Flutter iOS/Android app (feature-first lib/features/)
+  training_preview/   Flutter Web embed for admin plan preview
+packages/
+  flutter/            fch_design, fch_plan_reader
+  contracts/          JSON Schema (training plan view)
+infrastructure/       Apache snippets, VPS deploy scripts
+tooling/              Mobile release build, training preview build, ARB tooling
+docs/                 Product and operations documentation
+```
 
-A few resources to get you started if this is your first Flutter project:
+Live site: [https://fitness.petrixon.com](https://fitness.petrixon.com)
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+## Flutter / Dart (Melos)
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+From the repository root:
+
+```bash
+make bootstrap      # or: dart pub get && dart run melos bootstrap
+make analyze
+make test
+make training-preview   # embed web build into apps/backend/.../plan_preview
+```
+
+Open `apps/mobile` in the IDE or use `.vscode/launch.json` (cwd `apps/mobile`).
+
+## Go API
+
+```bash
+make go-test
+make deploy-backend          # dev VPS
+make deploy-backend-promote # promote dev binary to prod
+```
+
+Env templates: `infrastructure/deploy/backend/env.*.example`
+
+## Marketing
+
+```bash
+make deploy-marketing
+```
+
+## Contracts
+
+Training program JSON exchanged by the API and Flutter readers: `packages/contracts/training-plan-view.schema.json`.
+
+See also [docs/melos-workspace.md](docs/melos-workspace.md).

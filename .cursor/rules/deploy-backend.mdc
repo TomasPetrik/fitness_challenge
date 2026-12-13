@@ -5,16 +5,16 @@ alwaysApply: true
 
 # Deploy the API
 
-After a change under `backend/` that affects the running API or admin, deploy it in the same turn. Do not ask first.
+After a change under `apps/backend/` that affects the running API or admin, deploy it in the same turn. Do not ask first.
 
 From the repo root, with full permissions:
 
 ```bash
-./backend/deploy/deploy.sh dev && ./backend/deploy/promote.sh
+./infrastructure/deploy/backend/deploy.sh dev && ./infrastructure/deploy/backend/promote.sh
 ```
 
 Dev receives the new binary. Prod, which serves the admin at https://fitness.petrixon.com, then runs that same binary. A dev-only deploy does not update the console.
 
 Run `migrate up` on the server only when this change adds a migration. Leave secrets in `/etc/fch-api` untouched.
 
-Static site edits under `web/` go out with `./web/deploy.sh`. App changes in `lib/` are not part of this deploy.
+Static site edits under `apps/marketing/` go out with `./infrastructure/deploy/marketing.sh`. App changes under `apps/mobile/lib/` are not part of this deploy.

@@ -5,6 +5,7 @@
       "name": "Debug (dev)",
       "type": "dart",
       "request": "launch",
+      "cwd": "apps/mobile",
       "program": "lib/main.dart",
       "flutterMode": "debug",
       "toolArgs": ["--dart-define=APP_ENV=dev"]
@@ -13,6 +14,7 @@
       "name": "Debug (prod)",
       "type": "dart",
       "request": "launch",
+      "cwd": "apps/mobile",
       "program": "lib/main.dart",
       "flutterMode": "debug",
       "toolArgs": ["--dart-define=APP_ENV=prod"]
@@ -21,6 +23,7 @@
       "name": "Profile (dev)",
       "type": "dart",
       "request": "launch",
+      "cwd": "apps/mobile",
       "program": "lib/main.dart",
       "flutterMode": "profile",
       "toolArgs": ["--dart-define=APP_ENV=dev"]
@@ -29,6 +32,7 @@
       "name": "Profile (prod)",
       "type": "dart",
       "request": "launch",
+      "cwd": "apps/mobile",
       "program": "lib/main.dart",
       "flutterMode": "profile",
       "toolArgs": ["--dart-define=APP_ENV=prod"]
@@ -37,6 +41,7 @@
       "name": "Release (prod)",
       "type": "dart",
       "request": "launch",
+      "cwd": "apps/mobile",
       "program": "lib/main.dart",
       "flutterMode": "release",
       "toolArgs": ["--dart-define=APP_ENV=prod"]
@@ -45,6 +50,7 @@
       "name": "Release (dev)",
       "type": "dart",
       "request": "launch",
+      "cwd": "apps/mobile",
       "program": "lib/main.dart",
       "flutterMode": "release",
       "toolArgs": ["--dart-define=APP_ENV=dev"]
@@ -52,7 +58,8 @@
     {
       "name": "Attach",
       "type": "dart",
-      "request": "attach"
+      "request": "attach",
+      "cwd": "apps/mobile"
     }
   ]
 }

@@ -1,31 +1,42 @@
-# Melos workspace
+# Monorepo (Melos + tooling)
 
-Dart **pub workspace** + [Melos](https://melos.invertase.dev/) manages this monorepo.
+Dart **pub workspace** at the repo root plus [Melos](https://melos.invertase.dev/) for scripts across Flutter packages.
 
 ## Packages
 
 | Package | Path | Role |
 | --- | --- | --- |
-| `fitness_challenge` | `.` | Main iOS/Android app |
-| `fch_design` | `packages/fch_design` | Theme tokens, fonts, `AppTheme` |
-| `fch_plan_reader` | `packages/fch_plan_reader` | Training plan JSON model + reader UI |
-| `admin_plan_preview` | `apps/admin_plan_preview` | Flutter web shell for admin plan preview |
+| `fitness_challenge` | `apps/mobile` | Main iOS/Android app |
+| `fch_design` | `packages/flutter/fch_design` | Theme tokens, fonts, `AppTheme` |
+| `fch_plan_reader` | `packages/flutter/fch_plan_reader` | Training plan JSON model + reader UI |
+| `training_preview` | `apps/training_preview` | Flutter web shell for admin embed |
 
-The app imports `fch_plan_reader` and `fch_design`. Legacy paths under `lib/app/theme/` and `lib/features/account/.../training_plan*.dart` re-export the packages so older imports keep working.
+The mobile app imports `fch_plan_reader` and `fch_design`. Legacy paths under `apps/mobile/lib/app/theme/` and plan re-exports keep older imports working.
 
 ## Commands
 
-From the repo root after `dart pub get`:
+From the repo root after `make bootstrap`:
 
 ```bash
-dart run melos bootstrap    # flutter pub get in all workspace packages
+dart run melos bootstrap
 dart run melos run analyze
 dart run melos run test
-dart run melos run admin_preview:build   # → backend/internal/admin/static/plan_preview
+dart run melos run training_preview:build
 ```
 
-## After changing the reader
+Or use the root `Makefile` (`make analyze`, `make test`, `make training-preview`).
 
-1. Edit code in `packages/fch_plan_reader` or `packages/fch_design`.
-2. Run app tests / `melos run analyze`.
-3. For admin console: `melos run admin_preview:build` and deploy the backend (embed includes the web build).
+## After changing the plan reader
+
+1. Edit code in `packages/flutter/fch_plan_reader` or `packages/flutter/fch_design`.
+2. Run `make test` / `make analyze`.
+3. For admin console: `make training-preview` and deploy the backend (embed includes the web build).
+
+## Non-Dart apps
+
+| App | Location | Deploy |
+| --- | --- | --- |
+| Go API + admin | `apps/backend` | `make deploy-backend` |
+| Marketing | `apps/marketing` | `make deploy-marketing` |
+
+Go module path remains `fitness_challenge/backend` (imports unchanged).
