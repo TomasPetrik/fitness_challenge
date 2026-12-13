@@ -20,6 +20,7 @@ class PlanChapterRail extends StatefulWidget {
     required this.groupColor,
     required this.onPageSelected,
     this.showChapterHint = true,
+    this.pageScrollActive = false,
     super.key,
   });
 
@@ -29,6 +30,9 @@ class PlanChapterRail extends StatefulWidget {
   final Color Function(int group) groupColor;
   final ValueChanged<int> onPageSelected;
   final bool showChapterHint;
+
+  /// PageView is scrolling; show the chapter hint beside the rail thumb.
+  final bool pageScrollActive;
 
   @override
   State<PlanChapterRail> createState() => _PlanChapterRailState();
@@ -76,6 +80,8 @@ class _PlanChapterRailState extends State<PlanChapterRail> {
         final double thumbY = widget.pageCount <= 1
             ? height / 2
             : (widget.currentPage + 0.5) / widget.pageCount * height;
+        final bool showHint =
+            widget.showChapterHint && (_dragging || widget.pageScrollActive);
         final int pageForHint = _dragging
             ? _pageAtLocalY(_dragLocalY ?? thumbY, height)
             : widget.currentPage;
@@ -87,17 +93,13 @@ class _PlanChapterRailState extends State<PlanChapterRail> {
           clipBehavior: Clip.none,
           alignment: Alignment.centerRight,
           children: <Widget>[
-            if (_dragging &&
-                widget.showChapterHint &&
-                hintTitle != null &&
-                hintTitle.isNotEmpty)
+            if (showHint && hintTitle != null && hintTitle.isNotEmpty)
               Positioned(
                 right: kPlanRailHitWidth + 6,
-                top: hintAnchorY.clamp(28.0, height - 28) - 20,
+                top: hintAnchorY.clamp(36.0, height - 36) - 24,
                 child: _ChapterHint(
                   title: hintTitle,
                   palette: palette,
-                  emphasized: _dragging,
                 ),
               ),
             GestureDetector(
@@ -149,36 +151,36 @@ class _ChapterHint extends StatelessWidget {
   const _ChapterHint({
     required this.title,
     required this.palette,
-    required this.emphasized,
   });
 
   final String title;
   final AppPalette palette;
-  final bool emphasized;
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedOpacity(
-      opacity: emphasized ? 1 : 0.72,
-      duration: const Duration(milliseconds: 120),
-      child: Container(
-        constraints: const BoxConstraints(maxWidth: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(
-          color: palette.shell.withValues(alpha: 0.94),
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color: palette.outlineVariant.withValues(alpha: 0.5),
-          ),
+    final bool night = palette.brightness == Brightness.dark;
+    return Container(
+      constraints: const BoxConstraints(maxWidth: 240),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: (night ? palette.surfaceHigh : palette.surfaceLow).withValues(
+          alpha: night ? 0.62 : 0.78,
         ),
-        child: Text(
-          title,
-          textAlign: TextAlign.right,
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-            fontFamily: AppFonts.display,
-            color: palette.onSurface,
-            letterSpacing: 0.4,
-          ),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: palette.outlineVariant.withValues(alpha: 0.4),
+        ),
+      ),
+      child: Text(
+        title,
+        textAlign: TextAlign.right,
+        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+          fontFamily: AppFonts.display,
+          fontSize: 15,
+          fontWeight: FontWeight.w600,
+          height: 1.25,
+          color: palette.onSurface,
+          letterSpacing: 0.35,
         ),
       ),
     );

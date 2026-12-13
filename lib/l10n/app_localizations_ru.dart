@@ -789,7 +789,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get tabStandards => 'Упражнения';
 
   @override
+  String get tabProgram => 'Программа';
+
+  @override
   String get appBarStandards => 'Упражнения';
+
+  @override
+  String get appBarProgram => 'Программа тренировок';
 
   @override
   String get stdGoldChinTitle => 'Подтягивания';

@@ -790,7 +790,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabStandards => 'Exercises';
 
   @override
+  String get tabProgram => 'Program';
+
+  @override
   String get appBarStandards => 'Exercises';
+
+  @override
+  String get appBarProgram => 'Program';
 
   @override
   String get stdGoldChinTitle => 'Chin-ups';

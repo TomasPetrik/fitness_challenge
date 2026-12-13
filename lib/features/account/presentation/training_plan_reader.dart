@@ -18,6 +18,7 @@ class TrainingPlanReader extends StatefulWidget {
 class _TrainingPlanReaderState extends State<TrainingPlanReader> {
   late final PageController _pageController;
   var _currentPage = 0;
+  var _pageScrollActive = false;
 
   @override
   void initState() {
@@ -81,7 +82,23 @@ class _TrainingPlanReaderState extends State<TrainingPlanReader> {
             child: Stack(
               clipBehavior: Clip.none,
               children: <Widget>[
-                PageView.builder(
+                NotificationListener<ScrollNotification>(
+                  onNotification: (ScrollNotification notification) {
+                    if (notification.depth != 0) {
+                      return false;
+                    }
+                    if (notification is ScrollStartNotification) {
+                      if (!_pageScrollActive) {
+                        setState(() => _pageScrollActive = true);
+                      }
+                    } else if (notification is ScrollEndNotification) {
+                      if (_pageScrollActive) {
+                        setState(() => _pageScrollActive = false);
+                      }
+                    }
+                    return false;
+                  },
+                  child: PageView.builder(
                   controller: _pageController,
                   scrollDirection: Axis.vertical,
                   physics: const PageScrollPhysics(
@@ -114,6 +131,7 @@ class _TrainingPlanReaderState extends State<TrainingPlanReader> {
                     );
                   },
                 ),
+                ),
                 Positioned(
                   right: -MediaQuery.paddingOf(context).right,
                   top: 0,
@@ -126,6 +144,7 @@ class _TrainingPlanReaderState extends State<TrainingPlanReader> {
                     currentPage: _currentPage,
                     groupColor: PlanChapterColors.forGroup,
                     onPageSelected: _goToPage,
+                    pageScrollActive: _pageScrollActive,
                   ),
                 ),
               ],

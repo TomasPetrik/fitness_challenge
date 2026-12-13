@@ -789,7 +789,13 @@ class AppLocalizationsSk extends AppLocalizations {
   String get tabStandards => 'Cviky';
 
   @override
+  String get tabProgram => 'Plán';
+
+  @override
   String get appBarStandards => 'Cviky';
+
+  @override
+  String get appBarProgram => 'Tréningový plán';
 
   @override
   String get stdGoldChinTitle => 'Zhyby nadhmatom';

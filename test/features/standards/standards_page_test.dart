@@ -18,17 +18,18 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         theme: AppTheme.dark,
-        home: const StandardsPage(),
+        home: const Scaffold(body: StandardsExerciseList()),
       ),
     );
+    await tester.pump();
 
     expect(find.text('GOLD'), findsOneWidget);
     expect(find.text('SILVER'), findsOneWidget);
     expect(find.text('BRONZE'), findsOneWidget);
     expect(find.text('SPEED FIT'), findsOneWidget);
-    expect(find.textContaining('1  Burpees'), findsOneWidget);
-    expect(find.textContaining('2  Pull-ups'), findsOneWidget);
-    expect(find.textContaining('3  Lunges'), findsOneWidget);
+    expect(find.textContaining('1  Chin-ups'), findsNWidgets(2));
+    expect(find.textContaining('2  Squat and pull'), findsOneWidget);
+    expect(find.textContaining('3  Dips'), findsOneWidget);
     expect(find.textContaining('Squat and pull'), findsOneWidget);
     await tester.tap(find.textContaining('Squat and pull'));
     await tester.pump();

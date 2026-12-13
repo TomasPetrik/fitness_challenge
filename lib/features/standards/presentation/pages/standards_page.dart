@@ -22,35 +22,46 @@ class StandardsPage extends StatelessWidget {
         darkSubtitle: l10n.appBarStandards,
         lightTitle: l10n.appBarStandards,
       ),
-      body: ListView(
-        padding: glassContentPadding(
-          context,
-          const EdgeInsets.fromLTRB(16, 8, 0, 96),
-        ),
-        children: <Widget>[
-          for (final level in StandardLevel.values) ...<Widget>[
-            _StandardRow(level: level),
-            const SizedBox(height: 20),
-          ],
-          _MoveRow(
-            name: 'Speed Fit',
-            color: protocolMarkColor(
-              TrainingKind.speedFit,
-              AppPalette.of(context),
-            ),
-            moves: speedFitMoves,
-          ),
-          const SizedBox(height: 20),
-          _MoveRow(
-            name: l10n.strengthTitle,
-            color: protocolMarkColor(
-              TrainingKind.strength,
-              AppPalette.of(context),
-            ),
-            moves: strengthMoves,
-          ),
-        ],
+      body: const StandardsExerciseList(),
+    );
+  }
+}
+
+/// Gold, silver, bronze, Speed Fit and strength move reference (former Exercises tab).
+class StandardsExerciseList extends StatelessWidget {
+  const StandardsExerciseList({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+    return ListView(
+      padding: glassContentPadding(
+        context,
+        const EdgeInsets.fromLTRB(16, 8, 0, 96),
       ),
+      children: <Widget>[
+        for (final StandardLevel level in StandardLevel.values) ...<Widget>[
+          _StandardRow(level: level),
+          const SizedBox(height: 20),
+        ],
+        _MoveRow(
+          name: 'Speed Fit',
+          color: protocolMarkColor(
+            TrainingKind.speedFit,
+            AppPalette.of(context),
+          ),
+          moves: speedFitMoves,
+        ),
+        const SizedBox(height: 20),
+        _MoveRow(
+          name: l10n.strengthTitle,
+          color: protocolMarkColor(
+            TrainingKind.strength,
+            AppPalette.of(context),
+          ),
+          moves: strengthMoves,
+        ),
+      ],
     );
   }
 }

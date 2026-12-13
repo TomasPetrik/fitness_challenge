@@ -18,7 +18,8 @@ import 'package:fitness_challenge/features/premium/presentation/pages/paywall_pa
 import 'package:fitness_challenge/features/profile/presentation/pages/onboarding_page.dart';
 import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';
 import 'package:fitness_challenge/features/progression/presentation/pages/progression_page.dart';
-import 'package:fitness_challenge/features/standards/presentation/pages/standards_page.dart';
+import 'package:fitness_challenge/features/premium/presentation/pages/exercises_tab_page.dart';
+import 'package:fitness_challenge/features/standards/presentation/pages/standards_reference_page.dart';
 import 'package:fitness_challenge/features/timer/presentation/pages/advanced_timer_page.dart';
 import 'package:fitness_challenge/features/training_session/presentation/pages/training_session_page.dart';
 import 'package:fitness_challenge/features/premium/pending_store_purchase.dart';
@@ -340,8 +341,17 @@ GoRouter createAppRouter({
               GoRoute(
                 path: '/standards',
                 builder: (BuildContext context, GoRouterState state) {
-                  return const StandardsPage();
+                  return const ExercisesTabPage();
                 },
+                routes: <RouteBase>[
+                  GoRoute(
+                    path: 'reference',
+                    parentNavigatorKey: rootNavigatorKey,
+                    builder: (BuildContext context, GoRouterState state) {
+                      return const StandardsReferencePage();
+                    },
+                  ),
+                ],
               ),
             ],
           ),

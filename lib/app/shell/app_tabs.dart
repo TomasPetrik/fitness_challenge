@@ -4,6 +4,7 @@ import 'package:fitness_challenge/app/theme/app_theme.dart';
 import 'package:fitness_challenge/app/theme/glass_bar.dart';
 import 'package:fitness_challenge/features/account/account_providers.dart';
 import 'package:fitness_challenge/features/premium/domain/feature_policy.dart';
+import 'package:fitness_challenge/features/premium/owned_program_tab.dart';
 import 'package:fitness_challenge/features/premium/premium_providers.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -17,6 +18,7 @@ class AppTabs extends ConsumerWidget {
   final StatefulNavigationShell navigationShell;
 
   static const int progressionIndex = 1;
+  static const int exercisesIndex = 2;
   static const int historyIndex = 3;
 
   @override
@@ -24,6 +26,7 @@ class AppTabs extends ConsumerWidget {
     final FeaturePolicy policy = ref.watch(featurePolicyProvider);
     final bool historyOpen = policy.allows(PremiumFeature.history);
     final bool progressionOpen = policy.allows(PremiumFeature.progress);
+    final bool programTab = ref.watch(ownedProgramTabIdProvider) != null;
     final l10n = context.l10n;
     final destinations = <_TabDestination>[
       _TabDestination(
@@ -38,9 +41,11 @@ class AppTabs extends ConsumerWidget {
         locked: !progressionOpen,
       ),
       _TabDestination(
-        icon: Icons.accessibility_new_outlined,
-        selectedIcon: Icons.accessibility_new,
-        label: l10n.tabStandards,
+        icon: programTab
+            ? Icons.menu_book_outlined
+            : Icons.accessibility_new_outlined,
+        selectedIcon: programTab ? Icons.menu_book : Icons.accessibility_new,
+        label: programTab ? l10n.tabProgram : l10n.tabStandards,
       ),
       _TabDestination(
         icon: Icons.history,

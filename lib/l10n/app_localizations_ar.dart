@@ -783,7 +783,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tabStandards => 'التمارين';
 
   @override
+  String get tabProgram => 'البرنامج';
+
+  @override
   String get appBarStandards => 'التمارين';
+
+  @override
+  String get appBarProgram => 'خطة التدريب';
 
   @override
   String get stdGoldChinTitle => 'عقلة بقبضة علوية';

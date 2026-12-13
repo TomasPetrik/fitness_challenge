@@ -1476,11 +1476,23 @@ abstract class AppLocalizations {
   /// **'Exercises'**
   String get tabStandards;
 
+  /// No description provided for @tabProgram.
+  ///
+  /// In en, this message translates to:
+  /// **'Program'**
+  String get tabProgram;
+
   /// No description provided for @appBarStandards.
   ///
   /// In en, this message translates to:
   /// **'Exercises'**
   String get appBarStandards;
+
+  /// No description provided for @appBarProgram.
+  ///
+  /// In en, this message translates to:
+  /// **'Program'**
+  String get appBarProgram;
 
   /// No description provided for @stdGoldChinTitle.
   ///
