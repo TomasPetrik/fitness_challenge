@@ -1776,7 +1776,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get myPlansOpenPlan => 'Open plan';
 
   @override
-  String get myPlansBrowseHint => 'Browse plans and activate what you own';
+  String get myPlansBrowseHint => 'Browse plans you own or can buy';
 
   @override
   String get myPlansActivated => 'This plan is now your active schedule.';

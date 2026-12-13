@@ -92,7 +92,6 @@ GoRouter createAppRouter({
   required EntryDestination Function() entry,
   required bool Function() historyOpen,
   required bool Function() progressOpen,
-  required bool Function() paywallOffered,
 }) {
   return GoRouter(
     navigatorKey: rootNavigatorKey,
@@ -112,9 +111,6 @@ GoRouter createAppRouter({
         return checkoutPaywall;
       }
       if (_isPaywallLocation(location) && _isPaywallCheckout(context, state)) {
-        if (!paywallOffered()) {
-          return '/';
-        }
         return null;
       }
       final bool emailFlow =
@@ -168,9 +164,6 @@ GoRouter createAppRouter({
         return '/';
       }
       if (!progressOpen() && state.matchedLocation.startsWith('/progression')) {
-        return '/';
-      }
-      if (!paywallOffered() && state.matchedLocation == '/paywall') {
         return '/';
       }
       return null;

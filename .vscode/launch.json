@@ -26,6 +26,14 @@
       "toolArgs": ["--dart-define=APP_ENV=dev"]
     },
     {
+      "name": "Profile (prod)",
+      "type": "dart",
+      "request": "launch",
+      "program": "lib/main.dart",
+      "flutterMode": "profile",
+      "toolArgs": ["--dart-define=APP_ENV=prod"]
+    },
+    {
       "name": "Release (prod)",
       "type": "dart",
       "request": "launch",

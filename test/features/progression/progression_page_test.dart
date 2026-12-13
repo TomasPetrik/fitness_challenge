@@ -4,6 +4,7 @@ import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_
 import 'package:fitness_challenge/features/history/domain/effort_span.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
+import 'package:fitness_challenge/features/progression/domain/training_progress.dart';
 import 'package:fitness_challenge/features/progression/presentation/pages/progression_page.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -215,7 +216,7 @@ Widget _host(List<SavedTraining> trainings) {
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     theme: AppTheme.dark,
     home: ProgressionBody(
-      trainings: trainings,
+      progress: trainingProgress(trainings),
       units: MeasurementSystem.metric,
       onRefresh: () async {},
     ),

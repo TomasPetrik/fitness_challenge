@@ -10,6 +10,7 @@ import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 final List<CatalogProduct> _catalogPlans = <CatalogProduct>[
   const CatalogProduct(
@@ -73,12 +74,22 @@ Widget _host({
       ),
       activeProgramStoreProvider.overrideWithValue(memoryStore),
     ],
-    child: MaterialApp(
+    child: MaterialApp.router(
       locale: const Locale('en'),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       theme: AppTheme.dark,
-      home: child,
+      routerConfig: GoRouter(
+        routes: <RouteBase>[
+          GoRoute(path: '/', builder: (_, __) => child),
+          GoRoute(
+            path: '/settings/programs/:id',
+            builder: (_, GoRouterState state) => Scaffold(
+              body: Text('plan ${state.pathParameters['id']}'),
+            ),
+          ),
+        ],
+      ),
     ),
   );
 }
@@ -93,9 +104,7 @@ void main() {
     expect(find.text('Get plan'), findsNWidgets(2));
   });
 
-  testWidgets('owned plan shows activate and open actions', (
-    WidgetTester tester,
-  ) async {
+  testWidgets('owned plan shows open plan only', (WidgetTester tester) async {
     const AccountSession session = AccountSession(
       email: 'a@b.c',
       premium: true,
@@ -109,11 +118,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Get plan'), findsOneWidget);
-    expect(find.text('Activate'), findsOneWidget);
     expect(find.text('Open plan'), findsOneWidget);
+    expect(find.text('Activate'), findsNothing);
   });
 
-  testWidgets('activate saves active program id', (WidgetTester tester) async {
+  testWidgets('open plan saves active program id', (WidgetTester tester) async {
     final _MemoryActiveStore store = _MemoryActiveStore();
     const AccountSession session = AccountSession(
       email: 'a@b.c',
@@ -127,8 +136,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Activate'));
-    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open plan'));
+    await tester.pump();
 
     expect(store.value, 'gold');
     expect(find.text('Active'), findsOneWidget);

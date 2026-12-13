@@ -19,10 +19,9 @@ import 'package:fitness_challenge/features/history/history_providers.dart';
 import 'package:fitness_challenge/features/history/presentation/widgets/pulse_level_chart.dart';
 import 'package:fitness_challenge/features/progression/domain/training_progress.dart';
 import 'package:fitness_challenge/features/progression/presentation/widgets/progression_chart.dart';
+import 'package:fitness_challenge/features/progression/progression_providers.dart';
 import 'package:fitness_challenge/features/standards/domain/standard_exercise.dart';
 import 'package:fitness_challenge/features/standards/presentation/standards_text.dart';
-import 'package:fitness_challenge/features/training_session/data/emom_plan_store.dart';
-import 'package:fitness_challenge/features/training_session/domain/emom_plan.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -37,14 +36,6 @@ class ProgressionPage extends ConsumerStatefulWidget {
 
 class _ProgressionPageState extends ConsumerState<ProgressionPage> {
   var _syncing = false;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      unawaited(_sync());
-    });
-  }
 
   Future<void> _sync() async {
     if (_syncing) {
@@ -65,6 +56,7 @@ class _ProgressionPageState extends ConsumerState<ProgressionPage> {
         local: ref.read(localTrainingHistoryRepositoryProvider),
       );
       ref.invalidate(trainingHistoryProvider);
+      await ref.read(trainingHistoryProvider.future);
     } finally {
       if (mounted) {
         setState(() => _syncing = false);
@@ -90,29 +82,39 @@ class _ProgressionPageState extends ConsumerState<ProgressionPage> {
               )
             : null,
       ),
-      body: history.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (Object error, StackTrace stackTrace) {
-          return _Message(onRefresh: _sync, message: l10n.historyLoadFailed);
-        },
-        data: (List<SavedTraining> trainings) {
-          if (trainings.isEmpty && _syncing) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          final EmomPlan? plan = ref.watch(lastEmomPlanProvider).asData?.value;
-          return ProgressionBody(
-            trainings: trainings,
-            zones: ref.watch(heartRateZonesProvider),
-            units: ref.watch(measurementSystemProvider),
-            emomMoveNames: plan == null
-                ? const <String>[]
-                : <String>[
-                    for (final EmomSlot slot in plan.slots) slot.move.name,
-                  ],
-            onRefresh: _sync,
-          );
-        },
-      ),
+      body: _progressBody(context, l10n, history),
+    );
+  }
+
+  Widget _progressBody(
+    BuildContext context,
+    AppLocalizations l10n,
+    AsyncValue<List<SavedTraining>> history,
+  ) {
+    final List<SavedTraining>? cached = history.value;
+    if (cached != null) {
+      return _progressionList(context, l10n, cached);
+    }
+    return history.when(
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (Object error, StackTrace stackTrace) {
+        return _Message(onRefresh: _sync, message: l10n.historyLoadFailed);
+      },
+      data: (List<SavedTraining> trainings) =>
+          _progressionList(context, l10n, trainings),
+    );
+  }
+
+  Widget _progressionList(
+    BuildContext context,
+    AppLocalizations l10n,
+    List<SavedTraining> trainings,
+  ) {
+    return ProgressionBody(
+      progress: ref.watch(trainingProgressProvider),
+      zones: ref.watch(heartRateZonesProvider),
+      units: ref.watch(measurementSystemProvider),
+      onRefresh: _sync,
     );
   }
 }
@@ -120,28 +122,20 @@ class _ProgressionPageState extends ConsumerState<ProgressionPage> {
 /// Names of the finished trainings and the charts of their output.
 class ProgressionBody extends StatelessWidget {
   const ProgressionBody({
-    required this.trainings,
+    required this.progress,
     required this.units,
     this.zones,
-    this.emomMoveNames = const <String>[],
     required this.onRefresh,
     super.key,
   });
 
-  final List<SavedTraining> trainings;
+  final TrainingProgress progress;
   final MeasurementSystem units;
   final HeartRateZoneScale? zones;
-
-  /// Names from the saved EMOM plan, used when a session stored no move names.
-  final List<String> emomMoveNames;
   final Future<void> Function() onRefresh;
 
   @override
   Widget build(BuildContext context) {
-    final TrainingProgress progress = trainingProgress(
-      trainings,
-      emomMoveNames: emomMoveNames,
-    );
     if (progress.isEmpty) {
       return _Message(
         onRefresh: onRefresh,
@@ -150,18 +144,23 @@ class ProgressionBody extends StatelessWidget {
     }
     return RefreshIndicator(
       onRefresh: onRefresh,
-      child: ListView(
+      child: ListView.builder(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: glassContentPadding(
           context,
           const EdgeInsets.fromLTRB(16, 8, 16, 24),
         ),
-        children: <Widget>[
-          for (final ProgressGroup group in progress.groups) ...<Widget>[
-            _TrainingCard(group: group, units: units, zones: zones),
-            const SizedBox(height: 12),
-          ],
-        ],
+        itemCount: progress.groups.length,
+        itemBuilder: (BuildContext context, int index) {
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: _TrainingCard(
+              group: progress.groups[index],
+              units: units,
+              zones: zones,
+            ),
+          );
+        },
       ),
     );
   }
@@ -261,8 +260,8 @@ class _TrainingCard extends StatelessWidget {
                 color: palette.onSurface,
               ),
             ),
-            ..._chartBlocks(
-              group.charts,
+            _StaggeredChartBlocks(
+              charts: group.charts,
               mark: mark,
               units: units,
               zones: zones,
@@ -272,6 +271,82 @@ class _TrainingCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Builds one chart block per frame so several heavy painters do not land in one jank spike.
+class _StaggeredChartBlocks extends StatefulWidget {
+  const _StaggeredChartBlocks({
+    required this.charts,
+    required this.mark,
+    required this.units,
+    required this.zones,
+    required this.palette,
+    required this.l10n,
+    required this.brightness,
+  });
+
+  final List<ProgressChart> charts;
+  final Color mark;
+  final MeasurementSystem units;
+  final HeartRateZoneScale? zones;
+  final AppPalette palette;
+  final AppLocalizations l10n;
+  final Brightness brightness;
+
+  @override
+  State<_StaggeredChartBlocks> createState() => _StaggeredChartBlocksState();
+}
+
+class _StaggeredChartBlocksState extends State<_StaggeredChartBlocks> {
+  var _visibleCharts = 1;
+
+  @override
+  void initState() {
+    super.initState();
+    _scheduleGrowth();
+  }
+
+  @override
+  void didUpdateWidget(covariant _StaggeredChartBlocks oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.charts, widget.charts)) {
+      _visibleCharts = 1;
+      _scheduleGrowth();
+    }
+  }
+
+  void _scheduleGrowth() {
+    if (_visibleCharts >= widget.charts.length) {
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      if (_visibleCharts >= widget.charts.length) {
+        return;
+      }
+      setState(() => _visibleCharts++);
+      _scheduleGrowth();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final int shown = _visibleCharts.clamp(0, widget.charts.length);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: _chartBlocks(
+        widget.charts.take(shown).toList(),
+        mark: widget.mark,
+        units: widget.units,
+        zones: widget.zones,
+        palette: widget.palette,
+        l10n: widget.l10n,
+        brightness: widget.brightness,
       ),
     );
   }
@@ -393,7 +468,7 @@ class _SharedLegend extends StatelessWidget {
   }
 }
 
-class _ChartBlock extends StatelessWidget {
+class _ChartBlock extends StatefulWidget {
   const _ChartBlock({
     required this.chart,
     required this.mark,
@@ -415,93 +490,129 @@ class _ChartBlock extends StatelessWidget {
   final Map<String, Color>? lineColors;
 
   @override
-  Widget build(BuildContext context) {
+  State<_ChartBlock> createState() => _ChartBlockState();
+}
+
+class _ChartBlockState extends State<_ChartBlock> {
+  List<ProgressionLine>? _lines;
+  Color Function(double bpm)? _bpmColor;
+  late bool _bpm;
+  late int _count;
+  late bool _shared;
+  late bool _several;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncLines();
+  }
+
+  @override
+  void didUpdateWidget(covariant _ChartBlock oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.chart != widget.chart ||
+        oldWidget.units != widget.units ||
+        oldWidget.zones != widget.zones ||
+        oldWidget.lineColors != widget.lineColors ||
+        oldWidget.mark != widget.mark ||
+        oldWidget.palette != widget.palette) {
+      _syncLines();
+    }
+  }
+
+  void _syncLines() {
     final AppPalette palette = AppPalette.of(context);
     final String locale = Localizations.localeOf(context).toString();
     final DateFormat dates = DateFormat.MMMd(locale);
-    final int count = chart.series.length;
-    final bool shared = lineColors != null;
-    final bool bpm =
-        chart.measure == ProgressMeasure.sessionHeart ||
-        chart.measure == ProgressMeasure.intervalHeart;
-    final HeartRateZoneScale? scale = zones;
+    _count = widget.chart.series.length;
+    _shared = widget.lineColors != null;
+    _bpm =
+        widget.chart.measure == ProgressMeasure.sessionHeart ||
+        widget.chart.measure == ProgressMeasure.intervalHeart;
+    final HeartRateZoneScale? scale = widget.zones;
     Color zoned(double value) => heartCurveColor(palette, scale!, value);
-
-    final List<ProgressionLine> lines = <ProgressionLine>[
-      for (var index = 0; index < count; index++)
+    _bpmColor = _bpm && scale != null ? zoned : null;
+    _several = _count > 1 && !_shared;
+    _lines = <ProgressionLine>[
+      for (var index = 0; index < _count; index++)
         ProgressionLine(
-          color: bpm && scale != null && chart.series[index].points.isNotEmpty
-              ? zoned(chart.series[index].points.last.value)
-              : lineColors?[chart.series[index].key] ??
+          color: _bpm && scale != null && widget.chart.series[index].points.isNotEmpty
+              ? zoned(widget.chart.series[index].points.last.value)
+              : widget.lineColors?[widget.chart.series[index].key] ??
                     _lineColor(
-                      chart.series[index].key,
+                      widget.chart.series[index].key,
                       index,
-                      count,
-                      mark,
+                      _count,
+                      widget.mark,
                       palette.brightness,
                     ),
-          strokeWidth: bpm ? (index == 0 ? 2.8 : 2.4) : 2.5,
-          dashed: chart.series[index].key == 'meanFloor',
+          strokeWidth: _bpm ? (index == 0 ? 2.8 : 2.4) : 2.5,
+          dashed: widget.chart.series[index].key == 'meanFloor',
           dots: <ProgressionDot>[
-            for (final ProgressPoint point in chart.series[index].points)
+            for (final ProgressPoint point in widget.chart.series[index].points)
               ProgressionDot(
                 at: point.at,
                 value: _shown(point.value),
                 valueLabel: _label(_shown(point.value)),
                 dateLabel: dates.format(point.at.toLocal()),
-                color: bpm && scale != null ? zoned(_shown(point.value)) : null,
+                color: _bpm && scale != null ? zoned(_shown(point.value)) : null,
               ),
           ],
         ),
     ];
-    final bool several = count > 1 && !shared;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = AppPalette.of(context);
+    final List<ProgressionLine> lines = _lines!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        if (several || shared)
+        if (_several || _shared)
           Text(
-            _hint(l10n, chart.measure, units).toUpperCase(),
+            _hint(widget.l10n, widget.chart.measure, widget.units).toUpperCase(),
             style: _strap(palette.onSurfaceVariant),
           )
         else
           _LegendRow(
             color: lines.first.color,
-            label: _hint(l10n, chart.measure, units),
-            value: _span(chart.series.first),
+            label: _hint(widget.l10n, widget.chart.measure, widget.units),
+            value: _span(widget.chart.series.first),
           ),
-        if (several) ...<Widget>[
+        if (_several) ...<Widget>[
           const SizedBox(height: 8),
-          for (var index = 0; index < count; index++) ...<Widget>[
+          for (var index = 0; index < _count; index++) ...<Widget>[
             _LegendRow(
               color: lines[index].color,
-              label: _seriesLabel(l10n, chart.series[index].key),
-              value: _span(chart.series[index]),
+              label: _seriesLabel(widget.l10n, widget.chart.series[index].key),
+              value: _span(widget.chart.series[index]),
             ),
             const SizedBox(height: 4),
           ],
         ],
-        SizedBox(height: shared ? 8 : 4),
+        SizedBox(height: _shared ? 8 : 4),
         ProgressionChart(
           lines: lines,
           dateColor: palette.onSurfaceVariant,
-          band: bpm,
-          bpmAxis: bpm,
-          bpmColor: bpm && scale != null ? zoned : null,
+          band: _bpm,
+          bpmAxis: _bpm,
+          bpmColor: _bpmColor,
         ),
       ],
     );
   }
 
   double _shown(double stored) {
-    if (chart.measure != ProgressMeasure.strengthVolume ||
-        units == MeasurementSystem.metric) {
+    if (widget.chart.measure != ProgressMeasure.strengthVolume ||
+        widget.units == MeasurementSystem.metric) {
       return stored;
     }
     return stored * BodyWeight.poundsPerKilogram;
   }
 
   String _label(double value) {
-    return switch (chart.measure) {
+    return switch (widget.chart.measure) {
       ProgressMeasure.finishSeconds => _clock(
         Duration(milliseconds: (value * 1000).round()),
         tenths: true,

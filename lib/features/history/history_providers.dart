@@ -35,6 +35,7 @@ final trainingHistoryRepositoryProvider = Provider<TrainingHistoryRepository>((
 });
 
 final trainingHistoryProvider = FutureProvider<List<SavedTraining>>((Ref ref) {
+  ref.keepAlive();
   return ref.watch(trainingHistoryRepositoryProvider).loadAll();
 });
 

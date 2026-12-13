@@ -40,7 +40,7 @@ class ProgressionLine {
 }
 
 /// Time on the horizontal axis, one line per exercise or measure.
-class ProgressionChart extends StatelessWidget {
+class ProgressionChart extends StatefulWidget {
   const ProgressionChart({
     required this.lines,
     required this.dateColor,
@@ -69,26 +69,132 @@ class ProgressionChart extends StatelessWidget {
   static const double height = 196;
 
   @override
+  State<ProgressionChart> createState() => _ProgressionChartState();
+}
+
+class _ProgressionChartState extends State<ProgressionChart> {
+  ui.Picture? _picture;
+  Size _pictureSize = Size.zero;
+
+  @override
+  void dispose() {
+    _picture?.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(covariant ProgressionChart oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!_chartContentEquals(oldWidget, widget)) {
+      _picture?.dispose();
+      _picture = null;
+      _pictureSize = Size.zero;
+    }
+  }
+
+  void _ensurePicture(Size size, bool showValues) {
+    if (size.width <= 0 || size.height <= 0) {
+      return;
+    }
+    if (_picture != null && _pictureSize == size) {
+      return;
+    }
+    final _ProgressPainter painter = _ProgressPainter(
+      lines: widget.lines,
+      dateColor: widget.dateColor,
+      showValues: showValues,
+      band: widget.band,
+      bpmAxis: widget.bpmAxis,
+      bpmColor: widget.bpmColor,
+    );
+    final ui.PictureRecorder recorder = ui.PictureRecorder();
+    painter.paint(Canvas(recorder), size);
+    _picture?.dispose();
+    _picture = recorder.endRecording();
+    _pictureSize = size;
+  }
+
+  @override
   Widget build(BuildContext context) {
     final bool showValues =
-        !bpmAxis &&
-        lines.every((ProgressionLine line) => line.dots.length <= 6);
-    final Widget paint = CustomPaint(
-      painter: _ProgressPainter(
-        lines: lines,
-        dateColor: dateColor,
-        showValues: showValues,
-        band: band,
-        bpmAxis: bpmAxis,
-        bpmColor: bpmColor,
+        !widget.bpmAxis &&
+        widget.lines.every((ProgressionLine line) => line.dots.length <= 6);
+    final Widget paint = RepaintBoundary(
+      child: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints constraints) {
+          final double width = constraints.maxWidth;
+          final double height =
+              widget.expand ? constraints.maxHeight : ProgressionChart.height;
+          final Size size = Size(width, height);
+          _ensurePicture(size, showValues);
+          return CustomPaint(
+            isComplex: _picture != null,
+            painter: _picture == null
+                ? null
+                : _PictureBlitPainter(_picture!),
+            size: size,
+          );
+        },
       ),
-      child: const SizedBox.expand(),
     );
-    if (expand) {
+    if (widget.expand) {
       return paint;
     }
-    return SizedBox(height: height, width: double.infinity, child: paint);
+    return SizedBox(
+      height: ProgressionChart.height,
+      width: double.infinity,
+      child: paint,
+    );
   }
+}
+
+/// Draws a chart recorded into a [ui.Picture]. Raster work runs once per cache entry.
+class _PictureBlitPainter extends CustomPainter {
+  const _PictureBlitPainter(this.picture);
+
+  final ui.Picture picture;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawPicture(picture);
+  }
+
+  @override
+  bool shouldRepaint(covariant _PictureBlitPainter oldDelegate) {
+    return !identical(picture, oldDelegate.picture);
+  }
+}
+
+bool _chartContentEquals(ProgressionChart a, ProgressionChart b) {
+  if (a.dateColor != b.dateColor ||
+      a.band != b.band ||
+      a.bpmAxis != b.bpmAxis ||
+      a.bpmColor != b.bpmColor ||
+      a.lines.length != b.lines.length) {
+    return false;
+  }
+  for (var index = 0; index < a.lines.length; index++) {
+    final ProgressionLine left = a.lines[index];
+    final ProgressionLine right = b.lines[index];
+    if (left.color != right.color ||
+        left.dashed != right.dashed ||
+        left.strokeWidth != right.strokeWidth ||
+        left.dots.length != right.dots.length) {
+      return false;
+    }
+    for (var dot = 0; dot < left.dots.length; dot++) {
+      final ProgressionDot ld = left.dots[dot];
+      final ProgressionDot rd = right.dots[dot];
+      if (ld.at != rd.at ||
+          ld.value != rd.value ||
+          ld.valueLabel != rd.valueLabel ||
+          ld.dateLabel != rd.dateLabel ||
+          ld.color != rd.color) {
+        return false;
+      }
+    }
+  }
+  return true;
 }
 
 class _ProgressPainter extends CustomPainter {

@@ -926,7 +926,7 @@
   "myPlansActive": "Active",
   "myPlansGetPlan": "Get plan",
   "myPlansOpenPlan": "Open plan",
-  "myPlansBrowseHint": "Browse plans and activate what you own",
+  "myPlansBrowseHint": "Browse plans you own or can buy",
   "myPlansActivated": "This plan is now your active schedule.",
   "downloadPdf": "Download PDF",
   "downloadFailed": "The PDF is not available for this account.",

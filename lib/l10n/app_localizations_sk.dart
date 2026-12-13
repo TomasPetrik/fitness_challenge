@@ -1772,7 +1772,8 @@ class AppLocalizationsSk extends AppLocalizations {
   String get myPlansOpenPlan => 'Otvoriť plán';
 
   @override
-  String get myPlansBrowseHint => 'Prehľad plánov a aktivácia vlastnených';
+  String get myPlansBrowseHint =>
+      'Prehľad plánov, ktoré máš alebo si môžeš kúpiť';
 
   @override
   String get myPlansActivated => 'Tento plán je teraz váš aktívny rozvrh.';

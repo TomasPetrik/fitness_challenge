@@ -86,8 +86,7 @@ class _MyPlansPageState extends ConsumerState<MyPlansPage> {
                 palette: palette,
                 isOwned: isOwned,
                 isActive: isActive,
-                onActivate: () => _activate(plan.id, session),
-                onOpen: () => _openPlan(plan.id),
+                onOpen: () => _openPlan(plan.id, session),
                 onGet: _openPaywall,
               );
             },
@@ -97,8 +96,7 @@ class _MyPlansPageState extends ConsumerState<MyPlansPage> {
     );
   }
 
-  Future<void> _activate(String productId, AccountSession? session) async {
-    final AppLocalizations l10n = context.l10n;
+  Future<void> _openPlan(String productId, AccountSession? session) async {
     if (session == null) {
       unawaited(context.push('/welcome/email'));
       return;
@@ -107,12 +105,6 @@ class _MyPlansPageState extends ConsumerState<MyPlansPage> {
     if (!mounted) {
       return;
     }
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(l10n.myPlansActivated)),
-    );
-  }
-
-  void _openPlan(String productId) {
     unawaited(
       context.push('/settings/programs/${Uri.encodeComponent(productId)}'),
     );
@@ -130,7 +122,6 @@ class _PlanRow extends StatelessWidget {
     required this.palette,
     required this.isOwned,
     required this.isActive,
-    required this.onActivate,
     required this.onOpen,
     required this.onGet,
   });
@@ -139,7 +130,6 @@ class _PlanRow extends StatelessWidget {
   final AppPalette palette;
   final bool isOwned;
   final bool isActive;
-  final VoidCallback onActivate;
   final VoidCallback onOpen;
   final VoidCallback onGet;
 
@@ -230,14 +220,12 @@ class _PlanRow extends StatelessWidget {
               spacing: 8,
               runSpacing: 4,
               children: <Widget>[
-                if (isOwned) ...<Widget>[
-                  if (!isActive)
-                    FilledButton(
-                      onPressed: onActivate,
-                      child: Text(l10n.myPlansActivate),
-                    ),
-                  TextButton(onPressed: onOpen, child: Text(l10n.myPlansOpenPlan)),
-                ] else
+                if (isOwned)
+                  FilledButton(
+                    onPressed: onOpen,
+                    child: Text(l10n.myPlansOpenPlan),
+                  )
+                else
                   FilledButton(
                     onPressed: onGet,
                     child: Text(l10n.myPlansGetPlan),

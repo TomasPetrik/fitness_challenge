@@ -3243,7 +3243,7 @@ abstract class AppLocalizations {
   /// No description provided for @myPlansBrowseHint.
   ///
   /// In en, this message translates to:
-  /// **'Browse plans and activate what you own'**
+  /// **'Browse plans you own or can buy'**
   String get myPlansBrowseHint;
 
   /// No description provided for @myPlansActivated.
