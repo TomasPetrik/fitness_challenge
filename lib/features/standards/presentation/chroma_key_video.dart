@@ -43,6 +43,7 @@ class _ChromaKeyVideoState extends State<ChromaKeyVideo> {
   VideoPlayerController? _controller;
   FragmentShader? _shader;
   var _closed = false;
+  DateTime? _lastRepaint;
 
   @override
   void initState() {
@@ -81,9 +82,18 @@ class _ChromaKeyVideoState extends State<ChromaKeyVideo> {
   }
 
   void _onFrame() {
-    if (mounted) {
-      setState(() {});
+    if (!mounted) {
+      return;
     }
+    // The controller notifies every video frame. A full rebuild runs the
+    // chroma shader; ~30 fps is enough for smooth motion without stalling UI.
+    final DateTime now = DateTime.now();
+    if (_lastRepaint != null &&
+        now.difference(_lastRepaint!) < const Duration(milliseconds: 33)) {
+      return;
+    }
+    _lastRepaint = now;
+    setState(() {});
   }
 
   @override

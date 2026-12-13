@@ -11,8 +11,8 @@ import 'package:fitness_challenge/features/history/domain/cardio_style.dart';
 import 'package:fitness_challenge/features/history/domain/effort_span.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/history/history_providers.dart';
-import 'package:fitness_challenge/features/standards/presentation/standards_text.dart';
 import 'package:fitness_challenge/features/timer/domain/advanced_timer.dart';
+import 'package:fitness_challenge/features/timer/data/training_runtime.dart';
 import 'package:fitness_challenge/features/timer/presentation/state/advanced_timer_controller.dart';
 import 'package:fitness_challenge/features/timer/presentation/widgets/wall_clock.dart';
 import 'package:fitness_challenge/features/training_session/data/cardio_plan_store.dart';
@@ -30,13 +30,12 @@ import 'package:fitness_challenge/features/training_session/presentation/state/t
 import 'package:fitness_challenge/features/training_session/presentation/widgets/cardio_setup_dialog.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/emom_session_view.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/emom_setup_dialog.dart';
-import 'package:fitness_challenge/features/training_session/presentation/widgets/exercise_reps_form.dart';
-import 'package:fitness_challenge/features/training_session/presentation/widgets/exercise_weights_form.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/interval_setup_dialog.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/short_training_save_dialog.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/speed_fit_course_dialog.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/strength_setup_dialog.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/training_end_screen.dart';
+import 'package:fitness_challenge/features/training_session/presentation/widgets/training_work_dialog.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -70,6 +69,8 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
   /// This visit moved the session from recording to finished.
   /// A summary left by the previous training must not fill this screen.
   var _ownsFinish = false;
+  var _workLogDone = false;
+  var _workLogPrompting = false;
   var _visit = 0;
 
   @override
@@ -92,14 +93,16 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
 
   void _scheduleVisit() {
     final visit = ++_visit;
+    if (_sharesSessionScreen(widget.kind) &&
+        widget.kind != TrainingKind.lightCardio) {
+      _screenReady = false;
+    }
+    _killSessionForNewVisit();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || visit != _visit) {
         return;
       }
-      final leftover = ref.read(trainingSessionProvider);
-      if (leftover is TrainingSessionFinished && !_ownsFinish) {
-        ref.read(trainingSessionProvider.notifier).discard();
-      }
+      _killSessionForNewVisit();
       if (widget.kind == TrainingKind.speedFit) {
         unawaited(_showSpeedFitIntroOnce());
       }
@@ -179,6 +182,18 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
       if (next is TrainingSessionFinished &&
           previous is! TrainingSessionFinished) {
         _ownsFinish = true;
+        _workLogDone = false;
+      }
+      if (next is TrainingSessionFinished &&
+          previous is TrainingSessionRecording &&
+          _ownsFinish &&
+          !next.awaitingSaveChoice &&
+          !_workLogDone &&
+          !_workLogPrompting &&
+          _needsWorkLog(next)) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          unawaited(_promptWorkLog());
+        });
       }
       if (next is! TrainingSessionFinished || !next.awaitingSaveChoice) {
         return;
@@ -198,13 +213,23 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     });
     final inProgress = _sessionInProgress(timer, session);
     if (finished != null) {
+      final bool summaryReady =
+          !_needsWorkLog(finished) || _workLogDone;
+      if (!summaryReady) {
+        return _guardLeave(
+          inProgress: inProgress,
+          child: Scaffold(
+            backgroundColor: AppPalette.of(context).canvas,
+            body: const Center(child: CircularProgressIndicator()),
+          ),
+        );
+      }
       return _guardLeave(
         inProgress: inProgress,
         child: TrainingEndScreen(
           training: finished.toSaved(),
           onBack: () => unawaited(_confirmLeave()),
           onDelete: _deleteFinished,
-          footer: _endFooter(finished),
         ),
       );
     }
@@ -425,12 +450,13 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
   }
 
   Future<void> _restoreEmomPlan() async {
+    final int visit = _visit;
     await ref.read(trainingPlanSyncProvider).ensurePresent(TrainingKind.emom);
-    if (!mounted) {
+    if (!mounted || visit != _visit) {
       return;
     }
     final saved = await ref.read(emomPlanStoreProvider).load();
-    if (!mounted) {
+    if (!mounted || visit != _visit) {
       return;
     }
     if (saved != null) {
@@ -444,14 +470,18 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     }
     setState(() => _screenReady = true);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        unawaited(_askEmomSetup(leaveOnCancel: true));
+      if (!mounted || visit != _visit) {
+        return;
       }
+      unawaited(_askEmomSetup(leaveOnCancel: true));
     });
   }
 
   Future<void> _askEmomSetup({required bool leaveOnCancel}) async {
     if (_setupOpen || !mounted) {
+      return;
+    }
+    if (!_canPromptSetup(userRequested: !leaveOnCancel)) {
       return;
     }
     _setupOpen = true;
@@ -499,14 +529,15 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
   }
 
   Future<void> _restoreStrengthPlan() async {
+    final int visit = _visit;
     await ref
         .read(trainingPlanSyncProvider)
         .ensurePresent(TrainingKind.strength);
-    if (!mounted) {
+    if (!mounted || visit != _visit) {
       return;
     }
     final saved = await ref.read(strengthPlanStoreProvider).load();
-    if (!mounted) {
+    if (!mounted || visit != _visit) {
       return;
     }
     final plan = saved ?? StrengthPlan.standard();
@@ -518,14 +549,18 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
       _screenReady = true;
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        unawaited(_askStrengthSetup(leaveOnCancel: true));
+      if (!mounted || visit != _visit) {
+        return;
       }
+      unawaited(_askStrengthSetup(leaveOnCancel: true));
     });
   }
 
   Future<void> _askStrengthSetup({required bool leaveOnCancel}) async {
     if (_setupOpen || !mounted) {
+      return;
+    }
+    if (!_canPromptSetup(userRequested: !leaveOnCancel)) {
       return;
     }
     _setupOpen = true;
@@ -617,12 +652,13 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
   }
 
   Future<void> _restoreCardioPlan() async {
+    final int visit = _visit;
     await ref.read(trainingPlanSyncProvider).ensurePresent(TrainingKind.cardio);
-    if (!mounted) {
+    if (!mounted || visit != _visit) {
       return;
     }
     final saved = await ref.read(cardioPlanStoreProvider).load();
-    if (!mounted) {
+    if (!mounted || visit != _visit) {
       return;
     }
     final setup = saved ?? CardioSetup.standard();
@@ -634,14 +670,18 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
       _screenReady = true;
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        unawaited(_askCardioSetup(leaveOnCancel: true));
+      if (!mounted || visit != _visit) {
+        return;
       }
+      unawaited(_askCardioSetup(leaveOnCancel: true));
     });
   }
 
   Future<void> _askCardioSetup({required bool leaveOnCancel}) async {
     if (_setupOpen || !mounted) {
+      return;
+    }
+    if (!_canPromptSetup(userRequested: !leaveOnCancel)) {
       return;
     }
     _setupOpen = true;
@@ -693,12 +733,13 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
   }
 
   Future<void> _restoreIntervalPlan() async {
+    final int visit = _visit;
     await ref.read(trainingPlanSyncProvider).ensurePresent(widget.kind);
-    if (!mounted) {
+    if (!mounted || visit != _visit) {
       return;
     }
     final saved = await ref.read(intervalPlanStoreProvider).load(widget.kind);
-    if (!mounted) {
+    if (!mounted || visit != _visit) {
       return;
     }
     if (saved != null && ref.read(advancedTimerProvider).canEdit) {
@@ -706,14 +747,18 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     }
     setState(() => _screenReady = true);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        unawaited(_askIntervalSetup(leaveOnCancel: true));
+      if (!mounted || visit != _visit) {
+        return;
       }
+      unawaited(_askIntervalSetup(leaveOnCancel: true));
     });
   }
 
   Future<void> _askIntervalSetup({required bool leaveOnCancel}) async {
     if (_setupOpen || !mounted) {
+      return;
+    }
+    if (!_canPromptSetup(userRequested: !leaveOnCancel)) {
       return;
     }
     _setupOpen = true;
@@ -780,9 +825,34 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     };
   }
 
+  void _killSessionForNewVisit() {
+    _ownsFinish = false;
+    _workLogDone = false;
+    _workLogPrompting = false;
+    _shortChoice = null;
+    _shortChoiceApplied = false;
+    unawaited(TrainingRuntime.instance.stop());
+    ref.read(trainingSessionProvider.notifier).discard();
+  }
+
+  bool _canPromptSetup({required bool userRequested}) {
+    final AdvancedTimer timer = ref.read(advancedTimerProvider);
+    if (timer.running) {
+      return false;
+    }
+    final TrainingSessionState session = ref.read(trainingSessionProvider);
+    if (session is TrainingSessionRecording ||
+        session is TrainingSessionFinished) {
+      return false;
+    }
+    if (!userRequested && !_screenReady) {
+      return false;
+    }
+    return userRequested || timer.canEdit;
+  }
+
   void _beginFreshInterval(AdvancedTimerController notifier) {
     notifier.reset();
-    ref.read(trainingSessionProvider.notifier).discard();
     notifier.setMode(AdvancedTimerMode.interval);
     notifier.clearCardioMarks();
     _applyInterval(notifier, IntervalPlan.defaults(widget.kind));
@@ -790,14 +860,12 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
 
   void _beginFreshStrength(AdvancedTimerController notifier) {
     notifier.reset();
-    ref.read(trainingSessionProvider.notifier).discard();
     notifier.setMode(AdvancedTimerMode.strength);
     _applyStrength(notifier, StrengthPlan.standard());
   }
 
   void _beginFreshEmom(AdvancedTimerController notifier) {
     notifier.reset();
-    ref.read(trainingSessionProvider.notifier).discard();
     notifier.setMode(AdvancedTimerMode.emom);
     notifier.setExerciseCount(6);
     notifier.setEmomsPerExercise(AdvancedTimer.defaultEmomsPerExercise);
@@ -921,45 +989,46 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     return kind.label;
   }
 
-  Widget? _endFooter(TrainingSessionFinished finished) {
+  bool _needsWorkLog(TrainingSessionFinished finished) {
     if (widget.kind == TrainingKind.strength) {
-      final plan = _strengthPlan;
-      if (plan == null) {
-        return null;
+      return _strengthPlan != null;
+    }
+    return finished.exerciseCount > 0;
+  }
+
+  Future<void> _promptWorkLog() async {
+    if (!mounted || _workLogPrompting || _workLogDone) {
+      return;
+    }
+    final TrainingSessionState session = ref.read(trainingSessionProvider);
+    if (session is! TrainingSessionFinished || !_ownsFinish) {
+      return;
+    }
+    if (ref.read(advancedTimerProvider).running) {
+      return;
+    }
+    if (session.awaitingSaveChoice || !_needsWorkLog(session)) {
+      if (!_needsWorkLog(session)) {
+        setState(() => _workLogDone = true);
       }
-      return ExerciseWeightsForm(
-        labels: <String>[
-          for (final move in plan.moves) standardMoveTitle(context.l10n, move),
-        ],
-        sets: plan.sets,
-        onSave: (List<String> weights, List<List<int?>> setReps) {
-          return ref
-              .read(trainingSessionProvider.notifier)
-              .saveExerciseWeights(weights, setReps);
-        },
-      );
+      return;
     }
-    if (finished.exerciseCount <= 0) {
-      return null;
-    }
-    final EmomPlan? plan = _emomPlan;
-    return ExerciseRepsForm(
-      exerciseCount: finished.exerciseCount,
-      rounds: finished.emomCounts,
-      labels: <String>[
-        for (var index = 0; index < finished.exerciseCount; index++)
-          plan != null && index < plan.slots.length
-              ? standardMoveTitle(context.l10n, plan.slots[index].move)
-              : '',
-      ],
-      initialReps: finished.exerciseReps,
-      initialSetReps: finished.exerciseSetReps,
-      onSave: (List<List<int?>> minutes) {
-        return ref
-            .read(trainingSessionProvider.notifier)
-            .saveExerciseReps(minutes);
-      },
+    _workLogPrompting = true;
+    final bool saved = await showTrainingWorkDialog(
+      context,
+      kind: widget.kind,
+      finished: session,
+      strengthPlan: _strengthPlan,
+      emomPlan: _emomPlan,
+      ref: ref,
     );
+    if (saved) {
+      _workLogDone = true;
+    }
+    _workLogPrompting = false;
+    if (mounted && saved) {
+      setState(() {});
+    }
   }
 
   void _startSprint() {

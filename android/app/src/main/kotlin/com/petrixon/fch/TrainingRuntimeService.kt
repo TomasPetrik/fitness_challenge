@@ -16,22 +16,28 @@ class TrainingRuntimeService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    override fun onCreate() {
+        super.onCreate()
+        running = this
+    }
+
     override fun onDestroy() {
         foreground = false
+        if (running === this) {
+            running = null
+        }
         super.onDestroy()
     }
 
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        when (intent?.action) {
-            ACTION_PAUSE -> {
-                TrainingRuntimeBridge.dispatch("pause")
-                return START_STICKY
-            }
-            ACTION_STOP -> {
-                TrainingRuntimeBridge.dispatch("stop")
-                return START_STICKY
-            }
+    fun refreshNotification(title: String, body: String) {
+        if (!foreground) {
+            return
         }
+        getSystemService(NotificationManager::class.java)
+            .notify(NOTIFICATION_ID, notification(title, body))
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val title = intent?.getStringExtra(EXTRA_TITLE) ?: "Training"
         val body = intent?.getStringExtra(EXTRA_BODY) ?: ""
         val notification = notification(title, body)
@@ -88,8 +94,6 @@ class TrainingRuntimeService : Service() {
             .setContentIntent(open)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-            .addAction(action("Pause", ACTION_PAUSE, 1))
-            .addAction(action("Stop", ACTION_STOP, 2))
         if (Build.VERSION.SDK_INT >= 31) {
             builder.setCategory(Notification.CATEGORY_WORKOUT)
             builder.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
@@ -97,30 +101,21 @@ class TrainingRuntimeService : Service() {
         return builder.build()
     }
 
-    private fun action(label: String, action: String, requestCode: Int): Notification.Action {
-        @Suppress("DEPRECATION")
-        return Notification.Action.Builder(0, label, serviceIntent(action, requestCode)).build()
-    }
-
-    private fun serviceIntent(action: String, requestCode: Int): PendingIntent {
-        val intent = Intent(this, TrainingRuntimeService::class.java).setAction(action)
-        return PendingIntent.getService(
-            this,
-            requestCode,
-            intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
-    }
-
     companion object {
         private const val CHANNEL_ID = "training_runtime"
         private const val NOTIFICATION_ID = 41
         private const val EXTRA_TITLE = "title"
         private const val EXTRA_BODY = "body"
-        private const val ACTION_PAUSE = "com.petrixon.fch.PAUSE"
-        private const val ACTION_STOP = "com.petrixon.fch.STOP"
+
+        @Volatile
+        private var running: TrainingRuntimeService? = null
 
         fun update(context: Context, title: String, body: String) {
+            val service = running
+            if (service != null && service.foreground) {
+                service.refreshNotification(title, body)
+                return
+            }
             val intent = Intent(context, TrainingRuntimeService::class.java)
                 .putExtra(EXTRA_TITLE, title)
                 .putExtra(EXTRA_BODY, body)

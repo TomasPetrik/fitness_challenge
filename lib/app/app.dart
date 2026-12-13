@@ -53,6 +53,7 @@ class _FitnessChallengeAppState extends ConsumerState<FitnessChallengeApp>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    TrainingRuntime.instance.setLifecycle(state);
     if (state == AppLifecycleState.resumed) {
       unawaited(AppOrientation.reapply());
       unawaited(ref.read(appBootstrapProvider)());

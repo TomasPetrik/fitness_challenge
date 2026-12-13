@@ -20,6 +20,7 @@ class ExerciseRepsForm extends StatefulWidget {
     this.rounds = const <int>[],
     this.initialReps = const <int?>[],
     this.initialSetReps = const <List<int?>>[],
+    this.showHeader = true,
     super.key,
   });
 
@@ -41,6 +42,9 @@ class ExerciseRepsForm extends StatefulWidget {
 
   /// One row per exercise, one value per minute. A blank minute is null.
   final Future<void> Function(List<List<int?>> minutes) onSave;
+
+  /// When false, title and hint are omitted (e.g. inside a dialog).
+  final bool showHeader;
 
   @override
   State<ExerciseRepsForm> createState() => _ExerciseRepsFormState();
@@ -127,13 +131,15 @@ class _ExerciseRepsFormState extends State<ExerciseRepsForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Text(
-          context.l10n.repetitions,
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-        const SizedBox(height: 4),
-        Text(context.l10n.repetitionsHint),
-        SizedBox(height: perMinute ? 12 : 8),
+        if (widget.showHeader) ...<Widget>[
+          Text(
+            context.l10n.repetitions,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: 4),
+          Text(context.l10n.repetitionsHint),
+          SizedBox(height: perMinute ? 12 : 8),
+        ],
         if (perMinute)
           for (var index = 0; index < _fields.length; index++) ...<Widget>[
             if (index > 0) const SizedBox(height: 10),

@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 
 /// Keeps a running training alive when the phone is locked.
 ///
@@ -17,8 +20,36 @@ final class TrainingRuntime {
   var _listening = false;
   var _active = false;
   String? _title;
-  String? _body;
-  DateTime? _shownAt;
+  String? _publishedTitle;
+  String? _publishedTime;
+  String? _pendingTitle;
+  String? _pendingBody;
+  String? _pendingTime;
+  AppLifecycleState _lifecycle = AppLifecycleState.resumed;
+  var _platformBusy = false;
+  String? _queuedTitle;
+  String? _queuedBody;
+  String? _queuedTime;
+
+  void setLifecycle(AppLifecycleState state) {
+    final bool wasForeground = _lifecycle == AppLifecycleState.resumed;
+    _lifecycle = state;
+    if (wasForeground &&
+        state != AppLifecycleState.resumed &&
+        _active &&
+        _pendingTitle != null &&
+        _pendingBody != null &&
+        _pendingTime != null) {
+      _queuedTitle = _pendingTitle;
+      _queuedBody = _pendingBody;
+      _queuedTime = _pendingTime;
+      if (!_platformBusy) {
+        unawaited(_drainPlatformQueue());
+      }
+    }
+  }
+
+  bool get _appForeground => _lifecycle == AppLifecycleState.resumed;
 
   void bind() {
     if (_listening) {
@@ -43,31 +74,66 @@ final class TrainingRuntime {
     required String body,
     required String time,
   }) async {
-    final now = DateTime.now();
     final phaseChanged = title != _title;
-    final recent =
-        _shownAt != null &&
-        now.difference(_shownAt!) < const Duration(seconds: 1);
-    // The on-screen clock is the wall clock. Pushing the notification on
-    // every second stalls that clock.
-    if (_active && recent && !phaseChanged) {
+    _title = title;
+    _pendingTitle = title;
+    _pendingBody = body;
+    _pendingTime = time;
+    if (_active &&
+        !phaseChanged &&
+        title == _publishedTitle &&
+        time == _publishedTime) {
       return;
     }
-    _title = title;
-    _body = body;
-    _shownAt = now;
-    final method = _active ? 'update' : 'start';
-    _active = true;
+    // While the app is open the on-screen clock is enough. The notification
+    // only needs the countdown when the phone is locked or the app is away.
+    if (_active &&
+        !phaseChanged &&
+        _appForeground &&
+        title == _publishedTitle) {
+      return;
+    }
+    _queuedTitle = title;
+    _queuedBody = body;
+    _queuedTime = time;
+    if (_platformBusy) {
+      return;
+    }
+    unawaited(_drainPlatformQueue());
+  }
+
+  Future<void> _drainPlatformQueue() async {
+    _platformBusy = true;
     try {
-      await _channel.invokeMethod<void>(method, <String, String>{
-        'title': title,
-        'body': body,
-        'time': time,
-      });
-    } on MissingPluginException {
-      _active = false;
-    } on PlatformException {
-      // The phone can refuse the notification. The timer still runs in front.
+      while (_queuedTitle != null && _queuedBody != null && _queuedTime != null) {
+        final String title = _queuedTitle!;
+        final String body = _queuedBody!;
+        final String time = _queuedTime!;
+        _queuedTitle = null;
+        _queuedBody = null;
+        _queuedTime = null;
+        _publishedTitle = title;
+        _publishedTime = time;
+        final String method = _active ? 'update' : 'start';
+        _active = true;
+        try {
+          await _channel.invokeMethod<void>(method, <String, String>{
+            'title': title,
+            'body': body,
+            'time': time,
+          });
+        } on MissingPluginException {
+          _active = false;
+          return;
+        } on PlatformException {
+          // The phone can refuse the notification. The timer still runs in front.
+        }
+      }
+    } finally {
+      _platformBusy = false;
+      if (_queuedTitle != null) {
+        unawaited(_drainPlatformQueue());
+      }
     }
   }
 
@@ -77,8 +143,14 @@ final class TrainingRuntime {
     }
     _active = false;
     _title = null;
-    _body = null;
-    _shownAt = null;
+    _publishedTitle = null;
+    _publishedTime = null;
+    _pendingTitle = null;
+    _pendingBody = null;
+    _pendingTime = null;
+    _queuedTitle = null;
+    _queuedBody = null;
+    _queuedTime = null;
     try {
       await _channel.invokeMethod<void>('stop');
     } on MissingPluginException {

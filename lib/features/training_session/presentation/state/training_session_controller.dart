@@ -27,7 +27,9 @@ class TrainingSessionController extends Notifier<TrainingSessionState> {
   }
 
   void start({DateTime? startedAt}) {
-    unawaited(_measurements?.cancel());
+    if (state is! TrainingSessionIdle) {
+      discard();
+    }
     final started = startedAt ?? DateTime.now();
     state = TrainingSessionRecording(
       startedAt: started,

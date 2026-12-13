@@ -17,6 +17,7 @@ class ExerciseWeightsForm extends ConsumerStatefulWidget {
     required this.onSave,
     this.initialWeights = const <String>[],
     this.initialSetReps = const <List<int?>>[],
+    this.showHeader = true,
     super.key,
   });
 
@@ -26,6 +27,8 @@ class ExerciseWeightsForm extends ConsumerStatefulWidget {
   final List<List<int?>> initialSetReps;
   final Future<void> Function(List<String> weights, List<List<int?>> setReps)
   onSave;
+
+  final bool showHeader;
 
   @override
   ConsumerState<ExerciseWeightsForm> createState() =>
@@ -104,10 +107,15 @@ class _ExerciseWeightsFormState extends ConsumerState<ExerciseWeightsForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Text(l10n.weightsTitle, style: Theme.of(context).textTheme.titleMedium),
-        const SizedBox(height: 4),
-        Text(l10n.weightsHint),
-        const SizedBox(height: 12),
+        if (widget.showHeader) ...<Widget>[
+          Text(
+            l10n.weightsTitle,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: 4),
+          Text(l10n.weightsHint),
+          const SizedBox(height: 12),
+        ],
         for (var lift = 0; lift < widget.labels.length; lift++) ...<Widget>[
           if (lift > 0) const SizedBox(height: 10),
           _LiftCard(

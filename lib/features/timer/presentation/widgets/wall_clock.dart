@@ -25,7 +25,7 @@ class _WallClockState extends State<WallClock>
     super.initState();
     _ticker = createTicker((Duration _) {
       final now = DateTime.now();
-      if (now.difference(_paintedAt) < const Duration(milliseconds: 50)) {
+      if (now.difference(_paintedAt) < const Duration(milliseconds: 100)) {
         return;
       }
       _paintedAt = now;
