@@ -594,8 +594,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get updateAvailable => 'يتوفر تحديث';
 
   @override
-  String get updateAvailableBody =>
-      'يتوفر إصدار أحدث من PETRIK FITNESS CHALLENGE.';
+  String get updateAvailableBody => 'يتوفر إصدار أحدث من Petrik Fitness.';
 
   @override
   String get later => 'لاحقًا';
@@ -608,7 +607,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get updateRequiredBody =>
-      'حدّث PETRIK FITNESS CHALLENGE لمواصلة استخدام التطبيق.';
+      'حدّث Petrik Fitness لمواصلة استخدام التطبيق.';
 
   @override
   String updateVersionStep(String from, String to) {
@@ -1493,7 +1492,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get continueWithoutAccount => 'المتابعة دون تسجيل الدخول';
 
   @override
-  String get welcomeTitle => 'PETRIK FITNESS CHALLENGE';
+  String get welcomeTitle => 'Petrik Fitness';
 
   @override
   String get welcomeBody =>

@@ -252,8 +252,8 @@ String _marketingVersion(String installed) {
 String _consoleNote(String message) {
   final String note = message.trim();
   const Set<String> filledIn = <String>{
-    'Please update PETRIK FITNESS CHALLENGE to keep using the app.',
-    'A newer version of PETRIK FITNESS CHALLENGE is available.',
+    'Please update Petrik Fitness to keep using the app.',
+    'A newer version of Petrik Fitness is available.',
   };
   if (note.isEmpty || filledIn.contains(note)) {
     return '';

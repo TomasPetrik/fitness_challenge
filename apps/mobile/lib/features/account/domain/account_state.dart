@@ -63,6 +63,34 @@ class AccountSession {
   final bool premium;
   final List<PurchasedProgram> programs;
 
+  Map<String, Object?> toJson() {
+    return <String, Object?>{
+      'email': email,
+      'premium': premium,
+      'purchased_programs': <Map<String, String>>[
+        for (final PurchasedProgram program in programs)
+          <String, String>{
+            'product_id': program.id,
+            'name': program.name,
+          },
+      ],
+    };
+  }
+
+  static AccountSession? fromJson(Object? raw) {
+    if (raw is! Map) {
+      return null;
+    }
+    final Map<String, Object?> map = Map<String, Object?>.from(raw);
+    return fromParts(
+      <String, Object?>{'email': map['email']},
+      <String, Object?>{
+        'premium': map['premium'],
+        'purchased_programs': map['purchased_programs'],
+      },
+    );
+  }
+
   static AccountSession? fromParts(Object? user, Object? entitlements) {
     if (user is! Map) {
       return null;

@@ -5,6 +5,7 @@ import 'package:fitness_challenge/app/theme/glass_bar.dart';
 import 'package:fitness_challenge/app/theme/hud_card.dart';
 import 'package:fitness_challenge/app/theme/protocol_mark.dart';
 import 'package:fitness_challenge/features/account/account_providers.dart';
+import 'package:fitness_challenge/features/premium/domain/catalog_product.dart';
 import 'package:fitness_challenge/features/premium/premium_providers.dart';
 import 'package:fitness_challenge/features/app_update/presentation/update_prompt.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
@@ -396,6 +397,12 @@ class _PaywallOfferState extends ConsumerState<_PaywallOffer> {
     }
     prefetchCatalogProducts(ref.read(catalogProductsProvider.future));
     ref.read(offerPaywallProvider.notifier).clear();
+    final AsyncValue<List<CatalogProduct>> catalog = ref.read(
+      catalogProductsProvider,
+    );
+    if (!shouldOpenPostOnboardingPaywall(catalog)) {
+      return;
+    }
     unawaited(context.push('/paywall?delay=1'));
   }
 

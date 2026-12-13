@@ -97,7 +97,9 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
         widget.kind != TrainingKind.lightCardio) {
       _screenReady = false;
     }
-    _killSessionForNewVisit();
+    // Local state and platform runtime only — Riverpod must not update in initState.
+    _resetVisitLocalState();
+    unawaited(TrainingRuntime.instance.stop());
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || visit != _visit) {
         return;
@@ -825,12 +827,16 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     };
   }
 
-  void _killSessionForNewVisit() {
+  void _resetVisitLocalState() {
     _ownsFinish = false;
     _workLogDone = false;
     _workLogPrompting = false;
     _shortChoice = null;
     _shortChoiceApplied = false;
+  }
+
+  void _killSessionForNewVisit() {
+    _resetVisitLocalState();
     unawaited(TrainingRuntime.instance.stop());
     ref.read(trainingSessionProvider.notifier).discard();
   }

@@ -1,6 +1,12 @@
 import 'package:fitness_challenge/features/account/domain/account_state.dart';
 import 'package:fitness_challenge/features/premium/domain/catalog_product.dart';
 
+/// Training plans or subscriptions the paywall can sell.
+bool catalogHasPaywallOffers(List<CatalogProduct> products) {
+  return catalogTrainingPlans(products).isNotEmpty ||
+      catalogSubscriptions(products).isNotEmpty;
+}
+
 Set<String> ownedProgramIds(AccountSession? session) {
   if (session == null) {
     return <String>{};

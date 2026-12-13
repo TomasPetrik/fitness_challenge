@@ -505,15 +505,6 @@ class _PaywallPageState extends ConsumerState<PaywallPage>
         }
       }
     });
-    ref.listen<AsyncValue<List<CatalogProduct>>>(catalogProductsProvider, (
-      AsyncValue<List<CatalogProduct>>? previous,
-      AsyncValue<List<CatalogProduct>> next,
-    ) {
-      if (next.hasError && !next.isLoading) {
-        ref.invalidate(catalogProductsProvider);
-        prefetchCatalogProducts(ref.read(catalogProductsProvider.future));
-      }
-    });
     return PopScope(
       onPopInvokedWithResult: (bool didPop, Object? result) {
         if (!didPop) {
@@ -543,8 +534,12 @@ class _PaywallPageState extends ConsumerState<PaywallPage>
     final AsyncValue<List<CatalogProduct>> catalog = ref.watch(
       catalogProductsProvider,
     );
-    final List<CatalogProduct>? products = catalog.value;
-    final bool catalogReady = products != null;
+    final List<CatalogProduct>? products = catalog.asData?.value;
+    final bool catalogReady =
+        products != null && catalogHasPaywallOffers(products);
+    final bool catalogUnavailable = catalog.hasError ||
+        (products != null && !catalogHasPaywallOffers(products));
+    final bool catalogLoading = catalog.isLoading && products == null;
 
     return Scaffold(
       backgroundColor: palette.shell,
@@ -594,15 +589,25 @@ class _PaywallPageState extends ConsumerState<PaywallPage>
                     ],
                   ),
                   Expanded(
-                    child: products == null
-                        ? const Column(children: <Widget>[Spacer()])
-                        : _PaywallOfferColumn(
+                    child: catalogReady
+                        ? _PaywallOfferColumn(
                             products: products,
                             short: short,
                             selectedProductId: _selectedProductId,
                             onSelect: _select,
                             onPickDefault: _pickDefault,
-                          ),
+                          )
+                        : catalogUnavailable
+                        ? Center(
+                            child: TextButton(
+                              onPressed: () =>
+                                  ref.invalidate(catalogProductsProvider),
+                              child: Text(l10n.paywallCatalogRetry),
+                            ),
+                          )
+                        : catalogLoading
+                        ? const Center(child: CircularProgressIndicator())
+                        : const SizedBox.shrink(),
                   ),
                   if (products != null && _hasSubscriptions(catalog)) ...<Widget>[
                     SizedBox(height: short ? 8 : 12),
@@ -642,7 +647,7 @@ class _PaywallPageState extends ConsumerState<PaywallPage>
                     },
                     child: _PaywallContinueButton(
                       label: l10n.paywallContinue,
-                      busy: _purchasing || _activating || !catalogReady,
+                      busy: _purchasing || _activating || catalogLoading,
                       onPressed: catalogReady
                           ? () => unawaited(_onContinue())
                           : null,

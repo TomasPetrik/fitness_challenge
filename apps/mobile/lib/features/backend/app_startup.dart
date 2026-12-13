@@ -17,6 +17,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final appBootstrapProvider = Provider<Future<void> Function()>((Ref ref) {
   return () async {
+    void unlockEntryGate() {
+      ref.read(athleteProfileProvider.notifier).revealIfLoading();
+    }
+
     final updates = ref.read(appUpdateControllerProvider.notifier);
     final store = ref.read(updatePolicyStoreProvider);
     final cached = await store.read();
@@ -33,6 +37,7 @@ final appBootstrapProvider = Provider<Future<void> Function()>((Ref ref) {
     } on Object {
       // The phone stays a guest when the account cannot be read.
     }
+    unlockEntryGate();
     final AccountSession? session = ref
         .read(accountControllerProvider)
         .asData
@@ -101,8 +106,9 @@ final appBootstrapProvider = Provider<Future<void> Function()>((Ref ref) {
       ref.read(accessPreviewProvider.notifier).apply(remote.access);
     } on Object {
       // A cached required update stays in place.
+    } finally {
+      unlockEntryGate();
     }
-    ref.read(athleteProfileProvider.notifier).revealIfLoading();
     prefetchCatalogProducts(ref.read(catalogProductsProvider.future));
   };
 });

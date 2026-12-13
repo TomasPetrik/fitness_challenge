@@ -43,6 +43,26 @@ class CatalogProduct {
   static const String kindUpgrade = 'upgrade';
   static const String kindSubscription = 'subscription';
 
+  Map<String, Object?> toJson() {
+    return <String, Object?>{
+      'id': id,
+      'name': name,
+      'product_kind': productKind,
+      'price': priceLabel.replaceFirst(RegExp(r'^€'), ''),
+      'includes_premium': includesPremium,
+      if (description != null) 'description': description,
+      if (subtitle != null) 'subtitle': subtitle,
+      if (points.isNotEmpty) 'points': points,
+      if (priceSuffix != null) 'price_suffix': priceSuffix,
+      if (subscriptionPeriod != null) 'subscription_period': subscriptionPeriod,
+      if (upgradeRequiresProductId != null)
+        'upgrade_requires_product_id': upgradeRequiresProductId,
+      if (googleProductId != null) 'google_product_id': googleProductId,
+      if (appleProductId != null) 'apple_product_id': appleProductId,
+      'featured': featured,
+    };
+  }
+
   factory CatalogProduct.fromJson(Map<String, Object?> json) {
     final Object? pointsRaw = json['points'];
     final List<String> points = <String>[];

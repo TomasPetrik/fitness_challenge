@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui';
 
@@ -8,6 +9,7 @@ import 'package:fitness_challenge/core/network/user_dio.dart';
 import 'package:fitness_challenge/core/storage/secure_store.dart';
 import 'package:fitness_challenge/features/access/presentation/access_preview_controller.dart';
 import 'package:fitness_challenge/features/account/data/account_api.dart';
+import 'package:fitness_challenge/features/account/data/account_session_store.dart';
 import 'package:fitness_challenge/features/account/domain/account_state.dart';
 import 'package:fitness_challenge/features/account/domain/training_plan.dart';
 import 'package:fitness_challenge/features/device/data/device_info_source.dart';
@@ -15,9 +17,14 @@ import 'package:fitness_challenge/features/device/data/device_installation.dart'
 import 'package:fitness_challenge/features/premium/domain/feature_policy.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:path_provider/path_provider.dart';
 
 final secureStoreProvider = Provider<SecureStore>((Ref ref) {
   return SecureStore();
+});
+
+final accountSessionStoreProvider = Provider<AccountSessionStore>((Ref ref) {
+  return AccountSessionStore(getApplicationDocumentsDirectory);
 });
 
 final class SessionSignals {
@@ -81,19 +88,37 @@ class AccountController extends AsyncNotifier<AccountSession?> {
   Future<AccountSession?> build() async {
     final SessionSignals signals = ref.read(sessionSignalsProvider);
     signals.onEnded = () {
+      unawaited(ref.read(accountSessionStoreProvider).clear());
       state = const AsyncData<AccountSession?>(null);
     };
     final String? refresh = await ref
         .read(secureStoreProvider)
         .readRefreshToken();
     if (refresh == null || refresh.isEmpty) {
+      await ref.read(accountSessionStoreProvider).clear();
       return null;
     }
+    return _loadSession();
+  }
+
+  Future<AccountSession?> _loadSession() async {
+    final AccountSessionStore cache = ref.read(accountSessionStoreProvider);
     try {
-      return await ref.read(accountApiProvider).current();
-    } on Object {
+      final AccountSession? live = await ref.read(accountApiProvider).current();
+      if (live != null) {
+        await cache.write(live);
+        return live;
+      }
+      await cache.clear();
       return null;
+    } on Object {
+      return cache.read();
     }
+  }
+
+  Future<void> _forgetAccount() async {
+    await ref.read(accountSessionStoreProvider).clear();
+    state = const AsyncData<AccountSession?>(null);
   }
 
   Future<void> register(String email, String password) {
@@ -102,9 +127,7 @@ class AccountController extends AsyncNotifier<AccountSession?> {
 
   Future<void> signIn(String email, String password) async {
     await ref.read(accountApiProvider).login(email, password);
-    state = AsyncData<AccountSession?>(
-      await ref.read(accountApiProvider).current(),
-    );
+    state = AsyncData<AccountSession?>(await _loadSession());
   }
 
   Future<void> forgotPassword(String email) {
@@ -129,24 +152,22 @@ class AccountController extends AsyncNotifier<AccountSession?> {
       }
     }
     await ref.read(accountApiProvider).verifyCode(email, code, purpose);
-    state = AsyncData<AccountSession?>(
-      await ref.read(accountApiProvider).current(),
-    );
+    state = AsyncData<AccountSession?>(await _loadSession());
   }
 
   Future<void> signOut() async {
     await ref.read(accountApiProvider).logout();
-    state = const AsyncData<AccountSession?>(null);
+    await _forgetAccount();
   }
 
   Future<void> signOutEverywhere() async {
     await ref.read(accountApiProvider).logoutEverywhere();
-    state = const AsyncData<AccountSession?>(null);
+    await _forgetAccount();
   }
 
   Future<void> deleteAccount() async {
     await ref.read(accountApiProvider).deleteAccount();
-    state = const AsyncData<AccountSession?>(null);
+    await _forgetAccount();
   }
 
   Future<List<AccountDeviceSession>> sessions() {
@@ -157,7 +178,7 @@ class AccountController extends AsyncNotifier<AccountSession?> {
     await ref.read(accountApiProvider).revokeSession(id);
     if (current) {
       await ref.read(secureStoreProvider).clearUserSession();
-      state = const AsyncData<AccountSession?>(null);
+      await _forgetAccount();
     }
   }
 
@@ -188,15 +209,17 @@ class AccountController extends AsyncNotifier<AccountSession?> {
         .read(secureStoreProvider)
         .readRefreshToken();
     if (refreshToken == null || refreshToken.isEmpty) {
-      state = const AsyncData<AccountSession?>(null);
+      await _forgetAccount();
       return;
     }
     try {
-      state = AsyncData<AccountSession?>(
-        await ref.read(accountApiProvider).current(),
-      );
+      state = AsyncData<AccountSession?>(await _loadSession());
     } on Object {
-      // A network miss keeps the session already on the phone.
+      if (!state.hasValue) {
+        state = AsyncData<AccountSession?>(
+          await ref.read(accountSessionStoreProvider).read(),
+        );
+      }
     }
   }
 }

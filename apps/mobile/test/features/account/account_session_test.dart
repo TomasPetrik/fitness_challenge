@@ -38,6 +38,20 @@ void main() {
     expect(AuthFailure.fromBody(<String, Object>{}), isNull);
   });
 
+  test('session json round-trips through disk fields', () {
+    const AccountSession session = AccountSession(
+      email: 'jan@gmail.com',
+      premium: true,
+      programs: <PurchasedProgram>[
+        PurchasedProgram(id: 'plan', name: 'GOLD'),
+      ],
+    );
+    final AccountSession? decoded = AccountSession.fromJson(session.toJson());
+    expect(decoded?.email, session.email);
+    expect(decoded?.premium, isTrue);
+    expect(decoded?.programs.single.id, 'plan');
+  });
+
   test('entitlements keep premium off when the purchase is only a program', () {
     final AccountSession? session = AccountSession.fromParts(
       <String, Object>{'email': 'jan@gmail.com'},

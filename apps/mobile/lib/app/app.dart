@@ -103,7 +103,7 @@ class _FitnessChallengeAppState extends ConsumerState<FitnessChallengeApp>
       }
     };
     return MaterialApp.router(
-      title: 'PETRIK FITNESS CHALLENGE',
+      title: 'Petrik Fitness',
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: ref.watch(themeModeProvider),

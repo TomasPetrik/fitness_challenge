@@ -118,7 +118,7 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
   /// Short line under a pushed title, such as the training date.
   final String? subtitle;
 
-  /// Gold title like the PETRIK FITNESS wordmark on the dashboard.
+  /// Gold title like the Petrik Fitness wordmark on the dashboard.
   final bool accentTitle;
 
   final List<Widget>? actions;
@@ -317,7 +317,7 @@ class _Crest extends StatelessWidget {
     return Image.asset(
       'brand/logo-v1.png',
       height: 32,
-      semanticLabel: 'PETRIK FITNESS CHALLENGE',
+      semanticLabel: 'Petrik Fitness',
     );
   }
 }
