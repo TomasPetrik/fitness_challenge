@@ -86,6 +86,18 @@ class AppLocalizationsRu extends AppLocalizations {
   String get api => 'API';
 
   @override
+  String get debugApiLogTitle => 'Вызовы API';
+
+  @override
+  String get debugApiLogEmpty => 'Пока нет запросов.';
+
+  @override
+  String get debugApiLogClear => 'Очистить историю';
+
+  @override
+  String get debugApiLogTooltip => 'Журнал REST API';
+
+  @override
   String get deviceId => 'ID устройства';
 
   @override

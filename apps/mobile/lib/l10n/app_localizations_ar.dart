@@ -86,6 +86,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get api => 'API';
 
   @override
+  String get debugApiLogTitle => 'طلبات API';
+
+  @override
+  String get debugApiLogEmpty => 'لا توجد طلبات بعد.';
+
+  @override
+  String get debugApiLogClear => 'مسح السجل';
+
+  @override
+  String get debugApiLogTooltip => 'سجل REST API';
+
+  @override
   String get deviceId => 'معرّف الجهاز';
 
   @override

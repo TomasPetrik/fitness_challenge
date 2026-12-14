@@ -1,10 +1,12 @@
 import 'package:fitness_challenge/app/shell/app_tabs.dart';
+import 'package:fitness_challenge/app/widgets/launch_splash.dart';
 import 'package:fitness_challenge/features/account/presentation/account_pages.dart';
 import 'package:fitness_challenge/features/account/presentation/account_screen.dart';
 import 'package:fitness_challenge/features/account/presentation/program_plan_page.dart';
 import 'package:fitness_challenge/features/app_update/presentation/app_update_controller.dart';
 import 'package:fitness_challenge/features/app_update/presentation/update_prompt.dart';
 import 'package:fitness_challenge/features/dashboard/presentation/pages/dashboard_page.dart';
+import 'package:fitness_challenge/features/debug/presentation/api_call_log_page.dart';
 import 'package:fitness_challenge/features/device/presentation/pages/device_page.dart';
 import 'package:fitness_challenge/features/entry/domain/entry_gate.dart';
 import 'package:fitness_challenge/features/entry/presentation/sync_pages.dart';
@@ -177,6 +179,13 @@ GoRouter createAppRouter({
         },
       ),
       GoRoute(
+        path: '/debug/api-log',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (BuildContext context, GoRouterState state) {
+          return const ApiCallLogPage();
+        },
+      ),
+      GoRoute(
         path: '/reset-password',
         builder: (BuildContext context, GoRouterState state) {
           return ResetPasswordPage(
@@ -199,9 +208,7 @@ GoRouter createAppRouter({
       GoRoute(
         path: '/start',
         builder: (BuildContext context, GoRouterState state) {
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
-          );
+          return const LaunchSplash();
         },
       ),
       GoRoute(

@@ -31,14 +31,6 @@ class TrainingHistoryPage extends ConsumerStatefulWidget {
 class _TrainingHistoryPageState extends ConsumerState<TrainingHistoryPage> {
   var _syncing = false;
 
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      unawaited(_sync());
-    });
-  }
-
   Future<void> _sync() async {
     if (_syncing) {
       return;
@@ -58,6 +50,7 @@ class _TrainingHistoryPageState extends ConsumerState<TrainingHistoryPage> {
         local: ref.read(localTrainingHistoryRepositoryProvider),
       );
       ref.invalidate(trainingHistoryProvider);
+      await ref.read(trainingHistoryProvider.future);
     } finally {
       if (mounted) {
         setState(() => _syncing = false);
@@ -68,6 +61,9 @@ class _TrainingHistoryPageState extends ConsumerState<TrainingHistoryPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final AsyncValue<List<SavedTraining>> history = ref.watch(
+      trainingHistoryProvider,
+    );
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: GlassAppBar.tabs(
@@ -80,58 +76,60 @@ class _TrainingHistoryPageState extends ConsumerState<TrainingHistoryPage> {
               )
             : null,
       ),
-      body: _HistoryList(syncing: _syncing, onRefresh: _sync),
+      body: _historyBody(context, l10n, history),
     );
   }
-}
 
-class _HistoryList extends ConsumerWidget {
-  const _HistoryList({required this.syncing, required this.onRefresh});
-
-  final bool syncing;
-  final Future<void> Function() onRefresh;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final history = ref.watch(trainingHistoryProvider);
-    final l10n = context.l10n;
+  Widget _historyBody(
+    BuildContext context,
+    AppLocalizations l10n,
+    AsyncValue<List<SavedTraining>> history,
+  ) {
+    final List<SavedTraining>? cached = history.value;
+    if (cached != null) {
+      return _historyList(context, l10n, cached);
+    }
     return history.when(
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (Object error, StackTrace stackTrace) {
         return _RefreshableMessage(
-          onRefresh: onRefresh,
+          onRefresh: _sync,
           message: l10n.historyLoadFailed,
         );
       },
-      data: (List<SavedTraining> trainings) {
-        if (trainings.isEmpty && syncing) {
-          return const Center(child: CircularProgressIndicator());
-        }
-        if (trainings.isEmpty) {
-          return _RefreshableMessage(
-            onRefresh: onRefresh,
-            message: l10n.historyEmpty,
+      data: (List<SavedTraining> trainings) =>
+          _historyList(context, l10n, trainings),
+    );
+  }
+
+  Widget _historyList(
+    BuildContext context,
+    AppLocalizations l10n,
+    List<SavedTraining> trainings,
+  ) {
+    if (trainings.isEmpty) {
+      return _RefreshableMessage(
+        onRefresh: _sync,
+        message: l10n.historyEmpty,
+      );
+    }
+    return RefreshIndicator(
+      onRefresh: _sync,
+      child: ListView.builder(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: glassContentPadding(
+          context,
+          const EdgeInsets.fromLTRB(0, 16, 0, 96),
+        ),
+        itemCount: trainings.length,
+        itemBuilder: (BuildContext context, int index) {
+          final training = trainings[index];
+          return HistoryTrainingCard(
+            training: training,
+            onTap: () => context.push('/history/${training.id}'),
           );
-        }
-        return RefreshIndicator(
-          onRefresh: onRefresh,
-          child: ListView.builder(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: glassContentPadding(
-              context,
-              const EdgeInsets.fromLTRB(0, 16, 0, 96),
-            ),
-            itemCount: trainings.length,
-            itemBuilder: (BuildContext context, int index) {
-              final training = trainings[index];
-              return HistoryTrainingCard(
-                training: training,
-                onTap: () => context.push('/history/${training.id}'),
-              );
-            },
-          ),
-        );
-      },
+        },
+      ),
     );
   }
 }

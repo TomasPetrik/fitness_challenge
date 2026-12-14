@@ -86,6 +86,18 @@ class AppLocalizationsSk extends AppLocalizations {
   String get api => 'API';
 
   @override
+  String get debugApiLogTitle => 'REST API volania';
+
+  @override
+  String get debugApiLogEmpty => 'Zatiaľ žiadne volania.';
+
+  @override
+  String get debugApiLogClear => 'Vymazať históriu';
+
+  @override
+  String get debugApiLogTooltip => 'Log REST API';
+
+  @override
   String get deviceId => 'ID zariadenia';
 
   @override

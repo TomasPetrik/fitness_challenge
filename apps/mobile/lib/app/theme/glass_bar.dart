@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:fitness_challenge/app/theme/app_theme.dart';
+import 'package:fitness_challenge/core/config/app_config.dart';
 import 'package:fitness_challenge/features/premium/presentation/widgets/premium_header_button.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -176,6 +177,8 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
       title: title,
       actions: <Widget>[
         ...?actions,
+        if (AppConfig.current.environment != AppEnvironment.prod)
+          _DevApiLogBarButton(),
         if (paywallCrown)
           Padding(
             padding: const EdgeInsets.only(right: 4),
@@ -320,6 +323,18 @@ class _Crest extends StatelessWidget {
       width: 32,
       fit: BoxFit.contain,
       semanticLabel: 'Petrik Fitness',
+    );
+  }
+}
+
+/// Dev-only shortcut to the in-memory REST call log.
+class _DevApiLogBarButton extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      tooltip: context.l10n.debugApiLogTooltip,
+      icon: const Icon(Icons.http_outlined),
+      onPressed: () => context.push('/debug/api-log'),
     );
   }
 }

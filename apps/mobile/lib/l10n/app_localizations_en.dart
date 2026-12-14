@@ -86,6 +86,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get api => 'API';
 
   @override
+  String get debugApiLogTitle => 'API calls';
+
+  @override
+  String get debugApiLogEmpty => 'No REST calls yet.';
+
+  @override
+  String get debugApiLogClear => 'Clear history';
+
+  @override
+  String get debugApiLogTooltip => 'REST API log';
+
+  @override
   String get deviceId => 'Device ID';
 
   @override

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:fitness_challenge/core/debug/api_call_log.dart';
 import 'package:fitness_challenge/core/network/api_exception.dart';
 import 'package:fitness_challenge/core/storage/secure_store.dart';
 import 'package:fitness_challenge/features/app_update/domain/update_policy.dart';
@@ -27,6 +28,7 @@ Dio createApiDio({
     DeviceTokenInterceptor(secureStore),
     ApiFailureInterceptor(onUpdateRequired),
   ]);
+  attachDevApiCallLogging(dio);
   return dio;
 }
 

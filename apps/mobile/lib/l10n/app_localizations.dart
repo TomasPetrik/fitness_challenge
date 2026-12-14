@@ -252,6 +252,30 @@ abstract class AppLocalizations {
   /// **'API'**
   String get api;
 
+  /// No description provided for @debugApiLogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'API calls'**
+  String get debugApiLogTitle;
+
+  /// No description provided for @debugApiLogEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No REST calls yet.'**
+  String get debugApiLogEmpty;
+
+  /// No description provided for @debugApiLogClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear history'**
+  String get debugApiLogClear;
+
+  /// No description provided for @debugApiLogTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'REST API log'**
+  String get debugApiLogTooltip;
+
   /// No description provided for @deviceId.
   ///
   /// In en, this message translates to:

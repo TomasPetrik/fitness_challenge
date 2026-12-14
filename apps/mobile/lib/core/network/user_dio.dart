@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:fitness_challenge/core/debug/api_call_log.dart';
 import 'package:fitness_challenge/core/network/single_flight.dart';
 import 'package:fitness_challenge/core/storage/secure_store.dart';
 
@@ -35,6 +36,8 @@ Dio createUserDio({
       onSessionEnded: onSessionEnded,
     ),
   );
+  attachDevApiCallLogging(dio);
+  attachDevApiCallLogging(refreshDio);
   return dio;
 }
 

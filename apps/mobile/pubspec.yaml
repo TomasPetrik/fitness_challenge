@@ -92,6 +92,8 @@ flutter:
 
   assets:
     - brand/logo-v1.png
+    - brand/splash-logo.png
+    - brand/splash-android-icon.png
     - assets/cues/en/
     - assets/cues/sk/
     - assets/cues/ru/
