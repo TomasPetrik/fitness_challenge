@@ -70,11 +70,13 @@ dev_dependencies:
 flutter_launcher_icons:
   android: true
   ios: true
-  # Opaque square for iOS and legacy Android. The transparent logo is the adaptive foreground.
-  image_path: brand/logo-v1-on-black.png
-  adaptive_icon_background: "#000000"
-  adaptive_icon_foreground: brand/logo-v1.png
-  adaptive_icon_foreground_inset: 16
+  # Android: gold adaptive layers. iOS: zoomed gold + larger FG (app-icon-ios.png).
+  image_path: brand/app-icon-on-black.png
+  image_path_ios: brand/app-icon-ios.png
+  adaptive_icon_background: brand/app-icon-background.png
+  adaptive_icon_foreground: brand/app-icon-foreground.png
+  adaptive_icon_foreground_inset: 0
+  remove_alpha_ios: true
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

@@ -317,6 +317,8 @@ class _Crest extends StatelessWidget {
     return Image.asset(
       'brand/logo-v1.png',
       height: 32,
+      width: 32,
+      fit: BoxFit.contain,
       semanticLabel: 'Petrik Fitness',
     );
   }
