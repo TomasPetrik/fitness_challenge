@@ -141,6 +141,13 @@ class AccountApi {
   }
 
   Future<TrainingPlanDocument> programPlan(String productId) async {
+    return (await fetchProgramPlan(productId)).document;
+  }
+
+  /// Plan JSON body plus parsed document (for disk cache).
+  Future<({TrainingPlanDocument document, Object? body})> fetchProgramPlan(
+    String productId,
+  ) async {
     try {
       final Response<Object?> response = await _dio.get<Object?>(
         '/api/v1/me/programs/$productId/plan',
@@ -151,7 +158,7 @@ class AccountApi {
       if (document == null) {
         throw const AuthFailure('unavailable');
       }
-      return document;
+      return (document: document, body: response.data);
     } on DioException catch (error) {
       throw AuthFailure.fromException(error) ?? const AuthFailure('internal');
     }

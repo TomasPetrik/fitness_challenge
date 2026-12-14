@@ -10,6 +10,7 @@ import 'package:fitness_challenge/core/storage/secure_store.dart';
 import 'package:fitness_challenge/features/access/presentation/access_preview_controller.dart';
 import 'package:fitness_challenge/features/account/data/account_api.dart';
 import 'package:fitness_challenge/features/account/data/account_session_store.dart';
+import 'package:fitness_challenge/features/account/training_plan_providers.dart';
 import 'package:fitness_challenge/features/account/domain/account_state.dart';
 import 'package:fitness_challenge/features/account/domain/training_plan.dart';
 import 'package:fitness_challenge/features/device/data/device_info_source.dart';
@@ -89,6 +90,8 @@ class AccountController extends AsyncNotifier<AccountSession?> {
     final SessionSignals signals = ref.read(sessionSignalsProvider);
     signals.onEnded = () {
       unawaited(ref.read(accountSessionStoreProvider).clear());
+      unawaited(ref.read(trainingPlanStoreProvider).clearAll());
+      ref.read(trainingPlanCacheProvider.notifier).clear();
       state = const AsyncData<AccountSession?>(null);
     };
     final String? refresh = await ref
@@ -118,6 +121,8 @@ class AccountController extends AsyncNotifier<AccountSession?> {
 
   Future<void> _forgetAccount() async {
     await ref.read(accountSessionStoreProvider).clear();
+    await ref.read(trainingPlanStoreProvider).clearAll();
+    ref.read(trainingPlanCacheProvider.notifier).clear();
     state = const AsyncData<AccountSession?>(null);
   }
 
@@ -182,8 +187,34 @@ class AccountController extends AsyncNotifier<AccountSession?> {
     }
   }
 
-  Future<TrainingPlanDocument> programPlan(String productId) {
-    return ref.read(accountApiProvider).programPlan(productId);
+  Future<TrainingPlanDocument> programPlan(String productId) async {
+    final TrainingPlanMemoryCache memory =
+        ref.read(trainingPlanCacheProvider.notifier);
+    final TrainingPlanDocument? cached = memory.peek(productId);
+    if (cached != null) {
+      unawaited(_refreshProgramPlan(productId));
+      return cached;
+    }
+    await memory.warmFromDisk(productId);
+    final TrainingPlanDocument? disk = memory.peek(productId);
+    if (disk != null) {
+      unawaited(_refreshProgramPlan(productId));
+      return disk;
+    }
+    return _refreshProgramPlan(productId);
+  }
+
+  Future<TrainingPlanDocument> _refreshProgramPlan(String productId) async {
+    final ({TrainingPlanDocument document, Object? body}) fetched = await ref
+        .read(accountApiProvider)
+        .fetchProgramPlan(productId);
+    await ref
+        .read(trainingPlanStoreProvider)
+        .writeRaw(productId, fetched.body);
+    ref
+        .read(trainingPlanCacheProvider.notifier)
+        .remember(productId, fetched.document);
+    return fetched.document;
   }
 
   Future<File> programPdf(String productId) {

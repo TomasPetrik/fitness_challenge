@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fitness_challenge/features/access/presentation/access_preview_controller.dart';
 import 'package:fitness_challenge/features/account/account_providers.dart';
 import 'package:fitness_challenge/features/account/domain/account_state.dart';
@@ -11,7 +13,9 @@ import 'package:fitness_challenge/features/entry/domain/entry_gate.dart';
 import 'package:fitness_challenge/features/entry/entry_flow.dart';
 import 'package:fitness_challenge/features/history/data/training_history_sync.dart';
 import 'package:fitness_challenge/features/history/history_providers.dart';
+import 'package:fitness_challenge/features/premium/owned_program_tab.dart';
 import 'package:fitness_challenge/features/premium/premium_providers.dart';
+import 'package:fitness_challenge/features/account/training_plan_providers.dart';
 import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -71,6 +75,21 @@ final appBootstrapProvider = Provider<Future<void> Function()>((Ref ref) {
         await ref.read(trainingPlanSyncProvider).sync();
       } on Object {
         // A plan that could not be sent stays on the phone until the next start.
+      }
+      final String? ownedPlanId = ownedProgramIdForTab(session);
+      if (ownedPlanId != null) {
+        try {
+          await ref
+              .read(trainingPlanCacheProvider.notifier)
+              .warmFromDisk(ownedPlanId);
+          unawaited(
+            ref
+                .read(accountControllerProvider.notifier)
+                .programPlan(ownedPlanId),
+          );
+        } on Object {
+          // The tab still tries when opened.
+        }
       }
     }
     if (session != null) {
