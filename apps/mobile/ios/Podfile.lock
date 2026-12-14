@@ -17,6 +17,9 @@ PODS:
     - JNKeychain
   - package_info_plus (0.4.5):
     - Flutter
+  - path_provider_foundation (0.0.1):
+    - Flutter
+    - FlutterMacOS
   - pdfx (1.0.0):
     - Flutter
     - FlutterMacOS
@@ -39,6 +42,7 @@ DEPENDENCIES:
   - in_app_purchase_storekit (from `.symlinks/plugins/in_app_purchase_storekit/darwin`)
   - mobile_device_identifier (from `.symlinks/plugins/mobile_device_identifier/ios`)
   - package_info_plus (from `.symlinks/plugins/package_info_plus/ios`)
+  - path_provider_foundation (from `.symlinks/plugins/path_provider_foundation/darwin`)
   - pdfx (from `.symlinks/plugins/pdfx/darwin`)
   - share_plus (from `.symlinks/plugins/share_plus/ios`)
   - universal_ble (from `.symlinks/plugins/universal_ble/darwin`)
@@ -64,6 +68,8 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/mobile_device_identifier/ios"
   package_info_plus:
     :path: ".symlinks/plugins/package_info_plus/ios"
+  path_provider_foundation:
+    :path: ".symlinks/plugins/path_provider_foundation/darwin"
   pdfx:
     :path: ".symlinks/plugins/pdfx/darwin"
   share_plus:
@@ -84,6 +90,7 @@ SPEC CHECKSUMS:
   JNKeychain: fb6cc9ec95959ba46cd95d0ee6f7a05e41da9f42
   mobile_device_identifier: fc935973d028805e3e09428cc615ecfc22624e5a
   package_info_plus: af8e2ca6888548050f16fa2f1938db7b5a5df499
+  path_provider_foundation: bb55f6dbba17d0dccd6737fe6f7f34fbd0376880
   pdfx: 824a9108791a81e400da7d1a903ab73668365072
   share_plus: eccd7beb7cea61271aeed1800e8ccb2b952c0c7f
   universal_ble: a322ebabee64f0ec27a313e89a5dd6967f37a60f

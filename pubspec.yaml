@@ -11,6 +11,11 @@ workspace:
   - packages/flutter/fch_design
   - packages/flutter/fch_plan_reader
 
+dependency_overrides:
+  # path_provider_foundation 2.6.0 loads objective_c via FFI with a broken
+  # dyld path on iOS sim/device (flutter/flutter#186794).
+  path_provider_foundation: 2.5.1
+
 dev_dependencies:
   melos: ^7.0.0
 

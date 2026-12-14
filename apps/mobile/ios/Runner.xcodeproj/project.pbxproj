@@ -18,6 +18,7 @@
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
 		FCH0A10000000000000001 /* TrainingAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCH0A10000000000000006 /* TrainingAttributes.swift */; };
 		FCH0A10000000000000002 /* TrainingRuntime.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCH0A10000000000000007 /* TrainingRuntime.swift */; };
+		FCH0A20000000000000001 /* ProgramScreenCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCH0A20000000000000002 /* ProgramScreenCapture.swift */; };
 		FCH0A10000000000000003 /* TrainingAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCH0A10000000000000006 /* TrainingAttributes.swift */; };
 		FCH0A10000000000000004 /* TrainingActivityWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCH0A10000000000000008 /* TrainingActivityWidget.swift */; };
 		FCH0A10000000000000005 /* TrainingActivity.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = FCH0A1000000000000000A /* TrainingActivity.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -90,6 +91,7 @@
 		F913DCBAF31C14C4A2443DD1 /* Pods_RunnerTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_RunnerTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		FCH0A10000000000000006 /* TrainingAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingAttributes.swift; sourceTree = "<group>"; };
 		FCH0A10000000000000007 /* TrainingRuntime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingRuntime.swift; sourceTree = "<group>"; };
+		FCH0A20000000000000002 /* ProgramScreenCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgramScreenCapture.swift; sourceTree = "<group>"; };
 		FCH0A10000000000000008 /* TrainingActivityWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingActivityWidget.swift; sourceTree = "<group>"; };
 		FCH0A10000000000000009 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		FCH0A1000000000000000A /* TrainingActivity.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = TrainingActivity.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -184,6 +186,7 @@
 				1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */,
 				74858FAE1ED2DC5600515810 /* AppDelegate.swift */,
 				FCH0A10000000000000007 /* TrainingRuntime.swift */,
+				FCH0A20000000000000002 /* ProgramScreenCapture.swift */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
 			);
 			path = Runner;
@@ -453,6 +456,7 @@
 			files = (
 				74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */,
 				FCH0A10000000000000002 /* TrainingRuntime.swift in Sources */,
+				FCH0A20000000000000001 /* ProgramScreenCapture.swift in Sources */,
 				FCH0A10000000000000001 /* TrainingAttributes.swift in Sources */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
 			);

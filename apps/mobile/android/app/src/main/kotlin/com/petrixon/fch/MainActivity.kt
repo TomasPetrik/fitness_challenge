@@ -17,9 +17,11 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         TrainingRuntimeBridge.attach(this, flutterEngine.dartExecutor.binaryMessenger)
+        ProgramScreenCaptureBridge.attach(this, flutterEngine.dartExecutor.binaryMessenger)
     }
 
     override fun onDestroy() {
+        ProgramScreenCaptureBridge.detach()
         TrainingRuntimeBridge.detach()
         super.onDestroy()
     }

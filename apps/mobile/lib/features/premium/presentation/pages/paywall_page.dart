@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fitness_challenge/app/router/app_router.dart';
 import 'package:fitness_challenge/app/theme/app_theme.dart';
+import 'package:fitness_challenge/app/widgets/info_bottom_sheet.dart';
 import 'package:fitness_challenge/core/network/auth_failure.dart';
 import 'package:fitness_challenge/features/account/account_providers.dart';
 import 'package:fitness_challenge/features/account/domain/account_state.dart';
@@ -455,9 +456,15 @@ class _PaywallPageState extends ConsumerState<PaywallPage>
       if (root == null) {
         return;
       }
-      ScaffoldMessenger.of(
-        root,
-      ).showSnackBar(SnackBar(content: Text(message)));
+      final AppLocalizations rootL10n = root.l10n;
+      unawaited(
+        showInfoBottomSheet(
+          root,
+          title: rootL10n.premiumUnlockedTitle,
+          message: message,
+          actionLabel: rootL10n.paywallContinue,
+        ),
+      );
     });
   }
 

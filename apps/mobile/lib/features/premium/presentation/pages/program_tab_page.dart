@@ -5,6 +5,7 @@ import 'package:fitness_challenge/features/account/account_providers.dart';
 import 'package:fitness_challenge/features/account/domain/training_plan.dart';
 import 'package:fitness_challenge/features/account/presentation/training_plan_reader.dart';
 import 'package:fitness_challenge/features/account/training_plan_providers.dart';
+import 'package:fitness_challenge/features/premium/presentation/program_screen_capture_scope.dart';
 import 'package:fitness_challenge/features/premium/presentation/program_tab_reader_chrome.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -110,7 +111,8 @@ class _ProgramTabPageState extends ConsumerState<ProgramTabPage> {
     final bool showLoader =
         document == null && _awaitingFirstFetch && _error == null;
 
-    return Scaffold(
+    return ProgramScreenCaptureScope(
+      child: Scaffold(
       body: showLoader
           ? const Center(child: CircularProgressIndicator())
           : _error != null
@@ -140,6 +142,7 @@ class _ProgramTabPageState extends ConsumerState<ProgramTabPage> {
                 }
               },
             ),
+      ),
     );
   }
 }

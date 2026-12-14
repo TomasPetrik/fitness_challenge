@@ -13,5 +13,8 @@ import UIKit
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     TrainingRuntime.shared.attach(messenger: engineBridge.applicationRegistrar.messenger())
+    ProgramScreenCapture.shared.attach(
+      messenger: engineBridge.applicationRegistrar.messenger()
+    )
   }
 }
