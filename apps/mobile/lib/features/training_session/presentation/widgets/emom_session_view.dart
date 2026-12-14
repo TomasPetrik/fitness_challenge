@@ -246,7 +246,12 @@ List<_DialLine> _workLines(
           ),
         )
       else if (!standard)
-        _DialLine(_roundLine(context, timer, kind), accent, large: true),
+        _DialLine(
+          _roundLine(context, timer, kind),
+          accent,
+          large: true,
+          singleLine: true,
+        ),
     ],
   };
 }
@@ -370,6 +375,9 @@ const Color _exerciseFigureColor = Color(0xFF818CF8);
 
 /// Exercise names inside the dial. Other labels keep the smaller caption size.
 const double _exerciseNameSize = 44;
+
+/// Laid out at this diameter, then scaled down as one block on narrower rings.
+const double _dialDesignDiameter = 260;
 
 bool _exerciseName(TrainingKind kind) {
   return kind == TrainingKind.strength ||
@@ -788,6 +796,7 @@ class _DialLine {
     this.above = false,
     this.fontSize,
     this.wide = false,
+    this.singleLine = false,
   });
 
   final String text;
@@ -807,6 +816,9 @@ class _DialLine {
 
   /// Uses the full width inside the ring, so a short name can grow.
   final bool wide;
+
+  /// Stays on one line, e.g. EMOM "6 / 10" or a strength set count.
+  final bool singleLine;
 }
 
 /// Puts the exercise name on the ring center and keeps the set line under it.
@@ -843,10 +855,21 @@ class _NameCenteredDelegate extends MultiChildLayoutDelegate {
 }
 
 class _RingSlot {
-  const _RingSlot(this.child, this.gap);
+  const _RingSlot({
+    required this.child,
+    required this.gap,
+    required this.maxHeight,
+  });
 
   final Widget child;
   final double gap;
+  final double maxHeight;
+}
+
+/// Matches [_RingPainter]: stroke sits just inside the square.
+double _ringInnerRadius(double ring) {
+  const stroke = 8.0;
+  return math.max((ring - stroke) / 2 - 2, 24);
 }
 
 List<_RingSlot> _dialSlots({
@@ -855,11 +878,12 @@ List<_RingSlot> _dialSlots({
   required bool showClock,
   required Widget? clock,
 }) {
-  final List<_RingSlot> slots = <_RingSlot>[];
+  final List<double> gaps = <double>[];
   final List<double> heights = <double>[];
   var carried = 0.0;
-  void keep(Widget child, double gap, double height) {
-    slots.add(_RingSlot(child, gap));
+
+  void reserve(double gap, double height) {
+    gaps.add(gap);
     heights.add(height);
   }
 
@@ -867,15 +891,11 @@ List<_RingSlot> _dialSlots({
     if (!lines[index].above) {
       continue;
     }
-    keep(
-      _dialLineFace(lines[index], ring, title: !showClock && index == 0),
-      carried,
-      _dialLineHeight(lines[index]),
-    );
+    reserve(carried, _dialLineHeight(lines[index]));
     carried = lines[index].large ? 8 : 2;
   }
   if (clock != null) {
-    keep(clock, carried, 88);
+    reserve(carried, _timeStyle.fontSize!);
     carried = 0;
   }
   for (var index = 0; index < lines.length; index++) {
@@ -885,46 +905,54 @@ List<_RingSlot> _dialSlots({
     final double own = showClock || index > 0
         ? (lines[index].large ? 8 : 2)
         : 0;
-    keep(
-      const SizedBox.shrink(),
-      math.max(own, carried),
-      _dialLineHeight(lines[index]),
-    );
+    reserve(math.max(own, carried), _dialLineHeight(lines[index]));
     carried = 0;
   }
+
   var total = 0.0;
-  for (var index = 0; index < slots.length; index++) {
-    total += slots[index].gap + heights[index];
+  for (var index = 0; index < heights.length; index++) {
+    total += gaps[index] + heights[index];
   }
+
   var top = (ring - total) / 2;
   final List<double> orbits = <double>[];
-  for (var index = 0; index < slots.length; index++) {
-    top += slots[index].gap;
+  for (var index = 0; index < heights.length; index++) {
+    top += gaps[index];
     orbits.add(top + heights[index] / 2 - ring / 2);
     top += heights[index];
   }
+
   final List<_RingSlot> placed = <_RingSlot>[];
   var slot = 0;
-  carried = 0;
   for (var index = 0; index < lines.length; index++) {
     if (!lines[index].above) {
       continue;
     }
     placed.add(
       _RingSlot(
-        _dialLineFace(
+        gap: gaps[slot],
+        maxHeight: heights[slot],
+        child: _dialLineFace(
           lines[index],
           ring,
           title: !showClock && index == 0,
           circleCenter: orbits[slot],
         ),
-        slots[slot].gap,
       ),
     );
     slot += 1;
   }
   if (clock != null) {
-    placed.add(_RingSlot(clock, slots[slot].gap));
+    placed.add(
+      _RingSlot(
+        gap: gaps[slot],
+        maxHeight: heights[slot],
+        child: SizedBox(
+          height: heights[slot],
+          child: Center(child: clock),
+        ),
+      ),
+    );
     slot += 1;
   }
   for (var index = 0; index < lines.length; index++) {
@@ -933,14 +961,15 @@ List<_RingSlot> _dialSlots({
     }
     placed.add(
       _RingSlot(
-        _dialLineFace(
+        gap: gaps[slot],
+        maxHeight: heights[slot],
+        child: _dialLineFace(
           lines[index],
           ring,
           title: !showClock && index == 0,
           lowerHalf: showClock,
           circleCenter: orbits[slot],
         ),
-        slots[slot].gap,
       ),
     );
     slot += 1;
@@ -954,7 +983,16 @@ double _dialLineHeight(_DialLine line) {
   }
   final double font = line.fontSize ?? 30;
   final double lineHeight = font + 4;
-  final int lines = line.text.contains('\n') ? 2 : 1;
+  if (line.singleLine) {
+    return lineHeight;
+  }
+  var lines = line.text.contains('\n') ? 2 : 1;
+  if (line.large &&
+      (line.wide ||
+          font >= _exerciseNameSize - 1 ||
+          line.text.split(' ').length > 1)) {
+    lines = math.max(lines, 2);
+  }
   return lineHeight * lines;
 }
 
@@ -966,9 +1004,12 @@ class _RingColumn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CustomMultiChildLayout(
-      delegate: _RingColumnDelegate(<double>[
-        for (final _RingSlot slot in slots) slot.gap,
-      ]),
+      delegate: _RingColumnDelegate(
+        gaps: <double>[for (final _RingSlot slot in slots) slot.gap],
+        maxHeights: <double>[
+          for (final _RingSlot slot in slots) slot.maxHeight,
+        ],
+      ),
       children: <Widget>[
         for (var index = 0; index < slots.length; index++)
           LayoutId(id: index, child: slots[index].child),
@@ -978,9 +1019,10 @@ class _RingColumn extends StatelessWidget {
 }
 
 class _RingColumnDelegate extends MultiChildLayoutDelegate {
-  _RingColumnDelegate(this.gaps);
+  _RingColumnDelegate({required this.gaps, required this.maxHeights});
 
   final List<double> gaps;
+  final List<double> maxHeights;
 
   @override
   Size getSize(BoxConstraints constraints) => constraints.biggest;
@@ -990,7 +1032,12 @@ class _RingColumnDelegate extends MultiChildLayoutDelegate {
     final double loose = math.max(size.width - 16, 24);
     final List<Size> sizes = <Size>[];
     for (var index = 0; index < gaps.length; index++) {
-      sizes.add(layoutChild(index, BoxConstraints(maxWidth: loose)));
+      sizes.add(
+        layoutChild(
+          index,
+          BoxConstraints(maxWidth: loose, maxHeight: maxHeights[index]),
+        ),
+      );
     }
     var total = 0.0;
     for (var index = 0; index < sizes.length; index++) {
@@ -1006,11 +1053,13 @@ class _RingColumnDelegate extends MultiChildLayoutDelegate {
 
   @override
   bool shouldRelayout(covariant _RingColumnDelegate oldDelegate) {
-    if (oldDelegate.gaps.length != gaps.length) {
+    if (oldDelegate.gaps.length != gaps.length ||
+        oldDelegate.maxHeights.length != maxHeights.length) {
       return true;
     }
     for (var index = 0; index < gaps.length; index++) {
-      if (oldDelegate.gaps[index] != gaps[index]) {
+      if (oldDelegate.gaps[index] != gaps[index] ||
+          oldDelegate.maxHeights[index] != maxHeights[index]) {
         return true;
       }
     }
@@ -1045,6 +1094,7 @@ Widget _dialLineFace(
       wide: line.wide || lowerHalf,
       lowerHalf: lowerHalf,
       circleCenter: circleCenter,
+      singleLine: line.singleLine,
     );
   }
   return FittedBox(
@@ -1230,20 +1280,28 @@ class _PhaseDialState extends State<_PhaseDial>
                         ),
                       ),
                     )
-                  : _RingColumn(
-                      slots: _dialSlots(
-                        lines: widget.lines,
-                        ring: size,
-                        showClock: widget.showClock,
-                        clock: widget.showClock
-                            ? FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text(
-                                  _minuteClock(timer.shown(DateTime.now())),
-                                  style: _timeStyle.copyWith(color: timeColor),
-                                ),
-                              )
-                            : null,
+                  : FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: SizedBox(
+                        width: _dialDesignDiameter,
+                        height: _dialDesignDiameter,
+                        child: _RingColumn(
+                          slots: _dialSlots(
+                            lines: widget.lines,
+                            ring: _dialDesignDiameter,
+                            showClock: widget.showClock,
+                            clock: widget.showClock
+                                ? Text(
+                                    _minuteClock(
+                                      timer.shown(DateTime.now()),
+                                    ),
+                                    style: _timeStyle.copyWith(
+                                      color: timeColor,
+                                    ),
+                                  )
+                                : null,
+                          ),
+                        ),
                       ),
                     ),
             ],
@@ -2009,6 +2067,7 @@ class _InsideRingText extends StatelessWidget {
     this.wide = false,
     this.lowerHalf = false,
     this.circleCenter,
+    this.singleLine = false,
   });
 
   final String text;
@@ -2023,11 +2082,17 @@ class _InsideRingText extends StatelessWidget {
   /// label keeps the default size and shrinks only to stay inside the circle.
   final double? circleCenter;
 
+  /// Counts like "6 / 10" stay on one line and scale down instead of wrapping.
+  final bool singleLine;
+
   @override
   Widget build(BuildContext context) {
+    final inner = _ringInnerRadius(ring);
     final limit = _ringChord(ring);
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
+        final double? orbit = circleCenter;
+        final double lineHeight = (style.fontSize ?? 30) * (style.height ?? 1);
         var available = wide
             ? constraints.maxWidth
             : math.min(limit, constraints.maxWidth);
@@ -2035,7 +2100,8 @@ class _InsideRingText extends StatelessWidget {
           available = 160;
         }
         final direction = Directionality.of(context);
-        final bool oneWord = !text.contains(RegExp(r'\s'));
+        final bool oneWord =
+            singleLine || !text.contains(RegExp(r'\s'));
         var shown = text;
         if (lowerHalf && text.contains('\n')) {
           final String balanced = _longerLineFirst(text, style, direction);
@@ -2044,20 +2110,27 @@ class _InsideRingText extends StatelessWidget {
             shown = balanced;
           }
         }
-        final double natural = _widthForTwoLines(
-          shown,
-          style,
-          direction,
-          available,
-        );
-        var room = available;
-        final double? orbit = circleCenter;
+        final int lineCount = singleLine
+            ? 1
+            : shown.split('\n').length.clamp(1, 2);
         if (orbit != null) {
-          final double lineHeight =
-              (style.fontSize ?? 30) * (style.height ?? 1);
-          final int lineCount = shown.split('\n').length.clamp(1, 2);
+          available = math.min(
+            available,
+            _circleChord(inner, orbit, lineHeight * lineCount),
+          );
+        }
+        final double natural = singleLine
+            ? _singleLineWidth(shown, style, direction)
+            : _widthForTwoLines(
+                shown,
+                style,
+                direction,
+                available,
+              );
+        var room = available;
+        if (orbit != null) {
           final double scale = _scaleInsideCircle(
-            radius: ring / 2 - 8,
+            radius: inner,
             centerOffset: orbit,
             width: natural,
             height: lineHeight * lineCount,
@@ -2084,6 +2157,21 @@ class _InsideRingText extends StatelessWidget {
       },
     );
   }
+}
+
+double _singleLineWidth(
+  String text,
+  TextStyle style,
+  TextDirection direction,
+) {
+  final painter = TextPainter(
+    text: TextSpan(text: text.replaceAll('\n', ' '), style: style),
+    textDirection: direction,
+    maxLines: 1,
+  )..layout();
+  final double width = painter.width;
+  painter.dispose();
+  return math.max(width, 1);
 }
 
 /// Breaks [text] into two lines without changing the word order.
@@ -2209,6 +2297,9 @@ double _scaleInsideCircle({
     final double boxHeight = height * scale;
     final double top = centerOffset - boxHeight / 2;
     final double bottom = centerOffset + boxHeight / 2;
+    if (top < -radius || bottom > radius) {
+      return false;
+    }
     return boxWidth <= widthAt(top) && boxWidth <= widthAt(bottom);
   }
 
@@ -2250,7 +2341,7 @@ double _circleChord(double radius, double centerOffset, double height) {
 
 /// Width inside the ring where the name sits, under the clock.
 double _ringChord(double ring) {
-  final radius = math.max(ring / 2 - 18, 28.0);
+  final radius = _ringInnerRadius(ring);
   const fromCenter = 72.0;
   final distance = math.min(fromCenter, radius - 12);
   final half = math.sqrt(radius * radius - distance * distance);

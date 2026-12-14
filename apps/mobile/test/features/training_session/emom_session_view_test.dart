@@ -6,6 +6,7 @@ import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/standards/domain/standard_exercise.dart';
 import 'package:fitness_challenge/features/standards/presentation/exercise_figure.dart';
 import 'package:fitness_challenge/features/timer/domain/advanced_timer.dart';
+import 'package:fitness_challenge/features/training_session/domain/emom_plan.dart';
 import 'package:fitness_challenge/features/training_session/domain/strength_plan.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/emom_session_view.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
@@ -342,6 +343,56 @@ void main() {
       ),
     );
     expect(tester.widget<Text>(find.text('PRÍPRAVA')).style?.fontSize, 30);
+  });
+
+  testWidgets('EMOM labels stay inside the ring on a narrow phone', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      _host(
+        size: const Size(360, 800),
+        plan: EmomPlan.standard(StandardLevel.gold),
+        timer: const AdvancedTimer(
+          mode: AdvancedTimerMode.emom,
+          exerciseCount: 6,
+          emomsPerExercise: 10,
+          exercise: 1,
+          round: 1,
+          segment: TimerSegment.work,
+          running: true,
+          held: Duration(seconds: 13),
+        ),
+      ),
+    );
+
+    final ring = _sessionRingRect(tester);
+    expect(ring, isNotNull);
+    final exercise = tester.widget<Text>(find.text('ZHYBY NADHMATOM'));
+    final minute = tester.widget<Text>(find.text('1 / 10'));
+    expect(exercise.style?.fontSize, 44);
+    expect(minute.style?.fontSize, 30);
+    expect(
+      tester
+          .renderObject<RenderParagraph>(find.text('1 / 10'))
+          .getBoxesForSelection(
+            const TextSelection(baseOffset: 0, extentOffset: '1 / 10'.length),
+          )
+          .length,
+      1,
+    );
+
+    for (final Finder label in <Finder>[
+      find.text('0:13'),
+      find.text('ZHYBY NADHMATOM'),
+      find.text('1 / 10'),
+    ]) {
+      _expectInsideRing(tester, label, ring!);
+    }
   });
 
   testWidgets('a standard name stays inside the ring', (
@@ -721,41 +772,95 @@ void main() {
   });
 }
 
+Rect? _sessionRingRect(WidgetTester tester) {
+  RenderBox? ring;
+  for (final element in find.byType(CustomPaint).evaluate()) {
+    final paint = element.renderObject! as RenderBox;
+    final side = paint.size.shortestSide;
+    if ((paint.size.width - paint.size.height).abs() < 1 &&
+        side > 80 &&
+        side < 500) {
+      ring = paint;
+      break;
+    }
+  }
+  if (ring == null) {
+    return null;
+  }
+  return MatrixUtils.transformRect(
+    ring.getTransformTo(null),
+    Offset.zero & ring.size,
+  );
+}
+
+void _expectInsideRing(WidgetTester tester, Finder label, Rect ringRect) {
+  final RenderBox box = tester.renderObject<RenderBox>(label);
+  final Rect painted = MatrixUtils.transformRect(
+    box.getTransformTo(null),
+    Offset.zero & box.size,
+  );
+  const inset = 4.0;
+  expect(painted.left, greaterThan(ringRect.left + inset));
+  expect(painted.right, lessThan(ringRect.right - inset));
+  expect(painted.top, greaterThan(ringRect.top + inset));
+  expect(painted.bottom, lessThan(ringRect.bottom - inset));
+}
+
 Widget _host({
   required AdvancedTimer timer,
   TrainingKind kind = TrainingKind.emom,
+  EmomPlan? plan,
   StrengthPlan? strengthPlan,
   Duration? target,
+  Size size = const Size(390, 844),
   VoidCallback? onSkipRest,
   VoidCallback? onStartOrPause,
 }) {
+  final router = GoRouter(
+    initialLocation: '/',
+    routes: <RouteBase>[
+      GoRoute(
+        path: '/',
+        builder: (BuildContext context, GoRouterState state) {
+          return Scaffold(
+            extendBodyBehindAppBar: true,
+            appBar: GlassAppBar.page(
+              darkTitle: kind == TrainingKind.emom ? 'EMOM' : 'SESSION',
+              showCrest: false,
+            ),
+            body: MediaQuery(
+              data: MediaQueryData(size: size),
+              child: EmomSessionView(
+                timer: timer,
+                kind: kind,
+                plan: plan,
+                strengthPlan: strengthPlan,
+                target: target,
+                heart: const HeartRateMonitorReady(),
+                onStartOrPause: onStartOrPause ?? () {},
+                onReset: () {},
+                onSkipRest: onSkipRest,
+                chartFrom: DateTime(2026, 11, 29, 12),
+              ),
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: '/heart-rate/devices',
+        builder: (BuildContext context, GoRouterState state) {
+          return const SizedBox.shrink();
+        },
+      ),
+    ],
+  );
   return ProviderScope(
-    child: MaterialApp(
+    child: MaterialApp.router(
       locale: const Locale('sk'),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       theme: AppTheme.dark,
-      home: Scaffold(
-        extendBodyBehindAppBar: true,
-        appBar: GlassAppBar.page(
-          darkTitle: kind == TrainingKind.emom ? 'EMOM' : 'SESSION',
-          showCrest: false,
-        ),
-        body: MediaQuery(
-          data: const MediaQueryData(size: Size(390, 844)),
-          child: EmomSessionView(
-            timer: timer,
-            kind: kind,
-            strengthPlan: strengthPlan,
-            target: target,
-            heart: const HeartRateMonitorReady(),
-            onStartOrPause: onStartOrPause ?? () {},
-            onReset: () {},
-            onSkipRest: onSkipRest,
-            chartFrom: DateTime(2026, 11, 29, 12),
-          ),
-        ),
-      ),
+      routerConfig: router,
     ),
   );
 }
