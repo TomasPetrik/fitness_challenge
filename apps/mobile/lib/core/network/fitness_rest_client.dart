@@ -32,12 +32,6 @@ abstract class FitnessRestClient {
   @POST('/api/v1/trainings/supersede')
   Future<dynamic> supersede(@Body() Map<String, dynamic> body);
 
-  @POST('/api/v1/trainings/restore')
-  Future<dynamic> restoreTrainings(@Body() Map<String, dynamic> body);
-
-  @GET('/api/v1/trainings/archive')
-  Future<dynamic> trainingArchive();
-
   @GET('/api/v1/profile')
   Future<dynamic> profile();
 

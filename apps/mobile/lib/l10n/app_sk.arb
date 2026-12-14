@@ -493,8 +493,6 @@
       "to": {"type": "String"}
     }
   },
-  "restoreHistory": "Obnoviť predchádzajúcu históriu účtu",
-  "restoreHistoryBody": "Zálohovaná história účtu sa vráti. Nič, čo už je v tomto telefóne, sa nezmaže.",
   "deleteAccount": "Vymazať účet",
   "deleteAccountTitle": "Vymazať tento účet?",
   "deleteAccountBody": "Tento telefón sa odhlási. Stratíš históriu tréningov, onboarding (vek, pohlavie, hmotnosť, pokojový tep a štandardy) a nastavenia tréningu uložené k účtu.",

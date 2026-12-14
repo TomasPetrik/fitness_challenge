@@ -1633,13 +1633,6 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
-  String get restoreHistory => 'Obnoviť predchádzajúcu históriu účtu';
-
-  @override
-  String get restoreHistoryBody =>
-      'Zálohovaná história účtu sa vráti. Nič, čo už je v tomto telefóne, sa nezmaže.';
-
-  @override
   String get deleteAccount => 'Vymazať účet';
 
   @override

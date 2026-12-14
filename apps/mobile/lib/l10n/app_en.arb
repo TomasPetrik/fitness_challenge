@@ -879,8 +879,6 @@
       "to": {"type": "String"}
     }
   },
-  "restoreHistory": "Restore the previous account history",
-  "restoreHistoryBody": "The backed-up account history is put back. Nothing already on this phone is deleted.",
   "deleteAccount": "Delete account",
   "deleteAccountTitle": "Delete this account?",
   "deleteAccountBody": "This phone is signed out. You lose the training history, the onboarding (age, sex, weight, resting heart rate and standards) and the training settings saved with the account.",

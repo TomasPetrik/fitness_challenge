@@ -288,7 +288,6 @@ class EntryFlow {
         historyPending: false,
         hold: false,
         sync: EntryRecord.syncSynced,
-        historyArchived: applied.supersede,
         reconciledEmail: _ref
             .read(accountControllerProvider)
             .asData
@@ -303,23 +302,6 @@ class EntryFlow {
         phoneProfile: after.phoneProfile ?? _phoneProfile(),
       );
     }
-    _ref.invalidate(trainingHistoryProvider);
-  }
-
-  Future<void> restoreHistory() async {
-    await _ref.read(fitnessApiProvider).restoreArchive();
-    final List<SavedTraining> remote = await _ref
-        .read(fitnessApiProvider)
-        .download();
-    final FileTrainingHistoryRepository? files = _files();
-    if (files != null) {
-      for (final SavedTraining training in remote) {
-        if (!training.isDeleted) {
-          await files.save(training);
-        }
-      }
-    }
-    await _write((await _current()).copyWith(historyArchived: false));
     _ref.invalidate(trainingHistoryProvider);
   }
 

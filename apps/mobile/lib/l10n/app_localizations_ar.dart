@@ -1621,13 +1621,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get restoreHistory => 'استعادة سجل الحساب السابق';
-
-  @override
-  String get restoreHistoryBody =>
-      'يعود سجل الحساب المحفوظ. لا يُحذف شيء موجود بالفعل على هذا الهاتف.';
-
-  @override
   String get deleteAccount => 'حذف الحساب';
 
   @override

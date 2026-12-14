@@ -232,18 +232,6 @@ class FitnessApi {
     );
   }
 
-  Future<void> restoreArchive() async {
-    await _bearer();
-    await _map(_client.restoreTrainings(<String, dynamic>{}));
-  }
-
-  Future<int> archiveCount() async {
-    await _bearer();
-    final Map<String, Object?> response = await _map(_client.trainingArchive());
-    final Object? count = response['count'];
-    return count is int ? count : 0;
-  }
-
   Future<AppSettings?> downloadSettings() async {
     await _bearer();
     final response = await _map(_client.settings());

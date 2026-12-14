@@ -1629,13 +1629,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get restoreHistory => 'Восстановить прежнюю историю аккаунта';
-
-  @override
-  String get restoreHistoryBody =>
-      'Резервная история аккаунта вернётся. То, что уже есть на этом телефоне, не удаляется.';
-
-  @override
   String get deleteAccount => 'Удалить аккаунт';
 
   @override

@@ -1637,13 +1637,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get restoreHistory => 'Restore the previous account history';
-
-  @override
-  String get restoreHistoryBody =>
-      'The backed-up account history is put back. Nothing already on this phone is deleted.';
-
-  @override
   String get deleteAccount => 'Delete account';
 
   @override

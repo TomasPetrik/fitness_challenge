@@ -32,7 +32,6 @@ final class EntryRecord {
     this.historyPending = false,
     this.reconciledEmail,
     this.sync = syncLocal,
-    this.historyArchived = false,
   });
 
   static const String syncLocal = 'local';
@@ -53,7 +52,6 @@ final class EntryRecord {
   final String? reconciledEmail;
 
   final String sync;
-  final bool historyArchived;
 
   /// Training uploads and every other account-owned server write.
   bool blocksTrainingUpload(String? signedInEmail) {
@@ -68,7 +66,6 @@ final class EntryRecord {
     String? reconciledEmail,
     bool clearReconciled = false,
     String? sync,
-    bool? historyArchived,
   }) {
     return EntryRecord(
       guest: guest ?? this.guest,
@@ -79,7 +76,6 @@ final class EntryRecord {
           ? null
           : (reconciledEmail ?? this.reconciledEmail),
       sync: sync ?? this.sync,
-      historyArchived: historyArchived ?? this.historyArchived,
     );
   }
 
@@ -91,7 +87,6 @@ final class EntryRecord {
       'historyPending': historyPending,
       'reconciledEmail': reconciledEmail,
       'sync': sync,
-      'historyArchived': historyArchived,
     };
   }
 
@@ -108,7 +103,6 @@ final class EntryRecord {
       historyPending: json['historyPending'] == true,
       reconciledEmail: email is String && email.isNotEmpty ? email : null,
       sync: json['sync'] is String ? json['sync']! as String : syncLocal,
-      historyArchived: json['historyArchived'] == true,
     );
   }
 }

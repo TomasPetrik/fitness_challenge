@@ -2988,18 +2988,6 @@ abstract class AppLocalizations {
   /// **'{summary}, {from} – {to}'**
   String historyRange(String summary, String from, String to);
 
-  /// No description provided for @restoreHistory.
-  ///
-  /// In en, this message translates to:
-  /// **'Restore the previous account history'**
-  String get restoreHistory;
-
-  /// No description provided for @restoreHistoryBody.
-  ///
-  /// In en, this message translates to:
-  /// **'The backed-up account history is put back. Nothing already on this phone is deleted.'**
-  String get restoreHistoryBody;
-
   /// No description provided for @deleteAccount.
   ///
   /// In en, this message translates to:

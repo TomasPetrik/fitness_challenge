@@ -4,7 +4,6 @@ import 'package:fitness_challenge/app/theme/app_palette.dart';
 import 'package:fitness_challenge/core/network/auth_failure.dart';
 import 'package:fitness_challenge/features/account/account_providers.dart';
 import 'package:fitness_challenge/features/account/domain/account_state.dart';
-import 'package:fitness_challenge/features/entry/domain/entry_gate.dart';
 import 'package:fitness_challenge/features/premium/purchase_after_sign_in.dart';
 import 'package:fitness_challenge/features/entry/entry_flow.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
@@ -638,8 +637,6 @@ class _AccountSectionState extends ConsumerState<AccountSection> {
       accountControllerProvider,
     );
     final AccountSession? session = account.asData?.value;
-    final EntryRecord record =
-        ref.watch(entryRecordProvider).asData?.value ?? const EntryRecord();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -669,14 +666,6 @@ class _AccountSectionState extends ConsumerState<AccountSection> {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => unawaited(context.push('/settings/plans')),
           ),
-          if (record.historyArchived)
-            ListTile(
-              title: Text(l10n.restoreHistory),
-              subtitle: Text(l10n.restoreHistoryBody),
-              onTap: () {
-                unawaited(ref.read(entryFlowProvider).restoreHistory());
-              },
-            ),
           ListTile(
             title: Text(l10n.signOut),
             onTap: () {
