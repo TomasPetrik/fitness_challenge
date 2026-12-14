@@ -6,6 +6,7 @@ import 'package:fitness_challenge/features/backend/backend_providers.dart';
 import 'package:fitness_challenge/features/entry/data/entry_store.dart';
 import 'package:fitness_challenge/features/entry/domain/entry_gate.dart';
 import 'package:fitness_challenge/features/history/data/training_history_sync.dart';
+import 'package:fitness_challenge/features/history/data/training_history_sync_state.dart';
 import 'package:fitness_challenge/features/history/domain/cardio_style.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
@@ -48,6 +49,8 @@ class _TrainingHistoryPageState extends ConsumerState<TrainingHistoryPage> {
         signedInEmail: email,
         api: ref.read(fitnessApiProvider),
         local: ref.read(localTrainingHistoryRepositoryProvider),
+        syncState: ref.read(trainingHistorySyncStateProvider),
+        preferLightPull: false,
       );
       ref.invalidate(trainingHistoryProvider);
       await ref.read(trainingHistoryProvider.future);

@@ -85,6 +85,10 @@ final accountControllerProvider =
     );
 
 class AccountController extends AsyncNotifier<AccountSession?> {
+  static const Duration _refreshInterval = Duration(minutes: 5);
+
+  DateTime? _lastRemoteRefresh;
+
   @override
   Future<AccountSession?> build() async {
     final SessionSignals signals = ref.read(sessionSignalsProvider);
@@ -101,7 +105,8 @@ class AccountController extends AsyncNotifier<AccountSession?> {
       await ref.read(accountSessionStoreProvider).clear();
       return null;
     }
-    return _loadSession();
+    // Bootstrap refresh loads the live session; until then show the disk copy.
+    return ref.read(accountSessionStoreProvider).read();
   }
 
   Future<AccountSession?> _loadSession() async {
@@ -133,6 +138,7 @@ class AccountController extends AsyncNotifier<AccountSession?> {
   Future<void> signIn(String email, String password) async {
     await ref.read(accountApiProvider).login(email, password);
     state = AsyncData<AccountSession?>(await _loadSession());
+    _lastRemoteRefresh = DateTime.now();
   }
 
   Future<void> forgotPassword(String email) {
@@ -158,6 +164,7 @@ class AccountController extends AsyncNotifier<AccountSession?> {
     }
     await ref.read(accountApiProvider).verifyCode(email, code, purpose);
     state = AsyncData<AccountSession?>(await _loadSession());
+    _lastRemoteRefresh = DateTime.now();
   }
 
   Future<void> signOut() async {
@@ -235,7 +242,12 @@ class AccountController extends AsyncNotifier<AccountSession?> {
         );
   }
 
-  Future<void> refresh() async {
+  Future<void> refresh({bool force = false}) async {
+    if (!force &&
+        _lastRemoteRefresh != null &&
+        DateTime.now().difference(_lastRemoteRefresh!) < _refreshInterval) {
+      return;
+    }
     final String? refreshToken = await ref
         .read(secureStoreProvider)
         .readRefreshToken();
@@ -245,6 +257,7 @@ class AccountController extends AsyncNotifier<AccountSession?> {
     }
     try {
       state = AsyncData<AccountSession?>(await _loadSession());
+      _lastRemoteRefresh = DateTime.now();
     } on Object {
       if (!state.hasValue) {
         state = AsyncData<AccountSession?>(

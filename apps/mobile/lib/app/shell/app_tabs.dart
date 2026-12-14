@@ -79,8 +79,10 @@ class AppTabs extends ConsumerWidget {
                     onTap: () {
                       if ((i == historyIndex && !historyOpen) ||
                           (i == progressionIndex && !progressionOpen)) {
-                        prefetchCatalogProducts(
-                          ref.read(catalogProductsProvider.future),
+                        unawaited(
+                          ref
+                              .read(catalogProductsProvider.notifier)
+                              .refreshForStorefront(),
                         );
                         unawaited(context.push('/paywall'));
                         return;

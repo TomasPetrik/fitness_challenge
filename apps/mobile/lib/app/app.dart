@@ -8,7 +8,7 @@ import 'package:fitness_challenge/app/theme/app_theme.dart';
 import 'package:fitness_challenge/app/theme/theme_mode_controller.dart';
 import 'package:fitness_challenge/features/account/account_providers.dart';
 import 'package:fitness_challenge/features/app_update/presentation/app_update_controller.dart';
-import 'package:fitness_challenge/features/backend/app_startup.dart';
+import 'package:fitness_challenge/features/backend/app_lifecycle_sync.dart';
 import 'package:fitness_challenge/features/backend/backend_providers.dart';
 import 'package:fitness_challenge/features/device/device_providers.dart';
 import 'package:fitness_challenge/features/entry/domain/entry_gate.dart';
@@ -56,7 +56,7 @@ class _FitnessChallengeAppState extends ConsumerState<FitnessChallengeApp>
     TrainingRuntime.instance.setLifecycle(state);
     if (state == AppLifecycleState.resumed) {
       unawaited(AppOrientation.reapply());
-      unawaited(ref.read(appBootstrapProvider)());
+      unawaited(ref.read(appLaunchSyncProvider)(AppLaunchKind.foreground));
     }
   }
 
@@ -86,7 +86,7 @@ class _FitnessChallengeAppState extends ConsumerState<FitnessChallengeApp>
         if (!mounted) {
           return;
         }
-        unawaited(ref.read(appBootstrapProvider)());
+        unawaited(ref.read(appLaunchSyncProvider)(AppLaunchKind.coldStart));
       });
     }
     ref.watch(installationIdProvider);

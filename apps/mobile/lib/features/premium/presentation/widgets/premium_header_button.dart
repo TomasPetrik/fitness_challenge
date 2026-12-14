@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fitness_challenge/features/account/account_providers.dart';
 import 'package:fitness_challenge/features/premium/premium_providers.dart';
 import 'package:fitness_challenge/features/premium/presentation/widgets/premium_crown.dart';
@@ -21,7 +23,9 @@ Widget paywallCrownHeaderButton(BuildContext context, WidgetRef ref) {
   return IconButton(
     tooltip: context.l10n.paywallTitle,
     onPressed: () {
-      prefetchCatalogProducts(ref.read(catalogProductsProvider.future));
+      unawaited(
+        ref.read(catalogProductsProvider.notifier).refreshForStorefront(),
+      );
       context.push('/paywall');
     },
     icon: const PremiumCrown(size: 26),

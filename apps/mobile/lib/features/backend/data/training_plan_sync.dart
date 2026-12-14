@@ -28,10 +28,17 @@ final class TrainingPlanSync {
   /// True after a reconcile asked the server. A training that is still
   /// missing was never saved, so the next open does not wait again.
   var _reconciled = false;
+  var _dirty = false;
 
   /// Uploads what this phone has chosen, then fills trainings it has not.
-  Future<void> sync() {
-    return _enqueue(_reconcile);
+  Future<void> sync({bool force = false}) {
+    if (!force && _reconciled && !_dirty) {
+      return Future<void>.value();
+    }
+    return _enqueue(() async {
+      await _reconcile();
+      _dirty = false;
+    });
   }
 
   /// Takes the account training setup without sending guest-local plans.
@@ -50,6 +57,7 @@ final class TrainingPlanSync {
 
   /// Sends the plans on the phone. SET writes the file first, then calls this.
   Future<void> push() {
+    _dirty = true;
     return _enqueue(_push);
   }
 

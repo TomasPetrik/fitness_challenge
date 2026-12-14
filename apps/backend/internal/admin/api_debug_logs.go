@@ -10,6 +10,10 @@ import (
 	"fitness_challenge/backend/internal/apidebuglog"
 )
 
+func redirectAPIDebugLogs(w http.ResponseWriter, r *http.Request) {
+	http.Redirect(w, r, "/admin/api-debug-logs", http.StatusSeeOther)
+}
+
 func (h *Handler) APIDebugLogs(w http.ResponseWriter, r *http.Request) {
 	h.renderAPIDebugLogs(w, r, "", -1)
 }
@@ -21,7 +25,7 @@ func (h *Handler) APIDebugLogDetail(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) APIDebugLogEntryDetail(w http.ResponseWriter, r *http.Request) {
 	index, err := strconv.Atoi(r.PathValue("index"))
 	if err != nil || index < 0 {
-		http.NotFound(w, r)
+		redirectAPIDebugLogs(w, r)
 		return
 	}
 	h.renderAPIDebugLogs(w, r, r.PathValue("id"), index)
@@ -64,7 +68,7 @@ func (h *Handler) renderAPIDebugLogs(
 	}
 	batch, err := store.GetBatch(r.Context(), batchID)
 	if errors.Is(err, sql.ErrNoRows) {
-		http.NotFound(w, r)
+		redirectAPIDebugLogs(w, r)
 		return
 	}
 	if err != nil {
@@ -98,7 +102,7 @@ func (h *Handler) renderAPIDebugLogs(
 
 	if entryIndex >= 0 {
 		if entryIndex >= len(batch.Entries) {
-			http.NotFound(w, r)
+			redirectAPIDebugLogs(w, r)
 			return
 		}
 		entry := batch.Entries[entryIndex]
@@ -174,5 +178,5 @@ func (h *Handler) APIDebugLogDelete(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	h.audit(r, "api_debug_log.delete", "device_api_log_batch", id, nil)
-	http.Redirect(w, r, "/admin/api-debug-logs", http.StatusSeeOther)
+	redirectAPIDebugLogs(w, r)
 }

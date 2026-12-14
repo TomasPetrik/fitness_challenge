@@ -42,7 +42,7 @@ SettingsSyncPlan settingsSyncPlan({
 
 /// A phone that already chose settings sends them. A later launch of a device
 /// the server already knows takes the server copy when this phone has none.
-Future<void> syncAppSettings(Ref ref) async {
+Future<void> syncAppSettings(Ref ref, {bool allowUpload = true}) async {
   final EntryRecord record = await ref.read(entryStoreProvider).load();
   final String? email = ref
       .read(accountControllerProvider)
@@ -64,6 +64,9 @@ Future<void> syncAppSettings(Ref ref) async {
   switch (settingsSyncPlan(deviceKnown: known, localEmpty: chosen.isEmpty)) {
     case SettingsSyncPlan.upload:
     case SettingsSyncPlan.skip:
+      if (!allowUpload) {
+        return;
+      }
       await _upload(api, effective.withStraps(await _strapNote(ref)));
       return;
     case SettingsSyncPlan.download:

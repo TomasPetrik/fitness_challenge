@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -85,6 +86,62 @@ func (s *Service) List(ctx context.Context, deviceID, accountID, userID string, 
 	}
 	last := list[limit-1]
 	return list[:limit], EncodeCursor(last.StartedAt, last.ClientID), nil
+}
+
+// Get loads one training visible to this device or account.
+func (s *Service) Get(ctx context.Context, deviceID, accountID, userID, clientID string) (*Listed, error) {
+	query, args := getQuery(deviceID, accountID, userID, clientID)
+	row := s.DB.QueryRowContext(ctx, query, args...)
+	var item Listed
+	var samples, reps []byte
+	var cardioMode sql.NullString
+	if err := row.Scan(&item.ClientID, &item.StartedAt, &item.EndedAt, &item.DeletedAt, &samples, &reps, &item.Kind, &cardioMode); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, nil
+		}
+		return nil, err
+	}
+	if len(samples) == 0 {
+		item.Samples = json.RawMessage("[]")
+	} else {
+		item.Samples = samples
+	}
+	if len(reps) > 0 {
+		item.Reps = reps
+	}
+	if cardioMode.Valid {
+		item.CardioMode = cardioMode.String
+	}
+	return &item, nil
+}
+
+func getQuery(deviceID, accountID, userID, clientID string) (string, []any) {
+	args := make([]any, 0, 6)
+	args = append(args, clientID)
+	var b strings.Builder
+	b.WriteString(`
+		SELECT client_id, started_at, ended_at, deleted_at, samples_json, reps_json, kind, cardio_mode
+		FROM trainings
+		WHERE client_id = ? AND `)
+	if accountID == "" && userID == "" {
+		b.WriteString(`device_id = ?`)
+		args = append(args, deviceID)
+	} else {
+		b.WriteString(`(device_id = ?`)
+		args = append(args, deviceID)
+		if accountID != "" {
+			b.WriteString(` OR account_id = ? OR device_id IN (SELECT id FROM devices WHERE account_id = ?)`)
+			args = append(args, accountID, accountID)
+		}
+		if userID != "" {
+			b.WriteString(` OR device_id IN (SELECT id FROM devices WHERE user_id = ?)`)
+			args = append(args, userID)
+		}
+		b.WriteString(`)`)
+	}
+	b.WriteString(` AND superseded_at IS NULL AND deleted_at IS NULL
+		LIMIT 1`)
+	return b.String(), args
 }
 
 // A phone that trained before stretches were stored re-uploads the session

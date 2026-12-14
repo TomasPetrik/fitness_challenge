@@ -386,7 +386,6 @@ class _PaywallOfferState extends ConsumerState<_PaywallOffer> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      prefetchCatalogProducts(ref.read(catalogProductsProvider.future));
       _open();
     });
   }
@@ -395,7 +394,6 @@ class _PaywallOfferState extends ConsumerState<_PaywallOffer> {
     if (!mounted || !ref.read(offerPaywallProvider)) {
       return;
     }
-    prefetchCatalogProducts(ref.read(catalogProductsProvider.future));
     ref.read(offerPaywallProvider.notifier).clear();
     final AsyncValue<List<CatalogProduct>> catalog = ref.read(
       catalogProductsProvider,

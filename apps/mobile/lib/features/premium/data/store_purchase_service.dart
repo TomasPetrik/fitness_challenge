@@ -100,9 +100,9 @@ class StorePurchaseService {
     _pendingCatalogProductId = catalogProductId;
     String? storeProductId;
     if (catalogProductId != null) {
-      final List<CatalogProduct> catalog = await _ref.read(
-        catalogProductsProvider.future,
-      );
+      final List<CatalogProduct> catalog = await _ref
+          .read(catalogProductsProvider.notifier)
+          .waitForCatalog();
       for (final CatalogProduct item in catalog) {
         if (item.id == catalogProductId) {
           storeProductId = item.storeProductId(android: Platform.isAndroid);
@@ -249,7 +249,9 @@ class StorePurchaseService {
       } on Object {
         // Item may already be acknowledged on Play after a prior verify.
       }
-      await _ref.read(accountControllerProvider.notifier).refresh();
+      await _ref
+          .read(accountControllerProvider.notifier)
+          .refresh(force: true);
       if (waiter != null && !waiter.isCompleted) {
         waiter.complete();
       }

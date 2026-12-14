@@ -69,11 +69,16 @@ class _FitnessRestClient implements FitnessRestClient {
   }
 
   @override
-  Future<dynamic> trainings({required int limit, String? cursor}) async {
+  Future<dynamic> trainings({
+    required int limit,
+    String? cursor,
+    bool? omitSamples,
+  }) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{
       r'limit': limit,
       r'cursor': cursor,
+      r'omit_samples': omitSamples,
     };
     queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
@@ -83,6 +88,27 @@ class _FitnessRestClient implements FitnessRestClient {
           .compose(
             _dio.options,
             '/api/v1/trainings',
+            queryParameters: queryParameters,
+            data: _data,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch(_options);
+    final _value = _result.data;
+    return _value;
+  }
+
+  @override
+  Future<dynamic> training(String clientId) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    final _headers = <String, dynamic>{};
+    const Map<String, dynamic>? _data = null;
+    final _options = _setStreamType<dynamic>(
+      Options(method: 'GET', headers: _headers, extra: _extra)
+          .compose(
+            _dio.options,
+            '/api/v1/trainings/${clientId}',
             queryParameters: queryParameters,
             data: _data,
           )

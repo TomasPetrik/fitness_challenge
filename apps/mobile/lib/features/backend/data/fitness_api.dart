@@ -21,10 +21,17 @@ import 'package:package_info_plus/package_info_plus.dart';
 export 'package:fitness_challenge/core/network/api_exception.dart';
 
 class RemoteAppConfig {
-  const RemoteAppConfig({required this.update, required this.access});
+  const RemoteAppConfig({
+    required this.update,
+    required this.access,
+    required this.catalogEpoch,
+  });
 
   final UpdatePolicy update;
   final AccessForce access;
+
+  /// Bumps when any active product row changes; see `GET /api/v1/app/config`.
+  final int catalogEpoch;
 }
 
 class FitnessApi {
@@ -47,6 +54,7 @@ class FitnessApi {
   final Future<PackageInfo> Function() _packageInfo;
   Future<void>? _registering;
   var _deviceKnown = false;
+  var _registeredThisProcess = false;
 
   /// True after registration when this device id already existed on the server.
   ///
@@ -58,6 +66,9 @@ class FitnessApi {
   }
 
   Future<void> register() {
+    if (_registeredThisProcess) {
+      return Future<void>.value();
+    }
     final Future<void>? pending = _registering;
     if (pending != null) {
       return pending;
@@ -97,6 +108,7 @@ class FitnessApi {
       await _secureStore.writeDeviceToken(issued);
     }
     _deviceKnown = response['created'] == false;
+    _registeredThisProcess = true;
   }
 
   Future<RemoteAppConfig> fetchRemoteConfig() async {
@@ -116,15 +128,50 @@ class FitnessApi {
             latestBuild: build,
           );
     final mode = accessForceFromJson(response['access']);
-    return RemoteAppConfig(update: policy, access: mode);
+    final Object? epochRaw = response['catalog_epoch'];
+    final int catalogEpoch = switch (epochRaw) {
+      int value => value,
+      num value => value.toInt(),
+      String value => int.tryParse(value) ?? 0,
+      _ => 0,
+    };
+    return RemoteAppConfig(
+      update: policy,
+      access: mode,
+      catalogEpoch: catalogEpoch,
+    );
   }
 
   Future<List<SavedTraining>> download() async {
     await _bearer();
     return readAllTrainingPages((String? cursor) {
-      final String? page = cursor != null && cursor.isNotEmpty ? cursor : null;
-      return _map(_client.trainings(limit: trainingPageSize, cursor: page));
+      return fetchTrainingPage(cursor: cursor, omitSamples: false);
     });
+  }
+
+  Future<Map<String, Object?>> fetchTrainingPage({
+    String? cursor,
+    bool omitSamples = false,
+  }) async {
+    await _bearer();
+    final String? page = cursor != null && cursor.isNotEmpty ? cursor : null;
+    return _map(
+      _client.trainings(
+        limit: trainingPageSize,
+        cursor: page,
+        omitSamples: omitSamples ? true : null,
+      ),
+    );
+  }
+
+  Future<SavedTraining?> fetchTraining(String clientId) async {
+    await _bearer();
+    final Map<String, Object?> response = await _map(_client.training(clientId));
+    final Object? raw = response['training'];
+    if (raw is Map) {
+      return trainingFromApi(Map<String, Object?>.from(raw));
+    }
+    return null;
   }
 
   Future<void> upload(List<SavedTraining> trainings) async {

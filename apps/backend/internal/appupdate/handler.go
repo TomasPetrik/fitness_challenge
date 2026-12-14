@@ -1,6 +1,7 @@
 package appupdate
 
 import (
+	"context"
 	"net/http"
 	"strconv"
 
@@ -13,9 +14,14 @@ type ModeSource interface {
 	DecisionFor(r *http.Request) accesspreview.Decision
 }
 
+type CatalogEpochSource interface {
+	CatalogEpoch(context.Context) (int64, error)
+}
+
 type Handler struct {
 	Service *Service
 	Access  ModeSource
+	Catalog CatalogEpochSource
 }
 
 func (h *Handler) Config(w http.ResponseWriter, r *http.Request) {
@@ -39,10 +45,16 @@ func (h *Handler) Config(w http.ResponseWriter, r *http.Request) {
 			access["mode"] = decision.Mode
 		}
 	}
-	httpapi.WriteJSON(w, http.StatusOK, map[string]any{
+	body := map[string]any{
 		"update": h.Service.Evaluate(platform, build),
 		"access": access,
-	})
+	}
+	if h.Catalog != nil {
+		if epoch, err := h.Catalog.CatalogEpoch(r.Context()); err == nil {
+			body["catalog_epoch"] = epoch
+		}
+	}
+	httpapi.WriteJSON(w, http.StatusOK, body)
 }
 
 func Middleware(svc *Service) func(http.Handler) http.Handler {

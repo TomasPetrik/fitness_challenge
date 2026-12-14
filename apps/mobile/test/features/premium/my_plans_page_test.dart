@@ -30,6 +30,11 @@ final List<CatalogProduct> _catalogPlans = <CatalogProduct>[
   ),
 ];
 
+class _FakeCatalog extends CatalogProductsController {
+  @override
+  Future<List<CatalogProduct>> build() async => _catalogPlans;
+}
+
 class _FakeAccount extends AccountController {
   _FakeAccount(this._session);
 
@@ -39,7 +44,7 @@ class _FakeAccount extends AccountController {
   Future<AccountSession?> build() async => _session;
 
   @override
-  Future<void> refresh() async {
+  Future<void> refresh({bool force = false}) async {
     state = AsyncData<AccountSession?>(_session);
   }
 }
@@ -66,9 +71,7 @@ Widget _host({
   final _MemoryActiveStore memoryStore = store ?? _MemoryActiveStore();
   return ProviderScope(
     overrides: [
-      catalogProductsProvider.overrideWith(
-        (Ref ref) async => _catalogPlans,
-      ),
+      catalogProductsProvider.overrideWith(_FakeCatalog.new),
       accountControllerProvider.overrideWith(
         () => _FakeAccount(session),
       ),

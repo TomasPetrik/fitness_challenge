@@ -20,7 +20,11 @@ abstract class FitnessRestClient {
   Future<dynamic> trainings({
     @Query('limit') required int limit,
     @Query('cursor') String? cursor,
+    @Query('omit_samples') bool? omitSamples,
   });
+
+  @GET('/api/v1/trainings/{clientId}')
+  Future<dynamic> training(@Path('clientId') String clientId);
 
   @POST('/api/v1/trainings')
   Future<dynamic> uploadTrainings(@Body() Map<String, dynamic> body);

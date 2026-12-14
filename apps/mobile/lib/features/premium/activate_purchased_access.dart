@@ -52,7 +52,7 @@ bool accountHasPurchasedAccess(AccountSession? session) {
 /// Refresh server entitlements, then verify Play purchases for the signed-in user.
 Future<ActivateAccessResult> activatePurchasedAccess(WidgetRef ref) async {
   final AccountController account = ref.read(accountControllerProvider.notifier);
-  await account.refresh();
+  await account.refresh(force: true);
   final AccountSession? before = ref.read(accountControllerProvider).asData?.value;
   if (accountHasPurchasedAccess(before)) {
     return const ActivateAccessResult(ActivateAccessOutcome.unlocked);
@@ -64,8 +64,7 @@ Future<ActivateAccessResult> activatePurchasedAccess(WidgetRef ref) async {
   }
 
   try {
-    prefetchCatalogProducts(ref.read(catalogProductsProvider.future));
-    await ref.read(catalogProductsProvider.future);
+    await ref.read(catalogProductsProvider.notifier).waitForCatalog();
     await billing.restore();
   } on AuthFailure catch (error) {
     if (error.code == 'purchase_linked_elsewhere') {
@@ -75,7 +74,7 @@ Future<ActivateAccessResult> activatePurchasedAccess(WidgetRef ref) async {
     }
     rethrow;
   } on StorePurchaseException {
-    await account.refresh();
+    await account.refresh(force: true);
     final AccountSession? after = ref.read(accountControllerProvider).asData?.value;
     if (accountHasPurchasedAccess(after)) {
       return const ActivateAccessResult(ActivateAccessOutcome.unlocked);
@@ -83,7 +82,7 @@ Future<ActivateAccessResult> activatePurchasedAccess(WidgetRef ref) async {
     return const ActivateAccessResult(ActivateAccessOutcome.storeError);
   }
 
-  await account.refresh();
+  await account.refresh(force: true);
   final AccountSession? after = ref.read(accountControllerProvider).asData?.value;
   if (accountHasPurchasedAccess(after)) {
     return const ActivateAccessResult(ActivateAccessOutcome.unlocked);

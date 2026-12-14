@@ -85,7 +85,9 @@ class _PaywallPageState extends ConsumerState<PaywallPage>
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        prefetchCatalogProducts(ref.read(catalogProductsProvider.future));
+        unawaited(
+          ref.read(catalogProductsProvider.notifier).refreshForStorefront(),
+        );
         ref.read(storePurchaseServiceProvider);
         unawaited(_maybeResumePurchaseAfterSignIn());
         unawaited(_maybeResumeActivateAfterSignIn());
@@ -217,7 +219,7 @@ class _PaywallPageState extends ConsumerState<PaywallPage>
     _autoPurchaseAttempted = true;
     setState(() => _selectedProductId = resumeId);
     try {
-      await ref.read(catalogProductsProvider.future);
+      await ref.read(catalogProductsProvider.notifier).waitForCatalog();
     } on Object {
       return;
     }
@@ -601,7 +603,9 @@ class _PaywallPageState extends ConsumerState<PaywallPage>
                         ? Center(
                             child: TextButton(
                               onPressed: () =>
-                                  ref.invalidate(catalogProductsProvider),
+                                  ref
+                                      .read(catalogProductsProvider.notifier)
+                                      .refreshForStorefront(),
                               child: Text(l10n.paywallCatalogRetry),
                             ),
                           )

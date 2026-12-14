@@ -54,6 +54,15 @@ final List<CatalogProduct> _sampleCatalog = <CatalogProduct>[
   ),
 ];
 
+class _FakeCatalog extends CatalogProductsController {
+  _FakeCatalog(this.products);
+
+  final List<CatalogProduct> products;
+
+  @override
+  Future<List<CatalogProduct>> build() async => products;
+}
+
 Widget _paywallHost({
   required Locale locale,
   required Widget child,
@@ -62,7 +71,7 @@ Widget _paywallHost({
   return ProviderScope(
     overrides: [
       catalogProductsProvider.overrideWith(
-        (Ref ref) async => catalog ?? _sampleCatalog,
+        () => _FakeCatalog(catalog ?? _sampleCatalog),
       ),
     ],
     child: MaterialApp(

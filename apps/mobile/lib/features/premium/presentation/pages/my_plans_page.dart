@@ -27,6 +27,9 @@ class _MyPlansPageState extends ConsumerState<MyPlansPage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         unawaited(ref.read(accountControllerProvider.notifier).refresh());
+        unawaited(
+          ref.read(catalogProductsProvider.notifier).refreshForStorefront(),
+        );
       }
     });
   }
@@ -64,7 +67,9 @@ class _MyPlansPageState extends ConsumerState<MyPlansPage> {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, __) => Center(
           child: TextButton(
-            onPressed: () => ref.invalidate(catalogProductsProvider),
+            onPressed: () => ref
+                .read(catalogProductsProvider.notifier)
+                .refreshForStorefront(),
             child: Text(l10n.paywallCatalogRetry),
           ),
         ),
@@ -111,7 +116,9 @@ class _MyPlansPageState extends ConsumerState<MyPlansPage> {
   }
 
   void _openPaywall() {
-    prefetchCatalogProducts(ref.read(catalogProductsProvider.future));
+    unawaited(
+      ref.read(catalogProductsProvider.notifier).refreshForStorefront(),
+    );
     unawaited(context.push('/paywall'));
   }
 }

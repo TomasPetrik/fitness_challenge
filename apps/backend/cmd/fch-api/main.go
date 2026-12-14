@@ -213,7 +213,9 @@ func runServe(log *slog.Logger) error {
 			"env":    cfg.Environment,
 		})
 	})
-	mux.HandleFunc("GET /api/v1/app/config", (&appupdate.Handler{Service: updateSvc, Access: accessSvc}).Config)
+	mux.HandleFunc("GET /api/v1/app/config", (&appupdate.Handler{
+		Service: updateSvc, Access: accessSvc, Catalog: catalogSvc,
+	}).Config)
 	catalogH := &catalog.Handler{Service: adminH.Catalog}
 	mux.HandleFunc("GET /api/v1/products", catalogH.List)
 	mux.HandleFunc("GET /plans/{slug}", catalogH.PlanPage)
@@ -288,6 +290,7 @@ func runServe(log *slog.Logger) error {
 
 	auth := device.AuthMiddleware(deviceSvc)
 	mux.Handle("GET /api/v1/trainings", auth(http.HandlerFunc(trainingH.List)))
+	mux.Handle("GET /api/v1/trainings/{clientID}", auth(http.HandlerFunc(trainingH.Get)))
 	mux.Handle("POST /api/v1/trainings", auth(http.HandlerFunc(trainingH.Save)))
 	mux.Handle("POST /api/v1/trainings/supersede", auth(http.HandlerFunc(trainingH.Supersede)))
 	mux.Handle("POST /api/v1/trainings/restore", auth(http.HandlerFunc(trainingH.Restore)))

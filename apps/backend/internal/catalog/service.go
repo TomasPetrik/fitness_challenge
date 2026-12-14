@@ -78,6 +78,22 @@ type Service struct {
 	WebRoot string
 }
 
+// CatalogEpoch changes whenever an active product row is created or updated.
+// Mobile compares this to the epoch stored at the last GET /products.
+func (s *Service) CatalogEpoch(ctx context.Context) (int64, error) {
+	var epoch sql.NullInt64
+	err := s.DB.QueryRowContext(ctx, `
+		SELECT COALESCE(UNIX_TIMESTAMP(MAX(updated_at)), 0)
+		FROM products WHERE is_active = 1`).Scan(&epoch)
+	if err != nil {
+		return 0, err
+	}
+	if !epoch.Valid {
+		return 0, nil
+	}
+	return epoch.Int64, nil
+}
+
 func (s *Service) Active(ctx context.Context) ([]PublicProduct, error) {
 	rows, err := s.DB.QueryContext(ctx, `
 		SELECT id, name, COALESCE(description, ''), COALESCE(card_label, ''), COALESCE(subtitle, ''),

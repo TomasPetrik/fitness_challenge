@@ -9,6 +9,10 @@ import (
 	"fitness_challenge/backend/internal/httpapi"
 )
 
+func parseOmitSamples(raw string) bool {
+	return raw == "1" || raw == "true"
+}
+
 type Handler struct {
 	Service *Service
 }
@@ -54,6 +58,7 @@ func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
 		httpapi.WriteError(w, http.StatusBadRequest, "invalid_request", "invalid cursor")
 		return
 	}
+	omitSamples := parseOmitSamples(r.URL.Query().Get("omit_samples"))
 	list, next, err := h.Service.List(r.Context(), deviceID, accountID, userID, cursor, limit)
 	if err != nil {
 		slog.Error("list trainings", "err", err)
@@ -66,7 +71,12 @@ func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
 		if item.DeletedAt.Valid {
 			deletedAt = item.DeletedAt.Time.UTC().Format(time.RFC3339Nano)
 		}
-		payload = append(payload, trainingJSON(item, deletedAt))
+		row := trainingJSON(item, deletedAt)
+		row["sync_digest"] = TrainingSyncDigest(row)
+		if omitSamples {
+			row["samples"] = []any{}
+		}
+		payload = append(payload, row)
 	}
 	body := map[string]any{"trainings": payload}
 	if limit > 0 {
@@ -77,6 +87,38 @@ func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	httpapi.WriteJSON(w, http.StatusOK, body)
+}
+
+func (h *Handler) Get(w http.ResponseWriter, r *http.Request) {
+	deviceID, _ := r.Context().Value(httpapi.CtxDeviceID).(string)
+	accountID, _ := r.Context().Value(httpapi.CtxAccountID).(string)
+	userID, _ := r.Context().Value(httpapi.CtxUserID).(string)
+	if deviceID == "" {
+		httpapi.WriteError(w, http.StatusUnauthorized, "invalid_token", "unauthorized")
+		return
+	}
+	clientID := r.PathValue("clientID")
+	if clientID == "" {
+		httpapi.WriteError(w, http.StatusBadRequest, "invalid_request", "missing id")
+		return
+	}
+	item, err := h.Service.Get(r.Context(), deviceID, accountID, userID, clientID)
+	if err != nil {
+		slog.Error("get training", "client_id", clientID, "err", err)
+		httpapi.WriteError(w, http.StatusInternalServerError, "internal", "could not load training")
+		return
+	}
+	if item == nil {
+		httpapi.WriteError(w, http.StatusNotFound, "not_found", "training not found")
+		return
+	}
+	var deletedAt any
+	if item.DeletedAt.Valid {
+		deletedAt = item.DeletedAt.Time.UTC().Format(time.RFC3339Nano)
+	}
+	row := trainingJSON(*item, deletedAt)
+	row["sync_digest"] = TrainingSyncDigest(row)
+	httpapi.WriteJSON(w, http.StatusOK, map[string]any{"training": row})
 }
 
 func trainingJSON(item Listed, deletedAt any) map[string]any {
