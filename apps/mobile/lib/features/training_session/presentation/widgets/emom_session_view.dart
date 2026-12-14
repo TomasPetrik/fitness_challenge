@@ -254,7 +254,7 @@ List<_DialLine> _workLines(
 /// Active work is red, rest and easy pace are green, the opening countdown
 /// is orange. The clock digits stay on their own color.
 Color _timerPhaseColor(AppPalette palette, AdvancedTimer timer) {
-  if (timer.cardioCooldown || timer.standardCooldown) {
+  if (timer.cardioCooldown || timer.standardCooldown || timer.emomCooldown) {
     return palette.zone2;
   }
   if (timer.segment == TimerSegment.intro) {
@@ -388,7 +388,8 @@ Color _dialNameInk(AppPalette palette) {
 bool _sessionCooldown(AdvancedTimer timer) =>
     timer.strengthCooldown ||
     timer.cardioCooldown ||
-    timer.standardCooldown;
+    timer.standardCooldown ||
+    timer.emomCooldown;
 
 /// Figure beside the dial is hidden during the final cooldown minute.
 StandardMove? _dialFigureMove(
@@ -510,7 +511,9 @@ class _RestPhase extends ConsumerWidget {
     final zones = ref.watch(heartRateZonesProvider);
     final betweenExercises =
         kind == TrainingKind.strength && timer.strengthBetweenExercises;
-    final cooldown = kind == TrainingKind.strength && timer.strengthCooldown;
+    final cooldown =
+        (kind == TrainingKind.strength && timer.strengthCooldown) ||
+        (kind == TrainingKind.emom && timer.emomCooldown);
     final step = switch (kind) {
       TrainingKind.emom => timer.exercise,
       TrainingKind.strength when betweenExercises => timer.exercise,
@@ -610,6 +613,14 @@ class _RestPhase extends ConsumerWidget {
               ? <_DialLine>[
                   _DialLine(
                     l10n.cardioEasyPace.toUpperCase(),
+                    phaseInk,
+                    large: true,
+                  ),
+                ]
+              : kind == TrainingKind.emom && timer.emomCooldown
+              ? <_DialLine>[
+                  _DialLine(
+                    l10n.strengthCooldown.toUpperCase(),
                     phaseInk,
                     large: true,
                   ),

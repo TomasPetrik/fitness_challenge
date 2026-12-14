@@ -184,7 +184,9 @@ final class AdvancedTimer {
   Duration get sessionLength {
     if (mode == AdvancedTimerMode.emom) {
       final breaks = emomExerciseTotal > 1 ? emomExerciseTotal - 1 : 0;
-      return Duration(minutes: emomMinuteTotal) + (exerciseBreak * breaks);
+      return Duration(minutes: emomMinuteTotal) +
+          (exerciseBreak * breaks) +
+          emomMinute;
     }
     if (mode == AdvancedTimerMode.strength) {
       return strengthSessionLength(
@@ -237,6 +239,12 @@ final class AdvancedTimer {
       segment == TimerSegment.rest &&
       !sprintCues &&
       !tempoCues;
+
+  /// The minute after the last EMOM effort, kept for the pulse drop.
+  bool get emomCooldown =>
+      mode == AdvancedTimerMode.emom &&
+      cooldown &&
+      segment == TimerSegment.rest;
 
   /// Share of [sessionLength] already spent. The opening countdown stays at 0.
   double sessionProgress(DateTime now) {
@@ -298,6 +306,9 @@ final class AdvancedTimer {
         }
         if (standardCooldown) {
           return rest;
+        }
+        if (emomCooldown) {
+          return emomMinute;
         }
         if (mode == AdvancedTimerMode.emom) {
           return exerciseBreak;
@@ -371,8 +382,9 @@ final class AdvancedTimer {
       return elapsed + (intoMinute.isNegative ? Duration.zero : intoMinute);
     }
     elapsed += emomMinute * emomsFor(exercise);
-    final intoBreak = exerciseBreak - remaining;
-    return elapsed + (intoBreak.isNegative ? Duration.zero : intoBreak);
+    final span = emomCooldown ? emomMinute : exerciseBreak;
+    final intoRest = span - remaining;
+    return elapsed + (intoRest.isNegative ? Duration.zero : intoRest);
   }
 
   Duration _strengthElapsed(DateTime now) {
@@ -1045,6 +1057,15 @@ final class AdvancedTimer {
       );
     }
     if (segment == TimerSegment.rest) {
+      if (cooldown) {
+        return copyWith(
+          running: false,
+          segment: TimerSegment.finished,
+          held: Duration.zero,
+          clearSegmentEndsAt: true,
+          spokenCues: const <String>[],
+        );
+      }
       return copyWith(
         segment: TimerSegment.work,
         exercise: exercise + 1,
@@ -1064,10 +1085,10 @@ final class AdvancedTimer {
     }
     if (exercise >= emomExerciseTotal) {
       return copyWith(
-        running: false,
-        segment: TimerSegment.finished,
-        held: Duration.zero,
-        clearSegmentEndsAt: true,
+        segment: TimerSegment.rest,
+        cooldown: true,
+        held: emomMinute,
+        segmentEndsAt: endedAt.add(emomMinute),
         spokenCues: const <String>[],
       );
     }
@@ -1195,8 +1216,12 @@ final class AdvancedTimer {
       return _unspoken('intro-$second', _numberWord(second));
     }
     if (segment == TimerSegment.rest) {
-      if (cardioCooldown || standardCooldown) {
-        final span = standardCooldown ? rest : cardioCooldownLength;
+      if (cardioCooldown || standardCooldown || emomCooldown) {
+        final span = standardCooldown
+            ? rest
+            : emomCooldown
+            ? emomMinute
+            : cardioCooldownLength;
         if (second == span.inSeconds) {
           return _unspoken('cooldown', 'cooldown');
         }
