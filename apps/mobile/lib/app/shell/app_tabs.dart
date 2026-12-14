@@ -1,11 +1,13 @@
 import 'dart:async';
 
+import 'package:fitness_challenge/app/shell/app_tab_bar_overlay.dart';
 import 'package:fitness_challenge/app/theme/app_theme.dart';
 import 'package:fitness_challenge/app/theme/glass_bar.dart';
 import 'package:fitness_challenge/features/account/account_providers.dart';
 import 'package:fitness_challenge/features/premium/domain/feature_policy.dart';
 import 'package:fitness_challenge/features/premium/owned_program_tab.dart';
 import 'package:fitness_challenge/features/premium/premium_providers.dart';
+import 'package:fitness_challenge/features/premium/presentation/program_tab_reader_chrome.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -27,6 +29,8 @@ class AppTabs extends ConsumerWidget {
     final bool historyOpen = policy.allows(PremiumFeature.history);
     final bool progressionOpen = policy.allows(PremiumFeature.progress);
     final bool programTab = ref.watch(ownedProgramTabIdProvider) != null;
+    final bool onProgramTab =
+        programTab && navigationShell.currentIndex == exercisesIndex;
     final l10n = context.l10n;
     final destinations = <_TabDestination>[
       _TabDestination(
@@ -59,42 +63,62 @@ class AppTabs extends ConsumerWidget {
         label: l10n.tabSettings,
       ),
     ];
-    return Scaffold(
-      extendBody: true,
-      body: navigationShell,
-      bottomNavigationBar: GlassBackdrop(
-        edge: GlassEdge.top,
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(8, 8, 8, 6),
-            child: Row(
-              children: <Widget>[
-                for (int i = 0; i < destinations.length; i++)
-                  Expanded(
-                    child: _TacticalTab(
-                      destination: destinations[i],
-                      selected: navigationShell.currentIndex == i,
-                      onTap: () {
-                        if ((i == historyIndex && !historyOpen) ||
-                            (i == progressionIndex && !progressionOpen)) {
-                          prefetchCatalogProducts(
-                            ref.read(catalogProductsProvider.future),
-                          );
-                          unawaited(context.push('/paywall'));
-                          return;
-                        }
-                        navigationShell.goBranch(
-                          i,
-                          initialLocation: i == navigationShell.currentIndex,
+    final Widget tabBar = GlassBackdrop(
+      edge: GlassEdge.top,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(8, 8, 8, 6),
+          child: Row(
+            children: <Widget>[
+              for (int i = 0; i < destinations.length; i++)
+                Expanded(
+                  child: _TacticalTab(
+                    destination: destinations[i],
+                    selected: navigationShell.currentIndex == i,
+                    onTap: () {
+                      if ((i == historyIndex && !historyOpen) ||
+                          (i == progressionIndex && !progressionOpen)) {
+                        prefetchCatalogProducts(
+                          ref.read(catalogProductsProvider.future),
                         );
-                      },
-                    ),
+                        unawaited(context.push('/paywall'));
+                        return;
+                      }
+                      if (i == exercisesIndex && programTab) {
+                        ref
+                            .read(programTabBottomBarVisibleProvider.notifier)
+                            .show();
+                      }
+                      navigationShell.goBranch(
+                        i,
+                        initialLocation: i == navigationShell.currentIndex,
+                      );
+                    },
                   ),
-              ],
-            ),
+                ),
+            ],
           ),
         ),
+      ),
+    );
+
+    return Scaffold(
+      extendBody: true,
+      body: Stack(
+        fit: StackFit.expand,
+        children: <Widget>[
+          navigationShell,
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: AppTabBarOverlay(
+              visibleOnOtherTabs: !onProgramTab,
+              child: tabBar,
+            ),
+          ),
+        ],
       ),
     );
   }

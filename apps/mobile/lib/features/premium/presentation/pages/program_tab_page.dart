@@ -1,12 +1,11 @@
 import 'dart:async';
 
-import 'package:fitness_challenge/app/theme/glass_bar.dart';
 import 'package:fitness_challenge/core/network/auth_failure.dart';
 import 'package:fitness_challenge/features/account/account_providers.dart';
-import 'package:fitness_challenge/features/account/domain/account_state.dart';
 import 'package:fitness_challenge/features/account/domain/training_plan.dart';
 import 'package:fitness_challenge/features/account/presentation/training_plan_reader.dart';
 import 'package:fitness_challenge/features/account/training_plan_providers.dart';
+import 'package:fitness_challenge/features/premium/presentation/program_tab_reader_chrome.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -25,6 +24,8 @@ class ProgramTabPage extends ConsumerStatefulWidget {
 class _ProgramTabPageState extends ConsumerState<ProgramTabPage> {
   String? _error;
   var _awaitingFirstFetch = true;
+  final ProgramTabReaderScrollChrome _scrollChrome =
+      ProgramTabReaderScrollChrome();
 
   @override
   void initState() {
@@ -32,6 +33,17 @@ class _ProgramTabPageState extends ConsumerState<ProgramTabPage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       unawaited(_ensureLoaded());
     });
+  }
+
+  void _onReaderScroll(ScrollNotification notification) {
+    _scrollChrome.handle(
+      notification,
+      ref.read(programTabBottomBarVisibleProvider.notifier),
+    );
+  }
+
+  void _showTabBar() {
+    ref.read(programTabBottomBarVisibleProvider.notifier).show();
   }
 
   @override
@@ -87,27 +99,9 @@ class _ProgramTabPageState extends ConsumerState<ProgramTabPage> {
     }
   }
 
-  PurchasedProgram? _program(AccountSession? session) {
-    if (session == null) {
-      return null;
-    }
-    for (final PurchasedProgram item in session.programs) {
-      if (item.id == widget.productId) {
-        return item;
-      }
-    }
-    return null;
-  }
-
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
-    final AccountSession? session = ref
-        .watch(accountControllerProvider)
-        .asData
-        ?.value;
-    final PurchasedProgram? program = _program(session);
-    final String title = program?.name ?? l10n.appBarProgram;
     final TrainingPlanDocument? document = ref.watch(
       trainingPlanCacheProvider.select(
         (Map<String, TrainingPlanDocument> plans) => plans[widget.productId],
@@ -117,26 +111,35 @@ class _ProgramTabPageState extends ConsumerState<ProgramTabPage> {
         document == null && _awaitingFirstFetch && _error == null;
 
     return Scaffold(
-      extendBodyBehindAppBar: true,
-      appBar: GlassAppBar.tabs(
-        darkSubtitle: title,
-        lightTitle: title,
-        actions: <Widget>[
-          IconButton(
-            tooltip: l10n.tabStandards,
-            onPressed: () => unawaited(context.push('/standards/reference')),
-            icon: const Icon(Icons.accessibility_new_outlined),
-          ),
-          const SizedBox(width: 8),
-        ],
-      ),
       body: showLoader
           ? const Center(child: CircularProgressIndicator())
           : _error != null
           ? Center(child: Text(_error!))
           : document == null
           ? Center(child: Text(l10n.downloadFailed))
-          : TrainingPlanReader(document: document),
+          : TrainingPlanReader(
+              document: document,
+              titleBarLeading: IconButton(
+                tooltip: l10n.tabStandards,
+                visualDensity: VisualDensity.compact,
+                onPressed: () =>
+                    unawaited(context.push('/standards/reference')),
+                icon: const Icon(Icons.accessibility_new_outlined, size: 22),
+              ),
+              onScrollNotification: _onReaderScroll,
+              onContentTap: _showTabBar,
+              onPageIndexChanged: (int previous, int next) {
+                if (next > previous) {
+                  ref
+                      .read(programTabBottomBarVisibleProvider.notifier)
+                      .hide();
+                } else if (next < previous) {
+                  ref
+                      .read(programTabBottomBarVisibleProvider.notifier)
+                      .show();
+                }
+              },
+            ),
     );
   }
 }

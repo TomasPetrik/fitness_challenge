@@ -20,7 +20,6 @@ class PlanChapterRail extends StatefulWidget {
     required this.groupColor,
     required this.onPageSelected,
     this.showChapterHint = true,
-    this.pageScrollActive = false,
     super.key,
   });
 
@@ -30,9 +29,6 @@ class PlanChapterRail extends StatefulWidget {
   final Color Function(int group) groupColor;
   final ValueChanged<int> onPageSelected;
   final bool showChapterHint;
-
-  /// PageView is scrolling; show the chapter hint beside the rail thumb.
-  final bool pageScrollActive;
 
   @override
   State<PlanChapterRail> createState() => _PlanChapterRailState();
@@ -80,8 +76,7 @@ class _PlanChapterRailState extends State<PlanChapterRail> {
         final double thumbY = widget.pageCount <= 1
             ? height / 2
             : (widget.currentPage + 0.5) / widget.pageCount * height;
-        final bool showHint =
-            widget.showChapterHint && (_dragging || widget.pageScrollActive);
+        final bool showHint = widget.showChapterHint && _dragging;
         final int pageForHint = _dragging
             ? _pageAtLocalY(_dragLocalY ?? thumbY, height)
             : widget.currentPage;

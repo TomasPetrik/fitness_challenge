@@ -18,11 +18,27 @@ class TrainingPlanReader extends StatefulWidget {
   const TrainingPlanReader({
     required this.document,
     this.layout = TrainingPlanReaderLayout.paged,
+    this.titleBarLeading,
+    this.onScrollNotification,
+    this.onContentTap,
+    this.onPageIndexChanged,
     super.key,
   });
 
   final TrainingPlanDocument document;
   final TrainingPlanReaderLayout layout;
+
+  /// Shown in the sticky chapter bar, immediately left of the page counter.
+  final Widget? titleBarLeading;
+
+  /// Called for inner content scroll and vertical page changes (any depth).
+  final void Function(ScrollNotification notification)? onScrollNotification;
+
+  /// Tap on the reading area (does not block scrolling).
+  final VoidCallback? onContentTap;
+
+  /// Vertical page swipe in the paged layout.
+  final void Function(int previousPage, int newPage)? onPageIndexChanged;
 
   @override
   State<TrainingPlanReader> createState() => _TrainingPlanReaderState();
@@ -31,7 +47,6 @@ class TrainingPlanReader extends StatefulWidget {
 class _TrainingPlanReaderState extends State<TrainingPlanReader> {
   late final PageController _pageController;
   var _currentPage = 0;
-  var _pageScrollActive = false;
 
   @override
   void initState() {
@@ -43,6 +58,23 @@ class _TrainingPlanReaderState extends State<TrainingPlanReader> {
   void dispose() {
     _pageController.dispose();
     super.dispose();
+  }
+
+  bool get _chromeHooks =>
+      widget.onScrollNotification != null ||
+      widget.onContentTap != null ||
+      widget.onPageIndexChanged != null;
+
+  void _handleScrollNotification(ScrollNotification notification) {
+    if (widget.onScrollNotification == null) {
+      return;
+    }
+    final ScrollNotification n = notification;
+    if (n is ScrollUpdateNotification ||
+        n is ScrollEndNotification ||
+        n is UserScrollNotification) {
+      widget.onScrollNotification!(n);
+    }
   }
 
   void _goToPage(int index) {
@@ -93,24 +125,19 @@ class _TrainingPlanReaderState extends State<TrainingPlanReader> {
             pageCount: doc.pages.length,
             accent: chapterAccent,
             palette: palette,
+            leading: widget.titleBarLeading,
           ),
           Expanded(
-            child: Stack(
+            child: _PlanReadingTouchLayer(
+              onTap: widget.onContentTap,
+              enabled: widget.onContentTap != null,
+              child: Stack(
               clipBehavior: Clip.none,
               children: <Widget>[
                 NotificationListener<ScrollNotification>(
                   onNotification: (ScrollNotification notification) {
-                    if (notification.depth != 0) {
-                      return false;
-                    }
-                    if (notification is ScrollStartNotification) {
-                      if (!_pageScrollActive) {
-                        setState(() => _pageScrollActive = true);
-                      }
-                    } else if (notification is ScrollEndNotification) {
-                      if (_pageScrollActive) {
-                        setState(() => _pageScrollActive = false);
-                      }
+                    if (_chromeHooks) {
+                      _handleScrollNotification(notification);
                     }
                     return false;
                   },
@@ -121,8 +148,10 @@ class _TrainingPlanReaderState extends State<TrainingPlanReader> {
                     parent: ClampingScrollPhysics(),
                   ),
                   itemCount: doc.pages.length,
-                  onPageChanged: (int index) =>
-                      setState(() => _currentPage = index),
+                  onPageChanged: (int index) {
+                    widget.onPageIndexChanged?.call(_currentPage, index);
+                    setState(() => _currentPage = index);
+                  },
                   itemBuilder: (BuildContext context, int index) {
                     final TrainingPlanChapter? pageChapter =
                         doc.chapterForPage(index);
@@ -140,7 +169,7 @@ class _TrainingPlanReaderState extends State<TrainingPlanReader> {
                         kPlanContentRightPadding,
                         8,
                       ),
-                      child: PlanPageBody(
+                      child: _PlanPagedPageScroll(
                         blocks: blocks,
                         palette: palette,
                       ),
@@ -160,13 +189,12 @@ class _TrainingPlanReaderState extends State<TrainingPlanReader> {
                     currentPage: _currentPage,
                     groupColor: PlanChapterColors.forGroup,
                     onPageSelected: _goToPage,
-                    pageScrollActive: _pageScrollActive,
                   ),
                 ),
               ],
             ),
+            ),
           ),
-          PlanLicenseBar(text: doc.license, palette: palette),
         ],
       ),
     );
@@ -237,7 +265,6 @@ class _TrainingPlanContinuous extends StatelessWidget {
               children: sections,
             ),
           ),
-          PlanLicenseBar(text: doc.license, palette: palette),
         ],
       ),
     );
@@ -292,8 +319,15 @@ class PlanChapterTitleBar extends StatelessWidget {
     required this.pageCount,
     required this.accent,
     required this.palette,
+    this.leading,
     super.key,
   });
+
+  static const double _minBarHeight = 56;
+  static const double _markerHeight = 40;
+  static const double _trailingIconSlot = 40;
+  static const double _trailingPageSlot = 48;
+  static const double _trailingRightPadding = 12;
 
   final String title;
   final int pageNumber;
@@ -301,8 +335,39 @@ class PlanChapterTitleBar extends StatelessWidget {
   final Color accent;
   final AppPalette palette;
 
+  /// Left of [pageNumber] / [pageCount], e.g. shortcuts for program reading.
+  final Widget? leading;
+
+  double get _trailingSlotWidth {
+    var width = _trailingPageSlot;
+    if (leading != null) {
+      width += _trailingIconSlot;
+    }
+    return width;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final double titleFontSize =
+        (Theme.of(context).textTheme.titleSmall?.fontSize ?? 14) + 2;
+    final double pageFontSize =
+        (Theme.of(context).textTheme.labelSmall?.fontSize ?? 11) + 4;
+    final TextStyle titleStyle = Theme.of(context).textTheme.titleSmall!
+        .copyWith(
+          fontFamily: AppFonts.display,
+          color: palette.onSurface,
+          fontSize: titleFontSize,
+          letterSpacing: 0.5,
+          height: 1.2,
+        );
+    final TextStyle pageStyle = Theme.of(context).textTheme.labelSmall!
+        .copyWith(
+          fontFamily: AppFonts.display,
+          color: palette.onSurfaceVariant,
+          fontSize: pageFontSize,
+          letterSpacing: 0.6,
+        );
+
     return Material(
       color: palette.shell,
       elevation: 2,
@@ -311,12 +376,8 @@ class PlanChapterTitleBar extends StatelessWidget {
         bottom: false,
         child: Container(
           width: double.infinity,
-          padding: const EdgeInsets.fromLTRB(
-            14,
-            10,
-            kPlanContentRightPadding,
-            10,
-          ),
+          constraints: const BoxConstraints(minHeight: _minBarHeight),
+          padding: const EdgeInsets.fromLTRB(14, 8, 0, 8),
           decoration: BoxDecoration(
             border: Border(
               bottom: BorderSide(
@@ -324,50 +385,63 @@ class PlanChapterTitleBar extends StatelessWidget {
               ),
             ),
           ),
-          child: IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                Container(
-                  width: 4,
-                  decoration: BoxDecoration(
-                    color: accent,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
+          child: Stack(
+            alignment: Alignment.centerLeft,
+            clipBehavior: Clip.none,
+            children: <Widget>[
+              Padding(
+                padding: EdgeInsets.only(
+                  right:
+                      _trailingSlotWidth +
+                      _trailingRightPadding +
+                      kPlanRailVisualWidth,
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontFamily: AppFonts.display,
-                        color: palette.onSurface,
-                        letterSpacing: 0.5,
-                        height: 1.2,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: <Widget>[
+                    Container(
+                      width: 4,
+                      height: _markerHeight,
+                      decoration: BoxDecoration(
+                        color: accent,
+                        borderRadius: BorderRadius.circular(2),
                       ),
                     ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(left: 10),
-                  child: Align(
-                    alignment: Alignment.centerRight,
-                    child: Text(
-                      '$pageNumber / $pageCount',
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        fontFamily: AppFonts.display,
-                        color: palette.onSurfaceVariant,
-                        letterSpacing: 0.6,
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: titleStyle,
                       ),
                     ),
+                  ],
+                ),
+              ),
+              if (leading != null)
+                Positioned(
+                  right: _trailingRightPadding + _trailingPageSlot,
+                  top: 0,
+                  bottom: 0,
+                  width: _trailingIconSlot,
+                  child: Center(child: leading),
+                ),
+              Positioned(
+                right: _trailingRightPadding,
+                top: 0,
+                bottom: 0,
+                width: _trailingPageSlot,
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: Text(
+                    '$pageNumber / $pageCount',
+                    textAlign: TextAlign.right,
+                    style: pageStyle,
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -375,43 +449,66 @@ class PlanChapterTitleBar extends StatelessWidget {
   }
 }
 
-class PlanLicenseBar extends StatelessWidget {
-  const PlanLicenseBar({
-    required this.text,
-    required this.palette,
-    super.key,
+/// Tap without competing with scroll gestures (lightweight [Listener]).
+class _PlanReadingTouchLayer extends StatefulWidget {
+  const _PlanReadingTouchLayer({
+    required this.child,
+    required this.enabled,
+    this.onTap,
   });
 
-  final String text;
+  final Widget child;
+  final bool enabled;
+  final VoidCallback? onTap;
+
+  @override
+  State<_PlanReadingTouchLayer> createState() => _PlanReadingTouchLayerState();
+}
+
+class _PlanReadingTouchLayerState extends State<_PlanReadingTouchLayer> {
+  Offset? _pointerDown;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!widget.enabled || widget.onTap == null) {
+      return widget.child;
+    }
+    return Listener(
+      behavior: HitTestBehavior.translucent,
+      onPointerDown: (PointerDownEvent event) {
+        _pointerDown = event.position;
+      },
+      onPointerUp: (PointerUpEvent event) {
+        final Offset? origin = _pointerDown;
+        _pointerDown = null;
+        if (origin == null) {
+          return;
+        }
+        if ((event.position - origin).distanceSquared <= 20 * 20) {
+          widget.onTap!();
+        }
+      },
+      onPointerCancel: (_) => _pointerDown = null,
+      child: widget.child,
+    );
+  }
+}
+
+/// One screen of the paged reader; scrolls when blocks exceed the viewport.
+class _PlanPagedPageScroll extends StatelessWidget {
+  const _PlanPagedPageScroll({
+    required this.blocks,
+    required this.palette,
+  });
+
+  final List<TrainingPlanBlock> blocks;
   final AppPalette palette;
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: palette.shell,
-      child: SafeArea(
-        top: false,
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          decoration: BoxDecoration(
-            border: Border(
-              top: BorderSide(
-                color: palette.outlineVariant.withValues(alpha: 0.45),
-              ),
-            ),
-          ),
-          child: Text(
-            text,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: palette.onSurfaceVariant,
-              letterSpacing: 0.6,
-              height: 1.35,
-            ),
-          ),
-        ),
-      ),
+    return SingleChildScrollView(
+      physics: const ClampingScrollPhysics(),
+      child: PlanPageBody(blocks: blocks, palette: palette),
     );
   }
 }
