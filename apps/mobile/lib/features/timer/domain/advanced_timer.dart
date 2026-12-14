@@ -184,9 +184,7 @@ final class AdvancedTimer {
   Duration get sessionLength {
     if (mode == AdvancedTimerMode.emom) {
       final breaks = emomExerciseTotal > 1 ? emomExerciseTotal - 1 : 0;
-      return Duration(minutes: emomMinuteTotal) +
-          (exerciseBreak * breaks) +
-          emomMinute;
+      return Duration(minutes: emomMinuteTotal) + (exerciseBreak * breaks);
     }
     if (mode == AdvancedTimerMode.strength) {
       return strengthSessionLength(
@@ -1085,10 +1083,10 @@ final class AdvancedTimer {
     }
     if (exercise >= emomExerciseTotal) {
       return copyWith(
-        segment: TimerSegment.rest,
-        cooldown: true,
-        held: emomMinute,
-        segmentEndsAt: endedAt.add(emomMinute),
+        running: false,
+        segment: TimerSegment.finished,
+        held: Duration.zero,
+        clearSegmentEndsAt: true,
         spokenCues: const <String>[],
       );
     }

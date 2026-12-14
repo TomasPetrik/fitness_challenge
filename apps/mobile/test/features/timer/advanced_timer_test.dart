@@ -445,13 +445,13 @@ void main() {
     );
   });
 
-  test('five exercises of ten EMOMs last fifty-one minutes', () {
+  test('five exercises of ten EMOMs last fifty minutes', () {
     final timer = const AdvancedTimer()
         .changeMode(AdvancedTimerMode.emom)
         .changeExerciseCount(5);
     expect(timer.emomsPerExercise, 10);
     expect(timer.exerciseBreak, Duration.zero);
-    expect(timer.sessionLength, const Duration(minutes: 51));
+    expect(timer.sessionLength, const Duration(minutes: 50));
   });
 
   test('an EMOM break keeps a length set in seconds', () {
@@ -461,7 +461,7 @@ void main() {
     expect(timer.exerciseBreak, const Duration(seconds: 15));
     expect(
       timer.changeExerciseCount(3).sessionLength,
-      const Duration(minutes: 31, seconds: 30),
+      const Duration(minutes: 30, seconds: 30),
     );
   });
 
@@ -471,7 +471,7 @@ void main() {
         .changeExerciseCount(2)
         .changeEmomsPerExercise(2)
         .changeExerciseBreak(const Duration(minutes: 1));
-    expect(timer.sessionLength, const Duration(minutes: 6));
+    expect(timer.sessionLength, const Duration(minutes: 5));
 
     final started = timer.start(start).timer;
     final firstMinuteDone = started.tick(
@@ -504,7 +504,7 @@ void main() {
     expect(timer.emomOverallMinute, 1);
     final secondMinute = timer.copyWith(exercise: 2, round: 2);
     expect(secondMinute.emomOverallMinute, 3);
-    expect(timer.sessionLength, const Duration(minutes: 5, seconds: 15));
+    expect(timer.sessionLength, const Duration(minutes: 4, seconds: 15));
     expect(timer.emomsFor(1), 1);
     expect(timer.emomsFor(2), 3);
 
@@ -537,30 +537,23 @@ void main() {
     expect(next.timer.round, 1);
   });
 
-  test('the last EMOM minute keeps a one-minute cooldown', () {
+  test('the last EMOM minute finishes the session with no cooldown', () {
     final timer = const AdvancedTimer()
         .changeMode(AdvancedTimerMode.emom)
         .changeExerciseCount(1)
         .changeEmomsPerExercise(1);
-    expect(timer.sessionLength, const Duration(minutes: 2));
+    expect(timer.sessionLength, const Duration(minutes: 1));
 
     final started = timer.start(start).timer;
-    final work = started.tick(
+    final finished = started.tick(
       start.add(Duration(seconds: timer.leadSeconds + 60)),
     );
-    expect(work.timer.segment, TimerSegment.rest);
-    expect(work.timer.emomCooldown, isTrue);
-    expect(work.pieces, hasLength(1));
-    expect(work.pieces.single.work, isTrue);
-
-    final cooled = work.timer.tick(
-      start.add(Duration(seconds: timer.leadSeconds + 120)),
-    );
-    expect(cooled.timer.segment, TimerSegment.finished);
-    expect(cooled.phrases, <String>['finish']);
-    expect(cooled.pieces, hasLength(1));
-    expect(cooled.pieces.single.work, isFalse);
-    expect(cooled.pieces.single.prescribedSeconds, 60);
+    expect(finished.timer.segment, TimerSegment.finished);
+    expect(finished.timer.emomCooldown, isFalse);
+    expect(finished.phrases, <String>['finish']);
+    expect(finished.pieces, hasLength(1));
+    expect(finished.pieces.single.work, isTrue);
+    expect(finished.pieces.single.prescribedSeconds, 60);
   });
 
   test('a late wake does not push the next second', () {
