@@ -233,6 +233,23 @@ class FitnessApi {
     );
   }
 
+  Future<void> uploadApiCallLogs(List<Map<String, Object?>> entries) async {
+    if (entries.isEmpty) {
+      return;
+    }
+    await _bearer();
+    await _map(
+      _client.uploadApiCallLogs(<String, dynamic>{
+        'entries': entries,
+      }),
+    );
+  }
+
+  Future<void> deleteApiCallLogs() async {
+    await _bearer();
+    await _map(_client.deleteApiCallLogs());
+  }
+
   Future<String?> _bearer() async {
     var token = await _secureStore.readDeviceToken();
     if (token == null || token.isEmpty) {

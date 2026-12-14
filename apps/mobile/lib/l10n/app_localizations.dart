@@ -276,6 +276,36 @@ abstract class AppLocalizations {
   /// **'REST API log'**
   String get debugApiLogTooltip;
 
+  /// No description provided for @debugApiLogUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload to server'**
+  String get debugApiLogUpload;
+
+  /// No description provided for @debugApiLogActionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach the server. Try again.'**
+  String get debugApiLogActionFailed;
+
+  /// No description provided for @debugApiLogRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Request'**
+  String get debugApiLogRequest;
+
+  /// No description provided for @debugApiLogResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'Response'**
+  String get debugApiLogResponse;
+
+  /// No description provided for @debugApiLogNoBody.
+  ///
+  /// In en, this message translates to:
+  /// **'—'**
+  String get debugApiLogNoBody;
+
   /// No description provided for @deviceId.
   ///
   /// In en, this message translates to:

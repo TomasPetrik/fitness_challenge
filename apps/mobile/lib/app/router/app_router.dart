@@ -6,6 +6,8 @@ import 'package:fitness_challenge/features/account/presentation/program_plan_pag
 import 'package:fitness_challenge/features/app_update/presentation/app_update_controller.dart';
 import 'package:fitness_challenge/features/app_update/presentation/update_prompt.dart';
 import 'package:fitness_challenge/features/dashboard/presentation/pages/dashboard_page.dart';
+import 'package:fitness_challenge/core/debug/api_call_log.dart';
+import 'package:fitness_challenge/features/debug/presentation/api_call_log_entry_detail_page.dart';
 import 'package:fitness_challenge/features/debug/presentation/api_call_log_page.dart';
 import 'package:fitness_challenge/features/device/presentation/pages/device_page.dart';
 import 'package:fitness_challenge/features/entry/domain/entry_gate.dart';
@@ -184,6 +186,19 @@ GoRouter createAppRouter({
         builder: (BuildContext context, GoRouterState state) {
           return const ApiCallLogPage();
         },
+        routes: <RouteBase>[
+          GoRoute(
+            path: 'detail',
+            parentNavigatorKey: rootNavigatorKey,
+            builder: (BuildContext context, GoRouterState state) {
+              final Object? extra = state.extra;
+              if (extra is! ApiCallRecord) {
+                return const ApiCallLogPage();
+              }
+              return ApiCallLogEntryDetailPage(entry: extra);
+            },
+          ),
+        ],
       ),
       GoRoute(
         path: '/reset-password',

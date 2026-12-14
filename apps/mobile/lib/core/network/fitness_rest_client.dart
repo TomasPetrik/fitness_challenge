@@ -51,4 +51,10 @@ abstract class FitnessRestClient {
 
   @PUT('/api/v1/training-plans')
   Future<dynamic> uploadTrainingPlans(@Body() Map<String, dynamic> body);
+
+  @POST('/api/v1/debug/api-call-logs')
+  Future<dynamic> uploadApiCallLogs(@Body() Map<String, dynamic> body);
+
+  @DELETE('/api/v1/debug/api-call-logs')
+  Future<dynamic> deleteApiCallLogs();
 }

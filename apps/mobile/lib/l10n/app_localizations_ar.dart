@@ -98,6 +98,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get debugApiLogTooltip => 'سجل REST API';
 
   @override
+  String get debugApiLogUpload => 'رفع إلى الخادم';
+
+  @override
+  String get debugApiLogActionFailed => 'تعذر الاتصال بالخادم.';
+
+  @override
+  String get debugApiLogRequest => 'الطلب';
+
+  @override
+  String get debugApiLogResponse => 'الاستجابة';
+
+  @override
+  String get debugApiLogNoBody => '—';
+
+  @override
   String get deviceId => 'معرّف الجهاز';
 
   @override

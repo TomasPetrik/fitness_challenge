@@ -98,6 +98,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debugApiLogTooltip => 'REST API log';
 
   @override
+  String get debugApiLogUpload => 'Upload to server';
+
+  @override
+  String get debugApiLogActionFailed =>
+      'Could not reach the server. Try again.';
+
+  @override
+  String get debugApiLogRequest => 'Request';
+
+  @override
+  String get debugApiLogResponse => 'Response';
+
+  @override
+  String get debugApiLogNoBody => '—';
+
+  @override
   String get deviceId => 'Device ID';
 
   @override

@@ -98,6 +98,21 @@ class AppLocalizationsRu extends AppLocalizations {
   String get debugApiLogTooltip => 'Журнал REST API';
 
   @override
+  String get debugApiLogUpload => 'Отправить на сервер';
+
+  @override
+  String get debugApiLogActionFailed => 'Не удалось связаться с сервером.';
+
+  @override
+  String get debugApiLogRequest => 'Запрос';
+
+  @override
+  String get debugApiLogResponse => 'Ответ';
+
+  @override
+  String get debugApiLogNoBody => '—';
+
+  @override
   String get deviceId => 'ID устройства';
 
   @override

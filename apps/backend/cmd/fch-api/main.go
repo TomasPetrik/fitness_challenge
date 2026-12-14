@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"fitness_challenge/backend/internal/accesspreview"
+	"fitness_challenge/backend/internal/apidebuglog"
 	"fitness_challenge/backend/internal/admin"
 	"fitness_challenge/backend/internal/appupdate"
 	"fitness_challenge/backend/internal/auth"
@@ -155,6 +156,8 @@ func runServe(log *slog.Logger) error {
 	trainingH := &training.Handler{Service: &training.Service{DB: sqlDB}}
 	stateH := &devicestate.Handler{Service: &devicestate.Service{DB: sqlDB}}
 	planH := &trainingplan.Handler{Service: &trainingplan.Service{DB: sqlDB}}
+	apiDebugLogStore := &apidebuglog.Store{DB: sqlDB}
+	apiDebugLogH := &apidebuglog.Handler{Store: apiDebugLogStore}
 	mail.LetterFromEmail = cfg.EmailFrom
 	provider := "log"
 	var next mail.Sender = mail.LogSender{Log: log, FromName: cfg.EmailFromName, FromEmail: cfg.EmailFrom}
@@ -295,6 +298,8 @@ func runServe(log *slog.Logger) error {
 	mux.Handle("PUT /api/v1/settings", auth(http.HandlerFunc(stateH.PutSettings)))
 	mux.Handle("GET /api/v1/training-plans", auth(http.HandlerFunc(planH.Get)))
 	mux.Handle("PUT /api/v1/training-plans", auth(http.HandlerFunc(planH.Put)))
+	mux.Handle("POST /api/v1/debug/api-call-logs", auth(http.HandlerFunc(apiDebugLogH.Upload)))
+	mux.Handle("DELETE /api/v1/debug/api-call-logs", auth(http.HandlerFunc(apiDebugLogH.DeleteMine)))
 
 	loginLimit := httpapi.NewIPRateLimiter(10, time.Minute)
 	mux.Handle("GET /admin/login", http.HandlerFunc(adminH.LoginForm))
@@ -354,6 +359,10 @@ func runServe(log *slog.Logger) error {
 	mux.Handle("GET /admin/app-versions", adminH.RequireAuth(http.HandlerFunc(adminH.AppVersionsGet)))
 	mux.Handle("GET /admin/app-versions/{platform}", adminH.RequireAuth(http.HandlerFunc(adminH.AppVersionsGet)))
 	mux.Handle("POST /admin/app-versions", adminH.RequireAuth(http.HandlerFunc(adminH.AppVersionsPost)))
+	mux.Handle("GET /admin/api-debug-logs", adminH.RequireAuth(http.HandlerFunc(adminH.APIDebugLogs)))
+	mux.Handle("GET /admin/api-debug-logs/{id}", adminH.RequireAuth(http.HandlerFunc(adminH.APIDebugLogDetail)))
+	mux.Handle("GET /admin/api-debug-logs/{id}/entries/{index}", adminH.RequireAuth(http.HandlerFunc(adminH.APIDebugLogEntryDetail)))
+	mux.Handle("POST /admin/api-debug-logs/{id}/delete", adminH.RequireAuth(http.HandlerFunc(adminH.APIDebugLogDelete)))
 
 	var handler http.Handler = mux
 	handler = appupdate.Middleware(updateSvc)(handler)

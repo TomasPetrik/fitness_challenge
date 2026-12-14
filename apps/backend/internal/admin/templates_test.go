@@ -14,6 +14,43 @@ func TestTemplatesParse(t *testing.T) {
 	}
 }
 
+func TestAPIDebugLogEntryOpensBesideTheList(t *testing.T) {
+	tmpl, err := LoadTemplates()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var buf bytes.Buffer
+	err = tmpl.ExecuteTemplate(&buf, "api_debug_logs.html", map[string]any{
+		"Batches": []map[string]any{{
+			"ID": "b1", "When": "today", "EntryCount": 1, "DeviceLabel": "Phone",
+		}},
+		"SelectedBatchID":    "b1",
+		"SelectedEntryIndex": 0,
+		"BatchWhen":          "today",
+		"EntryCount":         1,
+		"DeviceID":           "d1",
+		"DeviceLabel":        "Phone",
+		"Entries": []map[string]any{{
+			"Index": 0, "Method": "GET", "Status": "200", "Path": "/api/v1/settings",
+		}},
+		"Entry": map[string]any{
+			"Method": "GET", "Status": "200", "Path": "/api/v1/settings",
+			"RequestBody": "", "ResponseBody": `{"ok":true}`,
+		},
+		"CSRF": "tok",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := buf.String()
+	if !strings.Contains(body, `class="drill with-detail"`) {
+		t.Fatal("entry detail is not beside the lists")
+	}
+	if !strings.Contains(body, "record active") || !strings.Contains(body, "ok") {
+		t.Fatal("active call or response body missing")
+	}
+}
+
 func TestAccountDetailOpensBesideTheList(t *testing.T) {
 	tmpl, err := LoadTemplates()
 	if err != nil {

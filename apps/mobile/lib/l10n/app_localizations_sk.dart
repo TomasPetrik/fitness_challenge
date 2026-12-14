@@ -98,6 +98,21 @@ class AppLocalizationsSk extends AppLocalizations {
   String get debugApiLogTooltip => 'Log REST API';
 
   @override
+  String get debugApiLogUpload => 'Odoslať na server';
+
+  @override
+  String get debugApiLogActionFailed => 'Server nedostupný. Skús znova.';
+
+  @override
+  String get debugApiLogRequest => 'Request';
+
+  @override
+  String get debugApiLogResponse => 'Response';
+
+  @override
+  String get debugApiLogNoBody => '—';
+
+  @override
   String get deviceId => 'ID zariadenia';
 
   @override

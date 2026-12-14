@@ -8,23 +8,31 @@ void main() {
   test('onResponse records REST metadata', () {
     final ApiCallLogInterceptor interceptor = ApiCallLogInterceptor();
     final RequestOptions options = RequestOptions(
-      path: '/api/v1/settings',
-      method: 'GET',
+      path: '/api/v1/trainings',
+      method: 'POST',
+      data: <String, String>{'id': 't1'},
     );
     interceptor.onRequest(
       options,
       _PassthroughRequestHandler(options),
     );
     interceptor.onResponse(
-      Response<dynamic>(requestOptions: options, statusCode: 200),
+      Response<dynamic>(
+        requestOptions: options,
+        statusCode: 201,
+        data: <String, String>{'created': '1'},
+      ),
       _PassthroughResponseHandler(),
     );
 
     final List<ApiCallRecord> entries = ApiCallLogStore.instance.entries;
     expect(entries, hasLength(1));
-    expect(entries.first.method, 'GET');
-    expect(entries.first.path, '/api/v1/settings');
-    expect(entries.first.statusCode, 200);
+    expect(entries.first.method, 'POST');
+    expect(entries.first.path, '/api/v1/trainings');
+    expect(entries.first.statusCode, 201);
+    expect(entries.first.requestBody, contains('t1'));
+    expect(entries.first.responseBody, contains('created'));
+    expect(entries.first.responseBodyBytes, greaterThan(0));
   });
 
   test('clear removes all entries', () {

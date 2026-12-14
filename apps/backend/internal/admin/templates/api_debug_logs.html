@@ -1,0 +1,101 @@
+{{template "header" .}}
+<style>
+  .api-log-pre {
+    margin: 6px 0 0;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--outline-variant);
+    font-size: 12px;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 420px;
+    overflow: auto;
+  }
+</style>
+<nav class="crumb" aria-label="Path">
+  {{if .SelectedBatchID}}<a href="/admin/api-debug-logs">API debug logs</a>{{else}}<span>API debug logs</span>{{end}}
+  {{if .SelectedBatchID}}{{if and (ge .SelectedEntryIndex 0) .Entry}}<a href="/admin/api-debug-logs/{{.SelectedBatchID}}">{{.BatchWhen}}</a><span>{{.Entry.Method}} {{.Entry.Status}}</span>{{else}}<span>{{.BatchWhen}}</span>{{end}}{{end}}
+</nav>
+<div class="drill{{if and (ge .SelectedEntryIndex 0) .Entry}} with-detail{{end}}">
+  <aside class="column list">
+    <h1>API debug logs</h1>
+    <p class="page-intro">REST traces uploaded manually from dev app builds.</p>
+    <div class="stack tight">
+      {{range .Batches}}
+      <a class="record{{if eq $.SelectedBatchID .ID}} active{{end}}" href="/admin/api-debug-logs/{{.ID}}">
+        <div class="name">{{.When}} · {{.EntryCount}} calls</div>
+        <div class="meta">
+          {{.DeviceLabel}}
+          · {{.Platform}}{{if .Environment}} · {{.Environment}}{{end}}
+          {{if .Version}} · {{.Version}}{{end}}
+        </div>
+      </a>
+      {{else}}
+      <div class="card"><div class="empty-detail"><strong>No uploads yet</strong><span>Use the HTTP icon on a dev phone, then upload.</span></div></div>
+      {{end}}
+    </div>
+  </aside>
+  {{if .SelectedBatchID}}
+  <section class="column {{if and (ge .SelectedEntryIndex 0) .Entry}}rail{{else}}pane{{end}}">
+    <div class="stack flush">
+      <div class="detail-title">
+        <h2>{{.EntryCount}} REST calls</h2>
+        <p class="card-lead">
+          <a href="/admin/devices/{{.DeviceID}}">{{.DeviceLabel}}</a>
+          · {{.Platform}}{{if .Environment}} · {{.Environment}}{{end}}
+          {{if .Version}} · {{.Version}}{{end}}
+        </p>
+      </div>
+      <form method="post" action="/admin/api-debug-logs/{{.SelectedBatchID}}/delete">
+        <input type="hidden" name="csrf" value="{{.CSRF}}">
+        <button type="submit" class="danger">Delete upload</button>
+      </form>
+      <div class="card compact">
+        <h2>Calls</h2>
+        <div class="stack tight">
+          {{range .Entries}}
+          <a class="record{{if eq $.SelectedEntryIndex .Index}} active{{end}}" href="/admin/api-debug-logs/{{$.SelectedBatchID}}/entries/{{.Index}}">
+            <div class="name">{{.Method}} {{.Status}} · {{.DurationMs}} ms · {{.ResponseSize}} · {{.When}}</div>
+            <div class="meta"><code>{{.Path}}</code> · response {{.ResponseSize}}</div>
+          </a>
+          {{end}}
+        </div>
+      </div>
+    </div>
+  </section>
+  {{else}}
+  <section class="column pane">
+    <div class="card"><div class="empty-detail"><strong>Select an upload</strong><span>REST calls from that phone are listed on the right.</span></div></div>
+  </section>
+  {{end}}
+  {{if and (ge .SelectedEntryIndex 0) .Entry}}
+  <section class="column pane">
+    <div class="stack flush">
+      <div class="detail-title">
+        <h2>{{.Entry.Method}} {{.Entry.Status}}</h2>
+        <p class="card-lead"><code>{{.Entry.Path}}</code></p>
+        <p class="card-lead">{{.Entry.DurationMs}} ms · response {{.Entry.ResponseSize}} · {{.Entry.When}}</p>
+      </div>
+      <div class="card compact">
+        <h2>Request</h2>
+        {{if .Entry.RequestBody}}
+        <pre class="api-log-pre">{{.Entry.RequestBody}}</pre>
+        {{else}}
+        <p class="card-lead">—</p>
+        {{end}}
+      </div>
+      <div class="card compact">
+        <h2>Response · {{.Entry.ResponseSize}}</h2>
+        {{if .Entry.ResponseBody}}
+        <pre class="api-log-pre">{{.Entry.ResponseBody}}</pre>
+        {{else}}
+        <p class="card-lead">—</p>
+        {{end}}
+      </div>
+    </div>
+  </section>
+  {{end}}
+</div>
+{{template "footer" .}}
