@@ -32,19 +32,36 @@ pass "core files present"
 
 grep -q 'jediný zdroj pravdy' "$STRUCTURE" || fail "structure.md missing SSOT marker"
 
-PROGRAM_IDS=(uvod-filozofia system-preverovania-vykonnosti-sportovca zaklady-pripravy periodizacia silova-priprava
-  dynamika-vybuchnost kondicna-priprava mobilita-prevencia rozcvička-priprava regeneracia-unava
-  sportova-vyziva psychicka-priprava personalizovany-plan progres-vyhodnotenie sutazny-rezim zaverecne-testovanie)
+PROGRAM_IDS=(
+  uvod-filozofia system-preverovania-vykonnosti-sportovca referencne-cviky vstupna-diagnostika
+  zaklady-pripravy silova-priprava silova-vytrvalost dynamika-vybuchnost kondicna-priprava
+  mobilita-prevencia rozcvička-priprava regeneracia-unava sportova-vyziva psychicka-priprava
+  periodizacia progres-vyhodnotenie sutazny-rezim zaverecne-testovanie
+)
 for id in "${PROGRAM_IDS[@]}"; do
   grep -q "\`${id}\`" "$STRUCTURE" || fail "structure missing chapter id: $id"
 done
-pass "sixteen chapter ids in official structure"
+pass "eighteen chapter ids in official structure"
 
-LEGACY_IDS=(ucel piliere cviky rozvoj subezne dlzka pred treningy regeneracia vyziva vybavenie protokoly)
-for id in "${LEGACY_IDS[@]}"; do
-  grep -q "\`${id}\`" "$LEGACY_STRUCTURE" || fail "legacy plan v2 missing section id: $id"
-done
-pass "legacy plan-profesional-2 structure intact"
+grep -q "nie je" "$LEGACY_STRUCTURE" || fail "plan v2 structure file must say it is not the source of truth"
+grep -q "structure.md" "$LEGACY_STRUCTURE" || fail "plan v2 structure file must point at structure.md"
+pass "plan v2 structure file is a derived index"
+
+python3 - "$STRUCTURE" "$PLAN_HTML" << 'PY' || fail "HTML is missing a structure id"
+import re, sys
+structure, html_path = sys.argv[1], sys.argv[2]
+text = open(structure, encoding="utf-8").read()
+html = open(html_path, encoding="utf-8").read()
+ids = re.findall(r"\*\*id:\*\* `([^`]+)`", text)
+missing = [i for i in ids if f'id="{i}"' not in html]
+if missing:
+    print("missing HTML ids:", ", ".join(missing[:12]), file=sys.stderr)
+    sys.exit(1)
+if len(ids) != len(set(ids)):
+    print("duplicate ids in structure.md", file=sys.stderr)
+    sys.exit(1)
+print(f"PASS: {len(ids)} structure ids present in HTML")
+PY
 
 grep -q 'MASTER CONTROL.*ACTIVE' "$REGISTRY" || fail "MASTER not ACTIVE"
 grep -q 'STRUCTURE CONTROL.*ACTIVE' "$REGISTRY" || fail "STRUCTURE not ACTIVE"
@@ -61,10 +78,11 @@ grep -q 'PLANNING' docs/ai-control-system/WORKFLOW.md || fail "WORKFLOW must ref
 pass "workflow phases documented"
 
 grep -q 'training-program/structure' "$ARCH" || fail "CONTENT_ARCHITECTURE must reference official structure"
-for n in $(seq 1 16); do
+for n in $(seq 1 18); do
   grep -q "KAPITOLA ${n}" "$ARCH" || fail "CONTENT_ARCHITECTURE missing KAPITOLA ${n}"
 done
-pass "content architecture defines sixteen chapters"
+grep -q "structure.md" "$ARCH" || fail "CONTENT_ARCHITECTURE must point at structure.md"
+pass "content architecture indexes eighteen chapters"
 
 if ! grep -q '\.ai-change' "$PLAN_HTML"; then
   fail "plan-profesional-2.html missing .ai-change CSS rule"

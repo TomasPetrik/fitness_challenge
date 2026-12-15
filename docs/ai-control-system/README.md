@@ -30,4 +30,4 @@ Trvalý riadiaci systém pre tvorbu a úpravu **obsahu tréningového programu**
 
 Pre **adaptívnu tvorbu plánu** (rozhovor, diagnostika, enginy A–H): [TRAINING_PLAN_BUILDER.md](../training-program/TRAINING_PLAN_BUILDER.md).
 
-Tento systém **nespravuje** celý monorepo. Produktová dokumentácia v `docs/01`–`08` je samostatná; oficiálna kapitolová štruktúra **plánu pre profesionálov v2** je len v `apps/marketing/plan-profesional-2.structure.md`.
+Tento systém **nespravuje** celý monorepo. Produktová dokumentácia v `docs/01`–`08` je samostatná. Oficiálna štruktúra programu PROFESIONÁL je `docs/training-program/structure.md`.

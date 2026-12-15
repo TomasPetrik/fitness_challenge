@@ -12,7 +12,7 @@
     "capabilities": ["sila", "objem", "rychlost", "dynamika", "vytrvalost", "kondicia"],
     "constraints": ["súťažné cviky Gold v komplexnej fáze", "simulácia +5 s / +15 s podľa vetvy"],
     "required_modules": ["strength", "emom", "gold_simulation", "intervals", "speed_fit", "cardio"],
-    "relevant_chapters": ["uvod-filozofia", "periodizacia", "personalizovany-plan", "sutazny-rezim", "zaverecne-testovanie", "progres-vyhodnotenie"],
+    "relevant_chapters": ["uvod-filozofia", "system-preverovania-vykonnosti-sportovca", "referencne-cviky", "vstupna-diagnostika", "periodizacia", "sutazny-rezim", "zaverecne-testovanie", "progres-vyhodnotenie"],
     "sport_focus": "Fitness Challenge Gold"
   },
   "question_log": [
@@ -36,9 +36,9 @@
     }
   ],
   "facts": [
-    { "key": "plan_level", "value": "Professional úroveň 3", "quality": "confirmed", "maps_to_chapter": "ucel" },
+    { "key": "plan_level", "value": "Professional úroveň 3", "quality": "confirmed", "maps_to_chapter": "uvod-filozofia" },
     { "key": "scope", "value": "template_three_branches", "quality": "confirmed" },
-    { "key": "complex_week_frequency", "value": "flex 4–6 dní podľa vetvy a kalendára", "quality": "confirmed", "maps_to_chapter": "subezne" },
+    { "key": "complex_week_frequency", "value": "flex 4–6 dní podľa vetvy a kalendára", "quality": "confirmed", "maps_to_chapter": "periodizacia" },
     { "key": "discipline", "value": "Gold", "quality": "confirmed" },
     { "key": "gold_exercises_official", "value": ["Zhyby nadhmatom", "Drep a príťah", "Dipy", "Výpady v chôdzi", "Špičky na hrazdu", "Angličák a tlak"], "quality": "confirmed" },
     { "key": "gold_test_format", "value": "11–22 min; práca/oddych rovnaká dĺžka na cvik (1:00/1:00 → 11 min, 2:00/2:00 → 22 min)", "quality": "confirmed" },
@@ -48,26 +48,26 @@
   ],
   "readiness": [
     { "slice_id": "goals", "label": "Ciele", "status": "ready", "missing_facts": [], "chapter_ids": ["uvod-filozofia"] },
-    { "slice_id": "periodization", "label": "Periodizácia (3 vetvy)", "status": "ready", "missing_facts": [], "chapter_ids": ["periodizacia", "dlzka"] },
-    { "slice_id": "time", "label": "Časové možnosti", "status": "ready", "missing_facts": [], "chapter_ids": ["dlzka"] },
-    { "slice_id": "modules", "label": "Moduly F", "status": "partial", "missing_facts": ["protokoly_presne_cisla"], "chapter_ids": ["treningy", "protokoly"] },
+    { "slice_id": "periodization", "label": "Periodizácia (3 vetvy)", "status": "ready", "missing_facts": [], "chapter_ids": ["periodizacia"] },
+    { "slice_id": "time", "label": "Časové možnosti", "status": "ready", "missing_facts": [], "chapter_ids": ["periodizacia"] },
+    { "slice_id": "modules", "label": "Moduly F", "status": "partial", "missing_facts": ["protokoly_presne_cisla"], "chapter_ids": ["silova-priprava", "silova-vytrvalost", "dynamika-vybuchnost", "kondicna-priprava"] },
     { "slice_id": "calendar", "label": "Kalendár", "status": "partial", "missing_facts": ["app_calendar_impl"], "chapter_ids": ["personalizovany-plan"] },
-    { "slice_id": "performance_diag", "label": "Diagnostika", "status": "partial", "missing_facts": ["individual_baselines"], "chapter_ids": ["system-preverovania-vykonnosti-sportovca"] },
+    { "slice_id": "performance_diag", "label": "Diagnostika", "status": "partial", "missing_facts": ["individual_baselines"], "chapter_ids": ["vstupna-diagnostika", "system-preverovania-vykonnosti-sportovca"] },
     { "slice_id": "progress", "label": "Progres v appke", "status": "ready", "missing_facts": [], "chapter_ids": ["progres-vyhodnotenie"] }
   ],
   "open_questions": ["protokoly_presne_cisla", "video_rozcvička", "doplnenie tabuliek Gold sila/kyslík"],
   "generated_artifacts": [
     {
       "type": "html_section",
-      "chapter_id": "ucel",
-      "subchapter": "intro",
+      "chapter_id": "uvod-filozofia",
+      "subchapter": "intro; pôvodné id ucel zrušené pri 18 kapitolách",
       "target_file": "apps/marketing/plan-profesional-2.html",
       "status": "written"
     },
     {
       "type": "html_plan_from_03",
-      "chapter_id": "personalizovany-plan",
-      "subchapter": "ucel-cviky-subezne-dlzka-treningy-protokoly",
+      "chapter_id": "periodizacia",
+      "subchapter": "personalizovany-plan",
       "target_file": "apps/marketing/plan-profesional-2.html",
       "status": "written"
     }

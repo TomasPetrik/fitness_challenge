@@ -16,7 +16,7 @@ Spúšťaj, keď používateľ chce **vytvoriť / viesť diagnostikou / generova
 
 ## Výstup
 
-Finálny text len do [`apps/marketing/plan-profesional-2.html`](apps/marketing/plan-profesional-2.html) (`ai-change`). Sekcie podľa `plan-profesional-2.structure.md`.
+Finálny text len do [`apps/marketing/plan-profesional-2.html`](apps/marketing/plan-profesional-2.html) (`ai-change` len na nový text). Sekcie podľa `docs/training-program/structure.md`.
 
 **Zákaz:** nečítať, nekopírovať a neparafrázovať obsah z `apps/marketing/plan-profesional.html`. Plán v2 vzniká od začiatku z rozhovoru a schválenej štruktúry.
 
@@ -27,7 +27,7 @@ Finálny text len do [`apps/marketing/plan-profesional-2.html`](apps/marketing/p
 - **Adhoc** pokyny mimo otázok → `adhoc_directives` v session; stále plný workflow pred zápisom.
 - **E** + zápis: STRUCTURE → CONTEXT → SOURCE → CHANGE; hlás PASS/WARNING/FAIL.
 - Pred zápisom zlož staré `ai-change`. Novú triedu daj len na pridaný alebo prepísaný text, nie na rodiča s nezmeneným obsahom.
-- **F** moduly app; **G** `plan-scheduler.md`; kap. **14** = metodika grafov v appke (objem, `pulseDrop`), nie nové meranie.
+- **F** moduly app; **G** `plan-scheduler.md`; kap. **16** = metodika grafov v appke (objem, `pulseDrop`), nie nové meranie.
 - Nevymýšľaj chýbajúce vstupy. Pri zdravotnom riziku → `needs_expert`.
 - Session: `docs/training-program/builder-sessions/*.json`.
 

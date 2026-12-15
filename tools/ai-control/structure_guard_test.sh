@@ -1,27 +1,48 @@
 #!/usr/bin/env bash
-# Ensures main section ids in HTML (if present) match structure registry.
+# Section ids in plan-profesional-2.html must match the official 18-chapter order.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-STRUCTURE="$ROOT/apps/marketing/plan-profesional-2.structure.md"
+STRUCTURE="$ROOT/docs/training-program/structure.md"
 PLAN="$ROOT/apps/marketing/plan-profesional-2.html"
 
-IDS=(ucel piliere cviky rozvoj subezne dlzka pred treningy regeneracia vyziva vybavenie protokoly)
+IDS=(
+  uvod-filozofia
+  system-preverovania-vykonnosti-sportovca
+  referencne-cviky
+  vstupna-diagnostika
+  zaklady-pripravy
+  silova-priprava
+  silova-vytrvalost
+  dynamika-vybuchnost
+  kondicna-priprava
+  mobilita-prevencia
+  rozcvička-priprava
+  regeneracia-unava
+  sportova-vyziva
+  psychicka-priprava
+  periodizacia
+  progres-vyhodnotenie
+  sutazny-rezim
+  zaverecne-testovanie
+)
 
 for id in "${IDS[@]}"; do
   grep -q "\`${id}\`" "$STRUCTURE" || { echo "FAIL: structure missing $id"; exit 1; }
 done
 
-# If sections exist in HTML, each must be listed in structure (no rogue top-level sections).
-while read -r id; do
-  [[ -z "$id" ]] && continue
-  found=0
-  for allowed in "${IDS[@]}"; do
-    [[ "$id" == "$allowed" ]] && found=1 && break
-  done
-  if [[ "$found" -eq 0 ]]; then
-    echo "FAIL: rogue section id in plan HTML: $id"
+i=0
+while IFS= read -r found; do
+  expected="${IDS[$i]}"
+  if [[ "$found" != "$expected" ]]; then
+    echo "FAIL: section $i is $found, expected $expected"
     exit 1
   fi
-done < <(grep -oE '<section id="[a-z-]+"' "$PLAN" 2>/dev/null | sed 's/.*id="//;s/"//' || true)
+  i=$((i + 1))
+done < <(grep -oE '<section id="[^"]+"' "$PLAN" | sed 's/.*id="//;s/"//')
+
+if [[ "$i" -ne "${#IDS[@]}" ]]; then
+  echo "FAIL: expected ${#IDS[@]} sections, found $i"
+  exit 1
+fi
 
 echo "PASS: structure_guard"

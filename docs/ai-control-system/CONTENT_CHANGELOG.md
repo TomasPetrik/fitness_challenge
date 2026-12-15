@@ -18,6 +18,269 @@ Formát záznamu:
 
 ## Záznamy
 
+## 2026-12-15 20:50 — `uvod-filozofia-01` — edit
+
+- **Miesto:** 1.1 a blok Odborné a praktické základy v 1.7
+- **Popis:** Predstavenie programu: skúsenosti autora, tri tituly MS 2026 a tri rekordy. Žltý zdroj so šiestimi odkazmi (IFBB výsledky, SAFKST, SITA, Instagram). V 1.7 nový text o systematickom tréningu a nadväznosti postupov.
+- **Príkaz:** Kapitolu 1.1 zmeň na zadaný text so zdrojmi. Uprav Odborné a praktické základy v 1.7.
+- **Moduly:** MASTER PASS, CONTENT MAPPING SINGLE (1.1, 1.7), PLANNING CLEAR, STRUCTURE PASS, CONTEXT PASS, SOURCE PASS, CHANGE PASS
+- **ai-change:** áno
+
+## 2026-12-15 20:29 — `system-preverovania-vykonnosti-sportovca-08` — edit
+
+- **Miesto:** 2.8
+- **Popis:** Text o pravidlách IFBB a odkaz na kapitolu 3. Doplnená veta o video katalógu. Zdroj Gold a SpeedFIT ostáva. Video katalóg nemá adresu, preto nie je odkaz.
+- **Príkaz:** Kapitolu 2.8 zmeň na zadaný text a nechaj zdroj.
+- **Moduly:** MASTER PASS, CONTENT MAPPING SINGLE (2.8), PLANNING CLEAR, STRUCTURE PASS, CONTEXT PASS, SOURCE PASS, CHANGE PASS
+- **ai-change:** áno, oba odseky
+
+## 2026-12-15 19:40 — `periodizacia-11` — edit
+
+- **Miesto:** 15.11
+- **Popis:** Tabuľka práce a oddychu sa znova prepočítava z dĺžky v 15.9. Rozpis 1:00 až 2:00 po desiatich sekundách je výsledok pre dva mesiace, teda osem týždňov. Tabuľka počtu cvikov ostáva.
+- **Príkaz:** Uprav to tak, aby sa to prepočítavalo ako predtým, lebo toto bolo nastavenie pre 8 týždňov.
+- **Moduly:** MASTER PASS, CONTENT MAPPING SINGLE (15.11), PLANNING CLEAR, STRUCTURE PASS, CONTEXT PASS, SOURCE PASS, CHANGE PASS
+- **ai-change:** áno, veta o prepočte
+
+## 2026-12-15 19:35 — `system-preverovania-vykonnosti-sportovca-07` — edit
+
+- **Miesto:** 2.7 a 15.11
+- **Popis:** 2.7 opisuje súťažné poradie a to, že príprava začína tromi cvikmi a pri štyroch alebo piatich je na druhej pozícii výpad alebo drep s príťahom. Odkaz vedie na 15.11. Tam je pevná osemtýždňová tabuľka 1:00 až 2:00 a tabuľka počtu cvikov. Prepočet simulácie z formulára sa do 15.11 už nezapisuje, ostávajú tabuľky sily, EMOM a Speed Fit.
+- **Príkaz:** Uprav 2.7 a 15.11 zadaným textom a tabuľkami.
+- **Moduly:** MASTER PASS, CONTENT MAPPING SINGLE (2.7 a 15.11), PLANNING CLEAR, STRUCTURE PASS, CONTEXT PASS, SOURCE PASS, CHANGE PASS
+- **ai-change:** áno, nové odseky a tabuľky
+
+## 2026-12-15 19:17 — `system-preverovania-vykonnosti-sportovca-07` — edit
+
+- **Miesto:** 2.7 a veta v 2.4
+- **Popis:** 2.7 uvádza súťažné poradie Gold: zhyby, drep s príťahom, dipy, výpady, zdvihy nôh, angličáky. Tréningové poradie, v ktorom boli angličáky druhé, je preč. 2.4 už neodkazuje na tréningové poradie v 2.7, ale na súťažné. Odkaz na časové rozloženie ostáva kapitola 15, pravidlá IFBB kapitola 2.8.
+- **Príkaz:** Uprav kapitolu 2.7 zadaným textom.
+- **Moduly:** MASTER PASS, CONTENT MAPPING SINGLE (`system-preverovania-vykonnosti-sportovca-07`), PLANNING CLEAR, STRUCTURE PASS, CONTEXT PASS, SOURCE PASS, CHANGE PASS
+- **ai-change:** áno, nový text 2.7 a upravená veta v 2.4
+
+## 2026-12-15 19:10 — `system-preverovania-vykonnosti-sportovca` — edit
+
+- **Miesto:** 2.2 až 2.8
+- **Popis:** Text je nahradený zadaným znením. Odkazy vedú na kapitolu 3, 2.7 a 15. V 2.5 je 22 minút vysvetlené ako 12 minút práce a 10 minút prestávok, bez prestávky po poslednom cviku. Veta o 24 minútach je preč. Tréningové poradie cvikov ostalo v 2.7. V 2.8 je štítok na pravidlá Gold a SpeedFIT.
+- **Príkaz:** Uprav kapitoly 2.2 až 2.8 zadaným textom.
+- **Moduly:** MASTER PASS, CONTENT MAPPING SINGLE (2.2–2.8), PLANNING CLEAR, STRUCTURE PASS, CONTEXT PASS (22 minút je teraz v 2.5 aj 2.6), SOURCE PASS (IFBB dokumenty už v registri), CHANGE PASS
+- **ai-change:** áno, nové odseky
+
+## 2026-12-15 18:51 — `system-preverovania-vykonnosti-sportovca-01` — edit
+
+- **Miesto:** štítok `zdroj` pod tabuľkou v 2.1
+- **Popis:** Riadky v popupe sú pomenované Oficiálne pravidlá Gold 2026 a Oficiálne pravidlá SpeedFIT 2026. Adresy sa nemenia. Z odkazu Gold je preč `utm_source=chatgpt.com`.
+- **Príkaz:** Doplniť oficiálne pravidlá pre Gold aj SpeedFIT.
+- **Moduly:** MASTER PASS, CONTENT MAPPING SINGLE (`system-preverovania-vykonnosti-sportovca-01`), PLANNING CLEAR, STRUCTURE PASS, CONTEXT PASS, SOURCE PASS, CHANGE PASS
+- **ai-change:** nie, menia sa len názvy už prítomných odkazov
+
+## 2026-12-15 18:43 — `system-preverovania-vykonnosti-sportovca-01` — edit
+
+- **Miesto:** 2.1 Predstavenie disciplíny Fitness Challenge
+- **Popis:** Text opisuje Gold a SpeedFIT a tabuľku dôrazu s dĺžkou zaťaženia približne 22 minút a 1–2 minúty. Pod tabuľkou je poznámka, že ide o orientačný dôraz a približné trvanie. Štítok `zdroj` má pravidlá IFBB 2026 pre Gold, SpeedFIT a pravidlá z mája 2024. Veta, že tento plán rozpisuje Gold, v 2.1 už nie je. Silver a Bronze ostávajú v 2.2.
+- **Príkaz:** Uprav 2.1 zadaným textom, tabuľkou a poznámkou.
+- **Moduly:** MASTER PASS, CONTENT MAPPING SINGLE (`system-preverovania-vykonnosti-sportovca-01`), PLANNING CLEAR, STRUCTURE PASS, CONTEXT WARNING (tabuľka hovorí približne 22 minút, 2.5 stále počíta 24 minút), SOURCE PASS (existujúce IFBB dokumenty), CHANGE PASS
+- **ai-change:** áno, nové odseky, tabuľka a poznámka
+
+## 2026-12-15 18:34 — `uvod-filozofia-07` — edit
+
+- **Miesto:** odsek v 1.7 o postupnom procese
+- **Popis:** Namiesto vety o disciplíne je veta o strave a suplementácii. Odkazy: technika kapitola 3, intenzita 5.4, poradie 15.7, regenerácia kapitola 12, strava kapitola 13, suplementácia 13.6.
+- **Príkaz:** Uprav vetu a odkáž na kapitoly.
+- **Moduly:** MASTER PASS, CONTENT MAPPING SINGLE (`uvod-filozofia-07`), PLANNING CLEAR, STRUCTURE PASS, CONTEXT PASS, SOURCE PASS, CHANGE PASS
+- **ai-change:** áno, len tento odsek
+
+## 2026-12-15 18:29 — `uvod-filozofia-07` — add
+
+- **Miesto:** 1.7 Očakávania, zodpovednosť a bezpečnosť
+- **Popis:** Prázdna podkapitola má zadaný text o základoch, očakávaniach, bezpečnosti a upozornení. Odkazy vedú na 1.3, kapitolu 3, 5.4, 15.7, kapitolu 12 a 13.6.
+- **Príkaz:** Sprav kapitolu 1.7 zadaným textom a odkáž na konkrétne kapitoly.
+- **Moduly:** MASTER PASS, CONTENT MAPPING SINGLE (`uvod-filozofia-07`), PLANNING CLEAR, STRUCTURE PASS, CONTEXT PASS, SOURCE PASS (text autora, bez novej citácie), CHANGE PASS
+- **ai-change:** áno, nové odseky
+
+## 2026-12-15 18:01 — `uvod-filozofia-06` — edit
+
+- **Miesto:** 1.6, odsek Žlté označenia v dokumente
+- **Popis:** Žlté značky sú všetky typy z `TrainingKind`: silový tréning, EMOM, Gold, Silver, Bronze, Speed Fit, kardio intervaly a light cardio.
+- **Príkaz:** Doplniť všetky žlté značky podľa tréningov, ktoré appka podporuje.
+- **Moduly:** MASTER PASS, CONTENT MAPPING SINGLE (`uvod-filozofia-06`), PLANNING CLEAR, STRUCTURE PASS, CONTEXT PASS, SOURCE PASS (zoznam je z kódu appky, nie nová citácia), CHANGE PASS
+- **ai-change:** áno, len upravený odsek
+
+## 2026-12-15 17:59 — `uvod-filozofia-06` — add
+
+- **Miesto:** 1.6 Ako používať program a aplikáciu
+- **Popis:** Namiesto prázdnej poznámky sú časti o personalizovanom pláne, rozvrhu, progresu, žltých značkách modulov a o tom, že dokument a aplikácia sú jeden systém.
+- **Príkaz:** Kapitolu 1.6 upraviť zadaným textom.
+- **Moduly:** MASTER PASS, CONTENT MAPPING SINGLE (`uvod-filozofia-06`), PLANNING CLEAR, STRUCTURE PASS, CONTEXT PASS, SOURCE PASS (návod na použitie, bez novej citácie), CHANGE PASS
+- **ai-change:** áno, nové odseky
+
+## 2026-12-15 17:48 — `uvod-filozofia` — remove
+
+- **Miesto:** bývalá 1.6 o postave; poznámka `docs/training-program/plan-zaciatocnik-poznamka.md`
+- **Popis:** Kapitola o postave je z PROFESIONÁL preč. Spolu s kapitolou o všeobecnej populácii je zapísaná ako budúci obsah plánu začiatočník. Aplikácia je 1.6, bezpečnosť 1.7.
+- **Príkaz:** Uložiť obe kapitoly do poznámky pre začiatočníka a postavu z plánu zmazať.
+- **Moduly:** MASTER PASS, CONTENT MAPPING RELOCATE (mimo PROFESIONÁL), PLANNING CLEAR, STRUCTURE PASS, CONTEXT PASS, SOURCE PASS, CHANGE PASS
+- **ai-change:** nie, ide o zmazanie a presun do poznámky
+
+## 2026-12-15 17:45 — `uvod-filozofia` — edit
+
+- **Miesto:** veta pod porovnávacou tabuľkou v 1.5; podkapitola 1.6
+- **Popis:** „naše odborné porovnanie“ je „moje odborné porovnanie“. Podkapitola Využitie programu pre všeobecnú populáciu je zmazaná. Postava je 1.6, aplikácia 1.7, bezpečnosť 1.8. `id` sa posunuli o jedno dozadu.
+- **Príkaz:** Opraviť formuláciu na moje odborné porovnanie a zmazať kapitolu o všeobecnej populácii.
+- **Moduly:** MASTER PASS, CONTENT MAPPING SINGLE (zmazanie `uvod-filozofia-06`), PLANNING CLEAR, STRUCTURE PASS, CONTEXT PASS, SOURCE PASS, CHANGE PASS
+- **ai-change:** áno, len slovo „moje“
+
+## 2026-12-15 17:42 — `uvod-filozofia-05` — add
+
+- **Miesto:** koniec 1.5, pred 1.6
+- **Popis:** Veta, že Gold a SpeedFIT vystihujú štyri piliere. Porovnávacia tabuľka šiestich disciplín. Pod ňou veta, že ide o orientačné odborné hodnotenie, nie laboratórne meranie, a že stupne dôrazu nie sú oficiálna klasifikácia federácií. Štítok `zdroj` má päť dokumentov už použitých v 1.5.
+- **Príkaz:** Vykresliť porovnávaciu tabuľku, doplniť vetu o Gold a SpeedFIT a uviesť zdroje tabuľky.
+- **Moduly:** MASTER PASS, CONTENT MAPPING SINGLE (`uvod-filozofia-05`), PLANNING CLEAR, STRUCTURE PASS, CONTEXT PASS, SOURCE WARNING (stupne dôrazu sú porovnanie programu, nie údaj z dokumentov), CHANGE PASS
+- **ai-change:** áno, nová veta, tabuľka a dve vety pod ňou
+
+## 2026-12-15 17:33 — `uvod-filozofia-05` — edit
+
+- **Miesto:** 1.5 Význam komplexnej zdatnosti v rôznych športoch
+- **Popis:** Krátka veta je nahradená porovnaním HYROX, CrossFit, silového trojboja, vzpierania, Gold a SpeedFIT. Na konci je štítok `zdroj` so šiestimi oficiálnymi dokumentmi IFBB, HYROX, CrossFit, IPF a IWF.
+- **Príkaz:** Prerob kapitolu 1.5 zadaným textom a oficiálnymi zdrojmi.
+- **Moduly:** MASTER PASS, CONTENT MAPPING SINGLE (`uvod-filozofia-05`), PLANNING CLEAR, STRUCTURE PASS, CONTEXT WARNING (súťažný SpeedFIT je tu desať opakovaní na čas; tréningový modul v 8.7 má iné počty pokusov), SOURCE WARNING (PDF sa pri zápise nečítali riadok po riadku), CHANGE PASS
+- **ai-change:** áno, nadpis a nové odseky
+
+## 2026-12-15 17:01 — `uvod-filozofia-04` — add
+
+- **Miesto:** koniec podkapitoly 1.4
+- **Popis:** Žltý štítok `zdroj`. Popup otvorí Physical Activity Guidelines for Americans, 2nd edition (2018), strana 30. Z odkazu je preč `utm_source=chatgpt.com`.
+- **Príkaz:** Pre kapitolu 1.4 uviesť tento zdroj.
+- **Moduly:** MASTER PASS, CONTENT MAPPING SINGLE (`uvod-filozofia-04`), PLANNING CLEAR, STRUCTURE PASS, CONTEXT PASS, SOURCE WARNING (strana 30 je zo zadania, text sa podľa PDF neprepisoval), CHANGE PASS
+- **ai-change:** áno, len štítok `zdroj`
+
+## 2026-12-15 16:55 — `referencne-cviky-07` — add
+
+- **Miesto:** 3.7 Súhrnná analýza zapojených svalových skupín
+- **Popis:** Prázdna podkapitola má úvod, tabuľku šiestich cvikov (názov, hlavné svalové skupiny, pomocné a stabilizačné svaly) a súhrnné zhodnotenie. Vysvetľujúce odseky pri jednotlivých cvikoch sú v stĺpcoch tabuľky, nie zopakované pod sebou.
+- **Príkaz:** Uprav 3.7 zadaným textom a daj svalové skupiny do tabuľky.
+- **Moduly:** MASTER PASS, CONTENT MAPPING SINGLE (`referencne-cviky-07`), PLANNING CLEAR, STRUCTURE PASS, CONTEXT PASS, SOURCE WARNING (zoznamy svalov nemajú v registri externý zdroj; citácia sa nevymýšľala), CHANGE PASS
+- **ai-change:** áno, nové odseky a tabuľka
+
+## 2026-12-15 16:52 — `uvod-filozofia-04` — edit
+
+- **Miesto:** 1.4 Komplexný rozvoj svalových skupín a pohybových schopností
+- **Popis:** Dve pôvodné vety sú nahradené tromi zadanými odsekmi. Odkaz na súhrn svalov ostáva, teraz na kapitolu 3.7 v novom znení. Názov podkapitoly sa nemení.
+- **Príkaz:** Uprav kapitolu 1.4 zadaným textom.
+- **Moduly:** MASTER PASS, CONTENT MAPPING SINGLE (`uvod-filozofia-04`), PLANNING CLEAR, STRUCTURE PASS, CONTEXT PASS, SOURCE PASS (bez novej citácie), CHANGE PASS
+- **ai-change:** áno, tri nové odseky
+
+## 2026-12-15 16:40 — `uvod-filozofia-03` — edit
+
+- **Miesto:** 1.3, nadpis a text. `id` ostáva `uvod-filozofia-03`.
+- **Popis:** Názov je Štyri hlavné piliere tréningového programu PROFESIONÁL. Pôvodné štyri vety o chýbajúcej schopnosti sú nahradené troma zadanými odsekmi. Na konci je štítok `zdroj` s ACSM GETP12, Australian Sports Commission a PubMed 42350265. Z odkazov je preč `utm_source=chatgpt.com`.
+- **Príkaz:** Premenovať 1.3 a vložiť zadaný text a tri zdroje.
+- **Moduly:** MASTER PASS, CONTENT MAPPING SINGLE (`uvod-filozofia-03`), PLANNING CLEAR, STRUCTURE PASS, CONTEXT PASS (rýchlosť a dynamika sú jeden pilier; 1.2 stále menuje výbušnosť a kondíciu v definícii zdatnosti), SOURCE WARNING (strany a PubMed sú zo zadania, odsek sa podľa nich neprepisoval), CHANGE PASS
+- **ai-change:** áno, nadpis a tri nové odseky
+
+## 2026-12-15 16:29 — `uvod-filozofia-02` — add
+
+- **Miesto:** koniec odseku 1.2
+- **Popis:** Žltý štítok `zdroj`. Popup má tri riadky: ACSM GETP12 strana 4, Physical Activity Guidelines for Americans strana 107, IFBB About Fitness Challenge. Klik na riadok otvorí daný dokument. Z odkazov je preč parameter `utm_source=chatgpt.com`.
+- **Príkaz:** Do 1.2 doplniť tri uvedené zdroje.
+- **Moduly:** MASTER PASS, CONTENT MAPPING SINGLE (`uvod-filozofia-02`), PLANNING CLEAR, STRUCTURE PASS, CONTEXT PASS, SOURCE WARNING (strany PDF sú zo zadania, text odseku sa podľa nich neprepisoval), CHANGE PASS
+- **ai-change:** áno, len štítok `zdroj`
+
+## 2026-12-15 16:27 — `uvod-filozofia-02` — edit
+
+- **Miesto:** 1.2 Filozofia komplexnej fyzickej zdatnosti
+- **Popis:** Odsek je nahradený novým znením. Tučne sú „Komplexná fyzická zdatnosť“ a „Fitness Challenge“. Test je šesť cvikov, výkon, únava a práca počas celého testu.
+- **Príkaz:** Ešte raz zmeň 1.2 za zadaný odsek.
+- **Moduly:** MASTER PASS, CONTENT MAPPING SINGLE (`uvod-filozofia-02`), PLANNING CLEAR, STRUCTURE PASS, CONTEXT WARNING (1.3 stále hovorí o štyroch pilieroch a dynamike), SOURCE PASS (zadanie programu, bez novej citácie), CHANGE PASS
+- **ai-change:** áno, celý odsek
+
+## 2026-12-15 16:25 — `uvod-filozofia-02` — edit
+
+- **Miesto:** 1.2 Filozofia komplexnej fyzickej zdatnosti
+- **Popis:** Krátka definícia je nahradená zadaným textom o spojení sily, silovej vytrvalosti, rýchlosti, výbušnosti a kondície a o tom, že ich prepojenie preveruje Fitness Challenge.
+- **Príkaz:** Do 1.2 napísať zadaný odsek o komplexnej fyzickej zdatnosti.
+- **Moduly:** MASTER PASS, CONTENT MAPPING SINGLE (`uvod-filozofia-02`), PLANNING CLEAR, STRUCTURE PASS, CONTEXT WARNING (1.3 stále hovorí o štyroch pilieroch a dynamike, 1.2 už menuje rýchlosť a výbušnosť osobitne), SOURCE PASS (text je zadanie programu, bez novej citácie), CHANGE PASS
+- **ai-change:** áno, celý nový odsek
+
+## 2026-12-15 16:20 — obsah plánu — add
+
+- **Miesto:** úvod `plan-profesional-2.html`, `nav.toc`
+- **Popis:** Na začiatku je obsah s kapitolami aj podkapitolami. Časť s textom je zelená, prázdna červená. Keď nezostane prázdna časť, farby aj veta o nich sa skryjú a odkazy ostanú.
+- **Príkaz:** Na začiatku obsah s podkapitolami a farebným stavom, ktorý sa skryje, keď bude plán kompletný.
+- **Moduly:** MASTER PASS, CONTENT MAPPING SINGLE (úvod, nie nová kapitola), PLANNING CLEAR, STRUCTURE PASS, CONTEXT PASS, SOURCE PASS, CHANGE PASS
+- **ai-change:** nie, farebný stav by zelené pozadie prekrylo
+
+## 2026-12-15 16:12 — `system-preverovania-vykonnosti-sportovca` — edit
+
+- **Miesto:** odsek 2.1 v `plan-profesional-2.html`; pravidlo vo fáze 6 v `WORKFLOW.md`
+- **Popis:** Citácia IFBB už nie je veta s holou adresou. Na konci odseku o disciplíne je žltý štítok `zdroj`. Klik otvorí popup s názvom pravidiel. Klik na popup otvorí https://ifbb.com/rules-ifbb-fitness-challenge. Text citácie je pôvodný.
+- **Príkaz:** Zdroj vždy ako žltý label `zdroj`, popup a až z neho odkaz na web. Pravidlo zaradiť do WORKFLOW.
+- **Moduly:** MASTER PASS, CONTENT MAPPING SINGLE (`system-preverovania-vykonnosti-sportovca-01`), PLANNING CLEAR, STRUCTURE PASS, CONTEXT PASS, SOURCE PASS, CHANGE PASS
+- **ai-change:** áno, len štítok `zdroj`
+
+## 2026-12-15 14:28 — kapitoly 1–18 — relocate
+
+- **Miesto:** `docs/training-program/structure.md` verzia 2.0; `plan-profesional-2.html`; workflow, architektúra, builder, validátor, `planChapterGroup`.
+- **Pôvod:** 16 kapitol verzie 1.0 a text v `plan-profesional-2.html` pred commitom `4524102`.
+- **Nové umiestnenie:** 18 kapitol. `personalizovany-plan` ostáva kotva v kapitole 15, nie samostatná kapitola. Nové `id`: `referencne-cviky`, `vstupna-diagnostika`, `silova-vytrvalost`.
+- **Typ:** `relocate` existujúceho textu, `add` len na nové nadpisy, odkazy a značky `CONTENT_NEEDED`.
+- **Dôvod:** zadaná 18-kapitolová štruktúra programu PROFESIONÁL. `structure.md` je jediný zdroj pravdy. Architektúra definície neopakuje.
+- **Príkaz:** Kompletná reorganizácia štruktúry programu PROFESIONÁL a migrácia obsahu.
+- **Moduly:** MASTER PASS, CONTENT MAPPING RELOCATE, PLANNING CLEAR, STRUCTURE PASS, CONTEXT WARNING (24 minút a 22 minút ostávajú vedľa seba; špičky na hrazdu ostávajú s rozporom zdroja), SOURCE WARNING (22 minút nie je zlúčené s oficiálnymi 24 minútami; nové odborné tvrdenia sa nedopĺňali), CHANGE PASS
+- **ai-change:** nie na presunutom znení; áno na nových nadpisoch, odkazoch medzi kapitolami a `CONTENT_NEEDED`
+
+### Migračná mapa
+
+| Pôvodné umiestnenie | Nové umiestnenie | Typ | Stav |
+| --- | --- | --- | --- |
+| 1.1–1.3 definícia, piliere, prepojenie | 1.2, 1.3, 1.4 | PRESUN | HOTOVO |
+| 1.4 športovec a populácia | 1.5 a 1.6 | ROZDELENIE | HOTOVO |
+| 1.1, 1.7, 1.8, 1.9 | tie isté podkapitoly | NOVÝ OBSAH | TODO |
+| 2 úvod a zdroj IFBB | 2.1 | PRESUN | HOTOVO |
+| 2 celotelový súčet a remíza | 2.2 | PRESUN | HOTOVO |
+| 2 veta „prevedenie je takéto“ | začiatok kapitoly 3 | PRESUN | HOTOVO |
+| 2 šesť popisov cvikov Gold | 3.1–3.6 | PRESUN | HOTOVO |
+| 2 aktívna a regeneračná fáza, 24 minút | 2.5 | ROZDELENIE | HOTOVO |
+| 2 predlžovanie 1:00 / 1:00 | 2.6 | ROZDELENIE | HOTOVO |
+| 2 rozdiel tréningu a súťaže | 2.7 | PRESUN | HOTOVO |
+| 16 frekvencia testu a 11 / 22 minút | 2.6 | PRESUN | HOTOVO |
+| 16 tréningové poradie cvikov | 2.7 | PRESUN | HOTOVO |
+| 16 zápis opakovaní do progresu | 16.3 | PRESUN | HOTOVO |
+| 3 veta o účele práce | 5.1 | PRESUN | HOTOVO |
+| 3 tabuľka prác v cykle | 5.4 | PRESUN | HOTOVO |
+| 3 poznámka o adaptácii | 5.2 | PRESUN | HOTOVO |
+| 5.5, 5.6, 5.7 | tie isté | NOVÝ OBSAH | TODO |
+| 4 úvod a tabuľka mesiacov | 15.2 | PRESUN | HOTOVO |
+| 4 veta o týždennej zmene | 15.3 | PRESUN | HOTOVO |
+| 8 veta o doplnkových cvikoch vo fáze | 15.2 | PRESUN | HOTOVO |
+| 5 dávka sily a 70 % | 6.4 a 6.2 | ROZDELENIE | HOTOVO |
+| 5 drep namiesto mŕtveho ťahu | 6.6 | PRESUN | HOTOVO |
+| 5 príklad rastu váhy | 6.7 | PRESUN | HOTOVO |
+| 5 tabuľka modulu | 6.8 | PRESUN | HOTOVO |
+| 7 EMOM, text a tabuľka | 7.5 | PRESUN | HOTOVO |
+| 6 Speed Fit, úvod | 8.7 | PRESUN | HOTOVO |
+| 6 tabuľka pokusov | 8.6 | PRESUN | HOTOVO |
+| 7 kardio, tri práce a druhá zóna | 9.1 a 9.2 | ROZDELENIE | HOTOVO |
+| 7 šprint, tempo a tabuľky | 9.4 | PRESUN | HOTOVO |
+| 8 poznámka mobility | 10.1 | PRESUN | HOTOVO |
+| 9 rozcvička | 11.2 | PRESUN | HOTOVO |
+| 10 ľahké kardio a masáž v cykle | 12.5 | PRESUN | HOTOVO |
+| 11 poznámka výživy | 13.1 | PRESUN | HOTOVO |
+| 12 poznámka psychiky | 14.1 | PRESUN | HOTOVO |
+| 13 úvod a obe týždenné tabuľky | 15.6 a 15.7 | PRESUN | HOTOVO |
+| 13 formulár | 15.9 | PRESUN | HOTOVO |
+| 13 poznámka kalendára | 15.8 | PRESUN | HOTOVO |
+| 15 tabuľka týždňov simulácie | 15.11 | PRESUN | HOTOVO |
+| 15 text simulácie v aplikácii | 17.2 | PRESUN | HOTOVO |
+| 14 grafy | 16.1 | PRESUN | HOTOVO |
+| 14 poznámka o úprave týždňa | 16.2 | PRESUN | HOTOVO |
+| 16 poznámka o porovnaní so vstupom | 18.3 | PRESUN | HOTOVO |
+| Kapitola 4 celá, 3.7, 6.1, 6.5, 7.1, 8.1, 10.2–10.5, 13.2–13.8, 14.2–14.5, 17.5, 18.4–18.6 a ďalšie prázdne podkapitoly | vlastné `id` | NOVÝ OBSAH | TODO |
+
+Čísla kapitol v odkazoch, ktoré po presune ukazovali staré číslo, sú upravené v `span.ai-change`: sila a EMOM odkazujú na kapitolu 15, formulár na kapitoly 6, 8, 7 a 15, simulácia na kapitoly 2 a 15.
+
+Poslucháč formulára počúva `#personalizovany-plan`, lebo pôvodný selektor `#dlzka` v dokumente nebol.
+
 ## 2026-12-15 13:52 — `zaverecne-testovanie` — add
 
 - **Miesto:** kapitola 16, blok Oficiálny popis disciplíny Gold

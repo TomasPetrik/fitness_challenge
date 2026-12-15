@@ -2,8 +2,8 @@
 
 **Nie je modul č. 9.** Povinná automatická fáza po analýze príkazu (MASTER) a **pred** [PLANNING & CLARIFICATION](PLANNING.md).
 
-Zdroj definícií: [CONTENT_ARCHITECTURE.md](CONTENT_ARCHITECTURE.md).  
-Oficiálne `id` a hierarchia: `docs/training-program/structure.md`.
+Zdroj definícií: [`docs/training-program/structure.md`](../training-program/structure.md) (účel, očakávaný obsah, hranice, pravidlá zaraďovania, súvisiace kapitoly, stav).  
+[CONTENT_ARCHITECTURE.md](CONTENT_ARCHITECTURE.md) opisuje postup a na definície odkazuje. Neobsahuje druhú štruktúru.
 
 ## Kedy sa vykonáva
 
@@ -14,7 +14,7 @@ Pri každom príkaze na: nový obsah, rozšírenie kapitoly, nový tematický ce
 1. Analyzuj príkaz a extrahuj témy.
 2. Hlavná téma.
 3. Vedľajšie témy.
-4. Nájdi definície v `CONTENT_ARCHITECTURE.md`.
+4. Nájdi podkapitolu v `structure.md` podľa významu: účel, hranice a pravidlá zaraďovania. Nestačí zhoda slova v názve.
 5. Navrhni **hlavnú kapitolu** (`section id`).
 6. Navrhni **podkapitolu** (`h3` / article / blok podľa architektúry).
 7. Skontroluj súvisiace kapitoly (odkazy v architektúre).
@@ -54,8 +54,9 @@ Ak mapping odhalí obsah na nesprávnom mieste:
 
 Po **potvrdení**:
 
-- odstrániť starú kópiu (evidovať v changelogu ako `remove`),
-- vložiť na správne miesto s `ai-change`,
+- odstrániť starú kópiu (evidovať v changelogu ako `remove` alebo `relocate`),
+- vložiť pôvodné znenie na správne miesto **bez** `ai-change`,
+- `ai-change` dať len na novú vetu, ktorá pri presune vznikla (odkaz, poznámka),
 - **žiadne** dve rovnocenné kópie bez dôvodu.
 
 ## Nesúlad architektúry so štruktúrou

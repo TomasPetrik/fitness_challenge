@@ -7,16 +7,16 @@ Záznam rozhodnutí používateľa (2026-12-15). Má prednosť pred staršími �
 | Vrstva | Súbor | Úloha |
 | --- | --- | --- |
 | **Jediný výstupný dokument pre čitateľa** | [`apps/marketing/plan-profesional-2.html`](../../apps/marketing/plan-profesional-2.html) | Všetok vygenerovaný / doplnený obsah personalizovaného plánu |
-| Fyzické umiestnenie v HTML | [`apps/marketing/plan-profesional-2.structure.md`](../../apps/marketing/plan-profesional-2.structure.md) | `id` sekcií, poradie — STRUCTURE CONTROL pri zápise |
-| Logická architektúra (16 kapitol) | [`structure.md`](structure.md) + [`CONTENT_ARCHITECTURE.md`](../ai-control-system/CONTENT_ARCHITECTURE.md) | CONTENT MAPPING — kam téma patrí konceptuálne |
+| Fyzické umiestnenie v HTML | [`structure.md`](structure.md) a odvodený [`plan-profesional-2.structure.md`](../../apps/marketing/plan-profesional-2.structure.md) | `id` sekcií. Rozhoduje `structure.md` |
+| Logická architektúra (18 kapitol) | [`structure.md`](structure.md) | CONTENT MAPPING — kam téma patrí |
 
 **Pravidlo:** Engine **E** vždy zapisuje do `plan-profesional-2.html` (trieda `ai-change` + changelog). Nepísať paralelné „programové“ MD súbory pre finálny plán.
 
-**Zákaz zdroja:** `apps/marketing/plan-profesional.html` sa nepoužíva. Obsah v2 vzniká od nuly (prázdny HTML + sekcie v `plan-profesional-2.structure.md` + fakty zo session).
+**Zákaz zdroja:** `apps/marketing/plan-profesional.html` sa nepoužíva. Obsah v2 vzniká podľa `structure.md` a faktov zo session.
 
-Mapovanie 16 kapitol → sekcie v2: [`CONTENT_ARCHITECTURE_PLAN_PROFESIONAL_V2_LEGACY.md`](../ai-control-system/CONTENT_ARCHITECTURE_PLAN_PROFESIONAL_V2_LEGACY.md) a CONTENT MAPPING krok.
+Mapovanie tém ide výhradne cez 18 kapitol v [`structure.md`](structure.md).
 
-## 2. Priebežný výkon — aplikácia (kap. 14)
+## 2. Priebežný výkon — aplikácia (kap. 16)
 
 Sledovanie výkonu **nie je súčasťou Builder HTML** — už je v mobilnej appke:
 
@@ -29,7 +29,7 @@ Sledovanie výkonu **nie je súčasťou Builder HTML** — už je v mobilnej app
 
 Zdroj dát: [`apps/mobile/lib/features/progression/domain/training_progress.dart`](../../apps/mobile/lib/features/progression/domain/training_progress.dart), UI [`progression_page.dart`](../../apps/mobile/lib/features/progression/presentation/pages/progression_page.dart).
 
-**Kap. 14 v pláne** = metodika: ako čítať grafy, čo znamená trend objemu a poklesu pulzu, kedy reagovať úpravou plánu (odkaz na engine **H**). Builder **nevymýšľa** nový systém merania.
+**Kap. 16 v pláne** = metodika: ako čítať grafy, čo znamená trend objemu a poklesu pulzu, kedy reagovať úpravou plánu (odkaz na engine **H** a podkapitolu 16.7). Builder **nevymýšľa** nový systém merania.
 
 ## 3. Režim tvorby cez Cursor
 

@@ -16,7 +16,7 @@ Tento súbor je **vstupný bod** pre každého nového Cursor Agenta. Nepredpokl
 Pred **prvou** zmenou obsahu tréningového programu vykonaj:
 
 1. Prečítaj [MODULE_REGISTRY.md](docs/ai-control-system/MODULE_REGISTRY.md) — stavy modulov.
-2. Oficiálna štruktúra programu: `docs/training-program/structure.md` (+ [STRUCTURE.md](docs/ai-control-system/STRUCTURE.md)). Legacy HTML plán v2: `apps/marketing/plan-profesional-2.structure.md`.
+2. Oficiálna štruktúra programu: `docs/training-program/structure.md` (+ [STRUCTURE.md](docs/ai-control-system/STRUCTURE.md)). Odvodený HTML index: `apps/marketing/plan-profesional-2.structure.md`.
 3. Obsahová mapa: [CONTENT_ARCHITECTURE.md](docs/ai-control-system/CONTENT_ARCHITECTURE.md).
 4. Prečítaj [WORKFLOW_RULES.md](docs/ai-control-system/WORKFLOW_RULES.md) → [WORKFLOW.md](docs/ai-control-system/WORKFLOW.md), [CONTENT_MAPPING.md](docs/ai-control-system/CONTENT_MAPPING.md), [PLANNING.md](docs/ai-control-system/PLANNING.md).
 5. Prečítaj [CONTENT_RULES.md](docs/ai-control-system/CONTENT_RULES.md) — zelené označenie a rozsah súborov.
@@ -34,7 +34,7 @@ Projekt používa lokálny **Graphify** (mapa kódu). V zadaní sa občas spomí
 | Kontrola | Mechanizmus |
 | --- | --- |
 | Pravidlá načítané | Cursor `alwaysApply` + tento `AGENTS.md` |
-| Štruktúra programu | `apps/marketing/plan-profesional-2.structure.md` |
+| Štruktúra programu | `docs/training-program/structure.md` (18 kapitol). `plan-profesional-2.structure.md` je odvodený HTML index |
 | Moduly | `docs/ai-control-system/MODULE_REGISTRY.md` |
 | Technická konzistencia | `tools/ai-control/validate.sh` + `go test` v `tools/ai-control/` |
 

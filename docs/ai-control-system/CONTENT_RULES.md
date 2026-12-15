@@ -2,16 +2,18 @@
 
 ## Hierarchia pri zaradení obsahu
 
-1. `plan-profesional-2.structure.md` — `id` a hierarchia  
-2. `CONTENT_ARCHITECTURE.md` — kam tematicky patrí text  
-3. Tento súbor a workflow — ako zapisovať  
+1. `docs/training-program/structure.md` — `id`, hierarchia, účel, hranice, pravidlá zaraďovania  
+2. `CONTENT_ARCHITECTURE.md` — postup zaraďovania, nie druhá štruktúra  
+3. `plan-profesional-2.structure.md` — odvodený HTML index  
+4. Tento súbor a workflow — ako zapisovať  
 
 ## Rozsah súborov
 
 | Súbor | Úloha |
 | --- | --- |
 | `apps/marketing/plan-profesional-2.html` | **Jediný** cieľový súbor na nový obsah v2 |
-| `apps/marketing/plan-profesional-2.structure.md` | Štruktúra (zmena hlavných sekcií len na výslovný pokyn) |
+| `docs/training-program/structure.md` | Jediná štruktúra (zmena kapitol len na výslovný pokyn) |
+| `apps/marketing/plan-profesional-2.structure.md` | Odvodený index sekcií HTML |
 | `apps/marketing/plan-profesional.html` | Nepoužívať ako zdroj textu pre v2 |
 | `docs/ai-control-system/CONTENT_CHANGELOG.md` | Evidencia každej AI zmeny obsahu |
 
@@ -61,6 +63,21 @@ Flutter reader zobrazí zelené pozadie. Po vydaní backendu je potrebný deploy
 Ak raz bude obsah v `.md`, použij inline HTML:
 
 `<span class="ai-change" style="background:rgba(34,197,94,.28)">text</span>`
+
+## Žltý štítok zdroja (SOURCE CONTROL)
+
+Platí, keď odsek cituje zdroj s adresou na webe. Pravidlo je vo [WORKFLOW.md](WORKFLOW.md), fáza 6.
+
+Na koniec odseku, nie do samostatnej vety:
+
+```html
+<span class="source">
+  <button type="button" class="source-label" aria-expanded="false" aria-controls="source-id">zdroj</button>
+  <a class="source-pop" id="source-id" href="https://priklad.sk/cesta" target="_blank" rel="noopener noreferrer" hidden>Názov zdroja, rok.</a>
+</span>
+```
+
+Štítok je žltý. Klik na neho ukáže popup pri štítku. Klik na riadok v popupe otvorí jeho `href`. Viac zdrojov k jednému odseku je jeden štítok a v popupe viac odkazov. `id` popupu je v celej stránke len raz. Nový štítok v tejto úprave dostane `ai-change`. Text názvu zdroja, ak už v pláne bol, nie.
 
 ## Evidencia (minimálny záznam)
 

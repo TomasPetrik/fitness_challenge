@@ -2,47 +2,24 @@
 
 ## Jediný zdroj pravdy
 
-**Cesta (program):** [`docs/training-program/structure.md`](../training-program/structure.md) — **16 kapitol**, personalizovaný tréningový program.
+**Cesta:** [`docs/training-program/structure.md`](../training-program/structure.md) — **18 kapitol** programu PROFESIONÁL, vrátane účelu, hraníc a pravidiel zaraďovania.
 
-**Legacy (HTML Plán profesionál v2):** `apps/marketing/plan-profesional-2.structure.md` — 12 sekcií exportu do `plan-profesional-2.html`.
+**Odvodený HTML index:** [`apps/marketing/plan-profesional-2.structure.md`](../../apps/marketing/plan-profesional-2.structure.md). Nie je druhá štruktúra.
 
-Obsahové definície: [CONTENT_ARCHITECTURE.md](CONTENT_ARCHITECTURE.md). Krížové mapovanie: [STRUCTURE_ALIGNMENT.md](STRUCTURE_ALIGNMENT.md).
+**Postup zaraďovania:** [CONTENT_ARCHITECTURE.md](CONTENT_ARCHITECTURE.md). Definície neopakuje.
 
-## Súvisiace súbory (nie alternatívna štruktúra)
+## Súvisiace súbory
 
 | Súbor | Vzťah |
 | --- | --- |
-| `apps/marketing/plan-profesional-2.html` | Obsah podľa štruktúry v2 |
-| `apps/marketing/plan-profesional.html` | Nepoužívať pri tvorbe `plan-profesional-2.html` |
-| `docs/03-treningovy-system.md` | Metodika Fitness Challenge (app), **nie** kapitoly plánu |
-| `docs/README.md` | Index produktových poznámok |
-
-## Hlavné sekcie (z registra štruktúry)
-
-Poradie a `id` musí zodpovedať aktuálnemu obsahu `plan-profesional-2.structure.md`. Prehľad kapitol (stav k 2026-12-15):
-
-| # | `id` | Názov (h2) |
-| ---: | --- | --- |
-| — | `intro` | Úvodný blok (header, nie `<section>`) |
-| 1 | `ucel` | Na čo tento plán je |
-| 2 | `piliere` | Šesť pilierov |
-| 3 | `cviky` | Šesť cvikov v každej úrovni |
-| 4 | `rozvoj` | Ako sa jednotlivé piliere rozvíjajú |
-| 5 | `subezne` | Ako trénovať všetko naraz |
-| 6 | `dlzka` | Dĺžka prípravy |
-| 7 | `pred` | Pred tréningom |
-| 8 | `treningy` | Tréningy |
-| 9 | `regeneracia` | Regenerácia po tréningoch |
-| 10 | `vyziva` | Doplnky výživy |
-| 11 | `vybavenie` | Vybavenie pri cvičení |
-| 12 | `protokoly` | Príklady protokolov |
-
-Podsekcie (`h3`, tabuľky, články) sú definované v centrálnom súbore pri každej sekcii.
+| `apps/marketing/plan-profesional-2.html` | Text plánu v2 v 18 sekciách |
+| `apps/marketing/plan-profesional.html` | Nepoužívať ako zdroj textu pre v2 |
+| `docs/03-treningovy-system.md` | Metodika Fitness Challenge v aplikácii, nie kapitoly plánu |
 
 ## Ochrana
 
-STRUCTURE CONTROL pri každej požiadavke **načíta znova** `plan-profesional-2.structure.md`.
+STRUCTURE CONTROL pri každej požiadavke znova načíta `docs/training-program/structure.md`.
 
-Bez výslovného pokynu používateľa zakázané: pridávanie/mazanie/presúvanie/premenovanie hlavných sekcií (`id` v tabuľke vyššie), spájanie alebo delenie týchto kapitol.
+Bez výslovného pokynu používateľa sa nepridáva, nemaže, nepresúva a nepremenúva hlavná kapitola ani oficiálna podkapitola.
 
-Ak je potrebná zmena štruktúry, najprv úprava `plan-profesional-2.structure.md` (changelog v tom súbore) a výslovný súhlas používateľa.
+Ak je zmena štruktúry potrebná, najprv sa upraví `structure.md` (changelog v tom súbore) a až potom HTML a odvodený index.

@@ -33,13 +33,13 @@ type PlanPage struct {
 
 // PlanBlock is a single content unit rendered by the app.
 type PlanBlock struct {
-	Type    string           `json:"type"`
-	Level   int              `json:"level,omitempty"`
-	Text    string           `json:"text,omitempty"`
-	Title   string           `json:"title,omitempty"`
-	Items   []string         `json:"items,omitempty"`
-	Columns []string         `json:"columns,omitempty"`
-	Rows    [][]string       `json:"rows,omitempty"`
+	Type      string           `json:"type"`
+	Level     int              `json:"level,omitempty"`
+	Text      string           `json:"text,omitempty"`
+	Title     string           `json:"title,omitempty"`
+	Items     []string         `json:"items,omitempty"`
+	Columns   []string         `json:"columns,omitempty"`
+	Rows      [][]string       `json:"rows,omitempty"`
 	Parts     []PlanInlinePart `json:"parts,omitempty"`
 	Highlight bool             `json:"highlight,omitempty"`
 }
@@ -172,11 +172,13 @@ func planChapterGroup(sectionID, section string) int {
 		return 5
 	case "protokoly":
 		return 6
-	case "uvod-filozofia", "system-preverovania-vykonnosti-sportovca", "zaklady-pripravy":
+	case "uvod-filozofia", "system-preverovania-vykonnosti-sportovca", "vstupna-diagnostika":
 		return 1
-	case "periodizacia", "personalizovany-plan":
+	case "referencne-cviky":
+		return 2
+	case "zaklady-pripravy", "periodizacia", "personalizovany-plan":
 		return 3
-	case "silova-priprava", "dynamika-vybuchnost", "kondicna-priprava":
+	case "silova-priprava", "silova-vytrvalost", "dynamika-vybuchnost", "kondicna-priprava":
 		return 4
 	case "mobilita-prevencia", "rozcvička-priprava", "regeneracia-unava", "sportova-vyziva", "psychicka-priprava":
 		return 5

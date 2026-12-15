@@ -1,5 +1,7 @@
 # CONTENT ARCHITECTURE — obsahová mapa plánu pre profesionálov (v2)
 
+> **Archív starej 12-sekciovej mapy.** Nie je zdroj pravdy a nepoužíva sa pri písaní `plan-profesional-2.html`. Platí [`docs/training-program/structure.md`](../training-program/structure.md).
+
 **Účel:** Historická mapa tém starého exportu.  
 **Nepoužívať** pri písaní `plan-profesional-2.html`. Text v2 vzniká od nuly cez TRAINING PLAN BUILDER.  
 **Nesmie** meniť oficiálnu štruktúru (názvy, poradie, nové hlavné sekcie).

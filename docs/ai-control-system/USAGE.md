@@ -13,7 +13,7 @@
 
 ## Overenie, že agent systém rešpektoval
 
-- V tool calloch: `validate.sh`, čítanie `plan-profesional-2.structure.md`.
+- V tool calloch: `validate.sh`, čítanie `docs/training-program/structure.md`.
 - V odpovedi: Planning (`CLEAR` / `NEEDS_DECISION`) + moduly PASS/WARNING/FAIL.
 - V súboroch: `ai-change`, changelog.
 

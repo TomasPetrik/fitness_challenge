@@ -5,7 +5,7 @@ Pri CONTEXT a SOURCE CONTROL zachovaj konzistentné názvy s existujúcimi dokum
 | Pojem | Zdroj |
 | --- | --- |
 | Gold / Silver / Bronze | `docs/03-treningovy-system.md`, plán |
-| Fitness Challenge, Speed Fit | `docs/02-discipliny.md` |
+| Fitness Challenge, šesť referenčných cvikov, Speed Fit | `docs/02-discipliny.md`, kapitola 2 a 3 v `structure.md` |
 | EMOM, sila, kardio | `docs/03-treningovy-system.md` |
 | Plán v appke vs PDF | `docs/05-web-a-treningove-plany.md` |
 | „Agličáky“, Santa Susanna | `docs/README.md` (opravy prepisu) |
