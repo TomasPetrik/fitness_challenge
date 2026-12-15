@@ -19,6 +19,7 @@ Zdroj produktových poznámok je hlasový report. Pôvodný prepis je v [`prepis
 | [app/flutter_senior_developer_code_standards.md](app/flutter_senior_developer_code_standards.md) | Pravidlá Flutter kódu |
 | [app/paywall-refactor.md](app/paywall-refactor.md) | Paywall a Moje plány: stav fáz, **platné poradie po fáze C** (SKU → IAP → backend → upgrady) |
 | [graphify.md](graphify.md) | Lokálny Graphify — mapa kódu, Cursor agent, update grafu |
+| [ai-control-system/README.md](ai-control-system/README.md) | AI Control System — tvorba obsahu tréningového plánu (moduly, workflow) |
 | [prepis-zdroj.md](prepis-zdroj.md) | Doslovný prepis |
 
 ## Ako to čítať

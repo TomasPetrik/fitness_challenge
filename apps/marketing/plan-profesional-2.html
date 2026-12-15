@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html class="dark" lang="sk">
+<head>
+<link rel="icon" href="/favicon.ico?v=9">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=9">
+<meta charset="utf-8">
+<title>Plán pre profesionálov</title>
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<style>
+.plan-wrap{overflow-x:auto}
+.plan-table{width:100%;border-collapse:collapse;min-width:640px}
+@media (max-width:700px){
+.plan-wrap{overflow-x:visible}
+.plan-table{min-width:0}
+.plan-table thead{display:none}
+.plan-table,.plan-table tbody,.plan-table tr,.plan-table td{display:block;width:auto}
+.plan-table tr{margin:0 0 .75rem;padding:.85rem 1rem;border:1px solid rgba(83,68,52,.55);border-radius:.5rem;background:rgba(10,14,23,.35)}
+.plan-table td{border:0;padding:.45rem 0 0;min-width:0 !important;overflow-wrap:anywhere}
+.plan-table td::before{content:attr(data-label);display:block;margin-bottom:.15rem;font-family:Oswald,sans-serif;font-size:12px;line-height:16px;letter-spacing:.1em;text-transform:uppercase;color:#ffc174}
+.plan-form{grid-template-columns:1fr}
+}
+.plan-table th,.plan-table td{text-align:left;vertical-align:top;padding:.85rem .9rem;border-bottom:1px solid rgba(83,68,52,.45)}
+.plan-table th{font-family:Oswald,sans-serif;font-size:13px;line-height:16px;letter-spacing:.12em;text-transform:uppercase;color:#ffc174;font-weight:600}
+.plan-table td{font-size:14px;line-height:22px}
+.fill{border:1px dashed rgba(245,158,11,.55);border-radius:.25rem;padding:.85rem 1rem;color:#d8c3ad}
+.app-chip{display:inline-flex;align-items:center;gap:.35rem;font-family:Oswald,sans-serif;font-size:12px;line-height:16px;letter-spacing:.08em;text-transform:uppercase;color:#0a0e17;background:#f59e0b;border-radius:999px;padding:.28rem .7rem;font-weight:600}
+.app-chip .material-symbols-outlined{font-size:16px}
+.bars{display:inline-flex;gap:3px;margin-right:.4rem;vertical-align:middle}
+.bars i{width:16px;height:8px;background:#31353f;display:block}
+.bars[data-n="1"] i:nth-child(-n+1),.bars[data-n="2"] i:nth-child(-n+2),.bars[data-n="3"] i:nth-child(-n+3),.bars[data-n="4"] i:nth-child(-n+4){background:#f59e0b}
+.toc a{color:#ffc174}
+.toc a:hover{color:#dfe2f0}
+.ai-change{background:rgba(34,197,94,.28);box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.plan-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem}
+.plan-form label,.plan-field{display:flex;flex-direction:column;gap:.35rem;font-size:14px;line-height:20px}
+.plan-field[hidden]{display:none}
+#plan-emom td:last-child{min-width:16rem;white-space:normal;line-height:1.45}
+#plan-emom h4{margin-top:.25rem}
+.plan-form input,.plan-form select{background:#12151c;color:#e8e4dc;border:1px solid rgba(83,68,52,.8);border-radius:.4rem;padding:.55rem .7rem}
+.plan-choice{display:flex;flex-wrap:wrap;gap:.5rem}
+.plan-choice button{font-family:Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase;background:#1c212b;color:#ffc174;border:1px solid rgba(245,158,11,.45);border-radius:999px;padding:.45rem .9rem;cursor:pointer}
+.plan-choice button[aria-pressed="true"]{background:#f59e0b;color:#0a0e17}
+.plan-note{border:1px dashed rgba(245,158,11,.55);border-radius:.4rem;padding:.85rem 1rem}
+</style>
+<link rel="stylesheet" href="styles.css?v=13">
+</head>
+<body class="bg-surface font-body-md text-on-surface antialiased">
+<main class="w-full bg-surface min-h-screen">
+<div class="w-full max-w-7xl mx-auto px-space-lg lg:px-margin py-space-xl flex flex-col gap-space-xl">
+
+<header class="flex flex-col gap-space-md max-w-4xl">
+<p class="font-label-caps text-label-caps text-primary tracking-widest uppercase">Professional · úroveň 3</p>
+<h1 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg uppercase text-on-surface">Plán pre profesionálov</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant">Príprava na súťaž trvá 2 až 6 mesiacov. Okolo simulácie beží stále ten istý týždenný cyklus. Po tréningu sa výkon zapisuje a na karte Progres sú grafy. Plán grafy nekreslí.</p>
+<nav class="toc flex flex-wrap gap-x-space-lg gap-y-space-sm" aria-label="Obsah plánu">
+<a class="font-label-caps text-label-caps uppercase tracking-widest" href="#uvod-filozofia">1 Filozofia</a>
+<a class="font-label-caps text-label-caps uppercase tracking-widest" href="#system-preverovania-vykonnosti-sportovca">2 Testovanie</a>
+<a class="font-label-caps text-label-caps uppercase tracking-widest" href="#zaklady-pripravy">3 Základy</a>
+<a class="font-label-caps text-label-caps uppercase tracking-widest" href="#periodizacia">4 Periodizácia</a>
+<a class="font-label-caps text-label-caps uppercase tracking-widest" href="#silova-priprava">5 Sila</a>
+<a class="font-label-caps text-label-caps uppercase tracking-widest" href="#dynamika-vybuchnost">6 Dynamika</a>
+<a class="font-label-caps text-label-caps uppercase tracking-widest" href="#kondicna-priprava">7 Kondícia</a>
+<a class="font-label-caps text-label-caps uppercase tracking-widest" href="#mobilita-prevencia">8 Mobilita</a>
+<a class="font-label-caps text-label-caps uppercase tracking-widest" href="#rozcvička-priprava">9 Rozcvička</a>
+<a class="font-label-caps text-label-caps uppercase tracking-widest" href="#regeneracia-unava">10 Regenerácia</a>
+<a class="font-label-caps text-label-caps uppercase tracking-widest" href="#sportova-vyziva">11 Výživa</a>
+<a class="font-label-caps text-label-caps uppercase tracking-widest" href="#psychicka-priprava">12 Psychika</a>
+<a class="font-label-caps text-label-caps uppercase tracking-widest" href="#personalizovany-plan">13 Plán</a>
+<a class="font-label-caps text-label-caps uppercase tracking-widest" href="#progres-vyhodnotenie">14 Progres</a>
+<a class="font-label-caps text-label-caps uppercase tracking-widest" href="#sutazny-rezim">15 Súťaž</a>
+<a class="font-label-caps text-label-caps uppercase tracking-widest" href="#zaverecne-testovanie">16 Test</a>
+</nav>
+</header>
+
+<section id="uvod-filozofia" class="scroll-mt-24 flex flex-col gap-space-md max-w-4xl">
+<h2 class="font-headline-sm text-headline-sm uppercase text-on-surface">1. Filozofia komplexnej fyzickej zdatnosti</h2>
+<h3 class="font-headline-sm text-headline-sm uppercase">Čo znamená komplexná fyzická zdatnosť</h3>
+<p>Komplexná fyzická zdatnosť je schopnosť použiť silu, silovú vytrvalosť, dynamiku a kondíciu v jednej činnosti. Nie sú to štyri oddelené cviky bez spoločného cieľa.</p>
+<h3 class="font-headline-sm text-headline-sm uppercase">Prečo nestačí rozvíjať iba jednu pohybovú schopnosť</h3>
+<p>Sila bez kondície sa na okruhu vyčerpá. Kondícia bez sily neudrží opakovanie. Dynamika bez silovej vytrvalosti spadne v tempe. Jedna schopnosť bez ostatných výkon na tomto okruhu neunesie.</p>
+<h3 class="font-headline-sm text-headline-sm uppercase">Prepojenie sily, silovej vytrvalosti, dynamiky a kondície</h3>
+<p>Sila dáva rezervu na opakovanie. Silová vytrvalosť ho udrží v čase. Dynamika ho zrýchli. Kondícia vráti tep medzi stanovišťami. V tomto pláne idú spolu v jednom týždni.</p>
+<h3 class="font-headline-sm text-headline-sm uppercase">Význam komplexnosti pre športovca aj bežnú populáciu</h3>
+<p>Športovec ju potrebuje, aby výkon nepadol na najslabšej schopnosti. Bežná populácia ju potrebuje, aby telo zvládlo silu, vytrvalosť aj rýchlosť v bežnom dni, nie iba jednu z nich.</p>
+</section>
+
+<section id="system-preverovania-vykonnosti-sportovca" class="scroll-mt-24 flex flex-col gap-space-md max-w-4xl">
+<h2 class="font-headline-sm text-headline-sm uppercase text-on-surface ai-change">2. Fitness Challenge ako systém testovania</h2>
+<h3 class="font-headline-sm text-headline-sm uppercase ai-change">Charakteristika disciplíny</h3>
+<p class="ai-change">Zdroj: IFBB, Rules IFBB Fitness Challenge, máj 2024, platné od 30. júna 2024. <a href="https://ifbb.com/rules-ifbb-fitness-challenge">ifbb.com/rules-ifbb-fitness-challenge</a></p>
+<p class="ai-change">IFBB Fitness Challenge 2024 je okruh silových cvičení na šiestich stanovištiach. Na každom stanovišti je iný cvik. Pretekár sa snaží spraviť čo najviac platných opakovaní za 2 minúty. V tom čase môže cvičenie prerušiť a znova pokračovať. Začína na stanovišti 1 a po cviku ide na ďalšie v číselnom poradí. Úrovne prevedenia sú Gold, Silver a Bronze. Tento plán rozpisuje Gold.</p>
+<h3 class="font-headline-sm text-headline-sm uppercase ai-change">Testovanie celotelovej svalovej zdatnosti</h3>
+<p class="ai-change">Šesť cvikov ide za sebou ako jeden test, nie ako šesť samostatných súťaží. V jednotlivcoch rozhoduje súčet opakovaní zo všetkých stanovišť. Pri rovnosti súčtu vyhráva ten, kto má viac opakovaní v burpee a devil press, v kettlebell snatch alebo v kettlebell swing, podľa úrovne Gold, Silver alebo Bronze.</p>
+<h3 class="font-headline-sm text-headline-sm uppercase ai-change">Testovanie výkonu v jednotlivých cvikoch</h3>
+<p class="ai-change">Na každom stanovišti sa počítajú len opakovania, ktoré rozhodca uzná za platné. Oficiálne poradie a prevedenie Gold je takéto.</p>
+<h3 class="font-headline-sm text-headline-sm uppercase ai-change">1. Zhyby nadhmatom, prísne</h3>
+<p class="ai-change">Štart: lakťe úplne vystreté, nadhmat na šírku ramien. Vykonanie: príťah, kým brada neprejde nad hrazdu. Koniec: návrat do štartu, lakťe znova úplne vystreté. V štarte sa zastaví na 1 sekundu. Švih ani hojdanie sa počas opakovania nedovoľuje. Inak je opakovanie neplatné.</p>
+<h3 class="font-headline-sm text-headline-sm uppercase ai-change">2. Drep a príťah s kettlebellom</h3>
+<p class="ai-change">Váha kettlebellu je 32 kg pre mužov a 24 kg pre ženy. Štart: stoj, chodidlá na šírku ramien alebo o niečo širšie, kettlebell oboma rukami pred telom. Vykonanie: kettlebell ide dole, kým sa jeho dno nedotkne zeme, potom príťah k stredu alebo hornej časti hrudníka. Koniec: kettlebell sa vráti do štartu.</p>
+<h3 class="font-headline-sm text-headline-sm uppercase ai-change">3. Dipy, nohy vpredu</h3>
+<p class="ai-change">Štart: hore na bradlách, lakťe úplne vystreté. Vykonanie: dole do polohy lakťov v 90°. Koniec: návrat do štartu. Hore sa zastaví aspoň na 1 sekundu. Nohy sú pred oporou rúk. Švih sa nedovoľuje. Inak je opakovanie neplatné.</p>
+<h3 class="font-headline-sm text-headline-sm uppercase ai-change">4. Výpady v chôdzi s činkou</h3>
+<p class="ai-change">Štart: chodidlá spolu, činka na pleciach. Rozhodcovia môžu pomôcť činku zdvihnúť. Vykonanie: chôdza vo výpadoch s ohybom 90° v oboch kolenách. Opakovanie je hotové, keď sú kolená, bedrá a trup znova úplne vystreté. Činka ostáva na pleciach celé 2 minúty. Ak nie, cvik sa končí. Váha činky je 50 kg pre mužov a 30 kg pre ženy. Koleno zadnej nohy sa pri každom opakovaní dotkne zeme, inak sa opakovanie nepočíta.</p>
+<h3 class="font-headline-sm text-headline-sm uppercase ai-change">5. Špičky na hrazdu</h3>
+<p class="ai-change">Štart: vis, kĺby vystreté, úchop s úplne vystretými rukami. Vykonanie: nohy idú hore, kým sa obe špičky naraz nedotknú hrazdy. Koniec podľa pravidiel: trup kolmo na zem, ruky úplne vystreté nad hlavou. Pri každom návrate sa má oprieť drieková aj hrudná chrbtica. Lakťe sú celý čas vystreté. Váha je 10 kg kotúč pre všetkých. V tom istom texte je aj veta, že chodidlá majú ostať na zemi. Tá veta je v rozpore so zavesením. Uvádzame ju tak, ako je v pravidlách.</p>
+<h3 class="font-headline-sm text-headline-sm uppercase ai-change">6. Angličák a devil press</h3>
+<p class="ai-change">Štart: stoj, jednoručky pri tele. Vykonanie: angličák s oporou o jednoručky dole do 90°, hrudník sa môže dotknúť zeme. Návrat do stoja, potom príťah a tlak, kým nie sú ruky vystreté nad hlavou. Trh jednoručiek sa neuznáva. Jednoručky sú 15 kg pre mužov a 10 kg pre ženy. Nedodržanie pokynov robí opakovanie neplatným.</p>
+<h3 class="font-headline-sm text-headline-sm uppercase ai-change">Aktívna fáza a regeneračná fáza</h3>
+<p class="ai-change">Aktívna fáza trvá 2 minúty. V nej ide maximum platných opakovaní a cvičenie sa dá prerušiť a znova začať. Regeneračná fáza trvá 2 minúty. Slúži na presun na ďalšie stanovište a na prípravu. Všetci menia stanovištia naraz a ďalší cvik začínajú súčasne. Šesť stanovišť tak trvá 24 minút. V príprave sa obe fázy predlžujú spolu, od 1:00 / 1:00 po 2:00 / 2:00.</p>
+<h3 class="font-headline-sm text-headline-sm uppercase ai-change">Rozdiel medzi tréningovým a súťažným režimom</h3>
+<p class="ai-change">V súťaži je poradie stanovišť pevné, čas je 2:00 a 2:00 a počet opakovaní počíta rozhodca. V tréningu sa mení len dĺžka práce a oddychu. Plán počet opakovaní nepredpisuje. Cvičenec si zapíše, koľko v danom čase stihol. Poradie cvikov v príprave nie je súťažné: angličáky s činami sú v pláne druhé. Dôvod doplníme neskôr. Týždenné časy simulácie sú v kapitole 15.</p>
+</section>
+
+<section id="zaklady-pripravy" class="scroll-mt-24 flex flex-col gap-space-md max-w-4xl">
+<h2 class="font-headline-sm text-headline-sm uppercase text-on-surface">3. Základy športovej prípravy</h2>
+<p>Každá práca v cykle má vlastný účel. Ľahké kardio v druhej zóne progres v grafe nemá. Slúži regenerácii.</p>
+<div class="plan-wrap bg-surface-container-low rounded-lg">
+<table class="plan-table">
+<thead><tr><th>Práca</th><th>Čím sa rozvíja</th></tr></thead>
+<tbody>
+<tr><td>Sila</td><td>Tri cviky, 3–5 sérií, 3–5 opakovaní, záťaž 70 % jednorazového maxima. <span class="app-chip"><span class="material-symbols-outlined" aria-hidden="true">play_arrow</span>Silový tréning</span></td></tr>
+<tr><td>Simulácia</td><td>Vždy šesť cvikov Gold. Predpisuje sa čas práce a oddychu, od 1:00 / 1:00 po 2:00 / 2:00. Opakovania si cvičenec zapíše sám. <span class="app-chip"><span class="material-symbols-outlined" aria-hidden="true">play_arrow</span>Gold</span></td></tr>
+<tr><td>EMOM</td><td>Šesť cvikov Gold. Na začiatku 5 minút na cvik, v závere až 10. Objem je opakovania v minúte krát počet minút cviku. <span class="app-chip"><span class="material-symbols-outlined" aria-hidden="true">play_arrow</span>EMOM</span></td></tr>
+<tr><td>Šprint po sile</td><td>15 minút. Šprint okolo 10 sekúnd na maximum, oddych do konca okna. Okno sa skracuje z 3:00 na 2:00.</td></tr>
+<tr><td>Tempo po EMOM</td><td>30 minút. 15–30 sekúnd na 80–90 % maxima, nie šprint na doraz. Najprv sa predĺži práca, potom sa skráti okno.</td></tr>
+<tr><td>Aktívny pohyb a ľahké kardio</td><td>Rozcvička, mobilizácia, aktivácia a strečing, okolo 30 minút, a 30–60 minút v druhej srdcovej zóne. <span class="app-chip"><span class="material-symbols-outlined" aria-hidden="true">play_arrow</span>Light cardio</span></td></tr>
+</tbody>
+</table>
+</div>
+<p class="fill">Ešte sa doplnia princípy adaptácie a energetické systémy. Bez nových citácií, kým nie sú v registri zdrojov.</p>
+</section>
+
+<section id="periodizacia" class="scroll-mt-24 flex flex-col gap-space-md">
+<h2 class="font-headline-sm text-headline-sm uppercase text-on-surface">4. Periodizácia tréningového procesu</h2>
+<p class="max-w-4xl">Simulácia začína na 1:00 / 1:00 a končí na 2:00 / 2:00. Ideálny krok je 5 sekúnd za týždeň. Keď sa do okna nezmestí, čas sa rozdelí plynulo. Plný formát 2:00 / 2:00 sa drží 1 až 4 týždne, optimálne 2. Dlhšie nemá veľký zmysel. Kratšie ako týždeň je málo na adaptáciu pred súťažou.</p>
+<div class="plan-wrap bg-surface-container-low rounded-lg">
+<table class="plan-table">
+<thead><tr><th>Dĺžka</th><th>Ako príprava ide</th></tr></thead>
+<tbody>
+<tr><td>1 mesiac</td><td>4 týždne. Krok je 15 sekúnd a posledný týždeň skočí na 2:00 / 2:00. Je to jediný týždeň na plnom formáte.</td></tr>
+<tr><td>2 mesiace</td><td>8 týždňov. Čas je rozdelený plynulo, krok 10 sekúnd. Posledné 2 týždne sú 2:00 / 2:00.</td></tr>
+<tr><td>3 mesiace</td><td>12 týždňov. Krok sa blíži k 5 sekundám. Posledné 2 týždne sú 2:00 / 2:00.</td></tr>
+<tr><td>4 a viac mesiacov</td><td>Najprv čisto silová fáza a ľahké kardio. Doplnkové cviky sú v nej v poriadku. Posledné 3 mesiace sú komplexný plán.</td></tr>
+</tbody>
+</table>
+</div>
+<p class="max-w-4xl">Váha v sile a krok simulácie sa menia raz za týždeň. Keď posledný mesiac prinesie tú istú jednotku dvakrát v jednom týždni, druhé opakovanie drží čísla toho týždňa.</p>
+<p class="fill">Ešte sa doplní všeobecný výklad fáz a odľahčovacích týždňov. Týždenný priebeh simulácie je v kapitole 15.</p>
+</section>
+
+<section id="silova-priprava" class="scroll-mt-24 flex flex-col gap-space-md">
+<h2 class="font-headline-sm text-headline-sm uppercase text-on-surface">5. Silová príprava</h2>
+<article id="sila" class="scroll-mt-24 flex flex-col gap-space-md max-w-4xl">
+<div class="flex flex-wrap items-center gap-space-sm">
+<h3 class="font-headline-sm text-headline-sm uppercase">Sila</h3>
+<span class="app-chip"><span class="material-symbols-outlined" aria-hidden="true">play_arrow</span>Silový tréning</span>
+</div>
+<p>Tri cviky, 3–5 sérií, 3–5 opakovaní, oddych 3 minúty. Štartovacia váha je 70 % maxima. Zhyby a dipy sa zaokrúhlia na 1,25 kg, mŕtvy ťah na 2,5 kg. Vlastné maximá sa zadávajú v kapitole 13.</p>
+<p>Namiesto mŕtveho ťahu môže ísť drep. Oba používajú krok 2,5 kg.</p>
+</article>
+<div class="flex flex-col gap-space-md max-w-4xl">
+<h3 class="font-headline-sm text-headline-sm uppercase">Ako pribúda váha</h3>
+<p>Príklad, ako váha rastie: zhyb začína na 20 kg a po 2,5 kg týždenne končí na 40 kg. Dip začína na 50 kg a končí na 80 kg. Mŕtvy ťah začína na 140 kg a končí na 180 kg. Krok je 1,25 až 2,5 kg. Krok 1,25 kg je len pri zhyboch a dipoch. Mŕtvy ťah a drep idú po 2,5 kg.</p>
+<p>Štartovacia váha v appke: maximum v každom cviku, 70 %, zaokrúhlenie na povolený kotúč. Zhyby a dipy deliteľ 1,25 kg. Mŕtvy ťah a drep deliteľ 2,5 kg. Zaokrúhľuje sa na najbližší povolený kotúč. Keď surová hodnota padne presne medzi dva kotúče, berie sa nižší.</p>
+</div>
+<h3 class="font-headline-sm text-headline-sm uppercase">Sila, 70 %</h3>
+<div id="plan-strength"></div>
+<p class="fill">Ešte sa doplní výklad metód, techniky cvikov a toho, kedy váhu držať.</p>
+</section>
+
+<section id="dynamika-vybuchnost" class="scroll-mt-24 flex flex-col gap-space-md">
+<h2 class="font-headline-sm text-headline-sm uppercase text-on-surface">6. Dynamika a výbušnosť</h2>
+<article id="speedfit" class="scroll-mt-24 flex flex-col gap-space-md max-w-4xl">
+<div class="flex flex-wrap items-center gap-space-sm">
+<h3 class="font-headline-sm text-headline-sm uppercase">Speed Fit</h3>
+<span class="app-chip"><span class="material-symbols-outlined" aria-hidden="true">play_arrow</span>Speed Fit</span>
+</div>
+<p>Tri pokusy, medzi nimi oddych 3–5 minút. Na každom stanovišti (angličáky, zhyby, výpady) sú na začiatku prípravy počty 6, 5 a 4. Na konci prípravy sú 10, 8 a 6. Medzitýždne sú v tabuľke nižšie.</p>
+</article>
+<h3 class="font-headline-sm text-headline-sm uppercase">Speed Fit po týždňoch</h3>
+<p>Každé číslo je počet opakovaní v danom pokuse a na danom cviku. Rovnaký počet ide na angličákoch, na zhyboch aj na výpadoch. Medzi pokusmi je 3–5 minút.</p>
+<div id="plan-speed" class="plan-wrap bg-surface-container-low rounded-lg"></div>
+<p class="fill">Ešte sa doplní plyometria a rýchlostná príprava mimo stanovišť Speed Fit.</p>
+</section>
+
+<section id="kondicna-priprava" class="scroll-mt-24 flex flex-col gap-space-md">
+<h2 class="font-headline-sm text-headline-sm uppercase text-on-surface">7. Kondičná príprava a vytrvalosť</h2>
+<article id="emom" class="scroll-mt-24 flex flex-col gap-space-md max-w-4xl">
+<div class="flex flex-wrap items-center gap-space-sm">
+<h3 class="font-headline-sm text-headline-sm uppercase">EMOM</h3>
+<span class="app-chip"><span class="material-symbols-outlined" aria-hidden="true">play_arrow</span>EMOM</span>
+</div>
+<p>Druhý tréning v cykle. Na začiatku prípravy ide 5 minút na každý cvik, v závere až 10. Poradie je zhyby, angličáky s činami, dipy, zdvih nôh, drep s príťahom na bradu, výpady. Za EMOM idú 30-minútové intervaly.</p>
+<p>Zhyby idú v rezerve asi 5 opakovaní (RPE 5) okrem poslednej minúty, ktorá je na maximum. Ďalší tréning môže číslo podržať alebo pridať 1. Angličáky začínajú na 3 za minútu (muž 15 kg, žena 10 kg) a bežná minúta končí na 5. Dipy začínajú na 3, 5 alebo 10, s veľkou rezervou. Zdvih nôh začína na 5–10. Drep začína na 7 a môže dorásť na 15, posledná séria je 30 sekúnd na maximum. Výpady začínajú na 6–8 a končia na 12–16. Štartovacie čísla sa zadávajú v kapitole 13.</p>
+</article>
+<h3 class="font-headline-sm text-headline-sm uppercase">EMOM, príklad sérií</h3>
+<p>Každý cvik ide na začiatku 5 minút a v závere prípravy až 10. V tabuľke je príklad bežných sérií a veta pre poslednú sériu, vždy len raz.</p>
+<div id="plan-emom" class="plan-wrap bg-surface-container-low rounded-lg"></div>
+<article id="kardio" class="scroll-mt-24 flex flex-col gap-space-md max-w-4xl">
+<h3 class="font-headline-sm text-headline-sm uppercase">Kardio a aktívny pohyb</h3>
+<p>Intervaly sa robia na bicykli alebo na veslovaní. Sú tri rôzne práce. Prvé dve majú progres. Tretia nie.</p>
+<p>Pätnásť minút hneď po sile je maximálny šprint okolo 10 sekúnd a oddych do konca okna. Cvičenec po sile nie je kondične vybitý. Progres tohto bloku je kratší oddych, nie dlhší šprint. V 15 minútach sa počítajú len celé okná.</p>
+<p>Tridsať minút po EMOM sú stredne ťažké intervaly. Každých 1:30 až 3:00 ide 15–30 sekúnd na 80–90 % maxima. Nie je to šprint na doraz. Cvičenec už má za sebou EMOM. Najprv sa predĺži práca, potom sa skráti okno. Štart je 15 sekúnd na 80–90 % každé 3:00.</p>
+<p>Aktívny pohyb je ľahký blok na pohyb, okolo 30 minút. Pred ním alebo po ňom ide 30–60 minút kardia v druhej srdcovej zóne. V appke je kardio časť typ tréningu Light cardio. Pri tomto karde sa nehľadá žiadny progres.</p>
+</article>
+<h3 class="font-headline-sm text-headline-sm uppercase">Intervaly, šprint a tempo</h3>
+<p class="max-w-4xl">Pätnásť minút po sile. Šprint je stále okolo 10 sekúnd na maximum.</p>
+<div class="plan-wrap bg-surface-container-low rounded-lg">
+<table class="plan-table">
+<thead><tr><th>Okno</th><th>Šprint</th><th>Oddych</th><th>Šprintov</th></tr></thead>
+<tbody>
+<tr><td>3:00</td><td>10 s na maximum</td><td>2:50</td><td>5</td></tr>
+<tr><td>2:45</td><td>10 s na maximum</td><td>2:35</td><td>5</td></tr>
+<tr><td>2:30</td><td>10 s na maximum</td><td>2:20</td><td>6</td></tr>
+<tr><td>2:15</td><td>10 s na maximum</td><td>2:05</td><td>6</td></tr>
+<tr><td>2:00</td><td>10 s na maximum</td><td>1:50</td><td>7</td></tr>
+</tbody>
+</table>
+</div>
+<p class="max-w-4xl">Tridsať minút po EMOM. Práca je na 80–90 % maxima. Pri oknách 2:45 a 2:15 ostane na konci polminúty zvyšok. Ďalší úsek sa už nespúšťa.</p>
+<div class="plan-wrap bg-surface-container-low rounded-lg">
+<table class="plan-table">
+<thead><tr><th>Krok</th><th>Práca 80–90 %</th><th>Každé</th><th>Oddych</th><th>Plných úsekov v 30 min</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>15 s</td><td>3:00</td><td>2:45</td><td>10</td></tr>
+<tr><td>2</td><td>20 s</td><td>3:00</td><td>2:40</td><td>10</td></tr>
+<tr><td>3</td><td>20 s</td><td>2:45</td><td>2:25</td><td>10</td></tr>
+<tr><td>4</td><td>25 s</td><td>2:45</td><td>2:20</td><td>10</td></tr>
+<tr><td>5</td><td>25 s</td><td>2:30</td><td>2:05</td><td>12</td></tr>
+<tr><td>6</td><td>30 s</td><td>2:30</td><td>2:00</td><td>12</td></tr>
+<tr><td>7</td><td>30 s</td><td>2:15</td><td>1:45</td><td>13</td></tr>
+<tr><td>8</td><td>30 s</td><td>2:00</td><td>1:30</td><td>15</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="mobilita-prevencia" class="scroll-mt-24 flex flex-col gap-space-md max-w-4xl">
+<h2 class="font-headline-sm text-headline-sm uppercase text-on-surface">8. Mobilita, stabilita a prevencia zranení</h2>
+<p>Pri príprave na 4 a viac mesiacov sú v úvodnej silovej fáze doplnkové cviky v poriadku. V komplexnom pláne ostáva práca na súťažných cvikoch.</p>
+<p class="fill">Ešte sa doplní mobilita, stabilita, prevencia zranení a zoznam kompenzačných cvičení.</p>
+</section>
+
+<section id="rozcvička-priprava" class="scroll-mt-24 flex flex-col gap-space-md max-w-4xl">
+<h2 class="font-headline-sm text-headline-sm uppercase text-on-surface">9. Rozcvička a príprava na tréning</h2>
+<article class="bg-surface-container-low rounded-lg p-space-lg flex flex-col gap-space-sm">
+<h3 class="font-headline-sm text-headline-sm uppercase">Rozcvička</h3>
+<p>Ľahký blok aktívneho pohybu je rozcvička, mobilizácia, aktivácia a strečing, okolo 30 minút. Zoznam konkrétnych cvikov ešte nie je určený. Do plánu sa preto nevkladá ako hotový rozpis.</p>
+</article>
+<p class="fill">Ešte sa doplní všeobecná a špecifická rozcvička a záverečná časť tréningu.</p>
+</section>
+
+<section id="regeneracia-unava" class="scroll-mt-24 flex flex-col gap-space-md max-w-4xl">
+<h2 class="font-headline-sm text-headline-sm uppercase text-on-surface">10. Regenerácia a riadenie únavy</h2>
+<p>Ľahké kardio v druhej zóne slúži regenerácii a do grafu progresu sa nedáva. V šesťdňovom cykle je na treťom dni a ako voliteľný šiesty deň spolu s aktívnym pohybom, alebo namiesto neho masáž. V poslednom mesiaci je masáž na treťom dni a stačí každý druhý cyklus.</p>
+<p class="fill">Ešte sa doplní spánok, monitorovanie únavy a ďalšie regeneračné metódy.</p>
+</section>
+
+<section id="sportova-vyziva" class="scroll-mt-24 flex flex-col gap-space-md max-w-4xl">
+<h2 class="font-headline-sm text-headline-sm uppercase text-on-surface">11. Športová výživa</h2>
+<p class="fill">Ešte sa doplnia základy výživy, bielkoviny, sacharidy a tuky, hydratácia, jedlo pred tréningom a po ňom a doplnky. Dávky sa sem nedávajú, kým nie sú zadané.</p>
+</section>
+
+<section id="psychicka-priprava" class="scroll-mt-24 flex flex-col gap-space-md max-w-4xl">
+<h2 class="font-headline-sm text-headline-sm uppercase text-on-surface">12. Psychická príprava</h2>
+<p class="fill">Ešte sa doplní motivácia a ciele, disciplína a návyky, koncentrácia a zvládanie tlaku pred súťažou.</p>
+</section>
+
+<section id="personalizovany-plan" class="scroll-mt-24 flex flex-col gap-space-md">
+<h2 class="font-headline-sm text-headline-sm uppercase text-on-surface">13. Hlavný personalizovaný tréningový plán</h2>
+<p class="max-w-4xl">Na začiatku prípravy sa opakuje šesť dní. Posledný mesiac pred súťažou sa opakujú štyri dni. Simulácia príde častejšie. Voľno a voliteľný šiesty deň v tomto cykle nie sú.</p>
+<h3 class="font-headline-sm text-headline-sm uppercase">Šesťdňový cyklus</h3>
+<div class="plan-wrap bg-surface-container-low rounded-lg">
+<table class="plan-table">
+<thead><tr><th>Deň</th><th>Tréning</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Sila, potom Speed Fit (3 pokusy, oddych 3–5 minút), potom 15 minút šprint intervalov</td></tr>
+<tr><td>2</td><td>EMOM + 30 minút stredne ťažkých intervalov</td></tr>
+<tr><td>3</td><td>Aktívny pohyb + ľahké kardio 30–60 minút</td></tr>
+<tr><td>4</td><td>Simulácia súťaže</td></tr>
+<tr><td>5</td><td>Voľno</td></tr>
+<tr><td>6</td><td>Voliteľné: aktívny pohyb + ľahké kardio 30–60 minút, alebo masáž</td></tr>
+</tbody>
+</table>
+</div>
+<h3 class="font-headline-sm text-headline-sm uppercase">Posledný mesiac</h3>
+<div class="plan-wrap bg-surface-container-low rounded-lg">
+<table class="plan-table">
+<thead><tr><th>Deň</th><th>Tréning</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Sila, potom Speed Fit (3 pokusy, oddych 3–5 minút), potom 15 minút šprint intervalov</td></tr>
+<tr><td>2</td><td>EMOM + 30 minút stredne ťažkých intervalov</td></tr>
+<tr><td>3</td><td>Aktívny pohyb + ľahké kardio 30–60 minút + masáž (stačí každý druhý cyklus)</td></tr>
+<tr><td>4</td><td>Simulácia súťaže</td></tr>
+</tbody>
+</table>
+</div>
+<div class="flex flex-col gap-space-md max-w-5xl">
+<h3 class="font-headline-sm text-headline-sm uppercase">Tvoj štart</h3>
+<p>Čísla nižšie sú príklad. Prepíš ich a tabuľky v kapitolách 5, 6, 7 a 15 sa prepočítajú. Príklady na 1, 2 a 3 mesiace prepínaš tlačidlami.</p>
+<div class="plan-choice" id="plan-months" role="group" aria-label="Dĺžka prípravy">
+<button type="button" data-months="1" aria-pressed="false">1 mesiac</button>
+<button type="button" data-months="2" aria-pressed="true">2 mesiace</button>
+<button type="button" data-months="3" aria-pressed="false">3 mesiace</button>
+<button type="button" data-months="4" aria-pressed="false">4 a viac</button>
+</div>
+<div class="plan-form">
+<label class="plan-field" id="plan-extra-wrap" hidden>Mesiacov spolu
+<input id="plan-extra" type="number" min="4" max="12" value="4">
+</label>
+<label>Pohlavie pre angličáky
+<select id="plan-sex"><option value="m">Muž, 15 kg</option><option value="f">Žena, 10 kg</option></select>
+</label>
+<label>Maximum zhybov so záťažou (kg)
+<input id="plan-max-pull" type="number" min="0" step="0.5" value="40">
+</label>
+<label>Maximum dipov so záťažou (kg)
+<input id="plan-max-dip" type="number" min="0" step="0.5" value="80">
+</label>
+<label>Maximum mŕtveho ťahu (kg)
+<input id="plan-max-dl" type="number" min="0" step="0.5" value="180">
+</label>
+<label>Zhyby v EMOM, štart pri RPE 5
+<input id="plan-pull-reps" type="number" min="1" max="30" value="5">
+</label>
+<label>Dipy v EMOM, štart
+<select id="plan-dip-reps"><option>3</option><option selected>5</option><option>10</option></select>
+</label>
+<label>Zdvih nôh za minútu, štart
+<input id="plan-ttb" type="number" min="5" max="10" value="5">
+</label>
+<label>Výpady za minútu, štart
+<input id="plan-lunge" type="number" min="6" max="8" value="6">
+</label>
+</div>
+<p id="plan-phase" class="plan-note" hidden></p>
+</div>
+<p class="fill">Ešte sa doplní kalendár v aplikácii a pravidlá presunu tréningov.</p>
+</section>
+
+<section id="progres-vyhodnotenie" class="scroll-mt-24 flex flex-col gap-space-md max-w-4xl">
+<h2 class="font-headline-sm text-headline-sm uppercase text-on-surface">14. Sledovanie progresu a priebežné vyhodnotenie</h2>
+<p>Z ukončeného tréningu sa berie výkon. Keď sa ten istý typ zopakuje, hodnoty idú do grafu na karte Progres. Sila ukazuje objem (váha krát súčet opakovaní). EMOM ukazuje objem opakovaní každého cviku. Gold ukazuje dĺžku práce a zapísané opakovania. Speed Fit ukazuje čas. Kardio intervaly ukazujú dĺžku a priemerný tep, ak je v zázname. Ľahké kardio v druhej zóne sa do grafu progresu nedáva. Vedľa objemu je priemer poklesu tepu medzi úsekmi: špička úseku mínus tep v okamihu, keď začne ďalší. Posledný úsek pokles nemá.</p>
+<p class="fill">Ešte sa doplní, ako z týchto grafov rozhodnúť o úprave ďalšieho týždňa, a ako hodnotiť dochádzku.</p>
+</section>
+
+<section id="sutazny-rezim" class="scroll-mt-24 flex flex-col gap-space-md">
+<h2 class="font-headline-sm text-headline-sm uppercase text-on-surface">15. Súťažný režim a príprava na súťaž</h2>
+<article id="simulacia" class="scroll-mt-24 flex flex-col gap-space-md max-w-4xl">
+<div class="flex flex-wrap items-center gap-space-sm">
+<h3 class="font-headline-sm text-headline-sm uppercase">Simulácia súťaže</h3>
+<span class="app-chip"><span class="material-symbols-outlined" aria-hidden="true">play_arrow</span>Gold</span>
+</div>
+<p>Počas simulácie appka drží človeka v jednom tréningu: časovač, aktuálny cvik, pauza a hneď zápis opakovaní. Zápis nie je samostatná obrazovka po tréningu.</p>
+<p>Zostava je vždy všetkých šesť cvikov. Meniť sa má len čas. Štart je 1:00 / 1:00 a cieľ je 2:00 / 2:00. Krok 5 sekúnd sa zmestí, keď je naň dosť týždňov. Kratšie okno sa rozdelí plynulo a v jednom mesiaci je krok väčší. Plný čas 2:00 / 2:00 sa drží 1 až 4 týždne, optimálne 2. Test nepredpisuje opakovania. Cvičenec zapíše, koľko v danom čase stihol.</p>
+<p>Poradie cvikov je v kapitole 16. Dĺžky okien podľa mesiacov sú v kapitole 4.</p>
+</article>
+<h3 class="font-headline-sm text-headline-sm uppercase">Simulácia Gold po týždňoch</h3>
+<div id="plan-sim" class="plan-wrap bg-surface-container-low rounded-lg"></div>
+<p class="fill">Ešte sa doplní charakter súťažného týždňa tesne pred štartom.</p>
+</section>
+
+<section id="zaverecne-testovanie" class="scroll-mt-24 flex flex-col gap-space-md max-w-4xl">
+<h2 class="font-headline-sm text-headline-sm uppercase text-on-surface">16. Záverečné testovanie a vyhodnotenie</h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant">Test nie je tréning, ktorý sa robí stále. Odporúčaná frekvencia testu je raz za týždeň alebo dvakrát do mesiaca.</p>
+<p>Test Gold predpisuje čas, nie počet opakovaní. Štart je 1:00 práce a 1:00 oddychu na každý cvik. Obe čísla sa dvíhajú spolu a ostávajú rovnako dlhé, až po 2:00 / 2:00. Pri šiestich cvikoch trvá 1:00 / 1:00 celý test 11 minút a 2:00 / 2:00 trvá 22 minút.</p>
+<p>Koľko opakovaní cvičenec v danom čase stihne, si zapíše sám. Tie počty idú do sledovania progresu. Plán mu ich nepredpisuje.</p>
+<p>Oficiálny popis disciplíny, stanovišť a fáz je v kapitole 2. V tréningovom pláne je poradie cvikov takéto.</p>
+<p class="plan-note">Angličáky s činami sú v príprave druhé. Dôvod doplníme neskôr.</p>
+<ol class="flex flex-col gap-space-sm list-decimal pl-space-lg font-body-lg text-body-lg">
+<li>Zhyby</li>
+<li>Angličáky s činami</li>
+<li>Dipy</li>
+<li>Zdvih nôh</li>
+<li>Drep s príťahom na bradu</li>
+<li>Výpady</li>
+</ol>
+<p class="fill">Ešte sa doplní porovnanie záverečného testu so vstupným výsledkom. Popis disciplíny je v kapitole 2.</p>
+</section>
+
+</div>
+</main>
+
+<script>
+(function () {
+  var months = 2;
+  var buttons = document.querySelectorAll("#plan-months button");
+  var extraWrap = document.getElementById("plan-extra-wrap");
+  function num(id) { return Number(document.getElementById(id).value); }
+  function roundPlate(kg, step) {
+    var q = kg / step;
+    var lower = Math.floor(q + 1e-9) * step;
+    var mid = lower + step / 2;
+    if (Math.abs(kg - mid) < 1e-6) return lower;
+    return Math.round(q) * step;
+  }
+  function clock(sec) {
+    var m = Math.floor(sec / 60);
+    var s = sec % 60;
+    return m + ":" + (s < 10 ? "0" : "") + s;
+  }
+  function lerp(start, end, i, n) {
+    if (n <= 1) return end;
+    return Math.round(start + (end - start) * i / (n - 1));
+  }
+  function complexWeeks() {
+    if (months >= 4) return 12;
+    return months * 4;
+  }
+  function simTimes(weeks) {
+    if (weeks === 4) return [60, 75, 90, 120];
+    var hold = weeks >= 8 ? 2 : 1;
+    var intervals = weeks - hold;
+    var times = [];
+    for (var i = 0; i < weeks; i++) {
+      if (i >= weeks - hold) times.push(120);
+      else times.push(Math.round((60 + (60 / intervals) * i) / 5) * 5);
+    }
+    for (var j = 1; j < times.length; j++) {
+      if (times[j] < times[j - 1]) times[j] = times[j - 1];
+    }
+    for (var k = weeks - hold; k < weeks; k++) times[k] = 120;
+    return times;
+  }
+  function table(headers, rows) {
+    var html = "<table class=\"plan-table\"><thead><tr>";
+    headers.forEach(function (h) { html += "<th>" + h + "</th>"; });
+    html += "</tr></thead><tbody>";
+    rows.forEach(function (row) {
+      html += "<tr>";
+      row.forEach(function (cell, index) {
+        html += "<td data-label=\"" + headers[index] + "\">" + cell + "</td>";
+      });
+      html += "</tr>";
+    });
+    return html + "</tbody></table>";
+  }
+  function render() {
+    var weeks = complexWeeks();
+    var phase = document.getElementById("plan-phase");
+    if (months >= 4) {
+      var total = Math.max(4, num("plan-extra") || 4);
+      var strengthMonths = total - 3;
+      phase.hidden = false;
+      var word = strengthMonths === 1 ? "mesiac" : (strengthMonths < 5 ? "mesiace" : "mesiacov");
+      phase.textContent = "Pri " + total + " mesiacoch ide najprv " + strengthMonths + " " + word + " čisto silová fáza a ľahké kardio. Doplnkové cviky sú v nej v poriadku. Potom nasledujú 3 mesiace komplexného plánu, ktoré sú v tabuľkách.";
+    } else {
+      phase.hidden = true;
+    }
+    var pull = roundPlate(num("plan-max-pull") * 0.7, 1.25);
+    var dip = roundPlate(num("plan-max-dip") * 0.7, 1.25);
+    var dl = roundPlate(num("plan-max-dl") * 0.7, 2.5);
+    document.getElementById("plan-strength").innerHTML = table(
+      ["Cvik", "70 % maxima", "Série", "Opakovania", "Oddych"],
+      [
+        ["Zhyby so záťažou", pull + " kg", "3–5", "3–5", "3 min"],
+        ["Dipy so záťažou", dip + " kg", "3–5", "3–5", "3 min"],
+        ["Mŕtvy ťah", dl + " kg", "3–5", "3–5", "3 min"]
+      ]
+    );
+    var sex = document.getElementById("plan-sex").value;
+    var angKg = sex === "f" ? 10 : 15;
+    var pullStart = num("plan-pull-reps") || 5;
+    var dipStart = Number(document.getElementById("plan-dip-reps").value);
+    var ttb = num("plan-ttb") || 5;
+    var lungeStart = num("plan-lunge") || 6;
+    var lungeEnd = lungeStart * 2;
+    var sim = [];
+    var speed = [];
+    var times = simTimes(weeks);
+    for (var i = 0; i < weeks; i++) {
+      var week = i + 1;
+      sim.push([week, clock(times[i]) + " / " + clock(times[i])]);
+      speed.push([
+        week,
+        lerp(6, 10, i, weeks),
+        lerp(5, 8, i, weeks),
+        lerp(4, 6, i, weeks)
+      ]);
+    }
+    document.getElementById("plan-emom").innerHTML = table(
+      ["Cvik", "Opakovania v sériách", "Posledná séria"],
+      [
+        ["Zhyby", pullStart + " v každej bežnej minúte. Číslo sa dá podržať alebo pridať 1 za týždeň.", "Poslednú minútu choď na maximum."],
+        ["Angličáky s činami", "3 na začiatku a najviac 5 v bežnej minúte, " + angKg + " kg.", "Poslednú minútu choď na maximum s " + angKg + " kg."],
+        ["Dipy", dipStart + " v každej bežnej minúte.", "V poslednej sérii pridaj 5 až 10 a viac opakovaní, teda " + (dipStart + 5) + " až " + (dipStart + 10) + " a viac."],
+        ["Zdvih nôh", ttb + " v každej bežnej minúte.", "V poslednej sérii pridaj 5 až 10 opakovaní, teda " + (ttb + 5) + " až " + (ttb + 10) + "."],
+        ["Drep s príťahom na bradu", "7 na začiatku a až 15 v závere.", "Poslednú sériu sprav za 30 sekúnd a choď na maximum."],
+        ["Výpady", lungeStart + " na začiatku a až " + lungeEnd + " v závere.", "V poslednej sérii pridaj 4 až 6 opakovaní."]
+      ]
+    );
+    document.getElementById("plan-sim").innerHTML = table(["Týždeň", "Práca / oddych"], sim);
+    document.getElementById("plan-speed").innerHTML = table(
+      ["Týždeň", "Opakovania na cvik, 1. pokus", "Opakovania na cvik, 2. pokus", "Opakovania na cvik, 3. pokus"],
+      speed
+    );
+  }
+  buttons.forEach(function (button) {
+    button.addEventListener("click", function () {
+      months = Number(button.getAttribute("data-months"));
+      buttons.forEach(function (b) { b.setAttribute("aria-pressed", b === button ? "true" : "false"); });
+      extraWrap.hidden = months < 4;
+      render();
+    });
+  });
+  document.querySelectorAll("#dlzka input, #dlzka select").forEach(function (el) {
+    el.addEventListener("input", render);
+  });
+  render();
+  document.querySelectorAll("table.plan-table").forEach(function (tbl) {
+    var heads = Array.prototype.map.call(tbl.querySelectorAll("thead th"), function (th) {
+      return th.textContent.trim();
+    });
+    tbl.querySelectorAll("tbody tr").forEach(function (tr) {
+      Array.prototype.forEach.call(tr.children, function (td, index) {
+        if (!td.getAttribute("data-label") && heads[index]) td.setAttribute("data-label", heads[index]);
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>

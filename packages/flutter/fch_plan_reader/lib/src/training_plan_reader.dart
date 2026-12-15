@@ -540,6 +540,22 @@ class PlanPageBody extends StatelessWidget {
   }
 }
 
+Widget _maybeHighlighted({
+  required bool highlight,
+  required AppPalette palette,
+  required Widget child,
+}) {
+  if (!highlight) {
+    return child;
+  }
+  return DecoratedBox(
+    decoration: BoxDecoration(
+      color: const Color(0x4522C55E),
+    ),
+    child: child,
+  );
+}
+
 class PlanBlockWidget extends StatelessWidget {
   const PlanBlockWidget({
     required this.block,
@@ -555,10 +571,14 @@ class PlanBlockWidget extends StatelessWidget {
     final TextTheme text = Theme.of(context).textTheme;
     switch (block.type) {
       case 'heading':
-        return Text(
-          block.text,
-          style: _headingStyle(text, block.level)?.copyWith(
-            color: block.level <= 2 ? palette.onSurface : palette.gold,
+        return _maybeHighlighted(
+          highlight: block.highlight,
+          palette: palette,
+          child: Text(
+            block.text,
+            style: _headingStyle(text, block.level)?.copyWith(
+              color: block.level <= 2 ? palette.onSurface : palette.gold,
+            ),
           ),
         );
       case 'continuation':
@@ -580,21 +600,29 @@ class PlanBlockWidget extends StatelessWidget {
                 if (part.type == 'chip')
                   PlanAppChip(label: part.text, palette: palette)
                 else if (part.text.isNotEmpty)
-                  Text(
-                    part.text,
-                    style: text.bodyMedium?.copyWith(
-                      color: palette.onSurface,
-                      height: 1.45,
+                  _maybeHighlighted(
+                    highlight: part.type == 'change' || block.highlight,
+                    palette: palette,
+                    child: Text(
+                      part.text,
+                      style: text.bodyMedium?.copyWith(
+                        color: palette.onSurface,
+                        height: 1.45,
+                      ),
                     ),
                   ),
             ],
           );
         }
-        return Text(
-          block.text,
-          style: text.bodyMedium?.copyWith(
-            color: palette.onSurface,
-            height: 1.45,
+        return _maybeHighlighted(
+          highlight: block.highlight,
+          palette: palette,
+          child: Text(
+            block.text,
+            style: text.bodyMedium?.copyWith(
+              color: palette.onSurface,
+              height: 1.45,
+            ),
           ),
         );
       case 'table':

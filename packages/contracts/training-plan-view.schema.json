@@ -80,7 +80,8 @@
         "parts": {
           "type": "array",
           "items": { "$ref": "#/$defs/inlinePart" }
-        }
+        },
+        "highlight": { "type": "boolean" }
       }
     },
     "inlinePart": {
@@ -88,7 +89,7 @@
       "additionalProperties": false,
       "required": ["type", "text"],
       "properties": {
-        "type": { "type": "string", "enum": ["text", "chip"] },
+        "type": { "type": "string", "enum": ["text", "chip", "change"] },
         "text": { "type": "string" }
       }
     }

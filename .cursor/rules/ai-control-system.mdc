@@ -1,0 +1,35 @@
+---
+description: AI Control System — tréningový program (inicializácia, workflow, moduly)
+alwaysApply: true
+---
+
+# AI Control System
+
+Platí pri **tvorbe alebo úprave obsahu tréningového programu** (HTML plán, štruktúra plánu). Pri čistej práci na Go/Flutter/API tieto kroky nebránia kódu, ale pred zmenou obsahu plánu ich vždy vykonaj.
+
+## Bootstrap (každý nový agent)
+
+1. Načítaj `AGENTS.md` a `docs/ai-control-system/MODULE_REGISTRY.md`.
+2. Centrálna štruktúra: `docs/training-program/structure.md` + `CONTENT_ARCHITECTURE.md`. Legacy HTML v2: `plan-profesional-2.structure.md`.
+3. Pri úprave exportu v2: `plan-profesional-2.html`; inak obsah podľa kapitol 1–16.
+4. Spusti `tools/ai-control/validate.sh`.
+
+## Poradie (obsah plánu)
+
+MASTER → **CONTENT MAPPING** (`CONTENT_ARCHITECTURE.md` + `CONTENT_MAPPING.md`) → **PLANNING** → STRUCTURE → CONTEXT → SOURCE → zapracovanie/presun → CHANGE → výstup.
+
+Planning **nie je** 9. modul; pri zásadnom konflikte **nezapracovávaj** bez odpovede používateľa.
+
+**Deaktivované moduly (nespúšťať):** STYLE, QUALITY, APPROVAL.
+
+Detail: `docs/ai-control-system/WORKFLOW.md`.
+
+## Zmeny v dokumente
+
+- Nový / zmenený text: trieda `ai-change` (HTML) — pozri `CONTENT_RULES.md`.
+- Evidencia: `docs/ai-control-system/CONTENT_CHANGELOG.md`.
+- Graphify pre väzby v kóde; graphify nenahrádza centrálnu štruktúru.
+
+## Status kontrol
+
+Každý modul: `PASS` | `WARNING` | `FAIL`. Pri `FAIL` na odbornom tvrdení nezapracuj tvrdenie; upozorni používateľa.

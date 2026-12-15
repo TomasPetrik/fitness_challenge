@@ -138,11 +138,13 @@ class TrainingPlanBlock {
     this.columns = const <String>[],
     this.rows = const <List<String>>[],
     this.parts = const <TrainingPlanInlinePart>[],
+    this.highlight = false,
   });
 
   final String type;
   final int level;
   final String text;
+  final bool highlight;
   final String title;
   final List<String> items;
   final List<String> columns;
@@ -177,6 +179,7 @@ class TrainingPlanBlock {
       columns: _stringList(map['columns']),
       rows: _rowList(map['rows']),
       parts: parts,
+      highlight: map['highlight'] == true,
     );
   }
 

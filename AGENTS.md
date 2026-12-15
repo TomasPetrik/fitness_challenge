@@ -1,0 +1,50 @@
+# Agent — Fitness Challenge repozitár
+
+Tento súbor je **vstupný bod** pre každého nového Cursor Agenta. Nepredpokladaj pamäť z predchádzajúcich chatov.
+
+## 1. Typ úlohy
+
+| Úloha | Čo načítať |
+| --- | --- |
+| **Tvorba / úprava obsahu tréningového programu** (plán, kapitoly, odborný text) | [docs/ai-control-system/README.md](docs/ai-control-system/README.md) → povinná inicializácia nižšie |
+| **Adaptívna tvorba personalizovaného plánu** (diagnostika, rozhovor, generovanie) | [docs/training-program/TRAINING_PLAN_BUILDER.md](docs/training-program/TRAINING_PLAN_BUILDER.md) + pravidlo `.cursor/rules/training-plan-builder.mdc` |
+| Kód appky, API, infra | [.cursor/rules/](.cursor/rules/) + [docs/graphify.md](docs/graphify.md) |
+| UI „podľa dizajnu“ | [.cursor/rules/design-reference.mdc](.cursor/rules/design-reference.mdc) |
+
+## 2. Povinná inicializácia (obsah programu)
+
+Pred **prvou** zmenou obsahu tréningového programu vykonaj:
+
+1. Prečítaj [MODULE_REGISTRY.md](docs/ai-control-system/MODULE_REGISTRY.md) — stavy modulov.
+2. Oficiálna štruktúra programu: `docs/training-program/structure.md` (+ [STRUCTURE.md](docs/ai-control-system/STRUCTURE.md)). Legacy HTML plán v2: `apps/marketing/plan-profesional-2.structure.md`.
+3. Obsahová mapa: [CONTENT_ARCHITECTURE.md](docs/ai-control-system/CONTENT_ARCHITECTURE.md).
+4. Prečítaj [WORKFLOW_RULES.md](docs/ai-control-system/WORKFLOW_RULES.md) → [WORKFLOW.md](docs/ai-control-system/WORKFLOW.md), [CONTENT_MAPPING.md](docs/ai-control-system/CONTENT_MAPPING.md), [PLANNING.md](docs/ai-control-system/PLANNING.md).
+5. Prečítaj [CONTENT_RULES.md](docs/ai-control-system/CONTENT_RULES.md) — zelené označenie a rozsah súborov.
+6. Spusti validátor: `tools/ai-control/validate.sh` (musí skončiť úspešne; overí zhodu architektúry so štruktúrou).
+7. Ak existuje `graphify-out/graph.json`, pre prieskum kódu plánu použi graphify podľa [.cursor/rules/graphify.mdc](.cursor/rules/graphify.mdc).
+
+V odpovedi používateľovi po inicializácii uveď skratku: cesta k štruktúre, aktívne moduly, výsledok `validate.sh`.
+
+## 3. Graphify (nie Graphiti)
+
+Projekt používa lokálny **Graphify** (mapa kódu). V zadaní sa občas spomína „Graphiti“ — myslí sa tým táto integrácia. Podrobnosti: [GRAPHIFY.md](docs/ai-control-system/GRAPHIFY.md).
+
+## 4. Overiteľnosť
+
+| Kontrola | Mechanizmus |
+| --- | --- |
+| Pravidlá načítané | Cursor `alwaysApply` + tento `AGENTS.md` |
+| Štruktúra programu | `apps/marketing/plan-profesional-2.structure.md` |
+| Moduly | `docs/ai-control-system/MODULE_REGISTRY.md` |
+| Technická konzistencia | `tools/ai-control/validate.sh` + `go test` v `tools/ai-control/` |
+
+## 5. Čo sa nesmie (obsah programu)
+
+Bez **výslovného pokynu** používateľa:
+
+- meniť hlavné sekcie / kapitoly v centrálnom dokumente štruktúry,
+- používať `plan-profesional.html` ako zdroj textu pre plán v2 (obsah `plan-profesional-2.html` vzniká od nuly),
+- spúšťať deaktivované moduly (STYLE, QUALITY, APPROVAL),
+- vymýšľať vedecké zdroje alebo citácie.
+
+Plný zoznam: [CONTENT_RULES.md](docs/ai-control-system/CONTENT_RULES.md).

@@ -40,7 +40,8 @@ type PlanBlock struct {
 	Items   []string         `json:"items,omitempty"`
 	Columns []string         `json:"columns,omitempty"`
 	Rows    [][]string       `json:"rows,omitempty"`
-	Parts   []PlanInlinePart `json:"parts,omitempty"`
+	Parts     []PlanInlinePart `json:"parts,omitempty"`
+	Highlight bool             `json:"highlight,omitempty"`
 }
 
 // PlanInlinePart is a text run or app chip inside a paragraph.
@@ -171,6 +172,16 @@ func planChapterGroup(sectionID, section string) int {
 		return 5
 	case "protokoly":
 		return 6
+	case "uvod-filozofia", "system-preverovania-vykonnosti-sportovca", "zaklady-pripravy":
+		return 1
+	case "periodizacia", "personalizovany-plan":
+		return 3
+	case "silova-priprava", "dynamika-vybuchnost", "kondicna-priprava":
+		return 4
+	case "mobilita-prevencia", "rozcvička-priprava", "regeneracia-unava", "sportova-vyziva", "psychicka-priprava":
+		return 5
+	case "progres-vyhodnotenie", "sutazny-rezim", "zaverecne-testovanie":
+		return 6
 	default:
 		if strings.Contains(section, "plan-table") || strings.Contains(section, "plan-wrap") {
 			return 6
@@ -231,12 +242,17 @@ func collectBlocks(n *html.Node) []PlanBlock {
 	}
 	switch n.Data {
 	case "h1", "h2", "h3", "h4":
-		return []PlanBlock{{Type: "heading", Level: headingLevel(n.Data), Text: textContent(n)}}
+		block := PlanBlock{Type: "heading", Level: headingLevel(n.Data), Text: textContent(n)}
+		if hasClass(n, "ai-change") {
+			block.Highlight = true
+		}
+		return []PlanBlock{block}
 	case "p":
 		if hasClass(n, "plan-sheet-cont") {
 			return []PlanBlock{{Type: "continuation", Text: textContent(n)}}
 		}
-		return []PlanBlock{paragraphBlock(n)}
+		block := paragraphBlock(n, hasClass(n, "ai-change"))
+		return []PlanBlock{block}
 	case "table":
 		return []PlanBlock{tableBlock(n)}
 	case "article":
@@ -282,15 +298,19 @@ func collectBlocks(n *html.Node) []PlanBlock {
 	}
 }
 
-func paragraphBlock(n *html.Node) PlanBlock {
-	parts := inlineParts(n)
-	if len(parts) == 1 && parts[0].Type == "text" {
+func paragraphBlock(n *html.Node, wholeParagraphChange bool) PlanBlock {
+	parts := inlineParts(n, wholeParagraphChange)
+	block := PlanBlock{Type: "paragraph", Parts: parts}
+	if wholeParagraphChange {
+		block.Highlight = true
+	}
+	if len(parts) == 1 && parts[0].Type == "text" && !wholeParagraphChange {
 		return PlanBlock{Type: "paragraph", Text: parts[0].Text}
 	}
-	return PlanBlock{Type: "paragraph", Parts: parts}
+	return block
 }
 
-func inlineParts(n *html.Node) []PlanInlinePart {
+func inlineParts(n *html.Node, wholeParagraphChange bool) []PlanInlinePart {
 	var parts []PlanInlinePart
 	var walk func(*html.Node)
 	walk = func(node *html.Node) {
@@ -298,11 +318,19 @@ func inlineParts(n *html.Node) []PlanInlinePart {
 		case html.TextNode:
 			t := strings.TrimSpace(node.Data)
 			if t != "" {
-				parts = append(parts, PlanInlinePart{Type: "text", Text: t})
+				typ := "text"
+				if wholeParagraphChange {
+					typ = "change"
+				}
+				parts = append(parts, PlanInlinePart{Type: typ, Text: t})
 			}
 		case html.ElementNode:
 			if node.Data == "span" && hasClass(node, "app-chip") {
 				parts = append(parts, PlanInlinePart{Type: "chip", Text: textContent(node)})
+				return
+			}
+			if node.Data == "span" && hasClass(node, "ai-change") {
+				parts = append(parts, PlanInlinePart{Type: "change", Text: textContent(node)})
 				return
 			}
 			for c := node.FirstChild; c != nil; c = c.NextSibling {

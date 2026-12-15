@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fitness.petrixon.com/schemas/training-plan-builder-session.json",
+  "title": "TrainingPlanBuilderSession",
+  "description": "Perzistentný stav adaptívnej tvorby plánu (Cursor agent alebo budúca app). Autoritatívna štruktúra programu zostáva v structure.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "created_at", "updated_at", "phase", "request_profile", "readiness"],
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "created_at": { "type": "string", "format": "date-time" },
+    "updated_at": { "type": "string", "format": "date-time" },
+    "phase": {
+      "type": "string",
+      "enum": ["analysis", "questioning", "readiness", "generation", "adaptation", "paused", "completed"]
+    },
+    "original_request": { "type": "string" },
+    "request_profile": { "$ref": "#/$defs/requestProfile" },
+    "question_log": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/questionEntry" }
+    },
+    "facts": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/fact" }
+    },
+    "readiness": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/readinessSlice" }
+    },
+    "open_questions": { "type": "array", "items": { "type": "string" } },
+    "generated_artifacts": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/artifact" }
+    },
+    "training_modules": { "$ref": "#/$defs/trainingModules" },
+    "calendar_draft": { "$ref": "#/$defs/calendarDraft" },
+    "content_changelog_refs": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Odkazy na záznamy v CONTENT_CHANGELOG.md"
+    },
+    "adhoc_directives": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/adhocDirective" },
+      "description": "Voľné pokyny používateľa mimo fronty otázok (BUILDER_PRODUCT_DECISIONS §3)"
+    }
+  },
+  "$defs": {
+    "requestProfile": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "plan_type": { "type": "string" },
+        "primary_goal": { "type": "string" },
+        "audience": { "type": "string" },
+        "duration": { "type": "string" },
+        "capabilities": { "type": "array", "items": { "type": "string" } },
+        "constraints": { "type": "array", "items": { "type": "string" } },
+        "required_modules": { "type": "array", "items": { "type": "string" } },
+        "relevant_chapters": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "id z docs/training-program/structure.md"
+        }
+      }
+    },
+    "questionEntry": {
+      "type": "object",
+      "required": ["id", "area", "prompt", "asked_at"],
+      "properties": {
+        "id": { "type": "string" },
+        "area": {
+          "type": "string",
+          "enum": ["A", "B", "C", "D", "E", "F", "G", "H", "I"]
+        },
+        "purpose": { "type": "string" },
+        "prompt": { "type": "string" },
+        "asked_at": { "type": "string", "format": "date-time" },
+        "answer": { "type": "string" },
+        "answer_quality": {
+          "type": "string",
+          "enum": ["confirmed", "estimate", "unknown", "skipped"]
+        }
+      }
+    },
+    "fact": {
+      "type": "object",
+      "required": ["key", "value", "quality"],
+      "properties": {
+        "key": { "type": "string" },
+        "value": {},
+        "quality": {
+          "type": "string",
+          "enum": ["confirmed", "incomplete", "estimate", "unknown", "conflict", "needs_expert"]
+        },
+        "source_question_id": { "type": "string" },
+        "maps_to_chapter": { "type": "string" }
+      }
+    },
+    "readinessSlice": {
+      "type": "object",
+      "required": ["slice_id", "label", "status"],
+      "properties": {
+        "slice_id": { "type": "string" },
+        "label": { "type": "string" },
+        "status": {
+          "type": "string",
+          "enum": ["ready", "partial", "blocked", "needs_verification"]
+        },
+        "missing_facts": { "type": "array", "items": { "type": "string" } },
+        "chapter_ids": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "artifact": {
+      "type": "object",
+      "required": ["type", "chapter_id", "status"],
+      "properties": {
+        "type": { "type": "string" },
+        "chapter_id": { "type": "string" },
+        "subchapter": { "type": "string" },
+        "target_file": { "type": "string" },
+        "status": { "type": "string", "enum": ["draft", "written", "blocked"] }
+      }
+    },
+    "trainingModules": {
+      "type": "object",
+      "properties": {
+        "strength": { "type": "object" },
+        "emom": { "type": "object" },
+        "speed_fit": { "type": "object" },
+        "cardio": { "type": "object" },
+        "gold": { "type": "object" },
+        "silver": { "type": "object" },
+        "bronze": { "type": "object" }
+      },
+      "description": "Plánované parametre modulov — oddelené od referenčných a dosiahnutých hodnôt"
+    },
+    "calendarDraft": {
+      "type": "object",
+      "properties": {
+        "training_days_per_week": { "type": "integer" },
+        "preferred_weekdays": { "type": "array", "items": { "type": "integer" } },
+        "slots": { "type": "array", "items": { "type": "object" } }
+      }
+    },
+    "adhocDirective": {
+      "type": "object",
+      "required": ["at", "text"],
+      "properties": {
+        "at": { "type": "string", "format": "date-time" },
+        "text": { "type": "string" },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "mapped", "written", "deferred"]
+        },
+        "workflow_notes": { "type": "string" }
+      }
+    }
+  }
+}

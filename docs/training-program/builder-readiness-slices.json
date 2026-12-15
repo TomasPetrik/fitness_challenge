@@ -1,0 +1,15 @@
+{
+  "description": "Predvolené rezy READINESS ENGINE (D); chapter_ids z structure.md",
+  "slices": [
+    { "slice_id": "profile", "label": "Vstupný profil", "chapter_ids": ["personalizovany-plan"] },
+    { "slice_id": "goals", "label": "Hlavné a vedľajšie ciele", "chapter_ids": ["uvod-filozofia", "psychicka-priprava"] },
+    { "slice_id": "performance_diag", "label": "Výkonnostná diagnostika", "chapter_ids": ["system-preverovania-vykonnosti-sportovca", "zaverecne-testovanie"] },
+    { "slice_id": "time", "label": "Časové možnosti", "chapter_ids": ["periodizacia", "personalizovany-plan"] },
+    { "slice_id": "periodization", "label": "Periodizácia", "chapter_ids": ["periodizacia"] },
+    { "slice_id": "modules", "label": "Tréningové moduly (F)", "chapter_ids": ["silova-priprava", "dynamika-vybuchnost", "kondicna-priprava"] },
+    { "slice_id": "calendar", "label": "Tréningový kalendár", "chapter_ids": ["personalizovany-plan"] },
+    { "slice_id": "regeneration", "label": "Regenerácia", "chapter_ids": ["regeneracia-unava"] },
+    { "slice_id": "progress", "label": "Kritériá progresu", "chapter_ids": ["progres-vyhodnotenie"] },
+    { "slice_id": "final_testing", "label": "Záverečné testovanie", "chapter_ids": ["zaverecne-testovanie"] }
+  ]
+}
