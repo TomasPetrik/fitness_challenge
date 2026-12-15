@@ -2,7 +2,7 @@
 
 ## Hierarchia pri zaradení obsahu
 
-1. `docs/training-program/structure.md` — `id`, hierarchia, účel, hranice, pravidlá zaraďovania  
+1. `docs/training-program/structure.md` — `id`, hierarchia (kapitola / podkapitola / podpodkapitola), účel, hranice, pravidlá zaraďovania  
 2. `CONTENT_ARCHITECTURE.md` — postup zaraďovania, nie druhá štruktúra  
 3. `plan-profesional-2.structure.md` — odvodený HTML index  
 4. Tento súbor a workflow — ako zapisovať  
@@ -18,6 +18,13 @@
 | `docs/ai-control-system/CONTENT_CHANGELOG.md` | Evidencia každej AI zmeny obsahu |
 
 Produktové poznámky `docs/01`–`08` nie sú automaticky súčasťou tohto workflow, pokiaľ používateľ výslovne nepožiada o iný rozsah.
+
+## Nadpisy v `plan-profesional-2.html`
+
+- **Kapitola:** `section[id]` + `h2` (text môže byť v `div.section-title-row` s príslušenstvom, napr. žltá značka).
+- **Podkapitola:** `h3[id="…-NN"]` s číslom `X.Y` v texte nadpisu.
+- **Podpodkapitola:** ďalší `h3[id]` s číslom `X.Y.Z` (v HTML zostáva `h3`, nie `h4`), zaradený pod skupinovú podkapitolu `X.Y` v obsahu aj v úvode (TOC). Príklad: 3.2 Technika cvikov (`referencne-cviky-08`) a 3.2.1–3.2.6 (`referencne-cviky-01` až `06`).
+- Stav prázdnej časti v úvode: červená / zelená podľa obsahu pod príslušným nadpisom, vrátane vnorenej úrovne.
 
 ## Zelené zvýraznenie (CHANGE CONTROL)
 

@@ -71,7 +71,7 @@ Metadáta: `structure.md`, kapitola 2, `system-preverovania-vykonnosti-sportovca
 
 # KAPITOLA 3 – REFERENČNÉ CVIKY (`referencne-cviky`)
 
-Metadáta: `structure.md`, kapitola 3, `referencne-cviky-01` až `10`.
+Metadáta: `structure.md`, kapitola 3: `referencne-cviky-07` (3.1), `referencne-cviky-08` (3.2), `referencne-cviky-01`–`06` (3.2.1–3.2.6), `referencne-cviky-09` (3.3), `referencne-cviky-10` (3.4). Kapitola 2: podkapitoly `system-preverovania-vykonnosti-sportovca-01` až `-10`.
 
 # KAPITOLA 4 – VSTUPNÁ DIAGNOSTIKA (`vstupna-diagnostika`)
 

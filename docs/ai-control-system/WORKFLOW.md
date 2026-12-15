@@ -42,7 +42,19 @@ Po mape: plán, konflikty, otázky. Významný konflikt → čakať na odpoveď 
 
 ## 4 — STRUCTURE CONTROL
 
-Načíta `docs/training-program/structure.md`: 18 kapitol, poradie, stabilné `id`, povolené podkapitoly, hierarchia, odkazy, duplicity a súlad s HTML. Nesúlad mapy a štruktúry → FAIL. Odvodený index HTML sa štruktúre prispôsobí, neautorizuje ju.
+Načíta `docs/training-program/structure.md`: 18 kapitol, poradie, stabilné `id`, hierarchia, odkazy, duplicity a súlad s HTML.
+
+**Hierarchia v HTML pláne**
+
+| Úroveň | HTML | Číslovanie | `id` v `structure.md` |
+| --- | --- | --- | --- |
+| Kapitola | `h2` v `<section id="…">` | 1–18 | id kapitoly |
+| Podkapitola | `h3` | napr. 2.1, 3.2 | `kapitola-NN` |
+| Podpodkapitola | `h3` (vnorená pod 3.2) | napr. 3.2.1 | ten istý `h3` + `id`; v `structure.md` ako `####` |
+
+Skupinová podkapitola (napr. **3.2 Technika cvikov**) má vlastné `id` (`referencne-cviky-08`). Nasledujúce nadpisy `3.2.1`–`3.2.6` sú tretia úroveň a v obsahu plánu sa zobrazujú vnorené pod 3.2. Každé `id` z metadát musí byť v HTML na príslušnom `h3`. Nadpis bez `id` sa v obsahu nekotví.
+
+Nesúlad mapy a štruktúry → FAIL. Odvodený index HTML sa štruktúre prispôsobí, neautorizuje ju.
 
 ## 5 — CONTEXT CONTROL
 

@@ -33,7 +33,7 @@ Poradie `<section>` v HTML musí byť toto. `id` sedí s `href` v obsahu a s kap
 | 17 | `sutazny-rezim` | `section` |
 | 18 | `zaverecne-testovanie` | `section` |
 
-Podkapitoly sú `h3` s `id` z `structure.md` (`uvod-filozofia-01` a ďalej).
+Podkapitoly sú `h3` s `id` z `structure.md` (`uvod-filozofia-01` a ďalej). Tretia úroveň (napr. `3.2.1`–`3.2.6`) je tiež `h3` s `id`; v navigácii obsahu je vnorená pod podkapitolou `3.2` (`referencne-cviky-08`). Poradie `h3` v sekcii musí zodpovedať číslovaniu v nadpise.
 
 ### Pravidlá HTML
 

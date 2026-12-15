@@ -18,6 +18,14 @@ Formát záznamu:
 
 ## Záznamy
 
+## 2026-12-15 21:45 — `referencne-cviky` — structure + TOC
+
+- **Miesto:** `structure.md` kapitoly 2–3, `plan-profesional-2.html` (TOC skript, `referencne-cviky-08`), WORKFLOW, CONTENT_RULES, STRUCTURE
+- **Popis:** Štruktúra kapitol 2 a 3 podľa HTML (2.1–2.10, 3.1–3.4 a 3.2.1–3.2.6). Obsah plánu podporuje tretiu úroveň nadpisov; 3.2 Technika cvikov má `id` a v úvode je vnorená pod 3.2.1–3.2.6.
+- **Príkaz:** Podpora tretej úrovne nadpisov, oprava 3.2 v úvode, aktualizácia structure.md a workflow.
+- **Moduly:** MASTER PASS, CONTENT MAPPING MULTIPLE, PLANNING CLEAR, STRUCTURE PASS, CONTEXT PASS, CHANGE PASS
+- **ai-change:** nie
+
 ## 2026-12-15 20:50 — `uvod-filozofia-01` — edit
 
 - **Miesto:** 1.1 a blok Odborné a praktické základy v 1.7

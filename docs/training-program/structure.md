@@ -124,206 +124,226 @@ Zachovaný kotva, nie samostatná kapitola: `personalizovany-plan` je `article` 
 
 ---
 
-## 2. Fitness Challenge – filozofia a systém testovania
+## 2. Fitness Challenge – športová disciplína
 
 - **id:** `system-preverovania-vykonnosti-sportovca`
-- **Účel:** Vysvetliť disciplínu ako jeden test komplexnej zdatnosti: stanovištia, fázy, tréningový a súťažný režim, zdroj pravidiel.
-- **Očakávaný obsah:** Čo je okruh, prečo je to jeden výsledok, poradie, aktívna a regeneračná fáza, rast času 1:00 / 1:00 až 2:00 / 2:00, rozdiel tréningu a súťaže, odkaz na IFBB.
-- **Hranice:** Technika jedného cviku je kapitola 3. Vstupný profil človeka je kapitola 4. Týždenný kalendár simulácie je 15.11. Súťažný týždeň je kapitola 17.
-- **Pravidlá zaraďovania:** Text o tom, ako je disciplína postavená a ako sa v nej meria výkon. Text, ktorý učí prevedenie jedného cviku, ide do kapitoly 3, aj keď obsahuje slovo Fitness Challenge.
+- **Účel:** Predstaviť Fitness Challenge Gold a SpeedFIT ako dve disciplíny, ich rozdiel a prepojenie s testovaním v príprave.
+- **Očakávaný obsah:** Desať podkapitol podľa HTML: predstavenie, Gold, SpeedFIT, nástroj preverovania (tabuľka dôrazu), referenčné cviky (odkaz na 3), štruktúra testu, fázy, tréningový režim 1:00–2:00, rozdiel tréning/súťaž (poradie), IFBB pravidlá.
+- **Hranice:** Technika cvikov je kapitola 3. Týždenná simulácia je 15.11. Súťažný týždeň je 17.
+- **Pravidlá zaraďovania:** Text o disciplíne a formáte testu. Prevedenie jedného cviku ide do kapitoly 3.
 - **Súvisiace:** 3, 4.3, 15.11, 17, 18
 - **Stav:** EXISTING
 
-### 2.1 Predstavenie disciplíny Fitness Challenge
+### 2.1 Predstavenie športovej disciplíny Fitness Challenge
 
 - **id:** `system-preverovania-vykonnosti-sportovca-01`
-- **Účel:** Pomenovať disciplínu a uviesť zdroj pravidiel.
-- **Očakávaný obsah:** Fitness Challenge ako Gold a SpeedFIT. Gold: šesť stanovíšť, 2 minúty, prerušenie je dovolené. SpeedFIT: tri stanovištia, desať opakovaní, rozhoduje čas. Tabuľka dôrazu a približnej dĺžky. Citácia IFBB.
-- **Hranice:** Bodovanie remízy je 2.2. Štandard opakovania je kapitola 3 a 2.8. Tréningové poradie nie je súťažné poradie (2.7).
-- **Pravidlá zaraďovania:** Text, ktorý disciplínu predstavuje ako celok alebo uvádza oficiálny zdroj. Detail jedného stanovišťa ide do kapitoly 3.
-- **Súvisiace:** 2.8, 3.1
+- **Účel:** Pomenovať Fitness Challenge, Gold a SpeedFIT a odkázať na detail v 2.2 a 2.3.
+- **Očakávaný obsah:** Dve disciplíny, rozdiel v hodnotení (opakovania vs čas), doplnenie štyroch pilierov.
+- **Hranice:** Tabuľka je v 2.4. Technika je kapitola 3.
+- **Pravidlá zaraďovania:** Úvodná kapitola o disciplíne ako celku.
+- **Súvisiace:** 2.2, 2.3, 2.4, 1.3
 - **Stav:** EXISTING
 
-### 2.2 Fitness Challenge ako nástroj preverovania komplexnej zdatnosti
+### 2.2 Fitness Challenge Gold – silovo-vytrvalostná disciplína
 
 - **id:** `system-preverovania-vykonnosti-sportovca-02`
-- **Účel:** Ukázat, že šesť cvikov je jeden test a že rozhoduje súčet.
-- **Očakávaný obsah:** Jeden test, nie šesť súťaží. Súčet opakovaní. Pravidlo remízy podľa úrovne.
-- **Hranice:** Prevedenie cviku je kapitola 3. Ako sa z výsledku skladá tréningový plán, je kapitola 4 a 15.
-- **Pravidlá zaraďovania:** Význam „čo sa na okruhu vlastne meria ako celok“. Technická veta o platnom opakovaní ide k cviku.
-- **Súvisiace:** 1.2, 4.9, 18.4
+- **Účel:** Popísať formát Gold: šesť stanovíšť, 2 minúty, poradie, dôraz na silovú vytrvalosť.
+- **Očakávaný obsah:** Šesť stanovišť, pevné poradie v súťaži, prerušenie, oddych, technické požiadavky s odkazom na IFBB a kapitolu 3.
+- **Hranice:** Konkrétne cviky sú 3.2.1–3.2.6. Časy fáz sú 2.7.
+- **Pravidlá zaraďovania:** Charakter Gold ako disciplíny.
+- **Súvisiace:** 2.6, 2.7, 2.9, 3.2
 - **Stav:** EXISTING
 
-### 2.3 Charakteristika referenčných disciplín
+### 2.3 SpeedFIT – rýchlostná disciplína
 
 - **id:** `system-preverovania-vykonnosti-sportovca-03`
-- **Účel:** Povedať, že referenčných disciplín je šesť a že sa počítajú len platné opakovania.
-- **Očakávaný obsah:** Zoznam úloh stanovišť a odkaz na kapitolu 3. Nie zopakovaný technický popis.
-- **Hranice:** Plný popis cviku je 3.1–3.6. Varianty v tréningu sú 3.10.
-- **Pravidlá zaraďovania:** Text, ktorý charakterizuje sadu disciplín ako sadu. Ak text popisuje štart, priebeh a koniec jedného cviku, patrí do kapitoly 3.
-- **Súvisiace:** 3.1, 3.2, 3.3, 3.4, 3.5, 3.6
-- **Stav:** PARTIAL
+- **Účel:** Popísať SpeedFIT: tri stanovištia, desať opakovaní, rozhoduje čas.
+- **Očakávaný obsah:** Devil Press, Pull-Ups, Lunges; dôraz na rýchlosť a dynamiku.
+- **Hranice:** Tréningový modul Speed Fit v kapitole 8 môže mať iné počty pokusov.
+- **Pravidlá zaraďovania:** Súťažný popis SpeedFIT, nie tréningový modul.
+- **Súvisiace:** 2.1, 8.6, 8.7
+- **Stav:** EXISTING
 
-### 2.4 Štruktúra testovania a poradie disciplín
+### 2.4 Fitness Challenge ako nástroj preverovania komplexnej zdatnosti
 
 - **id:** `system-preverovania-vykonnosti-sportovca-04`
-- **Účel:** Určiť oficiálne poradie stanovišť a to, že pretekár ide od 1 ďalej v číselnom poradí.
-- **Očakávaný obsah:** Súťažné poradie. Tréningové poradie sa tu necituje znova, je v 2.7.
-- **Hranice:** Tréningová zostava (angličáky druhé) je 2.7 a 3.10. Časy fáz sú 2.5 a 2.6.
-- **Pravidlá zaraďovania:** Text o poradí a prechodoch medzi stanovišťami v súťažnom teste. Iné poradie použité len v príprave ide do 2.7.
-- **Súvisiace:** 2.7, 3.10, 17.4
-- **Stav:** PARTIAL
+- **Účel:** Prepojiť Gold a SpeedFIT so štyrmi piliermi a remízovým pravidlom Gold.
+- **Očakávaný obsah:** Súčet opakovaní, remíza (Burpees & Devil Press / snatches / swings), porovnávacia tabuľka Gold vs SpeedFIT so zdrojom IFBB.
+- **Hranice:** Odborné hodnotenie v tabuľke nie je laboratórne meranie.
+- **Pravidlá zaraďovania:** Text o tom, čo disciplíny spoločne meria.
+- **Súvisiace:** 1.3, 1.5, 2.2, 2.3
+- **Stav:** EXISTING
 
-### 2.5 Aktívna fáza a regeneračná fáza
+### 2.5 Charakteristika referenčných cvikov
 
 - **id:** `system-preverovania-vykonnosti-sportovca-05`
-- **Účel:** Oddeliť čas práce a čas na presun a prípravu.
-- **Očakávaný obsah:** 2 minúty práce, prerušenie je dovolené, 2 minúty regenerácie. Šesť stanovišť trvá približne 22 minút: 12 minút cvičenia a 10 minút prestávok. Po poslednom cviku sa ďalšia prestávka nepočíta.
-- **Hranice:** Predlžovanie fáz v príprave je 2.6. Regenerácia medzi disciplínami ako únavová téma je 12.6 a 17.6, s odkazom sem.
-- **Pravidlá zaraďovania:** Text, ktorý definuje dve fázy súťažného formátu. Text o tom, ako sa fázy v príprave skracujú alebo predlžujú, ide do 2.6.
-- **Súvisiace:** 2.6, 12.6, 17.6
+- **Účel:** Odkázať na šesť cvikov Gold bez opakovania techniky.
+- **Očakávaný obsah:** Krátky úvod a odkaz na kapitolu 3.
+- **Hranice:** Technika je 3.2 a 3.2.1–3.2.6.
+- **Pravidlá zaraďovania:** Most medzi disciplínou a kapitolou cvikov.
+- **Súvisiace:** 3.1, 3.2
 - **Stav:** EXISTING
 
-### 2.6 Tréningový testovací režim 1:00 / 1:00 až 2:00 / 2:00
+### 2.6 Štruktúra testovania a poradie stanovíšť
 
 - **id:** `system-preverovania-vykonnosti-sportovca-06`
-- **Účel:** Popísať, ako sa v príprave obe fázy predlžujú spolu a ako často sa test v tréningu opakuje.
-- **Očakávaný obsah:** Rovnako dlhá práca a oddych od 1:00 / 1:00 po 2:00 / 2:00. Frekvencia raz za týždeň alebo dvakrát do mesiaca. Trvanie 11 a 22 minút tak, ako je v pôvodnom texte. Plán nepredpisuje počet opakovaní.
-- **Hranice:** Súťažné 2:00 / 2:00 a počítanie 22 minút sú v 2.5. Týždenné kroky simulácie sú 15.11. Záverečný test, ktorý ten istý režim použije na konci, je kapitola 18 a sem sa neodpisuje druhý raz.
-- **Pravidlá zaraďovania:** Text o tréningovom čase testu, jeho frekvencii a o tom, že cvičenec si počty zapisuje. Text o súťažnom dni a rozhodcovi ide do 2.7 alebo 17.
-- **Súvisiace:** 2.5, 15.3, 15.11, 18.1
+- **Účel:** Vysvetliť priebeh súťažného okruhu a odkázať na súťažné poradie v 2.9.
+- **Očakávaný obsah:** Postup stanovišťami podľa signálu. Súťažné poradie v 2.9, tréningové môže byť iné.
+- **Hranice:** Tréningové poradie a počet cvikov je 2.9 a 3.4.
+- **Pravidlá zaraďovania:** Organizácia testu, nie technika cviku.
+- **Súvisiace:** 2.9, 3.4, 17.4
 - **Stav:** EXISTING
 
-### 2.7 Rozdiel medzi tréningovým a súťažným režimom
+### 2.7 Aktívna fáza a oddychová fáza
 
 - **id:** `system-preverovania-vykonnosti-sportovca-07`
-- **Účel:** Oddeliť pevné súťažné pravidlá od toho, čo sa v príprave mení.
-- **Očakávaný obsah:** Súťažné poradie šiestich cvikov Gold, 2 minúty práce a 2 minúty regenerácie, kontrola podľa IFBB. V tréningu sa môže meniť čas, poradie aj počet cvikov. Časové rozloženie testov je v 15.11.
-- **Hranice:** Technika ostáva kapitola 3. Charakter súťažného týždňa je kapitola 17. Hodnoty času po týždňoch sú 15.11.
-- **Pravidlá zaraďovania:** Text, ktorý porovnáva tréning a súťaž. Samotný súťažný mikrocyklus pred štartom ide do kapitoly 17.
-- **Súvisiace:** 2.4, 3.10, 15.11, 17.1
+- **Účel:** Definovať 2 + 2 minúty a približne 22 minút celkom.
+- **Očakávaný obsah:** Aktívna a oddychová fáza, 12 + 10 minút, bez oddychu po poslednom cviku.
+- **Hranice:** Tréningové skracovanie a predlžovanie je 2.8.
+- **Pravidlá zaraďovania:** Súťažný časový formát.
+- **Súvisiace:** 2.8, 12.6, 17.6
 - **Stav:** EXISTING
 
-### 2.8 Pravidlá a oficiálne technické štandardy IFBB
+### 2.8 Tréningový testovací režim 1:00 / 1:00 až 2:00 / 2:00
 
 - **id:** `system-preverovania-vykonnosti-sportovca-08`
-- **Účel:** Držať odkaz na oficiálne pravidlá a hranicu, čo je štandard a čo je výklad plánu.
-- **Očakávaný obsah:** Oficiálne predpisy IFBB so zdrojom Gold a SpeedFIT. Technika je v kapitole 3. Video katalóg je žltá značka ako v aplikácii, bez URL v pláne. Spor v texte o špičkách na hrazdu sa nerozhoduje.
-- **Hranice:** Nepísať sem druhú kópiu techniky. Nepísať sem váhy EMOM ani Speed Fit.
-- **Pravidlá zaraďovania:** Nový odkaz na oficiálne pravidlá, zmena štandardu, spor v znení pravidiel. Tréningová dávka, ktorá pravidlá necituje, sem nepatrí.
-- **Súvisiace:** 2.1, 3.9, 17.4
-- **Stav:** PARTIAL
+- **Účel:** Popísať progresiu času v príprave a frekvenciu testov.
+- **Očakávaný obsah:** 1:00 / 1:00 až 2:00 / 2:00, ~11 a ~22 minút, frekvencia testu, plán v 15.11.
+- **Hranice:** Súťažný 2:00 / 2:00 je 2.7.
+- **Pravidlá zaraďovania:** Tréningový čas testu, nie súťažný deň.
+- **Súvisiace:** 2.7, 15.11, 18.1
+- **Stav:** EXISTING
+
+### 2.9 Rozdiel medzi tréningovým a súťažným režimom
+
+- **id:** `system-preverovania-vykonnosti-sportovca-09`
+- **Účel:** Súťažné poradie a pravidlá vs príprava (3–6 cvikov, druhá pozícia výpad alebo drep s príťahom).
+- **Očakávaný obsah:** Oficiálne poradie šiestich cvikov, 2:00 / 2:00, tréningová variabilita, odkaz 15.11.
+- **Hranice:** Technika je kapitola 3. IFBB súhrn je 2.10.
+- **Pravidlá zaraďovania:** Porovnanie prípravy a súťaže.
+- **Súvisiace:** 2.6, 3.4, 15.11, 17.1
+- **Stav:** EXISTING
+
+### 2.10 Pravidlá a oficiálne technické štandardy IFBB
+
+- **id:** `system-preverovania-vykonnosti-sportovca-10`
+- **Účel:** Odkaz na oficiálne predpisy IFBB a video katalóg.
+- **Očakávaný obsah:** Zdroj Gold a SpeedFIT PDF. Odkaz na kapitolu 3 a žltá značka video katalóg.
+- **Hranice:** Detail techniky je 3.2 a 3.3.
+- **Pravidlá zaraďovania:** Právny a technický rámec, nie dávka v tréningu.
+- **Súvisiace:** 2.1, 3.3, 17.4
+- **Stav:** EXISTING
 
 ---
 
 ## 3. Referenčné cviky a technika ich prevedenia
 
 - **id:** `referencne-cviky`
-- **Účel:** Mať jedno miesto pre prevedenie šiestich referenčných cvikov Gold.
-- **Očakávaný obsah:** Štart, priebeh, koniec, váhy, čo robí opakovanie neplatným. Súhrn svalov, chyby, štandardy a tréningové varianty ako samostatné podkapitoly, keď budú mať vlastný text.
-- **Hranice:** Ako sa cvik dávkuje v sile, EMOM alebo Speed Fit, je kapitola toho modulu. Vstupný test výkonu je 4.3. Súťažné poradie je 2.4.
-- **Pravidlá zaraďovania:** Text, ktorého význam je „ako vyzerá platné opakovanie tohto cviku“. Počty sérií, minút EMOM alebo pokusov Speed Fit idú do kapitol 6, 7 alebo 8.
-- **Súvisiace:** 2.3, 2.8, 4.3, 6, 7, 8
+- **Účel:** Jedno miesto pre svalový prehľad, techniku šiestich cvikov, IFBB štandardy a tréningové poradie.
+- **Očakávaný obsah:** Úvod, 3.1 tabuľka svalov, 3.2 Technika cvikov s podúrovňou 3.2.1–3.2.6, 3.3 oficiálne štandardy, 3.4 poradie v príprave. Video katalóg pri nadpise kapitoly.
+- **Hranice:** Dávkovanie v moduloch je 6–9. Súťažné poradie je 2.9.
+- **Pravidlá zaraďovania:** Text o platnom opakovaní a technike. Počty v EMOM alebo Speed Fit idú do príslušných kapitol.
+- **Súvisiace:** 2.5, 2.10, 4.3, 6, 7, 8
 - **Stav:** PARTIAL
 
-### 3.1 Pull-Ups – zhyby na hrazde
-
-- **id:** `referencne-cviky-01`
-- **Účel:** Podržať oficiálne prevedenie prísnych zhybov nadhmatom.
-- **Očakávaný obsah:** Úchop, brada nad hrazdu, vystreté lakťe, pauza 1 sekunda, zákaz švihu.
-- **Hranice:** Záťažové zhyby v module SILA sú 6.4. EMOM počty sú 7.5. Sem nepatrí progres váhy.
-- **Pravidlá zaraďovania:** Význam je štandard zhybu na stanovišti. Ak text hovorí, koľko kilogramov a sérií ide v silovom tréningu, patrí do kapitoly 6.
-- **Súvisiace:** 2.8, 6.4, 7.5
-- **Stav:** EXISTING
-
-### 3.2 Kettlebell Squat & Pull – drep s kettlebellom a príťahom
-
-- **id:** `referencne-cviky-02`
-- **Účel:** Podržať prevedenie a váhu kettlebellu na tomto stanovišti.
-- **Očakávaný obsah:** 32 kg muži, 24 kg ženy, dno na zem, príťah k hrudníku, návrat do stoja.
-- **Hranice:** Mŕtvy ťah a drep v module SILA sú iný cvik (6.6). EMOM „drep s príťahom na bradu“ je dávkovanie v 7.5, nie druhý technický popis.
-- **Pravidlá zaraďovania:** Oficiálny cvik stanovišťa. Silový drep alebo mŕtvy ťah ako doplnok modulu SILA ide do 6.6.
-- **Súvisiace:** 6.6, 7.5
-- **Stav:** EXISTING
-
-### 3.3 Dips – kľuky na bradlách
-
-- **id:** `referencne-cviky-03`
-- **Účel:** Podržať prevedenie dipov s nohami vpredu.
-- **Očakávaný obsah:** Vystreté lakťe, 90°, pauza hore, zákaz švihu.
-- **Hranice:** Záťažové dipy v sile sú 6.4. EMOM počty sú 7.5.
-- **Pravidlá zaraďovania:** Štandard dipu na stanovišti. Dávka a pridaná váha v tréningu idú do kapitoly 6 alebo 7 podľa toho, či ide o maximum, alebo o opakovania v čase.
-- **Súvisiace:** 6.4, 7.5
-- **Stav:** EXISTING
-
-### 3.4 Walking Lunges – chôdza vo výpadoch
-
-- **id:** `referencne-cviky-04`
-- **Účel:** Podržať prevedenie výpadov v chôdzi s činkou na pleciach.
-- **Očakávaný obsah:** 50 kg muži, 30 kg ženy, 90° v oboch kolenách, koleno zadnej nohy na zem, činka ostáva na pleciach celé 2 minúty.
-- **Hranice:** EMOM počty výpadov sú 7.5. Speed Fit počty sú 8.7.
-- **Pravidlá zaraďovania:** Štandard súťažného výpadu. Počet opakovaní v minúte alebo v pokuse ide do modulu, ktorý ho predpisuje.
-- **Súvisiace:** 7.5, 8.7
-- **Stav:** EXISTING
-
-### 3.5 Toes to Bar – zdvihy špičiek k hrazde
-
-- **id:** `referencne-cviky-05`
-- **Účel:** Podržať znenie pravidiel vrátane vnútorného rozporu zdroja.
-- **Očakávaný obsah:** Vis, špičky na hrazdu, drieková a hrudná chrbtica, vystreté lakťe, kotúč 10 kg, a veta zdroja o chodidlách na zemi. Spor sa nerozhoduje.
-- **Hranice:** EMOM „zdvih nôh“ je dávka v 7.5. Sem nepatrí oprava oficiálneho textu.
-- **Pravidlá zaraďovania:** Text o štandarde tohto stanovišťa. Ak by niekto chcel spor „vyhrať“ prepisom, zastaví sa v SOURCE a ostane NEEDS_REVIEW.
-- **Súvisiace:** 2.8, 7.5
-- **Stav:** NEEDS_REVIEW
-
-### 3.6 Devil Press – kombinovaný celotelový cvik s jednoručkami
-
-- **id:** `referencne-cviky-06`
-- **Účel:** Podržať prevedenie angličáka a devil press a zákaz trhu.
-- **Očakávaný obsah:** 15 kg muži, 10 kg ženy, angličák do 90°, príťah a tlak nad hlavu, trh sa neuznáva.
-- **Hranice:** EMOM a Speed Fit počty sú 7.5 a 8.7. Remízové pravidlo, ktoré tento cvik používa, je 2.2.
-- **Pravidlá zaraďovania:** Štandard stanovišťa. Tréningový počet opakovaní ide do modulu.
-- **Súvisiace:** 2.2, 7.5, 8.7
-- **Stav:** EXISTING
-
-### 3.7 Súhrnná analýza zapojených svalových skupín
+### 3.1 Súhrnná analýza zapojených svalových skupín
 
 - **id:** `referencne-cviky-07`
-- **Účel:** Mať jedno miesto pre hlavné a pomocné svalové skupiny šiestich referenčných cvikov.
-- **Očakávaný obsah:** Úvod, tabuľka cvik / hlavné svaly / pomocné a stabilizačné svaly, súhrn. Nie pevné poradie podľa aktivácie a nie druhý technický popis opakovania.
-- **Hranice:** Jednotlivá veta o chybnej polohe ostáva v 3.1–3.6, ak je súčasťou štandardu. Tréning svalovej skupiny mimo referenčných cvikov nie je katalóg programu.
-- **Pravidlá zaraďovania:** Text, ktorého hlavný význam je „ktoré svaly cvik nesie“. Štandard platného opakovania ostáva pri cviku.
-- **Súvisiace:** 1.4, 10.5
+- **Účel:** Tabuľka cvik / hlavné svaly / pomocné svaly a súhrnné zhodnotenie.
+- **Očakávaný obsah:** Úvodné odseky, tabuľka, súhrnné zhodnotenie. Bez externého citátu na zoznam svalov.
+- **Hranice:** Technika jednotlivých cvikov je 3.2.1–3.2.6.
+- **Pravidlá zaraďovania:** Anatomický prehľad, nie štandard opakovania.
+- **Súvisiace:** 1.4, 3.2
 - **Stav:** EXISTING
 
-### 3.8 Technické chyby a bezpečnostné zásady
+### 3.2 Technika cvikov
 
 - **id:** `referencne-cviky-08`
-- **Účel:** Zbierať chyby, ktoré platia naprieč cvikmi, keď taký súhrn vznikne.
-- **Očakávaný obsah:** Súhrn. Zákaz švihu a podmienky neplatného opakovania zatiaľ ostávajú v texte cviku, aby sa oficiálny odsek neroztrhol.
-- **Hranice:** Nepresúvať vety preč z 3.1–3.6, kým sú súčasťou citovaného štandardu. Bolesť a zdravotná stopka sú 1.9 a 10.3.
-- **Pravidlá zaraďovania:** Nový súhrn chýb. Veta, ktorá je podmienkou platnosti jedného cviku, ostáva pri tom cviku.
-- **Súvisiace:** 1.7, 3.9, 10.3
-- **Stav:** NEEDS_CONTENT
-
-### 3.9 Oficiálne štandardy platných a neplatných opakovaní
-
-- **id:** `referencne-cviky-09`
-- **Účel:** Pripomenúť, že platnosť rozhoduje rozhodca podľa pravidiel pri cviku.
-- **Očakávaný obsah:** Odkaz na 3.1–3.6 a 2.8. Bez druhej kópie tých istých viet.
-- **Hranice:** Tréningový zápis, kde počty píše cvičenec, je 2.6 a 16.3.
-- **Pravidlá zaraďovania:** Text o tom, kto a podľa čoho počíta opakovanie v súťaži. Samotné kritérium cviku ostáva pri cviku.
-- **Súvisiace:** 2.1, 2.8, 17.4
+- **Účel:** Skupinová podkapitola pre technický popis šiestich referenčných cvikov a miesto na obrazové sekvencie.
+- **Očakávaný obsah:** Úvod k technike. Podúrovne 3.2.1–3.2.6 s textom a CONTENT_NEEDED pre obrázky.
+- **Hranice:** IFBB súhrn je 3.3. Chyby pri jednom cviku ostávajú v texte toho cviku.
+- **Pravidlá zaraďovania:** Nadpis druhej úrovne (`h3` s `id`). Obsah cviku ide do tretej úrovne.
+- **Súvisiace:** 3.2.1, 3.2.2, 3.2.3, 3.2.4, 3.2.5, 3.2.6
 - **Stav:** PARTIAL
 
-### 3.10 Varianty cvikov a ich využitie pri tréningovej príprave
+#### 3.2.1 Pull-Ups – zhyby na hrazde
+
+- **id:** `referencne-cviky-01`
+- **Účel:** Štandard zhybov nadhmatom na stanovišti.
+- **Očakávaný obsah:** Štart, vykonanie, koniec, zákaz švihu. Sekvencia obrázkov (zatiaľ CONTENT_NEEDED).
+- **Hranice:** Záťažové zhyby v sile sú 6.4.
+- **Pravidlá zaraďovania:** Nadpis tretej úrovne (`h3` s `id`, číslovanie 3.2.x).
+- **Súvisiace:** 2.10, 6.4, 7.5
+- **Stav:** PARTIAL
+
+#### 3.2.2 Kettlebell Squat & Pull – drep s kettlebellom a príťahom
+
+- **id:** `referencne-cviky-02`
+- **Účel:** Prevedenie a váha kettlebellu.
+- **Očakávaný obsah:** 32 / 24 kg, dno na zem, príťah, obrázky (CONTENT_NEEDED).
+- **Hranice:** Silový drep / mŕtvy ťah je 6.6.
+- **Pravidlá zaraďovania:** Referenčný cvik stanovišťa.
+- **Súvisiace:** 6.6, 7.5
+- **Stav:** PARTIAL
+
+#### 3.2.3 Dips – kľuky na bradlách
+
+- **id:** `referencne-cviky-03`
+- **Účel:** Štandard dipov s nohami vpredu.
+- **Očakávaný obsah:** 90°, pauza, zákaz švihu, obrázky (CONTENT_NEEDED).
+- **Hranice:** Záťažové dipy 6.4.
+- **Pravidlá zaraďovania:** Referenčný cvik stanovišťa.
+- **Súvisiace:** 6.4, 7.5
+- **Stav:** PARTIAL
+
+#### 3.2.4 Walking Lunges – chôdza vo výpadoch
+
+- **id:** `referencne-cviky-04`
+- **Účel:** Výpady s činkou na pleciach.
+- **Očakávaný obsah:** 50 / 30 kg, 90°, koleno na zem, obrázky (CONTENT_NEEDED).
+- **Hranice:** EMOM a Speed Fit počty sú 7.5 a 8.7.
+- **Pravidlá zaraďovania:** Referenčný cvik stanovišťa.
+- **Súvisiace:** 7.5, 8.7
+- **Stav:** PARTIAL
+
+#### 3.2.5 Toes to Bar – zdvihy špičiek k hrazde
+
+- **id:** `referencne-cviky-05`
+- **Účel:** Štandard vrátane rozporu v zdroji (chodidlá na zemi vs vis).
+- **Očakávaný obsah:** Vis, špičky na hrazdu, kotúč 10 kg, rozpor sa nerozhoduje, obrázky (CONTENT_NEEDED).
+- **Hranice:** EMOM dávka 7.5.
+- **Pravidlá zaraďovania:** Referenčný cvik stanovišťa.
+- **Súvisiace:** 2.10, 7.5
+- **Stav:** NEEDS_REVIEW
+
+#### 3.2.6 Devil Press – kombinovaný celotelový cvik s jednoručkami
+
+- **id:** `referencne-cviky-06`
+- **Účel:** Angličák a devil press, zákaz trhu.
+- **Očakávaný obsah:** 15 / 10 kg, obrázky (CONTENT_NEEDED).
+- **Hranice:** Remíza Gold 2.4.
+- **Pravidlá zaraďovania:** Referenčný cvik stanovišťa.
+- **Súvisiace:** 2.4, 7.5, 8.7
+- **Stav:** PARTIAL
+
+### 3.3 Oficiálne technické štandardy IFBB
+
+- **id:** `referencne-cviky-09`
+- **Účel:** Zhrnúť, že platnosť určujú pravidlá IFBB, s odkazmi na PDF.
+- **Očakávaný obsah:** Text a popup oficiálne zdroje IFBB. Bez druhej kópie viet z 3.2.1–3.2.6.
+- **Hranice:** Súťažný rámec je 2.10.
+- **Pravidlá zaraďovania:** Odkaz na dokumenty, nie prepis každého cviku.
+- **Súvisiace:** 2.10, 3.2
+- **Stav:** EXISTING
+
+### 3.4 Poradie cvikov v tréningovej príprave
 
 - **id:** `referencne-cviky-10`
-- **Účel:** Oddeliť súťažný cvik od tréningovej varianty a od iného poradia v príprave.
-- **Očakávaný obsah:** Odkaz na tréningové poradie v 2.7. Doplnkový drep namiesto mŕtveho ťahu je 6.6, nie variant referenčného stanovišťa.
-- **Hranice:** Nevytvárať katalóg cudzích cvikov. Silver a Bronze sa nerozpisujú, kým plán rozpisuje Gold.
-- **Pravidlá zaraďovania:** Text o náhrade alebo o tréningovom poradí referenčného pohybu. Nový cvik mimo šiestich stanovišť a mimo modulu SILA sa bez rozhodnutia nepridáva.
-- **Súvisiace:** 2.7, 6.6
+- **Účel:** Vysvetliť, že tréningové poradie sa môže líšiť od súťažného v 2.9.
+- **Očakávaný obsah:** Rozdiel oproti súťaži. CONTENT_NEEDED na princípy zaraďovania.
+- **Hranice:** Súťažné poradie je 2.9.
+- **Pravidlá zaraďovania:** Tréningová skladba, nie oficiálny okruh.
+- **Súvisiace:** 2.9, 15.11
 - **Stav:** PARTIAL
 
 ---
@@ -743,7 +763,7 @@ Zachovaný kotva, nie samostatná kapitola: `personalizovany-plan` je `article` 
 - **Očakávaný obsah:** Zatiaľ prázdne. Súťažný zákaz švihu ostáva v kapitole 3.
 - **Hranice:** Neoslabiť štandard platného opakovania.
 - **Pravidlá zaraďovania:** Zámerne rýchle prevedenie v tréningu dynamiky. Veta „švih je neplatný“ ostáva pri cviku v kapitole 3.
-- **Súvisiace:** 3.1, 3.8, 8.7
+- **Súvisiace:** 3.2, 8.7
 - **Stav:** NEEDS_CONTENT
 
 ### 8.6 Progresia rýchlosti a výbušnosti
@@ -857,7 +877,7 @@ Zachovaný kotva, nie samostatná kapitola: `personalizovany-plan` je `article` 
 - **Očakávaný obsah:** Mobilita, stabilita, prevencia, kompenzácia, vzťah k šiestich cvikom.
 - **Hranice:** Rozcvička, ktorá pohyb len pripraví na jednotku, je kapitola 11. Veta o tom, kedy sú doplnkové cviky v poriadku, je periodizácia 15.2, nie zoznam mobilít. Zatiaľ tu nie je hotový zoznam.
 - **Pravidlá zaraďovania:** Text o rozsahu, kontrole kĺbu, prevencii a kompenzácii. Rozcvičovací blok pred tréningom ide do kapitoly 11. Rozhodnutie, v ktorej fáze prípravy sú doplnkové cviky dovolené, ide do 15.2.
-- **Súvisiace:** 3.8, 11, 15.2
+- **Súvisiace:** 3.2, 11, 15.2
 - **Stav:** NEEDS_CONTENT
 
 ### 10.1 Mobilita a flexibilita
@@ -877,7 +897,7 @@ Zachovaný kotva, nie samostatná kapitola: `personalizovany-plan` je `article` 
 - **Očakávaný obsah:** Kontrola polohy. Nie štandard súťažného opakovania.
 - **Hranice:** Kapitola 3.
 - **Pravidlá zaraďovania:** Kontrola a stabilita. Podmienka platného opakovania ostáva pri cviku.
-- **Súvisiace:** 3.8
+- **Súvisiace:** 3.2
 - **Stav:** NEEDS_CONTENT
 
 ### 10.3 Prevencia zranení
@@ -885,7 +905,7 @@ Zachovaný kotva, nie samostatná kapitola: `personalizovany-plan` je `article` 
 - **id:** `mobilita-prevencia-03`
 - **Účel:** Mať miesto pre prevenciu. Zatiaľ prázdne.
 - **Očakávaný obsah:** Zásady bez nových zdravotných tvrdení. Bolesť a stopka sú aj 1.7.
-- **Hranice:** 1.7, 3.8.
+- **Hranice:** 1.7, 3.2.
 - **Pravidlá zaraďovania:** Ako predchádzať zraneniu v príprave. Jednorazové bezpečnostné pravidlo programu je 1.7.
 - **Súvisiace:** 1.7, 12.3
 - **Stav:** NEEDS_CONTENT
@@ -1409,9 +1429,9 @@ Zachovaný kotva, nie samostatná kapitola: `personalizovany-plan` je `article` 
 - **id:** `sutazny-rezim`
 - **Účel:** Pripraviť prechod z tréningu do súťažného režimu Fitness Challenge.
 - **Očakávaný obsah:** Charakter obdobia, špecifická príprava, úprava pred súťažou, nácvik štandardov, tempo, regenerácia medzi disciplínami, záverečný režim v aplikácii.
-- **Hranice:** Rozdiel tréningu a súťaže ako princíp je 2.7. Týždenné časy sú 15.11. Štvordňový posledný mesiac je 15.7. Technika je kapitola 3.
+- **Hranice:** Rozdiel tréningu a súťaže ako princíp je 2.9. Týždenné časy sú 15.11. Štvordňový posledný mesiac je 15.7. Technika je kapitola 3.
 - **Pravidlá zaraďovania:** Text o súťažnom období a o tom, ako appka vedie simuláciu súťaže. Všeobecné pravidlo okruhu ide do kapitoly 2. Kalendár časov ide do 15.11.
-- **Súvisiace:** 2.7, 3.9, 15.7, 15.11, 12.6
+- **Súvisiace:** 2.9, 3.3, 15.7, 15.11, 12.6
 - **Stav:** PARTIAL
 
 ### 17.1 Charakter súťažného obdobia
@@ -1429,9 +1449,9 @@ Zachovaný kotva, nie samostatná kapitola: `personalizovany-plan` je `article` 
 - **id:** `sutazny-rezim-02`
 - **Účel:** Popísať simuláciu v aplikácii.
 - **Očakávaný obsah:** Appka drží človeka v jednom tréningu: časovač, cvik, pauza, zápis opakovaní. Zápis nie je samostatná obrazovka. Zostava je vždy šesť cvikov. Meniť sa má len čas. Štart 1:00 / 1:00, cieľ 2:00 / 2:00. Test nepredpisuje opakovania.
-- **Hranice:** Týždenná tabuľka časov je 15.11. Poradie v tréningu je 2.7. Dĺžky podľa mesiacov sú 15.2 a 15.3.
+- **Hranice:** Týždenná tabuľka časov je 15.11. Poradie v tréningu je 2.9 a 3.4. Dĺžky podľa mesiacov sú 15.2 a 15.3.
 - **Pravidlá zaraďovania:** Ako prebieha simulácia ako tréningová jednotka. Oficiálny súťažný popis stanovišťa ide do kapitoly 2 a 3.
-- **Súvisiace:** 2.7, 15.11, 17.7
+- **Súvisiace:** 2.9, 3.4, 15.11, 17.7
 - **Stav:** EXISTING
 
 ### 17.3 Úprava tréningu pred súťažou
@@ -1448,10 +1468,10 @@ Zachovaný kotva, nie samostatná kapitola: `personalizovany-plan` je `article` 
 
 - **id:** `sutazny-rezim-04`
 - **Účel:** Odkázať na štandardy, ktoré sa majú cvičiť ako v súťaži.
-- **Očakávaný obsah:** Odkaz na kapitolu 3 a 2.8. Bez druhého popisu cvikov.
+- **Očakávaný obsah:** Odkaz na kapitolu 3 a 2.10. Bez druhého popisu cvikov.
 - **Hranice:** Kapitola 3.
 - **Pravidlá zaraďovania:** Ako v súťažnom období držať štandard. Samotný štandard sa nepresúva z kapitoly 3.
-- **Súvisiace:** 3.9, 2.8, 2.4
+- **Súvisiace:** 3.3, 2.10, 2.6
 - **Stav:** PARTIAL
 
 ### 17.5 Súťažné tempo a rozloženie výkonu
@@ -1511,7 +1531,7 @@ Zachovaný kotva, nie samostatná kapitola: `personalizovany-plan` je `article` 
 - **id:** `zaverecne-testovanie-02`
 - **Účel:** Záverečný okruh šiestich cvikov.
 - **Očakávaný obsah:** Odkaz na kapitolu 3 a 2.4. Bez zoznamu techniky.
-- **Hranice:** Tréningové poradie je 2.7.
+- **Hranice:** Tréningové poradie je 2.9 a 3.4.
 - **Pravidlá zaraďovania:** Záverečné prejdenie stanovišť. Priebežný zápis počtov je 16.3.
 - **Súvisiace:** 3, 2.4, 16.3
 - **Stav:** NEEDS_CONTENT

@@ -20,6 +20,8 @@
 
 STRUCTURE CONTROL pri každej požiadavke znova načíta `docs/training-program/structure.md`.
 
-Bez výslovného pokynu používateľa sa nepridáva, nemaže, nepresúva a nepremenúva hlavná kapitola ani oficiálna podkapitola.
+Bez výslovného pokynu používateľa sa nepridáva, nemaže, nepresúva a nepremenúva hlavná kapitola ani oficiálna podkapitola. Tretia úroveň (`####` v `structure.md`, `h3` s číslom `X.Y.Z` v HTML) platí tam, kde je v metadátach zavedená (napr. kapitola 3, technika cvikov).
+
+Podkapitoly sú `###` s `**id:**`. Podpodkapitoly sú `####` s vlastným `**id:**`; v HTML sú tiež `h3`, poradím hneď pod rodičovskou podkapitolou.
 
 Ak je zmena štruktúry potrebná, najprv sa upraví `structure.md` (changelog v tom súbore) a až potom HTML a odvodený index.

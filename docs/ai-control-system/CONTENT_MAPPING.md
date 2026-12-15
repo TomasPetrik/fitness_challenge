@@ -16,7 +16,7 @@ Pri každom príkaze na: nový obsah, rozšírenie kapitoly, nový tematický ce
 3. Vedľajšie témy.
 4. Nájdi podkapitolu v `structure.md` podľa významu: účel, hranice a pravidlá zaraďovania. Nestačí zhoda slova v názve.
 5. Navrhni **hlavnú kapitolu** (`section id`).
-6. Navrhni **podkapitolu** (`h3` / article / blok podľa architektúry).
+6. Navrhni **podkapitolu** (`h3` s `id`) alebo **podpodkapitolu** (`####` v `structure.md`, v HTML `h3` s číslom `X.Y.Z`, vnorená pod `X.Y` v obsahu). Príklad: 3.2 Technika cvikov a 3.2.1–3.2.6.
 7. Skontroluj súvisiace kapitoly (odkazy v architektúre).
 8. Vyhľadaj duplicitu v `plan-profesional-2.html`. Súbor `plan-profesional.html` sa na mapovanie ani ako zdroj textu nepoužíva.
 9. Rozhodni: **nový** | **rozšírenie** | **úprava** | **presun**.
