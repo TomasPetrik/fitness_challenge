@@ -142,9 +142,12 @@ func (s *Service) Create(ctx context.Context, productID, email, returnURL string
 }
 
 type ReturnStatus struct {
-	State      string `json:"state"`
+	State       string `json:"state"`
 	OrderStatus string `json:"order_status"`
-	TestMode   bool   `json:"test_mode"`
+	TestMode    bool   `json:"test_mode"`
+	ProductName string `json:"product_name"`
+	Email       string `json:"email"`
+	Mismatch    bool   `json:"mismatch"`
 }
 
 func (s *Service) HandleNotification(ctx context.Context, gopayID string) error {
@@ -181,7 +184,7 @@ func (s *Service) ReturnStatus(ctx context.Context, gopayID string) (ReturnStatu
 	if err != nil || id <= 0 {
 		return ReturnStatus{}, errors.New("invalid payment")
 	}
-	orderID, _, _, _, orderStatus, _, _, _, env, err := s.orderByGoPayRef(ctx, strconv.FormatInt(id, 10))
+	orderID, _, email, currency, orderStatus, _, name, amount, env, err := s.orderByGoPayRef(ctx, strconv.FormatInt(id, 10))
 	if err != nil {
 		return ReturnStatus{}, err
 	}
@@ -200,6 +203,9 @@ func (s *Service) ReturnStatus(ctx context.Context, gopayID string) (ReturnStatu
 		State:       payment.State,
 		OrderStatus: orderStatus,
 		TestMode:    env == gopay.Sandbox,
+		ProductName: name,
+		Email:       email,
+		Mismatch:    Decide(payment.State, payment.Amount, payment.Currency, amount, currency) == OutcomeReject,
 	}, nil
 }
 

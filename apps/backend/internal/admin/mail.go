@@ -121,6 +121,8 @@ func (h *Handler) renderMail(w http.ResponseWriter, r *http.Request, sent bool, 
 	if view == "preview" {
 		templateName = previewTemplate(r.URL.Query().Get("template"))
 	}
+	webPlan, webEmail := webSample(r.URL.Query().Get("plan"), r.URL.Query().Get("email"))
+	webPage := webPageID(r.URL.Query().Get("page"))
 	preview := previewMessage(templateName, previewCode)
 	selectedID := strings.TrimSpace(r.URL.Query().Get("id"))
 	if sent && selectedID == "" && len(recent) > 0 {
@@ -189,6 +191,11 @@ func (h *Handler) renderMail(w http.ResponseWriter, r *http.Request, sent bool, 
 		"Code":           codeInput,
 		"Preview":        preview.HTML,
 		"PreviewSubject": preview.Subject,
+		"WebPages":       webPages(webPage, webPlan, webEmail),
+		"WebFrame":       webFrame(webPage, webPlan, webEmail),
+		"WebPlan":        webPlan,
+		"WebEmail":       webEmail,
+		"WebPage":        webPage,
 	})
 }
 
@@ -261,7 +268,7 @@ func normalizeManualCode(raw string) (string, bool) {
 
 func mailSection(raw string) string {
 	switch strings.TrimSpace(raw) {
-	case "sent", "failed", "compose", "preview":
+	case "sent", "failed", "compose", "preview", "web":
 		return strings.TrimSpace(raw)
 	default:
 		return "messages"
@@ -275,6 +282,7 @@ func mailNav(active string) []mailNavItem {
 		{Label: "Sent", Href: mailHref("sent", "", "")},
 		{Label: "Failed", Href: mailHref("failed", "", "")},
 		{Label: "Templates", Href: mailHref("preview", "", "")},
+		{Label: "Web", Href: mailHref("web", "", "")},
 	}
 	for i := range items {
 		items[i].Active = (items[i].Create && active == "compose") || items[i].Href == mailHref(active, "", "")
@@ -304,6 +312,70 @@ func mailHref(view, id, query string) string {
 		values.Set("q", query)
 	}
 	return "/admin/mail?" + values.Encode()
+}
+
+type webPageLink struct {
+	ID     string
+	Label  string
+	Href   string
+	Active bool
+}
+
+func webSample(plan, email string) (string, string) {
+	plan = strings.TrimSpace(plan)
+	email = strings.TrimSpace(email)
+	if plan == "" || utf8.RuneCountInString(plan) > 80 || strings.ContainsAny(plan, "\r\n<>") {
+		plan = "POKROČILÝ"
+	}
+	if email == "" || utf8.RuneCountInString(email) > 120 || strings.ContainsAny(email, "\r\n<> ") {
+		email = "kupujuci@example.com"
+	}
+	return plan, email
+}
+
+func webPageID(raw string) string {
+	switch strings.TrimSpace(raw) {
+	case "created", "method", "authorized", "canceled", "timeout", "refunded", "partial", "mismatch":
+		return strings.TrimSpace(raw)
+	default:
+		return "paid"
+	}
+}
+
+func webPages(active, plan, email string) []webPageLink {
+	items := []webPageLink{
+		{ID: "created", Label: "Vytvorená"},
+		{ID: "method", Label: "Spôsob platby"},
+		{ID: "authorized", Label: "Predautorizácia"},
+		{ID: "paid", Label: "Zaplatená"},
+		{ID: "canceled", Label: "Zrušená"},
+		{ID: "timeout", Label: "Čas vypršal"},
+		{ID: "refunded", Label: "Vrátená"},
+		{ID: "partial", Label: "Čiastočne vrátená"},
+		{ID: "mismatch", Label: "Nesúlad sumy"},
+	}
+	for i := range items {
+		items[i].Active = items[i].ID == active
+		items[i].Href = webAdminHref(items[i].ID, plan, email)
+	}
+	return items
+}
+
+func webAdminHref(page, plan, email string) string {
+	values := url.Values{}
+	values.Set("view", "web")
+	values.Set("page", page)
+	values.Set("plan", plan)
+	values.Set("email", email)
+	return "/admin/mail?" + values.Encode()
+}
+
+func webFrame(page, plan, email string) string {
+	values := url.Values{}
+	values.Set("plan", plan)
+	values.Set("email", email)
+	values.Set("preview", page)
+	return "/payment/success.html?" + values.Encode()
 }
 
 func mailFrame(body string) string {

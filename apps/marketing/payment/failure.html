@@ -23,9 +23,10 @@
 <main class="w-full min-h-[60vh] bg-surface">
 <div class="w-full max-w-3xl mx-auto px-space-lg lg:px-margin py-space-xl flex flex-col gap-space-md">
 <a class="font-label-caps text-label-caps uppercase tracking-widest text-primary" href="/checkout.html">Späť do pokladne</a>
-<h1 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg uppercase text-on-surface">Platba sa nedokončila</h1>
-<p>Tréningový plán ani premium z tejto návštevy nevznikli. Táto stránka nič neodomkne.</p>
-<p>Ak platbu chceš zopakovať, vráť sa do <a class="text-primary" href="/checkout.html">pokladne</a> a zadaj ten istý e-mail. Skrytý tréningový plán sa kúpiť nedá.</p>
+<h1 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg uppercase text-on-surface">Platba bola zrušená</h1>
+<p id="purchase">Platba nebola dokončená a tréningový plán ani prémiový účet neboli aktivované.</p>
+<p>Ak máš o tréningový program stále záujem, môžeš nákup zopakovať.</p>
+<a class="inline-flex items-center justify-center w-fit bg-primary-container text-on-primary font-label-caps text-label-caps uppercase px-space-xl py-space-md rounded shadow-[0_0_24px_rgba(245,158,11,0.35)] hover:bg-primary transition-all duration-300" href="/checkout.html">Opakovať nákup</a>
 </div>
 </main>
 <footer class="w-full border-t border-outline-variant/30 bg-surface-container-lowest">
@@ -40,5 +41,19 @@
 <p class="font-body-md text-body-md text-on-surface-variant">Petrik IT Solutions s. r. o. · IČO 55 247 865 · Ladislava Dérera 2750/4, 831 01 Bratislava</p>
 </div>
 </footer>
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  var root = document.documentElement.dataset;
+  if (!params.get("preview") && root.preview) params.set("preview", root.preview);
+  if (!params.get("plan") && root.plan) params.set("plan", root.plan);
+  if (!params.get("email") && root.email) params.set("email", root.email);
+  if (!params.get("preview") && !params.get("plan")) return;
+  var plan = params.get("plan") || "POKROČILÝ";
+  var email = params.get("email") || "kupujuci@example.com";
+  var el = document.getElementById("purchase");
+  if (el) el.textContent = "Platba za tréningový plán " + plan + " na " + email + " bola zrušená. Objednávka nebola dokončená a tréningový plán ani prémiový účet neboli aktivované.";
+})();
+</script>
 </body>
 </html>

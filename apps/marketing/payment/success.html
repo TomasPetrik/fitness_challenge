@@ -23,15 +23,14 @@
 <main class="w-full min-h-[60vh] bg-surface">
 <div class="w-full max-w-3xl mx-auto px-space-lg lg:px-margin py-space-xl flex flex-col gap-space-md">
 <a class="font-label-caps text-label-caps uppercase tracking-widest text-primary" href="/">Späť</a>
-<h1 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg uppercase text-on-surface">Návrat z GoPay</h1>
-<p>Táto stránka platbu nepotvrdzuje a nič neodomkne. O zaplatení rozhodne až hlásenie, ktoré server overí priamo u GoPay.</p>
-<p id="return-status" class="font-body-md text-body-md text-on-surface-variant" role="status">Overujem stav platby u GoPay…</p>
-<p>Predáva sa tréningový program v aplikácii PETRIK FITNESS CHALLENGE: tréningový plán a premium účet v appke.</p>
-<p>Ak GoPay platbu prijal, na e-mail z pokladne príde potvrdenie. V aplikácii sa prihlás tým istým e-mailom. Overenie pripojí nákup k účtu a odomkne tréningový plán aj premium účet. Samotný návrat sem účet neotvorí.</p>
-<p>Ak sa platba nedokončila, tréningový plán ani premium účet nevznikli. Pokračuj na stránke <a class="text-primary" href="/payment/failure.html">nedokončená platba</a> alebo sa vráť do <a class="text-primary" href="/checkout.html">pokladne</a>.</p>
-<button type="button" id="open-app" class="inline-flex items-center justify-center w-fit bg-primary-container text-on-primary font-label-caps text-label-caps uppercase px-space-xl py-space-md rounded shadow-[0_0_24px_rgba(245,158,11,0.35)] hover:bg-primary transition-all duration-300">Pokračovať v aplikácii</button>
-<p id="store-note" class="font-body-md text-body-md text-on-surface-variant">Tlačidlo otvorí nainštalovanú aplikáciu. Google Play je len na inštaláciu alebo aktualizáciu.</p>
-<p><a id="play-link" class="text-primary" href="https://play.google.com/store/apps/details?id=com.petrixon.fch">Google Play</a></p>
+<p id="test-note" class="font-label-caps text-label-caps uppercase tracking-widest text-primary" style="display:none">Testovací režim. Platba nie je skutočná.</p>
+<h1 id="state-title" class="font-headline-lg text-headline-lg-mobile md:text-headline-lg uppercase text-on-surface">Overujem stav platby</h1>
+<div id="state-body" class="flex flex-col gap-space-md" role="status"></div>
+<p id="state-note" class="font-body-md text-body-md text-on-surface-variant"></p>
+<button type="button" id="open-app" class="inline-flex items-center justify-center w-fit bg-primary-container text-on-primary font-label-caps text-label-caps uppercase px-space-xl py-space-md rounded shadow-[0_0_24px_rgba(245,158,11,0.35)] hover:bg-primary transition-all duration-300" style="display:none">Prejsť do aplikácie</button>
+<p id="store-note" class="font-body-md text-body-md text-on-surface-variant" style="display:none"></p>
+<p id="play-row" style="display:none"><a id="play-link" class="text-primary" href="https://play.google.com/store/apps/details?id=com.petrixon.fch">Google Play</a></p>
+<a id="checkout-action" class="inline-flex items-center justify-center w-fit bg-primary-container text-on-primary font-label-caps text-label-caps uppercase px-space-xl py-space-md rounded shadow-[0_0_24px_rgba(245,158,11,0.35)] hover:bg-primary transition-all duration-300" style="display:none" href="/checkout.html"></a>
 </div>
 </main>
 <footer class="w-full border-t border-outline-variant/30 bg-surface-container-lowest">
@@ -49,28 +48,195 @@
 <script>
 (function () {
   var params = new URLSearchParams(location.search);
+  var root = document.documentElement.dataset;
+  if (!params.get("preview") && root.preview) params.set("preview", root.preview);
+  if (!params.get("plan") && root.plan) params.set("plan", root.plan);
+  if (!params.get("email") && root.email) params.set("email", root.email);
   var id = params.get("id");
-  var el = document.getElementById("return-status");
-  if (!id || !el) return;
-  fetch("/api/v1/payments/gopay/return-status?id=" + encodeURIComponent(id), { headers: { "Accept": "application/json" } })
-    .then(function (response) { return response.ok ? response.json() : null; })
-    .then(function (body) {
-      if (!body) {
-        el.textContent = "Stav platby sa nepodarilo overiť. Rozhodujúce je serverové hlásenie od GoPay, nie táto stránka.";
+  var preview = params.get("preview");
+  var title = document.getElementById("state-title");
+  var bodyEl = document.getElementById("state-body");
+  var note = document.getElementById("state-note");
+  var testNote = document.getElementById("test-note");
+  var openApp = document.getElementById("open-app");
+  var storeNote = document.getElementById("store-note");
+  var playRow = document.getElementById("play-row");
+  var checkout = document.getElementById("checkout-action");
+  var copy = {
+    created: {
+      title: "Čakáme na tvoju platbu",
+      paragraphs: [
+        "Tvoja objednávka tréningového plánu {plan_name} bola vytvorená, ale zatiaľ neevidujeme prijatú platbu.",
+        "Po dokončení platby ti aktivujeme zakúpený tréningový plán a prémiový účet."
+      ],
+      note: "Potvrdenie o platbe a ďalšie informácie ti zašleme na e-mail {email}."
+    },
+    method: {
+      title: "Platba sa spracováva",
+      paragraphs: [
+        "Vybral si spôsob platby za tréningový plán {plan_name}. Platbu zatiaľ nemáme potvrdenú.",
+        "Po jej úspešnom dokončení ti aktivujeme tréningový plán a prémiový účet."
+      ],
+      note: "O výsledku platby ťa budeme informovať na e-mailovej adrese {email}."
+    },
+    authorized: {
+      title: "Platba čaká na potvrdenie",
+      paragraphs: [
+        "Platba za tréningový plán {plan_name} bola predautorizovaná. To znamená, že suma bola na tvojom účte zablokovaná, ale ešte nebola definitívne prijatá.",
+        "Tréningový plán a prémiový účet zatiaľ nie sú aktivované."
+      ],
+      note: "O ďalšom priebehu ťa budeme informovať na e-mailovej adrese {email}."
+    },
+    paid: {
+      title: "Platba bola úspešná!",
+      paragraphs: [
+        "Ďakujeme za nákup! Platba za tréningový plán {plan_name} bola úspešne prijatá.",
+        "Tvoj tréningový plán a prémiový účet {premium} sú aktivované. Môžeš začať využívať svoj personalizovaný tréningový program."
+      ],
+      note: "Potvrdenie o platbe a informácie o zakúpenom pláne sme ti poslali na e-mail {email}.",
+      action: "app"
+    },
+    canceled: {
+      title: "Platba bola zrušená",
+      paragraphs: [
+        "Platba za tréningový plán {plan_name} bola zrušená. Objednávka nebola dokončená a tréningový plán ani prémiový účet neboli aktivované.",
+        "Ak máš o tréningový program stále záujem, môžeš nákup zopakovať."
+      ],
+      note: "Ak si platbu nezrušil ty alebo potrebuješ pomôcť, kontaktuj našu {support}.",
+      action: "repeat"
+    },
+    timeout: {
+      title: "Čas na zaplatenie vypršal",
+      paragraphs: [
+        "Platnosť platobnej požiadavky na tréningový plán {plan_name} vypršala. Platbu sa nepodarilo dokončiť a objednávka zostala nezaplatená.",
+        "Tréningový plán ani prémiový účet zatiaľ neboli aktivované.",
+        "Ak chceš pokračovať, môžeš vytvoriť novú objednávku."
+      ],
+      action: "new"
+    },
+    refunded: {
+      title: "Platba bola vrátená",
+      paragraphs: [
+        "Platba za tréningový plán {plan_name} bola v plnej výške vrátená.",
+        "V súvislosti s vrátením platby bol prístup k zakúpenému tréningovému plánu a prémiovému účtu deaktivovaný."
+      ],
+      note: "Vrátenie finančných prostriedkov na tvoj účet môže závisieť od podmienok a spracovania tvojej banky. Ak potrebuješ ďalšie informácie, kontaktuj našu {support}."
+    },
+    partial: {
+      title: "Platba bola čiastočne vrátená",
+      paragraphs: [
+        "Časť platby za tréningový plán {plan_name} bola vrátená.",
+        "V súvislosti s čiastočným vrátením platby bol prístup k zakúpenému tréningovému plánu a prémiovému účtu deaktivovaný."
+      ],
+      note: "Vrátenie finančných prostriedkov na tvoj účet môže závisieť od podmienok a spracovania tvojej banky. Ak potrebuješ ďalšie informácie, kontaktuj našu {support}."
+    },
+    mismatch: {
+      title: "Platbu sa nepodarilo overiť",
+      paragraphs: [
+        "GoPay potvrdil prijatie platby, ale údaje o zaplatenej sume alebo mene sa nezhodujú s údajmi tvojej objednávky.",
+        "Z bezpečnostných dôvodov sme preto zatiaľ neaktivovali tréningový plán {plan_name} ani prémiový účet."
+      ],
+      note: "Platbu preveríme a o ďalšom postupe ťa budeme informovať na e-mailovej adrese {email}. Prosíme, nevykonávaj ďalšiu platbu, kým sa táto situácia nevyrieši."
+    },
+    unknown: {
+      title: "Stav platby sa nepodarilo overiť",
+      paragraphs: [
+        "Stav platby u GoPay sa teraz nepodarilo načítať. O zaplatení rozhodne hlásenie, ktoré server overí priamo u GoPay."
+      ],
+      note: "Ak si platbu dokončil, potvrdenie príde na e-mail z pokladne. V aplikácii sa prihlás tým istým e-mailom."
+    }
+  };
+  function setRich(el, template, plan, email) {
+    el.replaceChildren();
+    if (!template) return;
+    template.split(/(\{plan_name\}|\{email\}|\{premium\}|\{support\})/).forEach(function (chunk) {
+      if (!chunk) return;
+      if (chunk === "{plan_name}" || chunk === "{email}" || chunk === "{premium}") {
+        var strong = document.createElement("strong");
+        strong.textContent = chunk === "{plan_name}" ? plan : chunk === "{email}" ? email : "PROFESIONÁL";
+        el.appendChild(strong);
         return;
       }
-      var parts = [];
-      if (body.test_mode) parts.push("TESTOVACÍ REŽIM – platba nie je skutočná.");
-      if (body.state === "PAID") parts.push("GoPay hlási zaplatené. Tréningový plán a premium účet sa odomknú v aplikácii po prihlásení e-mailom z pokladne, keď server prijme hlásenie od GoPay.");
-      else if (body.state === "CANCELED" || body.state === "TIMEOUTED") parts.push("Platba nebola dokončená (" + body.state + ").");
-      else parts.push("Stav u GoPay: " + body.state + ".");
-      el.textContent = parts.join(" ");
-    })
-    .catch(function () {
-      el.textContent = "Stav platby sa nepodarilo overiť. Rozhodujúce je serverové hlásenie od GoPay.";
+      if (chunk === "{support}") {
+        var link = document.createElement("a");
+        link.className = "text-primary";
+        link.href = "/contact.html";
+        link.textContent = "podporu";
+        el.appendChild(link);
+        return;
+      }
+      el.appendChild(document.createTextNode(chunk));
     });
+  }
+  function viewOf(body) {
+    if (!body || !body.state) return "unknown";
+    if (body.state === "PAID" && body.mismatch) return "mismatch";
+    if (body.state === "PAID") return "paid";
+    if (body.state === "PAYMENT_METHOD_CHOSEN") return "method";
+    if (body.state === "AUTHORIZED") return "authorized";
+    if (body.state === "CANCELED") return "canceled";
+    if (body.state === "TIMEOUTED") return "timeout";
+    if (body.state === "REFUNDED") return "refunded";
+    if (body.state === "PARTIALLY_REFUNDED") return "partial";
+    if (body.state === "CREATED") return "created";
+    return "created";
+  }
+  function show(body) {
+    var plan = (body && body.product_name) || "tvoj plán";
+    var email = (body && body.email) || "e-mail z pokladne";
+    var page = copy[viewOf(body)];
+    if (title) title.textContent = page.title;
+    document.title = page.title;
+    if (bodyEl) {
+      bodyEl.replaceChildren();
+      page.paragraphs.forEach(function (text) {
+        var p = document.createElement("p");
+        setRich(p, text, plan, email);
+        bodyEl.appendChild(p);
+      });
+    }
+    if (note) setRich(note, page.note || "", plan, email);
+    if (testNote) testNote.style.display = body && body.test_mode ? "" : "none";
+    var app = page.action === "app";
+    if (openApp) openApp.style.display = app ? "" : "none";
+    if (storeNote) storeNote.style.display = app ? "" : "none";
+    if (playRow) playRow.style.display = app ? "" : "none";
+    if (checkout) {
+      checkout.style.display = page.action === "repeat" || page.action === "new" ? "" : "none";
+      checkout.textContent = page.action === "new" ? "Vytvoriť novú objednávku" : "Opakovať nákup";
+    }
+  }
+  var previewState = {
+    created: "CREATED",
+    pending: "CREATED",
+    method: "PAYMENT_METHOD_CHOSEN",
+    authorized: "AUTHORIZED",
+    paid: "PAID",
+    canceled: "CANCELED",
+    timeout: "TIMEOUTED",
+    refunded: "REFUNDED",
+    partial: "PARTIALLY_REFUNDED",
+    mismatch: "PAID"
+  };
+  if (preview) {
+    show(previewState[preview] ? {
+      state: previewState[preview],
+      mismatch: preview === "mismatch",
+      product_name: params.get("plan") || "POKROČILÝ",
+      email: params.get("email") || "kupujuci@example.com"
+    } : null);
+    return;
+  }
+  if (!id) {
+    show(null);
+    return;
+  }
+  fetch("/api/v1/payments/gopay/return-status?id=" + encodeURIComponent(id), { headers: { "Accept": "application/json" } })
+    .then(function (response) { return response.ok ? response.json() : null; })
+    .then(show)
+    .catch(function () { show(null); });
 })();
 </script>
-<script src="/continue.js?v=3"></script>
+<script src="/continue.js?v=4"></script>
 </body>
 </html>

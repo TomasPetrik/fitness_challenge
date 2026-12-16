@@ -105,6 +105,37 @@ func TestPreviewMessagesCoverEveryKind(t *testing.T) {
 	}
 }
 
+func TestMailWebPreviewListsPaymentPages(t *testing.T) {
+	tmpl, err := LoadTemplates()
+	if err != nil {
+		t.Fatal(err)
+	}
+	pages := webPages("paid", "ZLATO", "anna@example.com")
+	var buf strings.Builder
+	err = tmpl.ExecuteTemplate(&buf, "mail.html", map[string]any{
+		"EmailFrom": "verification@fitness.petrixon.com",
+		"Sent":      0, "SentWeek": 0, "Failed": 0, "Codes": 0,
+		"View": "web", "WebPage": "paid", "WebPlan": "ZLATO", "WebEmail": "anna@example.com",
+		"Nav":      mailNav("web"),
+		"WebPages": pages,
+		"WebFrame": webFrame("paid", "ZLATO", "anna@example.com"),
+		"CSRF":     "tok",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	page := buf.String()
+	for _, want := range []string{
+		"Vytvorená", "Spôsob platby", "Predautorizácia", "Zaplatená", "Zrušená",
+		"Čas vypršal", "Vrátená", "Čiastočne vrátená", "Nesúlad sumy",
+		"ZLATO", "anna@example.com", "preview=paid",
+	} {
+		if !strings.Contains(page, want) {
+			t.Fatalf("missing %q", want)
+		}
+	}
+}
+
 func TestNormalizeManualCode(t *testing.T) {
 	code, ok := normalizeManualCode(" 482-916 ")
 	if !ok || code != "482916" {

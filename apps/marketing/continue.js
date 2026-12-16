@@ -35,8 +35,8 @@
   }
 
   if (ios) {
-    if (btn) btn.hidden = true;
-    if (playLink) playLink.hidden = true;
+    if (btn) btn.style.display = "none";
+    if (playLink) playLink.style.display = "none";
     if (note) {
       note.textContent =
         "Aplikácia pre iPhone zatiaľ nie je v App Store. Tréningový plán a premium účet v appke sa odomknú po prihlásení tým istým e-mailom, keď bude verzia pre iOS dostupná.";

@@ -51,7 +51,7 @@
   .mail-detail { min-width: 0; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; overflow: auto; }
   .mail-compose { max-width: 36rem; overflow: auto; }
   .mail-compose textarea { min-height: 8rem; }
-  .mail-templates { display: flex; gap: 8px; flex: none; }
+  .mail-templates { display: flex; gap: 8px; flex: none; flex-wrap: wrap; }
   .mail-templates a {
     padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600;
     background: var(--surface); color: var(--on-surface);
@@ -153,6 +153,53 @@
       </form>
       {{end}}
       <iframe class="mail-frame mail-frame-letter" sandbox="allow-same-origin" title="{{.PreviewSubject}}" srcdoc="{{.Preview}}"></iframe>
+      {{else if eq .View "web"}}
+      <div class="mail-templates">
+        {{range .WebPages}}
+        <a class="{{if .Active}}active{{end}}" href="{{.Href}}">{{.Label}}</a>
+        {{end}}
+      </div>
+      <form class="mail-find" method="get" action="/admin/mail">
+        <input type="hidden" name="view" value="web">
+        <input type="hidden" name="page" value="{{.WebPage}}">
+        <label>Plán
+          <input name="plan" maxlength="80" value="{{.WebPlan}}">
+        </label>
+        <label>E-mail
+          <input name="email" type="email" maxlength="120" value="{{.WebEmail}}">
+        </label>
+        <button type="submit" class="outline">Show</button>
+      </form>
+      <p class="meta">Toto je stránka, ktorú vidí kupujúci. Plán a e-mail menia len tento náhľad. Po skutočnej platbe ich doplní objednávka.</p>
+      <iframe id="web-frame" class="mail-frame" title="{{.WebPage}}" data-src="{{.WebFrame}}"></iframe>
+      <script>
+      (function () {
+        var frame = document.getElementById("web-frame");
+        if (!frame) return;
+        var src = frame.getAttribute("data-src");
+        fetch(src, { credentials: "same-origin" })
+          .then(function (response) {
+            if (!response.ok) throw new Error("preview");
+            return response.text();
+          })
+          .then(function (html) {
+            var query = new URL(src, location.origin).searchParams;
+            var doc = new DOMParser().parseFromString(html, "text/html");
+            if (query.get("preview")) doc.documentElement.dataset.preview = query.get("preview");
+            if (query.get("plan")) doc.documentElement.dataset.plan = query.get("plan");
+            if (query.get("email")) doc.documentElement.dataset.email = query.get("email");
+            if (!doc.querySelector("base")) {
+              var base = doc.createElement("base");
+              base.href = location.origin + "/";
+              doc.head.prepend(base);
+            }
+            frame.srcdoc = "<!DOCTYPE html>\n" + doc.documentElement.outerHTML;
+          })
+          .catch(function () {
+            frame.srcdoc = "<p style=\"font-family:sans-serif;padding:24px\">Náhľad sa nepodarilo načítať.</p>";
+          });
+      })();
+      </script>
       {{else}}
       <div class="mail-read{{if .HasOpen}} open{{end}}">
         <div class="mail-list">
