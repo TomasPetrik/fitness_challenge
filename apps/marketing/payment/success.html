@@ -197,8 +197,9 @@
     }
     if (note) setRich(note, page.note || "", plan, email);
     if (testNote) testNote.style.display = body && body.test_mode ? "" : "none";
-    var app = page.action === "app";
-    if (openApp) openApp.style.display = app ? "" : "none";
+    var platform = document.documentElement.dataset.appPlatform || "";
+    var app = page.action === "app" && platform !== "ios";
+    if (openApp) openApp.style.display = app ? "inline-flex" : "none";
     if (storeNote) storeNote.style.display = app ? "" : "none";
     if (playRow) playRow.style.display = app ? "" : "none";
     if (checkout) {
@@ -237,6 +238,6 @@
     .catch(function () { show(null); });
 })();
 </script>
-<script src="/continue.js?v=4"></script>
+<script src="/continue.js?v=6"></script>
 </body>
 </html>
