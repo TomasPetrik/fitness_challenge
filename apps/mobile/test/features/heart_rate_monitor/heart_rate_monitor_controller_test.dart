@@ -96,8 +96,27 @@ void main() {
     );
     await pumpEventQueue();
 
-    final failed = container.read(heartRateMonitorProvider);
-    expect(failed, isA<HeartRateMonitorScanning>());
+    final again = container.read(heartRateMonitorProvider);
+    expect(again, isA<HeartRateMonitorLive>());
+    expect(repository.connectCount, greaterThan(1));
+  });
+
+  test('stays on the session chart and scans again when reconnect fails', () async {
+    final notifier = container.read(heartRateMonitorProvider.notifier);
+    await notifier.connect('strap-1');
+    repository.connectFailure = const DeviceNotFoundFailure();
+    repository.link.add(
+      const HeartRateLinkEvent(
+        deviceId: 'strap-1',
+        status: HeartRateConnectionStatus.disconnected,
+      ),
+    );
+    await pumpEventQueue();
+
+    expect(
+      container.read(heartRateMonitorProvider),
+      isA<HeartRateMonitorReconnecting>(),
+    );
     expect(repository.startScanCount, greaterThan(0));
   });
 
@@ -254,7 +273,7 @@ void main() {
     );
     await pumpEventQueue();
 
-    final scansBefore = repository.startScanCount;
+    final connectsBefore = repository.connectCount;
     repository.adapter.add(HeartRateAdapterStatus.off);
     await pumpEventQueue();
     expect(
@@ -264,16 +283,7 @@ void main() {
 
     repository.adapter.add(HeartRateAdapterStatus.on);
     await pumpEventQueue();
-    expect(repository.startScanCount, greaterThan(scansBefore));
-
-    repository.devices.add(const <HeartRateDevice>[
-      HeartRateDevice(
-        id: 'strap-1',
-        name: 'Polar H10',
-        connectionStatus: HeartRateConnectionStatus.disconnected,
-      ),
-    ]);
-    await pumpEventQueue();
+    expect(repository.connectCount, greaterThan(connectsBefore));
 
     final live =
         container.read(heartRateMonitorProvider) as HeartRateMonitorLive;

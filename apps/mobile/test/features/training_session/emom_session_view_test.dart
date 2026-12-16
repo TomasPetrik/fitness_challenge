@@ -1,5 +1,8 @@
 import 'package:fitness_challenge/app/theme/app_theme.dart';
 import 'package:fitness_challenge/app/theme/glass_bar.dart';
+import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_device.dart';
+import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_measurement.dart';
+import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_session.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_monitor_state.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/widgets/heart_rate_chart.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
@@ -150,6 +153,51 @@ void main() {
     final minute = tester.widget<Text>(find.text('1 / 10'));
     expect(exercise.style?.fontSize, 44);
     expect(minute.style?.fontSize, 30);
+  });
+
+  testWidgets('a dropped strap keeps the connect prompt until live beats return', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          locale: const Locale('sk'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          theme: AppTheme.dark,
+          home: Scaffold(
+            body: EmomSessionView(
+              timer: const AdvancedTimer(
+                mode: AdvancedTimerMode.emom,
+                exerciseCount: 4,
+                segment: TimerSegment.work,
+              ),
+              heart: HeartRateMonitorReconnecting(
+                device: const HeartRateDevice(
+                  id: 'strap-1',
+                  name: 'Polar H10',
+                  connectionStatus: HeartRateConnectionStatus.disconnected,
+                ),
+                session: HeartRateSession.empty().add(
+                  HeartRateMeasurement(
+                    bpm: 80,
+                    timestamp: DateTime(2026, 11, 29, 12, 1),
+                  ),
+                ),
+                connectedAt: DateTime(2026, 11, 29, 12),
+              ),
+              onStartOrPause: () {},
+              onReset: () {},
+              chartFrom: DateTime(2026, 11, 29, 12),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Nájdi pás'), findsOneWidget);
+    expect(find.text('Pripoj hrudný pás, aby si videl tep.'), findsOneWidget);
+    expect(find.text('--'), findsOneWidget);
+    expect(find.text('80'), findsNothing);
   });
 
   testWidgets('finding a strap does not zoom the heart chart', (
@@ -723,6 +771,7 @@ void main() {
 
 Widget _host({
   required AdvancedTimer timer,
+  HeartRateMonitorState heart = const HeartRateMonitorReady(),
   TrainingKind kind = TrainingKind.emom,
   StrengthPlan? strengthPlan,
   Duration? target,
@@ -748,7 +797,7 @@ Widget _host({
             kind: kind,
             strengthPlan: strengthPlan,
             target: target,
-            heart: const HeartRateMonitorReady(),
+            heart: heart,
             onStartOrPause: onStartOrPause ?? () {},
             onReset: () {},
             onSkipRest: onSkipRest,

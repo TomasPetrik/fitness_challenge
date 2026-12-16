@@ -18,7 +18,9 @@ final class FakeHeartRateRepository implements HeartRateRepository {
       StreamController<HeartRateLinkEvent>.broadcast();
 
   HeartRateFailure? scanFailure;
+  HeartRateFailure? connectFailure;
   int startScanCount = 0;
+  int connectCount = 0;
   final List<String> connected = <String>[];
   final List<String> unpaired = <String>[];
 
@@ -54,6 +56,11 @@ final class FakeHeartRateRepository implements HeartRateRepository {
 
   @override
   Future<HeartRateDevice> connect(String deviceId) async {
+    connectCount += 1;
+    final failure = connectFailure;
+    if (failure != null) {
+      throw failure;
+    }
     connected.add(deviceId);
     final device = HeartRateDevice(
       id: deviceId,

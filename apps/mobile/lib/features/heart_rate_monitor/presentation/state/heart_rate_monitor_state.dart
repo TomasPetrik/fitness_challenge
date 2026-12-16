@@ -10,6 +10,7 @@ enum HeartRatePhase {
   scanning,
   connecting,
   live,
+  reconnecting,
   failure,
 }
 
@@ -90,6 +91,26 @@ final class HeartRateMonitorLive extends HeartRateMonitorState {
 
   @override
   HeartRatePhase get phase => HeartRatePhase.live;
+}
+
+/// Strap dropped out of range; the session curve stays while the radio retries.
+final class HeartRateMonitorReconnecting extends HeartRateMonitorState {
+  const HeartRateMonitorReconnecting({
+    required this.device,
+    required this.session,
+    required this.connectedAt,
+    this.devices = const <HeartRateDevice>[],
+  });
+
+  final HeartRateDevice device;
+  final HeartRateSession session;
+  final DateTime connectedAt;
+
+  @override
+  final List<HeartRateDevice> devices;
+
+  @override
+  HeartRatePhase get phase => HeartRatePhase.reconnecting;
 }
 
 final class HeartRateMonitorFailure extends HeartRateMonitorState {

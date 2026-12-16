@@ -35,7 +35,8 @@ class HeartRatePage extends ConsumerWidget {
         child: switch (state) {
           HeartRateMonitorChecking() ||
           HeartRateMonitorScanning() ||
-          HeartRateMonitorConnecting() => const _BelowGlass(
+          HeartRateMonitorConnecting() ||
+          HeartRateMonitorReconnecting() => const _BelowGlass(
             child: HeartRateSkeleton(showReadout: true),
           ),
           HeartRateMonitorLive(:final session) when session.latest == null =>

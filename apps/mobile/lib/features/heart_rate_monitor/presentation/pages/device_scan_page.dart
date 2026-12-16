@@ -143,7 +143,9 @@ class _DeviceScanPageState extends ConsumerState<DeviceScanPage> {
     };
     final autoConnect = ref.watch(strapAutoConnectProvider);
     final board = _board(state, remembered);
-    final scanning = state is HeartRateMonitorScanning;
+    final scanning =
+        state is HeartRateMonitorScanning ||
+        state is HeartRateMonitorReconnecting;
     final others = board.others;
     final showEmpty =
         others.isEmpty &&
@@ -192,9 +194,13 @@ class _DeviceScanPageState extends ConsumerState<DeviceScanPage> {
                     SavedStrapCard(
                       device: board.featured!,
                       inRange: board.featuredInRange,
-                      connecting:
-                          state is HeartRateMonitorConnecting &&
-                          state.device.id == board.featured!.id,
+                      connecting: switch (state) {
+                        HeartRateMonitorConnecting(:final device) =>
+                          device.id == board.featured!.id,
+                        HeartRateMonitorReconnecting(:final device) =>
+                          device.id == board.featured!.id,
+                        _ => false,
+                      },
                       connected: state is HeartRateMonitorLive,
                       onOpen: () => _openDevice(board.featured!),
                       onConnect: () => unawaited(
@@ -279,6 +285,7 @@ class _DeviceScanPageState extends ConsumerState<DeviceScanPage> {
     _scanOnOpenDone = true;
     if (state is HeartRateMonitorScanning ||
         state is HeartRateMonitorConnecting ||
+        state is HeartRateMonitorReconnecting ||
         state is HeartRateMonitorLive) {
       return;
     }
@@ -399,8 +406,13 @@ _Board _board(HeartRateMonitorState state, String? rememberedId) {
       others: const <HeartRateDevice>[],
     );
   }
-  if (state is HeartRateMonitorConnecting) {
-    final device = state.device;
+  final HeartRateDevice? pending = switch (state) {
+    HeartRateMonitorConnecting(:final device) => device,
+    HeartRateMonitorReconnecting(:final device) => device,
+    _ => null,
+  };
+  if (pending != null) {
+    final device = pending;
     return _Board(
       featured: device,
       featuredInRange: true,
@@ -454,6 +466,7 @@ String _radarBody(AppLocalizations l10n, HeartRateMonitorState state) {
     HeartRateMonitorPermissionDenied() => l10n.bluetoothPermissionBody,
     HeartRateMonitorScanning() => l10n.scanRadarBody,
     HeartRateMonitorConnecting() => l10n.connecting,
+    HeartRateMonitorReconnecting() => l10n.connecting,
     HeartRateMonitorLive() => l10n.strapConnected,
     HeartRateMonitorFailure(:final failure) => heartRateFailureText(
       l10n,

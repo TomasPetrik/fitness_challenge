@@ -703,6 +703,38 @@
   "doneSet": "Done set",
   "skipRest": "Skip rest",
   "strengthCooldown": "Cooldown",
+  "strengthWarmupTitle": "Warm up",
+  "strengthWarmupIntro": "Finish these warmup sets before your working sets.",
+  "strengthWarmupRestHint": "Rest 1–2 minutes between warmup sets.",
+  "strengthWarmupPlannedLoad": "Planned working load ({unit})",
+  "strengthWarmupPlannedHint": "From your last session or training plan. Change it if today’s load is different.",
+  "strengthWarmupSetEmpty": "{reps} × bodyweight",
+  "strengthWarmupSetWeighted": "{reps} × {load}",
+  "strengthWarmupStart": "Start working sets",
+  "@strengthWarmupPlannedLoad": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "@strengthWarmupSetEmpty": {
+    "placeholders": {
+      "reps": {
+        "type": "int"
+      }
+    }
+  },
+  "@strengthWarmupSetWeighted": {
+    "placeholders": {
+      "reps": {
+        "type": "int"
+      },
+      "load": {
+        "type": "String"
+      }
+    }
+  },
   "weightsTitle": "Weights",
   "weightsHint": "Write the weight and the reps in each set.",
   "setRepsMark": "reps",

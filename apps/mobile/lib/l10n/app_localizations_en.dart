@@ -1222,6 +1222,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get strengthCooldown => 'Cooldown';
 
   @override
+  String get strengthWarmupTitle => 'Warm up';
+
+  @override
+  String get strengthWarmupIntro =>
+      'Finish these warmup sets before your working sets.';
+
+  @override
+  String get strengthWarmupRestHint => 'Rest 1–2 minutes between warmup sets.';
+
+  @override
+  String strengthWarmupPlannedLoad(String unit) {
+    return 'Planned working load ($unit)';
+  }
+
+  @override
+  String get strengthWarmupPlannedHint =>
+      'From your last session or training plan. Change it if today’s load is different.';
+
+  @override
+  String strengthWarmupSetEmpty(int reps) {
+    return '$reps × bodyweight';
+  }
+
+  @override
+  String strengthWarmupSetWeighted(int reps, String load) {
+    return '$reps × $load';
+  }
+
+  @override
+  String get strengthWarmupStart => 'Start working sets';
+
+  @override
   String get weightsTitle => 'Weights';
 
   @override

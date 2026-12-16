@@ -43,7 +43,7 @@ final class TimerVoice {
   /// Switches clip language. Reloads pools when the code changes.
   Future<void> setLanguage(String languageCode) async {
     final next = _supportedCode(languageCode);
-    if (next == _languageCode && _ready != null) {
+    if (next == _languageCode && _pools.isNotEmpty) {
       return;
     }
     _languageCode = next;
@@ -57,9 +57,12 @@ final class TimerVoice {
     final pending = _ready;
     if (pending != null) {
       await pending;
-      if (loadGeneration == _loadGeneration) {
-        return;
-      }
+    }
+    if (loadGeneration != _loadGeneration) {
+      return;
+    }
+    if (_pools.isNotEmpty) {
+      return;
     }
     final ready = _load(loadGeneration);
     _ready = ready;
@@ -84,31 +87,29 @@ final class TimerVoice {
     }
     try {
       await AudioPlayer.global.setAudioContext(
-        AudioContextConfig(
-          focus: AudioContextConfigFocus.mixWithOthers,
-        ).build(),
+        AudioContextConfig(focus: AudioContextConfigFocus.gain).build(),
       );
       final clips = _clipPaths();
-      final loaded = await Future.wait(
-        clips.entries.map((MapEntry<String, String> entry) async {
+      for (final MapEntry<String, String> entry in clips.entries) {
+        if (loadGeneration != _loadGeneration) {
+          return;
+        }
+        try {
           final pool = await AudioPool.createFromAsset(
             path: entry.value,
             maxPlayers: 2,
-            playerMode: PlayerMode.lowLatency,
           );
-          return MapEntry<String, AudioPool>(entry.key, pool);
-        }),
-      );
-      if (loadGeneration != _loadGeneration) {
-        await Future.wait(
-          loaded.map((MapEntry<String, AudioPool> entry) => entry.value.dispose()),
-        );
-        return;
+          if (loadGeneration != _loadGeneration) {
+            await pool.dispose();
+            return;
+          }
+          _pools[entry.key] = pool;
+        } on Object {
+          // One bad clip must not discard the rest of the pool.
+        }
       }
-      _pools.addAll(Map<String, AudioPool>.fromEntries(loaded));
     } on Object {
-      // A missing clip or a player that failed to open stays silent.
-      // The clock still runs.
+      // Global player setup failed; the timer still runs without cues.
       _pools.clear();
     }
   }

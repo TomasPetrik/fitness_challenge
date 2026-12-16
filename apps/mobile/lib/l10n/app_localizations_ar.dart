@@ -1211,6 +1211,39 @@ class AppLocalizationsAr extends AppLocalizations {
   String get strengthCooldown => 'تهدئة';
 
   @override
+  String get strengthWarmupTitle => 'إحماء';
+
+  @override
+  String get strengthWarmupIntro =>
+      'أنهِ مجموعات الإحماء قبل المجموعات العاملة.';
+
+  @override
+  String get strengthWarmupRestHint =>
+      'استرح دقيقة إلى دقيقتين بين مجموعات الإحماء.';
+
+  @override
+  String strengthWarmupPlannedLoad(String unit) {
+    return 'الحمل العامل المخطط ($unit)';
+  }
+
+  @override
+  String get strengthWarmupPlannedHint =>
+      'من الجلسة السابقة أو الخطة. غيّره إن كان الحمل اليوم مختلفًا.';
+
+  @override
+  String strengthWarmupSetEmpty(int reps) {
+    return '$reps × بوزن الجسم';
+  }
+
+  @override
+  String strengthWarmupSetWeighted(int reps, String load) {
+    return '$reps × $load';
+  }
+
+  @override
+  String get strengthWarmupStart => 'ابدأ المجموعات العاملة';
+
+  @override
   String get weightsTitle => 'الأوزان';
 
   @override

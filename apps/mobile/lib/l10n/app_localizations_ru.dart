@@ -1218,6 +1218,39 @@ class AppLocalizationsRu extends AppLocalizations {
   String get strengthCooldown => 'Заминка';
 
   @override
+  String get strengthWarmupTitle => 'Разминка';
+
+  @override
+  String get strengthWarmupIntro =>
+      'Сделайте разминочные подходы перед рабочими.';
+
+  @override
+  String get strengthWarmupRestHint =>
+      'Между разминочными подходами отдыхайте 1–2 минуты.';
+
+  @override
+  String strengthWarmupPlannedLoad(String unit) {
+    return 'Плановая рабочая нагрузка ($unit)';
+  }
+
+  @override
+  String get strengthWarmupPlannedHint =>
+      'Из прошлой тренировки или плана. Измените, если сегодня другой вес.';
+
+  @override
+  String strengthWarmupSetEmpty(int reps) {
+    return '$reps × без веса';
+  }
+
+  @override
+  String strengthWarmupSetWeighted(int reps, String load) {
+    return '$reps × $load';
+  }
+
+  @override
+  String get strengthWarmupStart => 'К рабочим подходам';
+
+  @override
   String get weightsTitle => 'Веса';
 
   @override

@@ -2244,6 +2244,54 @@ abstract class AppLocalizations {
   /// **'Cooldown'**
   String get strengthCooldown;
 
+  /// No description provided for @strengthWarmupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Warm up'**
+  String get strengthWarmupTitle;
+
+  /// No description provided for @strengthWarmupIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish these warmup sets before your working sets.'**
+  String get strengthWarmupIntro;
+
+  /// No description provided for @strengthWarmupRestHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest 1–2 minutes between warmup sets.'**
+  String get strengthWarmupRestHint;
+
+  /// No description provided for @strengthWarmupPlannedLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned working load ({unit})'**
+  String strengthWarmupPlannedLoad(String unit);
+
+  /// No description provided for @strengthWarmupPlannedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'From your last session or training plan. Change it if today’s load is different.'**
+  String get strengthWarmupPlannedHint;
+
+  /// No description provided for @strengthWarmupSetEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'{reps} × bodyweight'**
+  String strengthWarmupSetEmpty(int reps);
+
+  /// No description provided for @strengthWarmupSetWeighted.
+  ///
+  /// In en, this message translates to:
+  /// **'{reps} × {load}'**
+  String strengthWarmupSetWeighted(int reps, String load);
+
+  /// No description provided for @strengthWarmupStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start working sets'**
+  String get strengthWarmupStart;
+
   /// No description provided for @weightsTitle.
   ///
   /// In en, this message translates to:

@@ -41,14 +41,22 @@ class HeartRateMonitorController extends Notifier<HeartRateMonitorState> {
   var _holdingScan = false;
   var _autoAttempted = false;
   String? _preferredId;
+  String? _connectingId;
 
   /// Pulse kept across an unexpected drop so the training curve survives
   /// the reconnect. A manual disconnect clears it.
   HeartRateSession? _carriedSession;
   String? _carriedDeviceId;
   DateTime? _carriedConnectedAt;
+  HeartRateDevice? _carriedDevice;
+  Timer? _reconnectTimer;
+
+  static const Duration _reconnectDelay = Duration(seconds: 3);
 
   bool get _autoConnect => ref.read(strapAutoConnectProvider);
+
+  bool get _pendingReconnect =>
+      _carriedDeviceId != null && _autoConnect && !_disconnecting;
 
   void setAutoConnect(bool enabled) {
     ref.read(strapAutoConnectProvider.notifier).setEnabled(enabled);
@@ -83,6 +91,7 @@ class HeartRateMonitorController extends Notifier<HeartRateMonitorState> {
       onError: _onStreamError,
     );
     ref.onDispose(() {
+      _reconnectTimer?.cancel();
       unawaited(adapterSub.cancel());
       unawaited(scanSub.cancel());
       unawaited(deviceSub.cancel());
@@ -113,6 +122,11 @@ class HeartRateMonitorController extends Notifier<HeartRateMonitorState> {
           state is HeartRateMonitorConnecting) {
         return;
       }
+      if (_pendingReconnect) {
+        _emitReconnecting();
+        unawaited(_afterReconnectAttempt(failure));
+        return;
+      }
       _showFailure(failure);
     }
   }
@@ -137,6 +151,9 @@ class HeartRateMonitorController extends Notifier<HeartRateMonitorState> {
 
   Future<void> connect(String deviceId) async {
     _noAutoConnect.remove(deviceId);
+    if (_connectingId == deviceId) {
+      return;
+    }
     final current = state;
     if (current is HeartRateMonitorConnecting) {
       return;
@@ -159,7 +176,14 @@ class HeartRateMonitorController extends Notifier<HeartRateMonitorState> {
             connectionStatus: HeartRateConnectionStatus.connecting,
           )
         : known.first;
-    _emit(HeartRateMonitorConnecting(device: device, devices: _devices));
+    final resuming =
+        _pendingReconnect && deviceId == _carriedDeviceId && _carriedSession != null;
+    if (resuming) {
+      _emitReconnecting(device);
+    } else {
+      _emit(HeartRateMonitorConnecting(device: device, devices: _devices));
+    }
+    _connectingId = deviceId;
     try {
       final connected = await ref
           .read(heartRateRepositoryProvider)
@@ -176,6 +200,7 @@ class HeartRateMonitorController extends Notifier<HeartRateMonitorState> {
               : DateTime.now(),
         ),
       );
+      _cancelReconnect();
       _clearCarried();
       final String? previous = _preferredId;
       _preferredId = connected.id;
@@ -192,7 +217,16 @@ class HeartRateMonitorController extends Notifier<HeartRateMonitorState> {
         // A missed write only hides the strap from Settings until the next link.
       }
     } on HeartRateFailure catch (failure) {
+      if (_pendingReconnect && deviceId == _carriedDeviceId) {
+        _emitReconnecting(device);
+        unawaited(_afterReconnectAttempt(failure));
+        return;
+      }
       _showFailure(failure);
+    } finally {
+      if (_connectingId == deviceId) {
+        _connectingId = null;
+      }
     }
   }
 
@@ -273,6 +307,7 @@ class HeartRateMonitorController extends Notifier<HeartRateMonitorState> {
 
   Future<void> disconnect() async {
     _disconnecting = true;
+    _cancelReconnect();
     _clearCarried();
     ref.read(strapAutoConnectProvider.notifier).setEnabled(false);
     try {
@@ -300,8 +335,13 @@ class HeartRateMonitorController extends Notifier<HeartRateMonitorState> {
             state is HeartRateMonitorBluetoothOff ||
             state is HeartRateMonitorPermissionDenied) {
           _autoAttempted = false;
-          _emit(HeartRateMonitorReady(devices: _devices));
-          _beginAutoConnect();
+          if (_pendingReconnect) {
+            _emitReconnecting();
+            unawaited(_resumeStrapLink());
+          } else {
+            _emit(HeartRateMonitorReady(devices: _devices));
+            _beginAutoConnect();
+          }
         }
       case HeartRateAdapterStatus.unknown:
         break;
@@ -312,7 +352,11 @@ class HeartRateMonitorController extends Notifier<HeartRateMonitorState> {
     if (scanning) {
       if (state is! HeartRateMonitorLive &&
           state is! HeartRateMonitorConnecting) {
-        _emit(HeartRateMonitorScanning(devices: _devices));
+        if (_pendingReconnect) {
+          _emitReconnecting();
+        } else {
+          _emit(HeartRateMonitorScanning(devices: _devices));
+        }
       }
       return;
     }
@@ -321,6 +365,10 @@ class HeartRateMonitorController extends Notifier<HeartRateMonitorState> {
     }
     if (state is HeartRateMonitorScanning) {
       _emit(HeartRateMonitorReady(devices: _devices));
+    }
+    if (_pendingReconnect && state is! HeartRateMonitorLive) {
+      _emitReconnecting();
+      _scheduleReconnect();
     }
   }
 
@@ -352,8 +400,8 @@ class HeartRateMonitorController extends Notifier<HeartRateMonitorState> {
         state is HeartRateMonitorLive) {
       _carryLive();
       _autoAttempted = false;
-      _emit(HeartRateMonitorReady(devices: _devices));
-      _beginAutoConnect();
+      _emitReconnecting();
+      unawaited(_resumeStrapLink());
     }
   }
 
@@ -365,12 +413,78 @@ class HeartRateMonitorController extends Notifier<HeartRateMonitorState> {
     _carriedSession = current.session;
     _carriedDeviceId = current.device.id;
     _carriedConnectedAt = current.connectedAt;
+    _carriedDevice = current.device;
   }
 
   void _clearCarried() {
     _carriedSession = null;
     _carriedDeviceId = null;
     _carriedConnectedAt = null;
+    _carriedDevice = null;
+  }
+
+  void _emitReconnecting([HeartRateDevice? device]) {
+    final strap = device ?? _carriedDevice;
+    if (strap == null) {
+      _emit(HeartRateMonitorReady(devices: _devices));
+      return;
+    }
+    _emit(
+      HeartRateMonitorReconnecting(
+        device: strap,
+        session: _carriedSession ?? const HeartRateSession.empty(),
+        connectedAt: _carriedConnectedAt ?? DateTime.now(),
+        devices: _devices,
+      ),
+    );
+  }
+
+  void _cancelReconnect() {
+    _reconnectTimer?.cancel();
+    _reconnectTimer = null;
+  }
+
+  void _scheduleReconnect() {
+    _reconnectTimer?.cancel();
+    if (!_pendingReconnect) {
+      return;
+    }
+    _reconnectTimer = Timer(_reconnectDelay, () {
+      unawaited(_resumeStrapLink());
+    });
+  }
+
+  Future<void> _resumeStrapLink() async {
+    if (!_pendingReconnect) {
+      return;
+    }
+    if (state is HeartRateMonitorLive) {
+      return;
+    }
+    final id = _carriedDeviceId;
+    if (id == null || _noAutoConnect.contains(id)) {
+      return;
+    }
+    await connect(id);
+  }
+
+  Future<void> _afterReconnectAttempt(HeartRateFailure failure) async {
+    if (!_pendingReconnect) {
+      return;
+    }
+    switch (failure) {
+      case BluetoothDisabledFailure():
+      case PermissionDeniedFailure():
+        return;
+      default:
+        break;
+    }
+    try {
+      await startScan();
+    } on HeartRateFailure {
+      // The scan will be retried on the reconnect timer.
+    }
+    _scheduleReconnect();
   }
 
   void _onStreamError(Object error, StackTrace stackTrace) {
@@ -395,6 +509,11 @@ class HeartRateMonitorController extends Notifier<HeartRateMonitorState> {
           NotificationSubscriptionFailure() ||
           UnexpectedDisconnectionFailure() ||
           UnsupportedDeviceFailure():
+        if (_pendingReconnect) {
+          _emitReconnecting();
+          unawaited(_afterReconnectAttempt(failure));
+          return;
+        }
         _emit(HeartRateMonitorFailure(failure, devices: _devices));
     }
   }
@@ -403,6 +522,7 @@ class HeartRateMonitorController extends Notifier<HeartRateMonitorState> {
     switch (state) {
       case HeartRateMonitorLive() ||
           HeartRateMonitorConnecting() ||
+          HeartRateMonitorReconnecting() ||
           HeartRateMonitorBluetoothOff() ||
           HeartRateMonitorPermissionDenied():
         return;
@@ -424,6 +544,19 @@ class HeartRateMonitorController extends Notifier<HeartRateMonitorState> {
         _emit(HeartRateMonitorConnecting(device: device, devices: devices));
       case HeartRateMonitorFailure(:final failure):
         _emit(HeartRateMonitorFailure(failure, devices: devices));
+      case HeartRateMonitorReconnecting(
+        :final device,
+        :final session,
+        :final connectedAt,
+      ):
+        _emit(
+          HeartRateMonitorReconnecting(
+            device: device,
+            session: session,
+            connectedAt: connectedAt,
+            devices: devices,
+          ),
+        );
       case HeartRateMonitorLive() ||
           HeartRateMonitorChecking() ||
           HeartRateMonitorBluetoothOff() ||
@@ -446,14 +579,29 @@ class HeartRateMonitorController extends Notifier<HeartRateMonitorState> {
     if (state is HeartRateMonitorLive || state is HeartRateMonitorConnecting) {
       return;
     }
+    if (_pendingReconnect) {
+      unawaited(_resumeStrapLink());
+      return;
+    }
     unawaited(startScan());
   }
 
   Future<void> _connectRemembered(List<HeartRateDevice> devices) async {
-    if (!_autoConnect || _autoAttempted || devices.isEmpty) {
+    if (!_autoConnect) {
       return;
     }
     if (state is HeartRateMonitorLive || state is HeartRateMonitorConnecting) {
+      return;
+    }
+    final carried = _carriedDeviceId;
+    if (carried != null) {
+      if (_noAutoConnect.contains(carried)) {
+        return;
+      }
+      await connect(carried);
+      return;
+    }
+    if (_autoAttempted || devices.isEmpty) {
       return;
     }
     final preferred = _preferredId;

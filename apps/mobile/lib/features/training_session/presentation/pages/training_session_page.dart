@@ -5,7 +5,7 @@ import 'package:fitness_challenge/app/theme/app_theme.dart';
 import 'package:fitness_challenge/app/theme/glass_bar.dart';
 import 'package:fitness_challenge/features/backend/data/training_plan_sync.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_monitor_controller.dart';
-import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_monitor_state.dart';
+import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_monitor_display.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_profile.dart';
 import 'package:fitness_challenge/features/history/domain/cardio_style.dart';
 import 'package:fitness_challenge/features/history/domain/effort_span.dart';
@@ -33,7 +33,9 @@ import 'package:fitness_challenge/features/training_session/presentation/widgets
 import 'package:fitness_challenge/features/training_session/presentation/widgets/interval_setup_dialog.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/short_training_save_dialog.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/speed_fit_course_dialog.dart';
+import 'package:fitness_challenge/features/training_session/domain/strength_planned_load.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/strength_setup_dialog.dart';
+import 'package:fitness_challenge/features/training_session/presentation/widgets/strength_warmup_dialog.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/training_end_screen.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/training_work_dialog.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
@@ -72,6 +74,10 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
   var _workLogDone = false;
   var _workLogPrompting = false;
   var _visit = 0;
+
+  final Set<int> _strengthWarmupDone = <int>{};
+  final Map<int, double> _strengthPlannedKg = <int, double>{};
+  var _strengthWarmupPrompting = false;
 
   @override
   void initState() {
@@ -175,6 +181,11 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
                 cardioMode: _savedCardioMode,
               ),
         );
+      }
+      if (widget.kind == TrainingKind.strength &&
+          previous != null &&
+          _openedStrengthExerciseWork(previous, next)) {
+        _gateStrengthWarmup(next.exercise);
       }
     });
     ref.listen(trainingSessionProvider, (
@@ -285,9 +296,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
                 ? _doneStrengthSet
                 : null,
             onSkipRest: widget.kind == TrainingKind.strength
-                ? () => ref
-                      .read(advancedTimerProvider.notifier)
-                      .skipStrengthRest()
+                ? _skipStrengthRest
                 : null,
             chartFrom: _openedAt,
           ),
@@ -326,10 +335,11 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
           children: <Widget>[
             Center(
               child: SessionTelemetryChip(
-                deviceName: heart is HeartRateMonitorLive
-                    ? heart.device.name
+                deviceName: heart.telemetryLinked
+                    ? heart.telemetryDevice?.name
                     : null,
-                onTap: heart is HeartRateMonitorLive
+                linked: heart.telemetryLinked,
+                onTap: heart.telemetryLinked
                     ? null
                     : () => context.push('/heart-rate/devices'),
               ),
@@ -596,6 +606,14 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     setState(() => _strengthPlan = plan);
     await ref.read(strengthPlanStoreProvider).save(plan);
     unawaited(ref.read(trainingPlanSyncProvider).push());
+    if (!_strengthWarmupDone.contains(1)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || _strengthWarmupDone.contains(1)) {
+          return;
+        }
+        unawaited(_promptStrengthWarmup(1));
+      });
+    }
   }
 
   void _applyStrength(AdvancedTimerController notifier, StrengthPlan plan) {
@@ -833,6 +851,9 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     _workLogPrompting = false;
     _shortChoice = null;
     _shortChoiceApplied = false;
+    _strengthWarmupDone.clear();
+    _strengthPlannedKg.clear();
+    _strengthWarmupPrompting = false;
   }
 
   void _killSessionForNewVisit() {
@@ -1116,10 +1137,145 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
   }
 
   void _doneStrengthSet() {
+    if (widget.kind == TrainingKind.strength &&
+        !_strengthWarmupAckedForCurrentSet()) {
+      unawaited(
+        _promptStrengthWarmup(
+          _strengthWarmupExercise(),
+          onReady: _doneStrengthSet,
+        ),
+      );
+      return;
+    }
     if (ref.read(trainingSessionProvider) is! TrainingSessionRecording) {
       ref.read(trainingSessionProvider.notifier).start();
     }
     ref.read(advancedTimerProvider.notifier).completeStrengthSet();
+  }
+
+  int _strengthWarmupExercise() {
+    final timer = ref.read(advancedTimerProvider);
+    return switch (timer.segment) {
+      TimerSegment.rest when timer.strengthBetweenExercises =>
+        timer.exercise + 1,
+      _ => timer.exercise.clamp(1, StrengthPlan.exerciseCount),
+    };
+  }
+
+  bool _strengthWarmupAckedForCurrentSet() {
+    final exercise = _strengthWarmupExercise();
+    return _strengthWarmupDone.contains(exercise);
+  }
+
+  void _skipStrengthRest() {
+    final timer = ref.read(advancedTimerProvider);
+    if (timer.strengthBetweenExercises) {
+      final nextExercise = timer.exercise + 1;
+      if (!_strengthWarmupDone.contains(nextExercise)) {
+        unawaited(
+          _promptStrengthWarmup(
+            nextExercise,
+            onReady: () => ref
+                .read(advancedTimerProvider.notifier)
+                .skipStrengthRest(),
+          ),
+        );
+        return;
+      }
+    }
+    ref.read(advancedTimerProvider.notifier).skipStrengthRest();
+  }
+
+  bool _openedStrengthExerciseWork(AdvancedTimer? before, AdvancedTimer after) {
+    if (after.mode != AdvancedTimerMode.strength) {
+      return false;
+    }
+    if (after.segment != TimerSegment.work || after.round != 1) {
+      return false;
+    }
+    if (!after.strengthSetOpen) {
+      return false;
+    }
+    if (_strengthWarmupDone.contains(after.exercise)) {
+      return false;
+    }
+    if (before == null) {
+      return false;
+    }
+    if (before.segment == TimerSegment.ready) {
+      return true;
+    }
+    return before.segment == TimerSegment.rest &&
+        before.strengthBetweenExercises &&
+        after.exercise == before.exercise + 1;
+  }
+
+  void _gateStrengthWarmup(int exercise) {
+    if (_strengthWarmupDone.contains(exercise) || _strengthWarmupPrompting) {
+      return;
+    }
+    final timer = ref.read(advancedTimerProvider);
+    if (timer.running) {
+      ref.read(advancedTimerProvider.notifier).pause();
+    }
+    // Dialogs opened from [ref.listen] during build do not show reliably.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      unawaited(_promptStrengthWarmup(exercise));
+    });
+  }
+
+  double? _defaultPlannedKg(int exerciseIndex) {
+    if (_strengthPlannedKg.containsKey(exerciseIndex)) {
+      return _strengthPlannedKg[exerciseIndex];
+    }
+    final plan = _strengthPlan;
+    if (plan == null) {
+      return null;
+    }
+    final history = ref.read(trainingHistoryProvider).asData?.value;
+    if (history == null) {
+      return null;
+    }
+    return strengthPlannedLoadsFromHistory(plan: plan, history: history)[
+        exerciseIndex];
+  }
+
+  Future<void> _promptStrengthWarmup(
+    int exerciseNumber, {
+    VoidCallback? onReady,
+  }) async {
+    if (_strengthWarmupPrompting || !mounted) {
+      return;
+    }
+    final plan = _strengthPlan;
+    final move = plan?.moveAt(exerciseNumber);
+    if (plan == null || move == null) {
+      onReady?.call();
+      return;
+    }
+    _strengthWarmupPrompting = true;
+    final index = exerciseIndexForNumber(plan, exerciseNumber);
+    final initial = _defaultPlannedKg(index);
+    final confirmed = await showStrengthWarmupDialog(
+      context,
+      move: move,
+      initialPlannedKg: initial,
+    );
+    if (!mounted) {
+      return;
+    }
+    _strengthWarmupPrompting = false;
+    if (confirmed == null) {
+      return;
+    }
+    setState(() {
+      _strengthWarmupDone.add(exerciseNumber);
+      _strengthPlannedKg[index] = confirmed;
+    });
+    onReady?.call();
   }
 
   void _startOrPause() {
@@ -1127,6 +1283,22 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     final timerNotifier = ref.read(advancedTimerProvider.notifier);
     if (timer.running) {
       timerNotifier.pause();
+      return;
+    }
+    if (widget.kind == TrainingKind.strength &&
+        !timer.running &&
+        !_strengthWarmupAckedForCurrentSet()) {
+      unawaited(
+        _promptStrengthWarmup(
+          _strengthWarmupExercise(),
+          onReady: () {
+            if (!mounted) {
+              return;
+            }
+            _startOrPause();
+          },
+        ),
+      );
       return;
     }
     final wanted = switch (widget.kind) {

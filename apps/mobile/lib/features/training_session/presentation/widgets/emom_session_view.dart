@@ -5,6 +5,7 @@ import 'dart:ui' show lerpDouble;
 import 'package:fitness_challenge/app/theme/app_theme.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_measurement.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_zones.dart';
+import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_monitor_display.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_monitor_state.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_profile.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/widgets/heart_rate_chart.dart';
@@ -146,10 +147,11 @@ class _WorkPhase extends ConsumerWidget {
       children: <Widget>[
         Center(
           child: SessionTelemetryChip(
-            deviceName: heart is HeartRateMonitorLive
-                ? (heart as HeartRateMonitorLive).device.name
+            deviceName: heart.telemetryLinked
+                ? heart.telemetryDevice?.name
                 : null,
-            onTap: heart is HeartRateMonitorLive
+            linked: heart.telemetryLinked,
+            onTap: heart.telemetryLinked
                 ? null
                 : () => context.push('/heart-rate/devices'),
           ),
@@ -561,10 +563,11 @@ class _RestPhase extends ConsumerWidget {
       children: <Widget>[
         Center(
           child: SessionTelemetryChip(
-            deviceName: heart is HeartRateMonitorLive
-                ? (heart as HeartRateMonitorLive).device.name
+            deviceName: heart.telemetryLinked
+                ? heart.telemetryDevice?.name
                 : null,
-            onTap: heart is HeartRateMonitorLive
+            linked: heart.telemetryLinked,
+            onTap: heart.telemetryLinked
                 ? null
                 : () => context.push('/heart-rate/devices'),
           ),
@@ -1461,14 +1464,21 @@ class _RingPainter extends CustomPainter {
 
 /// Strap that is feeding the session, or the prompt to connect one.
 class SessionTelemetryChip extends StatelessWidget {
-  const SessionTelemetryChip({required this.deviceName, this.onTap, super.key});
+  const SessionTelemetryChip({
+    required this.deviceName,
+    required this.linked,
+    this.onTap,
+    super.key,
+  });
 
   final String? deviceName;
+  final bool linked;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final connected = deviceName != null && deviceName!.trim().isNotEmpty;
+    final connected =
+        linked && deviceName != null && deviceName!.trim().isNotEmpty;
     final l10n = context.l10n;
     final label = connected
         ? l10n.liveTelemetry(deviceName!.trim()).toUpperCase()
@@ -1568,9 +1578,10 @@ class _SessionHeartCardState extends State<SessionHeartCard>
     final heart = widget.heart;
     final zones = widget.zones;
     final chartFrom = widget.chartFrom;
-    final live = heart is HeartRateMonitorLive ? heart : null;
-    final samples = _samplesSince(live?.session.chartSamples, chartFrom);
-    final latest = live?.session.latest;
+    final linked = heart.telemetryLinked;
+    final session = heart.telemetrySession;
+    final samples = _samplesSince(session?.chartSamples, chartFrom);
+    final latest = linked ? session?.latest : null;
     final bpm = latest != null && !latest.timestamp.isBefore(chartFrom)
         ? latest.bpm
         : null;
@@ -1603,12 +1614,8 @@ class _SessionHeartCardState extends State<SessionHeartCard>
                   const SizedBox(height: SessionChartFrame.stripGap),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(lerpDouble(8, 12, t)!),
-                    child: live == null
-                        ? _ChartStrapPrompt(
-                            zones: zones,
-                            chartHeight: chartHeight,
-                          )
-                        : ColoredBox(
+                    child: linked
+                        ? ColoredBox(
                             color: palette.canvas,
                             child: HeartRateChart(
                               samples: samples,
@@ -1616,6 +1623,12 @@ class _SessionHeartCardState extends State<SessionHeartCard>
                               startedAt: chartFrom,
                               chartHeight: chartHeight,
                             ),
+                          )
+                        : _ChartStrapPrompt(
+                            zones: zones,
+                            chartHeight: chartHeight,
+                            samples: samples,
+                            chartFrom: chartFrom,
                           ),
                   ),
                 ],
@@ -1633,10 +1646,17 @@ class _SessionHeartCardState extends State<SessionHeartCard>
 }
 
 class _ChartStrapPrompt extends StatelessWidget {
-  const _ChartStrapPrompt({required this.zones, required this.chartHeight});
+  const _ChartStrapPrompt({
+    required this.zones,
+    required this.chartHeight,
+    required this.samples,
+    required this.chartFrom,
+  });
 
   final HeartRateZoneScale zones;
   final double chartHeight;
+  final List<HeartRateMeasurement> samples;
+  final DateTime chartFrom;
 
   @override
   Widget build(BuildContext context) {
@@ -1644,11 +1664,15 @@ class _ChartStrapPrompt extends StatelessWidget {
       alignment: Alignment.center,
       children: <Widget>[
         IgnorePointer(
-          child: HeartRateChart(
-            samples: const <HeartRateMeasurement>[],
-            zones: zones,
-            style: HeartRateChartStyle.mask,
-            chartHeight: chartHeight,
+          child: ColoredBox(
+            color: AppPalette.of(context).canvas,
+            child: HeartRateChart(
+              samples: samples,
+              zones: zones,
+              startedAt: chartFrom,
+              style: HeartRateChartStyle.mask,
+              chartHeight: chartHeight,
+            ),
           ),
         ),
         Padding(
@@ -1691,10 +1715,9 @@ class SessionHeartReadout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final live = heart is HeartRateMonitorLive
-        ? heart as HeartRateMonitorLive
+    final latest = heart.telemetryLinked
+        ? heart.telemetrySession?.latest
         : null;
-    final latest = live?.session.latest;
     final bpm = latest != null && !latest.timestamp.isBefore(chartFrom)
         ? latest.bpm
         : null;

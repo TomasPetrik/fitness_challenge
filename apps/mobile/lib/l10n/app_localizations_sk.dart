@@ -1218,6 +1218,39 @@ class AppLocalizationsSk extends AppLocalizations {
   String get strengthCooldown => 'Vychladnutie';
 
   @override
+  String get strengthWarmupTitle => 'Rozcvika sa';
+
+  @override
+  String get strengthWarmupIntro =>
+      'Pred ostrými sériami dokonči rozcvikovacie série.';
+
+  @override
+  String get strengthWarmupRestHint =>
+      'Medzi rozcvikovacími sériami oddychuj 1–2 minúty.';
+
+  @override
+  String strengthWarmupPlannedLoad(String unit) {
+    return 'Plánovaná pracovná záťaž ($unit)';
+  }
+
+  @override
+  String get strengthWarmupPlannedHint =>
+      'Z minulého tréningu alebo z plánu. Uprav, ak dnes ideš na inú váhu.';
+
+  @override
+  String strengthWarmupSetEmpty(int reps) {
+    return '$reps × na prázdno';
+  }
+
+  @override
+  String strengthWarmupSetWeighted(int reps, String load) {
+    return '$reps × $load';
+  }
+
+  @override
+  String get strengthWarmupStart => 'Ísť na ostré série';
+
+  @override
   String get weightsTitle => 'Váhy';
 
   @override
