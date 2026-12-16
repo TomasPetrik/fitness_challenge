@@ -23,7 +23,7 @@ Deaktivované moduly: STYLE, QUALITY, APPROVAL — nevykonávať.
 Keď obsah vzniká z **adaptívnej tvorby plánu** ([TRAINING_PLAN_BUILDER.md](../training-program/TRAINING_PLAN_BUILDER.md)):
 
 - Fázy **A–D** (analýza, otázky, odpovede, readiness) prebiehajú **pred** krokom 7; stav v `builder-sessions/*.json`.
-- Pri kroku 2 mapuj podľa **18 kapitol** v [`structure.md`](../training-program/structure.md). Súbor `plan-profesional-2.structure.md` je len odvodený HTML index.
+- Pri kroku 2 mapuj podľa **9 hlavných kapitol a príloh A–F** v [`structure.md`](../training-program/structure.md), verzia 4.0. Podporná príprava je v kapitole 8; výživa je príloha D. Súbor `plan-profesional-2.structure.md` je len odvodený HTML index.
 - Engine **E** spúšťa tento workflow pre každú časť, ktorú zapisuje. **FAIL** zastaví len danú časť, nie celú reláciu, pokiaľ nie je ohrozená bezpečnosť alebo konzistentnosť závislých častí. V takom prípade zastav aj tie časti a povedz prečo. Ostatné časti môžu pokračovať.
 
 ---
@@ -42,15 +42,16 @@ Po mape: plán, konflikty, otázky. Významný konflikt → čakať na odpoveď 
 
 ## 4 — STRUCTURE CONTROL
 
-Načíta `docs/training-program/structure.md`: 18 kapitol, poradie, stabilné `id`, hierarchia, odkazy, duplicity a súlad s HTML.
+Načíta `docs/training-program/structure.md`: 9 hlavných kapitol a prílohy A–F, poradie, stabilné `id`, hierarchia, odkazy, duplicity a súlad s HTML.
 
 **Hierarchia v HTML pláne**
 
 | Úroveň | HTML | Číslovanie | `id` v `structure.md` |
 | --- | --- | --- | --- |
-| Kapitola | `h2` v `<section id="…">` | 1–18 | id kapitoly |
-| Podkapitola | `h3` | napr. 2.1, 3.2 | `kapitola-NN` |
-| Podpodkapitola | `h3` (vnorená pod 3.2) | napr. 3.2.1 | ten istý `h3` + `id`; v `structure.md` ako `####` |
+| Kapitola | `h2` v `<section id="…">` | 1–9 | id kapitoly |
+| Príloha | `h2` v `<section id="priloha-…">` | A–F | id prílohy |
+| Podkapitola | `h3` | napr. 2.1, 3.2, 6.1 | stabilné `id` |
+| Podpodkapitola | `h3` (vnorená v obsahu) | napr. 3.2.1, 6.1.1, 8.9.1 | ten istý `h3` + `id`; v `structure.md` ako `####` |
 
 Skupinová podkapitola (napr. **3.2 Technika cvikov**) má vlastné `id` (`referencne-cviky-08`). Nasledujúce nadpisy `3.2.1`–`3.2.6` sú tretia úroveň a v obsahu plánu sa zobrazujú vnorené pod 3.2. Každé `id` z metadát musí byť v HTML na príslušnom `h3`. Nadpis bez `id` sa v obsahu nekotví.
 
@@ -83,6 +84,8 @@ Zápis v HTML je v [CONTENT_RULES.md](CONTENT_RULES.md). Pri kroku 7 sa použije
 ## 8 — CHANGE CONTROL
 
 `ai-change` len na nový alebo prepísaný text. Presun pôvodného textu nie je automaticky nový text. [CONTENT_CHANGELOG.md](CONTENT_CHANGELOG.md) eviduje pôvodné miesto, nové miesto, typ, dôvod, dotknuté `id`.
+
+Reštrukturalizácia schválená 16. 12. 2026 (verzia štruktúry 4.0; predtým medzikrok 3.0 s 11 kapitolami) triedu `ai-change` nevkladá, ani na vety, ktoré pri zlúčení vznikli ako odkaz. Ďalšia úprava obsahu ju používa znova podľa [CONTENT_RULES.md](CONTENT_RULES.md).
 
 ## 9 — Výstup
 

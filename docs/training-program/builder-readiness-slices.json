@@ -1,15 +1,15 @@
 {
-  "description": "Predvolené rezy READINESS ENGINE (D); chapter_ids z structure.md, verzia 2.0",
+  "description": "Predvolené rezy READINESS ENGINE (D); chapter_ids z structure.md, verzia 3.0",
   "slices": [
-    { "slice_id": "profile", "label": "Vstupný profil", "chapter_ids": ["vstupna-diagnostika", "periodizacia"] },
-    { "slice_id": "goals", "label": "Hlavné a vedľajšie ciele", "chapter_ids": ["uvod-filozofia", "psychicka-priprava"] },
-    { "slice_id": "performance_diag", "label": "Výkonnostná diagnostika", "chapter_ids": ["vstupna-diagnostika", "system-preverovania-vykonnosti-sportovca", "referencne-cviky"] },
-    { "slice_id": "time", "label": "Časové možnosti", "chapter_ids": ["periodizacia"] },
-    { "slice_id": "periodization", "label": "Periodizácia", "chapter_ids": ["periodizacia"] },
-    { "slice_id": "modules", "label": "Tréningové moduly (F)", "chapter_ids": ["silova-priprava", "silova-vytrvalost", "dynamika-vybuchnost", "kondicna-priprava"] },
-    { "slice_id": "calendar", "label": "Tréningový kalendár", "chapter_ids": ["periodizacia"] },
-    { "slice_id": "regeneration", "label": "Regenerácia", "chapter_ids": ["regeneracia-unava"] },
+    { "slice_id": "profile", "label": "Vstupný profil", "chapter_ids": ["vstupna-diagnostika", "personalizovany-plan"] },
+    { "slice_id": "goals", "label": "Hlavné a vedľajšie ciele", "chapter_ids": ["uvod-filozofia", "vstupna-diagnostika"] },
+    { "slice_id": "performance_diag", "label": "Výkonnostná diagnostika", "chapter_ids": ["vstupna-diagnostika", "system-preverovania-vykonnosti-sportovca", "referencne-cviky", "priloha-testy"] },
+    { "slice_id": "time", "label": "Časové možnosti", "chapter_ids": ["personalizovany-plan"] },
+    { "slice_id": "periodization", "label": "Periodizácia", "chapter_ids": ["personalizovany-plan"] },
+    { "slice_id": "modules", "label": "Tréningové moduly (F)", "chapter_ids": ["styri-piliere"] },
+    { "slice_id": "calendar", "label": "Tréningový kalendár", "chapter_ids": ["personalizovany-plan"] },
+    { "slice_id": "regeneration", "label": "Regenerácia", "chapter_ids": ["regeneracia-unava", "podporna-priprava"] },
     { "slice_id": "progress", "label": "Kritériá progresu", "chapter_ids": ["progres-vyhodnotenie"] },
-    { "slice_id": "final_testing", "label": "Záverečné testovanie", "chapter_ids": ["zaverecne-testovanie"] }
+    { "slice_id": "final_testing", "label": "Záverečné testovanie", "chapter_ids": ["progres-vyhodnotenie"] }
   ]
 }

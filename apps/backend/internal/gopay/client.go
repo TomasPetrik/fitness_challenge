@@ -15,6 +15,7 @@ import (
 )
 
 type Client struct {
+	Environment  Environment
 	GatewayURL   string
 	GoID         string
 	ClientID     string

@@ -18,6 +18,104 @@ Formát záznamu:
 
 ## Záznamy
 
+## 2026-12-16 20:30 — `vstupna-diagnostika` — odborná revízia
+
+- **Miesto:** Kapitola 4 (4.1–4.3, časti A a B)
+- **Popis:** Opravený výpočet 5RM → 1RM a 80 % (prídavná záťaž pri zhyboch a dipoch); samostatný overovací EMOM na cvik; delenie ÷3/÷4 označené ako pravidlo programu; jednotné podmienky testu.
+- **Príkaz:** odborná kontrola a úprava celej kapitoly 4
+- **Moduly:** STRUCTURE PASS, SOURCE PASS (existujúce odkazy, bez nových citácií), CHANGE PASS
+- **ai-change:** áno
+
+## 2026-12-16 13:25 — `vstupna-diagnostika-11` — source
+
+- **Miesto:** 4.2.A – za tabuľkou odhadu 1RM
+- **Popis:** Štítok `zdroj` so štyrmi odkazmi (NSCA Training Load Chart, Kravitz 2003, LeSuer 1997, ACSM 2026); záznam v `SOURCE_INDEX.md`.
+- **Príkaz:** odborné referencie k postupu 3–5RM a 80 % 1RM
+- **Moduly:** SOURCE PASS, CHANGE PASS
+- **ai-change:** áno (odsek so zdrojom)
+
+## 2026-12-16 13:10 — `vstupna-diagnostika` — rewrite
+
+- **Miesto:** Kapitola 4 celá — 4.1 anamnéza, 4.2 sila (A) a silová vytrvalosť (B) s tabuľkami, 4.3 vyhodnotenie
+- **Popis:** Kompletný text podľa zadania používateľa; nové `id` `vstupna-diagnostika-11`, `-12` v `structure.md`.
+- **Príkaz:** prepis kapitoly 4 a podkapitol
+- **Moduly:** STRUCTURE PASS, CONTEXT PASS, CHANGE PASS
+- **ai-change:** áno (kapitola 4)
+
+## 2026-12-16 12:10 — `vstupna-diagnostika` — edit + structure
+
+- **Miesto:** Kapitola 4 — podkapitoly 4.1–4.3 prepísané podľa zadania; 4.4 odstránená z HTML a `structure.md`; prázdna kotva `psychicka-priprava-01`.
+- **Popis:** Nové nadpisy (účel testovania, výkonnostné hodnoty, vyhodnotenie a záťaž); odkaz na kapitolu 8.
+- **Príkaz:** úprava 4.1–4.3, zmazanie 4.4
+- **Moduly:** STRUCTURE PASS, CONTENT MAPPING PASS, CHANGE PASS
+- **ai-change:** áno (nový text kapitoly 4)
+
+## 2026-12-16 12:05 — `referencne-cviky-10` — edit
+
+- **Miesto:** 3.4 Poradie cvikov v tréningovej príprave
+- **Popis:** Doplnený text a tri odrážky (výkon v závere, rozloženie záťaže DK, súťažná pripravenosť) podľa zadania používateľa; odstránený CONTENT_NEEDED.
+- **Príkaz:** obsah kapitoly 3.4
+- **Moduly:** STRUCTURE PASS, CONTEXT PASS, CHANGE PASS
+- **ai-change:** áno
+
+## 2026-12-16 11:55 — `referencne-cviky-01`–`06` — media
+
+- **Miesto:** 3.2.1–3.2.6 — obrazové sekvencie
+- **Popis:** Po tri PNG zábery na cvik (`gold-*-1..3.png`) z app videí, vedľa seba v `.plan-exercise-sequence`; relatívne cesty `img/exercises/` pre file:// aj web.
+- **Príkaz:** 3 snímky z každého videa, sekvencia pri cviku
+- **Moduly:** STRUCTURE PASS, CHANGE PASS
+- **ai-change:** áno
+
+## 2026-12-16 11:45 — `referencne-cviky-01`–`06` — media
+
+- **Miesto:** 3.2.1–3.2.6 Technika cvikov — ilustrácie
+- **Popis:** PNG zábery z app videí (`apps/mobile/assets/exercises/*.mp4`) s chroma key; nasadené do `apps/marketing/img/exercises/gold-*.png` a vložené do HTML namiesto CONTENT_NEEDED.
+- **Príkaz:** fotografie z appky / jeden frame z videa pre referenčné cviky Gold
+- **Moduly:** STRUCTURE PASS, CONTEXT PASS, CHANGE PASS
+- **ai-change:** áno (figure bloky)
+
+## 2026-12-16 11:40 — `system-preverovania-vykonnosti-sportovca-06` — edit
+
+- **Miesto:** 2.4 Súťažný systém, poradie stanovíšť a časové limity — súťažné poradie šiestich cvikov Gold
+- **Popis:** Zoznam stanovíšť očíslovaný 1–6 v oficiálnom poradí (Pull-Ups → Devil Press).
+- **Príkaz:** očíslovať poradie stanovíšť Fitness Challenge Gold
+- **Moduly:** STRUCTURE PASS, CONTEXT PASS, CHANGE PASS
+- **ai-change:** áno (odsek + zoznam)
+
+## 2026-12-16 11:35 — `uvod-filozofia-01` — edit
+
+- **Miesto:** 1.1 Predstavenie tréningového programu PROFESIONÁL
+- **Popis:** Prepísaných päť odsekov podľa zadania používateľa; zachovaný žltý štítok `source-uvod-11` pri tituloch a rekordoch MS 2026.
+- **Príkaz:** úprava textu kapitoly 1.1
+- **Moduly:** STRUCTURE PASS, CONTEXT PASS, SOURCE PASS (existujúce odkazy), CHANGE PASS
+- **ai-change:** áno (všetkých päť odsekov)
+
+## 2026-12-16 12:00 — štruktúra 4.0 — relocate
+
+- **Miesto:** `plan-profesional-2.html`, `docs/training-program/structure.md`, `WORKFLOW.md`, `CONTENT_ARCHITECTURE.md`, `validate.sh`, odvodený `plan-profesional-2.structure.md`
+- **Pôvodné umiestnenie:** verzia 3.0, 11 hlavných kapitol (vrátane samostatných kapitol 7 podporná príprava a 9 výživa)
+- **Nové umiestnenie:** verzia 4.0, 9 hlavných kapitol a prílohy A–F. Kapitola 7 regenerácia (predtým 8). Kapitola 8 personalizovaný plán (predtým 10); podporná príprava je vložená do kapitoly 8 (`podporna-priprava`). Kapitola 9 progres (predtým 11). Výživa len príloha D (`sportova-vyziva-*`, `priloha-vyziva`).
+- **Typ:** `relocate`, `premenovanie`, `zrušenie samostatnej hlavnej kapitoly`
+- **Dôvod:** cieľová metodická štruktúra pre profesionálnych športovcov: 9 kapitol, výživa a rozsiahla teória do príloh, praktické jadro v kapitole 8
+- **Dotknuté id:** `podporna-priprava`, `sportova-vyziva`, `sportova-vyziva-01`–`-07`, `regeneracia-unava`, `personalizovany-plan`, `progres-vyhodnotenie`, `priloha-vyziva`; prečíslované odkazy kapitol v metadátach
+- **Príkaz:** komplexná reštrukturalizácia na 9 kapitol (dokončenie zadania po medzikroku 11 kapitol)
+- **Moduly:** STRUCTURE PASS, CONTEXT PASS, CHANGE PASS
+- **ai-change:** nie (pokračovanie reštrukturalizácie 2026-12-16)
+
+Mapovanie 18 pôvodných kapitol (verzia 2.0) → verzia 4.0: [`RESTRUCTURE_MAP_18_TO_9.md`](RESTRUCTURE_MAP_18_TO_9.md).
+
+## 2026-12-16 10:30 — štruktúra 3.0 — relocate
+
+- **Miesto:** celé `plan-profesional-2.html` a `docs/training-program/structure.md`
+- **Pôvodné umiestnenie:** 18 kapitol, verzia štruktúry 2.0
+- **Nové umiestnenie:** 11 kapitol a prílohy A–F. Kapitoly 6–9 sú piliere v kapitole 6. Kapitoly 10 a 11 sú kapitola 7. Kapitoly 15 a 17 sú kapitola 10 (`personalizovany-plan`). Kapitoly 16 a 18 sú kapitola 11. Kapitola 14 je rozdelená do 4.4, 10.1.1 a 10.9.7–10.9.9. Protokoly vstupu sú príloha A, porovnanie športov príloha F, odkazy IFBB príloha B.
+- **Typ:** `relocate`
+- **Dôvod:** schválená reštrukturalizácia, zlúčenie duplicít, personalizovaný plán ako jadro dokumentu
+- **Dotknuté id:** všetky kapitolové `id` verzie 2.0; nové sekcie `styri-piliere`, `podporna-priprava`, `priloha-testy`, `priloha-ifbb`, `priloha-cviky`, `priloha-vyziva`, `priloha-slovnik`, `priloha-zaznamy`, `zaklady-pripravy-08`, `styri-piliere-05`, `styri-piliere-06`
+- **Príkaz:** komplexná reštrukturalizácia dokumentu PROFESIONÁL na 11 kapitol a aktualizácia riadiacich súborov
+- **Moduly:** MASTER PASS, CONTENT MAPPING RELOCATE, PLANNING CLEAR (štruktúru určil používateľ), STRUCTURE PASS, CONTEXT WARNING (časť podkapitol je stále CONTENT_NEEDED; definícia zdatnosti je zladená so štyrmi piliermi), SOURCE WARNING (zdroje pri presune ostali, nové citácie sa nevymýšľali; energetické systémy ostávajú CONTENT_NEEDED), CHANGE PASS
+- **ai-change:** nie (výslovný pokyn pri tejto reštrukturalizácii; workflow 3.0 to pre túto úlohu dovoľuje)
+
 ## 2026-12-15 21:45 — `referencne-cviky` — structure + TOC
 
 - **Miesto:** `structure.md` kapitoly 2–3, `plan-profesional-2.html` (TOC skript, `referencne-cviky-08`), WORKFLOW, CONTENT_RULES, STRUCTURE

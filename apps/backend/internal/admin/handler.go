@@ -19,7 +19,9 @@ import (
 	"fitness_challenge/backend/internal/deliveryproof"
 	"fitness_challenge/backend/internal/devicestate"
 	"fitness_challenge/backend/internal/entitlement"
+	"fitness_challenge/backend/internal/gopay"
 	"fitness_challenge/backend/internal/mail"
+	"fitness_challenge/backend/internal/paymentsettings"
 )
 
 type Handler struct {
@@ -32,6 +34,8 @@ type Handler struct {
 	Proof        *deliveryproof.Service
 	Mail         mail.Sender
 	Tmpl         *template.Template
+	GoPay        *gopay.Registry
+	PaySettings  *paymentsettings.Service
 }
 
 func (h *Handler) LoginForm(w http.ResponseWriter, r *http.Request) {

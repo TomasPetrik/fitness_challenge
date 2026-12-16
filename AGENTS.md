@@ -34,7 +34,7 @@ Projekt používa lokálny **Graphify** (mapa kódu). V zadaní sa občas spomí
 | Kontrola | Mechanizmus |
 | --- | --- |
 | Pravidlá načítané | Cursor `alwaysApply` + tento `AGENTS.md` |
-| Štruktúra programu | `docs/training-program/structure.md` (18 kapitol). `plan-profesional-2.structure.md` je odvodený HTML index |
+| Štruktúra programu | `docs/training-program/structure.md` (9 hlavných kapitol a prílohy A–F). `plan-profesional-2.structure.md` je odvodený HTML index |
 | Moduly | `docs/ai-control-system/MODULE_REGISTRY.md` |
 | Technická konzistencia | `tools/ai-control/validate.sh` + `go test` v `tools/ai-control/` |
 

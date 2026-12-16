@@ -29,6 +29,7 @@ import (
 	"fitness_challenge/backend/internal/iap"
 	"fitness_challenge/backend/internal/mail"
 	"fitness_challenge/backend/internal/payment"
+	"fitness_challenge/backend/internal/paymentsettings"
 	"fitness_challenge/backend/internal/training"
 	"fitness_challenge/backend/internal/trainingplan"
 )
@@ -147,10 +148,20 @@ func runServe(log *slog.Logger) error {
 	if err := catalogSvc.RepublishAllWebPlans(context.Background()); err != nil {
 		log.Warn("could not publish plan pages to web root", "err", err)
 	}
+	goPayRegistry := gopay.NewRegistry(gopay.Credentials{
+		GoID: cfg.GoPayProdGoID, ClientID: cfg.GoPayProdClientID, ClientSecret: cfg.GoPayProdClientSecret,
+	}, gopay.Credentials{
+		GoID: cfg.GoPaySandboxGoID, ClientID: cfg.GoPaySandboxClientID, ClientSecret: cfg.GoPaySandboxClientSecret,
+	})
+	paySettingsSvc := &paymentsettings.Service{DB: sqlDB}
+	if err := paySettingsSvc.Reload(context.Background()); err != nil {
+		log.Warn("payment settings unavailable", "err", err)
+	}
 	adminH := &admin.Handler{
 		Store: &admin.Store{DB: sqlDB}, DB: sqlDB, Updates: updateSvc, Access: accessSvc,
 		Catalog:      catalogSvc,
 		Entitlements: &entitlement.Service{DB: sqlDB}, Proof: proofSvc, Tmpl: tmpl,
+		GoPay: goPayRegistry, PaySettings: paySettingsSvc,
 	}
 	deviceH := &device.Handler{Service: deviceSvc}
 	trainingH := &training.Handler{Service: &training.Service{DB: sqlDB}}
@@ -221,12 +232,8 @@ func runServe(log *slog.Logger) error {
 	mux.HandleFunc("GET /plans/{slug}", catalogH.PlanPage)
 	payH := &payment.Handler{Service: &payment.Service{
 		DB: sqlDB,
-		GoPay: &gopay.Client{
-			GatewayURL:   cfg.GoPayGatewayURL,
-			GoID:         cfg.GoPayGoID,
-			ClientID:     cfg.GoPayClientID,
-			ClientSecret: cfg.GoPayClientSecret,
-		},
+		GoPay: goPayRegistry,
+		PaySettings: paySettingsSvc,
 		Entitlements:  adminH.Entitlements,
 		Proof:         proofSvc,
 		Mail:          sender,
@@ -234,10 +241,13 @@ func runServe(log *slog.Logger) error {
 		LinkSecret:    cfg.DeviceIDHMACKey,
 		PublicBaseURL:     cfg.PublicBaseURL,
 		LegacyReturnHosts: cfg.LegacyReturnHosts,
+		SandboxGrantEntitlements: cfg.GoPaySandboxGrantEntitlements,
 	}}
 	mux.HandleFunc("POST /api/v1/payments/gopay/create", payH.Create)
 	mux.HandleFunc("GET /api/v1/payments/gopay/webhook", payH.Webhook)
 	mux.HandleFunc("POST /api/v1/payments/gopay/webhook", payH.Webhook)
+	mux.HandleFunc("GET /api/v1/payments/gopay/return-status", payH.ReturnStatus)
+	mux.HandleFunc("GET /api/v1/checkout/config", payH.CheckoutConfig)
 	mux.HandleFunc("POST /api/v1/webhooks/resend", proofSvc.ResendWebhook)
 	mux.HandleFunc("GET /api/v1/orders/{id}/download", payH.Download)
 	mux.HandleFunc("GET /api/v1/me/programs/{productID}/pdf", func(w http.ResponseWriter, r *http.Request) {
@@ -326,6 +336,7 @@ func runServe(log *slog.Logger) error {
 	mux.Handle("GET /admin/operations", adminH.RequireAuth(http.HandlerFunc(adminH.Operations)))
 	mux.Handle("GET /admin/orders", adminH.RequireAuth(http.HandlerFunc(adminH.Orders)))
 	mux.Handle("GET /admin/payments", adminH.RequireAuth(http.HandlerFunc(adminH.Payments)))
+	mux.Handle("POST /admin/payments", adminH.RequireAuth(http.HandlerFunc(adminH.Payments)))
 	mux.Handle("GET /admin/delivery-proofs", adminH.RequireAuth(http.HandlerFunc(adminH.DeliveryProofsList)))
 	mux.Handle("GET /admin/delivery-proofs/{id}", adminH.RequireAuth(http.HandlerFunc(adminH.DeliveryProofDetail)))
 	mux.Handle("GET /admin/delivery-proofs/{id}/export.json", adminH.RequireAuth(http.HandlerFunc(adminH.DeliveryProofExportJSON)))

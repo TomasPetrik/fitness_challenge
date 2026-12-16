@@ -56,7 +56,7 @@ Po **potvrdení**:
 
 - odstrániť starú kópiu (evidovať v changelogu ako `remove` alebo `relocate`),
 - vložiť pôvodné znenie na správne miesto **bez** `ai-change`,
-- `ai-change` dať len na novú vetu, ktorá pri presune vznikla (odkaz, poznámka),
+- `ai-change` dať len na novú vetu, ktorá pri presune vznikla (odkaz, poznámka), okrem reštrukturalizácie schválenej 16. 12. 2026, ktorá triedu nevkladá,
 - **žiadne** dve rovnocenné kópie bez dôvodu.
 
 ## Nesúlad architektúry so štruktúrou

@@ -2,6 +2,28 @@
 <nav class="crumb"><span>Payments</span></nav>
 <h1>Payments</h1>
 <p class="page-intro">A failed event did not grant a training plan or premium. The same GoPay state is stored once. A refund marks the order and takes the entitlement back.</p>
+{{if .Pay.TestModeActive}}
+<p class="card-lead" style="border:1px solid var(--amber);padding:0.75rem;border-radius:var(--radius);">TESTOVACÍ REŽIM – platby nie sú skutočné. Nové objednávky idú cez GoPay sandbox.</p>
+{{end}}
+<section class="card">
+  <h2>GoPay prostredie</h2>
+  <p class="card-lead">Produkčné údaje sú vždy povinné. Sandbox je voliteľný a zapína sa len tu (nie cez env ani z pokladne).</p>
+  <form method="post" action="/admin/payments" class="choice-row">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <label class="check">
+      <input type="checkbox" name="sandbox_payments_enabled" value="1" {{if .Pay.SandboxPaymentsEnabled}}checked{{end}} {{if not .Pay.SandboxConfigured}}disabled{{end}}>
+      <span>Povoliť sandbox platby</span>
+    </label>
+    {{if not .Pay.SandboxConfigured}}<p class="field-note">Sandbox credenciály v env nie sú nastavené — prepínač je nedostupný.</p>{{end}}
+    {{if not .Pay.ProductionConfigured}}<p class="field-note">Produkčné GoPay credenciály v env chýbajú.</p>{{end}}
+    {{if .Pay.SandboxPaymentsEnabled}}
+    <span class="choice-prefix">Pre nové platby:</span>
+    <label><input type="radio" name="create_environment" value="production" {{if eq .Pay.ActiveEnvironment "production"}}checked{{end}}> Ostrá platba</label>
+    <label><input type="radio" name="create_environment" value="sandbox" {{if eq .Pay.ActiveEnvironment "sandbox"}}checked{{end}} {{if not .Pay.SandboxConfigured}}disabled{{end}}> Sandbox</label>
+    {{end}}
+    <button type="submit">Uložiť</button>
+  </form>
+</section>
 <div class="stack">
   <section class="card">
     <h2>Failed events</h2>

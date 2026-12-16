@@ -32,6 +32,8 @@ Produktové poznámky `docs/01`–`08` nie sú automaticky súčasťou tohto wor
 
 Pred novou úpravou **zo súboru zlož všetky staré `ai-change`**. Zelená platí len pre text, ktorý táto úprava pridala alebo prepísala.
 
+Reštrukturalizácia schválená 16. 12. 2026 (verzia štruktúry 3.0) je výnimka: trieda `ai-change` sa pri nej nevkladá. Platí len pre túto úlohu. Ďalší nový text ju dostane znova.
+
 Triedu dávaj na konkrétny odsek, vetu (`span`) alebo novú tabuľku. Nedávaj ju na rodiča, v ktorom ostal nezmenený text, lebo sa zafarbí celý blok.
 
 Použi triedu **`ai-change`**:

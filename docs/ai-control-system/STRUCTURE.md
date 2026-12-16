@@ -2,7 +2,7 @@
 
 ## Jediný zdroj pravdy
 
-**Cesta:** [`docs/training-program/structure.md`](../training-program/structure.md) — **18 kapitol** programu PROFESIONÁL, vrátane účelu, hraníc a pravidiel zaraďovania.
+**Cesta:** [`docs/training-program/structure.md`](../training-program/structure.md) — **9 hlavných kapitol a prílohy A–F** programu PROFESIONÁL, vrátane účelu, hraníc a pravidiel zaraďovania.
 
 **Odvodený HTML index:** [`apps/marketing/plan-profesional-2.structure.md`](../../apps/marketing/plan-profesional-2.structure.md). Nie je druhá štruktúra.
 
@@ -12,7 +12,7 @@
 
 | Súbor | Vzťah |
 | --- | --- |
-| `apps/marketing/plan-profesional-2.html` | Text plánu v2 v 18 sekciách |
+| `apps/marketing/plan-profesional-2.html` | Text plánu v2 v 9 hlavných kapitolách a prílohách A–F |
 | `apps/marketing/plan-profesional.html` | Nepoužívať ako zdroj textu pre v2 |
 | `docs/03-treningovy-system.md` | Metodika Fitness Challenge v aplikácii, nie kapitoly plánu |
 

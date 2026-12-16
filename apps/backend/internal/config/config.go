@@ -29,10 +29,13 @@ type Config struct {
 	EmailReplyTo      string
 	ProgramsDir       string
 	WebRoot           string
-	GoPayGoID         string
-	GoPayClientID     string
-	GoPayClientSecret string
-	GoPayGatewayURL   string
+	GoPayProdGoID                 string
+	GoPayProdClientID             string
+	GoPayProdClientSecret         string
+	GoPaySandboxGoID              string
+	GoPaySandboxClientID          string
+	GoPaySandboxClientSecret      string
+	GoPaySandboxGrantEntitlements bool
 	GooglePlayPackage string
 	GooglePlayCreds   string
 }
@@ -74,10 +77,13 @@ func Load() (Config, error) {
 	cfg.EmailReplyTo = os.Getenv("EMAIL_REPLY_TO")
 	cfg.ProgramsDir = getenv("PROGRAMS_DIR", "/var/lib/fch-api/programs")
 	cfg.WebRoot = os.Getenv("WEB_ROOT")
-	cfg.GoPayGoID = os.Getenv("GOPAY_GOID")
-	cfg.GoPayClientID = os.Getenv("GOPAY_CLIENT_ID")
-	cfg.GoPayClientSecret = os.Getenv("GOPAY_CLIENT_SECRET")
-	cfg.GoPayGatewayURL = getenv("GOPAY_GATEWAY_URL", "https://gw.sandbox.gopay.com/api")
+	cfg.GoPayProdGoID = os.Getenv("GOPAY_PROD_GOID")
+	cfg.GoPayProdClientID = os.Getenv("GOPAY_PROD_CLIENT_ID")
+	cfg.GoPayProdClientSecret = os.Getenv("GOPAY_PROD_CLIENT_SECRET")
+	cfg.GoPaySandboxGoID = os.Getenv("GOPAY_SANDBOX_GOID")
+	cfg.GoPaySandboxClientID = os.Getenv("GOPAY_SANDBOX_CLIENT_ID")
+	cfg.GoPaySandboxClientSecret = os.Getenv("GOPAY_SANDBOX_CLIENT_SECRET")
+	cfg.GoPaySandboxGrantEntitlements = strings.EqualFold(os.Getenv("GOPAY_SANDBOX_GRANT_ENTITLEMENTS"), "true")
 	cfg.GooglePlayPackage = getenv("GOOGLE_PLAY_PACKAGE", "com.petrixon.fch")
 	cfg.GooglePlayCreds = os.Getenv("GOOGLE_PLAY_SERVICE_ACCOUNT_FILE")
 	return cfg, nil

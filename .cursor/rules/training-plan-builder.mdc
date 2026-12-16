@@ -27,7 +27,7 @@ Finálny text len do [`apps/marketing/plan-profesional-2.html`](apps/marketing/p
 - **Adhoc** pokyny mimo otázok → `adhoc_directives` v session; stále plný workflow pred zápisom.
 - **E** + zápis: STRUCTURE → CONTEXT → SOURCE → CHANGE; hlás PASS/WARNING/FAIL.
 - Pred zápisom zlož staré `ai-change`. Novú triedu daj len na pridaný alebo prepísaný text, nie na rodiča s nezmeneným obsahom.
-- **F** moduly app; **G** `plan-scheduler.md`; kap. **16** = metodika grafov v appke (objem, `pulseDrop`), nie nové meranie.
+- **F** moduly app; **G** `plan-scheduler.md`; kap. **11** = metodika grafov v appke (objem, `pulseDrop`), nie nové meranie.
 - Nevymýšľaj chýbajúce vstupy. Pri zdravotnom riziku → `needs_expert`.
 - Session: `docs/training-program/builder-sessions/*.json`.
 

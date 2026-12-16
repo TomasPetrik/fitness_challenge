@@ -5,7 +5,7 @@
 <div class="stack tight">
   {{range .Orders}}
   <div class="record">
-    <div class="name">{{.Email}} · {{.Amount}} {{.Currency}} · {{.Status}}</div>
+    <div class="name">{{.Email}} · {{.Amount}} {{.Currency}} · {{.Status}}{{if .Sandbox}} · sandbox test{{end}}</div>
     <div class="meta">{{.Product}}{{if .Reference}} · {{.Reference}}{{end}}{{if .UserID}} · <a href="/admin/users/{{.UserID}}">account</a>{{end}}</div>
   </div>
   {{else}}

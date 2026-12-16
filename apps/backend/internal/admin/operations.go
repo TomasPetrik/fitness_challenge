@@ -38,6 +38,7 @@ type shopOrder struct {
 	Status    string
 	Reference string
 	UserID    string
+	Sandbox   bool
 }
 
 type shopEvent struct {
@@ -92,7 +93,7 @@ func (h *Handler) Operations(w http.ResponseWriter, r *http.Request) {
 		"Unverified":     h.count(ctx, `SELECT COUNT(*) FROM users WHERE email_verified_at IS NULL`),
 		"RecentLogins":   h.recentUsers(ctx),
 		"UnlinkedPaid":   h.unlinkedPaid(ctx),
-		"OrderCounts":    h.grouped(ctx, `SELECT payment_status, COUNT(*) FROM orders GROUP BY payment_status ORDER BY payment_status`),
+		"OrderCounts":    h.grouped(ctx, `SELECT payment_status, COUNT(*) FROM orders WHERE gopay_environment = 'production' OR payment_provider <> 'gopay' GROUP BY payment_status ORDER BY payment_status`),
 		"EntitlementMix": h.grouped(ctx, `SELECT CONCAT(entitlement_type, ' · ', status), COUNT(*) FROM entitlements GROUP BY entitlement_type, status ORDER BY entitlement_type, status`),
 		"FailedEvents":   h.count(ctx, `SELECT COUNT(*) FROM payment_events WHERE processing_status = 'failed'`),
 		"FreeDevices":    h.count(ctx, `SELECT COUNT(*) FROM devices WHERE access_mode = 'free'`),
@@ -105,7 +106,8 @@ func (h *Handler) Operations(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) Orders(w http.ResponseWriter, r *http.Request) {
 	rows, err := h.DB.QueryContext(r.Context(), `
 		SELECT o.id, o.email, p.name, o.amount_minor, o.currency, o.payment_status,
-			COALESCE(o.payment_provider_reference, ''), COALESCE(c.user_id, '')
+			COALESCE(o.payment_provider_reference, ''), COALESCE(c.user_id, ''),
+			o.gopay_environment = 'sandbox' AND o.payment_provider = 'gopay'
 		FROM orders o
 		JOIN products p ON p.id = o.product_id
 		JOIN customers c ON c.id = o.customer_id
@@ -120,7 +122,7 @@ func (h *Handler) Orders(w http.ResponseWriter, r *http.Request) {
 	for rows.Next() {
 		var item shopOrder
 		var minor int
-		if err := rows.Scan(&item.ID, &item.Email, &item.Product, &minor, &item.Currency, &item.Status, &item.Reference, &item.UserID); err != nil {
+		if err := rows.Scan(&item.ID, &item.Email, &item.Product, &minor, &item.Currency, &item.Status, &item.Reference, &item.UserID, &item.Sandbox); err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
@@ -128,17 +130,6 @@ func (h *Handler) Orders(w http.ResponseWriter, r *http.Request) {
 		list = append(list, item)
 	}
 	_ = h.Tmpl.ExecuteTemplate(w, "orders.html", map[string]any{"Orders": list})
-}
-
-func (h *Handler) Payments(w http.ResponseWriter, r *http.Request) {
-	ctx := r.Context()
-	failed := h.events(ctx, "failed")
-	processed := h.events(ctx, "processed")
-	pending := h.events(ctx, "pending")
-	refunds := h.refundedEntitlements(ctx)
-	_ = h.Tmpl.ExecuteTemplate(w, "payments.html", map[string]any{
-		"Failed": failed, "Pending": pending, "Processed": processed, "Refunds": refunds,
-	})
 }
 
 func (h *Handler) Users(w http.ResponseWriter, r *http.Request) {
@@ -607,7 +598,7 @@ func (h *Handler) auditRows(ctx context.Context) []shopAudit {
 		SELECT a.created_at, COALESCE(adm.username, ''), a.action, COALESCE(a.metadata, JSON_OBJECT())
 		FROM audit_logs a
 		LEFT JOIN admins adm ON adm.id = a.admin_id
-		WHERE a.action IN ('product.price', 'product.premium', 'product.publish', 'access.mode', 'entitlement.grant', 'entitlement.revoke', 'session.revoke', 'session.revoke_all')
+		WHERE a.action IN ('product.price', 'product.premium', 'product.publish', 'access.mode', 'gopay.sandbox_flag', 'gopay.environment', 'entitlement.grant', 'entitlement.revoke', 'session.revoke', 'session.revoke_all')
 		ORDER BY a.created_at DESC
 		LIMIT 40`)
 }

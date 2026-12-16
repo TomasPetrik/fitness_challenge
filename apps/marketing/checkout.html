@@ -24,6 +24,7 @@
 <div class="w-full max-w-3xl mx-auto px-space-lg lg:px-margin py-space-xl flex flex-col gap-space-md">
 <a class="font-label-caps text-label-caps uppercase tracking-widest text-primary" href="/">Späť</a>
 <h1 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg uppercase text-on-surface">Pokladňa</h1>
+<p id="test-mode-banner" class="hidden font-body-md text-body-md bg-primary-container text-on-primary rounded p-space-md" role="status">TESTOVACÍ REŽIM – platby nie sú skutočné.</p>
 <p class="font-body-md text-body-md text-on-surface-variant">Cena je z katalógu. Táto stránka platbu nepotvrdí a prístup neudeľuje. Po odoslaní pokračuješ na GoPay.</p>
 <p id="catalog-status" class="font-body-md text-body-md text-on-surface-variant">Načítavam zverejnené tréningové plány.</p>
 <form id="checkout" class="hidden flex-col gap-space-lg" method="post" action="/api/v1/payments/gopay/create">
@@ -114,6 +115,16 @@ function showProducts(list) {
   form.classList.remove("hidden");
   form.classList.add("flex");
 }
+
+fetch("/api/v1/checkout/config")
+  .then(function (response) { return response.ok ? response.json() : {}; })
+  .then(function (body) {
+    if (body && body.test_mode) {
+      var banner = document.getElementById("test-mode-banner");
+      if (banner) banner.classList.remove("hidden");
+    }
+  })
+  .catch(function () {});
 
 fetch("/api/v1/products")
   .then(function (response) {

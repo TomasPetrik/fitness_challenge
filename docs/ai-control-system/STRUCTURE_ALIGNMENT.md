@@ -1,6 +1,6 @@
 # Zosúladenie štruktúry a obsahovej architektúry
 
-**Status:** Platí `docs/training-program/structure.md`, verzia 2.0, 18 kapitol (2026-12-15).
+**Status:** Platí `docs/training-program/structure.md`, verzia 4.0, 9 hlavných kapitol a prílohy A–F (2026-12-16). Verzie 3.0 (11 kapitol) a 2.0 (18 kapitol) sú nahradené.
 
 | Položka | Hodnota |
 | --- | --- |

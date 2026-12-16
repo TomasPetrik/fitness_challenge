@@ -178,11 +178,11 @@ func planChapterGroup(sectionID, section string) int {
 		return 2
 	case "zaklady-pripravy", "periodizacia", "personalizovany-plan":
 		return 3
-	case "silova-priprava", "silova-vytrvalost", "dynamika-vybuchnost", "kondicna-priprava":
+	case "silova-priprava", "silova-vytrvalost", "dynamika-vybuchnost", "kondicna-priprava", "styri-piliere":
 		return 4
-	case "mobilita-prevencia", "rozcvička-priprava", "regeneracia-unava", "sportova-vyziva", "psychicka-priprava":
+	case "mobilita-prevencia", "rozcvička-priprava", "podporna-priprava", "regeneracia-unava", "sportova-vyziva", "psychicka-priprava":
 		return 5
-	case "progres-vyhodnotenie", "sutazny-rezim", "zaverecne-testovanie":
+	case "progres-vyhodnotenie", "sutazny-rezim", "zaverecne-testovanie", "priloha-testy", "priloha-ifbb", "priloha-cviky", "priloha-vyziva", "priloha-slovnik", "priloha-zaznamy":
 		return 6
 	default:
 		if strings.Contains(section, "plan-table") || strings.Contains(section, "plan-wrap") {

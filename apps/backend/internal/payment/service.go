@@ -16,13 +16,15 @@ import (
 	"fitness_challenge/backend/internal/entitlement"
 	"fitness_challenge/backend/internal/gopay"
 	"fitness_challenge/backend/internal/mail"
+	"fitness_challenge/backend/internal/paymentsettings"
 
 	"github.com/google/uuid"
 )
 
 type Service struct {
 	DB            *sql.DB
-	GoPay         *gopay.Client
+	GoPay         *gopay.Registry
+	PaySettings   *paymentsettings.Service
 	Entitlements  *entitlement.Service
 	Proof         *deliveryproof.Service
 	Mail          mail.Sender
@@ -30,6 +32,7 @@ type Service struct {
 	LinkSecret    []byte
 	PublicBaseURL     string
 	LegacyReturnHosts []string
+	SandboxGrantEntitlements bool
 	Now           func() time.Time
 }
 
@@ -62,14 +65,20 @@ func (s *Service) Create(ctx context.Context, productID, email, returnURL string
 	if !checkout.TermsAccepted {
 		return Created{}, errors.New("terms acceptance required")
 	}
-	if s.GoPay == nil || !s.GoPay.Enabled() {
+	view := s.payView()
+	env, err := environmentForCreate(view, s.PaySettings)
+	if err != nil {
+		return Created{}, errors.New("gopay not configured")
+	}
+	client, err := s.GoPay.Client(env)
+	if err != nil {
 		return Created{}, errors.New("gopay not configured")
 	}
 	email = strings.TrimSpace(strings.ToLower(email))
 	if !strings.Contains(email, "@") || len(email) > 255 {
 		return Created{}, errors.New("invalid email")
 	}
-	returnURL, err := s.returnURL(returnURL)
+	returnURL, err = s.returnURL(returnURL)
 	if err != nil {
 		return Created{}, err
 	}
@@ -93,9 +102,9 @@ func (s *Service) Create(ctx context.Context, productID, email, returnURL string
 	}
 	orderID := uuid.Must(uuid.NewV7()).String()
 	_, err = s.DB.ExecContext(ctx, `
-		INSERT INTO orders (id, customer_id, product_id, email, amount_minor, currency, payment_provider, payment_status, digital_content_consent, digital_content_consent_at)
-		VALUES (?, ?, ?, ?, ?, ?, 'gopay', 'pending', 1, ?)`,
-		orderID, customerID, productID, email, amount, currency, s.now())
+		INSERT INTO orders (id, customer_id, product_id, email, amount_minor, currency, payment_provider, gopay_environment, payment_status, digital_content_consent, digital_content_consent_at)
+		VALUES (?, ?, ?, ?, ?, ?, 'gopay', ?, 'pending', 1, ?)`,
+		orderID, customerID, productID, email, amount, currency, string(env), s.now())
 	if err != nil {
 		return Created{}, err
 	}
@@ -119,7 +128,7 @@ func (s *Service) Create(ctx context.Context, productID, email, returnURL string
 		})
 	}
 	notify := strings.TrimRight(s.PublicBaseURL, "/") + "/api/v1/payments/gopay/webhook"
-	created, err := s.GoPay.Create(ctx, orderID, email, name, returnURL, notify, amount, currency)
+	created, err := client.Create(ctx, orderID, email, name, returnURL, notify, amount, currency)
 	if err != nil {
 		return Created{}, err
 	}
@@ -132,30 +141,69 @@ func (s *Service) Create(ctx context.Context, productID, email, returnURL string
 	return Created{OrderID: orderID, RedirectURL: created.GatewayURL}, nil
 }
 
+type ReturnStatus struct {
+	State      string `json:"state"`
+	OrderStatus string `json:"order_status"`
+	TestMode   bool   `json:"test_mode"`
+}
+
 func (s *Service) HandleNotification(ctx context.Context, gopayID string) error {
 	id, err := strconv.ParseInt(gopayID, 10, 64)
 	if err != nil || id <= 0 {
 		return errors.New("invalid payment")
 	}
-	payment, err := s.GoPay.Payment(ctx, id)
+	orderID, productID, email, currency, status, reference, name, amount, env, err := s.orderByGoPayRef(ctx, strconv.FormatInt(id, 10))
+	if errors.Is(err, errUnknownPayment) {
+		return nil
+	}
 	if err != nil {
 		return err
 	}
-	var orderID, productID, email, currency, status, reference, name string
-	var amount int
-	err = s.DB.QueryRowContext(ctx, `
-		SELECT o.id, o.product_id, o.email, o.amount_minor, o.currency, o.payment_status,
-			COALESCE(o.payment_provider_reference, ''), p.name
-		FROM orders o
-		JOIN products p ON p.id = o.product_id
-		WHERE o.id = ?`, payment.OrderNumber).
-		Scan(&orderID, &productID, &email, &amount, &currency, &status, &reference, &name)
+	client, err := s.GoPay.Client(env)
 	if err != nil {
 		return err
+	}
+	payment, err := client.Payment(ctx, id)
+	if err != nil {
+		return err
+	}
+	if payment.OrderNumber != "" && payment.OrderNumber != orderID {
+		return s.finish(ctx, payment, orderID, "failed")
 	}
 	if reference != "" && reference != strconv.FormatInt(payment.ID, 10) {
 		return s.finish(ctx, payment, orderID, "failed")
 	}
+	return s.applyPayment(ctx, payment, orderID, productID, email, name, amount, currency, status, env)
+}
+
+func (s *Service) ReturnStatus(ctx context.Context, gopayID string) (ReturnStatus, error) {
+	id, err := strconv.ParseInt(gopayID, 10, 64)
+	if err != nil || id <= 0 {
+		return ReturnStatus{}, errors.New("invalid payment")
+	}
+	orderID, _, _, _, orderStatus, _, _, _, env, err := s.orderByGoPayRef(ctx, strconv.FormatInt(id, 10))
+	if err != nil {
+		return ReturnStatus{}, err
+	}
+	client, err := s.GoPay.Client(env)
+	if err != nil {
+		return ReturnStatus{}, err
+	}
+	payment, err := client.Payment(ctx, id)
+	if err != nil {
+		return ReturnStatus{}, err
+	}
+	if payment.OrderNumber != "" && payment.OrderNumber != orderID {
+		return ReturnStatus{}, errors.New("payment mismatch")
+	}
+	return ReturnStatus{
+		State:       payment.State,
+		OrderStatus: orderStatus,
+		TestMode:    env == gopay.Sandbox,
+	}, nil
+}
+
+func (s *Service) applyPayment(ctx context.Context, payment gopay.Payment, orderID, productID, email, name string, amount int, currency, status string, env gopay.Environment) error {
 	outcome := Decide(payment.State, payment.Amount, payment.Currency, amount, currency)
 	if outcome == OutcomeReject {
 		return s.finish(ctx, payment, orderID, "failed")
@@ -176,23 +224,26 @@ func (s *Service) HandleNotification(ctx context.Context, gopayID string) error 
 				PaymentMethod: payment.PaymentInstrument, GoPayState: payment.State,
 			})
 		}
-		if _, err := s.Entitlements.Grant(ctx, entitlement.Grant{
-			Email: email, Type: "purchased_program", ProductID: productID,
-			Source: "gopay", OrderID: orderID, ExternalRef: ref + ":program",
-		}); err != nil {
-			return err
+		grantAccess := env != gopay.Sandbox || s.SandboxGrantEntitlements
+		if grantAccess {
+			if _, err := s.Entitlements.Grant(ctx, entitlement.Grant{
+				Email: email, Type: "purchased_program", ProductID: productID,
+				Source: "gopay", OrderID: orderID, ExternalRef: ref + ":program",
+			}); err != nil {
+				return err
+			}
+			if _, err := s.Entitlements.Grant(ctx, entitlement.Grant{
+				Email: email, Type: "premium", ProductID: productID,
+				Source: "gopay", OrderID: orderID, ExternalRef: ref + ":premium",
+			}); err != nil {
+				return err
+			}
+			if s.Proof != nil {
+				ids, plans, _ := deliveryproof.EntitlementIDsForOrder(ctx, s.DB, orderID)
+				_ = s.Proof.RecordEntitlementsGranted(ctx, orderID, ids, plans)
+			}
+			s.sendReady(ctx, email, name, orderID)
 		}
-		if _, err := s.Entitlements.Grant(ctx, entitlement.Grant{
-			Email: email, Type: "premium", ProductID: productID,
-			Source: "gopay", OrderID: orderID, ExternalRef: ref + ":premium",
-		}); err != nil {
-			return err
-		}
-		if s.Proof != nil {
-			ids, plans, _ := deliveryproof.EntitlementIDsForOrder(ctx, s.DB, orderID)
-			_ = s.Proof.RecordEntitlementsGranted(ctx, orderID, ids, plans)
-		}
-		s.sendReady(ctx, email, name, orderID)
 		return s.finish(ctx, payment, orderID, "processed")
 	case OutcomeCancel:
 		if _, err := s.DB.ExecContext(ctx, `UPDATE orders SET payment_status = ? WHERE id = ? AND payment_status = 'pending'`, next, orderID); err != nil {
@@ -203,8 +254,7 @@ func (s *Service) HandleNotification(ctx context.Context, gopayID string) error 
 		if _, err := s.DB.ExecContext(ctx, `UPDATE orders SET payment_status = ? WHERE id = ?`, next, orderID); err != nil {
 			return err
 		}
-		_, err = s.DB.ExecContext(ctx, `UPDATE entitlements SET status = 'refunded' WHERE order_id = ? AND status = 'active'`, orderID)
-		if err != nil {
+		if _, err := s.DB.ExecContext(ctx, `UPDATE entitlements SET status = 'refunded' WHERE order_id = ? AND status = 'active'`, orderID); err != nil {
 			return err
 		}
 		if s.Proof != nil {
@@ -446,4 +496,39 @@ func (s *Service) allowedReturnHost(host string) bool {
 		}
 	}
 	return false
+}
+
+func (s *Service) payView() paymentsettings.View {
+	if s.PaySettings == nil || s.GoPay == nil {
+		return paymentsettings.View{}
+	}
+	return s.PaySettings.View(s.GoPay.SandboxConfigured(), s.GoPay.ProductionConfigured())
+}
+
+func (s *Service) CheckoutPublicConfig() map[string]any {
+	view := s.payView()
+	return map[string]any{
+		"test_mode": view.TestModeActive,
+	}
+}
+
+func (s *Service) orderByGoPayRef(ctx context.Context, ref string) (
+	orderID, productID, email, currency, status, storedRef, name string, amount int, env gopay.Environment, err error,
+) {
+	var envRaw string
+	err = s.DB.QueryRowContext(ctx, `
+		SELECT o.id, o.product_id, o.email, o.amount_minor, o.currency, o.payment_status,
+			COALESCE(o.payment_provider_reference, ''), p.name, o.gopay_environment
+		FROM orders o
+		JOIN products p ON p.id = o.product_id
+		WHERE o.payment_provider = 'gopay' AND o.payment_provider_reference = ?`, ref).
+		Scan(&orderID, &productID, &email, &amount, &currency, &status, &storedRef, &name, &envRaw)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", "", "", "", "", "", "", 0, "", errUnknownPayment
+	}
+	if err != nil {
+		return
+	}
+	env, err = gopay.ParseEnvironment(envRaw)
+	return
 }

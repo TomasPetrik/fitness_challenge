@@ -18,6 +18,15 @@ type Handler struct {
 }
 
 func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
+	raw, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
+	if err != nil {
+		httpapi.WriteError(w, http.StatusBadRequest, "invalid_request", "invalid json")
+		return
+	}
+	if err := rejectCustomerGoPayHints(raw); err != nil {
+		httpapi.WriteError(w, http.StatusBadRequest, "invalid_request", err.Error())
+		return
+	}
 	var body struct {
 		ProductID string `json:"product_id"`
 		Email     string `json:"customer_email"`
@@ -29,7 +38,7 @@ func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 		TermsAccepted bool `json:"terms_accepted"`
 		TermsVersion  string `json:"terms_version"`
 	}
-	if err := json.NewDecoder(io.LimitReader(r.Body, 1<<20)).Decode(&body); err != nil {
+	if err := json.Unmarshal(raw, &body); err != nil {
 		httpapi.WriteError(w, http.StatusBadRequest, "invalid_request", "invalid json")
 		return
 	}
@@ -74,10 +83,28 @@ func (h *Handler) Webhook(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := h.Service.HandleNotification(r.Context(), id); err != nil {
+		if err.Error() == "invalid payment" {
+			httpapi.WriteError(w, http.StatusBadRequest, "invalid_request", "missing payment id")
+			return
+		}
 		httpapi.WriteError(w, http.StatusBadGateway, "gopay_failed", "payment could not be verified")
 		return
 	}
 	httpapi.WriteJSON(w, http.StatusOK, map[string]string{"status": "ok"})
+}
+
+func (h *Handler) CheckoutConfig(w http.ResponseWriter, r *http.Request) {
+	httpapi.WriteJSON(w, http.StatusOK, h.Service.CheckoutPublicConfig())
+}
+
+func (h *Handler) ReturnStatus(w http.ResponseWriter, r *http.Request) {
+	id := r.URL.Query().Get("id")
+	status, err := h.Service.ReturnStatus(r.Context(), id)
+	if err != nil {
+		httpapi.WriteError(w, http.StatusNotFound, "not_found", "payment status is not available")
+		return
+	}
+	httpapi.WriteJSON(w, http.StatusOK, status)
 }
 
 func (h *Handler) Download(w http.ResponseWriter, r *http.Request) {

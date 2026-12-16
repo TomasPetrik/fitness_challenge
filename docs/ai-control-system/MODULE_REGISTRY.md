@@ -5,7 +5,7 @@ Presne **osem** modulov. Stavy mení len používateľ výslovným pokynom (nie 
 | # | Modul | Stav | Poznámka |
 | ---: | --- | --- | --- |
 | 1 | MASTER CONTROL | **ACTIVE** | Orchestrácia každého príkazu; obsahuje [PLANNING & CLARIFICATION](PLANNING.md) pred ostatnými modulmi |
-| 2 | STRUCTURE CONTROL | **ACTIVE** | `docs/training-program/structure.md` (18 kapitol). HTML index je odvodený. |
+| 2 | STRUCTURE CONTROL | **ACTIVE** | `docs/training-program/structure.md` (9 hlavných kapitol a prílohy A–F). HTML index je odvodený. |
 | 3 | STYLE CONTROL | **DISABLED** | Konfigurácia: [STYLE_GUIDE.md](STYLE_GUIDE.md) |
 | 4 | CONTEXT CONTROL | **ACTIVE** | Nadväznosť, duplicity, rozpory |
 | 5 | SOURCE CONTROL | **ACTIVE** | Odborné tvrdenia, [SOURCE_INDEX.md](SOURCE_INDEX.md) |

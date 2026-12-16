@@ -8,15 +8,15 @@ Záznam rozhodnutí používateľa (2026-12-15). Má prednosť pred staršími �
 | --- | --- | --- |
 | **Jediný výstupný dokument pre čitateľa** | [`apps/marketing/plan-profesional-2.html`](../../apps/marketing/plan-profesional-2.html) | Všetok vygenerovaný / doplnený obsah personalizovaného plánu |
 | Fyzické umiestnenie v HTML | [`structure.md`](structure.md) a odvodený [`plan-profesional-2.structure.md`](../../apps/marketing/plan-profesional-2.structure.md) | `id` sekcií. Rozhoduje `structure.md` |
-| Logická architektúra (18 kapitol) | [`structure.md`](structure.md) | CONTENT MAPPING — kam téma patrí |
+| Logická architektúra (9 hlavných kapitol a prílohy A–F) | [`structure.md`](structure.md) | CONTENT MAPPING — kam téma patrí |
 
 **Pravidlo:** Engine **E** vždy zapisuje do `plan-profesional-2.html` (trieda `ai-change` + changelog). Nepísať paralelné „programové“ MD súbory pre finálny plán.
 
 **Zákaz zdroja:** `apps/marketing/plan-profesional.html` sa nepoužíva. Obsah v2 vzniká podľa `structure.md` a faktov zo session.
 
-Mapovanie tém ide výhradne cez 18 kapitol v [`structure.md`](structure.md).
+Mapovanie tém ide výhradne cez 9 hlavných kapitol a prílohy A–F v [`structure.md`](structure.md).
 
-## 2. Priebežný výkon — aplikácia (kap. 16)
+## 2. Priebežný výkon — aplikácia (kap. 11)
 
 Sledovanie výkonu **nie je súčasťou Builder HTML** — už je v mobilnej appke:
 

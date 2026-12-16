@@ -109,3 +109,12 @@ Vymýšľané štúdie, autori, DOI, percentá „zo štúdie“ bez odkazu.
 - **Tvrdenie v programe:** cyklus, sila 70–80 %, simulácia 1:00–2:00, krok 5 s / 15 s, intervalové rebríčky.
 - **Zdroj:** produktová metodika v `docs/03-treningovy-system.md` (nie externá štúdia).
 - **Poznámka:** týždenné mriežky 2/4/6 mesiacov sú v `docs/07-priklady-planov.md` a do plánu v2 sa z tohto kroku neprepisujú. EMOM počty a zoznam rozcvičky podklad zámerne nedáva.
+
+### Vstupné testovanie – odhad 1RM z 3–5RM a 80 % záťaž (4.2.A)
+
+- **Tvrdenie v programe:** tabuľka 3RM / 4RM / 5RM ako 93 / 90 / 87 % z 1RM; odhad 1RM zo submaximálneho testu; východisková silová záťaž 80 % odhadovaného 1RM.
+- **Zdroj:** NSCA – Training Load Chart — https://sapiensmoves.com/wp-content/uploads/2021/08/nsca_training_percentage-load_chart-1.pdf
+- **Zdroj:** Kravitz L. et al., Prediction of 1 Repetition Maximum in High-School Power Lifters, J Strength Cond Res (2003) — https://pubmed.ncbi.nlm.nih.gov/12580673/
+- **Zdroj:** LeSuer D. A. et al., The Accuracy of Prediction Equations for Estimating 1-RM Performance in the Bench Press, Squat, and Deadlift, J Strength Cond Res (1997) — https://paulogentil.com/pdf/The%20Accuracy%20of%20Prediction%20Equations%20for%20Estimating%201-RM%20Performance%20in%20the%20Bench%20Press%2C%20Squat%2C%20and%20Deadlift.pdf
+- **Zdroj:** ACSM, Resistance Training Prescription for Muscle Function, Hypertrophy, and Physical Performance in Healthy Adults (2026) — https://pubmed.ncbi.nlm.nih.gov/41843416/
+- **Poznámka:** percentá 3–5RM sú orientačný odhad podľa NSCA chartu, nie namerané 1RM. Kravitz a LeSuer sa týkajú predikcie pri drepe a mŕtvom ťahu (LeSuer aj bench press); zhyby a dipy v nich nie sú. Pri zhyboch a dipoch sa do výpočtu berie telesná hmotnosť plus prídavok a v pláne ostáva len prídavné závažie — to je postup programu nad rámec týchto štúdií. 80 % odhadovaného 1RM nadväzuje na ACSM pri rozvoji sily. Delenie maximálneho počtu opakovaní tromi alebo štyrmi pre EMOM je metodické pravidlo programu PROFESIONÁL, nie citácia týchto zdrojov.

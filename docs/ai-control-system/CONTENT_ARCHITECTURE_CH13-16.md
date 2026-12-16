@@ -1,7 +1,7 @@
 
 ---
 
-> **Archív.** Nie je zdroj pravdy. Platí [`docs/training-program/structure.md`](../training-program/structure.md), verzia 2.0, 18 kapitol. Tento súbor sa pri CONTENT MAPPING nepoužíva.
+> **Archív.** Nie je zdroj pravdy. Platí [`docs/training-program/structure.md`](../training-program/structure.md), verzia 4.0, 9 hlavných kapitol a prílohy A–F. Tento archív opisuje staršie členenie. Tento súbor sa pri CONTENT MAPPING nepoužíva.
 
 # KAPITOLA 13 – HLAVNÝ PERSONALIZOVANÝ TRÉNINGOVÝ PLÁN (`personalizovany-plan`)
 

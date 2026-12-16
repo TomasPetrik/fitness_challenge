@@ -4,7 +4,7 @@ V zadaní sa používa názov **Graphiti**. V tomto repozitári je implementovan
 
 ## Hierarchia
 
-1. `docs/training-program/structure.md` — oficiálna štruktúra programu (18 kapitol a metadáta).
+1. `docs/training-program/structure.md` — oficiálna štruktúra programu (9 hlavných kapitol, prílohy A–F a metadáta).
 2. `CONTENT_ARCHITECTURE.md` — postup zaraďovania, nie druhá štruktúra.
 3. Projektové pravidlá a tento Control System — workflow.
 4. **Graphify** — vzťahy v kóde (segmentácia HTML, `BuildPlanView`, Flutter reader).

@@ -11,7 +11,7 @@ Sú to **logické enginy** adaptívnej tvorby plánu. Implementácia môže byť
 | **D** | READINESS ENGINE | Pripravenosť podľa **častí plánu**, nie jedno % |
 | **E** | PLAN GENERATION ENGINE | Postupná tvorba obsahu → správne kapitoly |
 | **F** | TRAINING MODULE INTEGRATION | SILA, EMOM, SpeedFIT, Cardio, Gold/Silver/Bronze |
-| **G** | CALENDAR AND SCHEDULING ENGINE | Rozvrh dní (spec `plan-scheduler.md`; kapitola 15.7–15.8) |
+| **G** | CALENDAR AND SCHEDULING ENGINE | Rozvrh dní (spec `plan-scheduler.md`; kapitola 10.4 a 10.8) |
 | **H** | PLAN ADAPTATION ENGINE | Reakcia na zmeny výsledkov, času, cieľov |
 
 ## Väzba na generovanie obsahu

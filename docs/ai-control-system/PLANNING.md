@@ -6,7 +6,7 @@
 
 Posúdiť, či je zadanie jednoznačné a či realizácia nie je v rozpore s:
 
-- centrálnou štruktúrou (`docs/training-program/structure.md`, 18 kapitol),
+- centrálnou štruktúrou (`docs/training-program/structure.md`, 9 hlavných kapitol a prílohy A–F),
 - existujúcim obsahom (HTML, referencia, relevantné `docs/`),
 - predchádzajúcimi rozhodnutiami (`CONTENT_CHANGELOG.md`, štruktúra changelog),
 - odbornými informáciami a [SOURCE_INDEX.md](SOURCE_INDEX.md),

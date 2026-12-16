@@ -34,14 +34,17 @@ grep -q 'jediný zdroj pravdy' "$STRUCTURE" || fail "structure.md missing SSOT m
 
 PROGRAM_IDS=(
   uvod-filozofia system-preverovania-vykonnosti-sportovca referencne-cviky vstupna-diagnostika
-  zaklady-pripravy silova-priprava silova-vytrvalost dynamika-vybuchnost kondicna-priprava
-  mobilita-prevencia rozcvička-priprava regeneracia-unava sportova-vyziva psychicka-priprava
-  periodizacia progres-vyhodnotenie sutazny-rezim zaverecne-testovanie
+  zaklady-pripravy styri-piliere regeneracia-unava personalizovany-plan progres-vyhodnotenie
+  priloha-testy priloha-ifbb priloha-cviky priloha-vyziva priloha-slovnik priloha-zaznamy
 )
 for id in "${PROGRAM_IDS[@]}"; do
   grep -q "\`${id}\`" "$STRUCTURE" || fail "structure missing chapter id: $id"
 done
-pass "eighteen chapter ids in official structure"
+grep -q 'podporna-priprava' "$STRUCTURE" || fail "structure missing embedded podporna-priprava metadata"
+grep -q 'sportova-vyziva' "$STRUCTURE" || fail "structure missing sportova-vyziva metadata in priloha D"
+grep -qE '^\| 9 \|' "$STRUCTURE" || fail "structure must list exactly nine numbered main chapters"
+grep -qE '^\| 10 \|' "$STRUCTURE" && fail "structure must not list chapter 10 in main table"
+pass "nine chapters and six appendices in official structure"
 
 grep -q "nie je" "$LEGACY_STRUCTURE" || fail "plan v2 structure file must say it is not the source of truth"
 grep -q "structure.md" "$LEGACY_STRUCTURE" || fail "plan v2 structure file must point at structure.md"
@@ -78,11 +81,14 @@ grep -q 'PLANNING' docs/ai-control-system/WORKFLOW.md || fail "WORKFLOW must ref
 pass "workflow phases documented"
 
 grep -q 'training-program/structure' "$ARCH" || fail "CONTENT_ARCHITECTURE must reference official structure"
-for n in $(seq 1 18); do
+for n in $(seq 1 9); do
   grep -q "KAPITOLA ${n}" "$ARCH" || fail "CONTENT_ARCHITECTURE missing KAPITOLA ${n}"
 done
+for letter in A B C D E F; do
+  grep -q "PRÍLOHA ${letter}" "$ARCH" || fail "CONTENT_ARCHITECTURE missing PRÍLOHA ${letter}"
+done
 grep -q "structure.md" "$ARCH" || fail "CONTENT_ARCHITECTURE must point at structure.md"
-pass "content architecture indexes eighteen chapters"
+pass "content architecture indexes nine chapters and appendices"
 
 if ! grep -q '\.ai-change' "$PLAN_HTML"; then
   fail "plan-profesional-2.html missing .ai-change CSS rule"

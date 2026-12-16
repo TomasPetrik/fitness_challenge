@@ -6,7 +6,7 @@ Výstup fázy analýzy pred programovaním (§14 zadania).
 
 | Súbor | Úloha |
 | --- | --- |
-| `docs/training-program/structure.md` | SSOT 18 kapitol, metadáta podkapitol |
+| `docs/training-program/structure.md` | SSOT 9 hlavných kapitol a príloh A–F, metadáta podkapitol |
 | `docs/ai-control-system/CONTENT_ARCHITECTURE.md` | Postup zaraďovania, odkazuje na SSOT |
 | `docs/ai-control-system/*` | Workflow, mapping, planning, changelog |
 | `apps/marketing/plan-scheduler.md` | Kalendár (G) — spec |
@@ -44,7 +44,7 @@ Rozhodnutie: [BUILDER_PRODUCT_DECISIONS.md](BUILDER_PRODUCT_DECISIONS.md).
 | Logické kapitoly | `structure.md` → mapping pred zápisom |
 | Native čítanie | `catalog.BuildPlanView` (Go) — segmenty z toho istého HTML |
 
-## Progres v appke (kap. 16, engine H)
+## Progres v appke (kap. 11, engine H)
 
 | Súbor | Čo |
 | --- | --- |
@@ -75,20 +75,20 @@ Plán v HTML popisuje **interpretáciu**; meranie je v appke.
 | # výstup E | `structure.md` |
 | --- | --- |
 | Profil | `vstupna-diagnostika` 4.1, `uvod-filozofia` |
-| Ciele | `uvod-filozofia`, `psychicka-priprava` 14.1 |
-| Diagnostika | kapitola 4 |
+| Ciele | `uvod-filozofia`, kapitola 8 (`personalizovany-plan`) |
+| Diagnostika | kapitola 4, protokoly príloha A |
 | Referencie | kapitola 3, `system-preverovania-vykonnosti-sportovca` |
-| Výkonnostné požiadavky | 5, 6–9 |
-| Dĺžka / fázy | `periodizacia` 15.2 |
-| Periodizácia | 15 |
-| Tréningové jednotky | 6–11, 15.7 |
-| Moduly | 6.8, 7.5, 8.7, 9.7 |
-| Intenzita/objem/frekvencia | 5.4, 6.4, 15.3, 15.5 |
-| Regenerácia | 12 |
-| Testy | 2.6, 4.3, 18 |
-| Kalendár | 15.7–15.8 |
-| Progres | 16 |
-| Záverečné testy | 18 |
+| Výkonnostné požiadavky | 5, kapitola 6 |
+| Dĺžka / fázy | `periodizacia-02` v 10.6.1 |
+| Periodizácia | kapitola 10 |
+| Tréningové jednotky | kapitola 6 a 10.4 |
+| Moduly | 6.6.1, 6.2.4, 6.6.3, 6.4 |
+| Intenzita/objem/frekvencia | 5.4, 6.1, 10.3, 10.6 |
+| Regenerácia | kapitola 8 |
+| Testy | 2.4, 4.2, kapitola 11 |
+| Kalendár | 10.4 a 10.8 |
+| Progres | kapitola 11 |
+| Záverečné testy | kapitola 11 |
 
 ## Otvorené (Plan Mode)
 
