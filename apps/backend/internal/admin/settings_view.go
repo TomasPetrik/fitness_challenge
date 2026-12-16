@@ -14,14 +14,13 @@ type settingsView struct {
 	Units    string
 	Language string
 	Sound    string
-	Vibrate  string
 	Lead     string
 	Straps   string
 }
 
 func settingsFrom(settings devicestate.Settings, ok bool) settingsView {
 	view := settingsView{
-		Theme: "—", Units: "—", Language: "—", Sound: "—", Vibrate: "—", Lead: "—", Straps: "—",
+		Theme: "—", Units: "—", Language: "—", Sound: "—", Lead: "—", Straps: "—",
 	}
 	if !ok {
 		return view
@@ -41,10 +40,6 @@ func settingsFrom(settings devicestate.Settings, ok bool) settingsView {
 	if settings.Sound != nil {
 		view.Saved = true
 		view.Sound = onOff(*settings.Sound)
-	}
-	if settings.Vibrate != nil {
-		view.Saved = true
-		view.Vibrate = onOff(*settings.Vibrate)
 	}
 	if settings.LeadSeconds != nil {
 		view.Saved = true

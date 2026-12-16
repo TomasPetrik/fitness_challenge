@@ -145,7 +145,6 @@ AppSettings effectiveAppSettings({
     language: language,
     languageChosen: true,
     sound: cues.sound,
-    vibrate: cues.vibrate,
     leadSeconds: cues.leadSeconds ?? defaults.leadSeconds,
   );
 }
@@ -192,7 +191,6 @@ Future<AppSettings> _chosenSettings(Ref ref) async {
     language: language,
     languageChosen: localeSaved,
     sound: cuesSaved ? timer.sound : null,
-    vibrate: cuesSaved ? timer.vibrate : null,
     leadSeconds: cuesSaved ? timer.leadSeconds : null,
   );
 }
@@ -217,15 +215,12 @@ Future<void> _apply(Ref ref, AppSettings settings) async {
   if (settings.languageChosen) {
     await ref.read(localeProvider.notifier).adoptRemote(settings.language);
   }
-  if (settings.sound != null ||
-      settings.vibrate != null ||
-      settings.leadSeconds != null) {
+  if (settings.sound != null || settings.leadSeconds != null) {
     await ref
         .read(advancedTimerProvider.notifier)
         .adoptRemote(
           TimerCuePreferences(
             sound: settings.sound ?? true,
-            vibrate: settings.vibrate ?? false,
             leadSeconds: settings.leadSeconds,
           ),
         );

@@ -155,7 +155,7 @@ func (h *Handler) productForm(w http.ResponseWriter, r *http.Request) (catalog.S
 	}
 	planHTML := r.FormValue("plan_html")
 	if err := catalog.ValidatePlanHTMLForForm(planHTML); err != nil {
-		http.Error(w, "plan html", http.StatusBadRequest)
+		http.Error(w, err.Error(), http.StatusBadRequest)
 		return catalog.SaveInput{}, nil, false
 	}
 	kind := strings.TrimSpace(r.FormValue("product_kind"))

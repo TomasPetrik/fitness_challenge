@@ -101,7 +101,7 @@ func TestLettersShareTheVerificationShell(t *testing.T) {
 	msgs := []Message{
 		VerificationCode(PreviewCode, 5),
 		PasswordReset(link, 30),
-		PurchaseReady(`Gold <plan>`, `ord&1`, `https://fitness.petrixon.com/download?exp=1&sig=2`),
+		PurchaseReady(`Gold <plan>`, `ord&1`, `https://fitness.petrixon.com/continue?src=mail&sig=2`),
 		Manual("Hello", "See you"),
 	}
 	for _, msg := range msgs {
@@ -125,7 +125,7 @@ func TestLettersShareTheVerificationShell(t *testing.T) {
 	if strings.Contains(purchase.HTML, "<plan>") || strings.Contains(purchase.HTML, "&sig=2") {
 		t.Fatal(purchase.HTML)
 	}
-	if !strings.Contains(purchase.HTML, "Gold &lt;plan&gt;") || !strings.Contains(purchase.HTML, "ord&amp;1") || !strings.Contains(purchase.HTML, "&amp;sig=2") {
+	if !strings.Contains(purchase.HTML, "Gold &lt;plan&gt;") || !strings.Contains(purchase.HTML, "ord&amp;1") || !strings.Contains(purchase.HTML, "&amp;sig=2") || !strings.Contains(purchase.HTML, "Open the app") || !strings.Contains(purchase.HTML, "premium account") {
 		t.Fatal(purchase.HTML)
 	}
 }

@@ -46,13 +46,6 @@ func DecodeSettingsPatch(raw json.RawMessage) (SettingsPatch, error) {
 		}
 		patch.Sound = &flag
 	}
-	if value, ok := fields["vibrate"]; ok {
-		flag, err := decodeBool(value)
-		if err != nil {
-			return SettingsPatch{}, errInvalidSettings
-		}
-		patch.Vibrate = &flag
-	}
 	if value, ok := fields["lead_seconds"]; ok {
 		number, err := decodeInt(value)
 		if err != nil {

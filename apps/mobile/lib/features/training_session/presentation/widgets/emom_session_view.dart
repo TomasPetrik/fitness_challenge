@@ -314,11 +314,10 @@ String? _strengthDoneLabel(
   if (onDoneSet == null) {
     return null;
   }
-  if (timer.segment != TimerSegment.ready &&
-      timer.segment != TimerSegment.work) {
-    return null;
+  if (timer.segment == TimerSegment.work && timer.strengthSetOpen) {
+    return context.l10n.doneSet.toUpperCase();
   }
-  return context.l10n.doneSet.toUpperCase();
+  return null;
 }
 
 /// The lift that starts when this between-exercise rest ends.

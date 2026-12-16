@@ -95,7 +95,6 @@ void main() {
     final settings = tester.element(find.text('APPEARANCE'));
     expect(Theme.of(settings).brightness, Brightness.light);
     expect(Theme.of(settings).scaffoldBackgroundColor, const Color(0xFFF8FAFC));
-    expect(find.text('Vibration'), findsOneWidget);
     expect(find.textContaining('Start countdown'), findsOneWidget);
     await tester.drag(find.text('Sound'), const Offset(0, -500));
     await tester.pumpAndSettle();

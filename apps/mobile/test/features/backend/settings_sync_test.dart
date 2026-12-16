@@ -33,7 +33,6 @@ void main() {
       'units': 'metric',
       'language': null,
       'sound': true,
-      'vibrate': false,
       'lead_seconds': 5,
     });
   });

@@ -98,7 +98,6 @@ class AdvancedTimerController extends Notifier<AdvancedTimer>
   void _applyCues(TimerCuePreferences preferences) {
     state = state.copyWith(
       sound: preferences.sound,
-      vibrate: preferences.vibrate,
       leadSeconds: preferences.leadSeconds,
     );
   }
@@ -109,7 +108,6 @@ class AdvancedTimerController extends Notifier<AdvancedTimer>
         .save(
           TimerCuePreferences(
             sound: state.sound,
-            vibrate: state.vibrate,
             leadSeconds: state.leadSeconds,
           ),
         );
@@ -117,11 +115,7 @@ class AdvancedTimerController extends Notifier<AdvancedTimer>
 
   void _publishCues() {
     ref.read(appSettingsPublisherProvider)(
-      AppSettings(
-        sound: state.sound,
-        vibrate: state.vibrate,
-        leadSeconds: state.leadSeconds,
-      ),
+      AppSettings(sound: state.sound, leadSeconds: state.leadSeconds),
     );
   }
 
@@ -150,8 +144,7 @@ class AdvancedTimerController extends Notifier<AdvancedTimer>
         previous.held != next.held ||
         previous.elapsed != next.elapsed ||
         previous.runningSince != next.runningSince ||
-        previous.sound != next.sound ||
-        previous.vibrate != next.vibrate;
+        previous.sound != next.sound;
   }
 
   @override
@@ -258,18 +251,6 @@ class AdvancedTimerController extends Notifier<AdvancedTimer>
     _cueFileSaved = true;
     _cueFileReady = true;
     state = state.toggleSound();
-    unawaited(_rememberCuePreferences());
-    _publishCues();
-  }
-
-  void setVibrate(bool enabled) {
-    if (state.vibrate == enabled) {
-      return;
-    }
-    _cueChoiceMade = true;
-    _cueFileSaved = true;
-    _cueFileReady = true;
-    state = state.toggleVibrate();
     unawaited(_rememberCuePreferences());
     _publishCues();
   }
@@ -447,12 +428,13 @@ class AdvancedTimerController extends Notifier<AdvancedTimer>
       return;
     }
     if (state.sound) {
-      for (final phrase in phrases) {
-        unawaited(_voice.speak(phrase));
-      }
+      unawaited(_playPhrases(phrases));
     }
-    if (state.vibrate) {
-      unawaited(HapticFeedback.heavyImpact());
+  }
+
+  Future<void> _playPhrases(List<String> phrases) async {
+    for (final phrase in phrases) {
+      await _voice.speak(phrase);
     }
   }
 }

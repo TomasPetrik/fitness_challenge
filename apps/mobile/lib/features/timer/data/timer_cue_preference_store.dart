@@ -2,20 +2,15 @@ import 'dart:convert';
 import 'dart:io';
 
 final class TimerCuePreferences {
-  const TimerCuePreferences({
-    this.sound = true,
-    this.vibrate = false,
-    this.leadSeconds,
-  });
+  const TimerCuePreferences({this.sound = true, this.leadSeconds});
 
   final bool sound;
-  final bool vibrate;
 
   /// Null until the countdown length has been stored.
   final int? leadSeconds;
 }
 
-/// Remembers the timer sound and vibration switches across launches.
+/// Remembers the timer sound switch and countdown length across launches.
 final class TimerCuePreferenceStore {
   TimerCuePreferenceStore(this._directory);
 
@@ -40,11 +35,9 @@ final class TimerCuePreferenceStore {
       }
       final json = Map<String, dynamic>.from(decoded);
       final sound = json['sound'];
-      final vibrate = json['vibrate'];
       final lead = json['leadSeconds'];
       return TimerCuePreferences(
         sound: sound is bool ? sound : true,
-        vibrate: vibrate is bool ? vibrate : false,
         leadSeconds: lead is int && lead >= 3 && lead <= 10 ? lead : null,
       );
     } on FormatException {
@@ -56,7 +49,6 @@ final class TimerCuePreferenceStore {
     final file = await _file();
     final payload = jsonEncode(<String, Object>{
       'sound': preferences.sound,
-      'vibrate': preferences.vibrate,
       if (preferences.leadSeconds != null)
         'leadSeconds': preferences.leadSeconds!,
     });

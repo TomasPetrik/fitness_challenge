@@ -606,14 +606,16 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     setState(() => _strengthPlan = plan);
     await ref.read(strengthPlanStoreProvider).save(plan);
     unawaited(ref.read(trainingPlanSyncProvider).push());
-    if (!_strengthWarmupDone.contains(1)) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted || _strengthWarmupDone.contains(1)) {
-          return;
-        }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      if (!_strengthWarmupDone.contains(1)) {
         unawaited(_promptStrengthWarmup(1));
-      });
-    }
+        return;
+      }
+      _openStrengthWorkSetIfNeeded();
+    });
   }
 
   void _applyStrength(AdvancedTimerController notifier, StrengthPlan plan) {
@@ -1139,12 +1141,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
   void _doneStrengthSet() {
     if (widget.kind == TrainingKind.strength &&
         !_strengthWarmupAckedForCurrentSet()) {
-      unawaited(
-        _promptStrengthWarmup(
-          _strengthWarmupExercise(),
-          onReady: _doneStrengthSet,
-        ),
-      );
+      unawaited(_promptStrengthWarmup(_strengthWarmupExercise()));
       return;
     }
     if (ref.read(trainingSessionProvider) is! TrainingSessionRecording) {
@@ -1214,10 +1211,6 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     if (_strengthWarmupDone.contains(exercise) || _strengthWarmupPrompting) {
       return;
     }
-    final timer = ref.read(advancedTimerProvider);
-    if (timer.running) {
-      ref.read(advancedTimerProvider.notifier).pause();
-    }
     // Dialogs opened from [ref.listen] during build do not show reliably.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) {
@@ -1276,6 +1269,25 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
       _strengthPlannedKg[index] = confirmed;
     });
     onReady?.call();
+    _openStrengthWorkSetIfNeeded();
+  }
+
+  /// Opens the lift timer after warmup. The first set is already in progress.
+  void _openStrengthWorkSetIfNeeded() {
+    if (widget.kind != TrainingKind.strength) {
+      return;
+    }
+    final timer = ref.read(advancedTimerProvider);
+    if (timer.strengthSetOpen || timer.segment != TimerSegment.ready) {
+      return;
+    }
+    if (!_strengthWarmupAckedForCurrentSet()) {
+      return;
+    }
+    ref.read(advancedTimerProvider.notifier).start(countIn: false);
+    if (ref.read(trainingSessionProvider) is! TrainingSessionRecording) {
+      ref.read(trainingSessionProvider.notifier).start();
+    }
   }
 
   void _startOrPause() {

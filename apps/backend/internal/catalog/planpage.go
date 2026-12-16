@@ -8,7 +8,8 @@ import (
 	"strings"
 )
 
-const maxPlanHTML = 2 << 20
+// Bundled plans inline CSS and a base64 logo; legacy marketing HTML can exceed 2 MiB.
+const maxPlanHTML = 8 << 20
 
 var planSlugPattern = regexp.MustCompile(`^[a-z0-9](?:[a-z0-9-]{0,78}[a-z0-9])?$`)
 

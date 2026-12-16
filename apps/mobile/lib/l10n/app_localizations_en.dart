@@ -69,9 +69,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sound => 'Sound';
 
   @override
-  String get vibration => 'Vibration';
-
-  @override
   String startCountdown(int seconds) {
     return 'Start countdown $seconds s';
   }

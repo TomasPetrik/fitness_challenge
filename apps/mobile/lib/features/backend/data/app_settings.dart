@@ -11,7 +11,6 @@ final class AppSettings {
     this.language,
     this.languageChosen = false,
     this.sound,
-    this.vibrate,
     this.leadSeconds,
     this.straps,
   });
@@ -26,7 +25,6 @@ final class AppSettings {
   final String? language;
   final bool languageChosen;
   final bool? sound;
-  final bool? vibrate;
   final int? leadSeconds;
 
   /// Chest-strap names, sent for the admin page only. A download never
@@ -44,7 +42,6 @@ final class AppSettings {
       language: language,
       languageChosen: languageChosen,
       sound: sound,
-      vibrate: vibrate,
       leadSeconds: leadSeconds,
       straps: note,
     );
@@ -58,7 +55,6 @@ final class AppSettings {
       if (units != null) 'units': units,
       if (languageChosen) 'language': language,
       if (sound != null) 'sound': sound,
-      if (vibrate != null) 'vibrate': vibrate,
       if (leadSeconds != null) 'lead_seconds': leadSeconds,
       if (straps != null) 'straps': straps,
     };
@@ -88,12 +84,8 @@ final class AppSettings {
       return null;
     }
     final bool? sound = _flag(json, 'sound');
-    final bool? vibrate = _flag(json, 'vibrate');
     final int? leadSeconds = _lead(json['lead_seconds']);
     if (json.containsKey('sound') && sound == null) {
-      return null;
-    }
-    if (json.containsKey('vibrate') && vibrate == null) {
       return null;
     }
     if (json.containsKey('lead_seconds') && leadSeconds == null) {
@@ -105,7 +97,6 @@ final class AppSettings {
       language: language,
       languageChosen: languageChosen,
       sound: sound,
-      vibrate: vibrate,
       leadSeconds: leadSeconds,
     );
   }

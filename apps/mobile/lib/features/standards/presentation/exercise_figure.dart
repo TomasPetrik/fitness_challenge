@@ -30,6 +30,8 @@ String? _clipAsset(List<StandardMove> moves) {
     StandardMove.goldLunge || StandardMove.speedFitLunge => _lungeVideo,
     StandardMove.goldToes => _toesToBarVideo,
     StandardMove.goldBurpee => _burpeePressVideo,
+    StandardMove.strengthChin => _pullupVideo,
+    StandardMove.strengthDip => _dipsVideo,
     _ => null,
   };
 }

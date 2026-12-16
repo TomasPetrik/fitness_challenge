@@ -28,5 +28,12 @@ rsync -az \
   --exclude '.DS_Store' \
   ./ "$REMOTE_HOST:$REMOTE_ROOT/"
 
-ssh -o BatchMode=yes "$REMOTE_HOST" "chown -R www-data:www-data $REMOTE_ROOT"
+ssh -o BatchMode=yes "$REMOTE_HOST" bash -s -- "$REMOTE_ROOT" <<'REMOTE'
+set -euo pipefail
+root="$1"
+chown -R www-data:www-data "$root"
+if id fchapi >/dev/null 2>&1; then usermod -aG www-data fchapi; fi
+chown www-data:www-data "$root"
+chmod 2775 "$root"
+REMOTE
 echo "Hotovo: https://fitness.petrixon.com (súbory v $REMOTE_ROOT)"

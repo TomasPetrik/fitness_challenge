@@ -49,7 +49,6 @@ final class AdvancedTimer {
     this.elapsed = Duration.zero,
     this.runningSince,
     this.sound = true,
-    this.vibrate = false,
     this.spokenCues = const <String>[],
   });
 
@@ -128,7 +127,6 @@ final class AdvancedTimer {
   final Duration elapsed;
   final DateTime? runningSince;
   final bool sound;
-  final bool vibrate;
   final List<String> spokenCues;
 
   bool get canEdit => !running && segment == TimerSegment.ready;
@@ -501,7 +499,6 @@ final class AdvancedTimer {
       exerciseBreak: exerciseBreak,
       leadSeconds: leadSeconds,
       sound: sound,
-      vibrate: vibrate,
       held:
           next == AdvancedTimerMode.stopwatch ||
               next == AdvancedTimerMode.strength
@@ -631,8 +628,6 @@ final class AdvancedTimer {
 
   AdvancedTimer toggleSound() => copyWith(sound: !sound);
 
-  AdvancedTimer toggleVibrate() => copyWith(vibrate: !vibrate);
-
   AdvancedTimer applyPreset({required Duration work, required Duration rest}) {
     if (!canEdit || mode != AdvancedTimerMode.interval) {
       return this;
@@ -704,7 +699,10 @@ final class AdvancedTimer {
       return _withCues(resumed, now);
     }
     if (mode == AdvancedTimerMode.strength) {
-      return _withCues(_openStrengthSet(at: now, exercise: 1, round: 1), now);
+      return _withCues(
+        _openStrengthSet(at: now, exercise: exercise, round: round),
+        now,
+      );
     }
     final lead = Duration(seconds: leadSeconds);
     final started = copyWith(
@@ -751,18 +749,13 @@ final class AdvancedTimer {
     if (mode != AdvancedTimerMode.strength) {
       return TimerStep(this);
     }
-    final open = strengthSetOpen
-        ? this
-        : segment == TimerSegment.ready
-        ? _openStrengthSet(at: now, exercise: 1, round: 1)
-        : null;
-    if (open == null) {
+    if (!strengthSetOpen) {
       return TimerStep(this);
     }
-    return open._withCues(
-      open._advanceStrength(now),
+    return _withCues(
+      _advanceStrength(now),
       now,
-      pieces: _closed(<TimedPiece?>[open.closingPiece(now)]),
+      pieces: _closed(<TimedPiece?>[closingPiece(now)]),
     );
   }
 
@@ -836,7 +829,6 @@ final class AdvancedTimer {
       exerciseBreak: exerciseBreak,
       leadSeconds: leadSeconds,
       sound: sound,
-      vibrate: vibrate,
       held:
           mode == AdvancedTimerMode.stopwatch ||
               mode == AdvancedTimerMode.strength
@@ -1355,7 +1347,6 @@ final class AdvancedTimer {
     DateTime? runningSince,
     bool clearRunningSince = false,
     bool? sound,
-    bool? vibrate,
     List<String>? spokenCues,
   }) {
     return AdvancedTimer(
@@ -1387,7 +1378,6 @@ final class AdvancedTimer {
           ? null
           : runningSince ?? this.runningSince,
       sound: sound ?? this.sound,
-      vibrate: vibrate ?? this.vibrate,
       spokenCues: spokenCues ?? this.spokenCues,
     );
   }

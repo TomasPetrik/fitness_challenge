@@ -80,13 +80,14 @@ func passwordResetHTML(link string, minutes int) string {
 }
 
 func PurchaseReady(name, orderID, link string) Message {
-	text := "Hello,\n\nYour PETRIK FITNESS CHALLENGE training plan is ready.\n\nTraining plan: " + name + "\nOrder: " + orderID + "\n\nDownload: " + link + "\n\nOpen the PETRIK FITNESS CHALLENGE app and verify this email address to unlock what this purchase includes.\n\nPETRIK FITNESS CHALLENGE\n"
+	play := "https://play.google.com/store/apps/details?id=com.petrixon.fch"
+	text := "Hello,\n\nYour PETRIK FITNESS CHALLENGE purchase is ready.\n\nTraining plan: " + name + "\nOrder: " + orderID + "\n\nThis purchase includes the training plan and a premium account in the app. Sign in with this email address.\n\nContinue: " + link + "\nGoogle Play: " + play + "\n\nThe iPhone app is not in the App Store yet.\n\nPETRIK FITNESS CHALLENGE\n"
 	page := letterHTML(
 		"Your training plan is ready",
-		"Your training plan is ready.",
-		"Download it with the button below.",
-		letterFacts([][2]string{{"Training plan", name}, {"Order", orderID}})+letterButton(link, "Download the training plan"),
-		"Open the PETRIK FITNESS CHALLENGE app and verify this email address to unlock what this purchase includes.",
+		"Your training plan and premium account are in the app.",
+		"Sign in with this email address to unlock the training plan and the premium account.",
+		letterFacts([][2]string{{"Training plan", name}, {"Order", orderID}})+letterButton(link, "Open the app"),
+		"On Android the button opens the app or Google Play. The iPhone app is not available yet. "+play,
 	)
 	return Message{Kind: KindPurchase, Subject: "Your PETRIK FITNESS CHALLENGE training plan is ready", Text: text, HTML: page}
 }

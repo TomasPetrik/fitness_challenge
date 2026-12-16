@@ -442,10 +442,7 @@ func (s *Service) sendReady(ctx context.Context, email, name, orderID string) {
 	if s.Mail == nil {
 		return
 	}
-	exp := s.now().Add(7 * 24 * time.Hour)
-	sig := SignDownload(s.LinkSecret, orderID, exp)
-	link := strings.TrimRight(s.PublicBaseURL, "/") + "/api/v1/orders/" + orderID + "/download?exp=" +
-		strconv.FormatInt(exp.Unix(), 10) + "&sig=" + sig
+	link := strings.TrimRight(s.PublicBaseURL, "/") + "/continue"
 	msg := mail.PurchaseReady(name, orderID, link)
 	msg.To = email
 	var providerID string

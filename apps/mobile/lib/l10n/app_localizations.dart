@@ -222,12 +222,6 @@ abstract class AppLocalizations {
   /// **'Sound'**
   String get sound;
 
-  /// No description provided for @vibration.
-  ///
-  /// In en, this message translates to:
-  /// **'Vibration'**
-  String get vibration;
-
   /// No description provided for @startCountdown.
   ///
   /// In en, this message translates to:

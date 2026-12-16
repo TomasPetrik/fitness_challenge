@@ -53,6 +53,12 @@ if ! id fchapi >/dev/null 2>&1; then
   exit 1
 fi
 chown fchapi:fchapi "/var/lib/fch-api/${env_name}"
+web_root="$(grep -E '^WEB_ROOT=' "/etc/fch-api/${env_name}.env" 2>/dev/null | cut -d= -f2- | tr -d '"' || true)"
+if [[ -n "${web_root}" && -d "${web_root}" ]]; then
+  if id fchapi >/dev/null 2>&1; then usermod -aG www-data fchapi; fi
+  chown www-data:www-data "${web_root}"
+  chmod 2775 "${web_root}"
+fi
 systemctl enable "fch-api-${env_name}"
 systemctl restart "fch-api-${env_name}"
 systemctl is-active "fch-api-${env_name}"

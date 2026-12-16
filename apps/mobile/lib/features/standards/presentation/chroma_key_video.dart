@@ -37,7 +37,8 @@ class ChromaKeyVideo extends StatefulWidget {
   State<ChromaKeyVideo> createState() => _ChromaKeyVideoState();
 }
 
-class _ChromaKeyVideoState extends State<ChromaKeyVideo> {
+class _ChromaKeyVideoState extends State<ChromaKeyVideo>
+    with WidgetsBindingObserver {
   static Future<FragmentProgram>? _programLoad;
 
   VideoPlayerController? _controller;
@@ -48,7 +49,15 @@ class _ChromaKeyVideoState extends State<ChromaKeyVideo> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     unawaited(_start());
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(_ensurePlaying());
+    }
   }
 
   Future<FragmentProgram> _program() {
@@ -81,9 +90,25 @@ class _ChromaKeyVideoState extends State<ChromaKeyVideo> {
     }
   }
 
+  Future<void> _ensurePlaying() async {
+    final VideoPlayerController? controller = _controller;
+    if (controller == null || !controller.value.isInitialized) {
+      return;
+    }
+    if (!controller.value.isPlaying) {
+      await controller.play();
+    }
+  }
+
   void _onFrame() {
     if (!mounted) {
       return;
+    }
+    final VideoPlayerController? controller = _controller;
+    if (controller != null &&
+        controller.value.isInitialized &&
+        !controller.value.isPlaying) {
+      unawaited(_ensurePlaying());
     }
     // The controller notifies every video frame. A full rebuild runs the
     // chroma shader; ~30 fps is enough for smooth motion without stalling UI.
@@ -99,6 +124,7 @@ class _ChromaKeyVideoState extends State<ChromaKeyVideo> {
   @override
   void dispose() {
     _closed = true;
+    WidgetsBinding.instance.removeObserver(this);
     final VideoPlayerController? controller = _controller;
     controller?.removeListener(_onFrame);
     if (controller != null) {

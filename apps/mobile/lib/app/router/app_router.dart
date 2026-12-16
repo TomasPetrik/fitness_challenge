@@ -102,7 +102,8 @@ GoRouter createAppRouter({
     navigatorKey: rootNavigatorKey,
     refreshListenable: refresh,
     redirect: (BuildContext context, GoRouterState state) {
-      if (state.matchedLocation == '/reset-password') {
+      if (state.matchedLocation == '/reset-password' ||
+          state.matchedLocation == '/continue') {
         return null;
       }
       final bool blocked = updateState() is AppUpdateRequired;
@@ -207,6 +208,10 @@ GoRouter createAppRouter({
             token: state.uri.queryParameters['token'] ?? '',
           );
         },
+      ),
+      GoRoute(
+        path: '/continue',
+        redirect: (BuildContext context, GoRouterState state) => '/',
       ),
       GoRoute(
         path: '/paywall',

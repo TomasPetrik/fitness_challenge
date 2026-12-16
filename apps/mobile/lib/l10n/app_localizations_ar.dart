@@ -69,9 +69,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sound => 'الصوت';
 
   @override
-  String get vibration => 'الاهتزاز';
-
-  @override
   String startCountdown(int seconds) {
     return 'عد تنازلي قبل البدء $seconds ث';
   }

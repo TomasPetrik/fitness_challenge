@@ -20,7 +20,6 @@
   "change": "Изменить",
   "timerSection": "Таймер",
   "sound": "Звук",
-  "vibration": "Вибрация",
   "startCountdown": "Отсчёт перед стартом {seconds} с",
   "deviceSection": "Устройство",
   "environment": "Среда",

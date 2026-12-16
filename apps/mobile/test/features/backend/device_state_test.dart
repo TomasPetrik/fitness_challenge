@@ -44,7 +44,6 @@ void main() {
       'units': 'imperial',
       'language': null,
       'sound': false,
-      'vibrate': true,
       'lead_seconds': 8,
     });
     expect(restored, isNotNull);
@@ -53,7 +52,6 @@ void main() {
     expect(restored.languageChosen, isTrue);
     expect(restored.language, isNull);
     expect(restored.sound, isFalse);
-    expect(restored.vibrate, isTrue);
     expect(restored.leadSeconds, 8);
   });
 

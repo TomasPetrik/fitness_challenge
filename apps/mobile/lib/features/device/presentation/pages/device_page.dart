@@ -145,12 +145,6 @@ class DevicePage extends ConsumerWidget {
             value: timer.sound,
             onChanged: notifier.setSound,
           ),
-          SwitchListTile(
-            contentPadding: _inset,
-            title: Text(l10n.vibration),
-            value: timer.vibrate,
-            onChanged: notifier.setVibrate,
-          ),
           ListTile(
             contentPadding: _inset,
             title: Text(l10n.startCountdown(timer.leadSeconds)),

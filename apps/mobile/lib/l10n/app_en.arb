@@ -20,7 +20,6 @@
   "change": "Change",
   "timerSection": "Timer",
   "sound": "Sound",
-  "vibration": "Vibration",
   "startCountdown": "Start countdown {seconds} s",
   "@startCountdown": {
     "placeholders": {

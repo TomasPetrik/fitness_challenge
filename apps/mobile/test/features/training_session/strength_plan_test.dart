@@ -29,6 +29,27 @@ void main() {
     expect(plan.moveAt(1), StandardMove.strengthChin);
   });
 
+  test('strength starts with an open first set after start', () {
+    final origin = DateTime.utc(2026, 1, 1);
+    final ready = const AdvancedTimer()
+        .changeMode(AdvancedTimerMode.strength)
+        .applyStrengthPlan(
+          sets: 2,
+          setLength: const Duration(seconds: 10),
+          setRest: const Duration(seconds: 20),
+          exerciseRest: const Duration(minutes: 3),
+        );
+    final opened = ready.start(origin, countIn: false).timer;
+    expect(opened.segment, TimerSegment.work);
+    expect(opened.strengthSetOpen, isTrue);
+    expect(opened.round, 1);
+    expect(opened.running, isTrue);
+    expect(
+      ready.completeStrengthSet(origin).timer,
+      ready,
+    );
+  });
+
   test('a set ends on demand and the rest can be skipped', () {
     final origin = DateTime.utc(2026, 1, 1);
     final ready = const AdvancedTimer()

@@ -25,7 +25,6 @@ type Settings struct {
 	Language    string
 	LanguageSet bool
 	Sound       *bool
-	Vibrate     *bool
 	LeadSeconds *int
 	// Straps is a one-way note. JSON omits it so a download cannot restore the list.
 	Straps string
@@ -38,7 +37,6 @@ type SettingsPatch struct {
 	Language    *string
 	LanguageSet bool
 	Sound       *bool
-	Vibrate     *bool
 	LeadSeconds *int
 	Straps      *string
 }
@@ -223,14 +221,13 @@ func (s *Service) LoadSettings(ctx context.Context, deviceID string) (Settings, 
 		language sql.NullString
 		set      int
 		sound    sql.NullInt64
-		vibrate  sql.NullInt64
 		lead     sql.NullInt64
 		straps   sql.NullString
 	)
 	err := s.DB.QueryRowContext(ctx, `
-		SELECT theme, units, language_code, language_set, sound, vibrate, lead_seconds, straps_note
+		SELECT theme, units, language_code, language_set, sound, lead_seconds, straps_note
 		FROM device_settings WHERE device_id = ?`, deviceID).
-		Scan(&theme, &units, &language, &set, &sound, &vibrate, &lead, &straps)
+		Scan(&theme, &units, &language, &set, &sound, &lead, &straps)
 	if errors.Is(err, sql.ErrNoRows) {
 		return Settings{}, false, nil
 	}
@@ -243,7 +240,6 @@ func (s *Service) LoadSettings(ctx context.Context, deviceID string) (Settings, 
 		Language:    language.String,
 		LanguageSet: set != 0,
 		Sound:       nullBit(sound),
-		Vibrate:     nullBit(vibrate),
 		LeadSeconds: nullInt(lead),
 		Straps:      straps.String,
 	}
@@ -276,15 +272,14 @@ func (s *Service) SaveSettings(ctx context.Context, deviceID string, patch Setti
 	}
 	_, err = tx.ExecContext(ctx, `
 		INSERT INTO device_settings (
-			device_id, theme, units, language_code, language_set, sound, vibrate, lead_seconds, straps_note
-		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+			device_id, theme, units, language_code, language_set, sound, lead_seconds, straps_note
+		) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
 		ON DUPLICATE KEY UPDATE
 			theme = VALUES(theme),
 			units = VALUES(units),
 			language_code = VALUES(language_code),
 			language_set = VALUES(language_set),
 			sound = VALUES(sound),
-			vibrate = VALUES(vibrate),
 			lead_seconds = VALUES(lead_seconds),
 			straps_note = VALUES(straps_note)`,
 		deviceID,
@@ -293,7 +288,6 @@ func (s *Service) SaveSettings(ctx context.Context, deviceID string, patch Setti
 		nullableString(merged.Language),
 		merged.LanguageSet,
 		nullableBool(merged.Sound),
-		nullableBool(merged.Vibrate),
 		nullableInt(merged.LeadSeconds),
 		nullableString(merged.Straps),
 	)
@@ -310,14 +304,13 @@ func loadSettingsTx(ctx context.Context, tx *sql.Tx, deviceID string) (Settings,
 		language sql.NullString
 		set      int
 		sound    sql.NullInt64
-		vibrate  sql.NullInt64
 		lead     sql.NullInt64
 		straps   sql.NullString
 	)
 	err := tx.QueryRowContext(ctx, `
-		SELECT theme, units, language_code, language_set, sound, vibrate, lead_seconds, straps_note
+		SELECT theme, units, language_code, language_set, sound, lead_seconds, straps_note
 		FROM device_settings WHERE device_id = ?`, deviceID).
-		Scan(&theme, &units, &language, &set, &sound, &vibrate, &lead, &straps)
+		Scan(&theme, &units, &language, &set, &sound, &lead, &straps)
 	if errors.Is(err, sql.ErrNoRows) {
 		return Settings{}, nil
 	}
@@ -329,7 +322,6 @@ func loadSettingsTx(ctx context.Context, tx *sql.Tx, deviceID string) (Settings,
 		Units:       units.String,
 		LanguageSet: set != 0,
 		Sound:       nullBit(sound),
-		Vibrate:     nullBit(vibrate),
 		LeadSeconds: nullInt(lead),
 		Straps:      straps.String,
 	}
@@ -380,9 +372,6 @@ func (s Settings) JSON() map[string]any {
 	if s.Sound != nil {
 		out["sound"] = *s.Sound
 	}
-	if s.Vibrate != nil {
-		out["vibrate"] = *s.Vibrate
-	}
 	if s.LeadSeconds != nil {
 		out["lead_seconds"] = *s.LeadSeconds
 	}
@@ -406,9 +395,6 @@ func ApplyPatch(current Settings, patch SettingsPatch) Settings {
 	}
 	if patch.Sound != nil {
 		current.Sound = patch.Sound
-	}
-	if patch.Vibrate != nil {
-		current.Vibrate = patch.Vibrate
 	}
 	if patch.LeadSeconds != nil {
 		current.LeadSeconds = patch.LeadSeconds
