@@ -6,6 +6,7 @@ import 'package:fitness_challenge/features/standards/presentation/chroma_key_vid
 import 'package:flutter/material.dart';
 
 const String _pullupVideo = 'assets/exercises/pullup.mp4';
+const String _weightedChinVideo = 'assets/exercises/weighted_chin.mp4';
 const String _squatPullVideo = 'assets/exercises/squat_pull.mp4';
 const String _dipsVideo = 'assets/exercises/dips.mp4';
 const String _lungeVideo = 'assets/exercises/lunge.mp4';
@@ -22,15 +23,13 @@ String? _clipAsset(List<StandardMove> moves) {
     return null;
   }
   return switch (moves.first) {
-    StandardMove.goldChin ||
-    StandardMove.speedFitPullUp ||
-    StandardMove.strengthChin => _pullupVideo,
+    StandardMove.goldChin || StandardMove.speedFitPullUp => _pullupVideo,
+    StandardMove.strengthChin => _weightedChinVideo,
     StandardMove.goldSquatPull => _squatPullVideo,
     StandardMove.goldDips => _dipsVideo,
     StandardMove.goldLunge || StandardMove.speedFitLunge => _lungeVideo,
     StandardMove.goldToes => _toesToBarVideo,
     StandardMove.goldBurpee => _burpeePressVideo,
-    StandardMove.strengthChin => _pullupVideo,
     StandardMove.strengthDip => _dipsVideo,
     _ => null,
   };

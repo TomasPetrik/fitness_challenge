@@ -1,4 +1,4 @@
-.PHONY: bootstrap analyze test go-test training-preview mobile-release deploy-backend deploy-backend-promote deploy-marketing
+.PHONY: bootstrap analyze test go-test marketing-continue-test training-preview mobile-release deploy-backend deploy-backend-promote deploy-marketing
 
 bootstrap:
 	dart pub get
@@ -12,6 +12,10 @@ test:
 
 go-test:
 	cd apps/backend && go test ./...
+
+marketing-continue-test:
+	node --test apps/marketing/lib/continue-app-open.test.mjs
+	node tools/marketing/gen-continue-js.mjs --check
 
 training-preview:
 	./tooling/build_training_preview.sh
