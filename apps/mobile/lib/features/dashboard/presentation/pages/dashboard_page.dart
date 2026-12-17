@@ -175,7 +175,7 @@ class _ProtocolSection extends StatelessWidget {
 }
 
 void _open(BuildContext context, TrainingKind kind) {
-  unawaited(context.push('/training', extra: kind));
+  unawaited(context.push(kind.sessionPath));
 }
 
 class _ProtocolCard extends StatelessWidget {

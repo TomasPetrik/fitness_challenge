@@ -339,13 +339,15 @@ GoRouter createAppRouter({
                     },
                   ),
                   GoRoute(
-                    path: 'training',
+                    path: 'training/:kind',
                     parentNavigatorKey: rootNavigatorKey,
                     builder: (BuildContext context, GoRouterState state) {
-                      final kind = state.extra;
                       return TrainingSessionPage(
                         key: state.pageKey,
-                        kind: kind is TrainingKind ? kind : TrainingKind.gold,
+                        kind: TrainingKindLabel.fromSessionRoute(
+                          extra: state.extra,
+                          pathKind: state.pathParameters['kind'],
+                        ),
                       );
                     },
                   ),

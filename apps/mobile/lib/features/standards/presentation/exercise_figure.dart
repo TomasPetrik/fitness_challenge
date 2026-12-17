@@ -9,6 +9,8 @@ const String _pullupVideo = 'assets/exercises/pullup.mp4';
 const String _weightedChinVideo = 'assets/exercises/weighted_chin.mp4';
 const String _squatPullVideo = 'assets/exercises/squat_pull.mp4';
 const String _dipsVideo = 'assets/exercises/dips.mp4';
+const String _weightedDipVideo = 'assets/exercises/weighted_dip.mp4';
+const String _deadliftVideo = 'assets/exercises/deadlift.mp4';
 const String _lungeVideo = 'assets/exercises/lunge.mp4';
 const String _toesToBarVideo = 'assets/exercises/toes_to_bar.mp4';
 const String _burpeePressVideo = 'assets/exercises/burpee_press.mp4';
@@ -30,7 +32,8 @@ String? _clipAsset(List<StandardMove> moves) {
     StandardMove.goldLunge || StandardMove.speedFitLunge => _lungeVideo,
     StandardMove.goldToes => _toesToBarVideo,
     StandardMove.goldBurpee => _burpeePressVideo,
-    StandardMove.strengthDip => _dipsVideo,
+    StandardMove.strengthDip => _weightedDipVideo,
+    StandardMove.strengthDeadlift => _deadliftVideo,
     _ => null,
   };
 }

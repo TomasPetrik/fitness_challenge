@@ -35,6 +35,21 @@ extension TrainingKindLabel on TrainingKind {
     };
   }
 
+  /// GoRouter path for [TrainingSessionPage]. Survives router refresh; do not
+  /// rely on [GoRouterState.extra] alone.
+  String get sessionPath => '/training/$name';
+
+  /// Resolves the session kind from the route path and optional navigation extra.
+  static TrainingKind fromSessionRoute({
+    Object? extra,
+    String? pathKind,
+  }) {
+    if (extra is TrainingKind) {
+      return extra;
+    }
+    return parse(pathKind);
+  }
+
   /// A strength session the server once stored as gold still carries its lifts.
   static TrainingKind parseStored(
     Object? raw, {

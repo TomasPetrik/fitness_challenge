@@ -67,7 +67,7 @@ class DevicePage extends ConsumerWidget {
       body: ListView(
         padding: glassContentPadding(
           context,
-          const EdgeInsets.symmetric(vertical: 8),
+          const EdgeInsets.fromLTRB(0, 8, 0, 96),
         ),
         children: <Widget>[
           if (athlete case AthleteProfileReady(:final profile)) ...<Widget>[
