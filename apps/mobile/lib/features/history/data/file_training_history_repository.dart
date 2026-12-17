@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_measurement.dart';
 import 'package:fitness_challenge/features/history/domain/effort_span.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
+import 'package:fitness_challenge/features/entry/data/entry_history_compute.dart';
 import 'package:fitness_challenge/features/history/domain/training_history_repository.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 
@@ -16,9 +17,18 @@ final class FileTrainingHistoryRepository implements TrainingHistoryRepository {
 
   @override
   Future<List<SavedTraining>> loadAll() async {
-    final trainings = await _readAll();
+    final file = await _file();
+    if (!file.existsSync()) {
+      return const <SavedTraining>[];
+    }
+    final List<SavedTraining> trainings = await parseLocalHistoryFileInBackground(
+      await file.readAsString(),
+    );
+    trainings.sort(
+      (SavedTraining a, SavedTraining b) => b.startedAt.compareTo(a.startedAt),
+    );
     return <SavedTraining>[
-      for (final training in trainings)
+      for (final SavedTraining training in trainings)
         if (!training.isDeleted) training,
     ];
   }

@@ -13,6 +13,10 @@ void main() {
   const String deviceId = String.fromEnvironment('GOLDEN_DEVICE');
   const String exportRoot = String.fromEnvironment('GOLDEN_EXPORT_ROOT');
   const String stamp = String.fromEnvironment('GOLDEN_STAMP');
+  const bool fullHeight = bool.fromEnvironment(
+    'GOLDEN_FULL_HEIGHT',
+    defaultValue: false,
+  );
 
   testWidgets(
     'exports screenshots for the requested devices',
@@ -52,7 +56,9 @@ void main() {
           const AssetImage('assets/welcome/intro_still.jpg'),
           imageContext,
         );
-        stdout.writeln('fixtures ready, ${goldenScreenRegistry().length} screens');
+        stdout.writeln(
+          'fixtures ready, ${goldenScreenRegistry().length} screens',
+        );
         await stdout.flush();
       });
       final List<GoldenShot> shots = goldenScreenRegistry();
@@ -67,15 +73,12 @@ void main() {
           directory: out,
           sandbox: sandbox,
           shots: shots,
+          captureFullHeight: fullHeight,
         );
         final GoldenExportManifest manifest = await exporter.run(tester);
         // ignore: avoid_print
         print(manifest.summary);
-        expect(
-          manifest.successful,
-          greaterThan(0),
-          reason: manifest.summary,
-        );
+        expect(manifest.successful, greaterThan(0), reason: manifest.summary);
         expect(File('${out.path}/manifest.json').existsSync(), isTrue);
         expect(File('${out.path}/summary.txt').existsSync(), isTrue);
         expect(manifest.failed, 0, reason: manifest.summary);

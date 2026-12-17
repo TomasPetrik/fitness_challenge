@@ -13,9 +13,6 @@ abstract class AuthRestClient {
   @POST('/api/v1/auth/login')
   Future<dynamic> login(@Body() Map<String, dynamic> body);
 
-  @POST('/api/v1/auth/forgot-password')
-  Future<dynamic> forgotPassword(@Body() Map<String, dynamic> body);
-
   @POST('/api/v1/auth/request-code')
   Future<dynamic> requestCode(@Body() Map<String, dynamic> body);
 

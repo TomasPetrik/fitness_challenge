@@ -27,9 +27,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appBarSettings => 'الإعدادات';
 
   @override
-  String get appBarHeartRate => 'نبض القلب';
-
-  @override
   String get appBarBleScan => 'أحزمة الصدر';
 
   @override
@@ -37,9 +34,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get appBarTrainingEnd => 'نهاية التدريب';
-
-  @override
-  String get appBarActiveTraining => 'تدريب جارٍ';
 
   @override
   String get back => 'رجوع';
@@ -284,89 +278,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'يلزم إذن البلوتوث للعثور على حزام الصدر.';
 
   @override
-  String get allowBluetooth => 'السماح بالبلوتوث';
-
-  @override
-  String get noStrapConnected => 'لا يوجد حزام متصل.';
-
-  @override
   String get findStrap => 'ابحث عن حزام';
 
   @override
   String get connected => 'متصل';
 
   @override
-  String sensorLocation(String location) {
-    return 'المستشعر $location';
-  }
-
-  @override
-  String averageBpm(String bpm) {
-    return 'المتوسط $bpm';
-  }
-
-  @override
-  String maximumBpm(String bpm) {
-    return 'الأقصى $bpm';
-  }
-
-  @override
-  String minimumBpm(String bpm) {
-    return 'الأدنى $bpm';
-  }
-
-  @override
-  String get disconnect => 'قطع الاتصال';
-
-  @override
-  String get strapContact => 'تم رصد تلامس الحزام';
-
-  @override
-  String get noStrapContact => 'لا يوجد تلامس للحزام';
-
-  @override
-  String energyKj(int energy) {
-    return 'الطاقة $energy كيلوجول';
-  }
-
-  @override
-  String rrIntervals(String intervals) {
-    return 'RR $intervals مللي ثانية';
-  }
-
-  @override
-  String get locationOther => 'أخرى';
-
-  @override
-  String get locationChest => 'الصدر';
-
-  @override
-  String get locationWrist => 'المعصم';
-
-  @override
-  String get locationFinger => 'الإصبع';
-
-  @override
-  String get locationHand => 'اليد';
-
-  @override
-  String get locationEar => 'شحمة الأذن';
-
-  @override
-  String get locationFoot => 'القدم';
-
-  @override
   String get age => 'العمر';
-
-  @override
-  String restBpm(String bpm) {
-    return 'الراحة $bpm';
-  }
-
-  @override
-  String maxHr(String bpm) {
-    return 'الأقصى $bpm';
-  }
 
   @override
   String get scan => 'بحث';
@@ -409,11 +327,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get connect => 'اتصال';
-
-  @override
-  String duration(String time) {
-    return 'المدة $time';
-  }
 
   @override
   String get failureBluetoothDisabled => 'البلوتوث متوقف.';
@@ -473,14 +386,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rest => 'راحة';
 
   @override
-  String totalDuration(String time) {
-    return 'المجموع $time';
-  }
-
-  @override
-  String get difficultyHint => 'الصعوبة. الفترة الأطول أصعب.';
-
-  @override
   String get emomSetupTitle => 'إعداد EMOM';
 
   @override
@@ -509,9 +414,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get endTimerTitle => 'إنهاء المؤقت؟';
-
-  @override
-  String get endTimerBody => 'سيتوقف المؤقت الحالي ويُعاد ضبطه.';
 
   @override
   String get endTimerRecordingBody =>
@@ -607,11 +509,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String phaseEmomRest(int exercise) {
     return 'استراحة بعد التمرين $exercise';
-  }
-
-  @override
-  String roundsHint(int rounds) {
-    return 'الجولات $rounds، عادة 2–6';
   }
 
   @override
@@ -775,17 +672,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get durationLabel => 'المدة';
-
-  @override
-  String get noHeartRateYet => 'لا يوجد نبض بعد';
-
-  @override
-  String beatsPerMinute(int bpm) {
-    return '$bpm نبضة في الدقيقة';
-  }
-
-  @override
-  String get unknownStrap => 'حزام غير معروف';
 
   @override
   String get historyYesterday => 'أمس';
@@ -1026,6 +912,38 @@ class AppLocalizationsAr extends AppLocalizations {
   String historyHighZones(int percent) {
     return '$percent% في Z4 / Z5';
   }
+
+  @override
+  String get myAccountTitle => 'حسابي';
+
+  @override
+  String get membershipSection => 'العضوية وخطط التدريب';
+
+  @override
+  String get trainingPreferencesSection => 'تفضيلات التدريب';
+
+  @override
+  String get preferencesSection => 'التفضيلات';
+
+  @override
+  String get aboutTheAppSection => 'حول التطبيق';
+
+  @override
+  String get membershipNoProgramBody =>
+      'لا تملك خطة تدريب بعد. تصفّح الكتالوج للبدء.';
+
+  @override
+  String get membershipGuestBody =>
+      'الخطط والمشتريات مرتبطة بحسابك بعد تسجيل الدخول.';
+
+  @override
+  String get exploreTrainingPrograms => 'استكشف برامج التدريب';
+
+  @override
+  String get activeProgramAccess => 'وصول نشط';
+
+  @override
+  String get deviceIdCopied => 'تم نسخ معرّف الجهاز';
 
   @override
   String get profileSection => 'الملف';
@@ -1681,6 +1599,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get signIn => 'تسجيل الدخول';
 
   @override
+  String get signingInProgress => 'جارٍ تسجيل الدخول ومزامنة بياناتك…';
+
+  @override
   String get createAccount => 'إنشاء حساب';
 
   @override
@@ -1695,46 +1616,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get email => 'البريد';
-
-  @override
-  String get password => 'كلمة المرور';
-
-  @override
-  String get passwordHint => 'عشرة أحرف على الأقل.';
-
-  @override
-  String get forgotPassword => 'نسيت كلمة المرور';
-
-  @override
-  String get sendReset => 'إرسال الرابط';
-
-  @override
-  String get resetSent =>
-      'إذا كان لهذا البريد حساب، فرابط كلمة المرور الجديدة في الطريق.';
-
-  @override
-  String get resetPasswordTitle => 'كلمة مرور جديدة';
-
-  @override
-  String get resetPasswordBody =>
-      'اختر كلمة مرور جديدة لهذا الحساب. الرابط يعمل مرة واحدة.';
-
-  @override
-  String get resetPasswordConfirm => 'تأكيد كلمة المرور';
-
-  @override
-  String get resetPasswordMismatch => 'كلمتا المرور غير متطابقتين.';
-
-  @override
-  String get resetPasswordSave => 'حفظ كلمة المرور';
-
-  @override
-  String get resetPasswordDone =>
-      'تم حفظ كلمة المرور. سجّل الدخول بكلمة المرور الجديدة.';
-
-  @override
-  String get resetPasswordInvalid =>
-      'هذا الرابط لم يعد صالحاً. اطلب رابطاً جديداً من التطبيق.';
 
   @override
   String get verificationCode => 'رمز التحقق';

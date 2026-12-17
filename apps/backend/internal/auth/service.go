@@ -18,9 +18,8 @@ import (
 )
 
 const (
-	purposeLogin         = "login"
-	purposePurchaseLink  = "purchase_link"
-	purposePasswordReset = "password_reset"
+	purposeLogin        = "login"
+	purposePurchaseLink = "purchase_link"
 )
 
 type Config struct {
@@ -28,7 +27,6 @@ type Config struct {
 	AccessTTL      time.Duration
 	RefreshTTL     time.Duration
 	OTPTTL         time.Duration
-	ResetTTL       time.Duration
 	OTPMaxAttempts int
 	OTPCooldown    time.Duration
 	PublicBaseURL  string
@@ -40,11 +38,11 @@ type LoginHook interface {
 }
 
 type Service struct {
-	DB        *sql.DB
-	Mail      mail.Sender
-	Cfg       Config
-	Now       func() time.Time
-	OnLogin   LoginHook
+	DB      *sql.DB
+	Mail    mail.Sender
+	Cfg     Config
+	Now     func() time.Time
+	OnLogin LoginHook
 }
 
 type SessionInput struct {
@@ -162,99 +160,6 @@ func (s *Service) Login(ctx context.Context, email, password string, session Ses
 		return Tokens{}, errUnverified
 	}
 	return s.openSession(ctx, id, primary, true, session)
-}
-
-func (s *Service) ForgotPassword(ctx context.Context, email, ip string) error {
-	if !s.enabled() {
-		return errNotConfigured
-	}
-	normalized, err := NormalizeEmail(email)
-	if err != nil {
-		return errInvalidEmail
-	}
-	var id string
-	err = s.DB.QueryRowContext(ctx, `
-		SELECT u.id
-		FROM user_emails e
-		JOIN users u ON u.id = e.user_id
-		WHERE e.email_normalized = ? AND u.status = 'active' AND u.deleted_at IS NULL`, normalized).Scan(&id)
-	if errors.Is(err, sql.ErrNoRows) {
-		return nil
-	}
-	if err != nil {
-		return err
-	}
-	plain, sum, err := newRefreshToken()
-	if err != nil {
-		return err
-	}
-	now := s.now()
-	_, _ = s.DB.ExecContext(ctx, `UPDATE password_resets SET consumed_at = ? WHERE user_id = ? AND consumed_at IS NULL`, now, id)
-	_, err = s.DB.ExecContext(ctx, `
-		INSERT INTO password_resets (id, user_id, token_hash, expires_at, ip_address)
-		VALUES (?, ?, ?, ?, ?)`,
-		uuid.Must(uuid.NewV7()).String(), id, sum, now.Add(s.Cfg.ResetTTL), nullIfEmpty(ip))
-	if err != nil {
-		return err
-	}
-	link := strings.TrimRight(s.Cfg.PublicBaseURL, "/") + "/reset-password?token=" + plain
-	minutes := int(s.Cfg.ResetTTL.Minutes())
-	if minutes < 1 {
-		minutes = 1
-	}
-	msg := mail.PasswordReset(link, minutes)
-	msg.To = normalized
-	msg.ReplyTo = s.Cfg.ReplyTo
-	return s.Mail.Send(ctx, msg)
-}
-
-func (s *Service) ResetPassword(ctx context.Context, token, password string) error {
-	if !s.enabled() {
-		return errNotConfigured
-	}
-	if len(password) < 10 || len(password) > 200 {
-		return errInvalidPassword
-	}
-	now := s.now()
-	var id, userID string
-	var expires time.Time
-	var consumed sql.NullTime
-	err := s.DB.QueryRowContext(ctx, `
-		SELECT id, user_id, expires_at, consumed_at FROM password_resets WHERE token_hash = ?`,
-		hashRefresh(token)).Scan(&id, &userID, &expires, &consumed)
-	if errors.Is(err, sql.ErrNoRows) || consumed.Valid || !expires.After(now) {
-		return errInvalidCode
-	}
-	if err != nil {
-		return err
-	}
-	hash, err := HashPassword(password)
-	if err != nil {
-		return err
-	}
-	tx, err := s.DB.BeginTx(ctx, nil)
-	if err != nil {
-		return err
-	}
-	defer func() { _ = tx.Rollback() }()
-	res, err := tx.ExecContext(ctx, `UPDATE password_resets SET consumed_at = ? WHERE id = ? AND consumed_at IS NULL`, now, id)
-	if err != nil {
-		return err
-	}
-	n, _ := res.RowsAffected()
-	if n == 0 {
-		return errInvalidCode
-	}
-	if _, err := tx.ExecContext(ctx, `UPDATE users SET password_hash = ?, updated_at = ? WHERE id = ?`, hash, now, userID); err != nil {
-		return err
-	}
-	if _, err := tx.ExecContext(ctx, `UPDATE user_sessions SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL`, now, userID); err != nil {
-		return err
-	}
-	if _, err := tx.ExecContext(ctx, `UPDATE devices SET user_id = NULL WHERE user_id = ?`, userID); err != nil {
-		return err
-	}
-	return tx.Commit()
 }
 
 func (s *Service) RequestCode(ctx context.Context, email, purpose, ip string) error {
@@ -993,8 +898,8 @@ func (s *Service) RequireLiveSession(ctx context.Context, userID, sessionID stri
 
 func normalizePurpose(purpose string) string {
 	switch strings.TrimSpace(purpose) {
-	case purposeLogin, purposePasswordReset:
-		return strings.TrimSpace(purpose)
+	case purposeLogin:
+		return purposeLogin
 	default:
 		return purposePurchaseLink
 	}

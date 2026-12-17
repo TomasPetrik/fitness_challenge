@@ -11,8 +11,6 @@ class AppLanguage {
 
   /// Country name in that country's own language.
   final String countryName;
-
-  String get flag => _countryFlag(countryCode);
 }
 
 const List<AppLanguage> appLanguages = <AppLanguage>[
@@ -29,11 +27,4 @@ AppLanguage appLanguageFor(String languageCode) {
     }
   }
   return appLanguages.first;
-}
-
-String _countryFlag(String countryCode) {
-  final String upper = countryCode.toUpperCase();
-  return String.fromCharCodes(
-    upper.codeUnits.map((int unit) => unit + 0x1F1A5),
-  );
 }

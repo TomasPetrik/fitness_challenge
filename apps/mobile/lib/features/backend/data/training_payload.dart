@@ -41,6 +41,20 @@ Map<String, Object> trainingPayload(SavedTraining training) {
   };
 }
 
+List<SavedTraining> trainingsFromResponse(Map<String, Object?> response) {
+  final Object? raw = response['trainings'];
+  if (raw is! List) {
+    return const <SavedTraining>[];
+  }
+  return <SavedTraining>[
+    for (final Object? item in raw)
+      if (item is Map)
+        if (trainingFromApi(Map<String, Object?>.from(item))
+            case final SavedTraining training)
+          training,
+  ];
+}
+
 SavedTraining? trainingFromApi(Map<String, Object?> json) {
   final id = json['id'];
   final started = json['started_at'];

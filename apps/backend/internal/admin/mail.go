@@ -233,7 +233,7 @@ func mailTemplate(raw string) string {
 
 func previewTemplate(raw string) string {
 	switch strings.TrimSpace(raw) {
-	case "reset", "purchase", "plain":
+	case "purchase", "plain":
 		return strings.TrimSpace(raw)
 	default:
 		return "otp"
@@ -242,8 +242,6 @@ func previewTemplate(raw string) string {
 
 func previewMessage(name, code string) mail.Message {
 	switch name {
-	case "reset":
-		return mail.PasswordReset("https://fitness.petrixon.com/reset-password", 30)
 	case "purchase":
 		return mail.PurchaseReady("POKROČILÝ", "preview", "https://fitness.petrixon.com")
 	case "plain":

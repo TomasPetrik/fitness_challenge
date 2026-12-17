@@ -14,6 +14,7 @@ import 'package:fitness_challenge/features/backend/data/training_payload.dart';
 import 'package:fitness_challenge/features/backend/data/training_plans.dart';
 import 'package:fitness_challenge/features/device/data/device_info_source.dart';
 import 'package:fitness_challenge/features/device/data/device_installation.dart';
+import 'package:fitness_challenge/features/entry/data/entry_history_compute.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/profile/domain/athlete_profile.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -343,7 +344,7 @@ String trainingPagePath(String? cursor) {
 Future<List<SavedTraining>> readAllTrainingPages(
   Future<Map<String, Object?>> Function(String? cursor) fetch,
 ) async {
-  final collected = <SavedTraining>[];
+  final pages = <Map<String, Object?>>[];
   final seen = <String>{};
   String? cursor;
   for (var page = 0; page < 1000; page++) {
@@ -351,31 +352,18 @@ Future<List<SavedTraining>> readAllTrainingPages(
     try {
       response = await fetch(cursor);
     } on Object {
-      if (collected.isEmpty) {
+      if (pages.isEmpty) {
         rethrow;
       }
-      return collected;
+      return parseTrainingPagesInBackground(pages);
     }
-    collected.addAll(trainingsFromResponse(response));
+    pages.add(response);
     final next = response['next_cursor'];
     if (next is! String || next.isEmpty || !seen.add(next)) {
-      return collected;
+      return parseTrainingPagesInBackground(pages);
     }
     cursor = next;
   }
-  return collected;
+  return parseTrainingPagesInBackground(pages);
 }
 
-List<SavedTraining> trainingsFromResponse(Map<String, Object?> response) {
-  final raw = response['trainings'];
-  if (raw is! List) {
-    return const <SavedTraining>[];
-  }
-  return <SavedTraining>[
-    for (final item in raw)
-      if (item is Map)
-        if (trainingFromApi(Map<String, Object?>.from(item))
-            case final SavedTraining training)
-          training,
-  ];
-}

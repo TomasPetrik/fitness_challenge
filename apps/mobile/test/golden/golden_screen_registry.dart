@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:fitness_challenge/app/widgets/launch_splash.dart';
 import 'package:fitness_challenge/features/account/presentation/account_pages.dart';
-import 'package:fitness_challenge/features/account/presentation/account_screen.dart';
+import 'package:fitness_challenge/features/account/presentation/my_account_page.dart';
 import 'package:fitness_challenge/features/account/presentation/program_plan_page.dart';
 import 'package:fitness_challenge/features/app_update/presentation/update_prompt.dart';
 import 'package:fitness_challenge/features/dashboard/presentation/pages/dashboard_page.dart';
@@ -12,7 +12,6 @@ import 'package:fitness_challenge/features/device/presentation/pages/device_page
 import 'package:fitness_challenge/features/entry/presentation/sync_pages.dart';
 import 'package:fitness_challenge/features/entry/presentation/welcome_page.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/pages/device_scan_page.dart';
-import 'package:fitness_challenge/features/heart_rate_monitor/presentation/pages/heart_rate_page.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/history/presentation/pages/training_history_page.dart';
 import 'package:fitness_challenge/features/premium/presentation/pages/exercises_tab_page.dart';
@@ -22,7 +21,6 @@ import 'package:fitness_challenge/features/profile/presentation/pages/onboarding
 import 'package:fitness_challenge/features/progression/presentation/pages/progression_page.dart';
 import 'package:fitness_challenge/features/standards/domain/standard_exercise.dart';
 import 'package:fitness_challenge/features/standards/presentation/pages/standards_reference_page.dart';
-import 'package:fitness_challenge/features/timer/presentation/pages/advanced_timer_page.dart';
 import 'package:fitness_challenge/features/training_session/presentation/pages/training_session_page.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/short_training_save_dialog.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/strength_warmup_dialog.dart';
@@ -233,21 +231,6 @@ List<GoldenShot> goldenScreenRegistry() {
       page: DashboardPage.new,
     ),
     const GoldenShot(
-      id: 'heart_rate',
-      title: 'Heart rate',
-      location: '/heart-rate',
-      heart: GoldenHeartMode.live,
-      page: HeartRatePage.new,
-    ),
-    const GoldenShot(
-      id: 'heart_rate_disconnected',
-      title: 'Heart rate, no strap',
-      location: '/heart-rate',
-      group: GoldenGroup.states,
-      heart: GoldenHeartMode.ready,
-      page: HeartRatePage.new,
-    ),
-    const GoldenShot(
       id: 'device_scan',
       title: 'Strap search',
       location: '/heart-rate/devices',
@@ -269,12 +252,6 @@ List<GoldenShot> goldenScreenRegistry() {
       group: GoldenGroup.states,
       heart: GoldenHeartMode.permissionDenied,
       page: DeviceScanPage.new,
-    ),
-    const GoldenShot(
-      id: 'timer',
-      title: 'Timer',
-      location: '/timer',
-      page: AdvancedTimerPage.new,
     ),
     const GoldenShot(
       id: 'progression',
@@ -437,20 +414,30 @@ List<GoldenShot> goldenScreenRegistry() {
       page: PaywallPage.new,
     ),
     const GoldenShot(
-      id: 'account',
-      title: 'Account',
-      location: '/settings/account',
+      id: 'my_account',
+      title: 'My account',
+      location: '/account',
       scroll: true,
-      page: AccountPage.new,
+      page: MyAccountPage.new,
     ),
     const GoldenShot(
-      id: 'account_free',
-      title: 'Account, no plan',
-      location: '/settings/account',
+      id: 'my_account_free',
+      title: 'My account, no plan',
+      location: '/account',
       group: GoldenGroup.states,
       account: GoldenAccountMode.free,
       scroll: true,
-      page: AccountPage.new,
+      page: MyAccountPage.new,
+    ),
+    const GoldenShot(
+      id: 'my_account_guest',
+      title: 'My account, guest',
+      location: '/account',
+      group: GoldenGroup.states,
+      account: GoldenAccountMode.guest,
+      profile: GoldenProfileMode.needed,
+      scroll: true,
+      page: MyAccountPage.new,
     ),
     const GoldenShot(
       id: 'program_plan',
@@ -458,85 +445,6 @@ List<GoldenShot> goldenScreenRegistry() {
       location: '/settings/programs/01a2f3c0-7c11-7a11-9c01-000000000049',
       scroll: true,
       page: _programPlan,
-    ),
-    const GoldenShot(
-      id: 'sign_in',
-      title: 'Sign in',
-      location: '/settings/sign-in',
-      account: GoldenAccountMode.guest,
-      page: SignInPage.new,
-    ),
-    GoldenShot(
-      id: 'sign_in_filled',
-      title: 'Sign in, filled',
-      location: '/settings/sign-in',
-      group: GoldenGroup.states,
-      account: GoldenAccountMode.guest,
-      page: SignInPage.new,
-      prepare: _fillSignIn,
-    ),
-    GoldenShot(
-      id: 'sign_in_error',
-      title: 'Sign in, rejected',
-      location: '/settings/sign-in',
-      group: GoldenGroup.states,
-      account: GoldenAccountMode.guest,
-      page: SignInPage.new,
-      prepare: _rejectSignIn,
-    ),
-    GoldenShot(
-      id: 'sign_in_keyboard',
-      title: 'Sign in, keyboard',
-      location: '/settings/sign-in',
-      group: GoldenGroup.states,
-      account: GoldenAccountMode.guest,
-      keyboard: true,
-      page: SignInPage.new,
-      prepare: _fillSignIn,
-    ),
-    const GoldenShot(
-      id: 'register',
-      title: 'Register',
-      location: '/settings/register',
-      account: GoldenAccountMode.guest,
-      page: RegisterPage.new,
-    ),
-    GoldenShot(
-      id: 'register_error',
-      title: 'Register, rejected',
-      location: '/settings/register',
-      group: GoldenGroup.states,
-      account: GoldenAccountMode.guest,
-      page: RegisterPage.new,
-      prepare: (WidgetTester tester) async {
-        final Finder fields = find.byType(TextField);
-        await tester.enterText(fields.at(0), 'mara.novak@example.com');
-        await tester.enterText(fields.at(1), 'kratke');
-        await tester.tap(find.byType(FilledButton));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
-      },
-    ),
-    const GoldenShot(
-      id: 'forgot_password',
-      title: 'Forgot password',
-      location: '/settings/forgot',
-      account: GoldenAccountMode.guest,
-      page: ForgotPasswordPage.new,
-    ),
-    const GoldenShot(
-      id: 'reset_password',
-      title: 'Reset password',
-      location: '/reset-password',
-      account: GoldenAccountMode.guest,
-      page: _resetPassword,
-    ),
-    const GoldenShot(
-      id: 'unlock_purchase',
-      title: 'Unlock purchase',
-      location: '/settings/unlock',
-      account: GoldenAccountMode.guest,
-      page: UnlockPurchasePage.new,
     ),
     const GoldenShot(
       id: 'update_required',
@@ -638,8 +546,6 @@ Widget _programPlan() {
   return const ProgramPlanPage(productId: GoldenTestData.planProductId);
 }
 
-Widget _resetPassword() => const ResetPasswordPage(token: 'reset-token-2026');
-
 Widget _apiDetail() {
   return ApiCallLogEntryDetailPage(entry: GoldenTestData.apiCalls.first);
 }
@@ -660,17 +566,3 @@ Widget _speedFit() => const TrainingSessionPage(kind: TrainingKind.speedFit);
 void _ignore() {}
 
 void _ignoreLoad(double value) {}
-
-Future<void> _fillSignIn(WidgetTester tester) async {
-  final Finder fields = find.byType(TextField);
-  await tester.enterText(fields.at(0), 'mara.novak@example.com');
-  await tester.enterText(fields.at(1), 'Trening-2026');
-  await tester.pump();
-}
-
-Future<void> _rejectSignIn(WidgetTester tester) async {
-  await _fillSignIn(tester);
-  await tester.tap(find.byType(FilledButton));
-  await tester.pump();
-  await tester.pump(const Duration(milliseconds: 300));
-}

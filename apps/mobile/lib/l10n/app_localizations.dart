@@ -138,12 +138,6 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get appBarSettings;
 
-  /// No description provided for @appBarHeartRate.
-  ///
-  /// In en, this message translates to:
-  /// **'Heart rate'**
-  String get appBarHeartRate;
-
   /// No description provided for @appBarBleScan.
   ///
   /// In en, this message translates to:
@@ -161,12 +155,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'End of training'**
   String get appBarTrainingEnd;
-
-  /// No description provided for @appBarActiveTraining.
-  ///
-  /// In en, this message translates to:
-  /// **'Active training'**
-  String get appBarActiveTraining;
 
   /// No description provided for @back.
   ///
@@ -618,18 +606,6 @@ abstract class AppLocalizations {
   /// **'Bluetooth permission is required to find a chest strap.'**
   String get bluetoothPermissionBody;
 
-  /// No description provided for @allowBluetooth.
-  ///
-  /// In en, this message translates to:
-  /// **'Allow Bluetooth'**
-  String get allowBluetooth;
-
-  /// No description provided for @noStrapConnected.
-  ///
-  /// In en, this message translates to:
-  /// **'No strap connected.'**
-  String get noStrapConnected;
-
   /// No description provided for @findStrap.
   ///
   /// In en, this message translates to:
@@ -642,119 +618,11 @@ abstract class AppLocalizations {
   /// **'Connected'**
   String get connected;
 
-  /// No description provided for @sensorLocation.
-  ///
-  /// In en, this message translates to:
-  /// **'Sensor {location}'**
-  String sensorLocation(String location);
-
-  /// No description provided for @averageBpm.
-  ///
-  /// In en, this message translates to:
-  /// **'Average {bpm}'**
-  String averageBpm(String bpm);
-
-  /// No description provided for @maximumBpm.
-  ///
-  /// In en, this message translates to:
-  /// **'Maximum {bpm}'**
-  String maximumBpm(String bpm);
-
-  /// No description provided for @minimumBpm.
-  ///
-  /// In en, this message translates to:
-  /// **'Minimum {bpm}'**
-  String minimumBpm(String bpm);
-
-  /// No description provided for @disconnect.
-  ///
-  /// In en, this message translates to:
-  /// **'Disconnect'**
-  String get disconnect;
-
-  /// No description provided for @strapContact.
-  ///
-  /// In en, this message translates to:
-  /// **'Strap contact detected'**
-  String get strapContact;
-
-  /// No description provided for @noStrapContact.
-  ///
-  /// In en, this message translates to:
-  /// **'No strap contact'**
-  String get noStrapContact;
-
-  /// No description provided for @energyKj.
-  ///
-  /// In en, this message translates to:
-  /// **'Energy {energy} kJ'**
-  String energyKj(int energy);
-
-  /// No description provided for @rrIntervals.
-  ///
-  /// In en, this message translates to:
-  /// **'RR {intervals} ms'**
-  String rrIntervals(String intervals);
-
-  /// No description provided for @locationOther.
-  ///
-  /// In en, this message translates to:
-  /// **'other'**
-  String get locationOther;
-
-  /// No description provided for @locationChest.
-  ///
-  /// In en, this message translates to:
-  /// **'chest'**
-  String get locationChest;
-
-  /// No description provided for @locationWrist.
-  ///
-  /// In en, this message translates to:
-  /// **'wrist'**
-  String get locationWrist;
-
-  /// No description provided for @locationFinger.
-  ///
-  /// In en, this message translates to:
-  /// **'finger'**
-  String get locationFinger;
-
-  /// No description provided for @locationHand.
-  ///
-  /// In en, this message translates to:
-  /// **'hand'**
-  String get locationHand;
-
-  /// No description provided for @locationEar.
-  ///
-  /// In en, this message translates to:
-  /// **'ear lobe'**
-  String get locationEar;
-
-  /// No description provided for @locationFoot.
-  ///
-  /// In en, this message translates to:
-  /// **'foot'**
-  String get locationFoot;
-
   /// No description provided for @age.
   ///
   /// In en, this message translates to:
   /// **'Age'**
   String get age;
-
-  /// No description provided for @restBpm.
-  ///
-  /// In en, this message translates to:
-  /// **'Rest {bpm}'**
-  String restBpm(String bpm);
-
-  /// No description provided for @maxHr.
-  ///
-  /// In en, this message translates to:
-  /// **'Max {bpm}'**
-  String maxHr(String bpm);
 
   /// No description provided for @scan.
   ///
@@ -839,12 +707,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Connect'**
   String get connect;
-
-  /// No description provided for @duration.
-  ///
-  /// In en, this message translates to:
-  /// **'Duration {time}'**
-  String duration(String time);
 
   /// No description provided for @failureBluetoothDisabled.
   ///
@@ -960,18 +822,6 @@ abstract class AppLocalizations {
   /// **'Rest'**
   String get rest;
 
-  /// No description provided for @totalDuration.
-  ///
-  /// In en, this message translates to:
-  /// **'Total {time}'**
-  String totalDuration(String time);
-
-  /// No description provided for @difficultyHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Difficulty. A longer interval is harder.'**
-  String get difficultyHint;
-
   /// No description provided for @emomSetupTitle.
   ///
   /// In en, this message translates to:
@@ -1031,12 +881,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'End the timer?'**
   String get endTimerTitle;
-
-  /// No description provided for @endTimerBody.
-  ///
-  /// In en, this message translates to:
-  /// **'The current timer will stop and reset.'**
-  String get endTimerBody;
 
   /// No description provided for @endTimerRecordingBody.
   ///
@@ -1199,12 +1043,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Break after exercise {exercise}'**
   String phaseEmomRest(int exercise);
-
-  /// No description provided for @roundsHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Rounds {rounds}, usually 2–6'**
-  String roundsHint(int rounds);
 
   /// No description provided for @updateAvailable.
   ///
@@ -1469,24 +1307,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Duration'**
   String get durationLabel;
-
-  /// No description provided for @noHeartRateYet.
-  ///
-  /// In en, this message translates to:
-  /// **'No heart rate yet'**
-  String get noHeartRateYet;
-
-  /// No description provided for @beatsPerMinute.
-  ///
-  /// In en, this message translates to:
-  /// **'{bpm} beats per minute'**
-  String beatsPerMinute(int bpm);
-
-  /// No description provided for @unknownStrap.
-  ///
-  /// In en, this message translates to:
-  /// **'Unknown strap'**
-  String get unknownStrap;
 
   /// No description provided for @historyYesterday.
   ///
@@ -1913,6 +1733,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{percent}% in Z4 / Z5'**
   String historyHighZones(int percent);
+
+  /// No description provided for @myAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My account'**
+  String get myAccountTitle;
+
+  /// No description provided for @membershipSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Membership & training plans'**
+  String get membershipSection;
+
+  /// No description provided for @trainingPreferencesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Training preferences'**
+  String get trainingPreferencesSection;
+
+  /// No description provided for @preferencesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferences'**
+  String get preferencesSection;
+
+  /// No description provided for @aboutTheAppSection.
+  ///
+  /// In en, this message translates to:
+  /// **'About the app'**
+  String get aboutTheAppSection;
+
+  /// No description provided for @membershipNoProgramBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not own a training program yet. Browse the catalog to get started.'**
+  String get membershipNoProgramBody;
+
+  /// No description provided for @membershipGuestBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Training plans and purchases are tied to your account when you sign in.'**
+  String get membershipGuestBody;
+
+  /// No description provided for @exploreTrainingPrograms.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore training programs'**
+  String get exploreTrainingPrograms;
+
+  /// No description provided for @activeProgramAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Active access'**
+  String get activeProgramAccess;
+
+  /// No description provided for @deviceIdCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Device ID copied'**
+  String get deviceIdCopied;
 
   /// No description provided for @profileSection.
   ///
@@ -3084,6 +2964,12 @@ abstract class AppLocalizations {
   /// **'Sign in'**
   String get signIn;
 
+  /// No description provided for @signingInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing in and syncing your data…'**
+  String get signingInProgress;
+
   /// No description provided for @createAccount.
   ///
   /// In en, this message translates to:
@@ -3113,78 +2999,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Email'**
   String get email;
-
-  /// No description provided for @password.
-  ///
-  /// In en, this message translates to:
-  /// **'Password'**
-  String get password;
-
-  /// No description provided for @passwordHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Use at least 10 characters.'**
-  String get passwordHint;
-
-  /// No description provided for @forgotPassword.
-  ///
-  /// In en, this message translates to:
-  /// **'Forgot password'**
-  String get forgotPassword;
-
-  /// No description provided for @sendReset.
-  ///
-  /// In en, this message translates to:
-  /// **'Send reset link'**
-  String get sendReset;
-
-  /// No description provided for @resetSent.
-  ///
-  /// In en, this message translates to:
-  /// **'If an account exists for this email, a reset link is on its way.'**
-  String get resetSent;
-
-  /// No description provided for @resetPasswordTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'New password'**
-  String get resetPasswordTitle;
-
-  /// No description provided for @resetPasswordBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose a new password for this account. The link works once.'**
-  String get resetPasswordBody;
-
-  /// No description provided for @resetPasswordConfirm.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirm password'**
-  String get resetPasswordConfirm;
-
-  /// No description provided for @resetPasswordMismatch.
-  ///
-  /// In en, this message translates to:
-  /// **'Passwords do not match.'**
-  String get resetPasswordMismatch;
-
-  /// No description provided for @resetPasswordSave.
-  ///
-  /// In en, this message translates to:
-  /// **'Save password'**
-  String get resetPasswordSave;
-
-  /// No description provided for @resetPasswordDone.
-  ///
-  /// In en, this message translates to:
-  /// **'Password saved. Sign in with the new password.'**
-  String get resetPasswordDone;
-
-  /// No description provided for @resetPasswordInvalid.
-  ///
-  /// In en, this message translates to:
-  /// **'This reset link is no longer valid. Request a new one in the app.'**
-  String get resetPasswordInvalid;
 
   /// No description provided for @verificationCode.
   ///

@@ -20,7 +20,6 @@ type identityBody struct {
 	Password   string `json:"password"`
 	Code       string `json:"code"`
 	Purpose    string `json:"purpose"`
-	Token      string `json:"token"`
 	Refresh    string `json:"refresh_token"`
 	DeviceID   string `json:"device_id"`
 	DeviceName string `json:"device_name"`
@@ -55,36 +54,6 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	httpapi.WriteJSON(w, http.StatusOK, tokens)
-}
-
-func (h *Handler) ForgotPassword(w http.ResponseWriter, r *http.Request) {
-	if !h.ready(w) {
-		return
-	}
-	body, ok := readBody(w, r)
-	if !ok {
-		return
-	}
-	err := h.Service.ForgotPassword(r.Context(), body.Email, httpapi.ClientIP(r))
-	if writeAuthErr(w, err) {
-		return
-	}
-	httpapi.WriteJSON(w, http.StatusOK, map[string]string{"status": "ok"})
-}
-
-func (h *Handler) ResetPassword(w http.ResponseWriter, r *http.Request) {
-	if !h.ready(w) {
-		return
-	}
-	body, ok := readBody(w, r)
-	if !ok {
-		return
-	}
-	err := h.Service.ResetPassword(r.Context(), body.Token, body.Password)
-	if writeAuthErr(w, err) {
-		return
-	}
-	httpapi.WriteJSON(w, http.StatusOK, map[string]string{"status": "ok"})
 }
 
 func (h *Handler) RequestCode(w http.ResponseWriter, r *http.Request) {

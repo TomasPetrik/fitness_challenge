@@ -6,11 +6,9 @@
   "appBarTraining": "Training",
   "appBarHistory": "History",
   "appBarSettings": "Settings",
-  "appBarHeartRate": "Heart rate",
   "appBarBleScan": "Chest straps",
   "appBarDetail": "Detail",
   "appBarTrainingEnd": "End of training",
-  "appBarActiveTraining": "Active training",
   "back": "Back",
   "appearance": "Appearance",
   "light": "Light",
@@ -133,85 +131,9 @@
   "exportAfterRecording": "Export after the training is recorded",
   "bluetoothOffLong": "Bluetooth is off. Turn it on to read a chest strap.",
   "bluetoothPermissionBody": "Bluetooth permission is required to find a chest strap.",
-  "allowBluetooth": "Allow Bluetooth",
-  "noStrapConnected": "No strap connected.",
   "findStrap": "Find a strap",
   "connected": "Connected",
-  "sensorLocation": "Sensor {location}",
-  "@sensorLocation": {
-    "placeholders": {
-      "location": {
-        "type": "String"
-      }
-    }
-  },
-  "averageBpm": "Average {bpm}",
-  "@averageBpm": {
-    "placeholders": {
-      "bpm": {
-        "type": "String"
-      }
-    }
-  },
-  "maximumBpm": "Maximum {bpm}",
-  "@maximumBpm": {
-    "placeholders": {
-      "bpm": {
-        "type": "String"
-      }
-    }
-  },
-  "minimumBpm": "Minimum {bpm}",
-  "@minimumBpm": {
-    "placeholders": {
-      "bpm": {
-        "type": "String"
-      }
-    }
-  },
-  "disconnect": "Disconnect",
-  "strapContact": "Strap contact detected",
-  "noStrapContact": "No strap contact",
-  "energyKj": "Energy {energy} kJ",
-  "@energyKj": {
-    "placeholders": {
-      "energy": {
-        "type": "int"
-      }
-    }
-  },
-  "rrIntervals": "RR {intervals} ms",
-  "@rrIntervals": {
-    "placeholders": {
-      "intervals": {
-        "type": "String"
-      }
-    }
-  },
-  "locationOther": "other",
-  "locationChest": "chest",
-  "locationWrist": "wrist",
-  "locationFinger": "finger",
-  "locationHand": "hand",
-  "locationEar": "ear lobe",
-  "locationFoot": "foot",
   "age": "Age",
-  "restBpm": "Rest {bpm}",
-  "@restBpm": {
-    "placeholders": {
-      "bpm": {
-        "type": "String"
-      }
-    }
-  },
-  "maxHr": "Max {bpm}",
-  "@maxHr": {
-    "placeholders": {
-      "bpm": {
-        "type": "String"
-      }
-    }
-  },
   "scan": "Scan",
   "stop": "Stop",
   "noStrapsFound": "No heart rate straps found.",
@@ -226,14 +148,6 @@
   "strapConnected": "A strap is connected.",
   "readyToScan": "Ready to scan.",
   "connect": "Connect",
-  "duration": "Duration {time}",
-  "@duration": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "failureBluetoothDisabled": "Bluetooth is off.",
   "failurePermissionDenied": "Bluetooth permission was denied.",
   "failureScan": "Scanning for a chest strap failed.",
@@ -253,15 +167,6 @@
   "reset": "Reset",
   "work": "Work",
   "rest": "Rest",
-  "totalDuration": "Total {time}",
-  "@totalDuration": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "difficultyHint": "Difficulty. A longer interval is harder.",
   "emomSetupTitle": "Set up EMOM",
   "intervalSetupTitle": "Set up training",
   "rounds": "Rounds",
@@ -272,7 +177,6 @@
   "breakBetweenExercises": "Break between exercises",
   "breakLabel": "Break",
   "endTimerTitle": "End the timer?",
-  "endTimerBody": "The current timer will stop and reset.",
   "endTimerRecordingBody": "The current timer will stop and reset. A recording in progress is saved.",
   "endSessionTitle": "End the session?",
   "endSessionDiscardBody": "The session will end and the changes will be discarded.",
@@ -339,14 +243,6 @@
   "@phaseEmomRest": {
     "placeholders": {
       "exercise": {
-        "type": "int"
-      }
-    }
-  },
-  "roundsHint": "Rounds {rounds}, usually 2–6",
-  "@roundsHint": {
-    "placeholders": {
-      "rounds": {
         "type": "int"
       }
     }
@@ -505,16 +401,6 @@
   "coachBreath": "Deep breath through the nose",
   "emomsPerExercise": "EMOM per exercise",
   "durationLabel": "Duration",
-  "noHeartRateYet": "No heart rate yet",
-  "beatsPerMinute": "{bpm} beats per minute",
-  "unknownStrap": "Unknown strap",
-  "@beatsPerMinute": {
-    "placeholders": {
-      "bpm": {
-        "type": "int"
-      }
-    }
-  },
   "historyYesterday": "Yesterday",
   "historyTime": "Time",
   "historyAvgHeart": "Avg HR",
@@ -593,6 +479,16 @@
       }
     }
   },
+  "myAccountTitle": "My account",
+  "membershipSection": "Membership & training plans",
+  "trainingPreferencesSection": "Training preferences",
+  "preferencesSection": "Preferences",
+  "aboutTheAppSection": "About the app",
+  "membershipNoProgramBody": "You do not own a training program yet. Browse the catalog to get started.",
+  "membershipGuestBody": "Training plans and purchases are tied to your account when you sign in.",
+  "exploreTrainingPrograms": "Explore training programs",
+  "activeProgramAccess": "Active access",
+  "deviceIdCopied": "Device ID copied",
   "profileSection": "Profile",
   "onboardingAppBarTitle": "Profile setup",
   "onboardingInfo": "These details are required so the app can show the right values, such as your trainings and your maximum heart rate.",
@@ -899,15 +795,23 @@
   "historySessions": "{count} trainings",
   "@historySessions": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "historyRange": "{summary}, {from} – {to}",
   "@historyRange": {
     "placeholders": {
-      "summary": {"type": "String"},
-      "from": {"type": "String"},
-      "to": {"type": "String"}
+      "summary": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
     }
   },
   "deleteAccount": "Delete account",
@@ -919,30 +823,21 @@
   "couldNotSyncBody": "This phone still has its trainings and settings. Try again when you are online.",
   "tryAgain": "Try again",
   "signIn": "Sign in",
+  "signingInProgress": "Signing in and syncing your data…",
   "createAccount": "Create account",
   "alreadyPurchased": "I already purchased a training plan",
   "unlockPurchase": "I already have a training plan",
   "unlockPurchaseBody": "Already own a purchased training plan? Verify the email you paid with and Premium unlocks.",
   "email": "Email",
-  "password": "Password",
-  "passwordHint": "Use at least 10 characters.",
-  "forgotPassword": "Forgot password",
-  "sendReset": "Send reset link",
-  "resetSent": "If an account exists for this email, a reset link is on its way.",
-  "resetPasswordTitle": "New password",
-  "resetPasswordBody": "Choose a new password for this account. The link works once.",
-  "resetPasswordConfirm": "Confirm password",
-  "resetPasswordMismatch": "Passwords do not match.",
-  "resetPasswordSave": "Save password",
-  "resetPasswordDone": "Password saved. Sign in with the new password.",
-  "resetPasswordInvalid": "This reset link is no longer valid. Request a new one in the app.",
   "verificationCode": "Verification code",
   "pasteCode": "Paste code",
   "resendCode": "Send a new code",
   "resendIn": "New code in {seconds} s",
   "@resendIn": {
     "placeholders": {
-      "seconds": {"type": "int"}
+      "seconds": {
+        "type": "int"
+      }
     }
   },
   "wrongCode": "That email, password, or code was not accepted.",
@@ -1007,9 +902,15 @@
   "progressionRest": "Rest",
   "@detailZoneRange": {
     "placeholders": {
-      "zone": {"type": "int"},
-      "low": {"type": "int"},
-      "high": {"type": "int"}
+      "zone": {
+        "type": "int"
+      },
+      "low": {
+        "type": "int"
+      },
+      "high": {
+        "type": "int"
+      }
     }
   },
   "@exerciseWeightLine": {
@@ -1033,41 +934,57 @@
   "cardioMinutes": "{minutes} min",
   "@cardioMinutes": {
     "placeholders": {
-      "minutes": {"type": "int"}
+      "minutes": {
+        "type": "int"
+      }
     }
   },
   "cardioSprintSummary": "10 s sprint · {rest} rest · {rounds} rounds",
   "@cardioSprintSummary": {
     "placeholders": {
-      "rest": {"type": "String"},
-      "rounds": {"type": "int"}
+      "rest": {
+        "type": "String"
+      },
+      "rounds": {
+        "type": "int"
+      }
     }
   },
   "cardioSteadySummary": "{rest} rest · {rounds} rounds",
   "@cardioSteadySummary": {
     "placeholders": {
-      "rest": {"type": "String"},
-      "rounds": {"type": "int"}
+      "rest": {
+        "type": "String"
+      },
+      "rounds": {
+        "type": "int"
+      }
     }
   },
   "cardioEasyPace": "Easy pace",
   "cardioEasyMark": "{time} easy",
   "@cardioEasyMark": {
     "placeholders": {
-      "time": {"type": "String"}
+      "time": {
+        "type": "String"
+      }
     }
   },
   "cardioSprintMark": "10 s\nsprint",
   "cardioSprintLap": "{seconds}s sprint",
   "@cardioSprintLap": {
     "placeholders": {
-      "seconds": {"type": "int"}
+      "seconds": {
+        "type": "int"
+      }
     }
   },
   "cardioTempoLap": "{seconds}s hard",
   "@cardioTempoLap": {
     "placeholders": {
-      "seconds": {"type": "int"}
+      "seconds": {
+        "type": "int"
+      }
     }
   },
   "cardioSprintHint": "Start easy. The 5-10 s sprint comes at the end of the window. The window runs from 3:00 down to 1:00. You choose how many laps.",

@@ -41,31 +41,37 @@ class PrimaryCtaButton extends StatelessWidget {
     final String visibleLabel = uppercase ? label.toUpperCase() : label;
     final Color progressColor = primaryCtaForegroundColor(palette);
 
+    final VoidCallback? effectiveOnPressed = busy
+        ? () {}
+        : onPressed;
+
     Widget button = icon == null
       ? FilledButton(
-          onPressed: busy ? null : onPressed,
+          onPressed: effectiveOnPressed,
           style: primaryCtaButtonStyle(palette, text),
           child: busy
               ? SizedBox(
                   width: 22,
                   height: 22,
                   child: CircularProgressIndicator(
-                    strokeWidth: 2,
+                    strokeWidth: 2.5,
                     color: progressColor,
+                    backgroundColor: progressColor.withValues(alpha: 0.22),
                   ),
                 )
               : Text(visibleLabel),
         )
       : FilledButton.icon(
-          onPressed: busy ? null : onPressed,
+          onPressed: effectiveOnPressed,
           style: primaryCtaButtonStyle(palette, text),
           icon: busy
               ? SizedBox(
                   width: 22,
                   height: 22,
                   child: CircularProgressIndicator(
-                    strokeWidth: 2,
+                    strokeWidth: 2.5,
                     color: progressColor,
+                    backgroundColor: progressColor.withValues(alpha: 0.22),
                   ),
                 )
               : Icon(icon, size: 20),

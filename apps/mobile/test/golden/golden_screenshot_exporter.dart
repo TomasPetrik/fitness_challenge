@@ -58,7 +58,8 @@ class GoldenExportManifest {
   final GoldenDeviceConfig device;
   final List<GoldenShotResult> results;
 
-  int get successful => results.where((GoldenShotResult row) => row.success).length;
+  int get successful =>
+      results.where((GoldenShotResult row) => row.success).length;
 
   int get failed => results.length - successful;
 
@@ -97,12 +98,8 @@ class GoldenExportManifest {
       ..writeln('GOLDEN SCREENSHOT EXPORT')
       ..writeln()
       ..writeln('Device: ${device.displayName}')
-      ..writeln(
-        'Physical: ${device.physicalWidth} x ${device.physicalHeight}',
-      )
-      ..writeln(
-        'Logical: ${device.logicalWidth} x ${device.logicalHeight}',
-      )
+      ..writeln('Physical: ${device.physicalWidth} x ${device.physicalHeight}')
+      ..writeln('Logical: ${device.logicalWidth} x ${device.logicalHeight}')
       ..writeln('Device pixel ratio: ${device.devicePixelRatio}')
       ..writeln('Generated: ${generatedAt.toIso8601String()}')
       ..writeln()
@@ -132,12 +129,16 @@ class GoldenScreenshotExporter {
     required this.directory,
     required this.sandbox,
     required this.shots,
+    this.captureFullHeight = false,
   });
 
   final GoldenDeviceConfig device;
   final Directory directory;
   final Directory sandbox;
   final List<GoldenShot> shots;
+
+  /// When true, scrollable screens also get a tall PNG with the full content.
+  final bool captureFullHeight;
 
   Future<GoldenExportManifest> run(WidgetTester tester) async {
     debugDefaultTargetPlatformOverride = device.platform;
@@ -159,7 +160,9 @@ class GoldenScreenshotExporter {
       await File('${directory.path}/manifest.json').writeAsString(
         const JsonEncoder.withIndent('  ').convert(manifest.toJson()),
       );
-      await File('${directory.path}/summary.txt').writeAsString(manifest.summary);
+      await File(
+        '${directory.path}/summary.txt',
+      ).writeAsString(manifest.summary);
     });
     debugDefaultTargetPlatformOverride = null;
     await _log(
@@ -180,9 +183,7 @@ class GoldenScreenshotExporter {
         final bool seen = shot.speedFitIntroSeen!;
         await tester.runAsync(() => setSpeedFitIntroSeen(sandbox, seen));
       }
-      await tester.pumpWidget(
-        goldenTestApp(shot: shot, sandbox: sandbox),
-      );
+      await tester.pumpWidget(goldenTestApp(shot: shot, sandbox: sandbox));
       await _settle(tester);
       final GoldenPrepare? prepare = shot.prepare;
       if (prepare != null) {
@@ -190,16 +191,40 @@ class GoldenScreenshotExporter {
         await tester.pump();
       }
       rows.add(await _writeCapture(tester, shot, shot.id, shot.folder));
+      if (captureFullHeight) {
+        final double? extra = _primaryVerticalScrollExtent(tester);
+        if (extra != null) {
+          final double fullLogicalHeight = device.logicalHeight + extra;
+          try {
+            await _applyView(
+              tester,
+              keyboard: shot.keyboard,
+              logicalHeight: fullLogicalHeight,
+            );
+            await tester.pump();
+            await tester.pump(const Duration(milliseconds: 200));
+            final int fullHeightPx =
+                (fullLogicalHeight * device.devicePixelRatio).round();
+            rows.add(
+              await _writeCapture(
+                tester,
+                shot,
+                '${shot.id}_full',
+                'states',
+                expectedHeight: fullHeightPx,
+              ),
+            );
+          } finally {
+            await _applyView(tester, keyboard: shot.keyboard);
+            await tester.pump();
+          }
+        }
+      }
       if (shot.scroll) {
         final bool moved = await _scrollToEnd(tester);
         if (moved) {
           rows.add(
-            await _writeCapture(
-              tester,
-              shot,
-              '${shot.id}_scrolled',
-              'states',
-            ),
+            await _writeCapture(tester, shot, '${shot.id}_scrolled', 'states'),
           );
         }
       }
@@ -236,13 +261,17 @@ class GoldenScreenshotExporter {
     WidgetTester tester,
     GoldenShot shot,
     String id,
-    String folder,
-  ) async {
+    String folder, {
+    int? expectedWidth,
+    int? expectedHeight,
+  }) async {
     final Uint8List bytes = await _capture(tester);
     final ({int width, int height}) size = _pngSize(bytes);
+    final int widthTarget = expectedWidth ?? device.exportWidth;
+    final int heightTarget = expectedHeight ?? device.exportHeight;
     final bool dimensionsOk =
-        (size.width - device.exportWidth).abs() <= 2 &&
-        (size.height - device.exportHeight).abs() <= 2;
+        (size.width - widthTarget).abs() <= 2 &&
+        (size.height - heightTarget).abs() <= 2;
     final String relative = '$folder/$id.png';
     final File file = File('${directory.path}/$relative');
     await tester.runAsync(() async {
@@ -259,7 +288,7 @@ class GoldenScreenshotExporter {
       height: size.height,
       error: dimensionsOk
           ? null
-          : 'PNG is ${size.width}x${size.height}, expected ${device.exportWidth}x${device.exportHeight}',
+          : 'PNG is ${size.width}x${size.height}, expected ${widthTarget}x${heightTarget}',
     );
   }
 
@@ -292,11 +321,30 @@ class GoldenScreenshotExporter {
     return bytes;
   }
 
+  double? _primaryVerticalScrollExtent(WidgetTester tester) {
+    ScrollPosition? best;
+    for (final Element element in find.byType(Scrollable).evaluate()) {
+      final ScrollableState state =
+          (element as StatefulElement).state as ScrollableState;
+      final ScrollPosition position = state.position;
+      if (position.axis != Axis.vertical || position.maxScrollExtent < 48) {
+        continue;
+      }
+      if (best == null || position.maxScrollExtent > best.maxScrollExtent) {
+        best = position;
+      }
+    }
+    if (best == null) {
+      return null;
+    }
+    return best.maxScrollExtent;
+  }
+
   Future<bool> _scrollToEnd(WidgetTester tester) async {
     final Iterable<Element> elements = find.byType(Scrollable).evaluate();
     for (final Element element in elements) {
-      final ScrollableState state = (element as StatefulElement).state
-          as ScrollableState;
+      final ScrollableState state =
+          (element as StatefulElement).state as ScrollableState;
       final ScrollPosition position = state.position;
       if (position.axis != Axis.vertical || position.maxScrollExtent < 48) {
         continue;
@@ -312,10 +360,12 @@ class GoldenScreenshotExporter {
   Future<void> _applyView(
     WidgetTester tester, {
     required bool keyboard,
+    double? logicalHeight,
   }) async {
     final double ratio = device.devicePixelRatio;
+    final double height = logicalHeight ?? device.logicalHeight;
     tester.view.devicePixelRatio = ratio;
-    tester.view.physicalSize = device.physicalSize;
+    tester.view.physicalSize = Size(device.physicalWidth, height * ratio);
     final FakeViewPadding padding = FakeViewPadding(
       top: device.safeTop * ratio,
       bottom: device.safeBottom * ratio,

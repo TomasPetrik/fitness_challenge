@@ -201,7 +201,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
       return;
     }
     if (widget.editing) {
-      context.go('/settings');
+      context.pop();
       return;
     }
     if (!ref.read(featurePolicyProvider).allows(PremiumFeature.history)) {

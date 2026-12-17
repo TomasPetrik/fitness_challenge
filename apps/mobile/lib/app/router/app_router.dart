@@ -1,7 +1,7 @@
 import 'package:fitness_challenge/app/shell/app_tabs.dart';
 import 'package:fitness_challenge/app/widgets/launch_splash.dart';
 import 'package:fitness_challenge/features/account/presentation/account_pages.dart';
-import 'package:fitness_challenge/features/account/presentation/account_screen.dart';
+import 'package:fitness_challenge/features/account/presentation/my_account_page.dart';
 import 'package:fitness_challenge/features/account/presentation/program_plan_page.dart';
 import 'package:fitness_challenge/features/app_update/presentation/app_update_controller.dart';
 import 'package:fitness_challenge/features/app_update/presentation/update_prompt.dart';
@@ -14,7 +14,6 @@ import 'package:fitness_challenge/features/entry/domain/entry_gate.dart';
 import 'package:fitness_challenge/features/entry/presentation/sync_pages.dart';
 import 'package:fitness_challenge/features/entry/presentation/welcome_page.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/pages/device_scan_page.dart';
-import 'package:fitness_challenge/features/heart_rate_monitor/presentation/pages/heart_rate_page.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/history/presentation/pages/training_history_page.dart';
 import 'package:fitness_challenge/features/premium/presentation/pages/my_plans_page.dart';
@@ -24,7 +23,6 @@ import 'package:fitness_challenge/features/profile/presentation/state/athlete_pr
 import 'package:fitness_challenge/features/progression/presentation/pages/progression_page.dart';
 import 'package:fitness_challenge/features/premium/presentation/pages/exercises_tab_page.dart';
 import 'package:fitness_challenge/features/standards/presentation/pages/standards_reference_page.dart';
-import 'package:fitness_challenge/features/timer/presentation/pages/advanced_timer_page.dart';
 import 'package:fitness_challenge/features/training_session/presentation/pages/training_session_page.dart';
 import 'package:fitness_challenge/features/premium/pending_store_purchase.dart';
 import 'package:flutter/material.dart';
@@ -40,7 +38,7 @@ bool _isPaywallSignInRoute(String location) {
 }
 
 bool _isPaywallWebUnlockRoute(String location) {
-  return location == '/settings/unlock' || location == '/settings/code';
+  return location == '/settings/code';
 }
 
 bool _isPaywallCheckout(BuildContext context, GoRouterState state) {
@@ -70,8 +68,9 @@ String? _paywallCheckoutRedirect(BuildContext context, String location) {
     if (!container.read(paywallCheckoutActiveProvider)) {
       return null;
     }
-    final PendingStorePurchase? pending = container
-        .read(pendingStorePurchaseProvider);
+    final PendingStorePurchase? pending = container.read(
+      pendingStorePurchaseProvider,
+    );
     if (pending == null) {
       return null;
     }
@@ -102,8 +101,7 @@ GoRouter createAppRouter({
     navigatorKey: rootNavigatorKey,
     refreshListenable: refresh,
     redirect: (BuildContext context, GoRouterState state) {
-      if (state.matchedLocation == '/reset-password' ||
-          state.matchedLocation == '/continue') {
+      if (state.matchedLocation == '/continue') {
         return null;
       }
       final bool blocked = updateState() is AppUpdateRequired;
@@ -112,7 +110,10 @@ GoRouter createAppRouter({
         return onUpdate ? null : '/update-required';
       }
       final String location = state.matchedLocation;
-      final String? checkoutPaywall = _paywallCheckoutRedirect(context, location);
+      final String? checkoutPaywall = _paywallCheckoutRedirect(
+        context,
+        location,
+      );
       if (checkoutPaywall != null) {
         return checkoutPaywall;
       }
@@ -202,16 +203,31 @@ GoRouter createAppRouter({
         ],
       ),
       GoRoute(
-        path: '/reset-password',
-        builder: (BuildContext context, GoRouterState state) {
-          return ResetPasswordPage(
-            token: state.uri.queryParameters['token'] ?? '',
-          );
-        },
-      ),
-      GoRoute(
         path: '/continue',
         redirect: (BuildContext context, GoRouterState state) => '/',
+      ),
+      GoRoute(
+        path: '/account',
+        parentNavigatorKey: rootNavigatorKey,
+        pageBuilder: (BuildContext context, GoRouterState state) {
+          return CustomTransitionPage<void>(
+            key: state.pageKey,
+            opaque: false,
+            barrierColor: Colors.transparent,
+            transitionDuration: const Duration(milliseconds: 280),
+            reverseTransitionDuration: const Duration(milliseconds: 220),
+            child: const MyAccountPage(),
+            transitionsBuilder:
+                (
+                  BuildContext context,
+                  Animation<double> animation,
+                  Animation<double> secondaryAnimation,
+                  Widget child,
+                ) {
+                  return child;
+                },
+          );
+        },
       ),
       GoRoute(
         path: '/paywall',
@@ -316,26 +332,10 @@ GoRouter createAppRouter({
                 },
                 routes: <RouteBase>[
                   GoRoute(
-                    path: 'heart-rate',
+                    path: 'heart-rate/devices',
                     parentNavigatorKey: rootNavigatorKey,
                     builder: (BuildContext context, GoRouterState state) {
-                      return const HeartRatePage();
-                    },
-                    routes: <RouteBase>[
-                      GoRoute(
-                        path: 'devices',
-                        parentNavigatorKey: rootNavigatorKey,
-                        builder: (BuildContext context, GoRouterState state) {
-                          return const DeviceScanPage();
-                        },
-                      ),
-                    ],
-                  ),
-                  GoRoute(
-                    path: 'timer',
-                    parentNavigatorKey: rootNavigatorKey,
-                    builder: (BuildContext context, GoRouterState state) {
-                      return const AdvancedTimerPage();
+                      return const DeviceScanPage();
                     },
                   ),
                   GoRoute(
@@ -431,47 +431,12 @@ GoRouter createAppRouter({
                     },
                   ),
                   GoRoute(
-                    path: 'account',
-                    parentNavigatorKey: rootNavigatorKey,
-                    builder: (BuildContext context, GoRouterState state) {
-                      return const AccountPage();
-                    },
-                  ),
-                  GoRoute(
                     path: 'programs/:id',
                     parentNavigatorKey: rootNavigatorKey,
                     builder: (BuildContext context, GoRouterState state) {
                       return ProgramPlanPage(
                         productId: state.pathParameters['id']!,
                       );
-                    },
-                  ),
-                  GoRoute(
-                    path: 'sign-in',
-                    parentNavigatorKey: rootNavigatorKey,
-                    builder: (BuildContext context, GoRouterState state) {
-                      return const SignInPage();
-                    },
-                  ),
-                  GoRoute(
-                    path: 'register',
-                    parentNavigatorKey: rootNavigatorKey,
-                    builder: (BuildContext context, GoRouterState state) {
-                      return const RegisterPage();
-                    },
-                  ),
-                  GoRoute(
-                    path: 'forgot',
-                    parentNavigatorKey: rootNavigatorKey,
-                    builder: (BuildContext context, GoRouterState state) {
-                      return const ForgotPasswordPage();
-                    },
-                  ),
-                  GoRoute(
-                    path: 'unlock',
-                    parentNavigatorKey: rootNavigatorKey,
-                    builder: (BuildContext context, GoRouterState state) {
-                      return const UnlockPurchasePage();
                     },
                   ),
                   GoRoute(

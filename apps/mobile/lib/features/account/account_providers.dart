@@ -131,37 +131,11 @@ class AccountController extends AsyncNotifier<AccountSession?> {
     state = const AsyncData<AccountSession?>(null);
   }
 
-  Future<void> register(String email, String password) {
-    return ref.read(accountApiProvider).register(email, password);
-  }
-
-  Future<void> signIn(String email, String password) async {
-    await ref.read(accountApiProvider).login(email, password);
-    state = AsyncData<AccountSession?>(await _loadSession());
-    _lastRemoteRefresh = DateTime.now();
-  }
-
-  Future<void> forgotPassword(String email) {
-    return ref.read(accountApiProvider).forgotPassword(email);
-  }
-
-  Future<void> resetPassword(String token, String password) {
-    return ref.read(accountApiProvider).resetPassword(token, password);
-  }
-
   Future<void> requestCode(String email, String purpose) {
     return ref.read(accountApiProvider).requestCode(email, purpose);
   }
 
   Future<void> verifyCode(String email, String code, String purpose) async {
-    if (purpose == 'purchase_link') {
-      final AccountSession? session = state.asData?.value;
-      final String entered = email.trim().toLowerCase();
-      final String? current = session?.email.trim().toLowerCase();
-      if (current != null && current.isNotEmpty && current != entered) {
-        await signOut();
-      }
-    }
     await ref.read(accountApiProvider).verifyCode(email, code, purpose);
     state = AsyncData<AccountSession?>(await _loadSession());
     _lastRemoteRefresh = DateTime.now();
@@ -182,21 +156,10 @@ class AccountController extends AsyncNotifier<AccountSession?> {
     await _forgetAccount();
   }
 
-  Future<List<AccountDeviceSession>> sessions() {
-    return ref.read(accountApiProvider).sessions();
-  }
-
-  Future<void> revokeSession(String id, {required bool current}) async {
-    await ref.read(accountApiProvider).revokeSession(id);
-    if (current) {
-      await ref.read(secureStoreProvider).clearUserSession();
-      await _forgetAccount();
-    }
-  }
-
   Future<TrainingPlanDocument> programPlan(String productId) async {
-    final TrainingPlanMemoryCache memory =
-        ref.read(trainingPlanCacheProvider.notifier);
+    final TrainingPlanMemoryCache memory = ref.read(
+      trainingPlanCacheProvider.notifier,
+    );
     final TrainingPlanDocument? cached = memory.peek(productId);
     if (cached != null) {
       unawaited(_refreshProgramPlan(productId));
@@ -215,9 +178,7 @@ class AccountController extends AsyncNotifier<AccountSession?> {
     final ({TrainingPlanDocument document, Object? body}) fetched = await ref
         .read(accountApiProvider)
         .fetchProgramPlan(productId);
-    await ref
-        .read(trainingPlanStoreProvider)
-        .writeRaw(productId, fetched.body);
+    await ref.read(trainingPlanStoreProvider).writeRaw(productId, fetched.body);
     ref
         .read(trainingPlanCacheProvider.notifier)
         .remember(productId, fetched.document);

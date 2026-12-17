@@ -27,9 +27,6 @@ class AppLocalizationsSk extends AppLocalizations {
   String get appBarSettings => 'Nastavenia';
 
   @override
-  String get appBarHeartRate => 'Tep';
-
-  @override
   String get appBarBleScan => 'Hrudné pásy';
 
   @override
@@ -37,9 +34,6 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get appBarTrainingEnd => 'Koniec tréningu';
-
-  @override
-  String get appBarActiveTraining => 'Aktívny tréning';
 
   @override
   String get back => 'Späť';
@@ -286,89 +280,13 @@ class AppLocalizationsSk extends AppLocalizations {
       'Na nájdenie hrudného pásu treba povolenie Bluetooth.';
 
   @override
-  String get allowBluetooth => 'Povoliť Bluetooth';
-
-  @override
-  String get noStrapConnected => 'Žiadny pás nie je pripojený.';
-
-  @override
   String get findStrap => 'Nájdi pás';
 
   @override
   String get connected => 'Pripojené';
 
   @override
-  String sensorLocation(String location) {
-    return 'Snímač $location';
-  }
-
-  @override
-  String averageBpm(String bpm) {
-    return 'Priemer $bpm';
-  }
-
-  @override
-  String maximumBpm(String bpm) {
-    return 'Maximum $bpm';
-  }
-
-  @override
-  String minimumBpm(String bpm) {
-    return 'Minimum $bpm';
-  }
-
-  @override
-  String get disconnect => 'Odpojiť';
-
-  @override
-  String get strapContact => 'Kontakt pásu zistený';
-
-  @override
-  String get noStrapContact => 'Bez kontaktu pásu';
-
-  @override
-  String energyKj(int energy) {
-    return 'Energia $energy kJ';
-  }
-
-  @override
-  String rrIntervals(String intervals) {
-    return 'RR $intervals ms';
-  }
-
-  @override
-  String get locationOther => 'iné';
-
-  @override
-  String get locationChest => 'hrudník';
-
-  @override
-  String get locationWrist => 'zápästie';
-
-  @override
-  String get locationFinger => 'prst';
-
-  @override
-  String get locationHand => 'ruka';
-
-  @override
-  String get locationEar => 'ušný lalok';
-
-  @override
-  String get locationFoot => 'chodidlo';
-
-  @override
   String get age => 'Vek';
-
-  @override
-  String restBpm(String bpm) {
-    return 'Kľud $bpm';
-  }
-
-  @override
-  String maxHr(String bpm) {
-    return 'Max $bpm';
-  }
 
   @override
   String get scan => 'Hľadať';
@@ -412,11 +330,6 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get connect => 'Pripojiť';
-
-  @override
-  String duration(String time) {
-    return 'Trvanie $time';
-  }
 
   @override
   String get failureBluetoothDisabled => 'Bluetooth je vypnutý.';
@@ -477,14 +390,6 @@ class AppLocalizationsSk extends AppLocalizations {
   String get rest => 'Oddych';
 
   @override
-  String totalDuration(String time) {
-    return 'Spolu $time';
-  }
-
-  @override
-  String get difficultyHint => 'Náročnosť. Dlhší interval je ťažší.';
-
-  @override
   String get emomSetupTitle => 'Nastav EMOM';
 
   @override
@@ -513,9 +418,6 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get endTimerTitle => 'Ukončiť časovač?';
-
-  @override
-  String get endTimerBody => 'Aktuálny časovač sa zastaví a vynuluje.';
 
   @override
   String get endTimerRecordingBody =>
@@ -613,11 +515,6 @@ class AppLocalizationsSk extends AppLocalizations {
   @override
   String phaseEmomRest(int exercise) {
     return 'Pauza po cviku $exercise';
-  }
-
-  @override
-  String roundsHint(int rounds) {
-    return 'Kolá $rounds, zvyčajne 2–6';
   }
 
   @override
@@ -781,17 +678,6 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get durationLabel => 'Trvanie';
-
-  @override
-  String get noHeartRateYet => 'Zatiaľ žiadny tep';
-
-  @override
-  String beatsPerMinute(int bpm) {
-    return '$bpm úderov za minútu';
-  }
-
-  @override
-  String get unknownStrap => 'Neznámy pás';
 
   @override
   String get historyYesterday => 'Včera';
@@ -1032,6 +918,38 @@ class AppLocalizationsSk extends AppLocalizations {
   String historyHighZones(int percent) {
     return '$percent% v Z4 / Z5';
   }
+
+  @override
+  String get myAccountTitle => 'Môj účet';
+
+  @override
+  String get membershipSection => 'Členstvo a tréningové plány';
+
+  @override
+  String get trainingPreferencesSection => 'Predvoľby tréningu';
+
+  @override
+  String get preferencesSection => 'Predvoľby';
+
+  @override
+  String get aboutTheAppSection => 'O aplikácii';
+
+  @override
+  String get membershipNoProgramBody =>
+      'Zatiaľ nemáš zakúpený tréningový program. Prezri si katalóg a začni.';
+
+  @override
+  String get membershipGuestBody =>
+      'Tréningové plány a nákupy sú viazané na účet po prihlásení.';
+
+  @override
+  String get exploreTrainingPrograms => 'Preskúmať tréningové programy';
+
+  @override
+  String get activeProgramAccess => 'Aktívny prístup';
+
+  @override
+  String get deviceIdCopied => 'ID zariadenia skopírované';
 
   @override
   String get profileSection => 'Profil';
@@ -1693,6 +1611,9 @@ class AppLocalizationsSk extends AppLocalizations {
   String get signIn => 'Prihlásiť sa';
 
   @override
+  String get signingInProgress => 'Prihlasujem a synchronizujem dáta…';
+
+  @override
   String get createAccount => 'Vytvoriť účet';
 
   @override
@@ -1707,45 +1628,6 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get email => 'E-mail';
-
-  @override
-  String get password => 'Heslo';
-
-  @override
-  String get passwordHint => 'Aspoň 10 znakov.';
-
-  @override
-  String get forgotPassword => 'Zabudnuté heslo';
-
-  @override
-  String get sendReset => 'Poslať odkaz';
-
-  @override
-  String get resetSent =>
-      'Ak k tomuto e-mailu účet existuje, odkaz na nové heslo je na ceste.';
-
-  @override
-  String get resetPasswordTitle => 'Nové heslo';
-
-  @override
-  String get resetPasswordBody =>
-      'Zvoľ nové heslo k tomuto účtu. Odkaz platí raz.';
-
-  @override
-  String get resetPasswordConfirm => 'Heslo znova';
-
-  @override
-  String get resetPasswordMismatch => 'Heslá sa nezhodujú.';
-
-  @override
-  String get resetPasswordSave => 'Uložiť heslo';
-
-  @override
-  String get resetPasswordDone => 'Heslo je uložené. Prihlás sa novým heslom.';
-
-  @override
-  String get resetPasswordInvalid =>
-      'Tento odkaz už neplatí. Požiadaj v appke o nový.';
 
   @override
   String get verificationCode => 'Overovací kód';

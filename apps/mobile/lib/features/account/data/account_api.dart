@@ -31,41 +31,6 @@ class AccountApi {
   final DeviceInstallation _installation;
   final DeviceInfoSource _deviceInfo;
 
-  Future<void> register(String email, String password) {
-    return _guard(
-      _client.register(<String, dynamic>{
-        'email': email.trim(),
-        'password': password,
-      }),
-    );
-  }
-
-  Future<void> login(String email, String password) async {
-    final Object? body = await _guard(
-      _client.login(<String, dynamic>{
-        'email': email.trim(),
-        'password': password,
-        ...await _device(),
-      }),
-    );
-    await _saveTokens(body);
-  }
-
-  Future<void> forgotPassword(String email) {
-    return _guard(
-      _client.forgotPassword(<String, dynamic>{'email': email.trim()}),
-    );
-  }
-
-  Future<void> resetPassword(String token, String password) {
-    return _guard(
-      _dio.post<Object>(
-        '/api/v1/auth/reset-password',
-        data: <String, dynamic>{'token': token, 'password': password},
-      ),
-    );
-  }
-
   Future<void> requestCode(String email, String purpose) {
     return _guard(
       _client.requestCode(<String, dynamic>{
@@ -114,15 +79,6 @@ class AccountApi {
   Future<void> deleteAccount() async {
     await _guard(_dio.delete<Object>('/api/v1/auth/account'));
     await _store.clearUserSession();
-  }
-
-  Future<List<AccountDeviceSession>> sessions() async {
-    final Object? body = await _guard(_client.sessions());
-    return AccountDeviceSession.listFrom(body);
-  }
-
-  Future<void> revokeSession(String id) async {
-    await _guard(_client.deleteSession(id));
   }
 
   Future<void> verifyGooglePurchase({

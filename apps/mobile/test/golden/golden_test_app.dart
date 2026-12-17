@@ -30,7 +30,6 @@ import 'package:fitness_challenge/features/history/history_providers.dart';
 import 'package:fitness_challenge/features/premium/data/store_purchase_service.dart';
 import 'package:fitness_challenge/features/premium/domain/catalog_product.dart';
 import 'package:fitness_challenge/features/premium/presentation/state/catalog_products_controller.dart';
-import 'package:fitness_challenge/features/profile/domain/athlete_profile.dart';
 import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';
 import 'package:fitness_challenge/features/standards/domain/standard_exercise.dart';
 import 'package:fitness_challenge/features/timer/data/timer_cue_preference_store.dart';
@@ -61,8 +60,7 @@ const UpdatePolicy _softUpdate = UpdatePolicy(
   latestBuild: 9,
   latestVersion: '1.2.0',
   updateUrl: 'https://fitness.petrixon.com',
-  message:
-      'Verzia 1.2.0 upravuje súhrn EMOM a pridáva prehľadnejší graf tepu.',
+  message: 'Verzia 1.2.0 upravuje súhrn EMOM a pridáva prehľadnejší graf tepu.',
 );
 
 const UpdatePolicy _requiredUpdate = UpdatePolicy(
@@ -156,17 +154,16 @@ Future<void> setSpeedFitIntroSeen(Directory directory, bool seen) async {
   }
 }
 
-Widget goldenTestApp({
-  required GoldenShot shot,
-  required Directory sandbox,
-}) {
+Widget goldenTestApp({required GoldenShot shot, required Directory sandbox}) {
   final AccountSession? session = switch (shot.account) {
     GoldenAccountMode.member => GoldenTestData.member,
     GoldenAccountMode.free => GoldenTestData.free,
     GoldenAccountMode.guest => null,
   };
   final AthleteProfileState athlete = switch (shot.profile) {
-    GoldenProfileMode.ready => const AthleteProfileReady(GoldenTestData.profile),
+    GoldenProfileMode.ready => const AthleteProfileReady(
+      GoldenTestData.profile,
+    ),
     GoldenProfileMode.goldOnly => const AthleteProfileReady(
       GoldenTestData.profileGoldOnly,
     ),
@@ -214,7 +211,9 @@ Widget goldenTestApp({
       heartRateMonitorProvider.overrideWith(
         () => GoldenHeart(_heart(shot.heart)),
       ),
-      savedStrapsProvider.overrideWith((Ref ref) async => GoldenTestData.straps),
+      savedStrapsProvider.overrideWith(
+        (Ref ref) async => GoldenTestData.straps,
+      ),
       installationIdProvider.overrideWith(
         (Ref ref) async => 'golden-installation',
       ),
@@ -231,10 +230,16 @@ Widget goldenTestApp({
         TimerCuePreferenceStore(openSandbox),
       ),
       emomPlanStoreProvider.overrideWithValue(EmomPlanStore(openSandbox)),
-      strengthPlanStoreProvider.overrideWithValue(StrengthPlanStore(openSandbox)),
+      strengthPlanStoreProvider.overrideWithValue(
+        StrengthPlanStore(openSandbox),
+      ),
       cardioPlanStoreProvider.overrideWithValue(CardioPlanStore(openSandbox)),
-      intervalPlanStoreProvider.overrideWithValue(IntervalPlanStore(openSandbox)),
-      speedFitIntroStoreProvider.overrideWithValue(SpeedFitIntroStore(openSandbox)),
+      intervalPlanStoreProvider.overrideWithValue(
+        IntervalPlanStore(openSandbox),
+      ),
+      speedFitIntroStoreProvider.overrideWithValue(
+        SpeedFitIntroStore(openSandbox),
+      ),
     ],
     child: MaterialApp.router(
       debugShowCheckedModeBanner: false,
@@ -305,7 +310,8 @@ HeartRateMonitorState _heart(GoldenHeartMode mode) {
       ],
     ),
     GoldenHeartMode.bluetoothOff => const HeartRateMonitorBluetoothOff(),
-    GoldenHeartMode.permissionDenied => const HeartRateMonitorPermissionDenied(),
+    GoldenHeartMode.permissionDenied =>
+      const HeartRateMonitorPermissionDenied(),
   };
 }
 
@@ -372,36 +378,8 @@ class GoldenAccount extends AccountController {
   }
 
   @override
-  Future<List<AccountDeviceSession>> sessions() async {
-    if (_session == null) {
-      return const <AccountDeviceSession>[];
-    }
-    return GoldenTestData.devices;
-  }
-
-  @override
   Future<TrainingPlanDocument> programPlan(String productId) async {
     return GoldenTestData.planDocument;
-  }
-
-  @override
-  Future<void> signIn(String email, String password) async {
-    throw const AuthFailure('invalid_credentials');
-  }
-
-  @override
-  Future<void> register(String email, String password) async {
-    throw const AuthFailure('invalid_request');
-  }
-
-  @override
-  Future<void> forgotPassword(String email) async {
-    throw const AuthFailure('invalid_request');
-  }
-
-  @override
-  Future<void> resetPassword(String token, String password) async {
-    throw const AuthFailure('invalid_request');
   }
 
   @override

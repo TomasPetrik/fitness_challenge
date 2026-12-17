@@ -8,20 +8,30 @@
 #   ./scripts/export_golden.sh iphone_18_pro_max
 #   ./scripts/export_golden.sh low_end
 #   ./scripts/export_golden.sh high_end
+#   ./scripts/export_golden.sh high_end --full-height
+#   ./scripts/export_golden.sh --full-height low_end
 
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-TARGET="${1:-all}"
+TARGET="all"
+FULL_HEIGHT=false
 
-case "$TARGET" in
-  all | samsung_a14 | iphone_14_pro | iphone_18_pro_max | low_end | high_end) ;;
-  *)
-    echo "Unknown device '$TARGET'." >&2
-    echo "Use: all, samsung_a14, iphone_14_pro, iphone_18_pro_max, low_end, high_end" >&2
-    exit 2
-    ;;
-esac
+for arg in "$@"; do
+  case "$arg" in
+    --full-height) FULL_HEIGHT=true ;;
+    all | samsung_a14 | iphone_14_pro | iphone_18_pro_max | low_end | high_end)
+      TARGET="$arg"
+      ;;
+    "")
+      ;;
+    *)
+      echo "Unknown argument '$arg'." >&2
+      echo "Use a device (all, samsung_a14, iphone_14_pro, iphone_18_pro_max, low_end, high_end) and optionally --full-height." >&2
+      exit 2
+      ;;
+  esac
+done
 
 STAMP="$(date +%Y-%m-%d_%H-%M-%S)"
 EXPORT_ROOT="$ROOT/golden_exports"
@@ -32,12 +42,20 @@ cd "$ROOT/apps/mobile"
 echo "Checking local golden fixtures..."
 flutter test test/golden/golden_training_data_test.dart
 
-echo "Exporting screenshots ($TARGET) into $EXPORT_ROOT/${STAMP}_*"
+EXTRA_DEFINES=()
+if [[ "$FULL_HEIGHT" == true ]]; then
+  EXTRA_DEFINES+=(--dart-define=GOLDEN_FULL_HEIGHT=true)
+  echo "Exporting screenshots ($TARGET, full scroll height) into $EXPORT_ROOT/${STAMP}_*"
+else
+  echo "Exporting screenshots ($TARGET) into $EXPORT_ROOT/${STAMP}_*"
+fi
+
 flutter test test/golden/golden_export_test.dart \
   --dart-define="APP_ENV=prod" \
   --dart-define="GOLDEN_DEVICE=$TARGET" \
   --dart-define="GOLDEN_EXPORT_ROOT=$EXPORT_ROOT" \
   --dart-define="GOLDEN_STAMP=$STAMP" \
+  "${EXTRA_DEFINES[@]}" \
   --reporter expanded
 
 echo

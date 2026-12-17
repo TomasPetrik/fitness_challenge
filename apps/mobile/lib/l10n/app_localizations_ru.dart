@@ -27,9 +27,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get appBarSettings => 'Настройки';
 
   @override
-  String get appBarHeartRate => 'Пульс';
-
-  @override
   String get appBarBleScan => 'Нагрудные датчики';
 
   @override
@@ -37,9 +34,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get appBarTrainingEnd => 'Конец тренировки';
-
-  @override
-  String get appBarActiveTraining => 'Активная тренировка';
 
   @override
   String get back => 'Назад';
@@ -286,89 +280,13 @@ class AppLocalizationsRu extends AppLocalizations {
       'Чтобы найти нагрудный датчик, нужно разрешение Bluetooth.';
 
   @override
-  String get allowBluetooth => 'Разрешить Bluetooth';
-
-  @override
-  String get noStrapConnected => 'Датчик не подключён.';
-
-  @override
   String get findStrap => 'Найти датчик';
 
   @override
   String get connected => 'Подключено';
 
   @override
-  String sensorLocation(String location) {
-    return 'Датчик $location';
-  }
-
-  @override
-  String averageBpm(String bpm) {
-    return 'Среднее $bpm';
-  }
-
-  @override
-  String maximumBpm(String bpm) {
-    return 'Максимум $bpm';
-  }
-
-  @override
-  String minimumBpm(String bpm) {
-    return 'Минимум $bpm';
-  }
-
-  @override
-  String get disconnect => 'Отключить';
-
-  @override
-  String get strapContact => 'Контакт датчика есть';
-
-  @override
-  String get noStrapContact => 'Нет контакта датчика';
-
-  @override
-  String energyKj(int energy) {
-    return 'Энергия $energy кДж';
-  }
-
-  @override
-  String rrIntervals(String intervals) {
-    return 'RR $intervals мс';
-  }
-
-  @override
-  String get locationOther => 'другое';
-
-  @override
-  String get locationChest => 'грудь';
-
-  @override
-  String get locationWrist => 'запястье';
-
-  @override
-  String get locationFinger => 'палец';
-
-  @override
-  String get locationHand => 'кисть';
-
-  @override
-  String get locationEar => 'мочка уха';
-
-  @override
-  String get locationFoot => 'стопа';
-
-  @override
   String get age => 'Возраст';
-
-  @override
-  String restBpm(String bpm) {
-    return 'Покой $bpm';
-  }
-
-  @override
-  String maxHr(String bpm) {
-    return 'Макс. $bpm';
-  }
 
   @override
   String get scan => 'Поиск';
@@ -412,11 +330,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get connect => 'Подключить';
-
-  @override
-  String duration(String time) {
-    return 'Длительность $time';
-  }
 
   @override
   String get failureBluetoothDisabled => 'Bluetooth выключен.';
@@ -477,14 +390,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get rest => 'Отдых';
 
   @override
-  String totalDuration(String time) {
-    return 'Всего $time';
-  }
-
-  @override
-  String get difficultyHint => 'Сложность. Более длинный интервал тяжелее.';
-
-  @override
   String get emomSetupTitle => 'Настройка EMOM';
 
   @override
@@ -513,9 +418,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get endTimerTitle => 'Завершить таймер?';
-
-  @override
-  String get endTimerBody => 'Текущий таймер остановится и сбросится.';
 
   @override
   String get endTimerRecordingBody =>
@@ -612,11 +514,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String phaseEmomRest(int exercise) {
     return 'Пауза после упражнения $exercise';
-  }
-
-  @override
-  String roundsHint(int rounds) {
-    return 'Круги $rounds, обычно 2–6';
   }
 
   @override
@@ -781,17 +678,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get durationLabel => 'Длительность';
-
-  @override
-  String get noHeartRateYet => 'Пульса пока нет';
-
-  @override
-  String beatsPerMinute(int bpm) {
-    return '$bpm ударов в минуту';
-  }
-
-  @override
-  String get unknownStrap => 'Неизвестный датчик';
 
   @override
   String get historyYesterday => 'Вчера';
@@ -1032,6 +918,38 @@ class AppLocalizationsRu extends AppLocalizations {
   String historyHighZones(int percent) {
     return '$percent% в Z4 / Z5';
   }
+
+  @override
+  String get myAccountTitle => 'Мой аккаунт';
+
+  @override
+  String get membershipSection => 'Подписка и планы тренировок';
+
+  @override
+  String get trainingPreferencesSection => 'Настройки тренировки';
+
+  @override
+  String get preferencesSection => 'Настройки';
+
+  @override
+  String get aboutTheAppSection => 'О приложении';
+
+  @override
+  String get membershipNoProgramBody =>
+      'У вас пока нет купленного плана тренировок. Откройте каталог, чтобы начать.';
+
+  @override
+  String get membershipGuestBody =>
+      'Планы и покупки привязаны к аккаунту после входа.';
+
+  @override
+  String get exploreTrainingPrograms => 'Смотреть программы тренировок';
+
+  @override
+  String get activeProgramAccess => 'Активный доступ';
+
+  @override
+  String get deviceIdCopied => 'ID устройства скопирован';
 
   @override
   String get profileSection => 'Профиль';
@@ -1689,6 +1607,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get signIn => 'Войти';
 
   @override
+  String get signingInProgress => 'Вход и синхронизация данных…';
+
+  @override
   String get createAccount => 'Создать аккаунт';
 
   @override
@@ -1703,45 +1624,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get email => 'Эл. почта';
-
-  @override
-  String get password => 'Пароль';
-
-  @override
-  String get passwordHint => 'Не меньше 10 символов.';
-
-  @override
-  String get forgotPassword => 'Забыли пароль';
-
-  @override
-  String get sendReset => 'Отправить ссылку';
-
-  @override
-  String get resetSent =>
-      'Если аккаунт с этим адресом есть, ссылка для нового пароля уже в пути.';
-
-  @override
-  String get resetPasswordTitle => 'Новый пароль';
-
-  @override
-  String get resetPasswordBody =>
-      'Выбери новый пароль для этого аккаунта. Ссылка действует один раз.';
-
-  @override
-  String get resetPasswordConfirm => 'Повтори пароль';
-
-  @override
-  String get resetPasswordMismatch => 'Пароли не совпадают.';
-
-  @override
-  String get resetPasswordSave => 'Сохранить пароль';
-
-  @override
-  String get resetPasswordDone => 'Пароль сохранён. Войди с новым паролем.';
-
-  @override
-  String get resetPasswordInvalid =>
-      'Эта ссылка больше не действует. Запроси новую в приложении.';
 
   @override
   String get verificationCode => 'Код подтверждения';

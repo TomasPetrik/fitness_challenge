@@ -5,31 +5,23 @@ import 'package:fitness_challenge/app/theme/glass_bar.dart';
 import 'package:fitness_challenge/app/theme/theme_mode_controller.dart';
 import 'package:fitness_challenge/app/units/measurement_system.dart';
 import 'package:fitness_challenge/app/units/measurement_system_controller.dart';
+import 'package:fitness_challenge/app/widgets/settings_section.dart';
 import 'package:fitness_challenge/core/config/app_config.dart';
-import 'package:fitness_challenge/features/account/presentation/account_pages.dart';
 import 'package:fitness_challenge/features/app_update/presentation/update_prompt.dart';
 import 'package:fitness_challenge/features/device/device_providers.dart';
 import 'package:fitness_challenge/features/device/presentation/widgets/language_setting.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/data/saved_straps_store.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_device.dart';
-import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_zones.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/heart_rate_providers.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_monitor_controller.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_monitor_state.dart';
-import 'package:fitness_challenge/features/profile/domain/athlete_profile.dart';
-import 'package:fitness_challenge/features/profile/presentation/standard_name.dart';
-import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';
 import 'package:fitness_challenge/features/timer/presentation/state/advanced_timer_controller.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
-
-const _inset = EdgeInsets.symmetric(horizontal: 16);
-
-/// Space between a section bar and the content that sits before the next bar.
-const _sectionGap = 20.0;
 
 const _privacyPolicyUrl = 'https://fitness.petrixon.com/privacy.html';
 const _termsOfUseUrl = 'https://fitness.petrixon.com/terms.html';
@@ -57,7 +49,6 @@ class DevicePage extends ConsumerWidget {
     final deviceId = ref.watch(installationIdProvider);
     final version = ref.watch(appVersionProvider);
     final l10n = context.l10n;
-    final athlete = ref.watch(athleteProfileProvider);
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: GlassAppBar.tabs(
@@ -70,27 +61,41 @@ class DevicePage extends ConsumerWidget {
           const EdgeInsets.fromLTRB(0, 8, 0, 96),
         ),
         children: <Widget>[
-          if (athlete case AthleteProfileReady(:final profile)) ...<Widget>[
-            _SectionTitle(l10n.profileSection),
-            ListTile(
-              contentPadding: _inset,
-              title: Text(_profileLine(l10n, profile, units)),
-              trailing: Icon(
-                Icons.chevron_right,
-                color: AppPalette.of(context).gold,
-              ),
-              onTap: () {
-                unawaited(context.push('/onboarding?edit=1'));
-              },
-            ),
-          ],
-          _SectionTitle(l10n.connectedDevices),
+          SettingsSectionTitle(l10n.connectedDevices),
           const _SavedStraps(),
-          _SectionTitle(l10n.accountSection),
-          const AccountSection(),
-          _SectionTitle(l10n.appearance),
+          SettingsSectionTitle(l10n.trainingPreferencesSection),
+          SwitchListTile(
+            contentPadding: settingsRowInset,
+            title: Text(l10n.sound),
+            value: timer.sound,
+            onChanged: notifier.setSound,
+          ),
+          ListTile(
+            contentPadding: settingsRowInset,
+            title: Text(l10n.startCountdown(timer.leadSeconds)),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                IconButton(
+                  onPressed: timer.canEdit
+                      ? () => notifier.setLead(timer.leadSeconds - 1)
+                      : null,
+                  icon: const Icon(Icons.remove),
+                ),
+                IconButton(
+                  onPressed: timer.canEdit
+                      ? () => notifier.setLead(timer.leadSeconds + 1)
+                      : null,
+                  icon: const Icon(Icons.add),
+                ),
+              ],
+            ),
+          ),
+          SettingsSectionTitle(l10n.preferencesSection),
           Padding(
-            padding: _inset.add(const EdgeInsets.only(top: _sectionGap)),
+            padding: settingsRowInset.add(
+              const EdgeInsets.only(top: settingsSectionGap),
+            ),
             child: SegmentedButton<ThemeMode>(
               segments: <ButtonSegment<ThemeMode>>[
                 ButtonSegment<ThemeMode>(
@@ -112,9 +117,10 @@ class DevicePage extends ConsumerWidget {
               },
             ),
           ),
-          _SectionTitle(l10n.units),
           Padding(
-            padding: _inset.add(const EdgeInsets.only(top: _sectionGap)),
+            padding: settingsRowInset.add(
+              const EdgeInsets.only(top: settingsSectionGap),
+            ),
             child: SegmentedButton<MeasurementSystem>(
               segments: <ButtonSegment<MeasurementSystem>>[
                 ButtonSegment<MeasurementSystem>(
@@ -136,70 +142,10 @@ class DevicePage extends ConsumerWidget {
               },
             ),
           ),
-          _SectionTitle(l10n.language),
           const LanguageSettingTile(),
-          _SectionTitle(l10n.timerSection),
-          SwitchListTile(
-            contentPadding: _inset,
-            title: Text(l10n.sound),
-            value: timer.sound,
-            onChanged: notifier.setSound,
-          ),
+          SettingsSectionTitle(l10n.aboutTheAppSection),
           ListTile(
-            contentPadding: _inset,
-            title: Text(l10n.startCountdown(timer.leadSeconds)),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                IconButton(
-                  onPressed: timer.canEdit
-                      ? () => notifier.setLead(timer.leadSeconds - 1)
-                      : null,
-                  icon: const Icon(Icons.remove),
-                ),
-                IconButton(
-                  onPressed: timer.canEdit
-                      ? () => notifier.setLead(timer.leadSeconds + 1)
-                      : null,
-                  icon: const Icon(Icons.add),
-                ),
-              ],
-            ),
-          ),
-          if (AppConfig.current.environment != AppEnvironment.prod) ...<Widget>[
-            _SectionTitle(l10n.pagesSection),
-            ListTile(
-              contentPadding: _inset,
-              title: Text(l10n.paywallPage),
-              trailing: Icon(
-                Icons.chevron_right,
-                color: AppPalette.of(context).gold,
-              ),
-              onTap: () {
-                unawaited(context.push('/settings/paywall'));
-              },
-            ),
-          ],
-          _SectionTitle(l10n.deviceSection),
-          if (AppConfig.current.environment != AppEnvironment.prod) ...<Widget>[
-            ListTile(
-              contentPadding: _inset,
-              title: Text(l10n.environment),
-              subtitle: Text(AppConfig.current.environment.name),
-            ),
-            ListTile(
-              contentPadding: _inset,
-              title: Text(l10n.api),
-              subtitle: SelectableText(AppConfig.current.apiBaseUrl),
-            ),
-          ],
-          ListTile(
-            contentPadding: _inset,
-            title: Text(l10n.deviceId),
-            subtitle: _ValueText(value: deviceId),
-          ),
-          ListTile(
-            contentPadding: _inset,
+            contentPadding: settingsRowInset,
             title: Text(l10n.appVersion),
             subtitle: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -210,9 +156,30 @@ class DevicePage extends ConsumerWidget {
               ],
             ),
           ),
-          _SectionTitle(l10n.legalSection),
+          _DeviceIdTile(deviceId: deviceId),
+          if (AppConfig.current.environment != AppEnvironment.prod) ...<Widget>[
+            ListTile(
+              contentPadding: settingsRowInset,
+              title: Text(l10n.environment),
+              subtitle: Text(AppConfig.current.environment.name),
+            ),
+            ListTile(
+              contentPadding: settingsRowInset,
+              title: Text(l10n.api),
+              subtitle: SelectableText(AppConfig.current.apiBaseUrl),
+            ),
+            ListTile(
+              contentPadding: settingsRowInset,
+              title: Text(l10n.paywallPage),
+              trailing: settingsChevron(context),
+              onTap: () {
+                unawaited(context.push('/settings/paywall'));
+              },
+            ),
+          ],
+          SettingsSectionTitle(l10n.legalSection),
           ListTile(
-            contentPadding: _inset,
+            contentPadding: settingsRowInset,
             title: Text(l10n.privacyPolicy),
             trailing: Icon(
               Icons.open_in_new,
@@ -223,7 +190,7 @@ class DevicePage extends ConsumerWidget {
             },
           ),
           ListTile(
-            contentPadding: _inset,
+            contentPadding: settingsRowInset,
             title: Text(l10n.termsOfUse),
             trailing: Icon(
               Icons.open_in_new,
@@ -239,22 +206,43 @@ class DevicePage extends ConsumerWidget {
   }
 }
 
-String _profileLine(
-  AppLocalizations l10n,
-  AthleteProfile profile,
-  MeasurementSystem units,
-) {
-  final String sex = switch (profile.sex) {
-    Sex.male => l10n.onboardingMale,
-    Sex.female => l10n.onboardingFemale,
-  };
-  final String levels = profile.standards
-      .map((standard) => standardName(l10n, standard))
-      .join(', ');
-  final String weight = profile.weightKg == null
-      ? ''
-      : ' · ${BodyWeight.display(profile.weightKg!, units)} ${BodyWeight.unit(units)}';
-  return '${profile.ageYears}$weight · $sex · $levels';
+class _DeviceIdTile extends StatelessWidget {
+  const _DeviceIdTile({required this.deviceId});
+
+  final AsyncValue<String> deviceId;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+    final TextStyle? subtle = Theme.of(context).textTheme.bodySmall?.copyWith(
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
+    );
+    return deviceId.when(
+      data: (String id) => ListTile(
+        contentPadding: settingsRowInset,
+        title: Text(l10n.deviceId, style: subtle),
+        subtitle: SelectableText(id, style: subtle),
+        onTap: () async {
+          await Clipboard.setData(ClipboardData(text: id));
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(l10n.deviceIdCopied)),
+            );
+          }
+        },
+      ),
+      loading: () => ListTile(
+        contentPadding: settingsRowInset,
+        title: Text(l10n.deviceId, style: subtle),
+        subtitle: Text(l10n.reading, style: subtle),
+      ),
+      error: (_, _) => ListTile(
+        contentPadding: settingsRowInset,
+        title: Text(l10n.deviceId, style: subtle),
+        subtitle: Text(l10n.unavailable, style: subtle),
+      ),
+    );
+  }
 }
 
 class _SavedStraps extends ConsumerWidget {
@@ -277,17 +265,14 @@ class _SavedStraps extends ConsumerWidget {
       children: <Widget>[
         for (final SavedStrap strap in straps)
           ListTile(
-            contentPadding: _inset,
+            contentPadding: settingsRowInset,
             title: Text(_strapLabel(l10n, strap, live)),
             subtitle: strap.id == live?.id ? Text(l10n.deviceConnected) : null,
-            trailing: Icon(
-              Icons.chevron_right,
-              color: AppPalette.of(context).gold,
-            ),
+            trailing: settingsChevron(context),
             onTap: () => _openStrap(context, ref, strap, live),
           ),
         ListTile(
-          contentPadding: _inset,
+          contentPadding: settingsRowInset,
           leading: const Icon(Icons.add),
           title: Text(l10n.addDevice),
           onTap: () {
@@ -369,34 +354,6 @@ String _strapLabel(
     return live.name;
   }
   return l10n.savedStrapName;
-}
-
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.label);
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(top: _sectionGap),
-      child: ColoredBox(
-        color: theme.colorScheme.surfaceContainerHighest,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-          child: Text(
-            label.toUpperCase(),
-            style: theme.textTheme.labelLarge?.copyWith(
-              fontWeight: FontWeight.w800,
-              letterSpacing: 1.1,
-              color: theme.colorScheme.onSurface,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 class _ValueText extends StatelessWidget {

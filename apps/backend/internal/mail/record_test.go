@@ -40,15 +40,6 @@ func TestRecordingSenderOmitsSecrets(t *testing.T) {
 		t.Fatalf("delivery: %+v", box.last)
 	}
 
-	reset := PasswordReset("https://fitness.petrixon.com/reset-password?token=secret-token", 30)
-	reset.To = "jan@gmail.com"
-	if err := sender.Send(context.Background(), reset); err != nil {
-		t.Fatal(err)
-	}
-	if strings.Contains(box.last.Body, "secret-token") || strings.Contains(box.last.Subject, "secret-token") {
-		t.Fatalf("reset link stored: %+v", box.last)
-	}
-
 	manual := Manual("Hello", "The door code is 654321")
 	manual.To = "jan@gmail.com"
 	if err := sender.Send(context.Background(), manual); err != nil {
@@ -97,10 +88,8 @@ func TestManualEscapesHTML(t *testing.T) {
 }
 
 func TestLettersShareTheVerificationShell(t *testing.T) {
-	link := `https://fitness.petrixon.com/reset-password?token=secret&next="x"`
 	msgs := []Message{
 		VerificationCode(PreviewCode, 5),
-		PasswordReset(link, 30),
 		PurchaseReady(`Gold <plan>`, `ord&1`, `https://fitness.petrixon.com/continue?src=mail&sig=2`),
 		Manual("Hello", "See you"),
 	}
@@ -111,17 +100,7 @@ func TestLettersShareTheVerificationShell(t *testing.T) {
 			}
 		}
 	}
-	reset := msgs[1]
-	if !strings.Contains(reset.HTML, "secret") || !strings.Contains(reset.HTML, "Reset password") {
-		t.Fatal(reset.HTML)
-	}
-	if strings.Contains(reset.HTML, `&next="x"`) || !strings.Contains(reset.HTML, "&amp;next=&#34;x&#34;") {
-		t.Fatal(reset.HTML)
-	}
-	if strings.Contains(reset.ArchiveHTML, "secret") || !strings.Contains(reset.ArchiveHTML, "https://fitness.petrixon.com/reset-password") {
-		t.Fatal(reset.ArchiveHTML)
-	}
-	purchase := msgs[2]
+	purchase := msgs[1]
 	if strings.Contains(purchase.HTML, "<plan>") || strings.Contains(purchase.HTML, "&sig=2") {
 		t.Fatal(purchase.HTML)
 	}

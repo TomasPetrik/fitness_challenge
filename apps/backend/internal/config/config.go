@@ -9,26 +9,25 @@ import (
 )
 
 type Config struct {
-	Environment       string
-	HTTPAddr          string
-	DatabaseDSN       string
-	PublicBaseURL       string
-	LegacyReturnHosts   []string
-	DeviceIDHMACKey   []byte
-	JWTSecret         []byte
-	AccessTTL         time.Duration
-	RefreshTTL        time.Duration
-	OTPTTL            time.Duration
-	ResetTTL          time.Duration
-	OTPMaxAttempts    int
-	OTPCooldown       time.Duration
-	EmailProvider     string
-	EmailAPIKey       string
-	EmailFrom         string
-	EmailFromName     string
-	EmailReplyTo      string
-	ProgramsDir       string
-	WebRoot           string
+	Environment                   string
+	HTTPAddr                      string
+	DatabaseDSN                   string
+	PublicBaseURL                 string
+	LegacyReturnHosts             []string
+	DeviceIDHMACKey               []byte
+	JWTSecret                     []byte
+	AccessTTL                     time.Duration
+	RefreshTTL                    time.Duration
+	OTPTTL                        time.Duration
+	OTPMaxAttempts                int
+	OTPCooldown                   time.Duration
+	EmailProvider                 string
+	EmailAPIKey                   string
+	EmailFrom                     string
+	EmailFromName                 string
+	EmailReplyTo                  string
+	ProgramsDir                   string
+	WebRoot                       string
 	GoPayProdGoID                 string
 	GoPayProdClientID             string
 	GoPayProdClientSecret         string
@@ -36,8 +35,8 @@ type Config struct {
 	GoPaySandboxClientID          string
 	GoPaySandboxClientSecret      string
 	GoPaySandboxGrantEntitlements bool
-	GooglePlayPackage string
-	GooglePlayCreds   string
+	GooglePlayPackage             string
+	GooglePlayCreds               string
 }
 
 func Load() (Config, error) {
@@ -67,7 +66,6 @@ func Load() (Config, error) {
 	days := intEnv("REFRESH_TOKEN_EXPIRATION_DAYS", 30)
 	cfg.RefreshTTL = time.Duration(days) * 24 * time.Hour
 	cfg.OTPTTL = time.Duration(intEnv("OTP_EXPIRATION_MINUTES", 5)) * time.Minute
-	cfg.ResetTTL = 30 * time.Minute
 	cfg.OTPMaxAttempts = intEnv("OTP_MAX_ATTEMPTS", 5)
 	cfg.OTPCooldown = time.Duration(intEnv("OTP_RESEND_COOLDOWN_SECONDS", 60)) * time.Second
 	cfg.EmailProvider = getenv("EMAIL_PROVIDER", "log")

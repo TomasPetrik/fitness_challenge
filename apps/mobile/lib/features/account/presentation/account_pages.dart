@@ -1,10 +1,9 @@
 import 'dart:async';
 
 import 'package:fitness_challenge/app/theme/app_palette.dart';
+import 'package:fitness_challenge/app/widgets/primary_cta_button.dart';
 import 'package:fitness_challenge/core/network/auth_failure.dart';
 import 'package:fitness_challenge/features/account/account_providers.dart';
-import 'package:fitness_challenge/features/account/domain/account_state.dart';
-import 'package:fitness_challenge/features/entry/domain/entry_gate.dart';
 import 'package:fitness_challenge/features/entry/entry_flow.dart';
 import 'package:fitness_challenge/features/premium/purchase_after_sign_in.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
@@ -12,384 +11,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
-class SignInPage extends ConsumerStatefulWidget {
-  const SignInPage({super.key});
-
-  @override
-  ConsumerState<SignInPage> createState() => _SignInPageState();
-}
-
-class _SignInPageState extends ConsumerState<SignInPage> {
-  final TextEditingController _email = TextEditingController();
-  final TextEditingController _password = TextEditingController();
-  String? _error;
-  var _busy = false;
-
-  @override
-  void dispose() {
-    _email.dispose();
-    _password.dispose();
-    super.dispose();
-  }
-
-  Future<void> _submit() async {
-    final EntryFlow flow = ref.read(entryFlowProvider);
-    final AccountController account = ref.read(
-      accountControllerProvider.notifier,
-    );
-    final String email = _email.text;
-    final String password = _password.text;
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      await flow.holdForSignIn();
-      await account.signIn(email, password);
-      await flow.reconcile();
-      if (!mounted) {
-        return;
-      }
-      if (goToPaywallIfPurchasePending(context, ref)) {
-        return;
-      }
-      if (goToPaywallIfActivatePending(context, ref)) {
-        return;
-      }
-      context.go('/');
-    } on AuthFailure catch (error) {
-      if (error.code == 'verification_required' && mounted) {
-        _openCode('login');
-        return;
-      }
-      await flow.releaseHold();
-      if (!mounted) {
-        return;
-      }
-      setState(() => _error = authMessage(context.l10n, error.code));
-    } finally {
-      if (mounted) {
-        setState(() => _busy = false);
-      }
-    }
-  }
-
-  void _openCode(String purpose) {
-    unawaited(
-      context.push(
-        '/settings/code?email=${Uri.encodeComponent(_email.text.trim())}&purpose=$purpose',
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final AppLocalizations l10n = context.l10n;
-    return _AccountScaffold(
-      title: l10n.signIn,
-      busy: _busy,
-      error: _error,
-      onSubmit: _submit,
-      submitLabel: l10n.signIn,
-      children: <Widget>[
-        _Field(controller: _email, label: l10n.email, email: true),
-        _Field(controller: _password, label: l10n.password, secret: true),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton(
-            onPressed: () => context.push('/settings/forgot'),
-            child: Text(l10n.forgotPassword),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class RegisterPage extends ConsumerStatefulWidget {
-  const RegisterPage({super.key});
-
-  @override
-  ConsumerState<RegisterPage> createState() => _RegisterPageState();
-}
-
-class _RegisterPageState extends ConsumerState<RegisterPage> {
-  final TextEditingController _email = TextEditingController();
-  final TextEditingController _password = TextEditingController();
-  String? _error;
-  var _busy = false;
-
-  @override
-  void dispose() {
-    _email.dispose();
-    _password.dispose();
-    super.dispose();
-  }
-
-  Future<void> _submit() async {
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      await ref
-          .read(accountControllerProvider.notifier)
-          .register(_email.text, _password.text);
-      if (mounted) {
-        unawaited(
-          context.push(
-            '/settings/code?email=${Uri.encodeComponent(_email.text.trim())}&purpose=login',
-          ),
-        );
-      }
-    } on AuthFailure catch (error) {
-      if (!mounted) {
-        return;
-      }
-      setState(() => _error = authMessage(context.l10n, error.code));
-    } finally {
-      if (mounted) {
-        setState(() => _busy = false);
-      }
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final AppLocalizations l10n = context.l10n;
-    return _AccountScaffold(
-      title: l10n.createAccount,
-      busy: _busy,
-      error: _error,
-      onSubmit: _submit,
-      submitLabel: l10n.createAccount,
-      children: <Widget>[
-        _Field(controller: _email, label: l10n.email, email: true),
-        _Field(controller: _password, label: l10n.password, secret: true),
-        Text(l10n.passwordHint),
-      ],
-    );
-  }
-}
-
-class ForgotPasswordPage extends ConsumerStatefulWidget {
-  const ForgotPasswordPage({super.key});
-
-  @override
-  ConsumerState<ForgotPasswordPage> createState() => _ForgotPasswordPageState();
-}
-
-class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
-  final TextEditingController _email = TextEditingController();
-  String? _error;
-  var _sent = false;
-  var _busy = false;
-
-  @override
-  void dispose() {
-    _email.dispose();
-    super.dispose();
-  }
-
-  Future<void> _submit() async {
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      await ref
-          .read(accountControllerProvider.notifier)
-          .forgotPassword(_email.text);
-      setState(() => _sent = true);
-    } on AuthFailure catch (error) {
-      if (!mounted) {
-        return;
-      }
-      setState(() => _error = authMessage(context.l10n, error.code));
-    } finally {
-      if (mounted) {
-        setState(() => _busy = false);
-      }
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final AppLocalizations l10n = context.l10n;
-    return _AccountScaffold(
-      title: l10n.forgotPassword,
-      busy: _busy,
-      error: _error,
-      onSubmit: _sent ? null : _submit,
-      submitLabel: l10n.sendReset,
-      children: <Widget>[
-        if (_sent)
-          Text(l10n.resetSent)
-        else
-          _Field(controller: _email, label: l10n.email, email: true),
-      ],
-    );
-  }
-}
-
-class ResetPasswordPage extends ConsumerStatefulWidget {
-  const ResetPasswordPage({required this.token, super.key});
-
-  final String token;
-
-  @override
-  ConsumerState<ResetPasswordPage> createState() => _ResetPasswordPageState();
-}
-
-class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
-  final TextEditingController _password = TextEditingController();
-  final TextEditingController _confirm = TextEditingController();
-  String? _error;
-  var _done = false;
-  var _busy = false;
-
-  @override
-  void dispose() {
-    _password.dispose();
-    _confirm.dispose();
-    super.dispose();
-  }
-
-  Future<void> _submit() async {
-    final AppLocalizations l10n = context.l10n;
-    if (_password.text != _confirm.text) {
-      setState(() => _error = l10n.resetPasswordMismatch);
-      return;
-    }
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      await ref
-          .read(accountControllerProvider.notifier)
-          .resetPassword(widget.token, _password.text);
-      setState(() => _done = true);
-    } on AuthFailure catch (error) {
-      if (!mounted) {
-        return;
-      }
-      setState(() => _error = _resetMessage(l10n, error.code));
-    } finally {
-      if (mounted) {
-        setState(() => _busy = false);
-      }
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final AppLocalizations l10n = context.l10n;
-    return _AccountScaffold(
-      title: l10n.resetPasswordTitle,
-      busy: _busy,
-      error: _error,
-      onSubmit: widget.token.isEmpty
-          ? null
-          : _done
-          ? () async => context.go('/settings/sign-in')
-          : _submit,
-      submitLabel: _done ? l10n.signIn : l10n.resetPasswordSave,
-      children: <Widget>[
-        if (widget.token.isEmpty)
-          Text(l10n.resetPasswordInvalid)
-        else if (_done)
-          Text(l10n.resetPasswordDone)
-        else ...<Widget>[
-          Text(l10n.resetPasswordBody),
-          const SizedBox(height: 16),
-          _Field(controller: _password, label: l10n.password, secret: true),
-          _Field(
-            controller: _confirm,
-            label: l10n.resetPasswordConfirm,
-            secret: true,
-          ),
-          Text(l10n.passwordHint),
-        ],
-      ],
-    );
-  }
-}
-
-String _resetMessage(AppLocalizations l10n, String code) {
-  return switch (code) {
-    'invalid_credentials' || 'expired_code' => l10n.resetPasswordInvalid,
-    'invalid_request' => l10n.invalidAuth,
-    'rate_limited' => l10n.rateLimited,
-    'auth_unconfigured' => l10n.authUnavailable,
-    _ => l10n.authUnavailable,
-  };
-}
-
-class UnlockPurchasePage extends ConsumerStatefulWidget {
-  const UnlockPurchasePage({super.key});
-
-  @override
-  ConsumerState<UnlockPurchasePage> createState() => _UnlockPurchasePageState();
-}
-
-class _UnlockPurchasePageState extends ConsumerState<UnlockPurchasePage> {
-  final TextEditingController _email = TextEditingController();
-  String? _error;
-  var _busy = false;
-
-  @override
-  void dispose() {
-    _email.dispose();
-    super.dispose();
-  }
-
-  Future<void> _submit() async {
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      await ref
-          .read(accountControllerProvider.notifier)
-          .requestCode(_email.text, 'purchase_link');
-      if (mounted) {
-        unawaited(
-          context.push(
-            '/settings/code?email=${Uri.encodeComponent(_email.text.trim())}&purpose=purchase_link',
-          ),
-        );
-      }
-    } on AuthFailure catch (error) {
-      if (!mounted) {
-        return;
-      }
-      setState(() => _error = authMessage(context.l10n, error.code));
-    } finally {
-      if (mounted) {
-        setState(() => _busy = false);
-      }
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final AppLocalizations l10n = context.l10n;
-    return _AccountScaffold(
-      title: l10n.unlockPurchase,
-      busy: _busy,
-      error: _error,
-      onSubmit: _submit,
-      submitLabel: l10n.paywallContinue,
-      children: <Widget>[
-        Text(l10n.unlockPurchaseBody),
-        const SizedBox(height: 16),
-        _Field(controller: _email, label: l10n.email, email: true),
-      ],
-    );
-  }
-}
 
 class VerificationCodePage extends ConsumerStatefulWidget {
   const VerificationCodePage({
@@ -459,40 +80,7 @@ class _VerificationCodePageState extends ConsumerState<VerificationCodePage> {
       if (goToPaywallIfActivatePending(context, ref)) {
         return;
       }
-      final EntryDestination destination = ref.read(entryDestinationProvider);
-      if (destination == EntryDestination.profileChoice ||
-          destination == EntryDestination.historyChoice ||
-          destination == EntryDestination.retry) {
-        context.go('/');
-        return;
-      }
-      if (purpose != 'purchase_link') {
-        context.go('/');
-        return;
-      }
-      final AccountSession? session = ref
-          .read(accountControllerProvider)
-          .asData
-          ?.value;
-      final UnlockResultAction action = await showUnlockResultDialog(
-        context,
-        email: session?.email ?? email,
-        premium: session?.premium ?? false,
-      );
-      if (!mounted) {
-        return;
-      }
-      switch (action) {
-        case UnlockResultAction.home:
-          context.go('/');
-        case UnlockResultAction.anotherEmail:
-          await flow.leave();
-          if (mounted) {
-            context.go('/settings/unlock');
-          }
-        case UnlockResultAction.buy:
-          context.go('/settings/paywall');
-      }
+      context.go('/');
     } on AuthFailure catch (error) {
       await flow.releaseHold();
       if (!mounted) {
@@ -542,6 +130,7 @@ class _VerificationCodePageState extends ConsumerState<VerificationCodePage> {
     return _AccountScaffold(
       title: l10n.verificationCode,
       busy: _busy,
+      busyMessage: l10n.signingInProgress,
       error: _error,
       onSubmit: _submit,
       submitLabel: l10n.paywallContinue,
@@ -565,133 +154,8 @@ class _VerificationCodePageState extends ConsumerState<VerificationCodePage> {
   }
 }
 
-enum UnlockResultAction { home, anotherEmail, buy }
-
-Future<UnlockResultAction> showUnlockResultDialog(
-  BuildContext context, {
-  required String email,
-  required bool premium,
-}) async {
-  final UnlockResultAction? action = await showDialog<UnlockResultAction>(
-    context: context,
-    builder: (BuildContext context) {
-      final AppLocalizations l10n = context.l10n;
-      return AlertDialog(
-        title: Text(
-          premium ? l10n.premiumUnlockedTitle : l10n.premiumMissingTitle,
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(email),
-            const SizedBox(height: 12),
-            Text(premium ? l10n.premiumUnlockedBody : l10n.premiumMissingBody),
-          ],
-        ),
-        actions: <Widget>[
-          if (premium)
-            FilledButton(
-              onPressed: () => Navigator.pop(context, UnlockResultAction.home),
-              child: Text(l10n.paywallContinue),
-            )
-          else ...<Widget>[
-            TextButton(
-              onPressed: () => Navigator.pop(context, UnlockResultAction.buy),
-              child: Text(l10n.premiumBuy),
-            ),
-            FilledButton(
-              onPressed: () =>
-                  Navigator.pop(context, UnlockResultAction.anotherEmail),
-              child: Text(l10n.premiumTryAnotherEmail),
-            ),
-          ],
-        ],
-      );
-    },
-  );
-  return action ?? UnlockResultAction.home;
-}
-
-class AccountSection extends ConsumerStatefulWidget {
-  const AccountSection({super.key});
-
-  @override
-  ConsumerState<AccountSection> createState() => _AccountSectionState();
-}
-
-class _AccountSectionState extends ConsumerState<AccountSection> {
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        unawaited(ref.read(accountControllerProvider.notifier).refresh());
-      }
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final AppLocalizations l10n = context.l10n;
-    final AsyncValue<AccountSession?> account = ref.watch(
-      accountControllerProvider,
-    );
-    final AccountSession? session = account.asData?.value;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        if (session == null) ...<Widget>[
-          ListTile(
-            title: Text(l10n.guestUsingTitle),
-            subtitle: Text(l10n.guestUsingBody),
-          ),
-          ListTile(
-            title: Text(l10n.signInToSync),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push('/welcome/email'),
-          ),
-          ListTile(
-            title: Text(l10n.myPrograms),
-            subtitle: Text(l10n.myPlansBrowseHint),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => unawaited(context.push('/settings/plans')),
-          ),
-        ] else ...<Widget>[
-          ListTile(title: Text(l10n.email), subtitle: Text(session.email)),
-          ListTile(
-            title: Text(l10n.myPrograms),
-            subtitle: Text(
-              session.programs.isEmpty ? l10n.noPrograms : l10n.myPlansBrowseHint,
-            ),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => unawaited(context.push('/settings/plans')),
-          ),
-          ListTile(
-            title: Text(l10n.signOut),
-            onTap: () {
-              unawaited(ref.read(entryFlowProvider).leave());
-            },
-          ),
-          ListTile(
-            title: Text(l10n.deleteAccount),
-            onTap: () {
-              unawaited(
-                _confirmDelete(
-                  context,
-                  ref,
-                  hasPurchase: session.programs.isNotEmpty,
-                ),
-              );
-            },
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-Future<void> _confirmDelete(
+/// Account deletion with the same confirmations as before Settings split.
+Future<void> confirmAccountDeletion(
   BuildContext context,
   WidgetRef ref, {
   required bool hasPurchase,
@@ -738,6 +202,7 @@ class _AccountScaffold extends StatelessWidget {
     required this.submitLabel,
     required this.busy,
     required this.onSubmit,
+    this.busyMessage,
     this.error,
   });
 
@@ -745,26 +210,59 @@ class _AccountScaffold extends StatelessWidget {
   final List<Widget> children;
   final String submitLabel;
   final bool busy;
+  final String? busyMessage;
   final Future<void> Function()? onSubmit;
   final String? error;
 
   @override
   Widget build(BuildContext context) {
+    final AppPalette palette = AppPalette.of(context);
+    final ColorScheme colors = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: AppBar(
+        title: Text(title),
+        bottom: busy
+            ? PreferredSize(
+                preferredSize: const Size.fromHeight(4),
+                child: LinearProgressIndicator(
+                  minHeight: 4,
+                  color: palette.amber,
+                  backgroundColor: palette.surfaceHigh,
+                ),
+              )
+            : null,
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: <Widget>[
-          ...children,
+          IgnorePointer(
+            ignoring: busy,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: children,
+            ),
+          ),
+          if (busy && busyMessage != null) ...<Widget>[
+            const SizedBox(height: 12),
+            Text(
+              busyMessage!,
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
+            ),
+          ],
           if (error != null) ...<Widget>[
             const SizedBox(height: 12),
             Text(error!, style: TextStyle(color: AppPalette.of(context).rest)),
           ],
           if (onSubmit != null) ...<Widget>[
             const SizedBox(height: 16),
-            FilledButton(
-              onPressed: busy ? null : () => onSubmit!(),
-              child: Text(submitLabel),
+            PrimaryCtaButton(
+              label: submitLabel,
+              busy: busy,
+              shadow: false,
+              uppercase: false,
+              onPressed: () => onSubmit!(),
             ),
           ],
         ],
@@ -777,15 +275,11 @@ class _Field extends StatelessWidget {
   const _Field({
     required this.controller,
     required this.label,
-    this.secret = false,
-    this.email = false,
     this.digits = false,
   });
 
   final TextEditingController controller;
   final String label;
-  final bool secret;
-  final bool email;
   final bool digits;
 
   @override
@@ -794,13 +288,8 @@ class _Field extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 12),
       child: TextField(
         controller: controller,
-        obscureText: secret,
-        keyboardType: email
-            ? TextInputType.emailAddress
-            : digits
-            ? TextInputType.number
-            : TextInputType.text,
-        autocorrect: !secret && !digits,
+        keyboardType: digits ? TextInputType.number : TextInputType.text,
+        autocorrect: !digits,
         decoration: InputDecoration(labelText: label),
       ),
     );

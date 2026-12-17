@@ -13,8 +13,8 @@ import (
 	"time"
 
 	"fitness_challenge/backend/internal/accesspreview"
-	"fitness_challenge/backend/internal/apidebuglog"
 	"fitness_challenge/backend/internal/admin"
+	"fitness_challenge/backend/internal/apidebuglog"
 	"fitness_challenge/backend/internal/appupdate"
 	"fitness_challenge/backend/internal/auth"
 	"fitness_challenge/backend/internal/catalog"
@@ -198,8 +198,6 @@ func runServe(log *slog.Logger) error {
 			ReplyTo:        cfg.EmailReplyTo,
 		},
 	}}
-	// Password reset uses a longer window than the six-digit code.
-	authH.Service.Cfg.ResetTTL = cfg.ResetTTL
 
 	var playVerifier iap.PlayVerifier
 	if play, err := iap.NewGooglePlay(context.Background(), cfg.GooglePlayPackage, cfg.GooglePlayCreds); err != nil {
@@ -231,16 +229,16 @@ func runServe(log *slog.Logger) error {
 	mux.HandleFunc("GET /api/v1/products", catalogH.List)
 	mux.HandleFunc("GET /plans/{slug}", catalogH.PlanPage)
 	payH := &payment.Handler{Service: &payment.Service{
-		DB: sqlDB,
-		GoPay: goPayRegistry,
-		PaySettings: paySettingsSvc,
-		Entitlements:  adminH.Entitlements,
-		Proof:         proofSvc,
-		Mail:          sender,
-		ProgramsDir:   cfg.ProgramsDir,
-		LinkSecret:    cfg.DeviceIDHMACKey,
-		PublicBaseURL:     cfg.PublicBaseURL,
-		LegacyReturnHosts: cfg.LegacyReturnHosts,
+		DB:                       sqlDB,
+		GoPay:                    goPayRegistry,
+		PaySettings:              paySettingsSvc,
+		Entitlements:             adminH.Entitlements,
+		Proof:                    proofSvc,
+		Mail:                     sender,
+		ProgramsDir:              cfg.ProgramsDir,
+		LinkSecret:               cfg.DeviceIDHMACKey,
+		PublicBaseURL:            cfg.PublicBaseURL,
+		LegacyReturnHosts:        cfg.LegacyReturnHosts,
 		SandboxGrantEntitlements: cfg.GoPaySandboxGrantEntitlements,
 	}}
 	mux.HandleFunc("POST /api/v1/payments/gopay/create", payH.Create)
@@ -271,8 +269,6 @@ func runServe(log *slog.Logger) error {
 	codeLimit := httpapi.NewIPRateLimiter(10, time.Minute)
 	mux.Handle("POST /api/v1/auth/register", codeLimit.Middleware(http.HandlerFunc(authH.Register)))
 	mux.Handle("POST /api/v1/auth/login", codeLimit.Middleware(http.HandlerFunc(authH.Login)))
-	mux.Handle("POST /api/v1/auth/forgot-password", codeLimit.Middleware(http.HandlerFunc(authH.ForgotPassword)))
-	mux.Handle("POST /api/v1/auth/reset-password", codeLimit.Middleware(http.HandlerFunc(authH.ResetPassword)))
 	mux.Handle("POST /api/v1/auth/request-code", codeLimit.Middleware(http.HandlerFunc(authH.RequestCode)))
 	mux.Handle("POST /api/v1/auth/verify-code", codeLimit.Middleware(http.HandlerFunc(authH.VerifyCode)))
 	mux.Handle("POST /api/v1/auth/refresh", http.HandlerFunc(authH.Refresh))

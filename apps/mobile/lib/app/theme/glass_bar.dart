@@ -68,14 +68,14 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.implyLeading = false,
     this.actions,
     this.onBack,
+    this.onProfile,
     this.bottom,
+    this.showProfile = true,
     super.key,
   }) : darkTitle = null,
        lightPageTitle = null,
        subtitle = null,
-       onProfile = null,
        showCrest = false,
-       showProfile = false,
        accentTitle = false;
 
   const GlassAppBar.page({
@@ -109,8 +109,7 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
   /// Crest beside a pushed title. Training screens leave this off.
   final bool showCrest;
 
-  /// Person mark at the end of a pushed screen. Tab screens leave this off,
-  /// because settings is already a bottom tab.
+  /// Person mark at the end of the header. Opens My account on tab screens.
   final bool showProfile;
 
   /// Pushed-screen title in daylight. Falls back to [darkTitle].
@@ -339,7 +338,7 @@ class _DevApiLogBarButton extends StatelessWidget {
   }
 }
 
-/// Person mark at the end of every design header. Opens settings.
+/// Person mark at the end of every design header. Opens My account.
 class AppBarProfileButton extends StatelessWidget {
   const AppBarProfileButton({this.soft = false, this.onPressed, super.key});
 
@@ -353,13 +352,13 @@ class AppBarProfileButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = AppPalette.of(context);
     final router = GoRouter.maybeOf(context);
-    var onSettings = false;
+    var onAccount = false;
     if (router != null) {
       try {
-        onSettings = GoRouterState.of(context).uri.path == '/settings';
+        onAccount = GoRouterState.of(context).uri.path == '/account';
       } on GoError {
         // The header can rebuild while a redirect removes its route.
-        onSettings = false;
+        onAccount = false;
       }
     }
     final Color fill = soft ? const Color(0xFFFEF3C7) : palette.gold;
@@ -375,9 +374,9 @@ class AppBarProfileButton extends StatelessWidget {
         customBorder: const CircleBorder(),
         onTap:
             onPressed ??
-            (router == null || onSettings
+            (router == null || onAccount
                 ? null
-                : () => context.go('/settings')),
+                : () => context.push('/account')),
         child: SizedBox(
           width: 32,
           height: 32,

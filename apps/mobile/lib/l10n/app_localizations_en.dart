@@ -27,9 +27,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appBarSettings => 'Settings';
 
   @override
-  String get appBarHeartRate => 'Heart rate';
-
-  @override
   String get appBarBleScan => 'Chest straps';
 
   @override
@@ -37,9 +34,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appBarTrainingEnd => 'End of training';
-
-  @override
-  String get appBarActiveTraining => 'Active training';
 
   @override
   String get back => 'Back';
@@ -287,89 +281,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Bluetooth permission is required to find a chest strap.';
 
   @override
-  String get allowBluetooth => 'Allow Bluetooth';
-
-  @override
-  String get noStrapConnected => 'No strap connected.';
-
-  @override
   String get findStrap => 'Find a strap';
 
   @override
   String get connected => 'Connected';
 
   @override
-  String sensorLocation(String location) {
-    return 'Sensor $location';
-  }
-
-  @override
-  String averageBpm(String bpm) {
-    return 'Average $bpm';
-  }
-
-  @override
-  String maximumBpm(String bpm) {
-    return 'Maximum $bpm';
-  }
-
-  @override
-  String minimumBpm(String bpm) {
-    return 'Minimum $bpm';
-  }
-
-  @override
-  String get disconnect => 'Disconnect';
-
-  @override
-  String get strapContact => 'Strap contact detected';
-
-  @override
-  String get noStrapContact => 'No strap contact';
-
-  @override
-  String energyKj(int energy) {
-    return 'Energy $energy kJ';
-  }
-
-  @override
-  String rrIntervals(String intervals) {
-    return 'RR $intervals ms';
-  }
-
-  @override
-  String get locationOther => 'other';
-
-  @override
-  String get locationChest => 'chest';
-
-  @override
-  String get locationWrist => 'wrist';
-
-  @override
-  String get locationFinger => 'finger';
-
-  @override
-  String get locationHand => 'hand';
-
-  @override
-  String get locationEar => 'ear lobe';
-
-  @override
-  String get locationFoot => 'foot';
-
-  @override
   String get age => 'Age';
-
-  @override
-  String restBpm(String bpm) {
-    return 'Rest $bpm';
-  }
-
-  @override
-  String maxHr(String bpm) {
-    return 'Max $bpm';
-  }
 
   @override
   String get scan => 'Scan';
@@ -412,11 +330,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get connect => 'Connect';
-
-  @override
-  String duration(String time) {
-    return 'Duration $time';
-  }
 
   @override
   String get failureBluetoothDisabled => 'Bluetooth is off.';
@@ -478,14 +391,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rest => 'Rest';
 
   @override
-  String totalDuration(String time) {
-    return 'Total $time';
-  }
-
-  @override
-  String get difficultyHint => 'Difficulty. A longer interval is harder.';
-
-  @override
   String get emomSetupTitle => 'Set up EMOM';
 
   @override
@@ -514,9 +419,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get endTimerTitle => 'End the timer?';
-
-  @override
-  String get endTimerBody => 'The current timer will stop and reset.';
 
   @override
   String get endTimerRecordingBody =>
@@ -614,11 +516,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String phaseEmomRest(int exercise) {
     return 'Break after exercise $exercise';
-  }
-
-  @override
-  String roundsHint(int rounds) {
-    return 'Rounds $rounds, usually 2–6';
   }
 
   @override
@@ -784,17 +681,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get durationLabel => 'Duration';
-
-  @override
-  String get noHeartRateYet => 'No heart rate yet';
-
-  @override
-  String beatsPerMinute(int bpm) {
-    return '$bpm beats per minute';
-  }
-
-  @override
-  String get unknownStrap => 'Unknown strap';
 
   @override
   String get historyYesterday => 'Yesterday';
@@ -1036,6 +922,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String historyHighZones(int percent) {
     return '$percent% in Z4 / Z5';
   }
+
+  @override
+  String get myAccountTitle => 'My account';
+
+  @override
+  String get membershipSection => 'Membership & training plans';
+
+  @override
+  String get trainingPreferencesSection => 'Training preferences';
+
+  @override
+  String get preferencesSection => 'Preferences';
+
+  @override
+  String get aboutTheAppSection => 'About the app';
+
+  @override
+  String get membershipNoProgramBody =>
+      'You do not own a training program yet. Browse the catalog to get started.';
+
+  @override
+  String get membershipGuestBody =>
+      'Training plans and purchases are tied to your account when you sign in.';
+
+  @override
+  String get exploreTrainingPrograms => 'Explore training programs';
+
+  @override
+  String get activeProgramAccess => 'Active access';
+
+  @override
+  String get deviceIdCopied => 'Device ID copied';
 
   @override
   String get profileSection => 'Profile';
@@ -1696,6 +1614,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signIn => 'Sign in';
 
   @override
+  String get signingInProgress => 'Signing in and syncing your data…';
+
+  @override
   String get createAccount => 'Create account';
 
   @override
@@ -1710,46 +1631,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get email => 'Email';
-
-  @override
-  String get password => 'Password';
-
-  @override
-  String get passwordHint => 'Use at least 10 characters.';
-
-  @override
-  String get forgotPassword => 'Forgot password';
-
-  @override
-  String get sendReset => 'Send reset link';
-
-  @override
-  String get resetSent =>
-      'If an account exists for this email, a reset link is on its way.';
-
-  @override
-  String get resetPasswordTitle => 'New password';
-
-  @override
-  String get resetPasswordBody =>
-      'Choose a new password for this account. The link works once.';
-
-  @override
-  String get resetPasswordConfirm => 'Confirm password';
-
-  @override
-  String get resetPasswordMismatch => 'Passwords do not match.';
-
-  @override
-  String get resetPasswordSave => 'Save password';
-
-  @override
-  String get resetPasswordDone =>
-      'Password saved. Sign in with the new password.';
-
-  @override
-  String get resetPasswordInvalid =>
-      'This reset link is no longer valid. Request a new one in the app.';
 
   @override
   String get verificationCode => 'Verification code';

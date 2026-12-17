@@ -17,7 +17,10 @@ Z koreňa repozitára:
 ./scripts/export_golden.sh iphone_18_pro_max
 ./scripts/export_golden.sh low_end
 ./scripts/export_golden.sh high_end
+./scripts/export_golden.sh high_end --full-height
 ```
+
+Voliteľný prepínač `--full-height` (poradie s device nezáleží) pridá k obrazovkám so zvislým scrollom ešte súbor `states/<id>_full.png`. Viewport sa dočasne zväčší na celú výšku obsahu, takže v jednom PNG je celý zoznam bez posúvania. Bežný `screens/<id>.png` a prípadný `states/<id>_scrolled.png` ostávajú ako doteraz.
 
 Každé spustenie vytvorí nový priečinok. Staršie exporty sa nemažú.
 

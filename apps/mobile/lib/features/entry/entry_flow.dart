@@ -4,6 +4,7 @@ import 'package:fitness_challenge/features/backend/backend_providers.dart';
 import 'package:fitness_challenge/features/backend/data/fitness_api.dart';
 import 'package:fitness_challenge/features/backend/data/settings_sync.dart';
 import 'package:fitness_challenge/features/backend/data/training_plan_sync.dart';
+import 'package:fitness_challenge/features/entry/data/entry_history_compute.dart';
 import 'package:fitness_challenge/features/entry/data/entry_store.dart';
 import 'package:fitness_challenge/features/entry/domain/entry_gate.dart';
 import 'package:fitness_challenge/features/history/data/file_training_history_repository.dart';
@@ -176,7 +177,7 @@ class EntryFlow {
       final List<SavedTraining> accountTrainings = await _ref
           .read(fitnessApiProvider)
           .download();
-      final HistoryPlan history = planHistory(
+      final HistoryPlan history = await planHistoryInBackground(
         local: local,
         remote: accountTrainings,
       );

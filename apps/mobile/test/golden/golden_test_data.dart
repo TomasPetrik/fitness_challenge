@@ -23,8 +23,7 @@ import 'package:fitness_challenge/features/standards/domain/standard_exercise.da
 /// Dates sit in October and November 2026 so, from mid-December 2026 onward,
 /// history labels use absolute dates instead of weekday names.
 abstract final class GoldenTestData {
-  static const String planProductId =
-      '01a2f3c0-7c11-7a11-9c01-000000000049';
+  static const String planProductId = '01a2f3c0-7c11-7a11-9c01-000000000049';
 
   static final DateTime anchor = DateTime(2026, 11, 20, 18, 5);
 
@@ -63,10 +62,7 @@ abstract final class GoldenTestData {
     email: 'mara.novak@example.com',
     premium: true,
     programs: <PurchasedProgram>[
-      PurchasedProgram(
-        id: planProductId,
-        name: 'PROFESSIONAL',
-      ),
+      PurchasedProgram(id: planProductId, name: 'PROFESSIONAL'),
     ],
   );
 
@@ -76,19 +72,6 @@ abstract final class GoldenTestData {
     premium: false,
     programs: <PurchasedProgram>[],
   );
-
-  static const List<AccountDeviceSession> devices = <AccountDeviceSession>[
-    AccountDeviceSession(
-      id: 'session-iphone',
-      label: 'iPhone 14 Pro · iOS',
-      current: true,
-    ),
-    AccountDeviceSession(
-      id: 'session-a14',
-      label: 'Samsung Galaxy A14 · Android',
-      current: false,
-    ),
-  ];
 
   static const List<SavedStrap> straps = <SavedStrap>[
     SavedStrap(id: 'polar-h10-8f2a', name: 'Polar H10'),
@@ -171,8 +154,7 @@ abstract final class GoldenTestData {
       priceSuffix: '/ jednorazovo',
       includesPremium: true,
       subtitle: 'Sériu už udržíš',
-      description:
-          'Ak v jednom kuse dáš aspoň okolo 10 zhybov a 15 dipov.',
+      description: 'Ak v jednom kuse dáš aspoň okolo 10 zhybov a 15 dipov.',
       points: <String>[
         'Vlnová špecializácia a mikropeaking',
         'Metabolická príprava pred pretekmi',
@@ -248,11 +230,7 @@ abstract final class GoldenTestData {
                 '(zhýby s 12 kg, dipy s 16 kg, mŕtvy ťah 90 kg), piatok EMOM '
                 '10 minút. Medzi sériami 3 minúty.',
           ),
-          TrainingPlanBlock(
-            type: 'heading',
-            level: 2,
-            text: 'Pondelok · Gold',
-          ),
+          TrainingPlanBlock(type: 'heading', level: 2, text: 'Pondelok · Gold'),
           TrainingPlanBlock(
             type: 'paragraph',
             text:
@@ -319,8 +297,7 @@ abstract final class GoldenTestData {
         for (var index = 0; index < 8; index++) _session(kind, index),
     ];
     rows.sort(
-      (SavedTraining a, SavedTraining b) =>
-          b.startedAt.compareTo(a.startedAt),
+      (SavedTraining a, SavedTraining b) => b.startedAt.compareTo(a.startedAt),
     );
     return List<SavedTraining>.unmodifiable(rows);
   }
@@ -362,9 +339,7 @@ abstract final class GoldenTestData {
       StandardLevel.bronze => const <int>[6, 15, 12, 10, 16, 10],
     };
     final int bump = index ~/ 2;
-    final List<int?> reps = <int?>[
-      for (final int value in base) value + bump,
-    ];
+    final List<int?> reps = <int?>[for (final int value in base) value + bump];
     const int work = 120;
     const int rest = 120;
     final List<EffortSpan> spans = _stations(
@@ -434,17 +409,11 @@ abstract final class GoldenTestData {
       endedAt: started.add(length),
       samples: _pulse(started, length, floor: 110, peak: 158),
       kind: TrainingKind.strength,
-      exerciseWeights: <String>[
-        '$chin kg',
-        '$dip kg',
-        '$third kg',
-      ],
+      exerciseWeights: <String>['$chin kg', '$dip kg', '$third kg'],
       exerciseSetReps: <List<int?>>[
         const <int?>[5, 5, 4, 4],
         const <int?>[6, 6, 5, 5],
-        deadlift
-            ? const <int?>[3, 3, 2, 2]
-            : const <int?>[5, 5, 5, 4],
+        deadlift ? const <int?>[3, 3, 2, 2] : const <int?>[5, 5, 5, 4],
       ],
       exerciseMoves: <String>[
         'strengthChin',
@@ -651,8 +620,7 @@ class MemoryTrainingHistoryRepository implements TrainingHistoryRepository {
         if (training.isDeleted == deleted) training,
     ];
     rows.sort(
-      (SavedTraining a, SavedTraining b) =>
-          b.startedAt.compareTo(a.startedAt),
+      (SavedTraining a, SavedTraining b) => b.startedAt.compareTo(a.startedAt),
     );
     return rows;
   }
@@ -674,7 +642,10 @@ class MemoryTrainingHistoryRepository implements TrainingHistoryRepository {
   }
 
   @override
-  Future<void> save(SavedTraining training, {bool replaceLoggedWork = false}) async {
+  Future<void> save(
+    SavedTraining training, {
+    bool replaceLoggedWork = false,
+  }) async {
     final int index = _items.indexWhere(
       (SavedTraining row) => row.id == training.id,
     );
@@ -723,7 +694,8 @@ class HangingTrainingHistoryRepository implements TrainingHistoryRepository {
   const HangingTrainingHistoryRepository();
 
   @override
-  Future<List<SavedTraining>> loadAll() => Completer<List<SavedTraining>>().future;
+  Future<List<SavedTraining>> loadAll() =>
+      Completer<List<SavedTraining>>().future;
 
   @override
   Future<List<SavedTraining>> loadDeleted() async => const <SavedTraining>[];
