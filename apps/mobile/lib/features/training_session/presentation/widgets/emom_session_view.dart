@@ -20,6 +20,7 @@ import 'package:fitness_challenge/features/training_session/domain/interval_plan
 import 'package:fitness_challenge/features/training_session/domain/strength_plan.dart';
 import 'package:fitness_challenge/features/training_session/presentation/cardio_modality_name.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/session_chart_frame.dart';
+import 'package:fitness_challenge/features/training_session/presentation/widgets/strength_warmup_dialog.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -43,6 +44,10 @@ class EmomSessionView extends ConsumerWidget {
     required this.onReset,
     this.onDoneSet,
     this.onSkipRest,
+    this.warmupMove,
+    this.warmupPlannedKg,
+    this.onWarmupPlannedKg,
+    this.onCloseWarmup,
     required this.chartFrom,
     super.key,
   });
@@ -64,6 +69,12 @@ class EmomSessionView extends ConsumerWidget {
 
   /// Leaves the strength rest before the countdown finishes.
   final VoidCallback? onSkipRest;
+
+  /// Warmup card drawn over the heart-rate chart. Null hides it.
+  final StandardMove? warmupMove;
+  final double? warmupPlannedKg;
+  final ValueChanged<double>? onWarmupPlannedKg;
+  final VoidCallback? onCloseWarmup;
 
   /// Heart-rate samples before this instant belong to an earlier session.
   final DateTime chartFrom;
@@ -90,6 +101,10 @@ class EmomSessionView extends ConsumerWidget {
                       onStartOrPause: onStartOrPause,
                       onReset: onReset,
                       onSkipRest: onSkipRest,
+                      warmupMove: warmupMove,
+                      warmupPlannedKg: warmupPlannedKg,
+                      onWarmupPlannedKg: onWarmupPlannedKg,
+                      onCloseWarmup: onCloseWarmup,
                     )
                   : _WorkPhase(
                       timer: timer,
@@ -103,6 +118,10 @@ class EmomSessionView extends ConsumerWidget {
                       onStartOrPause: onStartOrPause,
                       onReset: onReset,
                       onDoneSet: onDoneSet,
+                      warmupMove: warmupMove,
+                      warmupPlannedKg: warmupPlannedKg,
+                      onWarmupPlannedKg: onWarmupPlannedKg,
+                      onCloseWarmup: onCloseWarmup,
                     ),
             ),
           ],
@@ -125,6 +144,10 @@ class _WorkPhase extends ConsumerWidget {
     required this.onStartOrPause,
     required this.onReset,
     required this.onDoneSet,
+    required this.warmupMove,
+    required this.warmupPlannedKg,
+    required this.onWarmupPlannedKg,
+    required this.onCloseWarmup,
   });
 
   final AdvancedTimer timer;
@@ -138,6 +161,10 @@ class _WorkPhase extends ConsumerWidget {
   final VoidCallback onStartOrPause;
   final VoidCallback onReset;
   final VoidCallback? onDoneSet;
+  final StandardMove? warmupMove;
+  final double? warmupPlannedKg;
+  final ValueChanged<double>? onWarmupPlannedKg;
+  final VoidCallback? onCloseWarmup;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -188,7 +215,15 @@ class _WorkPhase extends ConsumerWidget {
           mark: _dialMark(timer, kind, target),
         ),
         const SizedBox(height: 16),
-        SessionHeartCard(heart: heart, zones: zones, chartFrom: chartFrom),
+        _HeartChart(
+          heart: heart,
+          zones: zones,
+          chartFrom: chartFrom,
+          warmupMove: warmupMove,
+          warmupPlannedKg: warmupPlannedKg,
+          onWarmupPlannedKg: onWarmupPlannedKg,
+          onCloseWarmup: onCloseWarmup,
+        ),
       ],
     );
   }
@@ -494,6 +529,10 @@ class _RestPhase extends ConsumerWidget {
     required this.onStartOrPause,
     required this.onReset,
     required this.onSkipRest,
+    required this.warmupMove,
+    required this.warmupPlannedKg,
+    required this.onWarmupPlannedKg,
+    required this.onCloseWarmup,
   });
 
   final AdvancedTimer timer;
@@ -506,6 +545,10 @@ class _RestPhase extends ConsumerWidget {
   final VoidCallback onStartOrPause;
   final VoidCallback onReset;
   final VoidCallback? onSkipRest;
+  final StandardMove? warmupMove;
+  final double? warmupPlannedKg;
+  final ValueChanged<double>? onWarmupPlannedKg;
+  final VoidCallback? onCloseWarmup;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -687,11 +730,186 @@ class _RestPhase extends ConsumerWidget {
           mark: _dialMark(timer, kind, target),
         ),
         const SizedBox(height: 16),
-        SessionHeartCard(heart: heart, zones: zones, chartFrom: chartFrom),
+        _HeartChart(
+          heart: heart,
+          zones: zones,
+          chartFrom: chartFrom,
+          warmupMove: warmupMove,
+          warmupPlannedKg: warmupPlannedKg,
+          onWarmupPlannedKg: onWarmupPlannedKg,
+          onCloseWarmup: onCloseWarmup,
+        ),
         const SizedBox(height: 12),
         const _CoachCue(),
       ],
     );
+  }
+}
+
+class _HeartChart extends StatelessWidget {
+  const _HeartChart({
+    required this.heart,
+    required this.zones,
+    required this.chartFrom,
+    required this.warmupMove,
+    required this.warmupPlannedKg,
+    required this.onWarmupPlannedKg,
+    required this.onCloseWarmup,
+  });
+
+  final HeartRateMonitorState heart;
+  final HeartRateZoneScale zones;
+  final DateTime chartFrom;
+  final StandardMove? warmupMove;
+  final double? warmupPlannedKg;
+  final ValueChanged<double>? onWarmupPlannedKg;
+  final VoidCallback? onCloseWarmup;
+
+  @override
+  Widget build(BuildContext context) {
+    final StandardMove? move = warmupMove;
+    final bool open =
+        move != null && onCloseWarmup != null && onWarmupPlannedKg != null;
+    return Column(
+      children: <Widget>[
+        _WarmupInsert(
+          key: _warmupInsertKey,
+          child: open
+              ? Padding(
+                  key: ValueKey<StandardMove>(move),
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: StrengthWarmupCard(
+                    move: move,
+                    initialPlannedKg: warmupPlannedKg,
+                    onPlannedKg: onWarmupPlannedKg!,
+                    onClose: onCloseWarmup!,
+                  ),
+                )
+              : null,
+        ),
+        SessionHeartCard(heart: heart, zones: zones, chartFrom: chartFrom),
+      ],
+    );
+  }
+}
+
+/// One slot shared by the work and rest screens, so the card can ease out
+/// when a set is confirmed and the phase widget is replaced.
+final GlobalKey _warmupInsertKey = GlobalKey();
+
+/// Grows the warmup card in over half a second, with a small bubble overshoot.
+class _WarmupInsert extends StatefulWidget {
+  const _WarmupInsert({required this.child, super.key});
+
+  final Widget? child;
+
+  @override
+  State<_WarmupInsert> createState() => _WarmupInsertState();
+}
+
+class _WarmupInsertState extends State<_WarmupInsert>
+    with SingleTickerProviderStateMixin {
+  static const Duration _duration = Duration(milliseconds: 500);
+
+  late final AnimationController _controller;
+  late final CurvedAnimation _size;
+  late final CurvedAnimation _scale;
+  late final CurvedAnimation _fade;
+  Widget? _shown;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(vsync: this, duration: _duration);
+    _size = CurvedAnimation(
+      parent: _controller,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeInCubic,
+    );
+    _scale = CurvedAnimation(
+      parent: _controller,
+      curve: const _BubbleCurve(),
+      reverseCurve: Curves.easeIn,
+    );
+    _fade = CurvedAnimation(
+      parent: _controller,
+      curve: const Interval(0, 0.28, curve: Curves.easeOut),
+      reverseCurve: Curves.easeIn,
+    );
+    _controller.addStatusListener(_onStatus);
+    _shown = widget.child;
+    if (widget.child != null) {
+      _controller.value = 1;
+    }
+  }
+
+  void _onStatus(AnimationStatus status) {
+    if (status == AnimationStatus.dismissed && widget.child == null && mounted) {
+      setState(() => _shown = null);
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant _WarmupInsert oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.child != null) {
+      _shown = widget.child;
+      if (oldWidget.child == null || widget.child!.key != oldWidget.child?.key) {
+        _controller.forward(from: 0);
+      }
+    } else if (oldWidget.child != null) {
+      _controller.reverse();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.removeStatusListener(_onStatus);
+    _size.dispose();
+    _scale.dispose();
+    _fade.dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final Widget? shown = _shown;
+    if (shown == null) {
+      return const SizedBox(width: double.infinity);
+    }
+    return SizeTransition(
+      sizeFactor: _size,
+      axisAlignment: -1,
+      child: FadeTransition(
+        opacity: _fade,
+        child: ScaleTransition(
+          scale: _scale,
+          alignment: Alignment.topCenter,
+          child: shown,
+        ),
+      ),
+    );
+  }
+}
+
+/// Inflates past full size, settles back, then rests. One soft bubble pulse.
+class _BubbleCurve extends Curve {
+  const _BubbleCurve();
+
+  @override
+  double transformInternal(double t) {
+    if (t < 0.62) {
+      return lerpDouble(0.86, 1.06, Curves.easeOut.transform(t / 0.62))!;
+    }
+    if (t < 0.82) {
+      return lerpDouble(
+        1.06,
+        0.97,
+        Curves.easeInOut.transform((t - 0.62) / 0.2),
+      )!;
+    }
+    return lerpDouble(0.97, 1, Curves.easeOut.transform((t - 0.82) / 0.18))!;
   }
 }
 

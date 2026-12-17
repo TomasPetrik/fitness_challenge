@@ -703,7 +703,7 @@
   "skipRest": "Skip rest",
   "strengthCooldown": "Cooldown",
   "strengthWarmupTitle": "Warm up",
-  "strengthWarmupIntro": "Finish these warmup sets before your working sets.",
+  "strengthWarmupIntro": "Before your working sets, warm up with these loads.",
   "strengthWarmupRestHint": "Rest 1–2 minutes between warmup sets.",
   "strengthWarmupPlannedLoad": "Planned working load ({unit})",
   "strengthWarmupPlannedHint": "From your last session or training plan. Change it if today’s load is different.",

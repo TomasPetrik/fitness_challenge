@@ -241,6 +241,7 @@ class _LiftCard extends StatelessWidget {
           controller: weight,
           textAlign: TextAlign.end,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          onTap: () => selectEntireField(weight),
           textInputAction: TextInputAction.next,
           onTapOutside: (_) => dismissKeyboard(),
           style: _weightStyle(context),

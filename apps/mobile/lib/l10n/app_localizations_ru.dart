@@ -1219,7 +1219,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get strengthWarmupIntro =>
-      'Сделайте разминочные подходы перед рабочими.';
+      'Перед рабочими подходами разомнись с этими весами.';
 
   @override
   String get strengthWarmupRestHint =>

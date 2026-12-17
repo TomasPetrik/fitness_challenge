@@ -155,6 +155,10 @@ class _ExerciseRepsFormState extends State<ExerciseRepsForm> {
             TextField(
               controller: _fields[index].first,
               keyboardType: TextInputType.number,
+              onTap: () => selectEntireField(
+                _fields[index].first,
+                alive: () => mounted,
+              ),
               textInputAction: TextInputAction.done,
               onTapOutside: (_) => dismissKeyboard(),
               onSubmitted: (_) => dismissKeyboard(),

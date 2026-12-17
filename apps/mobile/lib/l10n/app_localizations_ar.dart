@@ -1212,7 +1212,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get strengthWarmupIntro =>
-      'أنهِ مجموعات الإحماء قبل المجموعات العاملة.';
+      'قبل المجموعات العاملة، قم بالإحماء بهذه الأوزان.';
 
   @override
   String get strengthWarmupRestHint =>

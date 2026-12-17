@@ -71,6 +71,41 @@ void main() {
     await tester.enterText(_field(0), '8');
     expect(_texts(tester, 0, 3), <String>['8', '4', '3', '2']);
   });
+
+  testWidgets('tapping a count selects the whole number', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(
+        labels: const <String>['Chin-ups'],
+        rounds: const <int>[2],
+        initialSetReps: const <List<int?>>[
+          <int?>[12, 8],
+        ],
+      ),
+    );
+
+    await tester.tap(_field(0));
+    await tester.pump();
+    expect(
+      tester.widget<TextField>(_field(0)).controller!.selection,
+      const TextSelection(baseOffset: 0, extentOffset: 2),
+    );
+
+    await tester.pumpWidget(
+      _host(
+        labels: const <String>['Chin-ups'],
+        rounds: const <int>[1],
+        initialReps: const <int?>[10],
+      ),
+    );
+    await tester.tap(_field(0));
+    await tester.pump();
+    expect(
+      tester.widget<TextField>(_field(0)).controller!.selection,
+      const TextSelection(baseOffset: 0, extentOffset: 2),
+    );
+  });
 }
 
 Finder _field(int index) => find.byType(TextField).at(index);

@@ -11,8 +11,9 @@ import 'package:fitness_challenge/features/history/domain/cardio_style.dart';
 import 'package:fitness_challenge/features/history/domain/effort_span.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/history/history_providers.dart';
-import 'package:fitness_challenge/features/timer/domain/advanced_timer.dart';
+import 'package:fitness_challenge/features/standards/domain/standard_exercise.dart';
 import 'package:fitness_challenge/features/timer/data/training_runtime.dart';
+import 'package:fitness_challenge/features/timer/domain/advanced_timer.dart';
 import 'package:fitness_challenge/features/timer/presentation/state/advanced_timer_controller.dart';
 import 'package:fitness_challenge/features/timer/presentation/widgets/wall_clock.dart';
 import 'package:fitness_challenge/features/training_session/data/cardio_plan_store.dart';
@@ -25,6 +26,7 @@ import 'package:fitness_challenge/features/training_session/domain/emom_plan.dar
 import 'package:fitness_challenge/features/training_session/domain/interval_plan.dart';
 import 'package:fitness_challenge/features/training_session/domain/short_training.dart';
 import 'package:fitness_challenge/features/training_session/domain/strength_plan.dart';
+import 'package:fitness_challenge/features/training_session/domain/strength_planned_load.dart';
 import 'package:fitness_challenge/features/training_session/presentation/state/training_session_controller.dart';
 import 'package:fitness_challenge/features/training_session/presentation/state/training_session_state.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/cardio_setup_dialog.dart';
@@ -33,9 +35,7 @@ import 'package:fitness_challenge/features/training_session/presentation/widgets
 import 'package:fitness_challenge/features/training_session/presentation/widgets/interval_setup_dialog.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/short_training_save_dialog.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/speed_fit_course_dialog.dart';
-import 'package:fitness_challenge/features/training_session/domain/strength_planned_load.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/strength_setup_dialog.dart';
-import 'package:fitness_challenge/features/training_session/presentation/widgets/strength_warmup_dialog.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/training_end_screen.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/training_work_dialog.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
@@ -77,12 +77,24 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
 
   final Set<int> _strengthWarmupDone = <int>{};
   final Map<int, double> _strengthPlannedKg = <int, double>{};
-  var _strengthWarmupPrompting = false;
+
+  /// Exercise number whose warmup card sits above the heart-rate chart.
+  int? _warmupExercise;
+
+  /// Lets the card finish easing out before the next lift's card opens.
+  Timer? _warmupHold;
+  int? _warmupAfterHold;
 
   @override
   void initState() {
     super.initState();
     _scheduleVisit();
+  }
+
+  @override
+  void dispose() {
+    _warmupHold?.cancel();
+    super.dispose();
   }
 
   @override
@@ -182,10 +194,15 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
               ),
         );
       }
-      if (widget.kind == TrainingKind.strength &&
-          previous != null &&
-          _openedStrengthExerciseWork(previous, next)) {
-        _gateStrengthWarmup(next.exercise);
+      if (widget.kind == TrainingKind.strength && previous != null) {
+        if (previous.strengthSetOpen && !next.strengthSetOpen) {
+          _closeWarmup();
+        }
+        if (_openedStrengthExerciseRest(previous, next)) {
+          _gateStrengthWarmup(next.exercise + 1);
+        } else if (_openedStrengthExerciseWork(previous, next)) {
+          _gateStrengthWarmup(next.exercise);
+        }
       }
     });
     ref.listen(trainingSessionProvider, (
@@ -197,8 +214,13 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
         _ownsFinish = true;
         _workLogDone = false;
       }
+      final bool keptShort =
+          previous is TrainingSessionFinished &&
+          previous.awaitingSaveChoice &&
+          next is TrainingSessionFinished &&
+          !next.awaitingSaveChoice;
       if (next is TrainingSessionFinished &&
-          previous is TrainingSessionRecording &&
+          (previous is TrainingSessionRecording || keptShort) &&
           _ownsFinish &&
           !next.awaitingSaveChoice &&
           !_workLogDone &&
@@ -298,6 +320,10 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
             onSkipRest: widget.kind == TrainingKind.strength
                 ? _skipStrengthRest
                 : null,
+            warmupMove: _warmupMove(),
+            warmupPlannedKg: _warmupPlannedKg(),
+            onWarmupPlannedKg: _rememberWarmupLoad,
+            onCloseWarmup: _closeWarmup,
             chartFrom: _openedAt,
           ),
         ),
@@ -604,6 +630,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     }
     _applyStrength(ref.read(advancedTimerProvider.notifier), plan);
     setState(() => _strengthPlan = plan);
+    _openStrengthWorkSetIfNeeded();
     await ref.read(strengthPlanStoreProvider).save(plan);
     unawaited(ref.read(trainingPlanSyncProvider).push());
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -611,10 +638,8 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
         return;
       }
       if (!_strengthWarmupDone.contains(1)) {
-        unawaited(_promptStrengthWarmup(1));
-        return;
+        _offerStrengthWarmup(1);
       }
-      _openStrengthWorkSetIfNeeded();
     });
   }
 
@@ -855,7 +880,10 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     _shortChoiceApplied = false;
     _strengthWarmupDone.clear();
     _strengthPlannedKg.clear();
-    _strengthWarmupPrompting = false;
+    _warmupExercise = null;
+    _warmupHold?.cancel();
+    _warmupHold = null;
+    _warmupAfterHold = null;
   }
 
   void _killSessionForNewVisit() {
@@ -1043,7 +1071,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
       return;
     }
     _workLogPrompting = true;
-    final bool saved = await showTrainingWorkDialog(
+    await showTrainingWorkDialog(
       context,
       kind: widget.kind,
       finished: session,
@@ -1051,13 +1079,13 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
       emomPlan: _emomPlan,
       ref: ref,
     );
-    if (saved) {
-      _workLogDone = true;
-    }
     _workLogPrompting = false;
-    if (mounted && saved) {
-      setState(() {});
+    if (!mounted) {
+      return;
     }
+    // Saving keeps the weights. Leaving the dialog, including the system
+    // back button, still opens the summary.
+    setState(() => _workLogDone = true);
   }
 
   void _startSprint() {
@@ -1139,11 +1167,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
   }
 
   void _doneStrengthSet() {
-    if (widget.kind == TrainingKind.strength &&
-        !_strengthWarmupAckedForCurrentSet()) {
-      unawaited(_promptStrengthWarmup(_strengthWarmupExercise()));
-      return;
-    }
+    _closeWarmup();
     if (ref.read(trainingSessionProvider) is! TrainingSessionRecording) {
       ref.read(trainingSessionProvider.notifier).start();
     }
@@ -1159,28 +1183,16 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     };
   }
 
-  bool _strengthWarmupAckedForCurrentSet() {
-    final exercise = _strengthWarmupExercise();
-    return _strengthWarmupDone.contains(exercise);
+  void _skipStrengthRest() {
+    _closeWarmup();
+    ref.read(advancedTimerProvider.notifier).skipStrengthRest();
   }
 
-  void _skipStrengthRest() {
-    final timer = ref.read(advancedTimerProvider);
-    if (timer.strengthBetweenExercises) {
-      final nextExercise = timer.exercise + 1;
-      if (!_strengthWarmupDone.contains(nextExercise)) {
-        unawaited(
-          _promptStrengthWarmup(
-            nextExercise,
-            onReady: () => ref
-                .read(advancedTimerProvider.notifier)
-                .skipStrengthRest(),
-          ),
-        );
-        return;
-      }
-    }
-    ref.read(advancedTimerProvider.notifier).skipStrengthRest();
+  bool _openedStrengthExerciseRest(AdvancedTimer before, AdvancedTimer after) {
+    return after.mode == AdvancedTimerMode.strength &&
+        after.segment == TimerSegment.rest &&
+        after.strengthBetweenExercises &&
+        !before.strengthBetweenExercises;
   }
 
   bool _openedStrengthExerciseWork(AdvancedTimer? before, AdvancedTimer after) {
@@ -1208,15 +1220,78 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
   }
 
   void _gateStrengthWarmup(int exercise) {
-    if (_strengthWarmupDone.contains(exercise) || _strengthWarmupPrompting) {
+    if (_strengthWarmupDone.contains(exercise) || _warmupExercise == exercise) {
       return;
     }
-    // Dialogs opened from [ref.listen] during build do not show reliably.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) {
         return;
       }
-      unawaited(_promptStrengthWarmup(exercise));
+      _offerStrengthWarmup(exercise);
+    });
+  }
+
+  StandardMove? _warmupMove() {
+    final int? exercise = _warmupExercise;
+    final StrengthPlan? plan = _strengthPlan;
+    if (exercise == null || plan == null) {
+      return null;
+    }
+    return plan.moveAt(exercise);
+  }
+
+  double? _warmupPlannedKg() {
+    final int? exercise = _warmupExercise;
+    final StrengthPlan? plan = _strengthPlan;
+    if (exercise == null || plan == null) {
+      return null;
+    }
+    return _defaultPlannedKg(exerciseIndexForNumber(plan, exercise));
+  }
+
+  void _offerStrengthWarmup(int exerciseNumber) {
+    if (!mounted || _strengthWarmupDone.contains(exerciseNumber)) {
+      return;
+    }
+    if (_warmupHold != null) {
+      _warmupAfterHold = exerciseNumber;
+      return;
+    }
+    if (_warmupExercise == exerciseNumber) {
+      return;
+    }
+    if (_strengthPlan?.moveAt(exerciseNumber) == null) {
+      return;
+    }
+    setState(() => _warmupExercise = exerciseNumber);
+  }
+
+  void _rememberWarmupLoad(double kg) {
+    final int? exercise = _warmupExercise;
+    final StrengthPlan? plan = _strengthPlan;
+    if (exercise == null || plan == null) {
+      return;
+    }
+    _strengthPlannedKg[exerciseIndexForNumber(plan, exercise)] = kg;
+  }
+
+  void _closeWarmup() {
+    final int? exercise = _warmupExercise;
+    if (exercise == null) {
+      return;
+    }
+    setState(() {
+      _strengthWarmupDone.add(exercise);
+      _warmupExercise = null;
+    });
+    _warmupHold?.cancel();
+    _warmupHold = Timer(const Duration(milliseconds: 500), () {
+      _warmupHold = null;
+      final int? next = _warmupAfterHold;
+      _warmupAfterHold = null;
+      if (next != null && mounted) {
+        _offerStrengthWarmup(next);
+      }
     });
   }
 
@@ -1236,43 +1311,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
         exerciseIndex];
   }
 
-  Future<void> _promptStrengthWarmup(
-    int exerciseNumber, {
-    VoidCallback? onReady,
-  }) async {
-    if (_strengthWarmupPrompting || !mounted) {
-      return;
-    }
-    final plan = _strengthPlan;
-    final move = plan?.moveAt(exerciseNumber);
-    if (plan == null || move == null) {
-      onReady?.call();
-      return;
-    }
-    _strengthWarmupPrompting = true;
-    final index = exerciseIndexForNumber(plan, exerciseNumber);
-    final initial = _defaultPlannedKg(index);
-    final confirmed = await showStrengthWarmupDialog(
-      context,
-      move: move,
-      initialPlannedKg: initial,
-    );
-    if (!mounted) {
-      return;
-    }
-    _strengthWarmupPrompting = false;
-    if (confirmed == null) {
-      return;
-    }
-    setState(() {
-      _strengthWarmupDone.add(exerciseNumber);
-      _strengthPlannedKg[index] = confirmed;
-    });
-    onReady?.call();
-    _openStrengthWorkSetIfNeeded();
-  }
-
-  /// Opens the lift timer after warmup. The first set is already in progress.
+  /// Opens the first lift as soon as the plan is set, with no start press.
   void _openStrengthWorkSetIfNeeded() {
     if (widget.kind != TrainingKind.strength) {
       return;
@@ -1281,10 +1320,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     if (timer.strengthSetOpen || timer.segment != TimerSegment.ready) {
       return;
     }
-    if (!_strengthWarmupAckedForCurrentSet()) {
-      return;
-    }
-    ref.read(advancedTimerProvider.notifier).start(countIn: false);
+    ref.read(advancedTimerProvider.notifier).start(immediate: true, countIn: false);
     if (ref.read(trainingSessionProvider) is! TrainingSessionRecording) {
       ref.read(trainingSessionProvider.notifier).start();
     }
@@ -1297,21 +1333,8 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
       timerNotifier.pause();
       return;
     }
-    if (widget.kind == TrainingKind.strength &&
-        !timer.running &&
-        !_strengthWarmupAckedForCurrentSet()) {
-      unawaited(
-        _promptStrengthWarmup(
-          _strengthWarmupExercise(),
-          onReady: () {
-            if (!mounted) {
-              return;
-            }
-            _startOrPause();
-          },
-        ),
-      );
-      return;
+    if (widget.kind == TrainingKind.strength) {
+      _offerStrengthWarmup(_strengthWarmupExercise());
     }
     final wanted = switch (widget.kind) {
       TrainingKind.emom => AdvancedTimerMode.emom,

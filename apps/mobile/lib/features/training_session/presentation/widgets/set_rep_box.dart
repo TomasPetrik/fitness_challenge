@@ -32,6 +32,28 @@ int? applyRepSeed({
   return next;
 }
 
+/// Marks the whole value after a tap, so the next digit replaces it.
+///
+/// The tap first drops the caret inside the number. The selection is set
+/// again on the next frame, after that caret placement.
+void selectEntireField(
+  TextEditingController controller, {
+  bool Function()? alive,
+}) {
+  void select() {
+    if (alive != null && !alive()) {
+      return;
+    }
+    controller.selection = TextSelection(
+      baseOffset: 0,
+      extentOffset: controller.text.length,
+    );
+  }
+
+  select();
+  WidgetsBinding.instance.addPostFrameCallback((_) => select());
+}
+
 /// One repetition box, with a fill bar and the set number under it.
 class SetRepBox extends StatefulWidget {
   const SetRepBox({
@@ -95,6 +117,10 @@ class _SetRepBoxState extends State<SetRepBox> {
           controller: widget.controller,
           textAlign: TextAlign.center,
           keyboardType: TextInputType.number,
+          onTap: () => selectEntireField(
+            widget.controller,
+            alive: () => mounted,
+          ),
           textInputAction: TextInputAction.done,
           onTapOutside: (_) => dismissKeyboard(),
           onSubmitted: (_) => dismissKeyboard(),

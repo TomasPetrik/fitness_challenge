@@ -1219,7 +1219,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get strengthWarmupIntro =>
-      'Pred ostrými sériami dokonči rozcvikovacie série.';
+      'Pred pracovnými sériami sa rozcvič s týmito váhami.';
 
   @override
   String get strengthWarmupRestHint =>

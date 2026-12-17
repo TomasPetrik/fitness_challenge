@@ -357,7 +357,7 @@
   "skipRest": "تخطي الراحة",
   "strengthCooldown": "تهدئة",
   "strengthWarmupTitle": "إحماء",
-  "strengthWarmupIntro": "أنهِ مجموعات الإحماء قبل المجموعات العاملة.",
+  "strengthWarmupIntro": "قبل المجموعات العاملة، قم بالإحماء بهذه الأوزان.",
   "strengthWarmupRestHint": "استرح دقيقة إلى دقيقتين بين مجموعات الإحماء.",
   "strengthWarmupPlannedLoad": "الحمل العامل المخطط ({unit})",
   "strengthWarmupPlannedHint": "من الجلسة السابقة أو الخطة. غيّره إن كان الحمل اليوم مختلفًا.",

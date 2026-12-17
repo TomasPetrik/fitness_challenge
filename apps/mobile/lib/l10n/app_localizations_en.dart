@@ -1223,7 +1223,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get strengthWarmupIntro =>
-      'Finish these warmup sets before your working sets.';
+      'Before your working sets, warm up with these loads.';
 
   @override
   String get strengthWarmupRestHint => 'Rest 1–2 minutes between warmup sets.';

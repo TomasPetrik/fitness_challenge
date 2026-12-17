@@ -33,6 +33,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 import '../heart_rate_monitor/fake_heart_rate_repository.dart';
 
@@ -114,6 +115,111 @@ void main() {
     await tester.pump();
 
     expect(find.text('STRENGTH'), findsWidgets);
+  });
+
+  testWidgets('saving a short EMOM opens the repetition log', (tester) async {
+    final GoRouter router = GoRouter(
+      initialLocation: '/',
+      routes: <RouteBase>[
+        GoRoute(
+          path: '/',
+          builder: (BuildContext context, GoRouterState state) {
+            return const TrainingSessionPage(kind: TrainingKind.emom);
+          },
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp.router(
+          locale: const Locale('sk'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          theme: AppTheme.dark,
+          routerConfig: router,
+        ),
+      ),
+    );
+    await tester.pump();
+
+    final DateTime started = DateTime.now().subtract(
+      const Duration(seconds: 40),
+    );
+    container.read(trainingSessionProvider.notifier).start(startedAt: started);
+    await container
+        .read(trainingSessionProvider.notifier)
+        .stop(
+          kind: TrainingKind.emom,
+          exerciseCount: 1,
+          emomCounts: const <int>[1],
+        );
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Uložiť tento tréning?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Uložiť'));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Opakovania'), findsOneWidget);
+    expect(find.text('Uložiť opakovania'), findsOneWidget);
+  });
+
+  testWidgets('system back on the work dialog opens the summary', (
+    tester,
+  ) async {
+    final GoRouter router = GoRouter(
+      initialLocation: '/',
+      routes: <RouteBase>[
+        GoRoute(
+          path: '/',
+          builder: (BuildContext context, GoRouterState state) {
+            return const TrainingSessionPage(kind: TrainingKind.emom);
+          },
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp.router(
+          locale: const Locale('sk'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          theme: AppTheme.dark,
+          routerConfig: router,
+        ),
+      ),
+    );
+    await tester.pump();
+
+    final DateTime started = DateTime.now().subtract(
+      const Duration(seconds: 40),
+    );
+    container.read(trainingSessionProvider.notifier).start(startedAt: started);
+    await container
+        .read(trainingSessionProvider.notifier)
+        .stop(
+          kind: TrainingKind.emom,
+          exerciseCount: 1,
+          emomCounts: const <int>[1],
+        );
+    await tester.pump();
+    await tester.pump();
+    await tester.tap(find.widgetWithText(FilledButton, 'Uložiť'));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Opakovania'), findsOneWidget);
+
+    expect(await tester.binding.handlePopRoute(), isTrue);
+    await tester.pump();
+
+    expect(find.text('Opakovania'), findsNothing);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.text('EMOM'), findsWidgets);
   });
 
   testWidgets('opening EMOM does not show the strength summary', (

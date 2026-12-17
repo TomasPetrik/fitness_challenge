@@ -1,48 +1,35 @@
 import 'package:fitness_challenge/app/theme/app_theme.dart';
-import 'package:fitness_challenge/app/theme/protocol_mark.dart';
 import 'package:fitness_challenge/app/units/measurement_system.dart';
 import 'package:fitness_challenge/app/units/measurement_system_controller.dart';
-import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/standards/domain/standard_exercise.dart';
-import 'package:fitness_challenge/features/standards/presentation/exercise_figure.dart';
-import 'package:fitness_challenge/features/standards/presentation/standards_text.dart';
 import 'package:fitness_challenge/features/training_session/domain/strength_warmup.dart';
+import 'package:fitness_challenge/features/training_session/presentation/widgets/set_rep_box.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Warmup prescription before the working sets on one strength lift.
-/// Returns the confirmed planned load in kilograms, or null when cancelled.
-Future<double?> showStrengthWarmupDialog(
-  BuildContext context, {
-  required StandardMove move,
-  required double? initialPlannedKg,
-}) {
-  return showDialog<double>(
-    context: context,
-    barrierDismissible: false,
-    builder: (BuildContext context) => _StrengthWarmupDialog(
-      move: move,
-      initialPlannedKg: initialPlannedKg,
-    ),
-  );
-}
-
-class _StrengthWarmupDialog extends ConsumerStatefulWidget {
-  const _StrengthWarmupDialog({
+/// Optional warmup card between the session buttons and the heart-rate chart.
+class StrengthWarmupCard extends ConsumerStatefulWidget {
+  const StrengthWarmupCard({
     required this.move,
     required this.initialPlannedKg,
+    required this.onPlannedKg,
+    required this.onClose,
+    super.key,
   });
 
   final StandardMove move;
   final double? initialPlannedKg;
 
+  /// Planned working load in kilograms, including 0 for an empty field.
+  final ValueChanged<double> onPlannedKg;
+  final VoidCallback onClose;
+
   @override
-  ConsumerState<_StrengthWarmupDialog> createState() =>
-      _StrengthWarmupDialogState();
+  ConsumerState<StrengthWarmupCard> createState() => _StrengthWarmupCardState();
 }
 
-class _StrengthWarmupDialogState extends ConsumerState<_StrengthWarmupDialog> {
+class _StrengthWarmupCardState extends ConsumerState<StrengthWarmupCard> {
   late final TextEditingController _planned;
 
   @override
@@ -81,113 +68,120 @@ class _StrengthWarmupDialogState extends ConsumerState<_StrengthWarmupDialog> {
     return parsed / BodyWeight.poundsPerKilogram;
   }
 
+  void _publish(MeasurementSystem system) {
+    final kg = _plannedKg(system);
+    if (kg == null) {
+      return;
+    }
+    widget.onPlannedKg(kg);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final palette = AppPalette.of(context);
-    final accent = protocolMarkColor(TrainingKind.strength, palette);
     final system = ref.watch(measurementSystemProvider);
     final unit = BodyWeight.unit(system);
     final plannedKg = _plannedKg(system) ?? 0;
     final sets = strengthWarmupSets(widget.move, plannedKg);
-    final height = MediaQuery.sizeOf(context).height;
 
-    return Dialog(
-      backgroundColor: palette.surfaceLow,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(12)),
-      ),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: 420, maxHeight: height * 0.86),
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+    final BorderSide fieldBorder = BorderSide(color: palette.outlineVariant);
+    return Material(
+      color: palette.surfaceLow,
+      elevation: 0,
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 4, 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Row(
               children: <Widget>[
-                Text(
-                  l10n.strengthWarmupTitle.toUpperCase(),
-                  style: _titleStyle(palette.onSurface),
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: <Widget>[
-                    ExerciseFigure(
-                      color: accent,
-                      moves: <StandardMove>[widget.move],
-                      width: 48,
-                      height: 52,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        standardMoveTitle(l10n, widget.move),
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Text(l10n.strengthWarmupIntro),
-                const SizedBox(height: 8),
-                Text(
-                  l10n.strengthWarmupRestHint,
-                  style: TextStyle(color: palette.onSurfaceVariant, fontSize: 13),
-                ),
-                const SizedBox(height: 16),
-                Text(l10n.strengthWarmupPlannedLoad(unit)),
-                const SizedBox(height: 4),
-                Text(
-                  l10n.strengthWarmupPlannedHint,
-                  style: TextStyle(color: palette.onSurfaceVariant, fontSize: 13),
-                ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: _planned,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
+                Expanded(
+                  child: Text(
+                    l10n.strengthWarmupTitle.toUpperCase(),
+                    style: _titleStyle(palette.onSurface),
                   ),
-                  decoration: InputDecoration(
-                    suffixText: unit,
-                    filled: true,
-                    fillColor: palette.surface,
-                  ),
-                  onChanged: (_) => setState(() {}),
                 ),
-                const SizedBox(height: 16),
-                for (var index = 0; index < sets.length; index++) ...<Widget>[
-                  if (index > 0) const SizedBox(height: 6),
-                  _WarmupRow(
-                    label: _setLabel(l10n, sets[index], system),
-                    accent: accent,
-                    palette: palette,
-                  ),
-                ],
-                const SizedBox(height: 16),
-                Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: () => Navigator.of(context).pop(),
-                        child: Text(l10n.cancel.toUpperCase()),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: FilledButton(
-                        onPressed: _plannedKg(system) == null
-                            ? null
-                            : () => Navigator.of(context).pop(plannedKg),
-                        child: Text(l10n.strengthWarmupStart.toUpperCase()),
-                      ),
-                    ),
-                  ],
+                IconButton(
+                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                  onPressed: widget.onClose,
+                  icon: Icon(Icons.close, color: palette.onSurface),
                 ),
               ],
             ),
-          ),
+            Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Text(
+                    l10n.strengthWarmupRestHint,
+                    style: TextStyle(
+                      fontFamily: AppFonts.body,
+                      fontSize: 13,
+                      height: 18 / 13,
+                      color: palette.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: _planned,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    onTap: () => selectEntireField(
+                      _planned,
+                      alive: () => mounted,
+                    ),
+                    style: TextStyle(
+                      fontFamily: AppFonts.body,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: palette.onSurface,
+                    ),
+                    decoration: InputDecoration(
+                      labelText: l10n.strengthWarmupPlannedLoad(unit),
+                      floatingLabelBehavior: FloatingLabelBehavior.always,
+                      suffixText: unit,
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 14,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: fieldBorder,
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: fieldBorder,
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: BorderSide(color: palette.amber),
+                      ),
+                    ),
+                    onChanged: (_) {
+                      _publish(system);
+                      setState(() {});
+                    },
+                  ),
+                  const SizedBox(height: 14),
+                  for (var index = 0; index < sets.length; index++) ...<Widget>[
+                    if (index > 0) const SizedBox(height: 4),
+                    _WarmupRow(
+                      number: index + 1,
+                      label: _setLabel(l10n, sets[index], system),
+                      palette: palette,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -213,32 +207,58 @@ class _StrengthWarmupDialogState extends ConsumerState<_StrengthWarmupDialog> {
 
 class _WarmupRow extends StatelessWidget {
   const _WarmupRow({
+    required this.number,
     required this.label,
-    required this.accent,
     required this.palette,
   });
 
+  final int number;
   final String label;
-  final Color accent;
   final AppPalette palette;
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: palette.surface,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: palette.outlineVariant),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        child: Row(
-          children: <Widget>[
-            Icon(Icons.fitness_center, size: 18, color: accent),
-            const SizedBox(width: 10),
-            Expanded(child: Text(label)),
-          ],
-        ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        children: <Widget>[
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: palette.amber,
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: SizedBox(
+              width: 22,
+              height: 22,
+              child: Center(
+                child: Text(
+                  '$number',
+                  style: TextStyle(
+                    fontFamily: AppFonts.display,
+                    fontSize: 12,
+                    height: 1,
+                    fontWeight: FontWeight.w700,
+                    color: palette.onAmber,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(
+                fontFamily: AppFonts.body,
+                fontSize: 16,
+                height: 22 / 16,
+                fontWeight: FontWeight.w600,
+                color: palette.onSurface,
+              ),
+            ),
+          ),
+          Icon(Icons.fitness_center, size: 16, color: palette.amber),
+        ],
       ),
     );
   }
@@ -248,8 +268,8 @@ TextStyle _titleStyle(Color color) {
   return TextStyle(
     fontFamily: AppFonts.display,
     fontSize: 22,
-    height: 26 / 22,
-    fontWeight: FontWeight.w600,
+    height: 28 / 22,
+    fontWeight: FontWeight.w700,
     letterSpacing: 0.4,
     fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
     color: color,

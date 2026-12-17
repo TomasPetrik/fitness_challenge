@@ -2247,7 +2247,7 @@ abstract class AppLocalizations {
   /// No description provided for @strengthWarmupIntro.
   ///
   /// In en, this message translates to:
-  /// **'Finish these warmup sets before your working sets.'**
+  /// **'Before your working sets, warm up with these loads.'**
   String get strengthWarmupIntro;
 
   /// No description provided for @strengthWarmupRestHint.

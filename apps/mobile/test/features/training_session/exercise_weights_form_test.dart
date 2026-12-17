@@ -51,6 +51,24 @@ void main() {
     await tester.enterText(_field(1), '8');
     expect(_texts(tester, 1, 4), <String>['8', '4', '3', '2']);
   });
+
+  testWidgets('tapping a weight selects the whole number', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(
+        labels: const <String>['Pull-ups'],
+        initialWeights: const <String>['80'],
+      ),
+    );
+
+    await tester.tap(_field(0));
+    await tester.pump();
+    expect(
+      tester.widget<TextField>(_field(0)).controller!.selection,
+      const TextSelection(baseOffset: 0, extentOffset: 2),
+    );
+  });
 }
 
 Finder _field(int index) => find.byType(TextField).at(index);
@@ -64,6 +82,7 @@ List<String> _texts(WidgetTester tester, int from, int to) {
 
 Widget _host({
   required List<String> labels,
+  List<String> initialWeights = const <String>[],
   List<List<int?>> initialSetReps = const <List<int?>>[],
 }) {
   return ProviderScope(
@@ -77,6 +96,7 @@ Widget _host({
         body: ExerciseWeightsForm(
           labels: labels,
           sets: 4,
+          initialWeights: initialWeights,
           initialSetReps: initialSetReps,
           onSave: (List<String> weights, List<List<int?>> setReps) async {},
         ),
