@@ -441,6 +441,7 @@ class _VolumeCurvesState extends State<_VolumeCurves> {
                                 widget.bars[selected],
                                 selected,
                                 TextStyle(
+                                  fontFamily: AppFonts.body,
                                   color: palette.onSurface,
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,

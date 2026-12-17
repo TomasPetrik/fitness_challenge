@@ -205,7 +205,11 @@ class _HeartRateChartPainter extends CustomPainter {
     final painter = TextPainter(
       text: TextSpan(
         text: '$number',
-        style: const TextStyle(color: Color(0xFF111111), fontSize: 14),
+        style: const TextStyle(
+          fontFamily: AppFonts.body,
+          color: Color(0xFF111111),
+          fontSize: 14,
+        ),
       ),
       textDirection: ui.TextDirection.ltr,
     )..layout();

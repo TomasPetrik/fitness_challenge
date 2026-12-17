@@ -27,6 +27,9 @@ migrate_working_dir/
 # is commented out by default.
 #.vscode/
 
+# Generated screen exports (scripts/export_golden.sh)
+golden_exports/
+
 # Flutter/Dart/Pub related
 **/doc/api/
 **/ios/Flutter/.last_build_id

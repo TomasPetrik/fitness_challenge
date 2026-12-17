@@ -583,7 +583,11 @@ class _PulseLevelPainter extends CustomPainter {
     return TextPainter(
       text: TextSpan(
         text: value,
-        style: TextStyle(color: palette.onSurface, fontSize: 11),
+        style: TextStyle(
+          fontFamily: AppFonts.body,
+          color: palette.onSurface,
+          fontSize: 11,
+        ),
       ),
       textDirection: ui.TextDirection.ltr,
     )..layout();

@@ -90,7 +90,7 @@ class AccountController extends AsyncNotifier<AccountSession?> {
   DateTime? _lastRemoteRefresh;
 
   @override
-  Future<AccountSession?> build() async {
+  FutureOr<AccountSession?> build() async {
     final SessionSignals signals = ref.read(sessionSignalsProvider);
     signals.onEnded = () {
       unawaited(ref.read(accountSessionStoreProvider).clear());

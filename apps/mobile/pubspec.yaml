@@ -101,6 +101,7 @@ flutter:
     - assets/cues/ar/
     - assets/speed_fit/
     - assets/welcome/intro.mp4
+    - assets/welcome/intro_still.jpg
     - assets/exercises/
     - assets/paywall/athlete.jpg
 

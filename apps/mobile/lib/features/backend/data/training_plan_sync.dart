@@ -164,11 +164,27 @@ final class TrainingPlanSync {
   }
 
   Future<TrainingPlans> _read() async {
+    if (!_ref.mounted) {
+      return const TrainingPlans();
+    }
+    final emom = await _ref.read(emomPlanStoreProvider).load();
+    if (!_ref.mounted) {
+      return const TrainingPlans();
+    }
+    final strength = await _ref.read(strengthPlanStoreProvider).load();
+    if (!_ref.mounted) {
+      return const TrainingPlans();
+    }
+    final cardio = await _ref.read(cardioPlanStoreProvider).load();
+    if (!_ref.mounted) {
+      return const TrainingPlans();
+    }
+    final intervals = await _ref.read(intervalPlanStoreProvider).loadAll();
     return TrainingPlans(
-      emom: await _ref.read(emomPlanStoreProvider).load(),
-      strength: await _ref.read(strengthPlanStoreProvider).load(),
-      cardio: await _ref.read(cardioPlanStoreProvider).load(),
-      intervals: await _ref.read(intervalPlanStoreProvider).loadAll(),
+      emom: emom,
+      strength: strength,
+      cardio: cardio,
+      intervals: intervals,
     );
   }
 

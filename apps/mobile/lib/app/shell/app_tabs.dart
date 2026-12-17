@@ -15,9 +15,20 @@ import 'package:go_router/go_router.dart';
 
 /// Training, progress, standards, history, and settings.
 class AppTabs extends ConsumerWidget {
-  const AppTabs({required this.navigationShell, super.key});
+  const AppTabs({required StatefulNavigationShell navigationShell, super.key})
+    : _navigationShell = navigationShell,
+      _frameIndex = null,
+      _frameChild = null;
 
-  final StatefulNavigationShell navigationShell;
+  /// The same tab chrome around one page, without a navigation shell.
+  const AppTabs.frame({required int index, required Widget child, super.key})
+    : _navigationShell = null,
+      _frameIndex = index,
+      _frameChild = child;
+
+  final StatefulNavigationShell? _navigationShell;
+  final int? _frameIndex;
+  final Widget? _frameChild;
 
   static const int progressionIndex = 1;
   static const int exercisesIndex = 2;
@@ -29,8 +40,9 @@ class AppTabs extends ConsumerWidget {
     final bool historyOpen = policy.allows(PremiumFeature.history);
     final bool progressionOpen = policy.allows(PremiumFeature.progress);
     final bool programTab = ref.watch(ownedProgramTabIdProvider) != null;
+    final int currentIndex = _navigationShell?.currentIndex ?? _frameIndex!;
     final bool onProgramTab =
-        programTab && navigationShell.currentIndex == exercisesIndex;
+        programTab && currentIndex == exercisesIndex;
     final l10n = context.l10n;
     final destinations = <_TabDestination>[
       _TabDestination(
@@ -75,7 +87,7 @@ class AppTabs extends ConsumerWidget {
                 Expanded(
                   child: _TacticalTab(
                     destination: destinations[i],
-                    selected: navigationShell.currentIndex == i,
+                    selected: currentIndex == i,
                     onTap: () {
                       if ((i == historyIndex && !historyOpen) ||
                           (i == progressionIndex && !progressionOpen)) {
@@ -92,9 +104,13 @@ class AppTabs extends ConsumerWidget {
                             .read(programTabBottomBarVisibleProvider.notifier)
                             .show();
                       }
-                      navigationShell.goBranch(
+                      final StatefulNavigationShell? shell = _navigationShell;
+                      if (shell == null) {
+                        return;
+                      }
+                      shell.goBranch(
                         i,
-                        initialLocation: i == navigationShell.currentIndex,
+                        initialLocation: i == shell.currentIndex,
                       );
                     },
                   ),
@@ -110,7 +126,7 @@ class AppTabs extends ConsumerWidget {
       body: Stack(
         fit: StackFit.expand,
         children: <Widget>[
-          navigationShell,
+          _navigationShell ?? _frameChild!,
           Positioned(
             left: 0,
             right: 0,

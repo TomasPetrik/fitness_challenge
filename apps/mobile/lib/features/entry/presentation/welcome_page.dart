@@ -100,18 +100,23 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
         body: Stack(
           fit: StackFit.expand,
           children: <Widget>[
-            if (video != null && video.value.isInitialized)
-              ColorFiltered(
-                colorFilter: _welcomeGrade,
-                child: FittedBox(
-                  fit: BoxFit.cover,
-                  child: SizedBox(
-                    width: video.value.size.width,
-                    height: video.value.size.height,
-                    child: VideoPlayer(video),
-                  ),
-                ),
-              ),
+            ColorFiltered(
+              colorFilter: _welcomeGrade,
+              child: video != null && video.value.isInitialized
+                  ? FittedBox(
+                      fit: BoxFit.cover,
+                      child: SizedBox(
+                        width: video.value.size.width,
+                        height: video.value.size.height,
+                        child: VideoPlayer(video),
+                      ),
+                    )
+                  : Image.asset(
+                      'assets/welcome/intro_still.jpg',
+                      fit: BoxFit.cover,
+                      alignment: Alignment.center,
+                    ),
+            ),
             const DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
