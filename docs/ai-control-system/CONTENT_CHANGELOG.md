@@ -18,6 +18,24 @@ Formát záznamu:
 
 ## Záznamy
 
+## 2026-12-18 17:05 — kapitoly 2.4, 5, 7.2.1, 7.3, 8.3, 8.7, 8.9.2, 9.6 — edit
+
+- **Miesto:** 2.4, 5.1.2, 5.1.4, 5.1.6, 5.2.4, 5.3.6, 5.4.3, 5.4.4, 5.5, 5.6.3, 7.2.1, 7.3, 8.3, 8.7, 8.9.2, 9.6 a skript tabuliek
+- **Typ:** edit
+- **Popis:** Štartovacia sila je 80 % odhadovaného 1RM, pri zhyboch a dipoch z celkovej hmotnosti, so zaokrúhlením na kotúč. Tempo po EMOM je 70–80 % a okná od 2:00. Frekvencia simulácie je v 8.3 (2.4 a 9.6 na ňu odkazujú). SpeedFIT ide 6/5/4 až 10/8/5. Odkaz na neexistujúcu kapitolu 10 je preč. Drep v EMOM je s príťahom k hrudníku. V 5.1.3 už odkaz smeroval na 5.1.6.
+- **Príkaz:** zjednotiť rozpory 70/80 %, tempo, frekvenciu testu, počty SpeedFIT, odkaz na kapitolu 10 a názov drepu s príťahom
+- **Moduly:** STRUCTURE PASS, CONTEXT PASS, SOURCE PASS (80 % 1RM už stojí na zdroji v 7.2.1; tempo je dávkovanie programu, nie nové fyziologické tvrdenie), CHANGE PASS
+- **ai-change:** áno, len na prepísanom texte. Predchádzajúca zeleň je zložená.
+
+## 2026-12-18 13:45 — kapitoly 5, 6, 8, 9 a prílohy A, C, D, E — add
+
+- **Miesto:** 5.1.1, 5.1.3, úvod 5.2, 5.2.1, 5.2.2, úvod 5.3, 5.3.1–5.3.5, 6.1, 6.2.1, 6.3, 6.4, 6.4.1, 6.4.2, 6.5 (odkaz), 6.6, 6.7, 8.1, 8.1.1, 8.6.2, 8.8, 8.9.2.1, 8.9.4, 8.9.5–8.9.5.2, 9.1–9.3, 9.7.1, 9.10, 9.11–9.11.5, A.1–A.5, C.1, D.1–D.7, E.1
+- **Typ:** add
+- **Popis:** Namiesto placeholderov je metodický text pilierov, rozcvičky, fáz a odľahčenia, súťažného tempa, regenerácie, vyhodnotenia, protokolov, katalógu cvikov, výživy bez dávok a slovníka. Krok váhy v 5.1.3 odkazuje na 5.1.6. Normy podľa veku a dávky doplnkov ostali prázdne. V 6.5 je odkaz na prílohu C.
+- **Príkaz:** doplniť chýbajúci obsah do kapitol 5, 6, 8, 9 a príloh
+- **Moduly:** STRUCTURE PASS, CONTEXT WARNING (odkaz 5.1.1 → 5.1.6; 8.9.3 ešte nemá presný taper), SOURCE WARNING (nervová adaptácia, 7 hodín spánku, stupeň dôkazov doplnkov nie sú v SOURCE_INDEX), CHANGE PASS
+- **ai-change:** áno, len na novom texte. Predchádzajúca zelená veta v 2.4 je bez triedy.
+
 ## 2026-12-18 13:20 — štruktúra 4.3 — relocate
 
 - **Miesto:** poradie kapitol 5–7 v `structure.md` a `plan-profesional-2.html`
