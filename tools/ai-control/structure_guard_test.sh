@@ -9,10 +9,10 @@ SECTION_IDS=(
   uvod-filozofia
   system-preverovania-vykonnosti-sportovca
   referencne-cviky
-  vstupna-diagnostika
   zaklady-pripravy
   styri-piliere
-  regeneracia-unava
+  podporna-priprava
+  vstupna-diagnostika
   personalizovany-plan
   progres-vyhodnotenie
   priloha-testy
@@ -24,7 +24,7 @@ SECTION_IDS=(
 )
 
 METADATA_IDS=(
-  podporna-priprava
+  regeneracia-unava
   sportova-vyziva
 )
 
@@ -47,7 +47,7 @@ if [[ "$i" -ne "${#SECTION_IDS[@]}" ]]; then
   exit 1
 fi
 
-grep -q 'id="podporna-priprava"' "$PLAN" || { echo "FAIL: HTML missing anchor podporna-priprava"; exit 1; }
+grep -q 'id="regeneracia-unava"' "$PLAN" || { echo "FAIL: HTML missing anchor regeneracia-unava"; exit 1; }
 grep -q 'id="sportova-vyziva"' "$PLAN" || { echo "FAIL: HTML missing anchor sportova-vyziva"; exit 1; }
 
 echo "PASS: structure_guard"

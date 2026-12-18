@@ -1,6 +1,6 @@
 # Register odborných zdrojov
 
-SOURCE CONTROL používa tento súbor ako prvý krok. Ak záznam chýba, tvrdenie označ ako **NEOVERENÉ** alebo over externým dôveryhodným zdrojom a potom sem dopíš záznam (s reálnym odkazom).
+SOURCE CONTROL používa tento súbor ako prvý krok. Ak záznam chýba, stav je **NEEDS SOURCE**. Overenie ide externým dôveryhodným zdrojom a až potom sa sem dopíše záznam s reálnym odkazom.
 
 ## Formát položky
 
@@ -10,7 +10,10 @@ SOURCE CONTROL používa tento súbor ako prvý krok. Ak záznam chýba, tvrdeni
 - **Tvrdenie v programe:** čo sme napísali
 - **Zdroj:** autor, rok, názov — URL alebo DOI (len skutočné)
 - **Poznámka:** rozsah platnosti, obmedzenia
+- **Stav:** VERIFIED | PARTIALLY VERIFIED | INDIRECT EVIDENCE | UNVERIFIED | PRACTICAL METHODOLOGY | NEEDS SOURCE
 ```
+
+Stav `VERIFIED` patrí len tvrdeniu, ktorého znenie je v citovanom mieste priamo. Poznámka „text sa podľa zdroja neprepisoval“ alebo „plné znenie sa nečítalo“ stav `VERIFIED` vylučuje.
 
 ## Zakázané
 
@@ -36,12 +39,14 @@ Vymýšľané štúdie, autori, DOI, percentá „zo štúdie“ bez odkazu.
 - **Zdroj:** SITA, tri svetové rekordy z MS — https://sita.sk/slovaci-sa-z-ms-v-santa-susanne-vracaju-s-21-medailami-a-tromi-svetovymi-rekordmi/
 - **Zdroj:** Instagram (imginn), záznam z MS — https://imginn.com/p/DfLaoyMDOj8/
 - **Poznámka:** odkazy od autora programu. Tituly podľa oficiálnych výsledkov IFBB; rekordy podľa SAFKST, SITA a sociálneho záznamu. Pri rozporoch platí oficiálna výsledková listina IFBB.
+- **Stav:** PARTIALLY VERIFIED
 
 ### Porovnávacia tabuľka dôrazu v 1.5
 
 - **Tvrdenie v programe:** tabuľka v 1.5 priraďuje disciplínam stupeň dôrazu na silu, silovú vytrvalosť, rýchlosť a dynamiku a kondičnú vytrvalosť.
 - **Zdroj:** HYROX Singles Rulebook 2025/26, CrossFit 10 Physical Skills, IPF Technical Rules 2026, IWF The Two Lifts, IFBB Fitness Challenge Rules 2026. Adresy sú tie isté ako pri texte 1.5.
 - **Poznámka:** pravidlá opisujú disciplíny, cviky, limity a hodnotenie. Stupne vysoký, stredný a nižší sú moje odborné porovnanie, nie oficiálna klasifikácia týchto organizácií a nie laboratórne meranie.
+- **Stav:** PRACTICAL METHODOLOGY
 
 ### Význam zdatnosti v športoch a rozdiel Gold a SpeedFIT
 
@@ -61,12 +66,14 @@ Vymýšľané štúdie, autori, DOI, percentá „zo štúdie“ bez odkazu.
 
 - **Tvrdenie v programe:** 1.5, vzpieranie je trh a nadhod.
 - **Zdroj:** IWF, The Two Lifts — https://iwf.sport/weightlifting_/the-two-lifts/
+- **Stav:** PARTIALLY VERIFIED
 
 ### Komplexný rozvoj svalových skupín
 
 - **Tvrdenie v programe:** 1.4, schopnosti sa rozvíjajú spoločne a tréning zahŕňa hornú aj dolnú časť tela, stred tela, úchop a stabilizáciu.
 - **Zdroj:** U.S. Department of Health and Human Services, Physical Activity Guidelines for Americans, 2. vydanie (2018), strana 30 — https://www.cdc.gov/physical-activity/media/pdfs/Physical_Activity_Guidelines_2nd_edition.pdf#page=30
 - **Poznámka:** strana 30 je podľa zadania. Text odsekov sa podľa PDF neprepisoval.
+- **Stav:** UNVERIFIED
 
 ### Štyri piliere programu PROFESIONÁL
 
@@ -79,36 +86,42 @@ Vymýšľané štúdie, autori, DOI, percentá „zo štúdie“ bez odkazu.
 
 - **Zdroj:** ACSM, The Components of Physical Fitness (2026) — https://pubmed.ncbi.nlm.nih.gov/42350265/
 - **Poznámka:** v popupe ako aktualizovaný model zložiek. Záznam PubMed je podľa zadania. Plné znenie článku sa pri zápise nečítalo.
+- **Stav:** PRACTICAL METHODOLOGY
 
 ### Zložky telesnej zdatnosti
 
 - **Tvrdenie v programe:** 1.2, komplexná fyzická zdatnosť ako spojenie sily, silovej vytrvalosti, rýchlosti, výbušnosti a kondície.
 - **Zdroj:** ACSM, Guidelines for Exercise Testing and Prescription, výňatok 12. vydania — https://www.acsm.org/wp-content/uploads/2025/03/GETP12_excerpt.pdf#page=4
 - **Poznámka:** v popupe je uvedené ako odborné vymedzenie zložiek telesnej zdatnosti. Strana 4 je podľa zadania. Text odseku sa tomuto zdroju neprepisoval.
+- **Stav:** UNVERIFIED
 
 ### Definícia telesnej zdatnosti
 
 - **Tvrdenie v programe:** 1.2, tá istá veta o komplexnej fyzickej zdatnosti.
 - **Zdroj:** U.S. Department of Health and Human Services, Physical Activity Guidelines for Americans, 2. vydanie — https://www.cdc.gov/physical-activity/media/pdfs/Physical_Activity_Guidelines_2nd_edition.pdf#page=107
 - **Poznámka:** v popupe je uvedené ako definícia telesnej zdatnosti a jej zložiek. Strana 107 je podľa zadania.
+- **Stav:** UNVERIFIED
 
 ### Charakteristika Fitness Challenge
 
 - **Tvrdenie v programe:** 1.2, disciplína preveruje pripravenosť šiestimi cvikmi.
 - **Zdroj:** IFBB, About Fitness Challenge — https://ifbbfitnesschallenge.com/about-fitness-challenge
 - **Poznámka:** charakteristika disciplíny. Technické pravidlá stanovišť ostávajú pri https://ifbb.com/rules-ifbb-fitness-challenge
+- **Stav:** PARTIALLY VERIFIED
 
 ### Disciplína Gold, Fitness Challenge
 
 - **Tvrdenie v programe:** šesť stanovišť, 2 minúty maximálnych opakovaní a 2 minúty na výmenu; technika a váhy cvikov Gold.
 - **Zdroj:** IFBB, Rules IFBB Fitness Challenge, máj 2024, platné od 30. júna 2024 — https://ifbb.com/rules-ifbb-fitness-challenge
-- **Poznámka:** pri cviku špičky na hrazdu zdroj súčasne opisuje vis a vetu, že chodidlá ostávajú na zemi. Plán túto vetu cituje a nerozhoduje spor. Poradie cvikov v tréningovom pláne nie je súťažné poradie stanovišť. V texte plánu sú dve počítania dĺžky šiestich stanovišť: 24 minút (šesťkrát práca aj výmena po 2 minútach) a 22 minút pri tréningovom 2:00 / 2:00 (bez oddychu po poslednom cviku, spolu s 11 minútami pri 1:00 / 1:00). Plán ich nezlučuje. Model 22 minút nie je touto evidenciou overený ako oficiálny čas IFBB. Ostáva označený ako nezlúčený s vetou o 24 minútach.
+- **Poznámka:** pri cviku špičky na hrazdu zdroj súčasne opisuje vis a vetu, že chodidlá ostávajú na zemi. Plán učí vis a dotyk hrazdy. Vetu o chodidlách na zemi neučí. Rozhodnutie 18. 12. 2026, MD-07. Poradie cvikov v tréningovom pláne nie je súťažné poradie stanovišť. Schválený súťažný model programu je 22 minút: 6 × 2 minúty práce a 5 × 2 minúty oddychu medzi cvikmi. Po poslednom cviku sa ďalší oddych nezapočítava. Rovnaký model je v pláne, v `docs/02-discipliny.md` a v účele kapitoly 2. Tréningový postup 1:00 / 1:00 pri šiestich cvikoch trvá približne 11 minút. Model, ktorý by započítal aj oddych po poslednom cviku, sa v programe nepoužíva. Rozhodnutie 18. 12. 2026.
+- **Stav:** PRACTICAL METHODOLOGY
 
 ### Tréningový systém prípravy
 
 - **Tvrdenie v programe:** cyklus, sila 70–80 %, simulácia 1:00–2:00, krok 5 s / 15 s, intervalové rebríčky.
 - **Zdroj:** produktová metodika v `docs/03-treningovy-system.md` (nie externá štúdia).
 - **Poznámka:** týždenné mriežky 2/4/6 mesiacov sú v `docs/07-priklady-planov.md` a do plánu v2 sa z tohto kroku neprepisujú. EMOM počty a zoznam rozcvičky podklad zámerne nedáva.
+- **Stav:** PRACTICAL METHODOLOGY
 
 ### Vstupné testovanie – odhad 1RM z 3–5RM a 80 % záťaž (4.2.A)
 
@@ -118,3 +131,4 @@ Vymýšľané štúdie, autori, DOI, percentá „zo štúdie“ bez odkazu.
 - **Zdroj:** LeSuer D. A. et al., The Accuracy of Prediction Equations for Estimating 1-RM Performance in the Bench Press, Squat, and Deadlift, J Strength Cond Res (1997) — https://paulogentil.com/pdf/The%20Accuracy%20of%20Prediction%20Equations%20for%20Estimating%201-RM%20Performance%20in%20the%20Bench%20Press%2C%20Squat%2C%20and%20Deadlift.pdf
 - **Zdroj:** ACSM, Resistance Training Prescription for Muscle Function, Hypertrophy, and Physical Performance in Healthy Adults (2026) — https://pubmed.ncbi.nlm.nih.gov/41843416/
 - **Poznámka:** percentá 3–5RM sú orientačný odhad podľa NSCA chartu, nie namerané 1RM. Kravitz a LeSuer sa týkajú predikcie pri drepe a mŕtvom ťahu (LeSuer aj bench press); zhyby a dipy v nich nie sú. Pri zhyboch a dipoch sa do výpočtu berie telesná hmotnosť plus prídavok a v pláne ostáva len prídavné závažie — to je postup programu nad rámec týchto štúdií. 80 % odhadovaného 1RM nadväzuje na ACSM pri rozvoji sily. Delenie maximálneho počtu opakovaní tromi alebo štyrmi pre EMOM je metodické pravidlo programu PROFESIONÁL, nie citácia týchto zdrojov.
+- **Stav:** PARTIALLY VERIFIED

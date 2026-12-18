@@ -12,8 +12,7 @@
 
 | Súbor | Vzťah |
 | --- | --- |
-| `apps/marketing/plan-profesional-2.html` | Text plánu v2 v 9 hlavných kapitolách a prílohách A–F |
-| `apps/marketing/plan-profesional.html` | Nepoužívať ako zdroj textu pre v2 |
+| `apps/marketing/plan-profesional-2.html` | Jediný text plánu v 9 hlavných kapitolách a prílohách A–F |
 | `docs/03-treningovy-system.md` | Metodika Fitness Challenge v aplikácii, nie kapitoly plánu |
 
 ## Ochrana

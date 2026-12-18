@@ -15,10 +15,10 @@ Pri každom príkaze na: nový obsah, rozšírenie kapitoly, nový tematický ce
 2. Hlavná téma.
 3. Vedľajšie témy.
 4. Nájdi podkapitolu v `structure.md` podľa významu: účel, hranice a pravidlá zaraďovania. Nestačí zhoda slova v názve.
-5. Navrhni **hlavnú kapitolu** (`section id`).
-6. Navrhni **podkapitolu** (`h3` s `id`) alebo **podpodkapitolu** (`####` v `structure.md`, v HTML `h3` s číslom `X.Y.Z`, vnorená pod `X.Y` v obsahu). Príklad: 3.2 Technika cvikov a 3.2.1–3.2.6.
-7. Skontroluj súvisiace kapitoly (odkazy v architektúre).
-8. Vyhľadaj duplicitu v `plan-profesional-2.html`. Súbor `plan-profesional.html` sa na mapovanie ani ako zdroj textu nepoužíva.
+7. Navrhni **hlavnú kapitolu** (`section id`).
+5. Navrhni **podkapitolu** (`h3` s `id`) alebo **podpodkapitolu** (`####` v `structure.md`, v HTML `h3` s číslom `X.Y.Z`, vnorená pod `X.Y` v obsahu). Príklad: 3.2 Technika cvikov a 3.2.1–3.2.6.
+6. Skontroluj súvisiace kapitoly (odkazy v architektúre).
+8. Vyhľadaj duplicitu v `plan-profesional-2.html`.
 9. Rozhodni: **nový** | **rozšírenie** | **úprava** | **presun**.
 10. Priprav návrh umiestnenia pre Planning a ďalšie kontroly.
 
@@ -50,7 +50,7 @@ Ak mapping odhalí obsah na nesprávnom mieste:
 2. Cieľ podľa architektúry.
 3. Duplicita po presune?
 4. Nadväznosť ostatného textu?
-5. Významný presun alebo viac cieľov → konzultácia (Planning).
+7. Významný presun alebo viac cieľov → konzultácia (Planning).
 
 Po **potvrdení**:
 

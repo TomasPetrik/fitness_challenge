@@ -17,13 +17,26 @@ final lastEmomPlanProvider = FutureProvider<EmomPlan?>((Ref ref) {
 
 /// Remembers the last EMOM standard, order, counts, and break.
 final class EmomPlanStore {
-  EmomPlanStore(this._directory);
+  EmomPlanStore(Future<Directory> Function() directory)
+    : _directory = directory,
+      _memoryOnly = false;
 
-  final Future<Directory> Function() _directory;
+  /// Keeps [plan] in memory so a test can open a session without the disk.
+  EmomPlanStore.memory(EmomPlan plan)
+    : _directory = null,
+      _memoryOnly = true,
+      _held = plan;
+
+  final Future<Directory> Function()? _directory;
+  final bool _memoryOnly;
+  EmomPlan? _held;
 
   static const _fileName = 'emom_plan.json';
 
   Future<EmomPlan?> load() async {
+    if (_memoryOnly) {
+      return _held;
+    }
     final file = await _file();
     if (!file.existsSync()) {
       return null;
@@ -38,6 +51,10 @@ final class EmomPlanStore {
   }
 
   Future<void> save(EmomPlan plan) async {
+    if (_memoryOnly) {
+      _held = plan;
+      return;
+    }
     try {
       final file = await _file();
       final temporary = File('${file.path}.tmp');
@@ -49,7 +66,7 @@ final class EmomPlanStore {
   }
 
   Future<File> _file() async {
-    final directory = await _directory();
+    final directory = await _directory!();
     return File('${directory.path}/$_fileName');
   }
 }

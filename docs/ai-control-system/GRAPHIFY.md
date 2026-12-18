@@ -8,8 +8,8 @@ V zadaní sa používa názov **Graphiti**. V tomto repozitári je implementovan
 2. `CONTENT_ARCHITECTURE.md` — postup zaraďovania, nie druhá štruktúra.
 3. Projektové pravidlá a tento Control System — workflow.
 4. **Graphify** — vzťahy v kóde (segmentácia HTML, `BuildPlanView`, Flutter reader).
-5. Aktuálny text v HTML / JSON — obsah.
-6. SOURCE CONTROL — overenie tvrdení.
+7. Aktuálny text v HTML / JSON — obsah.
+5. SOURCE CONTROL — overenie tvrdení.
 
 Starší kontext v grafe **nesmie** prepisovať aktuálny obsah dokumentu. Pri rozpore upozorni a uprednostni dokument.
 

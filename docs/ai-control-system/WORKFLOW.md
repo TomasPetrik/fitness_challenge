@@ -23,7 +23,7 @@ Deaktivované moduly: STYLE, QUALITY, APPROVAL — nevykonávať.
 Keď obsah vzniká z **adaptívnej tvorby plánu** ([TRAINING_PLAN_BUILDER.md](../training-program/TRAINING_PLAN_BUILDER.md)):
 
 - Fázy **A–D** (analýza, otázky, odpovede, readiness) prebiehajú **pred** krokom 7; stav v `builder-sessions/*.json`.
-- Pri kroku 2 mapuj podľa **9 hlavných kapitol a príloh A–F** v [`structure.md`](../training-program/structure.md), verzia 4.0. Podporná príprava je v kapitole 8; výživa je príloha D. Súbor `plan-profesional-2.structure.md` je len odvodený HTML index.
+- Pri kroku 2 mapuj podľa **9 hlavných kapitol a príloh A–F** v [`structure.md`](../training-program/structure.md), verzia 4.3. Kapitola 5 sú piliere, kapitola 6 je štruktúra tréningovej jednotky, kapitola 7 je vstupné testovanie. Kapitola 9 spája regeneráciu a progres. Výživa je príloha D. Súbor `plan-profesional-2.structure.md` je len odvodený HTML index.
 - Engine **E** spúšťa tento workflow pre každú časť, ktorú zapisuje. **FAIL** zastaví len danú časť, nie celú reláciu, pokiaľ nie je ohrozená bezpečnosť alebo konzistentnosť závislých častí. V takom prípade zastav aj tie časti a povedz prečo. Ostatné časti môžu pokračovať.
 
 ---
@@ -50,8 +50,8 @@ Načíta `docs/training-program/structure.md`: 9 hlavných kapitol a prílohy A�
 | --- | --- | --- | --- |
 | Kapitola | `h2` v `<section id="…">` | 1–9 | id kapitoly |
 | Príloha | `h2` v `<section id="priloha-…">` | A–F | id prílohy |
-| Podkapitola | `h3` | napr. 2.1, 3.2, 6.1 | stabilné `id` |
-| Podpodkapitola | `h3` (vnorená v obsahu) | napr. 3.2.1, 6.1.1, 8.9.1 | ten istý `h3` + `id`; v `structure.md` ako `####` |
+| Podkapitola | `h3` | napr. 2.1, 3.2, 5.1 | stabilné `id` |
+| Podpodkapitola | `h3` (vnorená v obsahu) | napr. 3.2.1, 5.1.1, 8.9.1 | ten istý `h3` + `id`; v `structure.md` ako `####` |
 
 Skupinová podkapitola (napr. **3.2 Technika cvikov**) má vlastné `id` (`referencne-cviky-08`). Nasledujúce nadpisy `3.2.1`–`3.2.6` sú tretia úroveň a v obsahu plánu sa zobrazujú vnorené pod 3.2. Každé `id` z metadát musí byť v HTML na príslušnom `h3`. Nadpis bez `id` sa v obsahu nekotví.
 
@@ -73,7 +73,7 @@ Keď odsek stojí na zdroji, ktorý má adresu na webe:
 2. Na koniec odseku patrí žltý štítok s textom `zdroj`.
 3. Klik na štítok otvorí popup ukotvený pri štítku. V popupe je názov zdroja.
 4. Klik na zdroj v popupe otvorí jeho odkaz na webe. Viac zdrojov k jednému odseku je jeden štítok a v popupe jeden riadok na zdroj.
-5. Adresa musí byť tá istá ako v [SOURCE_INDEX.md](SOURCE_INDEX.md). Vymyslený zdroj je FAIL a štítok sa nevloží.
+7. Adresa musí byť tá istá ako v [SOURCE_INDEX.md](SOURCE_INDEX.md). Vymyslený zdroj je FAIL a štítok sa nevloží.
 
 Zápis v HTML je v [CONTENT_RULES.md](CONTENT_RULES.md). Pri kroku 7 sa použije tento zápis. Pri kroku 9 sa skontroluje, že štítok, popup aj odkaz sedia.
 
@@ -89,4 +89,4 @@ Reštrukturalizácia schválená 16. 12. 2026 (verzia štruktúry 4.0; predtým 
 
 ## 9 — Výstup
 
-Mapping + Planning + moduly PASS/WARNING/FAIL; zmenené kapitoly; changelog.
+Mapping + Planning + moduly PASS/WARNING/FAIL; zmenené kapitoly; changelog. Pojmy skontroluj podľa [TERMINOLOGY.md](TERMINOLOGY.md). Po úprave obsahu spusti `tools/ai-control/validate.sh`.

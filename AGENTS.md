@@ -17,7 +17,7 @@ Pred **prvou** zmenou obsahu tréningového programu vykonaj:
 
 1. Prečítaj [MODULE_REGISTRY.md](docs/ai-control-system/MODULE_REGISTRY.md) — stavy modulov.
 2. Oficiálna štruktúra programu: `docs/training-program/structure.md` (+ [STRUCTURE.md](docs/ai-control-system/STRUCTURE.md)). Odvodený HTML index: `apps/marketing/plan-profesional-2.structure.md`.
-3. Obsahová mapa: [CONTENT_ARCHITECTURE.md](docs/ai-control-system/CONTENT_ARCHITECTURE.md).
+3. Obsahová mapa: [CONTENT_ARCHITECTURE.md](docs/ai-control-system/CONTENT_ARCHITECTURE.md). Rámec programu: [PROGRAM_CONCEPT.md](docs/ai-control-system/PROGRAM_CONCEPT.md). Pojmy: [TERMINOLOGY.md](docs/ai-control-system/TERMINOLOGY.md).
 4. Prečítaj [WORKFLOW_RULES.md](docs/ai-control-system/WORKFLOW_RULES.md) → [WORKFLOW.md](docs/ai-control-system/WORKFLOW.md), [CONTENT_MAPPING.md](docs/ai-control-system/CONTENT_MAPPING.md), [PLANNING.md](docs/ai-control-system/PLANNING.md).
 5. Prečítaj [CONTENT_RULES.md](docs/ai-control-system/CONTENT_RULES.md) — zelené označenie a rozsah súborov.
 6. Spusti validátor: `tools/ai-control/validate.sh` (musí skončiť úspešne; overí zhodu architektúry so štruktúrou).
@@ -36,14 +36,14 @@ Projekt používa lokálny **Graphify** (mapa kódu). V zadaní sa občas spomí
 | Pravidlá načítané | Cursor `alwaysApply` + tento `AGENTS.md` |
 | Štruktúra programu | `docs/training-program/structure.md` (9 hlavných kapitol a prílohy A–F). `plan-profesional-2.structure.md` je odvodený HTML index |
 | Moduly | `docs/ai-control-system/MODULE_REGISTRY.md` |
-| Technická konzistencia | `tools/ai-control/validate.sh` + `go test` v `tools/ai-control/` |
+| Technická konzistencia | `tools/ai-control/validate.sh`. Go testy čítača sú v `apps/backend/internal/catalog/` a spúšťa ich `tools/ai-control/run_tests.sh`. |
 
 ## 5. Čo sa nesmie (obsah programu)
 
 Bez **výslovného pokynu** používateľa:
 
 - meniť hlavné sekcie / kapitoly v centrálnom dokumente štruktúry,
-- používať `plan-profesional.html` ako zdroj textu pre plán v2 (obsah `plan-profesional-2.html` vzniká od nuly),
+- brať iný HTML súbor ako text plánu. Jediný plán je `apps/marketing/plan-profesional-2.html`,
 - spúšťať deaktivované moduly (STYLE, QUALITY, APPROVAL),
 - vymýšľať vedecké zdroje alebo citácie.
 

@@ -11,13 +11,26 @@ final cardioPlanStoreProvider = Provider<CardioPlanStore>((Ref ref) {
 
 /// Remembers the three cardio setups, and which one was opened last.
 final class CardioPlanStore {
-  CardioPlanStore(this._directory);
+  CardioPlanStore(Future<Directory> Function() directory)
+    : _directory = directory,
+      _memoryOnly = false;
 
-  final Future<Directory> Function() _directory;
+  /// Keeps [setup] in memory so a test can open a session without the disk.
+  CardioPlanStore.memory(CardioSetup setup)
+    : _directory = null,
+      _memoryOnly = true,
+      _held = setup;
+
+  final Future<Directory> Function()? _directory;
+  final bool _memoryOnly;
+  CardioSetup? _held;
 
   static const _fileName = 'cardio_plan.json';
 
   Future<CardioSetup?> load() async {
+    if (_memoryOnly) {
+      return _held;
+    }
     final file = await _file();
     if (file.existsSync()) {
       final CardioSetup? stored = _decode(await file.readAsString());
@@ -29,6 +42,10 @@ final class CardioPlanStore {
   }
 
   Future<void> save(CardioSetup setup) async {
+    if (_memoryOnly) {
+      _held = setup;
+      return;
+    }
     try {
       final file = await _file();
       final temporary = File('${file.path}.tmp');
@@ -41,7 +58,7 @@ final class CardioPlanStore {
 
   /// Cardio used to be one interval plan in the shared interval file.
   Future<CardioSetup?> _legacy() async {
-    final directory = await _directory();
+    final directory = await _directory!();
     final file = File('${directory.path}/interval_plans.json');
     if (!file.existsSync()) {
       return null;
@@ -68,7 +85,7 @@ final class CardioPlanStore {
   }
 
   Future<File> _file() async {
-    final directory = await _directory();
+    final directory = await _directory!();
     return File('${directory.path}/$_fileName');
   }
 }

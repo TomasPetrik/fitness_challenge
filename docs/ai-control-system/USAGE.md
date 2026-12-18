@@ -3,7 +3,7 @@
 1. Otvor projekt `fitness_challenge` v Cursor.
 2. Nový Agent / nový chat — pravidlo `.cursor/rules/ai-control-system.mdc` sa načíta automaticky (`alwaysApply`).
 3. Pre úpravu plánu napíš požiadavku normálne, napr.  
-   „Do sekcie `piliere` dopíš pilier X podľa …“
+   „Do kapitoly `styri-piliere` dopíš podľa …“
 4. Agent po analýze spustí **CONTENT MAPPING** (podľa `CONTENT_ARCHITECTURE.md`), potom **PLANNING**: pri nejasnostiach sa opýta skôr, než niečo zapíše.
 5. Agent má na začiatku (alebo pred prvou zmenou obsahu):
    - prečítať `AGENTS.md` a `docs/ai-control-system/`,

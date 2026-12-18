@@ -78,17 +78,17 @@ Plán v HTML popisuje **interpretáciu**; meranie je v appke.
 | Ciele | `uvod-filozofia`, kapitola 8 (`personalizovany-plan`) |
 | Diagnostika | kapitola 4, protokoly príloha A |
 | Referencie | kapitola 3, `system-preverovania-vykonnosti-sportovca` |
-| Výkonnostné požiadavky | 5, kapitola 6 |
-| Dĺžka / fázy | `periodizacia-02` v 10.6.1 |
-| Periodizácia | kapitola 10 |
-| Tréningové jednotky | kapitola 6 a 10.4 |
-| Moduly | 6.6.1, 6.2.4, 6.6.3, 6.4 |
-| Intenzita/objem/frekvencia | 5.4, 6.1, 10.3, 10.6 |
-| Regenerácia | kapitola 8 |
-| Testy | 2.4, 4.2, kapitola 11 |
-| Kalendár | 10.4 a 10.8 |
-| Progres | kapitola 11 |
-| Záverečné testy | kapitola 11 |
+| Výkonnostné požiadavky | 5, kapitola 5 |
+| Dĺžka / fázy | `periodizacia-02` v 8.6.1 |
+| Periodizácia | kapitola 8 |
+| Tréningové jednotky | kapitola 6 a 8.4 |
+| Moduly | 5.6.1, 5.2.4, 5.6.3, 5.4 |
+| Intenzita/objem/frekvencia | 4.3, 5.1, 8.3, 8.6 |
+| Regenerácia | kapitola 9 |
+| Testy | 7.2, kapitola 9; časový formát súťaže je 2.4 |
+| Kalendár | 8.4 a 8.8 |
+| Progres | kapitola 9 |
+| Záverečné testy | kapitola 9 |
 
 ## Otvorené (Plan Mode)
 

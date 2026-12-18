@@ -6,22 +6,27 @@
 | ---: | --- | --- |
 | 1 | `uvod-filozofia` | `section` |
 | 2 | `system-preverovania-vykonnosti-sportovca` | `section` |
-| 4 | `vstupna-diagnostika` | `section` |
-| 5 | `zaklady-pripravy` | `section` |
-| 6 | `styri-piliere` | `section` |
-| 7 | `regeneracia-unava` | `section` |
+| 3 | `referencne-cviky` | `section` |
+| 4 | `zaklady-pripravy` | `section` |
+| 5 | `styri-piliere` | `section` |
+| 6 | `podporna-priprava` | `section` |
+| 7 | `vstupna-diagnostika` | `section` |
 | 8 | `personalizovany-plan` | `section` |
 | 9 | `progres-vyhodnotenie` | `section` |
-| P | `priloha-testy` | `section` |
-| P | `priloha-ifbb` | `section` |
-| P | `priloha-cviky` | `section` |
-| P | `priloha-vyziva` | `section` |
-| P | `priloha-slovnik` | `section` |
-| P | `priloha-zaznamy` | `section` |
+| A | `priloha-testy` | `section` |
+| B | `priloha-ifbb` | `section` |
+| C | `priloha-cviky` | `section` |
+| D | `priloha-vyziva` | `section` |
+| E | `priloha-slovnik` | `section` |
+| F | `priloha-zaznamy` | `section` |
+
+Kotva `regeneracia-unava` je v kapitole 9, nie je samostatná sekcia.
 
 ## Changelog
 
 | Dátum | Zmena |
 | --- | --- |
+| 2026-12-18 | Verzia 4.3. Poradie sekcií: piliere, štruktúra jednotky, vstupné testovanie. |
+| 2026-12-18 | Odvodený index podľa `structure.md` 4.2. Kapitola 7 bola `podporna-priprava`. Regenerácia je v kapitole 9. |
 | 2026-12-16 | Odvodený index 9 hlavných kapitol a príloh A–F podľa `structure.md` 4.0. |
 | 2026-12-16 | Predchádzajúca verzia indexu: 11 kapitol (`structure.md` 3.0). |

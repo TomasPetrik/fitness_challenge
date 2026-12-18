@@ -17,13 +17,26 @@ final lastStrengthPlanProvider = FutureProvider<StrengthPlan?>((Ref ref) {
 
 /// Remembers the last strength lifts, set count, and rests.
 final class StrengthPlanStore {
-  StrengthPlanStore(this._directory);
+  StrengthPlanStore(Future<Directory> Function() directory)
+    : _directory = directory,
+      _memoryOnly = false;
 
-  final Future<Directory> Function() _directory;
+  /// Keeps [plan] in memory so a test can open a session without the disk.
+  StrengthPlanStore.memory(StrengthPlan plan)
+    : _directory = null,
+      _memoryOnly = true,
+      _held = plan;
+
+  final Future<Directory> Function()? _directory;
+  final bool _memoryOnly;
+  StrengthPlan? _held;
 
   static const _fileName = 'strength_plan.json';
 
   Future<StrengthPlan?> load() async {
+    if (_memoryOnly) {
+      return _held;
+    }
     final file = await _file();
     if (!file.existsSync()) {
       return null;
@@ -38,6 +51,10 @@ final class StrengthPlanStore {
   }
 
   Future<void> save(StrengthPlan plan) async {
+    if (_memoryOnly) {
+      _held = plan;
+      return;
+    }
     try {
       final file = await _file();
       final temporary = File('${file.path}.tmp');
@@ -49,7 +66,7 @@ final class StrengthPlanStore {
   }
 
   Future<File> _file() async {
-    final directory = await _directory();
+    final directory = await _directory!();
     return File('${directory.path}/$_fileName');
   }
 }

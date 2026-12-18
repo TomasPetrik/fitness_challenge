@@ -18,6 +18,84 @@ Formát záznamu:
 
 ## Záznamy
 
+## 2026-12-18 13:20 — štruktúra 4.3 — relocate
+
+- **Miesto:** poradie kapitol 5–7 v `structure.md` a `plan-profesional-2.html`
+- **Pôvodné miesto:** 5 vstupné testovanie, 6 piliere, 7 štruktúra jednotky
+- **Nové miesto:** 5 piliere, 6 štruktúra jednotky, 7 vstupné testovanie. Kapitoly 1–4, 8, 9 a prílohy A–F ostali.
+- **Typ:** relocate
+- **Popis:** Prečíslované nadpisy a interné odkazy. `id` a odborný text ostali. Tretia úroveň podkapitol ostala.
+- **Príkaz:** preusporiadať kapitoly tak, aby piliere a štruktúra jednotky boli pred vstupnou diagnostikou
+- **Moduly:** STRUCTURE PASS, CONTEXT PASS, SOURCE PASS, CHANGE PASS
+- **ai-change:** nie, menili sa čísla a poradie, nie znenie metodiky
+
+## 2026-12-18 13:05 — `referencne-cviky-05`, `progres-vyhodnotenie-01` — edit
+
+- **Miesto:** 3.2.5 Toes to Bar; presun frekvencie testu z 2.4 do 9.6
+- **Popis:** Platné opakovanie je vis a dotyk hrazdy. Veta, že chodidlá ostávajú na zemi, je z plánu preč. Veta o frekvencii testu je v 9.6. V 2.4 ostal odkaz.
+- **Príkaz:** vis a dotyk hrazdy; frekvenciu testu presunúť do kapitoly 9
+- **Moduly:** STRUCTURE PASS, CONTEXT PASS, SOURCE PASS, CHANGE PASS
+- **ai-change:** áno, len na odkaze v 2.4
+
+## 2026-12-18 12:50 — `vstupna-diagnostika-11`, `vstupna-diagnostika-12` — edit
+
+- **Miesto:** nadpisy 5.2.1 a 5.2.2 v `plan-profesional-2.html`
+- **Popis:** Nadpisy dostali čísla 5.2.1 a 5.2.2, zhodné so `structure.md`. Text testov ostal. V štruktúre sa zrovnalo číslovanie kapitoly 7, poradie 8.9 a 9.11 a druhé D.1 je D.7. `id` sa nemenili. Súťažný model je 22 minút; register zdrojov už neopisuje druhé počítanie.
+- **Príkaz:** zrovnať čísla nadpisov; všade 22 minút
+- **Moduly:** STRUCTURE PASS, CONTEXT PASS, SOURCE PASS, CHANGE PASS
+- **ai-change:** áno, len na dvoch nadpisoch
+
+## 2026-12-18 11:50 — `kondicna-priprava-04`, `styri-piliere-05` — edit
+
+- **Miesto:** kapitola 6.4.4 a referenčná tabuľka v 6.5
+- **Popis:** Pri šprinte po sile a tempe po EMOM je žltá značka s názvom z aplikácie: Šprintové intervaly a Tempo 70–80 %. Dávkovanie v texte ostalo 80–90 %.
+- **Príkaz:** doplniť žltý tag podľa názvu v appke
+- **Moduly:** STRUCTURE PASS, CONTEXT WARNING, SOURCE PASS, CHANGE PASS
+- **ai-change:** áno, len na nových značkách
+
+## 2026-12-18 11:45 — `podporna-priprava`, `progres-vyhodnotenie` — relocate
+
+- **Miesto:** `plan-profesional-2.html`, `docs/training-program/structure.md` verzia 4.2
+- **Pôvodné miesto:** rozcvičenie a kompenzácia v kapitole 8 medzi 8.8 a 8.9; regenerácia ako kapitola 7; progres ako kapitola 9
+- **Nové miesto:** kapitola 7 štruktúra jednotky (`podporna-priprava`); kapitola 9 regenerácia (`regeneracia-unava`) a progres (`progres-vyhodnotenie`); 4.3 a bývalá 4.4 zlúčené; 2.5, 3.1, 3.3, 6.5, 6.6, 8.1, 8.5, 8.6, 8.8, 8.9 premenované
+- **Typ:** relocate, edit
+- **Popis:** Texty sa presunuli podľa cieľovej štruktúry pre športovca. `id` ostali. Opakovaný postup simulácie z 2.5 ostal v 8.9.1. Energetické systémy ostali bez nového fyziologického tvrdenia.
+- **Príkaz:** kompletná reorganizácia dokumentu PROFESIONÁL
+- **Moduly:** STRUCTURE PASS, CONTEXT WARNING, SOURCE WARNING, CHANGE PASS
+- **ai-change:** áno, len na nových vetách (prepojenie kapitol, 2.5, 4.5, 6.4, 6.5, 6.6, 7, 9, prílohy D a F)
+
+## 2026-12-18 11:20 — `zaklady-pripravy` — relocate
+
+- **Miesto:** Kapitoly 4 a 5 v `structure.md` a `plan-profesional-2.html`
+- **Popis:** Základy tréningu a záťaž sú kapitola 4, vstupné testovanie je kapitola 5. Podkapitoly a odkazy na ne sú prečíslované. `id` sekcií ostali.
+- **Príkaz:** prehodiť kapitoly 4 a 5 a upraviť structure.md
+- **Moduly:** STRUCTURE PASS, CONTEXT PASS, SOURCE PASS, CHANGE PASS
+- **ai-change:** nie (presun a prečíslovanie, text kapitol sa nemenil)
+
+## 2026-12-18 11:00 — `zaklady-pripravy-01` — rewrite
+
+- **Miesto:** 5.1, bod Špecifickosť
+- **Popis:** Veta o súťažných cvikoch teraz hovorí, že príprava ich má obsahovať hlavne, nie iba aj.
+- **Príkaz:** zmeniť „aj“ na „hlavne“ v jednej vete
+- **Moduly:** STRUCTURE PASS, CONTEXT PASS, SOURCE PASS, CHANGE PASS
+- **ai-change:** nie (veta už bola označená v prepise kapitoly 5)
+
+## 2026-12-18 10:50 — `zaklady-pripravy` — rewrite
+
+- **Miesto:** Kapitola 5, podkapitoly 5.1–5.6 v `apps/marketing/plan-profesional-2.html`
+- **Popis:** Nový text princípov, adaptácie, parametrov záťaže, intenzity a RIR/RPE. Dávkovanie ostáva odkazom na kapitolu 6 a rozvrh na kapitolu 8. Podkapitola 5.6 ostáva odložená do doplnenia zdroja.
+- **Príkaz:** upraviť celú kapitolu 5 podľa dodaného znenia
+- **Moduly:** STRUCTURE PASS, CONTEXT PASS, SOURCE PASS (bez nových citácií; 5.6 bez fyziológie), CHANGE PASS
+- **ai-change:** áno
+
+## 2026-12-18 10:45 — `styri-piliere-05` — relocate
+
+- **Miesto:** Tabuľka typov práce z 5.3 (`zaklady-pripravy-04`) do 6.5 (`styri-piliere-05`)
+- **Popis:** Presun pôvodnej tabuľky bez zmeny riadkov. V 5.3 ostal odkaz. Veta v 5.4 a v 6.5 ukazuje na nové miesto.
+- **Príkaz:** preniesť tabuľku 5.3 do kapitoly 6
+- **Moduly:** STRUCTURE PASS, CONTEXT PASS, SOURCE PASS, CHANGE PASS
+- **ai-change:** čiastočne (len nové odkazové vety; tabuľka bez označenia)
+
 ## 2026-12-16 20:30 — `vstupna-diagnostika` — odborná revízia
 
 - **Miesto:** Kapitola 4 (4.1–4.3, časti A a B)
@@ -102,7 +180,7 @@ Formát záznamu:
 - **Moduly:** STRUCTURE PASS, CONTEXT PASS, CHANGE PASS
 - **ai-change:** nie (pokračovanie reštrukturalizácie 2026-12-16)
 
-Mapovanie 18 pôvodných kapitol (verzia 2.0) → verzia 4.0: [`RESTRUCTURE_MAP_18_TO_9.md`](RESTRUCTURE_MAP_18_TO_9.md).
+Mapa presunu 18 kapitol na verziu 4.0 bola 18. 12. 2026 zmazaná. Záznam o presune ostáva v tomto changelogu. Staršie znenie je v histórii gitu.
 
 ## 2026-12-16 10:30 — štruktúra 3.0 — relocate
 

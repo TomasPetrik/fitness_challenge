@@ -15,11 +15,16 @@ Trvalý riadiaci systém pre tvorbu a úpravu **obsahu tréningového programu**
 | [PLANNING.md](PLANNING.md) | Plánovanie a konzultácia (fáza MASTER CONTROL) |
 | [CONTENT_RULES.md](CONTENT_RULES.md) | Čo meniť, zelené označenie, ochrana |
 | [CONTENT_CHANGELOG.md](CONTENT_CHANGELOG.md) | Evidencia zmien obsahu (AI) |
-| [SOURCE_INDEX.md](SOURCE_INDEX.md) | Register odborných zdrojov |
-| [TERMINOLOGY.md](TERMINOLOGY.md) | Terminológia a odkazy na `docs/` |
+| [PROGRAM_CONCEPT.md](PROGRAM_CONCEPT.md) | Záväzný rámec programu: Gold, 22 minút, piliere a moduly |
+| [SOURCE_INDEX.md](SOURCE_INDEX.md) | Register odborných zdrojov a stav overenia |
+| [METHODOLOGY_DECISIONS.md](METHODOLOGY_DECISIONS.md) | Vlastné metodické rozhodnutia |
+| [TERMINOLOGY.md](TERMINOLOGY.md) | Pojmy pre agenta |
 | [STYLE_GUIDE.md](STYLE_GUIDE.md) | Pripravené pre STYLE CONTROL (deaktivované) |
 | [GRAPHIFY.md](GRAPHIFY.md) | Graphify v kontrolnom systéme |
 | [USAGE.md](USAGE.md) | Návod pre nové kontextové okno |
+| [SYSTEM_AUDIT_REPORT.md](SYSTEM_AUDIT_REPORT.md) | Audit z 18. 12. 2026 |
+| [SYSTEM_CONFLICTS.md](SYSTEM_CONFLICTS.md) | Mapa rozporov |
+| [SYSTEM_CONSOLIDATION_PLAN.md](SYSTEM_CONSOLIDATION_PLAN.md) | Plán konsolidácie |
 
 ## Technika
 

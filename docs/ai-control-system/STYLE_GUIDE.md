@@ -12,4 +12,4 @@ Tento dokument **nesmie** byť dôvodom na hromadné úpravy existujúceho textu
 
 ## Typografia v2 (odkaz)
 
-Presné triedy pre sekcie sú v `apps/marketing/plan-profesional-2.structure.md` — sekcia „Pravidlá overenia pred vložením obsahu“.
+Triedy nadpisov sú v `plan-profesional-2.html` a v [CONTENT_RULES.md](CONTENT_RULES.md). Odvodený index `plan-profesional-2.structure.md` drží len `id` sekcií.

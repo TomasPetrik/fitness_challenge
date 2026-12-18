@@ -14,7 +14,6 @@
 | `apps/marketing/plan-profesional-2.html` | **Jediný** cieľový súbor na nový obsah v2 |
 | `docs/training-program/structure.md` | Jediná štruktúra (zmena kapitol len na výslovný pokyn) |
 | `apps/marketing/plan-profesional-2.structure.md` | Odvodený index sekcií HTML |
-| `apps/marketing/plan-profesional.html` | Nepoužívať ako zdroj textu pre v2 |
 | `docs/ai-control-system/CONTENT_CHANGELOG.md` | Evidencia každej AI zmeny obsahu |
 
 Produktové poznámky `docs/01`–`08` nie sú automaticky súčasťou tohto workflow, pokiaľ používateľ výslovne nepožiada o iný rozsah.
@@ -107,4 +106,4 @@ Každá zmena v `CONTENT_CHANGELOG.md`:
 - Hromadné prepisovanie existujúceho textu „pre štýl“.
 - Falošné citácie a vedecké zdroje.
 - Označenie celého dokumentu ako nového.
-- Úpravy `plan-profesional.html` ako produkčného v2 súboru.
+- Druhý HTML súbor plánu popri `plan-profesional-2.html`.

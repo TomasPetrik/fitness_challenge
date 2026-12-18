@@ -20,9 +20,15 @@ final trainingPlanSyncProvider = Provider<TrainingPlanSync>((Ref ref) {
 /// training the account does not have yet, then takes the shared copy so
 /// every phone shows the same setup.
 final class TrainingPlanSync {
-  TrainingPlanSync(this._ref);
+  TrainingPlanSync(Ref ref) : this._(ref);
+
+  /// Plans are already on the phone. Opening a training and SET stay local.
+  TrainingPlanSync.offline(Ref ref) : this._(ref, offline: true);
+
+  TrainingPlanSync._(this._ref, {bool offline = false}) : _offline = offline;
 
   final Ref _ref;
+  final bool _offline;
   Future<void> _tail = Future<void>.value();
 
   /// True after a reconcile asked the server. A training that is still
@@ -32,7 +38,7 @@ final class TrainingPlanSync {
 
   /// Uploads what this phone has chosen, then fills trainings it has not.
   Future<void> sync({bool force = false}) {
-    if (!force && _reconciled && !_dirty) {
+    if (_offline || (!force && _reconciled && !_dirty)) {
       return Future<void>.value();
     }
     return _enqueue(() async {
@@ -43,13 +49,19 @@ final class TrainingPlanSync {
 
   /// Takes the account training setup without sending guest-local plans.
   Future<void> pullFromAccount() {
+    if (_offline) {
+      return Future<void>.value();
+    }
     return _enqueue(_pullFromAccount);
   }
 
   /// Returns when [kind] is on the phone, or when the server has nothing
   /// to give. A training that is already saved does not wait on the network.
   Future<void> ensurePresent(TrainingKind kind) async {
-    if (kind == TrainingKind.speedFit || _reconciled || await _has(kind)) {
+    if (_offline ||
+        kind == TrainingKind.speedFit ||
+        _reconciled ||
+        await _has(kind)) {
       return;
     }
     await _enqueue(_reconcile);
@@ -57,6 +69,9 @@ final class TrainingPlanSync {
 
   /// Sends the plans on the phone. SET writes the file first, then calls this.
   Future<void> push() {
+    if (_offline) {
+      return Future<void>.value();
+    }
     _dirty = true;
     return _enqueue(_push);
   }

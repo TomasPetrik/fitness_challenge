@@ -1,6 +1,6 @@
 # Zosúladenie štruktúry a obsahovej architektúry
 
-**Status:** Platí `docs/training-program/structure.md`, verzia 4.0, 9 hlavných kapitol a prílohy A–F (2026-12-16). Verzie 3.0 (11 kapitol) a 2.0 (18 kapitol) sú nahradené.
+**Status:** Platí `docs/training-program/structure.md`, verzia 4.3, 9 hlavných kapitol a prílohy A–F (2026-12-18). Kapitola 5 sú piliere, kapitola 6 je štruktúra tréningovej jednotky, kapitola 7 je vstupné testovanie. Kapitola 9 spája regeneráciu a progres.
 
 | Položka | Hodnota |
 | --- | --- |

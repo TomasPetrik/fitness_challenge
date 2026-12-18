@@ -33,8 +33,8 @@ pass "core files present"
 grep -q 'jediný zdroj pravdy' "$STRUCTURE" || fail "structure.md missing SSOT marker"
 
 PROGRAM_IDS=(
-  uvod-filozofia system-preverovania-vykonnosti-sportovca referencne-cviky vstupna-diagnostika
-  zaklady-pripravy styri-piliere regeneracia-unava personalizovany-plan progres-vyhodnotenie
+  uvod-filozofia system-preverovania-vykonnosti-sportovca referencne-cviky zaklady-pripravy
+  vstupna-diagnostika styri-piliere regeneracia-unava personalizovany-plan progres-vyhodnotenie
   priloha-testy priloha-ifbb priloha-cviky priloha-vyziva priloha-slovnik priloha-zaznamy
 )
 for id in "${PROGRAM_IDS[@]}"; do
@@ -100,6 +100,23 @@ if [[ -f graphify-out/graph.json ]]; then
 else
   echo "WARNING: graphify-out/graph.json missing — run graphify update ."
 fi
+
+if grep -q 'Podporná príprava je v kapitole 8' docs/ai-control-system/WORKFLOW.md; then
+  fail "WORKFLOW still places unit structure in chapter 8"
+fi
+if grep -q '1–11' docs/training-program/TRAINING_PLAN_BUILDER.md; then
+  fail "TRAINING_PLAN_BUILDER still says chapters 1–11"
+fi
+if grep -q 'kap\. \*\*11\*\*' .cursor/rules/training-plan-builder.mdc; then
+  fail "training-plan-builder rule still points graphs at chapter 11"
+fi
+if grep -E '^\- \*\*Súvisiace:\*\*.*([^0-9]|^)11([^0-9]|$)' "$STRUCTURE" >/dev/null; then
+  fail "structure.md related field still points at chapter 11"
+fi
+if grep -q 'v 10\.7' "$STRUCTURE"; then
+  fail "structure.md still points at subsection 10.7"
+fi
+pass "active docs do not send the agent to chapter 11 or 10.7"
 
 echo "OK: AI Control System validation passed"
 exit 0

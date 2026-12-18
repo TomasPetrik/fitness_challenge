@@ -12,7 +12,7 @@ Záznam rozhodnutí používateľa (2026-12-15). Má prednosť pred staršími �
 
 **Pravidlo:** Engine **E** vždy zapisuje do `plan-profesional-2.html` (trieda `ai-change` + changelog). Nepísať paralelné „programové“ MD súbory pre finálny plán.
 
-**Zákaz zdroja:** `apps/marketing/plan-profesional.html` sa nepoužíva. Obsah v2 vzniká podľa `structure.md` a faktov zo session.
+**Zdroj textu:** obsah vzniká podľa `structure.md` a faktov zo session a zapisuje sa do `plan-profesional-2.html`.
 
 Mapovanie tém ide výhradne cez 9 hlavných kapitol a prílohy A–F v [`structure.md`](structure.md).
 
@@ -41,7 +41,7 @@ Zdroj dát: [`apps/mobile/lib/features/progression/domain/training_progress.dart
 2. **MASTER** → **CONTENT MAPPING** → **PLANNING** (pri nejasnostiach otázka na teba).
 3. Enginy **A → D**: analýza, adaptívne otázky (**B**), spracovanie odpovedí (**C**), readiness (**D**).
 4. Pri každom zápise textu do HTML: **STRUCTURE → CONTEXT → SOURCE → zápis → CHANGE** (ako [WORKFLOW.md](../ai-control-system/WORKFLOW.md)).
-5. Kontrolné stavy **PASS / WARNING / FAIL** v odpovedi; pri **FAIL** danú časť nezapísať.
+7. Kontrolné stavy **PASS / WARNING / FAIL** v odpovedi; pri **FAIL** danú časť nezapísať.
 
 Otázky kladie agent; odpovedáš ty (AskQuestion alebo voľný text).
 

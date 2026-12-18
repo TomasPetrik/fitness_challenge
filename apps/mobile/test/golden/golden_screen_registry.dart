@@ -59,6 +59,7 @@ class GoldenShot {
     this.heart = GoldenHeartMode.live,
     this.scroll = false,
     this.keyboard = false,
+    this.opensSetup = false,
     this.speedFitIntroSeen,
     this.prepare,
   });
@@ -75,6 +76,10 @@ class GoldenShot {
   final GoldenHeartMode heart;
   final bool scroll;
   final bool keyboard;
+
+  /// Gold, Silver, Bronze, EMOM, cardio, and strength open a setup dialog
+  /// before the work screen. The export waits for that dialog.
+  final bool opensSetup;
 
   /// When set, writes or removes the Speed Fit intro flag before the pump.
   final bool? speedFitIntroSeen;
@@ -489,15 +494,30 @@ List<GoldenShot> goldenScreenRegistry() {
 
   for (final TrainingKind kind in TrainingKind.values) {
     final String slug = kind.name;
+    final bool setup = _opensSetup(kind);
     shots.add(
       GoldenShot(
         id: 'session_$slug',
         title: kind.label,
         location: '/training/$slug',
+        opensSetup: setup,
         speedFitIntroSeen: kind == TrainingKind.speedFit ? true : null,
+        prepare: setup ? confirmGoldenSessionSetup : null,
         page: () => TrainingSessionPage(kind: kind),
       ),
     );
+    if (setup) {
+      shots.add(
+        GoldenShot(
+          id: 'session_${slug}_setup',
+          title: '${kind.label} setup',
+          location: '/training/$slug',
+          group: GoldenGroup.states,
+          opensSetup: true,
+          page: () => TrainingSessionPage(kind: kind),
+        ),
+      );
+    }
     final training = GoldenTestData.newest(kind);
     shots.add(
       GoldenShot(
@@ -562,6 +582,43 @@ Widget _warmup() {
 }
 
 Widget _speedFit() => const TrainingSessionPage(kind: TrainingKind.speedFit);
+
+bool _opensSetup(TrainingKind kind) {
+  return switch (kind) {
+    TrainingKind.speedFit || TrainingKind.lightCardio => false,
+    _ => true,
+  };
+}
+
+const String goldenSetupButton = 'NASTAV';
+
+/// Pumps until the setup dialog's confirm button is in the tree.
+Future<void> waitForGoldenSessionSetup(WidgetTester tester) async {
+  final Finder set = find.widgetWithText(FilledButton, goldenSetupButton);
+  for (var attempt = 0; attempt < 20; attempt++) {
+    await tester.pump(const Duration(milliseconds: 50));
+    if (set.evaluate().isNotEmpty) {
+      return;
+    }
+  }
+  throw StateError('Setup dialog did not open.');
+}
+
+/// Confirms the open setup dialog so the work screen is what gets captured.
+Future<void> confirmGoldenSessionSetup(WidgetTester tester) async {
+  final Finder set = find.widgetWithText(FilledButton, goldenSetupButton);
+  final Finder scrollable = find.descendant(
+    of: find.byType(Dialog),
+    matching: find.byType(Scrollable),
+  );
+  if (set.hitTestable().evaluate().isEmpty &&
+      scrollable.evaluate().isNotEmpty) {
+    await tester.scrollUntilVisible(set, 120, scrollable: scrollable.first);
+  }
+  await tester.tap(set);
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
+}
 
 void _ignore() {}
 

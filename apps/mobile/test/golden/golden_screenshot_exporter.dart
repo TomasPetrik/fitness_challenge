@@ -185,6 +185,9 @@ class GoldenScreenshotExporter {
       }
       await tester.pumpWidget(goldenTestApp(shot: shot, sandbox: sandbox));
       await _settle(tester);
+      if (shot.opensSetup) {
+        await waitForGoldenSessionSetup(tester);
+      }
       final GoldenPrepare? prepare = shot.prepare;
       if (prepare != null) {
         await prepare(tester);

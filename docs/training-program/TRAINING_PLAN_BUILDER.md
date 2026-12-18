@@ -7,7 +7,7 @@ Inteligentný systém analýzy, diagnostiky a automatickej tvorby **personalizov
 | Zdroj | Úloha |
 | --- | --- |
 | [`plan-profesional-2.html`](../../apps/marketing/plan-profesional-2.html) | **Finálny text plánu** (zápis z engine E) |
-| [`structure.md`](structure.md) | Logické kapitoly 1–11 a prílohy A–F (mapovanie, metadáta) |
+| [`structure.md`](structure.md) | Logické kapitoly 1–9 a prílohy A–F (mapovanie, metadáta) |
 | [`../ai-control-system/CONTENT_ARCHITECTURE.md`](../ai-control-system/CONTENT_ARCHITECTURE.md) | Kam patrí obsah |
 | [AI Control workflow](../ai-control-system/WORKFLOW.md) | Kontroly pri zápise |
 | [plan-scheduler.md](../../apps/marketing/plan-scheduler.md) | Kalendár (engine G) |
@@ -32,7 +32,7 @@ Spusti, keď používateľ chce:
 
 - vytvoriť / doplniť **personalizovaný tréningový program**,
 - viesť **diagnostický rozhovor** pred plánom,
-- generovať obsah naprieč kapitolami 1–11 a prílohami A–F,
+- generovať obsah naprieč kapitolami 1–9 a prílohami A–F,
 - navrhnúť kalendár a moduly (v rozsahu spec).
 
 Aj jedna malá zmena v `plan-profesional-2.html` prechádza kontrolný workflow; **plná diagnostika A–H** sa spúšťa pri tvorbe / prebudovaní **personalizovaného** plánu.
@@ -65,13 +65,13 @@ Medzi **E** a zápisom do súborov **vždy** CONTENT MAPPING + PLANNING + STRUCT
 
 Pred prvou otázkou urči (interný `request_profile`):
 
-1. Typ plánu. 2. Hlavný cieľ. 3. Pre koho. 4. Obdobie. 5. Schopnosti. 6. Obmedzenia. 7. Potrebné vstupy. 8. Potrebné testy. 9. Moduly app. 10. Relevantné kapitoly (`structure.md` + CONTENT_ARCHITECTURE).
+1. Typ plánu. 2. Hlavný cieľ. 3. Pre koho. 4. Obdobie. 7. Schopnosti. 5. Obmedzenia. 6. Potrebné vstupy. 8. Potrebné testy. 9. Moduly app. 10. Relevantné kapitoly (`structure.md` + CONTENT_ARCHITECTURE).
 
 Výstup ulož do [builder session](builder-sessions/README.md) (`request_profile`).
 
 ---
 
-## 5. Modul B — INTERACTIVE QUESTION ENGINE
+## 7. Modul B — INTERACTIVE QUESTION ENGINE
 
 ### Pravidlá
 
@@ -89,7 +89,7 @@ Výstup ulož do [builder session](builder-sessions/README.md) (`request_profile
 | B | Hlavný cieľ | 1, 4.4 |
 | C | Športové zameranie | 1.3, 2, 10.9 |
 | D | Aktuálna výkonnosť | 4, 2.4 |
-| E | Zdravotné obmedzenia | 1.5, 7.4 — **žiadna diagnostika; pri riziku odporučiť odborníka** |
+| E | Zdravotné obmedzenia | 1.5, 6.4 — **žiadna diagnostika; pri riziku odporučiť odborníka** |
 | F | Tréningové možnosti | 10, 6 |
 | G | Časové možnosti | 10.6, 10.3, 10.4 |
 | H | Preferencie | 10.1, 10 |
@@ -99,13 +99,13 @@ Jedna otázka naraz (AskQuestion v Cursor), pokiaľ nie je potrebná sada závis
 
 ---
 
-## 6. Modul C — ANSWER ANALYSIS ENGINE
+## 5. Modul C — ANSWER ANALYSIS ENGINE
 
 Po každej odpovedi: uložiť fakt, kontrola úplnosti a konfliktov, či treba ďalšiu otázku, aktualizovať profil a readiness. Pri zmene starej odpovede → H: označ ovplyvnené artefakty.
 
 ---
 
-## 7. Modul D — READINESS ENGINE
+## 6. Modul D — READINESS ENGINE
 
 Stavy faktov: `confirmed` | `incomplete` | `estimate` | `unknown` | `conflict` | `needs_expert`.
 
@@ -143,15 +143,15 @@ Pri každom zápise: workflow vrátane **CHANGE CONTROL** (`ai-change` len na no
 
 | Modul app | Kapitola | Dáta v projekte |
 | --- | --- | --- |
-| SILA | 6.6.1 | `StrengthPlan`, `TrainingPlans.strength` |
-| EMOM | 6.2.4, 6.6.2 | `EmomPlan` |
-| SpeedFIT | 6.3.6, 6.6.3 | `TrainingKind.speedFit` |
-| Cardio | 6.4, 6.6.4 | `CardioSetup`, intervaly |
+| SILA | 5.6.1 | `StrengthPlan`, `TrainingPlans.strength` |
+| EMOM | 5.2.4, 5.6.2 | `EmomPlan` |
+| SpeedFIT | 5.3.6, 5.6.3 | `TrainingKind.speedFit` |
+| Cardio | 5.4, 5.6.4 | `CardioSetup`, intervaly |
 | Gold / Silver / Bronze | 2, 3, 10.9 | `IntervalPlan`, `TrainingKind` |
 
-Oddel **referenčné** cviky (kapitola 3) a vstup (kapitola 4) od **plánovaných** hodnôt (session `training_modules`, formulár 10.7) a od **dosiahnutých** (história tréningov / sync). Nikdy automaticky neprepisuj referenčný štandard výsledkom.
+Oddel **referenčné** cviky (kapitola 3) a vstup (kapitola 7) od **plánovaných** hodnôt (session `training_modules`, formulár 8.7) a od **dosiahnutých** (história tréningov / sync). Nikdy automaticky neprepisuj referenčný štandard výsledkom.
 
-**Dosiahnuté v appke:** grafy progresu (objem, tep, `pulseDrop`) — kapitola 11 v pláne len vysvetľuje čítanie; dáta sú v appke ([BUILDER_PRODUCT_DECISIONS §2](BUILDER_PRODUCT_DECISIONS.md#2-priebežný-výkon--aplikácia-kap-14)).
+**Dosiahnuté v appke:** grafy progresu (objem, tep, `pulseDrop`) — kapitola 9 v pláne len vysvetľuje čítanie; dáta sú v appke ([BUILDER_PRODUCT_DECISIONS §2](BUILDER_PRODUCT_DECISIONS.md#2-priebežný-výkon--aplikácia-kap-14)).
 
 ---
 
@@ -170,7 +170,7 @@ Spúšť pri: nové testy, absolvované/zmeškané tréningy, zmena času/cieľa
 
 ## 12. Kontrolné moduly (pri zápise obsahu)
 
-1. MASTER 2. CONTENT MAPPING 3. PLANNING 4. STRUCTURE 5. CONTEXT 6. SOURCE 7. Zápis 8. CHANGE 9. Súhrn.
+1. MASTER 2. CONTENT MAPPING 3. PLANNING 4. STRUCTURE 7. CONTEXT 5. SOURCE 6. Zápis 8. CHANGE 9. Súhrn.
 
 STYLE / QUALITY / APPROVAL — DISABLED.
 
@@ -190,7 +190,7 @@ STYLE / QUALITY / APPROVAL — DISABLED.
 2. Ukáž readiness tabuľku (D) ak je už čiastočne naplnená.  
 3. Polož **jednu** najrelevantnejšiu otázku (B).  
 4. Po odpovedi: čo si uložil (C), aktualizovaná readiness, ďalšia otázka alebo začiatok generovania časti (E).  
-5. Bez zahltenia technikou; fázu vždy pomenovať (`questioning` | `generation` | …).
+7. Bez zahltenia technikou; fázu vždy pomenovať (`questioning` | `generation` | …).
 
 ---
 

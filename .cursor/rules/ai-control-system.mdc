@@ -10,7 +10,7 @@ Platí pri **tvorbe alebo úprave obsahu tréningového programu** (HTML plán, 
 ## Bootstrap (každý nový agent)
 
 1. Načítaj `AGENTS.md` a `docs/ai-control-system/MODULE_REGISTRY.md`.
-2. Centrálna štruktúra: `docs/training-program/structure.md` + `CONTENT_ARCHITECTURE.md`. Legacy HTML v2: `plan-profesional-2.structure.md`.
+2. Centrálna štruktúra: `docs/training-program/structure.md` + `CONTENT_ARCHITECTURE.md` + `PROGRAM_CONCEPT.md`. Legacy HTML v2: `plan-profesional-2.structure.md`.
 3. Pri úprave exportu v2: `plan-profesional-2.html`; inak obsah podľa 9 hlavných kapitol a príloh A–F v `docs/training-program/structure.md`.
 4. Spusti `tools/ai-control/validate.sh`.
 

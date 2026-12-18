@@ -19,7 +19,7 @@ func TestProductPlanViewFromHTML(t *testing.T) {
 		t.Fatal("caller")
 	}
 	webRoot := filepath.Join(filepath.Dir(file), "..", "..", "..", "marketing")
-	raw, err := os.ReadFile(filepath.Join(webRoot, "plan-profesional.html"))
+	raw, err := os.ReadFile(filepath.Join(webRoot, "plan-profesional-2.html"))
 	if err != nil {
 		t.Fatal(err)
 	}

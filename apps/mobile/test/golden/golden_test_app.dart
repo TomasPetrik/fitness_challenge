@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -34,6 +35,7 @@ import 'package:fitness_challenge/features/profile/presentation/state/athlete_pr
 import 'package:fitness_challenge/features/standards/domain/standard_exercise.dart';
 import 'package:fitness_challenge/features/timer/data/timer_cue_preference_store.dart';
 import 'package:fitness_challenge/features/timer/presentation/state/advanced_timer_controller.dart';
+import 'package:fitness_challenge/features/backend/data/training_plan_sync.dart';
 import 'package:fitness_challenge/features/training_session/data/cardio_plan_store.dart';
 import 'package:fitness_challenge/features/training_session/data/emom_plan_store.dart';
 import 'package:fitness_challenge/features/training_session/data/interval_plan_store.dart';
@@ -49,6 +51,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/heart_rate_monitor/fake_heart_rate_repository.dart';
 import 'golden_screen_registry.dart';
 import 'golden_test_data.dart';
 
@@ -126,7 +129,8 @@ Future<ByteData> _materialIconsBytes() async {
   );
 }
 
-/// Writes local plan files so a session open does not ask the network.
+/// Writes the plans the session stores also keep in memory, and the
+/// Speed Fit intro flag. The session screen reads the memory stores.
 Future<void> seedGoldenSandbox(Directory directory) async {
   Future<Directory> open() async => directory;
   await EmomPlanStore(open).save(EmomPlan.standard(StandardLevel.gold));
@@ -208,6 +212,13 @@ Widget goldenTestApp({required GoldenShot shot, required Directory sandbox}) {
       accountControllerProvider.overrideWith(GoldenAccount.new),
       catalogProductsProvider.overrideWith(GoldenCatalog.new),
       trainingPlanCacheProvider.overrideWith(GoldenPlanCache.new),
+      heartRateRepositoryProvider.overrideWith((Ref ref) {
+        final FakeHeartRateRepository repository = FakeHeartRateRepository();
+        ref.onDispose(() {
+          unawaited(repository.close());
+        });
+        return repository;
+      }),
       heartRateMonitorProvider.overrideWith(
         () => GoldenHeart(_heart(shot.heart)),
       ),
@@ -229,13 +240,25 @@ Widget goldenTestApp({required GoldenShot shot, required Directory sandbox}) {
       timerCuePreferenceStoreProvider.overrideWithValue(
         TimerCuePreferenceStore(openSandbox),
       ),
-      emomPlanStoreProvider.overrideWithValue(EmomPlanStore(openSandbox)),
-      strengthPlanStoreProvider.overrideWithValue(
-        StrengthPlanStore(openSandbox),
+      trainingPlanSyncProvider.overrideWith(TrainingPlanSync.offline),
+      emomPlanStoreProvider.overrideWithValue(
+        EmomPlanStore.memory(EmomPlan.standard(StandardLevel.gold)),
       ),
-      cardioPlanStoreProvider.overrideWithValue(CardioPlanStore(openSandbox)),
+      strengthPlanStoreProvider.overrideWithValue(
+        StrengthPlanStore.memory(StrengthPlan.standard()),
+      ),
+      cardioPlanStoreProvider.overrideWithValue(
+        CardioPlanStore.memory(CardioSetup.standard()),
+      ),
       intervalPlanStoreProvider.overrideWithValue(
-        IntervalPlanStore(openSandbox),
+        IntervalPlanStore.memory(<TrainingKind, IntervalPlan>{
+          for (final TrainingKind kind in <TrainingKind>[
+            TrainingKind.gold,
+            TrainingKind.silver,
+            TrainingKind.bronze,
+          ])
+            kind: IntervalPlan.defaults(kind),
+        }),
       ),
       speedFitIntroStoreProvider.overrideWithValue(
         SpeedFitIntroStore(openSandbox),

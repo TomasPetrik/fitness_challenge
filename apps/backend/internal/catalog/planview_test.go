@@ -8,7 +8,7 @@ import (
 
 func TestBuildPlanViewProfessionalPlan(t *testing.T) {
 	webRoot := filepath.Join("..", "..", "..", "marketing")
-	raw, err := os.ReadFile(filepath.Join(webRoot, "plan-profesional.html"))
+	raw, err := os.ReadFile(filepath.Join(webRoot, "plan-profesional-2.html"))
 	if err != nil {
 		t.Fatal(err)
 	}
