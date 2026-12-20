@@ -5,13 +5,13 @@
 | # | `id` | Typ |
 | ---: | --- | --- |
 | 1 | `uvod-filozofia` | `section` |
-| 2 | `system-preverovania-vykonnosti-sportovca` | `section` |
-| 3 | `referencne-cviky` | `section` |
-| 4 | `zaklady-pripravy` | `section` |
-| 5 | `styri-piliere` | `section` |
-| 6 | `podporna-priprava` | `section` |
-| 7 | `vstupna-diagnostika` | `section` |
-| 8 | `personalizovany-plan` | `section` |
+| 2 | `vstupna-diagnostika` | `section` |
+| 3 | `personalizovany-plan` | `section` |
+| 4 | `system-preverovania-vykonnosti-sportovca` | `section` |
+| 5 | `referencne-cviky` | `section` |
+| 6 | `zaklady-pripravy` | `section` |
+| 7 | `styri-piliere` | `section` |
+| 8 | `podporna-priprava` | `section` |
 | 9 | `progres-vyhodnotenie` | `section` |
 | A | `priloha-testy` | `section` |
 | B | `priloha-ifbb` | `section` |
@@ -26,6 +26,7 @@ Kotva `regeneracia-unava` je v kapitole 9, nie je samostatná sekcia.
 
 | Dátum | Zmena |
 | --- | --- |
+| 2026-12-20 | Verzia 4.4. Poradie: diagnostika, plán, disciplína, cviky, základy, piliere, jednotka. |
 | 2026-12-18 | Verzia 4.3. Poradie sekcií: piliere, štruktúra jednotky, vstupné testovanie. |
 | 2026-12-18 | Odvodený index podľa `structure.md` 4.2. Kapitola 7 bola `podporna-priprava`. Regenerácia je v kapitole 9. |
 | 2026-12-16 | Odvodený index 9 hlavných kapitol a príloh A–F podľa `structure.md` 4.0. |

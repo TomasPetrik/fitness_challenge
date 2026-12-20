@@ -2,7 +2,7 @@
 
 # OBSAHOVÁ ARCHITEKTÚRA PROGRAMU PROFESIONÁL
 
-**Verzia:** 4.2  
+**Verzia:** 4.4  
 **Účel:** Povedať, ako sa obsah zaraďuje. Nie je druhá štruktúra.  
 **Jediný zdroj pravdy:** [`docs/training-program/structure.md`](../training-program/structure.md) — 9 hlavných kapitol a prílohy A–F, podkapitoly, účel, očakávaný obsah, hranice, pravidlá zaraďovania, súvisiace časti, stav.
 
@@ -44,17 +44,17 @@ Hlavná téma ide na jedno miesto. Vedľajšia téma je odkaz, nie druhá kópia
 
 1. Analyzovať príkaz a oddeliť hlavnú tému od vedľajších.
 2. Porovnať význam s účelom a hranicami, nie len s názvom.
-3. Ak text učí dávku jedného modulu, ide do kapitoly 5, aj keď používa referenčný cvik.
-4. Ak text definuje platné opakovanie, ide do kapitoly 3, aj keď padlo slovo súťaž alebo test. Pravidlá cvikov sa nezovšeobecňujú.
-7. Ak text hovorí, kedy sa práca v týždni robí, ide do kapitoly 8.
-5. Súťažné pravidlá a formát disciplíny idú do kapitoly 2, najmä 2.5. Praktická príprava na súťaž ide do kapitoly 8.9.
-6. EMOM je 5.2 a 5.6. Interval na bicykli, vesle alebo v druhej zóne je 5.4. Stručný energetický rámec je 4.5. Podrobnejší výklad aeróbnych a anaeróbnych nárokov má miesto v 5.4.3 a čaká na zdroj v registri.
-8. Vstup konkrétneho človeka je kapitola 7. Časový formát súťaže je 2.4. Frekvencia testu, priebežné sledovanie a záver programu sú kapitola 9. Úprava plánu podľa výsledkov sa predpisuje v kapitole 8. Kapitola 9 len povie, či je úprava potrebná.
-9. Rozcvičenie, mobilita, stabilita, kompenzácia a záver jednotky idú do kapitoly 6 (`podporna-priprava` a podriadené `id`).
+3. Ak text učí dávku jedného modulu, ide do kapitoly 7, aj keď používa referenčný cvik.
+4. Ak text definuje platné opakovanie, ide do kapitoly 5, aj keď padlo slovo súťaž alebo test. Pravidlá cvikov sa nezovšeobecňujú.
+7. Ak text hovorí, kedy sa práca v týždni robí, ide do kapitoly 3.
+5. Súťažné pravidlá a formát disciplíny idú do kapitoly 4, najmä 4.5. Praktická príprava na súťaž ide do kapitoly 3.9.
+6. EMOM je 7.2 a 7.6. Interval na bicykli, vesle alebo v druhej zóne je 7.4. Stručný energetický rámec je 6.5. Podrobnejší výklad aeróbnych a anaeróbnych nárokov má miesto v 7.4.3 a čaká na zdroj v registri.
+8. Vstup konkrétneho človeka je kapitola 2. Časový formát súťaže je 4.4. Frekvencia testu, priebežné sledovanie a záver programu sú kapitola 9. Úprava plánu podľa výsledkov sa predpisuje v kapitole 3. Kapitola 9 len povie, či je úprava potrebná.
+9. Rozcvičenie, mobilita, stabilita, kompenzácia a záver jednotky idú do kapitoly 8 (`podporna-priprava` a podriadené `id`).
 10. Výživa, hydratácia, suplementácia a telesná kompozícia idú do prílohy D ako doplnkový obsah. V hlavnom dokumente môže zostať len stručná zmienka s odkazom na prílohu.
 11. Pri dvoch rovnako vhodných podkapitolách je výstup `MULTIPLE` a Planning sa pýta.
 12. Nová oficiálna kapitola alebo podkapitola len po výslovnom súhlase a úprave `structure.md`.
-13. Pilier (5.1–5.4) je fyzická schopnosť. Modul aplikácie (5.6: SILA, EMOM, SpeedFIT, Cardio) je nástroj. Jeden modul môže rozvíjať viac pilierov a jeden pilier viac modulov. Priradenie jeden modul = jeden pilier sa nerobí, pokiaľ to metodika v `METHODOLOGY_DECISIONS.md` výslovne nehovorí.
+13. Pilier (7.1–7.4) je fyzická schopnosť. Modul aplikácie (7.6: SILA, EMOM, SpeedFIT, Cardio) je nástroj. Jeden modul môže rozvíjať viac pilierov a jeden pilier viac modulov. Priradenie jeden modul = jeden pilier sa nerobí, pokiaľ to metodika v `METHODOLOGY_DECISIONS.md` výslovne nehovorí.
 
 ---
 
@@ -66,33 +66,33 @@ Každý riadok je odkaz. Plné metadáta sú v `structure.md` pri danom `id`.
 
 Metadáta: `structure.md`, kapitola 1, `uvod-filozofia-01`, `uvod-filozofia-03`, `uvod-filozofia-04`, `uvod-filozofia-06`, `uvod-filozofia-07`.
 
-# KAPITOLA 2 – FITNESS CHALLENGE (`system-preverovania-vykonnosti-sportovca`)
+# KAPITOLA 2 – VSTUPNÉ TESTOVANIE (`vstupna-diagnostika`)
 
-Metadáta: `structure.md`, kapitola 2, `system-preverovania-vykonnosti-sportovca-01`, `-02`, `-03`, `-06`, `-09`.
+Metadáta: `structure.md`, kapitola 2, `vstupna-diagnostika-01`, `-03`, `-11`, `-12`, `-13`, `-09`. Protokoly sú príloha A. Kotva `psychicka-priprava-01` je prázdna.
 
-# KAPITOLA 3 – REFERENČNÉ CVIKY (`referencne-cviky`)
+# KAPITOLA 3 – PERSONALIZOVANÝ TRÉNINGOVÝ PLÁN (`personalizovany-plan`)
 
-Metadáta: `structure.md`, kapitola 3: `referencne-cviky-07` (3.1), `referencne-cviky-08` (3.2), `referencne-cviky-01`–`06` (3.2.1–3.2.6), `referencne-cviky-09` (3.3), `referencne-cviky-10` (3.4). Oficiálne dokumenty sú aj príloha B.
+Metadáta: `structure.md`, kapitola 3, `periodizacia-09` (3.1) a výstupy `personalizovany-plan-sila` až `-cardio` (3.1.1–3.1.5), `periodizacia-01` až `-12` a súťažná príprava `sutazny-rezim`. Sekcia `personalizovany-plan` je kapitola, nie vnorený článok. Formulár ostáva v 3.1. Metodika pilierov sa tu neopakuje.
 
-# KAPITOLA 4 – ZÁKLADY TRÉNINGU A ZÁŤAŽ (`zaklady-pripravy`)
+# KAPITOLA 4 – FITNESS CHALLENGE (`system-preverovania-vykonnosti-sportovca`)
 
-Metadáta: `structure.md`, kapitola 4, `zaklady-pripravy-01`, `-02`, `-04`, `-08`, `-05` a RIR/RPE `silova-priprava-05`.
+Metadáta: `structure.md`, kapitola 4, `system-preverovania-vykonnosti-sportovca-01`, `-02`, `-03`, `-06`, `-09`.
 
-# KAPITOLA 5 – ŠTYRI PILIÉRE (`styri-piliere`)
+# KAPITOLA 5 – REFERENČNÉ CVIKY (`referencne-cviky`)
 
-Metadáta: `structure.md`, kapitola 5. Sila `silova-priprava`, silová vytrvalosť `silova-vytrvalost`, rýchlosť a dynamika `dynamika-vybuchnost`, kondícia `kondicna-priprava`, prepojenie `styri-piliere-05`, moduly `styri-piliere-06`. EMOM je 5.2.4. SpeedFIT modul je 5.6.3. Cardio je 5.4 a 5.6.4.
+Metadáta: `structure.md`, kapitola 5: `referencne-cviky-07` (5.1), `referencne-cviky-08` (5.2), `referencne-cviky-01`–`06` (5.2.1–5.2.6), `referencne-cviky-09` (5.3), `referencne-cviky-10` (5.4). Oficiálne dokumenty sú aj príloha B.
 
-# KAPITOLA 6 – ŠTRUKTÚRA TRÉNINGOVEJ JEDNOTKY (`podporna-priprava`)
+# KAPITOLA 6 – ZÁKLADY TRÉNINGU A ZÁŤAŽ (`zaklady-pripravy`)
 
-Metadáta: `structure.md`, kapitola 6, `rozcvička-priprava`, `rozcvička-priprava-01` až `-05`, `mobilita-prevencia-01` až `-05`.
+Metadáta: `structure.md`, kapitola 6, `zaklady-pripravy-01`, `-02`, `-04`, `-08`, `-05` a RIR/RPE `silova-priprava-05`.
 
-# KAPITOLA 7 – VSTUPNÉ TESTOVANIE (`vstupna-diagnostika`)
+# KAPITOLA 7 – ŠTYRI PILIÉRE (`styri-piliere`)
 
-Metadáta: `structure.md`, kapitola 7, `vstupna-diagnostika-01`, `-03`, `-11`, `-12`, `-09`. Protokoly sú príloha A. Kotva `psychicka-priprava-01` je prázdna (bývalá 4.4).
+Metadáta: `structure.md`, kapitola 7. Sila `silova-priprava`, silová vytrvalosť `silova-vytrvalost`, rýchlosť a dynamika `dynamika-vybuchnost`, kondícia `kondicna-priprava`, prepojenie `styri-piliere-05`, moduly `styri-piliere-06`. EMOM je 7.2.4. SpeedFIT modul je 7.6.3. Cardio je 7.4 a 7.6.4.
 
-# KAPITOLA 8 – PERSONALIZOVANÝ TRÉNINGOVÝ PLÁN (`personalizovany-plan`)
+# KAPITOLA 8 – ŠTRUKTÚRA TRÉNINGOVEJ JEDNOTKY (`podporna-priprava`)
 
-Metadáta: `structure.md`, kapitola 8, `periodizacia-01` až `-11` a súťažná príprava `sutazny-rezim`. Sekcia `personalizovany-plan` je kapitola, nie vnorený článok. Formulár ostáva v 8.7. Metodika pilierov sa tu neopakuje.
+Metadáta: `structure.md`, kapitola 8, `rozcvička-priprava`, `rozcvička-priprava-01` až `-05`, `mobilita-prevencia-01` až `-05`.
 
 # KAPITOLA 9 – REGENERÁCIA A SLEDOVANIE PROGRESU (`progres-vyhodnotenie`)
 
@@ -128,6 +128,7 @@ Metadáta: `structure.md`, `priloha-zaznamy-01` a `-02`.
 
 | Dátum | Zmena |
 | --- | --- |
+| 2026-12-20 | Verzia 4.4. Diagnostika je kapitola 2, plán kapitola 3. Piliere sú kapitola 7, jednotka kapitola 8. |
 | 2026-12-18 | Verzia 4.2. Kapitola 6 je štruktúra tréningovej jednotky. Kapitola 9 spája regeneráciu a progres. |
 | 2026-12-16 | Verzia 4.0. Deväť hlavných kapitol; podporná príprava v kapitole 8; výživa len príloha D. |
 | 2026-12-16 | Verzia 3.0. Postup zaraďovania sedí s 11 kapitolami a prílohami A–F. |

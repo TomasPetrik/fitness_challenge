@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html class="dark" lang="ru">
+<head>
+<link rel="icon" href="/favicon.ico?v=9">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=9">
+<meta charset="utf-8">
+<title>Возврат с оплаты</title>
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css?v=11">
+</head>
+<body class="bg-surface font-body-md text-on-surface antialiased">
+<header class="w-full bg-surface-container-lowest border-b border-outline-variant/30">
+<div class="w-full max-w-7xl mx-auto px-space-lg lg:px-margin h-20 flex items-center">
+<a class="flex items-center gap-space-md" href="/ru/">
+<img alt="" class="h-12 w-12 object-contain" src="/logo-v1.png?v=7">
+<span class="font-headline-sm text-headline-sm uppercase tracking-wider text-on-surface">Тренировочные планы</span>
+</a>
+<a class="ml-auto font-label-caps text-label-caps uppercase tracking-widest text-on-surface-variant hover:text-on-surface" href="/payment/success.html" hreflang="sk">SK</a>
+</div>
+</header>
+<main class="w-full min-h-[60vh] bg-surface">
+<div class="w-full max-w-3xl mx-auto px-space-lg lg:px-margin py-space-xl flex flex-col gap-space-md">
+<a class="font-label-caps text-label-caps uppercase tracking-widest text-primary" href="/ru/">Назад</a>
+<p id="test-note" class="font-label-caps text-label-caps uppercase tracking-widest text-primary" style="display:none">Тестовый режим. Оплата не настоящая.</p>
+<h1 id="state-title" class="font-headline-lg text-headline-lg-mobile md:text-headline-lg uppercase text-on-surface">Проверяю статус оплаты</h1>
+<div id="state-body" class="flex flex-col gap-space-md" role="status"></div>
+<p id="state-note" class="font-body-md text-body-md text-on-surface-variant"></p>
+<button type="button" id="open-app" class="inline-flex items-center justify-center w-fit bg-primary-container text-on-primary font-label-caps text-label-caps uppercase px-space-xl py-space-md rounded shadow-[0_0_24px_rgba(245,158,11,0.35)] hover:bg-primary transition-all duration-300" style="display:none">Перейти в приложение</button>
+<p id="store-note" class="font-body-md text-body-md text-on-surface-variant" style="display:none"></p>
+<p id="play-row" style="display:none"><a id="play-link" class="text-primary" href="https://play.google.com/store/apps/details?id=com.petrixon.fch">Google Play</a></p>
+<a id="checkout-action" class="inline-flex items-center justify-center w-fit bg-primary-container text-on-primary font-label-caps text-label-caps uppercase px-space-xl py-space-md rounded shadow-[0_0_24px_rgba(245,158,11,0.35)] hover:bg-primary transition-all duration-300" style="display:none" href="/ru/checkout.html"></a>
+</div>
+</main>
+<footer class="w-full border-t border-outline-variant/30 bg-surface-container-lowest">
+<div class="w-full max-w-7xl mx-auto px-space-lg lg:px-margin py-space-xl flex flex-col gap-space-md">
+<nav class="flex flex-wrap items-center gap-x-space-lg gap-y-space-sm">
+<a class="font-label-caps text-label-caps uppercase tracking-widest text-on-surface-variant hover:text-on-surface transition-colors" href="/ru/#plany">Планы</a>
+<a class="font-label-caps text-label-caps uppercase tracking-widest text-on-surface-variant hover:text-on-surface transition-colors" href="/ru/terms.html">Условия продажи</a>
+<a class="font-label-caps text-label-caps uppercase tracking-widest text-on-surface-variant hover:text-on-surface transition-colors" href="/ru/privacy.html">Защита данных</a>
+<a class="font-label-caps text-label-caps uppercase tracking-widest text-on-surface-variant hover:text-on-surface transition-colors" href="/ru/withdrawal.html">Отказ от договора</a>
+<a class="font-label-caps text-label-caps uppercase tracking-widest text-on-surface-variant hover:text-on-surface transition-colors" href="/ru/contact.html">Контакт</a>
+</nav>
+<p class="font-body-md text-body-md text-on-surface-variant">Petrik IT Solutions s. r. o. · IČO 55 247 865 · Ladislava Dérera 2750/4, 831 01 Bratislava</p>
+</div>
+</footer>
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  var root = document.documentElement.dataset;
+  if (!params.get("preview") && root.preview) params.set("preview", root.preview);
+  if (!params.get("plan") && root.plan) params.set("plan", root.plan);
+  if (!params.get("email") && root.email) params.set("email", root.email);
+  var id = params.get("id");
+  var preview = params.get("preview");
+  var title = document.getElementById("state-title");
+  var bodyEl = document.getElementById("state-body");
+  var note = document.getElementById("state-note");
+  var testNote = document.getElementById("test-note");
+  var openApp = document.getElementById("open-app");
+  var storeNote = document.getElementById("store-note");
+  var playRow = document.getElementById("play-row");
+  var checkout = document.getElementById("checkout-action");
+  var copy = {
+    created: {
+      title: "Ждём твою оплату",
+      paragraphs: [
+        "Твой заказ тренировочного плана {plan_name} создан, но принятой оплаты пока нет.",
+        "После завершения оплаты мы активируем купленный тренировочный план и премиум-аккаунт."
+      ],
+      note: "Подтверждение оплаты и дальнейшие сведения пришлём на e-mail {email}."
+    },
+    method: {
+      title: "Оплата обрабатывается",
+      paragraphs: [
+        "Ты выбрал способ оплаты тренировочного плана {plan_name}. Оплату пока не подтвердили.",
+        "После успешного завершения мы активируем тренировочный план и премиум-аккаунт."
+      ],
+      note: "О результате оплаты сообщим на e-mail {email}."
+    },
+    authorized: {
+      title: "Оплата ждёт подтверждения",
+      paragraphs: [
+        "Оплата тренировочного плана {plan_name} предавторизована. Сумма на твоём счёте заблокирована, но ещё не принята окончательно.",
+        "Тренировочный план и премиум-аккаунт пока не активированы."
+      ],
+      note: "О дальнейшем ходе сообщим на e-mail {email}."
+    },
+    paid: {
+      title: "Оплата прошла успешно!",
+      paragraphs: [
+        "Спасибо за покупку! Оплата тренировочного плана {plan_name} успешно принята.",
+        "Твой тренировочный план и премиум-аккаунт {premium} активированы. Можно начинать персональную тренировочную программу."
+      ],
+      note: "Подтверждение оплаты и сведения о купленном плане мы отправили на e-mail {email}.",
+      action: "app"
+    },
+    canceled: {
+      title: "Оплата отменена",
+      paragraphs: [
+        "Оплата тренировочного плана {plan_name} отменена. Заказ не завершён, тренировочный план и премиум-аккаунт не активированы.",
+        "Если тренировочная программа тебе всё ещё нужна, покупку можно повторить."
+      ],
+      note: "Если оплату отменил не ты или нужна помощь, свяжись с нашей {support}.",
+      action: "repeat"
+    },
+    timeout: {
+      title: "Время на оплату истекло",
+      paragraphs: [
+        "Срок платёжного запроса на тренировочный план {plan_name} истёк. Оплату завершить не удалось, заказ остался неоплаченным.",
+        "Тренировочный план и премиум-аккаунт пока не активированы.",
+        "Если хочешь продолжить, можно создать новый заказ."
+      ],
+      action: "new"
+    },
+    refunded: {
+      title: "Оплата возвращена",
+      paragraphs: [
+        "Оплата тренировочного плана {plan_name} возвращена полностью.",
+        "В связи с возвратом оплаты доступ к купленному тренировочному плану и премиум-аккаунту отключён."
+      ],
+      note: "Возврат денег на твой счёт может зависеть от условий и обработки твоего банка. Если нужны ещё сведения, свяжись с нашей {support}."
+    },
+    partial: {
+      title: "Оплата возвращена частично",
+      paragraphs: [
+        "Часть оплаты тренировочного плана {plan_name} возвращена.",
+        "В связи с частичным возвратом оплаты доступ к купленному тренировочному плану и премиум-аккаунту отключён."
+      ],
+      note: "Возврат денег на твой счёт может зависеть от условий и обработки твоего банка. Если нужны ещё сведения, свяжись с нашей {support}."
+    },
+    mismatch: {
+      title: "Оплату не удалось проверить",
+      paragraphs: [
+        "GoPay подтвердил приём оплаты, но сумма или валюта не совпадают с данными твоего заказа.",
+        "По соображениям безопасности мы пока не активировали тренировочный план {plan_name} и премиум-аккаунт."
+      ],
+      note: "Оплату проверим и о дальнейшем ходе сообщим на e-mail {email}. Пожалуйста, не делай новую оплату, пока эта ситуация не решится."
+    },
+    unknown: {
+      title: "Статус оплаты не удалось проверить",
+      paragraphs: [
+        "Статус оплаты в GoPay сейчас загрузить не удалось. Об оплате решит сообщение, которое сервер проверит прямо в GoPay."
+      ],
+      note: "Если ты оплату завершил, подтверждение придёт на e-mail из кассы. В приложении войди тем же e-mail."
+    }
+  };
+  function setRich(el, template, plan, email) {
+    el.replaceChildren();
+    if (!template) return;
+    template.split(/(\{plan_name\}|\{email\}|\{premium\}|\{support\})/).forEach(function (chunk) {
+      if (!chunk) return;
+      if (chunk === "{plan_name}" || chunk === "{email}" || chunk === "{premium}") {
+        var strong = document.createElement("strong");
+        strong.textContent = chunk === "{plan_name}" ? plan : chunk === "{email}" ? email : "ПРОФЕССИОНАЛ";
+        el.appendChild(strong);
+        return;
+      }
+      if (chunk === "{support}") {
+        var link = document.createElement("a");
+        link.className = "text-primary";
+        link.href = "/ru/contact.html";
+        link.textContent = "поддержкой";
+        el.appendChild(link);
+        return;
+      }
+      el.appendChild(document.createTextNode(chunk));
+    });
+  }
+  function viewOf(body) {
+    if (!body || !body.state) return "unknown";
+    if (body.state === "PAID" && body.mismatch) return "mismatch";
+    if (body.state === "PAID") return "paid";
+    if (body.state === "PAYMENT_METHOD_CHOSEN") return "method";
+    if (body.state === "AUTHORIZED") return "authorized";
+    if (body.state === "CANCELED") return "canceled";
+    if (body.state === "TIMEOUTED") return "timeout";
+    if (body.state === "REFUNDED") return "refunded";
+    if (body.state === "PARTIALLY_REFUNDED") return "partial";
+    if (body.state === "CREATED") return "created";
+    return "created";
+  }
+  var ruNames = { "ZAČIATOČNÍK": "НАЧИНАЮЩИЙ", "POKROČILÝ": "ПРОДВИНУТЫЙ", "PROFESSIONAL": "PROFESSIONAL" };
+  function ruPlan(name) { return ruNames[name] || name; }
+  function show(body) {
+    var plan = ruPlan((body && body.product_name) || "твой план");
+    var email = (body && body.email) || "e-mail из кассы";
+    var page = copy[viewOf(body)];
+    if (title) title.textContent = page.title;
+    document.title = page.title;
+    if (bodyEl) {
+      bodyEl.replaceChildren();
+      page.paragraphs.forEach(function (text) {
+        var p = document.createElement("p");
+        setRich(p, text, plan, email);
+        bodyEl.appendChild(p);
+      });
+    }
+    if (note) setRich(note, page.note || "", plan, email);
+    if (testNote) testNote.style.display = body && body.test_mode ? "" : "none";
+    var platform = document.documentElement.dataset.appPlatform || "";
+    var app = page.action === "app" && platform !== "ios";
+    if (openApp) openApp.style.display = app ? "inline-flex" : "none";
+    if (storeNote) storeNote.style.display = app ? "" : "none";
+    if (playRow) playRow.style.display = app ? "" : "none";
+    if (checkout) {
+      checkout.style.display = page.action === "repeat" || page.action === "new" ? "" : "none";
+      checkout.textContent = page.action === "new" ? "Создать новый заказ" : "Повторить покупку";
+    }
+  }
+  var previewState = {
+    created: "CREATED",
+    pending: "CREATED",
+    method: "PAYMENT_METHOD_CHOSEN",
+    authorized: "AUTHORIZED",
+    paid: "PAID",
+    canceled: "CANCELED",
+    timeout: "TIMEOUTED",
+    refunded: "REFUNDED",
+    partial: "PARTIALLY_REFUNDED",
+    mismatch: "PAID"
+  };
+  if (preview) {
+    show(previewState[preview] ? {
+      state: previewState[preview],
+      mismatch: preview === "mismatch",
+      product_name: params.get("plan") || "ПРОДВИНУТЫЙ",
+      email: params.get("email") || "pokupatel@example.com"
+    } : null);
+    return;
+  }
+  if (!id) {
+    show(null);
+    return;
+  }
+  fetch("/api/v1/payments/gopay/return-status?id=" + encodeURIComponent(id), { headers: { "Accept": "application/json" } })
+    .then(function (response) { return response.ok ? response.json() : null; })
+    .then(show)
+    .catch(function () { show(null); });
+})();
+</script>
+<script src="/ru/continue.js?v=7"></script>
+</body>
+</html>

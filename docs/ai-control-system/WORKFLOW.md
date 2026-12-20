@@ -23,7 +23,7 @@ Deaktivované moduly: STYLE, QUALITY, APPROVAL — nevykonávať.
 Keď obsah vzniká z **adaptívnej tvorby plánu** ([TRAINING_PLAN_BUILDER.md](../training-program/TRAINING_PLAN_BUILDER.md)):
 
 - Fázy **A–D** (analýza, otázky, odpovede, readiness) prebiehajú **pred** krokom 7; stav v `builder-sessions/*.json`.
-- Pri kroku 2 mapuj podľa **9 hlavných kapitol a príloh A–F** v [`structure.md`](../training-program/structure.md), verzia 4.3. Kapitola 5 sú piliere, kapitola 6 je štruktúra tréningovej jednotky, kapitola 7 je vstupné testovanie. Kapitola 9 spája regeneráciu a progres. Výživa je príloha D. Súbor `plan-profesional-2.structure.md` je len odvodený HTML index.
+- Pri kroku 2 mapuj podľa **9 hlavných kapitol a príloh A–F** v [`structure.md`](../training-program/structure.md), verzia 4.4. Kapitola 2 je vstupné testovanie, kapitola 3 je personalizovaný plán, kapitola 7 sú piliere, kapitola 8 je štruktúra tréningovej jednotky. Kapitola 9 spája regeneráciu a progres. Výživa je príloha D. Súbor `plan-profesional-2.structure.md` je len odvodený HTML index.
 - Engine **E** spúšťa tento workflow pre každú časť, ktorú zapisuje. **FAIL** zastaví len danú časť, nie celú reláciu, pokiaľ nie je ohrozená bezpečnosť alebo konzistentnosť závislých častí. V takom prípade zastav aj tie časti a povedz prečo. Ostatné časti môžu pokračovať.
 
 ---

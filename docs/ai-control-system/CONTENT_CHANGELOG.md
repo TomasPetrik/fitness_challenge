@@ -18,6 +18,51 @@ Formát záznamu:
 
 ## Záznamy
 
+## 2026-12-20 12:55 — ruská jazyková verzia webu — add
+
+- **Miesto:** `apps/marketing/ru/` vrátane `plan-profesional-2.html`
+- **Typ:** add
+- **Popis:** Pribudla ruská verzia verejného webu a plánu PROFESIONÁL. Slovenský plán ostal zdrojovým textom. Prepínač SK/RU je na stránkach.
+- **Príkaz:** nasadiť živý web a preložiť ho do ruštiny
+- **Moduly:** STRUCTURE PASS, CONTEXT PASS, SOURCE PASS, CHANGE PASS
+- **ai-change:** nie, celý preklad nie je nový odborný text v slovenskom pláne
+
+## 2026-12-20 12:40 — `periodizacia-12` — add
+
+- **Miesto:** 3.7.3 za 3.7.2, pred 3.8
+- **Typ:** add
+- **Popis:** Pribudla podkapitola 3.7.3 o orientačnom progrese a o tom, kedy záťaž len udržiavaš. Kalkulačka v 3.1 aj samostatný súbor kalkulator-planu-profesional (2).html ostali bez opravy: kontrolné body 1–7 sedia.
+- **Príkaz:** skontrolovať kalkulačku a doplniť 3.7.3 Orientačný progres
+- **Moduly:** STRUCTURE PASS, CONTEXT WARNING (podobný pokyn je už v poznámke kalkulačky 3.1 a v 3.7.2), SOURCE WARNING (ACSM a Spiering podopierajú spomalenie progresu a prednosť intenzity; konkrétne týždenné pravidlá sú metodika programu), CHANGE PASS
+- **ai-change:** áno, na novom nadpise, odsekoch, zozname a štítku zdroja. Predchádzajúca zeleň je zložená.
+
+## 2026-12-20 12:25 — 3.1 kalkulačka — edit
+
+- **Miesto:** 3.1 až 3.1.5, formulár a skript tabuliek
+- **Typ:** edit
+- **Popis:** Do plánu je vložená kalkulačka zo súboru kalkulator-planu-profesional (2). Maximá idú ako 1RM alebo ako test 3–5RM. Tabuľky sily, EMOM, simulácie, SpeedFIT, šprintu a tempa sa počítajú podľa jej logiky, vrátane poznámky o udržiavaní záťaže.
+- **Príkaz:** použiť priloženú kalkulačku s obsahom aj logikou v plan-profesional-2.html
+- **Moduly:** STRUCTURE PASS, CONTEXT WARNING (prepočet 3–5RM v kalkulačke je vzorec 1RM ≈ váha × (1 + opakovania/30); kapitola 2.2.1 stále učí percentá NSCA), SOURCE WARNING (vzorec prepočtu 3–5RM v kalkulačke nemá štítok zdroja), CHANGE PASS
+- **ai-change:** áno, na novom texte kalkulačky. Predchádzajúca zeleň je zložená.
+
+## 2026-12-20 12:10 — štruktúra 4.4, kapitoly 1–9, kalkulačka 3.1 — edit
+
+- **Miesto:** poradie kapitol, úvod Začni tu, 1.4, 2.2–2.2.3, 3.1–3.1.5, 3.5, 3.7.1, 3.9.1–3.9.3, 3.9.7, 4.1, 5.2.1–5.2.6, 6.4, 6.5, 7.1.3, 7.1.5, 7.2.4, 7.2.5, 7.3.1, 7.4.1, 7.4.2, 7.4.4, 7.4.6, 7.5, 7.6.2, 7.6.4, 8.2, 8.5, 9.4, 9.5, 9.7.1, 9.8–9.10, F.2, formulár a skript tabuliek
+- **Typ:** edit
+- **Popis:** Kapitoly sú v poradí úvod, diagnostika, plán, disciplína, cviky, základy, piliere, jednotka, regenerácia. Kalkulačka je 3.1 a po zmene ukáže týždenné tabuľky sily, EMOM, simulácie, SpeedFIT, šprintu a tempa. Texty sú prepísané podľa zadania. Odkazy typu kapitola ostali v úvode.
+- **Príkaz:** zapracovať zoznam zmien plánu PROFESIONÁL vrátane nového poradia kapitol a kalkulačky
+- **Moduly:** STRUCTURE PASS (poradie a 3.1.1–3.1.5 na výslovný pokyn), CONTEXT WARNING (3.9.2 v zadaní končilo neúplnou vetou; ostalo pravidlo výberu cvikov v 3.9.1), SOURCE PASS (Riebe, Zourdos a IFBB Toes to Bar ostali pri pôvodných odsekoch), CHANGE PASS
+- **ai-change:** áno, na novom a prepísanom texte. Presunuté kapitoly bez novej vety ostali bez triedy.
+
+## 2026-12-20 10:20 — kapitoly 1–9, prílohy E a F, kalkulačka 8.7 — edit
+
+- **Miesto:** úvod, 1.3–1.5, 2.1, 2.4, 2.5, 3.1–3.2, 3.4, 4.4, 4.5, 5.1.3, 5.1.5, 5.2.2, 5.2.4, 5.3.1, 5.4.1, 5.4.2, 5.4.4, 5.5, 6.2, 7.1, 7.2, 7.2.1, 7.2.3, 8.4, 8.6.1, 8.7, 8.8, 8.9.1–8.9.3, 9.2, 9.4, 9.5, 9.7.1, 9.8–9.10, E.1, F.2, formulár a prvý skript
+- **Typ:** edit
+- **Popis:** Kalkulačka volí Gold, Silver alebo Bronze, skladá týždennú simuláciu s počtom a poradím cvikov a ukazuje EMOM váhy. Texty kapitol sú prepísané podľa zadania. Pribudla 7.2.3. Zdroj Physical Activity Guidelines je pri odseku o telesnej zdatnosti. Overené citácie sú v registri.
+- **Príkaz:** zapracovať kalkulačku a texty kapitol podľa zoznamu úprav plánu
+- **Moduly:** STRUCTURE PASS (pribudla 7.2.3 na výslovný pokyn), CONTEXT WARNING (Silver a Bronze v kalkulačke menia len šieste stanovište; oficiálne zoznamy 2026 majú aj iné cviky), SOURCE WARNING (kotúč pri Toes to Bar v Gold 2026 nie je; RPE 5 = RIR 5 je pomôcka programu; 9.4 o regeneračných metódach ostáva bez nového zdroja), CHANGE PASS
+- **ai-change:** áno, len na novom a prepísanom texte. Presunuté odseky z 2.4 do 8.9.1 ostali bez triedy.
+
 ## 2026-12-18 17:05 — kapitoly 2.4, 5, 7.2.1, 7.3, 8.3, 8.7, 8.9.2, 9.6 — edit
 
 - **Miesto:** 2.4, 5.1.2, 5.1.4, 5.1.6, 5.2.4, 5.3.6, 5.4.3, 5.4.4, 5.5, 5.6.3, 7.2.1, 7.3, 8.3, 8.7, 8.9.2, 9.6 a skript tabuliek

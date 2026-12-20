@@ -70,10 +70,10 @@ Vymýšľané štúdie, autori, DOI, percentá „zo štúdie“ bez odkazu.
 
 ### Komplexný rozvoj svalových skupín
 
-- **Tvrdenie v programe:** 1.4, schopnosti sa rozvíjajú spoločne a tréning zahŕňa hornú aj dolnú časť tela, stred tela, úchop a stabilizáciu.
+- **Tvrdenie v programe:** 1.3, posledný odsek o telesnej zdatnosti a prepojení schopností vo Fitness Challenge.
 - **Zdroj:** U.S. Department of Health and Human Services, Physical Activity Guidelines for Americans, 2. vydanie (2018), strana 30 — https://www.cdc.gov/physical-activity/media/pdfs/Physical_Activity_Guidelines_2nd_edition.pdf#page=30
-- **Poznámka:** strana 30 je podľa zadania. Text odsekov sa podľa PDF neprepisoval.
-- **Stav:** UNVERIFIED
+- **Poznámka:** štítok je presunutý z vety o svalových skupinách. Strana 30 v PDF hovorí o zložkách pohybovej aktivity a svalových skupinách pri posilňovaní, nie o súťažnom teste Fitness Challenge. Text odseku sa podľa PDF neprepisoval.
+- **Stav:** PARTIALLY VERIFIED
 
 ### Štyri piliere programu PROFESIONÁL
 
@@ -132,3 +132,48 @@ Vymýšľané štúdie, autori, DOI, percentá „zo štúdie“ bez odkazu.
 - **Zdroj:** ACSM, Resistance Training Prescription for Muscle Function, Hypertrophy, and Physical Performance in Healthy Adults (2026) — https://pubmed.ncbi.nlm.nih.gov/41843416/
 - **Poznámka:** percentá 3–5RM sú orientačný odhad podľa NSCA chartu, nie namerané 1RM. Kravitz a LeSuer sa týkajú predikcie pri drepe a mŕtvom ťahu (LeSuer aj bench press); zhyby a dipy v nich nie sú. Pri zhyboch a dipoch sa do výpočtu berie telesná hmotnosť plus prídavok a v pláne ostáva len prídavné závažie — to je postup programu nad rámec týchto štúdií. 80 % odhadovaného 1RM nadväzuje na ACSM pri rozvoji sily. Delenie maximálneho počtu opakovaní tromi alebo štyrmi pre EMOM je metodické pravidlo programu PROFESIONÁL, nie citácia týchto zdrojov.
 - **Stav:** PARTIALLY VERIFIED
+
+### Spánok dospelých, 7 hodín (9.2)
+
+- **Tvrdenie v programe:** 9.2, väčšina dospelých potrebuje aspoň 7 hodín spánku.
+- **Zdroj:** Watson et al. (2015), Recommended Amount of Sleep for a Healthy Adult, joint consensus AASM and SRS, SLEEP 38(6):843–844 — https://doi.org/10.5665/sleep.4716
+- **Poznámka:** odporúčanie platí pre zdravých dospelých 18–60 rokov. Plán cituje prah 7 hodín.
+- **Stav:** VERIFIED
+
+### RPE podľa RIR (4.4)
+
+- **Tvrdenie v programe:** 4.4, RPE 10 = RIR 0, RPE 9 = RIR 1, RPE 8 = RIR 2.
+- **Zdroj:** Zourdos et al. (2016), Novel Resistance Training–Specific RPE Scale Measuring Repetitions in Reserve, J Strength Cond Res 30(1):267–275 — https://pubmed.ncbi.nlm.nih.gov/26049792/
+- **Poznámka:** štúdia viaže RPE 10, 9 a 8 na 0, 1 a 2 RIR. Mapovanie RPE 5 = RIR 5 je orientačná pomôcka programu, v abstrakte štúdie nie je ako samostatné pravidlo.
+- **Stav:** PARTIALLY VERIFIED
+
+### Kreatín, kofeín a doplnky (D.5)
+
+- **Tvrdenie v programe:** D.5, kreatín a kofeín patria medzi najlepšie preskúmané doplnky; doplnky sú voliteľné.
+- **Zdroj:** Kreider et al. (2017), ISSN position stand: safety and efficacy of creatine supplementation, J Int Soc Sports Nutr — https://doi.org/10.1186/s12970-017-0173-z
+- **Zdroj:** Guest et al. (2021), ISSN position stand: caffeine and exercise performance, J Int Soc Sports Nutr — https://doi.org/10.1186/s12970-020-00383-4
+- **Zdroj:** Maughan et al. (2018), IOC consensus statement: dietary supplements and the high-performance athlete, Br J Sports Med 52(7):439–455 — https://doi.org/10.1136/bjsports-2018-099027
+- **Poznámka:** ISSN stanoviská podporujú kreatín a kofeín pri výkone. IOC konsenzus hovorí, že doplnky môžu mať malý prínos a že rozhodnutie má predchádzať nutričné posúdenie. Dávky v pláne nie sú.
+- **Stav:** VERIFIED
+
+### Predštartové zdravotné skríningy (1.5)
+
+- **Tvrdenie v programe:** 1.5, pred programom je lekárska prehliadka vrátane srdcovo-cievneho systému.
+- **Zdroj:** Riebe et al. (2015), Updating ACSM’s Recommendations for Exercise Preparticipation Health Screening, Med Sci Sports Exerc 47(11):2473–2479 — https://doi.org/10.1249/MSS.0000000000000664
+- **Poznámka:** ACSM odporúča lekárske posúdenie podľa príznakov, známeho ochorenia, aktuálnej aktivity a zamýšľanej intenzity. Povinná prehliadka ako podmienka programu je rozhodnutie autora, nie doslovný text ACSM.
+- **Stav:** PARTIALLY VERIFIED
+
+### Orientačný progres a udržiavanie záťaže (3.7.3)
+
+- **Tvrdenie v programe:** 3.7.3, týždenné čísla sú orientačné, progres sa nedá ťahať donekonečna, prírastky sa spomaľujú; pri udržiavaní je intenzita dôležitejšia ako objem.
+- **Zdroj:** Ratamess et al. (2009), Progression Models in Resistance Training for Healthy Adults, ACSM Position Stand, Medicine & Science in Sports & Exercise — https://sfu.ca/~ryand/kin343/ACSMresistance.pdf
+- **Zdroj:** Spiering et al. (2021), Maintaining physical performance: the minimal dose of exercise needed to preserve endurance and strength over time, J Strength Cond Res 35(5):1449–1458 — https://pubmed.ncbi.nlm.nih.gov/33629972
+- **Poznámka:** ACSM viaže veľkosť zlepšenia na tréningový stav a žiada postupné zvyšovanie záťaže, nie týždenné čísla Fitness Challenge. Spiering uvádza, že výkon sa dá udržať aj pri nižšom objeme a frekvencii, ak ostane intenzita. Pokyny opakovať predchádzajúci týždeň a súťažné čísla brať ako cieľ sú metodika programu.
+- **Stav:** PARTIALLY VERIFIED
+
+### Toes to Bar, Gold 2026 (3.2.5)
+
+- **Tvrdenie v programe:** 3.2.5, vis, obe špičky naraz na hrazdu, návrat päty alebo kolená za zvislú líniu hrazdy.
+- **Zdroj:** IFBB, Fitness Challenge Rules 2026 — https://ifbbfitnesschallenge.com/wp-content/uploads/2026/03/TECHNICAL-REGULATION-IN-2026-REDUCIDO.pdf
+- **Poznámka:** veta o opore driekovej a hrudnej chrbtice patrí v tom istom PDF k Silver Sit Ups, nie k Toes to Bar. Gold 2026 pri Toes to Bar neuvádza 10 kg kotúč ani spôsob jeho držania. Kotúč preto v 3.2.5 nie je doplnený.
+- **Stav:** VERIFIED

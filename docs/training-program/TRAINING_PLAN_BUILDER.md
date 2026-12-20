@@ -149,7 +149,7 @@ Pri každom zápise: workflow vrátane **CHANGE CONTROL** (`ai-change` len na no
 | Cardio | 5.4, 5.6.4 | `CardioSetup`, intervaly |
 | Gold / Silver / Bronze | 2, 3, 10.9 | `IntervalPlan`, `TrainingKind` |
 
-Oddel **referenčné** cviky (kapitola 3) a vstup (kapitola 7) od **plánovaných** hodnôt (session `training_modules`, formulár 8.7) a od **dosiahnutých** (história tréningov / sync). Nikdy automaticky neprepisuj referenčný štandard výsledkom.
+Oddel **referenčné** cviky (kapitola 5) a vstup (kapitola 2) od **plánovaných** hodnôt (session `training_modules`, formulár 3.1) a od **dosiahnutých** (história tréningov / sync). Nikdy automaticky neprepisuj referenčný štandard výsledkom.
 
 **Dosiahnuté v appke:** grafy progresu (objem, tep, `pulseDrop`) — kapitola 9 v pláne len vysvetľuje čítanie; dáta sú v appke ([BUILDER_PRODUCT_DECISIONS §2](BUILDER_PRODUCT_DECISIONS.md#2-priebežný-výkon--aplikácia-kap-14)).
 
