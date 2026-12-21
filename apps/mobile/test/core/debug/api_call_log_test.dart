@@ -14,7 +14,7 @@ void main() {
     );
     interceptor.onRequest(
       options,
-      _PassthroughRequestHandler(options),
+      _PassthroughRequestHandler(),
     );
     interceptor.onResponse(
       Response<dynamic>(
@@ -52,10 +52,6 @@ void main() {
 }
 
 class _PassthroughRequestHandler extends RequestInterceptorHandler {
-  _PassthroughRequestHandler(this._options);
-
-  final RequestOptions _options;
-
   @override
   void next(RequestOptions options) {}
 }

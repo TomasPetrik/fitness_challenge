@@ -3,11 +3,11 @@ const MANIFEST = 'flutter-app-manifest';
 const TEMP = 'flutter-temp-cache';
 const CACHE_NAME = 'flutter-app-cache';
 
-const RESOURCES = {"flutter_bootstrap.js": "9dd78b335609ae1acb97b2d157e25baf",
+const RESOURCES = {"flutter_bootstrap.js": "c80386cc874b06d5a4ef4d6ecb1a8389",
 "version.json": "ad5badb35c2538ba573cd2768b1dc15b",
 "index.html": "bdcb00a93beaa91cf1481fc391f8f103",
 "/": "bdcb00a93beaa91cf1481fc391f8f103",
-"main.dart.js": "723ffbc2bf04e9eccf987a1b877b4d69",
+"main.dart.js": "2448962ba996fd075a43869656582528",
 "flutter.js": "24bc71911b75b5f8135c949e27a2984e",
 "favicon.png": "c1d5da6866cbdc552237da6eddbdbb75",
 "icons/Icon-192.png": "17f7e99a4107627a0edcfb11879463d3",
@@ -15,7 +15,7 @@ const RESOURCES = {"flutter_bootstrap.js": "9dd78b335609ae1acb97b2d157e25baf",
 "icons/Icon-maskable-512.png": "f4f041273ee4f828160d247bb6bcc34b",
 "icons/Icon-512.png": "f4f041273ee4f828160d247bb6bcc34b",
 "manifest.json": "d273254970b1500302b8b87bb4a00a70",
-"assets/NOTICES": "e8f4ac22a73f1ee1fa9474574a6c4e2c",
+"assets/NOTICES": "5882566da6c79f71a26cc6c7771e2962",
 "assets/FontManifest.json": "927addacb879d1f506ef5736ff1f0970",
 "assets/AssetManifest.bin.json": "eca901a0b48aa8b27536315ec09edf4e",
 "assets/packages/fch_design/fonts/PlusJakartaSans.ttf": "6b68a2205325ea49b65af07e4061f320",

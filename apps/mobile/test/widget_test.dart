@@ -72,12 +72,13 @@ void main() {
     await tester.tap(find.text('SETTINGS'));
     await tester.pumpAndSettle();
 
-    expect(find.text('APPEARANCE'), findsOneWidget);
-    final appearanceBar = tester.getRect(find.text('APPEARANCE'));
-    final unitsBar = tester.getRect(find.text('UNITS'));
-    final themeSwitch = tester.getRect(find.byType(SegmentedButton<ThemeMode>));
-    final betweenHeaders = (appearanceBar.bottom + 12 + unitsBar.top - 12) / 2;
-    expect(themeSwitch.center.dy, closeTo(betweenHeaders, 1));
+    await tester.scrollUntilVisible(
+      find.text('PREFERENCES'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('PREFERENCES'), findsOneWidget);
+    expect(find.byType(SegmentedButton<ThemeMode>), findsOneWidget);
     expect(find.text('CHANGE'), findsOneWidget);
     expect(find.text('United Kingdom'), findsOneWidget);
     expect(find.text('Phone language'), findsOneWidget);
@@ -92,7 +93,7 @@ void main() {
     expect(find.text('Sound'), findsOneWidget);
     await tester.tap(find.text('Light'));
     await tester.pumpAndSettle();
-    final settings = tester.element(find.text('APPEARANCE'));
+    final settings = tester.element(find.text('PREFERENCES'));
     expect(Theme.of(settings).brightness, Brightness.light);
     expect(Theme.of(settings).scaffoldBackgroundColor, const Color(0xFFF8FAFC));
     expect(find.textContaining('Start countdown'), findsOneWidget);

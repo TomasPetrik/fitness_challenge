@@ -91,10 +91,10 @@ void main() {
     expect(find.text('0:16'), findsOneWidget);
     expect(find.text('PAUZA'), findsOneWidget);
     expect(find.text('STOP'), findsOneWidget);
-    expect(find.textContaining('CVIK 2 Z 4'), findsOneWidget);
+    expect(find.text('CVIK 2\nZ 4'), findsOneWidget);
     expect(find.text('7 / 10'), findsOneWidget);
     expect(find.text('17 / 40'), findsOneWidget);
-    final exercise = tester.widget<Text>(find.textContaining('CVIK 2 Z 4'));
+    final exercise = tester.widget<Text>(find.text('CVIK 2\nZ 4'));
     final minute = tester.widget<Text>(find.text('7 / 10'));
     expect(exercise.style?.fontSize, 44);
     expect(minute.style?.fontSize, 30);
@@ -149,7 +149,7 @@ void main() {
 
     expect(find.text('1 / 60'), findsOneWidget);
     expect(find.text('10 / 60'), findsNothing);
-    final exercise = tester.widget<Text>(find.textContaining('CVIK 1 Z 6'));
+    final exercise = tester.widget<Text>(find.text('CVIK 1\nZ 6'));
     final minute = tester.widget<Text>(find.text('1 / 10'));
     expect(exercise.style?.fontSize, 44);
     expect(minute.style?.fontSize, 30);
@@ -279,11 +279,11 @@ void main() {
       );
 
       expect(find.text('FÁZA ODPOČINOK'), findsNothing);
-      expect(find.text('02 / 12'), findsOneWidget);
-      expect(find.text('ODDYCH (REST)'), findsOneWidget);
+      expect(find.text('2 / 12'), findsOneWidget);
+      expect(find.text('ODDYCH\n(REST)'), findsOneWidget);
       expect(find.text('0:00'), findsOneWidget);
-      expect(find.text('PAUZA PO CVIKU 2'), findsOneWidget);
-      expect(find.text('PRIPRAV SA NA CVIK 3'), findsOneWidget);
+      expect(find.text('PAUZA PO\nCVIKU 2'), findsOneWidget);
+      expect(find.text('PRIPRAV SA\nNA CVIK 3'), findsOneWidget);
       expect(find.text('AKTUÁLNY TEP'), findsNothing);
       expect(find.text('--'), findsOneWidget);
       expect(find.text('BPM'), findsOneWidget);
@@ -312,9 +312,9 @@ void main() {
     );
 
     expect(find.text('1:24'), findsOneWidget);
-    expect(find.text('ZHYBY NADHMATOM'), findsOneWidget);
+    expect(find.text('ZHYBY\nNADHMATOM'), findsOneWidget);
     expect(
-      tester.widget<Text>(find.text('ZHYBY NADHMATOM')).style?.fontSize,
+      tester.widget<Text>(find.text('ZHYBY\nNADHMATOM')).style?.fontSize,
       44,
     );
     expect(find.text('ŠPRINT'), findsNothing);
@@ -341,7 +341,7 @@ void main() {
         ),
       ),
     );
-    expect(find.text('ZHYBY NADHMATOM'), findsOneWidget);
+    expect(find.text('ZHYBY\nNADHMATOM'), findsOneWidget);
     expect(find.text('ŠPRINT'), findsNothing);
 
     await tester.pumpWidget(
@@ -374,9 +374,9 @@ void main() {
     );
     expect(figure.moves, <StandardMove>[StandardMove.goldDips]);
     expect(figure.color, const Color(0xFF818CF8));
-    expect(find.text('ODDYCH (REST)'), findsNothing);
-    expect(find.text('PAUZA PO CVIKU 2'), findsNothing);
-    expect(find.text('PRIPRAV SA NA CVIK 3'), findsNothing);
+    expect(find.text('ODDYCH\n(REST)'), findsNothing);
+    expect(find.text('PAUZA PO\nCVIKU 2'), findsNothing);
+    expect(find.text('PRIPRAV SA\nNA CVIK 3'), findsNothing);
 
     await tester.pumpWidget(
       _host(
@@ -414,7 +414,7 @@ void main() {
       ),
     );
 
-    final name = find.text('SED-ĽAH SO ZÁŤAŽOU');
+    final name = find.text('SED-ĽAH SO\nZÁŤAŽOU');
     final box = tester.renderObject<RenderBox>(name);
     final painted = MatrixUtils.transformRect(
       box.getTransformTo(null),
@@ -438,7 +438,7 @@ void main() {
     );
     expect(painted.left, greaterThan(ringRect.left + 10));
     expect(painted.right, lessThan(ringRect.right - 10));
-    const silverName = 'SED-ĽAH SO ZÁŤAŽOU';
+    const silverName = 'SED-ĽAH SO\nZÁŤAŽOU';
     final paragraph = tester.renderObject<RenderParagraph>(name);
     expect(
       paragraph
@@ -509,10 +509,10 @@ void main() {
       ),
     );
 
-    expect(find.text('ODDYCH (REST)'), findsOneWidget);
-    expect(find.text('PAUZA PO KOLE 3'), findsOneWidget);
-    expect(find.text('PRIPRAV SA NA KOLO 4'), findsOneWidget);
-    expect(find.text('03 / 08'), findsOneWidget);
+    expect(find.text('ODDYCH\n(REST)'), findsOneWidget);
+    expect(find.text('PAUZA PO\nKOLE 3'), findsOneWidget);
+    expect(find.text('PRIPRAV SA\nNA KOLO 4'), findsOneWidget);
+    expect(find.text('3 / 8'), findsOneWidget);
     expect(find.textContaining('CVIK'), findsNothing);
     expect(find.byIcon(Icons.favorite), findsOneWidget);
     expect(find.byType(ExerciseFigure), findsOneWidget);
@@ -633,12 +633,14 @@ void main() {
       ),
     );
 
-    final lift = tester.widget<Text>(find.text('DIPY\nSO ZÁŤAŽOU'));
+    final liftFinder = find.textContaining('DIPY');
+    expect(liftFinder, findsOneWidget);
+    final lift = tester.widget<Text>(liftFinder);
     final set = tester.widget<Text>(find.text('SÉRIA 4 / 4'));
     expect(lift.style?.fontSize, 44);
     expect(lift.style?.color, const Color(0xFFFFFFFF));
     expect(set.style?.fontSize, 30);
-    final liftCenter = tester.getCenter(find.text('DIPY\nSO ZÁŤAŽOU'));
+    final liftCenter = tester.getCenter(liftFinder);
     final setCenter = tester.getCenter(find.text('SÉRIA 4 / 4'));
     expect(setCenter.dy, greaterThan(liftCenter.dy));
     RenderBox? ring;
@@ -674,12 +676,14 @@ void main() {
         ),
       ),
     );
-    const chinText = 'ZHYBY\nSO ZÁŤAŽOU';
-    final chin = tester.renderObject<RenderParagraph>(find.text(chinText));
+    final chinFinder = find.textContaining('ZHYBY');
+    expect(chinFinder, findsOneWidget);
+    final chinLabel = tester.widget<Text>(chinFinder).data ?? '';
+    final chin = tester.renderObject<RenderParagraph>(chinFinder);
     expect(
       chin
           .getBoxesForSelection(
-            const TextSelection(baseOffset: 0, extentOffset: chinText.length),
+            TextSelection(baseOffset: 0, extentOffset: chinLabel.length),
           )
           .length,
       2,

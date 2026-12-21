@@ -1,7 +1,6 @@
 import 'package:fitness_challenge/app/theme/app_theme.dart';
 import 'package:fitness_challenge/features/account/account_providers.dart';
 import 'package:fitness_challenge/features/account/domain/account_state.dart';
-import 'package:fitness_challenge/features/premium/active_program_provider.dart';
 import 'package:fitness_challenge/features/premium/data/active_program_store.dart';
 import 'package:fitness_challenge/features/premium/domain/catalog_product.dart';
 import 'package:fitness_challenge/features/premium/presentation/pages/my_plans_page.dart';

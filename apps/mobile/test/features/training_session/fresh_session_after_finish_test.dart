@@ -263,6 +263,7 @@ Future<void> _finishStrength(ProviderContainer container) async {
     setRest: const Duration(seconds: 30),
     exerciseRest: const Duration(seconds: 30),
   );
+  timer.start(immediate: true);
   timer.completeStrengthSet();
   timer.skipStrengthRest();
   timer.completeStrengthSet();

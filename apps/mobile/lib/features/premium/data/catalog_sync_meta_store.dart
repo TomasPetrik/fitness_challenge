@@ -1,8 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:path_provider/path_provider.dart';
-
 /// When the phone last synced `GET /products` and which catalog_epoch it matched.
 final class CatalogSyncMeta {
   const CatalogSyncMeta({

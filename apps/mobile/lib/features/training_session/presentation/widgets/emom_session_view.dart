@@ -2500,26 +2500,6 @@ double _scaleInsideCircle({
   return low;
 }
 
-/// Full width of the circle at the top and bottom of a label whose center is
-/// [centerOffset] below the ring center.
-double _circleChord(double radius, double centerOffset, double height) {
-  double half(double dy) {
-    final double distance = dy.abs();
-    if (distance >= radius) {
-      return 4;
-    }
-    return math.sqrt(radius * radius - distance * distance);
-  }
-
-  final double top = centerOffset - height / 2;
-  final double bottom = centerOffset + height / 2;
-  final double inset = math.min(
-    half(top),
-    math.min(half(centerOffset), half(bottom)),
-  );
-  return math.max(24, inset * 2 - 4);
-}
-
 /// Width inside the ring where the name sits, under the clock.
 double _ringChord(double ring) {
   final radius = math.max(ring / 2 - 18, 28.0);

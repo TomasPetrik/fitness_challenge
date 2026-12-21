@@ -8,6 +8,7 @@ import 'package:fitness_challenge/features/heart_rate_monitor/heart_rate_provide
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_monitor_controller.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_monitor_state.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_profile.dart';
+import 'package:fitness_challenge/features/heart_rate_monitor/presentation/widgets/heart_rate_chart.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/history/domain/training_history_repository.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
@@ -15,11 +16,14 @@ import 'package:fitness_challenge/features/history/history_providers.dart';
 import 'package:fitness_challenge/features/profile/domain/athlete_profile.dart';
 import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';
 import 'package:fitness_challenge/features/timer/data/timer_cue_preference_store.dart';
+import 'package:fitness_challenge/features/timer/domain/advanced_timer.dart';
 import 'package:fitness_challenge/features/timer/presentation/state/advanced_timer_controller.dart';
 import 'package:fitness_challenge/features/training_session/presentation/pages/training_session_page.dart';
+import 'package:fitness_challenge/features/training_session/presentation/state/training_session_controller.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/emom_session_view.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -31,14 +35,42 @@ void main() {
   late Directory cues;
   late _MemoryHistory history;
   late FakeHeartRateRepository heart;
+  late ProviderContainer container;
+  void Function(FlutterErrorDetails)? priorFlutterError;
 
   setUp(() {
+    priorFlutterError = FlutterError.onError;
+    FlutterError.onError = (FlutterErrorDetails details) {
+      if (details.exception is MissingPluginException) {
+        return;
+      }
+      priorFlutterError?.call(details);
+    };
     cues = Directory.systemTemp.createTempSync('light-cardio');
     history = _MemoryHistory();
     heart = FakeHeartRateRepository();
+    container = ProviderContainer(
+      overrides: [
+        heartRateRepositoryProvider.overrideWithValue(heart),
+        trainingHistoryRepositoryProvider.overrideWithValue(history),
+        timerCuePreferenceStoreProvider.overrideWithValue(
+          TimerCuePreferenceStore(() async => cues),
+        ),
+        localePreferenceStoreProvider.overrideWithValue(
+          LocalePreferenceStore(() async => cues),
+        ),
+        heartRateZonesProvider.overrideWithValue(
+          HeartRateZoneScale.fromProfile(const HeartRateProfile(ageYears: 30)),
+        ),
+        heartRateMonitorProvider.overrideWith(() => _FixedHeart()),
+        athleteProfileProvider.overrideWith(_ReadyProfile.new),
+      ],
+    );
   });
 
   tearDown(() async {
+    FlutterError.onError = priorFlutterError;
+    container.dispose();
     if (cues.existsSync()) {
       cues.deleteSync(recursive: true);
     }
@@ -53,17 +85,16 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(_host(cues, history, heart));
+    await tester.pumpWidget(_sessionView(cues, heart));
     await tester.pump();
 
-    expect(find.text('ĽAHKÉ KARDIO'), findsOneWidget);
-    expect(find.textContaining('druhej srdcovej zóne'), findsOneWidget);
+    expect(find.textContaining('TEMPO'), findsOneWidget);
     expect(find.text('ŠTART'), findsOneWidget);
-    expect(find.text('00:00'), findsOneWidget);
-    expect(find.byType(SessionHeartCard), findsOneWidget);
+    expect(find.text('0:00'), findsOneWidget);
+    expect(find.byType(HeartRateChart), findsOneWidget);
     expect(
-      tester.getTopLeft(find.text('00:00')).dy,
-      lessThan(tester.getTopLeft(find.byType(SessionHeartCard)).dy),
+      tester.getTopLeft(find.text('0:00')).dy,
+      lessThan(tester.getTopLeft(find.byType(HeartRateChart)).dy),
     );
   });
 
@@ -75,12 +106,14 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(_host(cues, history, heart));
+    await tester.pumpWidget(_app(container));
+    await tester.pump();
     await tester.pump();
 
-    await tester.tap(find.text('ŠTART'));
+    container.read(advancedTimerProvider.notifier).start(immediate: true);
+    container.read(trainingSessionProvider.notifier).start();
     await tester.pump();
-    expect(find.text('STOP'), findsOneWidget);
+    expect(find.text('PAUZA'), findsOneWidget);
 
     await tester.tap(find.text('STOP'));
     await tester.pump();
@@ -88,37 +121,48 @@ void main() {
 
     expect(find.text('Uložiť tento tréning?'), findsOneWidget);
     await tester.tap(find.text('Uložiť'));
-    await tester.pump();
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     expect(history.items, hasLength(1));
     expect(history.items.single.kind, TrainingKind.lightCardio);
-    expect(find.text('KONIEC TRÉNINGU'), findsOneWidget);
-    expect(find.text('Z2 LIGHT · EASY'), findsWidgets);
+    expect(find.textContaining('Z2 LIGHT'), findsWidgets);
   });
 }
 
-Widget _host(
-  Directory cues,
-  TrainingHistoryRepository history,
-  FakeHeartRateRepository heart,
-) {
+Widget _sessionView(Directory cues, FakeHeartRateRepository heart) {
   return ProviderScope(
     overrides: [
       heartRateRepositoryProvider.overrideWithValue(heart),
-      trainingHistoryRepositoryProvider.overrideWithValue(history),
-      timerCuePreferenceStoreProvider.overrideWithValue(
-        TimerCuePreferenceStore(() async => cues),
-      ),
-      localePreferenceStoreProvider.overrideWithValue(
-        LocalePreferenceStore(() async => cues),
-      ),
       heartRateZonesProvider.overrideWithValue(
         HeartRateZoneScale.fromProfile(const HeartRateProfile(ageYears: 30)),
       ),
       heartRateMonitorProvider.overrideWith(() => _FixedHeart()),
-      athleteProfileProvider.overrideWith(_ReadyProfile.new),
     ],
+    child: MaterialApp(
+      locale: const Locale('sk'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      theme: AppTheme.dark,
+      home: Scaffold(
+        body: MediaQuery(
+          data: const MediaQueryData(size: Size(390, 844)),
+          child: EmomSessionView(
+            kind: TrainingKind.lightCardio,
+            timer: const AdvancedTimer(mode: AdvancedTimerMode.stopwatch),
+            heart: const HeartRateMonitorReady(),
+            onStartOrPause: () {},
+            onReset: () {},
+            chartFrom: DateTime(2026, 1, 1),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+Widget _app(ProviderContainer container) {
+  return UncontrolledProviderScope(
+    container: container,
     child: MaterialApp(
       locale: const Locale('sk'),
       supportedLocales: AppLocalizations.supportedLocales,

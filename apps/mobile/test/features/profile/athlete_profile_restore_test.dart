@@ -1,3 +1,7 @@
+import 'package:fitness_challenge/features/account/account_providers.dart';
+import 'package:fitness_challenge/features/account/domain/account_state.dart';
+import 'package:fitness_challenge/features/entry/data/entry_store.dart';
+import 'package:fitness_challenge/features/entry/domain/entry_gate.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_zones.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/profile/data/athlete_profile_store.dart';
@@ -21,6 +25,7 @@ void main() {
     final ProviderContainer container = _container(store, sync);
     addTearDown(container.dispose);
 
+    await container.read(accountControllerProvider.future);
     await container.read(athleteProfileProvider.notifier).syncFromServer();
 
     expect(_profile(container), remote);
@@ -36,6 +41,7 @@ void main() {
       final ProviderContainer container = _container(store, sync);
       addTearDown(container.dispose);
 
+      await container.read(accountControllerProvider.future);
       container.read(athleteProfileProvider);
       await container.read(athleteProfileProvider.notifier).syncFromServer();
 
@@ -55,6 +61,7 @@ void main() {
     final ProviderContainer container = _container(store, sync);
     addTearDown(container.dispose);
 
+    await container.read(accountControllerProvider.future);
     await container.read(athleteProfileProvider.notifier).syncFromServer();
 
     expect(_profile(container), remote);
@@ -69,12 +76,36 @@ AthleteProfile? _profile(ProviderContainer container) {
 }
 
 ProviderContainer _container(_MemoryStore store, AthleteProfileSync sync) {
+  const String syncEmail = 'athlete@fitness.test';
+  final _MemoryEntryStore entry = _MemoryEntryStore(
+    const EntryRecord(reconciledEmail: syncEmail),
+  );
   return ProviderContainer(
     overrides: [
       athleteProfileStoreProvider.overrideWithValue(store),
       athleteProfileSyncProvider.overrideWithValue(sync),
+      entryStoreProvider.overrideWithValue(entry),
+      accountControllerProvider.overrideWith(_SignedInAccount.new),
     ],
   );
+}
+
+class _SignedInAccount extends AccountController {
+  @override
+  Future<AccountSession?> build() async => const AccountSession(
+    email: 'athlete@fitness.test',
+    premium: false,
+    programs: <PurchasedProgram>[],
+  );
+}
+
+class _MemoryEntryStore extends EntryStore {
+  _MemoryEntryStore(this.record) : super(() async => throw StateError('disk'));
+
+  EntryRecord record;
+
+  @override
+  Future<EntryRecord> load() async => record;
 }
 
 class _ScriptedSync implements AthleteProfileSync {

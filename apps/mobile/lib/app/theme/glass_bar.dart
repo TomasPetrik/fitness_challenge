@@ -159,7 +159,7 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
     }
     return Consumer(
       builder: (BuildContext context, WidgetRef ref, Widget? child) {
-        final String location = GoRouter.of(context).state.matchedLocation;
+        final String location = premiumHeaderMatchedLocation(context);
         final bool paywallCrown =
             wordmark && showPremiumPaywallCrown(ref, location);
         return AppBar(

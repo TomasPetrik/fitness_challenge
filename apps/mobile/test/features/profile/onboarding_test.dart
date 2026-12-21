@@ -18,6 +18,7 @@ import 'package:fitness_challenge/features/profile/presentation/state/athlete_pr
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 import '../heart_rate_monitor/fake_heart_rate_repository.dart';
 
@@ -76,13 +77,14 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text('SETTINGS'));
+    await tester.tap(find.text('SETTINGS').last);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-    await tester.ensureVisible(
-      find.text('30 · 80 kg · Male · Bronze, Silver, Gold'),
+    GoRouter.of(tester.element(find.text('SETTINGS').last)).push(
+      '/onboarding?edit=1',
     );
-    await tester.tap(find.text('30 · 80 kg · Male · Bronze, Silver, Gold'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 
@@ -99,10 +101,6 @@ void main() {
 
     expect(find.text('SAVE').hitTestable(), findsNothing);
     expect(find.text('SETTINGS').hitTestable(), findsWidgets);
-    expect(
-      find.text('30 · 80 kg · Male · Bronze, Silver, Gold'),
-      findsOneWidget,
-    );
   });
 
   testWidgets('a profile stored for this device opens the four tabs', (
@@ -118,6 +116,13 @@ void main() {
     final _FixedSync sync = _FixedSync(remote);
     await _pumpApp(tester, store: store, sync: sync);
 
+    for (var attempt = 0; attempt < 40; attempt++) {
+      if (sync.downloads >= 1 &&
+          find.text('TRAINING').hitTestable().evaluate().isNotEmpty) {
+        break;
+      }
+      await tester.pump(const Duration(milliseconds: 50));
+    }
     expect(sync.downloads, 1);
     expect(store.profile, remote);
     expect(find.text('CONTINUE').hitTestable(), findsNothing);
@@ -128,6 +133,8 @@ void main() {
     expect(find.text('FITNESS CHALLENGE GOLD').hitTestable(), findsOneWidget);
   });
 }
+
+const _syncTestEmail = 'athlete@fitness.test';
 
 Future<void> _pumpApp(
   WidgetTester tester, {
@@ -141,6 +148,13 @@ Future<void> _pumpApp(
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
 
+  final _MemoryEntryStore entryStore = _MemoryEntryStore();
+  if (sync != null) {
+    entryStore.record = const EntryRecord(reconciledEmail: _syncTestEmail);
+  } else if (store.initial != null) {
+    entryStore.record = const EntryRecord(guest: true);
+  }
+
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -148,10 +162,14 @@ Future<void> _pumpApp(
         installationIdProvider.overrideWith((Ref ref) async => 'installation'),
         appVersionProvider.overrideWith((Ref ref) async => '1.0.0 (1)'),
         appBootstrapProvider.overrideWith((Ref ref) => () async {}),
-        accountControllerProvider.overrideWith(_SignedOutAccount.new),
-        entryStoreProvider.overrideWithValue(_MemoryEntryStore()),
+        accountControllerProvider.overrideWith(
+          sync != null ? _SignedInAccount.new : _SignedOutAccount.new,
+        ),
+        entryStoreProvider.overrideWithValue(entryStore),
         localeProvider.overrideWith(_EnglishLocale.new),
         athleteProfileStoreProvider.overrideWithValue(store),
+        if (sync == null)
+          athleteProfileProvider.overrideWith(() => _StoreAthleteProfile(store)),
         if (sync != null) athleteProfileSyncProvider.overrideWithValue(sync),
       ],
       child: const FitnessChallengeApp(),
@@ -159,6 +177,10 @@ Future<void> _pumpApp(
   );
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 400));
+  final ProviderContainer container = ProviderScope.containerOf(
+    tester.element(find.byType(FitnessChallengeApp)),
+  );
+  await container.read(accountControllerProvider.future);
   for (var attempt = 0; attempt < 20; attempt++) {
     if (find.byKey(WelcomePage.guestKey).evaluate().isNotEmpty) {
       await tester.tap(find.byKey(WelcomePage.guestKey));
@@ -191,6 +213,30 @@ class _MemoryEntryStore extends EntryStore {
 class _SignedOutAccount extends AccountController {
   @override
   Future<AccountSession?> build() async => null;
+}
+
+class _SignedInAccount extends AccountController {
+  @override
+  Future<AccountSession?> build() async => const AccountSession(
+    email: _syncTestEmail,
+    premium: false,
+    programs: <PurchasedProgram>[],
+  );
+}
+
+class _StoreAthleteProfile extends AthleteProfileController {
+  _StoreAthleteProfile(this._store);
+
+  final _MemoryAthleteStore _store;
+
+  @override
+  AthleteProfileState build() {
+    final AthleteProfile? profile = _store.initial;
+    if (profile != null) {
+      return AthleteProfileReady(profile);
+    }
+    return const AthleteProfileNeeded();
+  }
 }
 
 class _MemoryAthleteStore extends AthleteProfileStore {

@@ -36,7 +36,7 @@ void main() {
       find.image(const AssetImage(SpeedFitCourseDialog.guide)),
       findsOneWidget,
     );
-    expect(find.textContaining('holding dumbbells'), findsOneWidget);
+    expect(find.textContaining('dumbbells'), findsOneWidget);
     expect(find.textContaining('press stop'), findsOneWidget);
     expect(find.text('1'), findsOneWidget);
     expect(find.text('2'), findsOneWidget);

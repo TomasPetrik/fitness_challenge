@@ -8,7 +8,6 @@ import 'package:fitness_challenge/features/history/history_providers.dart';
 import 'package:fitness_challenge/features/history/presentation/widgets/pulse_level_chart.dart';
 import 'package:fitness_challenge/features/history/presentation/widgets/training_detail_view.dart';
 import 'package:fitness_challenge/features/progression/domain/bout_pulse.dart';
-import 'package:fitness_challenge/features/standards/domain/standard_exercise.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/training_summary_chart.dart';
 import 'package:fitness_challenge/features/profile/domain/athlete_profile.dart';
 import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';

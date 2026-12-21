@@ -8,6 +8,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+/// Current route when the widget tree includes [GoRouter]; empty in unit tests.
+String premiumHeaderMatchedLocation(BuildContext context) {
+  return GoRouter.maybeOf(context)?.state.matchedLocation ?? '';
+}
+
 /// True when the paywall crown should appear in a tab header.
 bool showPremiumPaywallCrown(WidgetRef ref, String matchedLocation) {
   if (ref.watch(featurePolicyProvider).premium) {
@@ -40,7 +45,7 @@ class PremiumHeaderButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     if (!showPremiumPaywallCrown(
       ref,
-      GoRouter.of(context).state.matchedLocation,
+      premiumHeaderMatchedLocation(context),
     )) {
       return const SizedBox.shrink();
     }
