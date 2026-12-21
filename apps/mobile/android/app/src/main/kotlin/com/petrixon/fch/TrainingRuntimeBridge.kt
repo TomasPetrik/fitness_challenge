@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.Activity
 import android.content.pm.PackageManager
 import android.os.Build
+import android.view.WindowManager
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
 
@@ -38,7 +39,14 @@ object TrainingRuntimeBridge {
                 "stop" -> {
                     pendingTitle = null
                     pendingBody = null
+                    setKeepScreenOn(current, false)
                     TrainingRuntimeService.stop(current)
+                    result.success(null)
+                }
+                "setKeepScreenOn" -> {
+                    val args = call.arguments as? Map<*, *>
+                    val enabled = args?.get("enabled") as? Boolean ?: false
+                    setKeepScreenOn(current, enabled)
                     result.success(null)
                 }
                 else -> result.notImplemented()
@@ -81,6 +89,16 @@ object TrainingRuntimeBridge {
             return
         }
         TrainingRuntimeService.update(host, title, body)
+    }
+
+    private fun setKeepScreenOn(host: Activity, enabled: Boolean) {
+        host.runOnUiThread {
+            if (enabled) {
+                host.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            } else {
+                host.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            }
+        }
     }
 
     private fun needsNotificationPermission(host: Activity): Boolean {

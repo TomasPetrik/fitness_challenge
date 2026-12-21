@@ -18,6 +18,15 @@ Formát záznamu:
 
 ## Záznamy
 
+## 2026-12-20 13:05 — `personalizovany-plan-emom`, `silova-vytrvalost-06` — edit
+
+- **Miesto:** 3.1.2 úvod a tabuľka EMOM v kalkulačke; 7.2.5 Progresia silovej vytrvalosti
+- **Typ:** edit
+- **Popis:** V EMOM v jednom týždni rastie len dĺžka bloku, alebo len počet opakovaní. Tabuľka má stĺpec Čo sa zmenilo. Dĺžka bloku končí pri 1 mesiaci na 6 minútach, pri 2 mesiacoch na 8 a pri 3 a 4+ mesiacoch na 10. Cviky pribúdajú podľa doterajších funkcií. Text 7.2.5 má pravidlo jednej veci a štítok zdroja ACSM a Gabbett.
+- **Príkaz:** upraviť kalkulátor EMOM a text, aby v jednom týždni nerástla naraz dĺžka bloku aj počet opakovaní
+- **Moduly:** STRUCTURE PASS, CONTEXT WARNING (7.2.4 a tabuľka 7.5 stále píšu, že blok ide v závere až na 10 minút; pri 1 a 2 mesiacoch kalkulačka končí na 6 a 8), SOURCE WARNING (ACSM a Gabbett podopierajú postupný rast a vyhnutie sa prudkému skoku; týždenné pravidlo jednej veci je metodika programu), CHANGE PASS
+- **ai-change:** áno, na novej vete v 3.1.2 a na oboch odsekoch 7.2.5 vrátane štítku zdroja. Predchádzajúca zeleň je zložená.
+
 ## 2026-12-20 12:55 — ruská jazyková verzia webu — add
 
 - **Miesto:** `apps/marketing/ru/` vrátane `plan-profesional-2.html`

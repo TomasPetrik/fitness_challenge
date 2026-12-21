@@ -38,6 +38,12 @@ final class TrainingRuntime: NSObject {
             case "stop":
                 self.stop()
                 result(nil)
+            case "setKeepScreenOn":
+                let enabled = args?["enabled"] as? Bool ?? false
+                DispatchQueue.main.async {
+                    UIApplication.shared.isIdleTimerDisabled = enabled
+                }
+                result(nil)
             default:
                 result(FlutterMethodNotImplemented)
             }
@@ -58,6 +64,9 @@ final class TrainingRuntime: NSObject {
         endWorkout()
         endLiveActivity()
         deactivateAudio()
+        DispatchQueue.main.async {
+            UIApplication.shared.isIdleTimerDisabled = false
+        }
     }
 
     private func activateAudio() {

@@ -26,6 +26,8 @@ final class TrainingRuntime {
   String? _pendingBody;
   String? _pendingTime;
   AppLifecycleState _lifecycle = AppLifecycleState.resumed;
+  var _keepScreenOnRequested = false;
+  var _keepScreenOnApplied = false;
   var _platformBusy = false;
   String? _queuedTitle;
   String? _queuedBody;
@@ -33,7 +35,11 @@ final class TrainingRuntime {
 
   void setLifecycle(AppLifecycleState state) {
     final bool wasForeground = _lifecycle == AppLifecycleState.resumed;
+    final bool isForeground = state == AppLifecycleState.resumed;
     _lifecycle = state;
+    if (wasForeground != isForeground) {
+      unawaited(_applyKeepScreenOn());
+    }
     if (wasForeground &&
         state != AppLifecycleState.resumed &&
         _active &&
@@ -50,6 +56,47 @@ final class TrainingRuntime {
   }
 
   bool get _appForeground => _lifecycle == AppLifecycleState.resumed;
+
+  /// Stops the phone from dimming or locking while a timer is running in-app.
+  ///
+  /// When the session is paused, or the app is not in the foreground, the flag
+  /// is cleared so the battery is not drained needlessly.
+  Future<void> syncKeepScreenOn({required bool running}) async {
+    _keepScreenOnRequested = running;
+    await _applyKeepScreenOn();
+  }
+
+  Future<void> _applyKeepScreenOn() async {
+    final bool shouldApply = _keepScreenOnRequested && _appForeground;
+    if (shouldApply) {
+      if (_keepScreenOnApplied) {
+        return;
+      }
+      try {
+        await _channel.invokeMethod<void>('setKeepScreenOn', <String, bool>{
+          'enabled': true,
+        });
+        _keepScreenOnApplied = true;
+      } on MissingPluginException {
+        _keepScreenOnApplied = false;
+      } on PlatformException {
+        // The window may be gone during teardown.
+      }
+      return;
+    }
+    // Always hit the platform when releasing. If a prior disable failed we can
+    // otherwise think the screen is off while FLAG_KEEP_SCREEN_ON stays set.
+    _keepScreenOnApplied = false;
+    try {
+      await _channel.invokeMethod<void>('setKeepScreenOn', <String, bool>{
+        'enabled': false,
+      });
+    } on MissingPluginException {
+      // Tests and platforms without the channel have nothing to clear.
+    } on PlatformException {
+      // The window may be gone during teardown.
+    }
+  }
 
   void bind() {
     if (_listening) {

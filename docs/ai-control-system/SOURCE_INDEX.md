@@ -163,6 +163,14 @@ Vymýšľané štúdie, autori, DOI, percentá „zo štúdie“ bez odkazu.
 - **Poznámka:** ACSM odporúča lekárske posúdenie podľa príznakov, známeho ochorenia, aktuálnej aktivity a zamýšľanej intenzity. Povinná prehliadka ako podmienka programu je rozhodnutie autora, nie doslovný text ACSM.
 - **Stav:** PARTIALLY VERIFIED
 
+### Progresia EMOM, pravidlo jednej veci (7.2.5)
+
+- **Tvrdenie v programe:** 7.2.5, v jednom týždni rastie v EMOM buď dĺžka bloku, alebo počet opakovaní; dlhší blok aj viac opakovaní naraz je prudký skok záťaže.
+- **Zdroj:** Ratamess et al. (2009), Progression Models in Resistance Training for Healthy Adults, ACSM Position Stand, Medicine & Science in Sports & Exercise — https://sfu.ca/~ryand/kin343/ACSMresistance.pdf
+- **Zdroj:** Gabbett (2016), The training–injury prevention paradox: should athletes be training smarter and harder?, British Journal of Sports Medicine, 50(5), 273–280 — https://pmc.ncbi.nlm.nih.gov/articles/PMC4789704
+- **Poznámka:** ACSM viaže progresiu na postupné zvyšovanie záťaže a dovoľuje meniť viac premenných, nie týždenné pravidlo EMOM. Gabbett spája zranenia s nadmerným a rýchlym nárastom záťaže. Pravidlo „v jednom týždni len jedna vec“ je metodika programu.
+- **Stav:** PARTIALLY VERIFIED
+
 ### Orientačný progres a udržiavanie záťaže (3.7.3)
 
 - **Tvrdenie v programe:** 3.7.3, týždenné čísla sú orientačné, progres sa nedá ťahať donekonečna, prírastky sa spomaľujú; pri udržiavaní je intenzita dôležitejšia ako objem.

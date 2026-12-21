@@ -213,6 +213,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
           previous is! TrainingSessionFinished) {
         _ownsFinish = true;
         _workLogDone = false;
+        unawaited(TrainingRuntime.instance.syncKeepScreenOn(running: false));
       }
       final bool keptShort =
           previous is TrainingSessionFinished &&

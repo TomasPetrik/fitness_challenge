@@ -339,7 +339,7 @@
       display: none
     }
 
-    #plan-emom td:last-child {
+    #plan-emom td:nth-child(2) {
       min-width: 16rem;
       white-space: normal;
       line-height: 1.45
@@ -1078,7 +1078,7 @@
           <p>Silový tréning je prvý tréning v cykle: tri cviky, 3–5 sérií po 3–5 opakovaní. Váha rastie raz za týždeň. V silovej fáze je každý štvrtý týždeň odľahčenie.</p>
           <div id="plan-strength" class="plan-wrap bg-surface-container-low rounded-lg"></div>
           <h3 id="personalizovany-plan-emom" class="font-headline-sm text-headline-sm uppercase">3.1.2 EMOM</h3>
-          <p>EMOM je druhý tréning v cykle. Na začiatku každej minúty urobíš pevný počet opakovaní a zvyšok minúty oddychuješ. Cviky pribúdajú rovnako ako v simulácii.</p>
+          <p>EMOM je druhý tréning v cykle. Na začiatku každej minúty urobíš pevný počet opakovaní a zvyšok minúty oddychuješ. Cviky pribúdajú rovnako ako v simulácii. <span class="ai-change">Pri raste platí pravidlo jednej veci: v jednom týždni rastie buď dĺžka bloku, alebo počet opakovaní, nikdy oboje naraz.</span></p>
           <div id="plan-emom" class="plan-wrap bg-surface-container-low rounded-lg"></div>
           <h3 id="personalizovany-plan-sim" class="font-headline-sm text-headline-sm uppercase">3.1.3 Simulácia Gold</h3>
           <p>Simulácia je štvrtý deň cyklu. Rastú dve veci naraz: počet cvikov (3 až 6) a čas práce aj oddychu (1:00 až 2:00). Posledné dva týždne je v simulácii všetkých šesť cvikov v súťažnom poradí.</p>
@@ -1277,15 +1277,15 @@
  <li><strong>Pred súťažou:</strong> posledné dni znižuj objem, intenzitu drž. Presné rozloženie je v 3.9.3.</li>
  </ul>
 
-<h3 id="periodizacia-12" class="font-headline-sm text-headline-sm uppercase ai-change">3.7.3 Orientačný progres: kedy záťaž len udržiavaš</h3>
- <p class="ai-change">Týždenné čísla v tabuľkách (aj v kalkulačke) sú orientačné. Progresovať sa nedá do nekonečna. Telo sa prispôsobuje a prírastky sa postupne spomaľujú. Je preto možné, že od určitého týždňa už záťaž (silovú alebo kondičnú) nepôjde posúvať. <span class="source ai-change"><button type="button" class="source-label" aria-expanded="false" aria-controls="source-progres-01">zdroj</button><span class="source-pop" id="source-progres-01" hidden><a href="https://sfu.ca/~ryand/kin343/ACSMresistance.pdf" target="_blank" rel="noopener noreferrer">Ratamess et al. (2009). Progression Models in Resistance Training for Healthy Adults. Medicine &amp; Science in Sports &amp; Exercise (ACSM Position Stand).</a><a href="https://pubmed.ncbi.nlm.nih.gov/33629972" target="_blank" rel="noopener noreferrer">Spiering et al. (2021). Maintaining physical performance: the minimal dose of exercise needed to preserve endurance and strength over time. Journal of Strength and Conditioning Research, 35(5), 1449–1458.</a></span></span></p>
- <ul class="flex flex-col gap-space-sm list-disc pl-space-lg font-body-lg text-body-lg ai-change">
+<h3 id="periodizacia-12" class="font-headline-sm text-headline-sm uppercase">3.7.3 Orientačný progres: kedy záťaž len udržiavaš</h3>
+ <p>Týždenné čísla v tabuľkách (aj v kalkulačke) sú orientačné. Progresovať sa nedá do nekonečna. Telo sa prispôsobuje a prírastky sa postupne spomaľujú. Je preto možné, že od určitého týždňa už záťaž (silovú alebo kondičnú) nepôjde posúvať. <span class="source"><button type="button" class="source-label" aria-expanded="false" aria-controls="source-progres-01">zdroj</button><span class="source-pop" id="source-progres-01" hidden><a href="https://sfu.ca/~ryand/kin343/ACSMresistance.pdf" target="_blank" rel="noopener noreferrer">Ratamess et al. (2009). Progression Models in Resistance Training for Healthy Adults. Medicine &amp; Science in Sports &amp; Exercise (ACSM Position Stand).</a><a href="https://pubmed.ncbi.nlm.nih.gov/33629972" target="_blank" rel="noopener noreferrer">Spiering et al. (2021). Maintaining physical performance: the minimal dose of exercise needed to preserve endurance and strength over time. Journal of Strength and Conditioning Research, 35(5), 1449–1458.</a></span></span></p>
+ <ul class="flex flex-col gap-space-sm list-disc pl-space-lg font-body-lg text-body-lg">
  <li><strong>Nezvládneš čísla týždňa:</strong> opakuj čísla predchádzajúceho týždňa. Ak ani tie nejdú technicky čisto, vráť sa na úroveň posledného týždňa, ktorý si zvládol dobre.</li>
  <li><strong>Od určitého týždňa už len udržiavaš:</strong> je to v poriadku. Záťaž nechaj na úrovni, ktorú zvládaš, a ďalej ju nezvyšuj.</li>
  <li><strong>Pri únave alebo stagnácii</strong> záťaž zníž na predošlú úroveň tréningu a tú udržiavaj. Čísla potom opäť zvyšuj len ak sa cítiš dobre.</li>
  <li><strong>Pri udržiavaní drž intenzitu</strong> (váha, tempo, čas v okne), aj keď znížiš počet sérií alebo opakovaní. Intenzita je pri udržiavaní dôležitejšia ako objem.</li>
  </ul>
- <p class="ai-change">Platí to hlavne pri dlhšej príprave (3 mesiace a viac) a pri silovej fáze, kde už blízko k 90 % tvojho 1RM nemá zmysel pridávať ďalej. Súťažné čísla (simulácia 2:00 / 2:00 so šiestimi cvikmi) sú cieľ, nie povinnosť, ktorú musíš splniť každý týždeň. Ak nie si na čísla pripravený, dôležitejšie je prísť na súťaž čerstvý a technicky čistý.</p>
+ <p>Platí to hlavne pri dlhšej príprave (3 mesiace a viac) a pri silovej fáze, kde už blízko k 90 % tvojho 1RM nemá zmysel pridávať ďalej. Súťažné čísla (simulácia 2:00 / 2:00 so šiestimi cvikmi) sú cieľ, nie povinnosť, ktorú musíš splniť každý týždeň. Ak nie si na čísla pripravený, dôležitejšie je prísť na súťaž čerstvý a technicky čistý.</p>
  
 <h3 id="periodizacia-08" class="font-headline-sm text-headline-sm uppercase">3.8 Používanie plánu v mobilnej aplikácii</h3>
 
@@ -1858,7 +1858,8 @@
  </article>
 
 <h3 id="silova-vytrvalost-06" class="font-headline-sm text-headline-sm uppercase">7.2.5 Progresia silovej vytrvalosti</h3>
- <p>V EMOM rastú dve veci: dĺžka bloku na cvik (z 5 na 10 minút) a počet opakovaní v minúte. Pri zhyboch ďalší tréning číslo podrž alebo pridaj 1. Druhou cestou rastu je simulácia, v ktorej pribúdajú cviky a čas.</p>
+ <p class="ai-change">V EMOM rastie dĺžka bloku na cvik (od 5 minút, približne o 1 minútu za dva týždne) aj počet opakovaní v minúte. <strong>V jednom týždni však rastie vždy len jedna z týchto dvoch vecí.</strong> Keď prejdeš na dlhší blok, počty opakovaní nechaj rovnaké ako minulý týždeň. Zvyšovať ich začni až v ďalšom týždni. Dôvod je jednoduchý: dlhší blok aj viac opakovaní naraz je prudký skok záťaže. Postupné zvyšovanie jednej veci je bezpečnejšie a ľahšie sa riadi. <span class="source ai-change"><button type="button" class="source-label" aria-expanded="false" aria-controls="source-emom-prog-01">zdroj</button><span class="source-pop" id="source-emom-prog-01" hidden><a href="https://sfu.ca/~ryand/kin343/ACSMresistance.pdf" target="_blank" rel="noopener noreferrer">Ratamess et al. (2009). Progression Models in Resistance Training for Healthy Adults. Medicine &amp; Science in Sports &amp; Exercise (ACSM Position Stand).</a><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4789704" target="_blank" rel="noopener noreferrer">Gabbett (2016). The training–injury prevention paradox: should athletes be training smarter and harder? British Journal of Sports Medicine, 50(5), 273–280.</a></span></span></p>
+ <p class="ai-change">Pri zhyboch platí: ďalší tréning číslo podrž alebo pridaj 1. Pri novom cviku začni na štartovacom čísle. Druhou cestou rastu je simulácia, v ktorej pribúdajú cviky a čas.</p>
 
 <h3 id="dynamika-vybuchnost" class="font-headline-sm text-headline-sm uppercase">7.3 Rýchlosť a dynamika – metodika a tréningové využitie</h3>
 
@@ -2906,6 +2907,23 @@
         var half = Math.floor(weeks / 2);
         var em0 = { pu: pullStart, dp: dpStart, dip: dipStart, ttb: ttb, sq: sqStart, lun: lungeStart };
         var em1 = { pu: pullStart + half, dp: 5, dip: dipStart + half, ttb: ttb + half, sq: Math.max(15, sqStart), lun: Math.min(16, Math.max(lungeStart, lungeStart * 2)) };
+        var nMin = Math.min(5, Math.floor((weeks - 1) / 2));
+        var minStep = {};
+        var lastT = 0;
+        for (var kk = 1; kk <= nMin; kk++) {
+          var tt = Math.max(lastT + 1, Math.round(kk * (weeks - 1) / (nMin + 1)));
+          minStep[tt] = true;
+          lastT = tt;
+        }
+        var repSteps = weeks - 1 - nMin;
+        var minsNow = 5, repsDone = 0, minsArr = [], repIdx = [], emomWhat = [];
+        for (var q = 0; q < weeks; q++) {
+          if (q === 0) { emomWhat.push("Štart"); }
+          else if (minStep[q]) { minsNow++; emomWhat.push("Dlhší blok o 1 min, opakovania držíš"); }
+          else { repsDone++; emomWhat.push("Viac opakovaní, blok rovnaký"); }
+          minsArr.push(minsNow);
+          repIdx.push(repsDone);
+        }
         var times = simTimes(weeks);
         var exPlan = planExercises(weeks);
         var sim = [], emom = [], speed = [], sprint = [], tempo = [];
@@ -2916,11 +2934,11 @@
           var week = i + 1;
           var list = exPlan[i];
           sim.push([week, list.length, list.map(function (id) { return names[id]; }).join(" → "), clock(times[i])]);
-          var mins = lerp(5, 10, i, weeks);
+          var mins = minsArr[i];
           var ordered = EM_ORDER.filter(function (id) { return list.indexOf(id) >= 0; });
           emom.push([week, ordered.map(function (id) {
-            return names[id] + " " + ((id === "dp" && !gold) ? "(podľa výkonu)" : lerp(em0[id], em1[id], i, weeks));
-          }).join(" · "), mins + " min", ordered.length * mins + " min"]);
+            return names[id] + " " + ((id === "dp" && !gold) ? "(podľa výkonu)" : lerp(em0[id], em1[id], repIdx[i], repSteps + 1));
+          }).join(" · "), mins + " min", ordered.length * mins + " min", emomWhat[i] + ((i > 0 && exPlan[i].length > exPlan[i - 1].length) ? "; pribudol cvik" : "")]);
           speed.push([week, lerp(6, 10, i, weeks), lerp(5, 8, i, weeks), lerp(4, 5, i, weeks)]);
           var sw = SW[lerp(0, 4, i, weeks)];
           sprint.push([week, clock(sw), "10 s na maximum", clock(sw - 10), Math.floor(900 / sw)]);
@@ -2928,8 +2946,8 @@
           tempo.push([week, TW[ti] + " s na 70–80 %", clock(TWIN[ti]), clock(TWIN[ti] - TW[ti]), Math.floor(1800 / TWIN[ti])]);
         }
         document.getElementById("plan-emom").innerHTML =
-          table(["Týždeň", "Cviky a opakovania za minútu (v poradí EMOM)", "Dĺžka bloku na cvik", "Spolu"], emom) +
-          "<p class=\"plan-note\">EMOM používa v každom týždni tie isté cviky ako simulácia. Poslednú minútu každého bloku choď na maximum. Ak počet opakovaní alebo dĺžku bloku nezvládaš zvýšiť, drž čísla predošlého týždňa.</p>" +
+          table(["Týždeň", "Cviky a opakovania za minútu (v poradí EMOM)", "Dĺžka bloku na cvik", "Spolu", "Čo sa zmenilo"], emom) +
+          "<p class=\"plan-note\">EMOM používa v každom týždni tie isté cviky ako simulácia. Poslednú minútu každého bloku choď na maximum. V jednom týždni rastie len jedna vec: buď dĺžka bloku, alebo počet opakovaní. Keď sa blok predĺži, opakovania ostávajú rovnaké a zvyšujú sa až v ďalšom týždni. Ak niečo nezvládaš zvýšiť, drž čísla predošlého týždňa.</p>" +
           table(["Cvik", "Záťaž", "Posledná minúta bloku"], [
             ["Zhyby", gold ? "vlastná váha" : other, "maximum"],
             [names.dp, gold ? angKg + " kg" : other, "maximum"],
