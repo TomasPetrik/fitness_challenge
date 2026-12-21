@@ -51,6 +51,12 @@ app.*.map.json
 **/android/app/profile
 **/android/app/release
 
+# FVM: keep the version pin, ignore the local SDK symlink and cache.
+.fvm/flutter_sdk
+.fvm/versions
+.fvm/release
+.fvm/version
+
 # Local SDK paths and generated Flutter files
 **/android/.kotlin/
 **/android/local.properties

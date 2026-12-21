@@ -37,10 +37,16 @@ STAMP="$(date +%Y-%m-%d_%H-%M-%S)"
 EXPORT_ROOT="$ROOT/golden_exports"
 mkdir -p "$EXPORT_ROOT"
 
+FLUTTER="$ROOT/.fvm/flutter_sdk/bin/flutter"
+if [[ ! -x "$FLUTTER" ]]; then
+  echo "Chýba Flutter z FVM. V koreni repozitára spusti: fvm use 3.44.6 --force" >&2
+  exit 1
+fi
+
 cd "$ROOT/apps/mobile"
 
 echo "Checking local golden fixtures..."
-flutter test test/golden/golden_training_data_test.dart
+"$FLUTTER" test test/golden/golden_training_data_test.dart
 
 EXTRA_DEFINES=()
 if [[ "$FULL_HEIGHT" == true ]]; then
@@ -50,7 +56,7 @@ else
   echo "Exporting screenshots ($TARGET) into $EXPORT_ROOT/${STAMP}_*"
 fi
 
-flutter test test/golden/golden_export_test.dart \
+"$FLUTTER" test test/golden/golden_export_test.dart \
   --dart-define="APP_ENV=prod" \
   --dart-define="GOLDEN_DEVICE=$TARGET" \
   --dart-define="GOLDEN_EXPORT_ROOT=$EXPORT_ROOT" \

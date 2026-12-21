@@ -41,8 +41,8 @@ Prvýkrát bez `key.properties` na macOS:
 Ručne:
 
 ```bash
-flutter pub get
-flutter build appbundle --release --dart-define=APP_ENV=prod
+fvm flutter pub get
+fvm flutter build appbundle --release --dart-define=APP_ENV=prod
 ```
 
 Výstup: `build/app/outputs/bundle/release/app-release.aab`

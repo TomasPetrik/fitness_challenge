@@ -20,16 +20,19 @@ docs/                 Product and operations documentation
 
 Live site: [https://fitness.petrixon.com](https://fitness.petrixon.com)
 
-## Flutter / Dart (Melos)
+## Flutter / Dart (FVM + Melos)
 
-From the repository root:
+Flutter is pinned with FVM. From the repository root:
 
 ```bash
-make bootstrap      # or: dart pub get && dart run melos bootstrap
+fvm use 3.44.6 --force
+make bootstrap      # or: fvm dart pub get && fvm dart run melos bootstrap
 make analyze
 make test
 make training-preview   # embed web build into apps/backend/.../plan_preview
 ```
+
+Cursor reads the same SDK from `.vscode/settings.json` (`dart.flutterSdkPath`).
 
 Open `apps/mobile` in the IDE or use `.vscode/launch.json` (cwd `apps/mobile`).
 

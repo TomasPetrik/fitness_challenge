@@ -85,7 +85,7 @@ Závislosti, ktoré by siahli na disk alebo sieť, patria do override v `golden_
 Keď v `TrainingKind` pribudne hodnota, `GoldenTestData` ju zoberie v cykle a vytvorí osem záznamov. Doplň vetvu v `_session`, ak nový typ potrebuje vlastné opakovania, váhu alebo kardio režim. Potom spusti:
 
 ```bash
-cd apps/mobile && flutter test test/golden/golden_training_data_test.dart
+cd apps/mobile && fvm flutter test test/golden/golden_training_data_test.dart
 ```
 
 ## Pridať zariadenie

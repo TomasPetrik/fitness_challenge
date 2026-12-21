@@ -1,14 +1,14 @@
 .PHONY: bootstrap analyze test go-test marketing-continue-test training-preview mobile-release deploy-backend deploy-backend-promote deploy-marketing
 
 bootstrap:
-	dart pub get
-	dart run melos bootstrap
+	fvm dart pub get
+	fvm dart run melos bootstrap
 
 analyze:
-	dart run melos run analyze
+	fvm dart run melos run analyze
 
 test:
-	dart run melos run test
+	fvm dart run melos run test
 
 go-test:
 	cd apps/backend && go test ./...

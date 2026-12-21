@@ -1,5 +1,7 @@
 name: petrik_fitness
 
+sdkPath: .fvm/flutter_sdk
+
 packages:
   - apps/mobile
   - apps/training_preview
@@ -8,10 +10,10 @@ packages:
 scripts:
   analyze:
     description: Run flutter analyze in every Dart package
-    run: melos exec -- flutter analyze --no-fatal-infos
+    run: melos exec -- fvm flutter analyze --no-fatal-infos
   test:
     description: Run flutter test where a test/ directory exists
-    run: melos exec --dir-exists=test -- flutter test
+    run: melos exec --dir-exists=test -- fvm flutter test
   training_preview:build:
     description: Build Flutter web training preview into the Go admin embed folder
     run: ./tooling/build_training_preview.sh

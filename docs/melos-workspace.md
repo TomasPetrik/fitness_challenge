@@ -15,13 +15,13 @@ The mobile app imports `fch_plan_reader` and `fch_design`. Legacy paths under `a
 
 ## Commands
 
-From the repo root after `make bootstrap`:
+From the repo root after `fvm use 3.44.6 --force` and `make bootstrap`:
 
 ```bash
-dart run melos bootstrap
-dart run melos run analyze
-dart run melos run test
-dart run melos run training_preview:build
+fvm dart run melos bootstrap
+fvm dart run melos run analyze
+fvm dart run melos run test
+fvm dart run melos run training_preview:build
 ```
 
 Or use the root `Makefile` (`make analyze`, `make test`, `make training-preview`).

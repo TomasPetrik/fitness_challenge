@@ -51,9 +51,11 @@ done
 
 DART_DEFINES=(--dart-define=APP_ENV=prod)
 
+FLUTTER="$REPO_ROOT/.fvm/flutter_sdk/bin/flutter"
+
 require_flutter() {
-  if ! command -v flutter >/dev/null; then
-    echo "flutter nie je v PATH." >&2
+  if [[ ! -x "$FLUTTER" ]]; then
+    echo "Chýba Flutter z FVM. V koreni repozitára spusti: fvm use 3.44.6 --force" >&2
     exit 1
   fi
 }
@@ -91,13 +93,13 @@ warn_if_debug_signed_aab() {
 build_android() {
   ensure_android_signing
   if [[ "$BUILD_APK" == 1 ]]; then
-    flutter build apk --release "${DART_DEFINES[@]}"
+    "$FLUTTER" build apk --release "${DART_DEFINES[@]}"
     echo ""
     echo "APK: $ROOT/build/app/outputs/flutter-apk/app-release.apk"
     return 0
   fi
 
-  flutter build appbundle --release "${DART_DEFINES[@]}"
+  "$FLUTTER" build appbundle --release "${DART_DEFINES[@]}"
   local aab="$ROOT/build/app/outputs/bundle/release/app-release.aab"
   warn_if_debug_signed_aab "$aab"
   if command -v jarsigner >/dev/null; then
@@ -109,7 +111,7 @@ build_android() {
 }
 
 build_ios() {
-  flutter build ipa --release "${DART_DEFINES[@]}"
+  "$FLUTTER" build ipa --release "${DART_DEFINES[@]}"
   echo ""
   echo "IPA: pozri výstup vyššie (build/ios/ipa/)"
 }
@@ -118,7 +120,7 @@ require_flutter
 echo "Produkčný build — APP_ENV=prod, verzia $(app_version)"
 echo ""
 
-flutter pub get
+"$FLUTTER" pub get
 
 case "$PLATFORM" in
   android) build_android ;;
