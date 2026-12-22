@@ -487,13 +487,10 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get interruptedTrainingBody =>
-      'Na telefóne ostal nedokončený tréning. Uložiť ho do histórie?';
+      'Tréning bol automaticky uložený do histórie.';
 
   @override
-  String get interruptedTrainingSave => 'Uložiť';
-
-  @override
-  String get interruptedTrainingDiscard => 'Zahodiť';
+  String get interruptedTrainingClose => 'Rozumiem';
 
   @override
   String get trainingFinished => 'Tréning skončil.';

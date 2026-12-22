@@ -488,13 +488,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get interruptedTrainingBody =>
-      'An unfinished training is still on this phone. Save it to history?';
+      'The training was saved to history automatically.';
 
   @override
-  String get interruptedTrainingSave => 'Save';
-
-  @override
-  String get interruptedTrainingDiscard => 'Discard';
+  String get interruptedTrainingClose => 'Got it';
 
   @override
   String get trainingFinished => 'Training finished.';

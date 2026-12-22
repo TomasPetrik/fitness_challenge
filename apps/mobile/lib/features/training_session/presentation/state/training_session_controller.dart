@@ -58,7 +58,7 @@ class TrainingSessionController extends Notifier<TrainingSessionState> {
         .watchMeasurements()
         .listen(_record);
     _beginActive = _openActive();
-    unawaited(_beginActive);
+    unawaited(_beginActive!.then((_) => flushLive()));
     _flushTimer?.cancel();
     _flushTimer = Timer.periodic(liveSampleFlushInterval, (_) {
       unawaited(flushLive());
@@ -135,7 +135,14 @@ class TrainingSessionController extends Notifier<TrainingSessionState> {
   }
 
   /// Drops a session that was left unfinished. Nothing is written to history.
+  ///
+  /// An idle controller leaves a stored active row alone so a restart can
+  /// still offer that unfinished training.
   void discard() {
+    final TrainingSessionState current = state;
+    final bool dropStored =
+        current is TrainingSessionRecording ||
+        current is TrainingSessionFinished;
     _flushTimer?.cancel();
     _flushTimer = null;
     unawaited(_measurements?.cancel());
@@ -144,7 +151,9 @@ class TrainingSessionController extends Notifier<TrainingSessionState> {
     _activeReady = false;
     _liveWorkKey = '';
     state = const TrainingSessionIdle();
-    unawaited(_discardActive());
+    if (dropStored) {
+      unawaited(_discardActive());
+    }
   }
 
   Future<void> stop({

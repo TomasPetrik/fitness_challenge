@@ -22,6 +22,7 @@ import 'package:fitness_challenge/features/progression/presentation/pages/progre
 import 'package:fitness_challenge/features/standards/domain/standard_exercise.dart';
 import 'package:fitness_challenge/features/standards/presentation/pages/standards_reference_page.dart';
 import 'package:fitness_challenge/features/training_session/presentation/pages/training_session_page.dart';
+import 'package:fitness_challenge/features/training_session/presentation/widgets/interrupted_training_dialog.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/short_training_save_dialog.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/strength_warmup_dialog.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/training_end_screen.dart';
@@ -479,6 +480,26 @@ List<GoldenShot> goldenScreenRegistry() {
       prepare: (WidgetTester tester) async {
         final BuildContext context = tester.element(find.byType(DashboardPage));
         unawaited(showShortTrainingSaveDialog(context));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+      },
+    ),
+    GoldenShot(
+      id: 'sheet_interrupted_training',
+      title: 'Interrupted training saved',
+      location: '/',
+      group: GoldenGroup.states,
+      page: DashboardPage.new,
+      prepare: (WidgetTester tester) async {
+        final BuildContext context = tester.element(find.byType(DashboardPage));
+        unawaited(
+          showInterruptedTrainingSheet(
+            context,
+            training: GoldenTestData.ofKind(
+              TrainingKind.cardio,
+            ).firstWhere((training) => training.cardioMode == 'sprint'),
+          ),
+        );
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 400));
       },

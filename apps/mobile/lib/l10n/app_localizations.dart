@@ -999,20 +999,14 @@ abstract class AppLocalizations {
   /// No description provided for @interruptedTrainingBody.
   ///
   /// In en, this message translates to:
-  /// **'An unfinished training is still on this phone. Save it to history?'**
+  /// **'The training was saved to history automatically.'**
   String get interruptedTrainingBody;
 
-  /// No description provided for @interruptedTrainingSave.
+  /// No description provided for @interruptedTrainingClose.
   ///
   /// In en, this message translates to:
-  /// **'Save'**
-  String get interruptedTrainingSave;
-
-  /// No description provided for @interruptedTrainingDiscard.
-  ///
-  /// In en, this message translates to:
-  /// **'Discard'**
-  String get interruptedTrainingDiscard;
+  /// **'Got it'**
+  String get interruptedTrainingClose;
 
   /// No description provided for @trainingFinished.
   ///

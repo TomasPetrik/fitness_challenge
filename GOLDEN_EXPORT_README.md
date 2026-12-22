@@ -48,6 +48,8 @@ Prémiový účet vlastní plán **PROFESSIONAL** a má odomknutú históriu aj 
 
 Katalóg na paywalle je snímka z `GET /api/v1/products`: tri plány (Začiatočník €29, Pokročilý €39, Professional €49) a dve predplatné. Export API nevolá. Welcome pozadie je video `assets/welcome/intro.mp4`; kým sa video nespustí, je na pozadí snímka `intro_still.jpg` z toho istého videa.
 
+Po reštarte s nedokončeným tréningom appka tréning uloží a ukáže bottom sheet. Tá snímka je `states/sheet_interrupted_training.png` a nesie rovnaký label ako karta v histórii, v tomto prípade `SPRINT · INTERVALS`.
+
 ## Zariadenia
 
 | Príkaz | Viewport | Panel | Pomer |
