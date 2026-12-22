@@ -3,6 +3,7 @@ import 'package:fitness_challenge/app/units/measurement_system.dart';
 import 'package:fitness_challenge/app/units/measurement_system_controller.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/history/domain/training_history_repository.dart';
+import 'package:fitness_challenge/features/history/domain/training_summary.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/history/history_providers.dart';
 import 'package:fitness_challenge/features/history/presentation/widgets/training_work_editor.dart';
@@ -206,6 +207,24 @@ class _FixedUnits extends MeasurementSystemController {
 
 final class _MemoryHistory implements TrainingHistoryRepository {
   final List<SavedTraining> items = <SavedTraining>[];
+
+  @override
+  Stream<List<TrainingSummary>> watchSummaries() async* {
+    yield <TrainingSummary>[
+      for (final SavedTraining item in items) TrainingSummary.fromSaved(item),
+    ];
+  }
+
+  @override
+  Future<Map<String, TrainingCardExtras>> loadCardExtras() async {
+    return <String, TrainingCardExtras>{
+      for (final SavedTraining item in items)
+        item.id: TrainingCardExtras(
+          samples: item.samples,
+          effortSpans: item.effortSpans,
+        ),
+    };
+  }
 
   @override
   Future<List<SavedTraining>> loadAll() async => items;

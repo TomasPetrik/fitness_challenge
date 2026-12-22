@@ -15,10 +15,14 @@ final class TrainingSessionRecording extends TrainingSessionState {
   const TrainingSessionRecording({
     required this.startedAt,
     required this.samples,
+    this.kind = TrainingKind.gold,
+    this.cardioMode,
   });
 
   final DateTime startedAt;
   final List<HeartRateMeasurement> samples;
+  final TrainingKind kind;
+  final String? cardioMode;
 }
 
 final class TrainingSessionFinished extends TrainingSessionState {

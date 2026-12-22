@@ -9,6 +9,7 @@ import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_monitor_state.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_profile.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
+import 'package:fitness_challenge/features/history/history_providers.dart';
 import 'package:fitness_challenge/features/timer/data/timer_cue_preference_store.dart';
 import 'package:fitness_challenge/features/timer/presentation/state/advanced_timer_controller.dart';
 import 'package:fitness_challenge/features/training_session/data/speed_fit_intro_store.dart';
@@ -18,6 +19,8 @@ import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../history/memory_local_history.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -130,6 +133,9 @@ Widget _host(HeartRateMonitorState heart, Directory cues, Directory intro) {
         HeartRateZoneScale.fromProfile(const HeartRateProfile(ageYears: 30)),
       ),
       heartRateMonitorProvider.overrideWith(() => _FixedHeart(heart)),
+      localTrainingHistoryRepositoryProvider.overrideWithValue(
+        MemoryLocalTrainingHistoryRepository(),
+      ),
     ],
     child: MaterialApp(
       locale: const Locale('sk'),

@@ -7,8 +7,8 @@ import 'package:fitness_challenge/features/backend/data/training_plan_sync.dart'
 import 'package:fitness_challenge/features/entry/data/entry_history_compute.dart';
 import 'package:fitness_challenge/features/entry/data/entry_store.dart';
 import 'package:fitness_challenge/features/entry/domain/entry_gate.dart';
-import 'package:fitness_challenge/features/history/data/file_training_history_repository.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
+import 'package:fitness_challenge/features/history/domain/training_history_repository.dart';
 import 'package:fitness_challenge/features/history/history_providers.dart';
 import 'package:fitness_challenge/features/profile/domain/athlete_profile.dart';
 import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';
@@ -114,9 +114,7 @@ class EntryFlow {
 
   Future<void> holdForSignIn() async {
     final EntryRecord current = await _current();
-    await _write(
-      current.copyWith(hold: true, sync: EntryRecord.syncPending),
-    );
+    await _write(current.copyWith(hold: true, sync: EntryRecord.syncPending));
   }
 
   Future<void> releaseHold() async {
@@ -151,11 +149,7 @@ class EntryFlow {
       return;
     }
     await _write(
-      current.copyWith(
-        hold: true,
-        sync: EntryRecord.syncPending,
-        guest: false,
-      ),
+      current.copyWith(hold: true, sync: EntryRecord.syncPending, guest: false),
     );
     try {
       final RemoteProfile remote = await _ref
@@ -164,8 +158,9 @@ class EntryFlow {
       final AthleteProfile? phoneProfile =
           _phoneProfile() ??
           (remote.source == 'device' ? remote.profile : null);
-      final AthleteProfile? accountProfile =
-          remote.source == 'user' ? remote.profile : null;
+      final AthleteProfile? accountProfile = remote.source == 'user'
+          ? remote.profile
+          : null;
       await pullAppSettingsFromAccount(_ref);
       await _ref.read(trainingPlanSyncProvider).pullFromAccount();
       if (accountProfile != null) {
@@ -182,11 +177,15 @@ class EntryFlow {
         remote: accountTrainings,
       );
       final bool askHistory = history.ask;
-      _ref.read(syncPreviewProvider.notifier).show(SyncPreview(
-        phoneProfile: phoneProfile,
-        accountProfile: accountProfile,
-        history: history,
-      ));
+      _ref
+          .read(syncPreviewProvider.notifier)
+          .show(
+            SyncPreview(
+              phoneProfile: phoneProfile,
+              accountProfile: accountProfile,
+              history: history,
+            ),
+          );
       if (!askHistory) {
         await _applyQuietHistory(history);
         await _publishPhoneProfileIfNeeded(
@@ -212,20 +211,24 @@ class EntryFlow {
         (await _current()).copyWith(hold: true, sync: EntryRecord.syncFailed),
       );
       final SyncPreview? preview = _ref.read(syncPreviewProvider);
-      _ref.read(syncPreviewProvider.notifier).show(SyncPreview(
-        phoneProfile: preview?.phoneProfile,
-        accountProfile: preview?.accountProfile,
-        history:
-            preview?.history ??
-            const HistoryPlan(
-              phone: <SavedTraining>[],
-              accountOnly: <SavedTraining>[],
-              phoneOnly: <SavedTraining>[],
-              shared: <SavedTraining>[],
-              accountSessions: <SavedTraining>[],
+      _ref
+          .read(syncPreviewProvider.notifier)
+          .show(
+            SyncPreview(
+              phoneProfile: preview?.phoneProfile,
+              accountProfile: preview?.accountProfile,
+              history:
+                  preview?.history ??
+                  const HistoryPlan(
+                    phone: <SavedTraining>[],
+                    accountOnly: <SavedTraining>[],
+                    phoneOnly: <SavedTraining>[],
+                    shared: <SavedTraining>[],
+                    accountSessions: <SavedTraining>[],
+                  ),
+              error: true,
             ),
-        error: true,
-      ));
+          );
     }
   }
 
@@ -265,24 +268,38 @@ class EntryFlow {
       await reconcile();
       return;
     }
-    final HistoryApply applied = applyHistory(choice, preview.history);
-    final FileTrainingHistoryRepository? files = _files();
-    if (applied.archiveLocal.isNotEmpty && files != null) {
-      await files.archive(applied.archiveLocal);
+    final List<SavedTraining> remote = await _ref
+        .read(fitnessApiProvider)
+        .download();
+    final List<SavedTraining> local = await _ref
+        .read(localTrainingHistoryRepositoryProvider)
+        .loadAll();
+    final HistoryPlan history = await planHistoryInBackground(
+      local: local,
+      remote: remote,
+    );
+    final HistoryApply applied = applyHistory(choice, history);
+    final LocalTrainingHistoryRepository? files = _files();
+    if (files != null) {
+      await files.applyHistoryChoice(
+        archiveLocal: applied.archiveLocal,
+        dropLocalIds: applied.dropLocalIds,
+        keep: applied.keep,
+      );
     }
     if (applied.supersede) {
       await _ref.read(fitnessApiProvider).supersede(applied.keepIds);
     }
-    if (files != null) {
-      if (applied.dropLocalIds.isNotEmpty) {
-        await files.drop(applied.dropLocalIds);
-      }
-      for (final SavedTraining training in applied.keep) {
-        await files.save(training, replaceLoggedWork: true);
-      }
-    }
     if (applied.upload.isNotEmpty) {
       await _ref.read(fitnessApiProvider).upload(applied.upload);
+      if (files != null) {
+        for (final SavedTraining training in applied.upload) {
+          final int? revision = await files.revisionOf(training.id);
+          if (revision != null) {
+            await files.markSynced(training.id, revision);
+          }
+        }
+      }
     }
     await _write(
       (await _current()).copyWith(
@@ -304,6 +321,8 @@ class EntryFlow {
       );
     }
     _ref.invalidate(trainingHistoryProvider);
+    _ref.invalidate(trainingHistorySummariesProvider);
+    _ref.invalidate(trainingHistoryCardExtrasProvider);
   }
 
   /// Signs out and removes this phone's copy of the account.
@@ -327,6 +346,8 @@ class EntryFlow {
     _ref.read(syncPreviewProvider.notifier).show(null);
     await _write(const EntryRecord());
     _ref.invalidate(trainingHistoryProvider);
+    _ref.invalidate(trainingHistorySummariesProvider);
+    _ref.invalidate(trainingHistoryCardExtrasProvider);
   }
 
   Future<void> _publishPhoneProfileIfNeeded({
@@ -346,12 +367,14 @@ class EntryFlow {
   }
 
   Future<void> _applyQuietHistory(HistoryPlan history) async {
-    final FileTrainingHistoryRepository? files = _files();
+    final LocalTrainingHistoryRepository? files = _files();
     if (history.phoneOnly.isNotEmpty && history.accountOnly.isEmpty) {
       await _ref.read(fitnessApiProvider).upload(history.phoneOnly);
       return;
     }
-    if (history.phone.isEmpty && history.accountOnly.isNotEmpty && files != null) {
+    if (history.phone.isEmpty &&
+        history.accountOnly.isNotEmpty &&
+        files != null) {
       for (final SavedTraining training in history.accountOnly) {
         await files.save(training);
       }
@@ -366,9 +389,9 @@ class EntryFlow {
     return null;
   }
 
-  FileTrainingHistoryRepository? _files() {
+  LocalTrainingHistoryRepository? _files() {
     final Object repo = _ref.read(localTrainingHistoryRepositoryProvider);
-    if (repo is FileTrainingHistoryRepository) {
+    if (repo is LocalTrainingHistoryRepository) {
       return repo;
     }
     return null;

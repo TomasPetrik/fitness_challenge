@@ -9,6 +9,7 @@ import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_zones.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/heart_rate_providers.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
+import 'package:fitness_challenge/features/history/history_providers.dart';
 import 'package:fitness_challenge/features/profile/domain/athlete_profile.dart';
 import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';
 import 'package:flutter/material.dart';
@@ -16,6 +17,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'features/heart_rate_monitor/fake_heart_rate_repository.dart';
+import 'features/history/memory_local_history.dart';
 
 void main() {
   testWidgets('shows each feature on the dashboard', (
@@ -37,6 +39,9 @@ void main() {
           entryStoreProvider.overrideWithValue(_GuestEntryStore()),
           entryRecordProvider.overrideWith(_GuestEntry.new),
           athleteProfileProvider.overrideWith(_ReadyAthleteProfile.new),
+          localTrainingHistoryRepositoryProvider.overrideWithValue(
+            MemoryLocalTrainingHistoryRepository(),
+          ),
         ],
         child: const FitnessChallengeApp(),
       ),

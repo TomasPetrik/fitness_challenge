@@ -12,7 +12,6 @@ import 'package:fitness_challenge/features/entry/domain/entry_gate.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_zones.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_profile.dart';
 import 'package:fitness_challenge/features/history/data/training_history_sync.dart';
-import 'package:fitness_challenge/features/history/data/training_history_sync_state.dart';
 import 'package:fitness_challenge/features/history/domain/cardio_style.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
@@ -55,7 +54,6 @@ class _ProgressionPageState extends ConsumerState<ProgressionPage> {
         signedInEmail: email,
         api: ref.read(fitnessApiProvider),
         local: ref.read(localTrainingHistoryRepositoryProvider),
-        syncState: ref.read(trainingHistorySyncStateProvider),
         preferLightPull: false,
       );
       ref.invalidate(trainingHistoryProvider);
@@ -539,7 +537,10 @@ class _ChartBlockState extends State<_ChartBlock> {
     _lines = <ProgressionLine>[
       for (var index = 0; index < _count; index++)
         ProgressionLine(
-          color: _bpm && scale != null && widget.chart.series[index].points.isNotEmpty
+          color:
+              _bpm &&
+                  scale != null &&
+                  widget.chart.series[index].points.isNotEmpty
               ? zoned(widget.chart.series[index].points.last.value)
               : widget.lineColors?[widget.chart.series[index].key] ??
                     _lineColor(
@@ -558,7 +559,9 @@ class _ChartBlockState extends State<_ChartBlock> {
                 value: _shown(point.value),
                 valueLabel: _label(_shown(point.value)),
                 dateLabel: dates.format(point.at.toLocal()),
-                color: _bpm && scale != null ? zoned(_shown(point.value)) : null,
+                color: _bpm && scale != null
+                    ? zoned(_shown(point.value))
+                    : null,
               ),
           ],
         ),
@@ -574,7 +577,11 @@ class _ChartBlockState extends State<_ChartBlock> {
       children: <Widget>[
         if (_several || _shared)
           Text(
-            _hint(widget.l10n, widget.chart.measure, widget.units).toUpperCase(),
+            _hint(
+              widget.l10n,
+              widget.chart.measure,
+              widget.units,
+            ).toUpperCase(),
             style: _strap(palette.onSurfaceVariant),
           )
         else
@@ -627,9 +634,7 @@ class _ChartBlockState extends State<_ChartBlock> {
       ProgressMeasure.intervalHeart ||
       ProgressMeasure.sessionHeart => value.round().toString(),
       ProgressMeasure.intervalLoad ||
-      ProgressMeasure.sessionTiming => _clock(
-        Duration(seconds: value.round()),
-      ),
+      ProgressMeasure.sessionTiming => _clock(Duration(seconds: value.round())),
       _ => _number(value),
     };
   }

@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:fitness_challenge/features/backend/data/training_payload.dart';
 import 'package:fitness_challenge/features/entry/domain/entry_gate.dart';
 import 'package:fitness_challenge/features/history/data/training_wire.dart';
@@ -57,34 +55,11 @@ Future<List<SavedTraining>> parseTrainingPagesInBackground(
   return trainingsFromWireMaps(wire);
 }
 
-/// Decodes `training_history.json` off the UI isolate.
-Future<List<SavedTraining>> parseLocalHistoryFileInBackground(String jsonText) async {
-  if (jsonText.length < 4096) {
-    return _parseLocalHistoryJson(jsonText);
-  }
-  final List<Map<String, Object?>> wire = await compute(
-    _parseLocalHistoryFileIsolate,
-    jsonText,
-  );
-  return trainingsFromWireMaps(wire);
-}
-
 int _trainingsListLength(Object? raw) {
   if (raw is List) {
     return raw.length;
   }
   return 0;
-}
-
-List<SavedTraining> _parseLocalHistoryJson(String jsonText) {
-  final Object? decoded = jsonDecode(jsonText);
-  if (decoded is! List<dynamic>) {
-    return const <SavedTraining>[];
-  }
-  return <SavedTraining>[
-    for (final Object? item in decoded)
-      if (item is Map) trainingWireDecode(Map<String, Object?>.from(item)),
-  ];
 }
 
 // --- Isolate entry points (top-level) ---
@@ -151,11 +126,4 @@ List<Map<String, Object?>> _parseTrainingPagesIsolate(
     }
   }
   return wire;
-}
-
-List<Map<String, Object?>> _parseLocalHistoryFileIsolate(String jsonText) {
-  final List<SavedTraining> rows = _parseLocalHistoryJson(jsonText);
-  return <Map<String, Object?>>[
-    for (final SavedTraining training in rows) trainingWireEncode(training),
-  ];
 }

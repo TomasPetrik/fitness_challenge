@@ -1,5 +1,6 @@
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_measurement.dart';
 import 'package:fitness_challenge/features/history/domain/effort_span.dart';
+import 'package:fitness_challenge/features/history/domain/heart_rate_summary.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 
 /// One finished training kept for history and export.
@@ -122,25 +123,11 @@ final class SavedTraining {
 
   Duration get duration => endedAt.difference(startedAt);
 
-  int? get averageBpm {
-    if (samples.isEmpty) {
-      return null;
-    }
-    final sum = samples.fold<int>(
-      0,
-      (int total, HeartRateMeasurement sample) => total + sample.bpm,
-    );
-    return (sum / samples.length).round();
-  }
+  int? get averageBpm => heartRateSummary(samples).averageBpm;
 
-  int? get maxBpm {
-    if (samples.isEmpty) {
-      return null;
-    }
-    return samples
-        .map((HeartRateMeasurement sample) => sample.bpm)
-        .reduce((int a, int b) => a > b ? a : b);
-  }
+  int? get minBpm => heartRateSummary(samples).minBpm;
+
+  int? get maxBpm => heartRateSummary(samples).maxBpm;
 
   factory SavedTraining.recorded({
     required DateTime startedAt,

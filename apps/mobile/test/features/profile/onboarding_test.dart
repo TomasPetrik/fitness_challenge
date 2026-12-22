@@ -10,6 +10,7 @@ import 'package:fitness_challenge/features/entry/presentation/welcome_page.dart'
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_zones.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/heart_rate_providers.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
+import 'package:fitness_challenge/features/history/history_providers.dart';
 import 'package:fitness_challenge/features/profile/data/athlete_profile_store.dart';
 import 'package:fitness_challenge/features/profile/data/athlete_profile_sync.dart';
 import 'package:fitness_challenge/features/profile/domain/athlete_profile.dart';
@@ -21,6 +22,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import '../heart_rate_monitor/fake_heart_rate_repository.dart';
+import '../history/memory_local_history.dart';
 
 void main() {
   testWidgets('onboarding sets max heart rate and the dashboard standards', (
@@ -80,9 +82,9 @@ void main() {
     await tester.tap(find.text('SETTINGS').last);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-    GoRouter.of(tester.element(find.text('SETTINGS').last)).push(
-      '/onboarding?edit=1',
-    );
+    GoRouter.of(
+      tester.element(find.text('SETTINGS').last),
+    ).push('/onboarding?edit=1');
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump();
@@ -169,8 +171,13 @@ Future<void> _pumpApp(
         localeProvider.overrideWith(_EnglishLocale.new),
         athleteProfileStoreProvider.overrideWithValue(store),
         if (sync == null)
-          athleteProfileProvider.overrideWith(() => _StoreAthleteProfile(store)),
+          athleteProfileProvider.overrideWith(
+            () => _StoreAthleteProfile(store),
+          ),
         if (sync != null) athleteProfileSyncProvider.overrideWithValue(sync),
+        localTrainingHistoryRepositoryProvider.overrideWithValue(
+          MemoryLocalTrainingHistoryRepository(),
+        ),
       ],
       child: const FitnessChallengeApp(),
     ),

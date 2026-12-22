@@ -477,6 +477,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get shortTrainingSave => 'حفظ';
 
   @override
+  String get interruptedTrainingTitle => 'تدريب متقطع';
+
+  @override
+  String get interruptedTrainingBody =>
+      'ما زال هناك تدريب غير مكتمل على هذا الهاتف. هل تريد حفظه في السجل؟';
+
+  @override
+  String get interruptedTrainingSave => 'حفظ';
+
+  @override
+  String get interruptedTrainingDiscard => 'تجاهل';
+
+  @override
   String get trainingFinished => 'انتهى التدريب.';
 
   @override

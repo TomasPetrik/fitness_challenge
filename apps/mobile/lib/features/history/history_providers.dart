@@ -3,32 +3,23 @@ import 'package:fitness_challenge/features/backend/backend_providers.dart';
 import 'package:fitness_challenge/features/backend/data/uploading_training_history_repository.dart';
 import 'package:fitness_challenge/features/entry/data/entry_store.dart';
 import 'package:fitness_challenge/features/entry/domain/entry_gate.dart';
-import 'package:fitness_challenge/features/history/data/file_training_history_repository.dart';
-import 'package:fitness_challenge/features/history/data/sync_tracking_training_history_repository.dart';
-import 'package:fitness_challenge/features/history/data/training_history_sync_state.dart';
+import 'package:fitness_challenge/features/history/data/drift_training_history_repository.dart';
+import 'package:fitness_challenge/features/history/data/history_database_provider.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/history/domain/training_history_repository.dart';
+import 'package:fitness_challenge/features/history/domain/training_summary.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:path_provider/path_provider.dart';
 
 final localTrainingHistoryRepositoryProvider =
-    Provider<TrainingHistoryRepository>((Ref ref) {
-      return FileTrainingHistoryRepository(getApplicationDocumentsDirectory);
-    });
-
-final syncTrackingTrainingHistoryRepositoryProvider =
-    Provider<TrainingHistoryRepository>((Ref ref) {
-      return SyncTrackingTrainingHistoryRepository(
-        inner: ref.watch(localTrainingHistoryRepositoryProvider),
-        syncState: ref.watch(trainingHistorySyncStateProvider),
-      );
+    Provider<LocalTrainingHistoryRepository>((Ref ref) {
+      return DriftTrainingHistoryRepository(ref.watch(historyDatabaseProvider));
     });
 
 final trainingHistoryRepositoryProvider = Provider<TrainingHistoryRepository>((
   Ref ref,
 ) {
   return UploadingTrainingHistoryRepository(
-    inner: ref.watch(syncTrackingTrainingHistoryRepositoryProvider),
+    inner: ref.watch(localTrainingHistoryRepositoryProvider),
     upload: (SavedTraining training) async {
       final EntryRecord record = await ref.read(entryStoreProvider).load();
       final String? email = ref
@@ -37,9 +28,10 @@ final trainingHistoryRepositoryProvider = Provider<TrainingHistoryRepository>((
           ?.value
           ?.email;
       if (record.blocksTrainingUpload(email)) {
-        return;
+        return false;
       }
-      return ref.read(fitnessApiProvider).upload(<SavedTraining>[training]);
+      await ref.read(fitnessApiProvider).upload(<SavedTraining>[training]);
+      return true;
     },
   );
 });
@@ -48,6 +40,19 @@ final trainingHistoryProvider = FutureProvider<List<SavedTraining>>((Ref ref) {
   ref.keepAlive();
   return ref.watch(trainingHistoryRepositoryProvider).loadAll();
 });
+
+final trainingHistorySummariesProvider = StreamProvider<List<TrainingSummary>>((
+  Ref ref,
+) {
+  ref.keepAlive();
+  return ref.watch(trainingHistoryRepositoryProvider).watchSummaries();
+});
+
+final trainingHistoryCardExtrasProvider =
+    FutureProvider<Map<String, TrainingCardExtras>>((Ref ref) {
+      ref.watch(trainingHistorySummariesProvider);
+      return ref.watch(trainingHistoryRepositoryProvider).loadCardExtras();
+    });
 
 final savedTrainingProvider = FutureProvider.family<SavedTraining?, String>((
   Ref ref,

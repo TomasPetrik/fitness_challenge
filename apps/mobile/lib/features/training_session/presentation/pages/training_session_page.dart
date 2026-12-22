@@ -194,6 +194,18 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
               ),
         );
       }
+      if (recording is TrainingSessionRecording) {
+        unawaited(
+          ref
+              .read(trainingSessionProvider.notifier)
+              .noteLiveWork(
+                effortSpans: _effortSpans(),
+                emomCounts: _finishedEmomCounts(next),
+                exerciseMoves: _finishedMoves(),
+                exerciseSetReps: _finishedStrengthSets(next),
+              ),
+        );
+      }
       if (widget.kind == TrainingKind.strength && previous != null) {
         if (previous.strengthSetOpen && !next.strengthSetOpen) {
           _closeWarmup();
@@ -249,8 +261,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     });
     final inProgress = _sessionInProgress(timer, session);
     if (finished != null) {
-      final bool summaryReady =
-          !_needsWorkLog(finished) || _workLogDone;
+      final bool summaryReady = !_needsWorkLog(finished) || _workLogDone;
       if (!summaryReady) {
         return _guardLeave(
           inProgress: inProgress,
@@ -1097,7 +1108,9 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     }
     notifier.start(immediate: true, countIn: false);
     if (ref.read(trainingSessionProvider) is! TrainingSessionRecording) {
-      ref.read(trainingSessionProvider.notifier).start();
+      ref
+          .read(trainingSessionProvider.notifier)
+          .start(kind: _savedKind, cardioMode: _savedCardioMode);
     }
   }
 
@@ -1170,7 +1183,9 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
   void _doneStrengthSet() {
     _closeWarmup();
     if (ref.read(trainingSessionProvider) is! TrainingSessionRecording) {
-      ref.read(trainingSessionProvider.notifier).start();
+      ref
+          .read(trainingSessionProvider.notifier)
+          .start(kind: _savedKind, cardioMode: _savedCardioMode);
     }
     ref.read(advancedTimerProvider.notifier).completeStrengthSet();
   }
@@ -1308,8 +1323,10 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     if (history == null) {
       return null;
     }
-    return strengthPlannedLoadsFromHistory(plan: plan, history: history)[
-        exerciseIndex];
+    return strengthPlannedLoadsFromHistory(
+      plan: plan,
+      history: history,
+    )[exerciseIndex];
   }
 
   /// Opens the first lift as soon as the plan is set, with no start press.
@@ -1321,9 +1338,13 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     if (timer.strengthSetOpen || timer.segment != TimerSegment.ready) {
       return;
     }
-    ref.read(advancedTimerProvider.notifier).start(immediate: true, countIn: false);
+    ref
+        .read(advancedTimerProvider.notifier)
+        .start(immediate: true, countIn: false);
     if (ref.read(trainingSessionProvider) is! TrainingSessionRecording) {
-      ref.read(trainingSessionProvider.notifier).start();
+      ref
+          .read(trainingSessionProvider.notifier)
+          .start(kind: _savedKind, cardioMode: _savedCardioMode);
     }
   }
 
@@ -1349,7 +1370,9 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     }
     timerNotifier.start();
     if (ref.read(trainingSessionProvider) is! TrainingSessionRecording) {
-      ref.read(trainingSessionProvider.notifier).start();
+      ref
+          .read(trainingSessionProvider.notifier)
+          .start(kind: _savedKind, cardioMode: _savedCardioMode);
     }
   }
 

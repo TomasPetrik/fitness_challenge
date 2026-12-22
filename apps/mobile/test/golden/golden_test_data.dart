@@ -12,6 +12,7 @@ import 'package:fitness_challenge/features/history/domain/effort_span.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/history/domain/training_history_repository.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
+import 'package:fitness_challenge/features/history/domain/training_summary.dart';
 import 'package:fitness_challenge/features/premium/domain/catalog_product.dart';
 import 'package:fitness_challenge/features/profile/domain/athlete_profile.dart';
 import 'package:fitness_challenge/core/debug/api_call_log.dart';
@@ -626,6 +627,25 @@ class MemoryTrainingHistoryRepository implements TrainingHistoryRepository {
   }
 
   @override
+  Stream<List<TrainingSummary>> watchSummaries() async* {
+    yield <TrainingSummary>[
+      for (final SavedTraining training in _sorted(false))
+        TrainingSummary.fromSaved(training),
+    ];
+  }
+
+  @override
+  Future<Map<String, TrainingCardExtras>> loadCardExtras() async {
+    return <String, TrainingCardExtras>{
+      for (final SavedTraining training in _sorted(false))
+        training.id: TrainingCardExtras(
+          samples: training.samples,
+          effortSpans: training.effortSpans,
+        ),
+    };
+  }
+
+  @override
   Future<List<SavedTraining>> loadAll() async => _sorted(false);
 
   @override
@@ -670,6 +690,18 @@ class ThrowingTrainingHistoryRepository implements TrainingHistoryRepository {
   const ThrowingTrainingHistoryRepository();
 
   @override
+  Stream<List<TrainingSummary>> watchSummaries() {
+    return Stream<List<TrainingSummary>>.error(
+      StateError('local history unavailable'),
+    );
+  }
+
+  @override
+  Future<Map<String, TrainingCardExtras>> loadCardExtras() async {
+    throw StateError('local history unavailable');
+  }
+
+  @override
   Future<List<SavedTraining>> loadAll() async {
     throw StateError('local history unavailable');
   }
@@ -692,6 +724,16 @@ class ThrowingTrainingHistoryRepository implements TrainingHistoryRepository {
 
 class HangingTrainingHistoryRepository implements TrainingHistoryRepository {
   const HangingTrainingHistoryRepository();
+
+  @override
+  Stream<List<TrainingSummary>> watchSummaries() {
+    return Stream<List<TrainingSummary>>.multi((_) {});
+  }
+
+  @override
+  Future<Map<String, TrainingCardExtras>> loadCardExtras() {
+    return Completer<Map<String, TrainingCardExtras>>().future;
+  }
 
   @override
   Future<List<SavedTraining>> loadAll() =>

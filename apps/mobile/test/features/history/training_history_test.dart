@@ -1,14 +1,14 @@
-import 'dart:io';
-
+import 'package:drift/native.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_measurement.dart';
-import 'package:fitness_challenge/features/history/data/file_training_history_repository.dart';
+import 'package:fitness_challenge/features/history/data/drift_training_history_repository.dart';
+import 'package:fitness_challenge/features/history/data/history_database.dart';
 import 'package:fitness_challenge/features/history/data/training_export.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  final training = SavedTraining.recorded(
+  final SavedTraining training = SavedTraining.recorded(
     startedAt: DateTime.utc(2026, 6, 1, 8),
     endedAt: DateTime.utc(2026, 6, 1, 8, 10),
     samples: <HeartRateMeasurement>[
@@ -16,11 +16,20 @@ void main() {
     ],
   );
 
+  late HistoryDatabase database;
+  late DriftTrainingHistoryRepository repository;
+
+  setUp(() {
+    database = HistoryDatabase(NativeDatabase.memory());
+    repository = DriftTrainingHistoryRepository(database);
+  });
+
+  tearDown(() async {
+    await database.close();
+  });
+
   test('repetitions stay with the training', () async {
-    final directory = await Directory.systemTemp.createTemp('history-reps');
-    addTearDown(() => directory.delete(recursive: true));
-    final repository = FileTrainingHistoryRepository(() async => directory);
-    final withReps = SavedTraining(
+    final SavedTraining withReps = SavedTraining(
       id: training.id,
       startedAt: training.startedAt,
       endedAt: training.endedAt,
@@ -44,10 +53,7 @@ void main() {
   });
 
   test('emom counts stay when a later save omits them', () async {
-    final directory = await Directory.systemTemp.createTemp('history-emom');
-    addTearDown(() => directory.delete(recursive: true));
-    final repository = FileTrainingHistoryRepository(() async => directory);
-    final withCounts = SavedTraining(
+    final SavedTraining withCounts = SavedTraining(
       id: training.id,
       startedAt: training.startedAt,
       endedAt: training.endedAt,
@@ -60,17 +66,14 @@ void main() {
     await repository.save(withCounts);
     await repository.save(training);
 
-    final loaded = await repository.load(training.id);
+    final SavedTraining? loaded = await repository.load(training.id);
     expect(loaded?.kind, TrainingKind.emom);
     expect(loaded?.emomCounts, <int>[10, 8]);
     expect(loaded?.exerciseMoves, <String>['goldChin', 'goldDips']);
   });
 
   test('blank strength sets stay so history can fill them in', () async {
-    final directory = await Directory.systemTemp.createTemp('history-sets');
-    addTearDown(() => directory.delete(recursive: true));
-    final repository = FileTrainingHistoryRepository(() async => directory);
-    final withShape = SavedTraining(
+    final SavedTraining withShape = SavedTraining(
       id: training.id,
       startedAt: training.startedAt,
       endedAt: training.endedAt,
@@ -91,7 +94,7 @@ void main() {
     await repository.save(withShape);
     await repository.save(training);
 
-    final loaded = await repository.load(training.id);
+    final SavedTraining? loaded = await repository.load(training.id);
     expect(loaded?.exerciseMoves, hasLength(3));
     expect(loaded?.exerciseSetReps, const <List<int?>>[
       <int?>[null, null],
@@ -102,12 +105,7 @@ void main() {
   });
 
   test('a gold echo keeps the strength lifts', () async {
-    final directory = await Directory.systemTemp.createTemp(
-      'history-gold-echo',
-    );
-    addTearDown(() => directory.delete(recursive: true));
-    final repository = FileTrainingHistoryRepository(() async => directory);
-    final strength = SavedTraining(
+    final SavedTraining strength = SavedTraining(
       id: training.id,
       startedAt: training.startedAt,
       endedAt: training.endedAt,
@@ -129,16 +127,13 @@ void main() {
     await repository.save(strength);
     await repository.save(training);
 
-    final loaded = await repository.load(training.id);
+    final SavedTraining? loaded = await repository.load(training.id);
     expect(loaded?.kind, TrainingKind.strength);
     expect(loaded?.exerciseWeights, <String>['24 kg', '10 kg', '']);
     expect(loaded?.exerciseSetReps.first, <int?>[6, 5, 5]);
   });
 
   test('strength lifts stored under gold are read back as strength', () async {
-    final directory = await Directory.systemTemp.createTemp('history-relabel');
-    addTearDown(() => directory.delete(recursive: true));
-    final repository = FileTrainingHistoryRepository(() async => directory);
     await repository.save(
       SavedTraining(
         id: training.id,
@@ -159,17 +154,14 @@ void main() {
       ),
     );
 
-    final loaded = await repository.load(training.id);
+    final SavedTraining? loaded = await repository.load(training.id);
     expect(loaded?.kind, TrainingKind.strength);
     expect(loaded?.exerciseWeights.first, '24 kg');
     expect(loaded?.exerciseSetReps.first, <int?>[6, 5, 5]);
   });
 
   test('an edit replaces the logged repetitions', () async {
-    final directory = await Directory.systemTemp.createTemp('history-edit');
-    addTearDown(() => directory.delete(recursive: true));
-    final repository = FileTrainingHistoryRepository(() async => directory);
-    final withReps = SavedTraining(
+    final SavedTraining withReps = SavedTraining(
       id: training.id,
       startedAt: training.startedAt,
       endedAt: training.endedAt,
@@ -193,12 +185,8 @@ void main() {
   });
 
   test('saves a training and reads it back', () async {
-    final directory = await Directory.systemTemp.createTemp('history');
-    addTearDown(() => directory.delete(recursive: true));
-    final repository = FileTrainingHistoryRepository(() async => directory);
-
     await repository.save(training);
-    final loaded = await repository.load(training.id);
+    final SavedTraining? loaded = await repository.load(training.id);
 
     expect(loaded?.samples.single.bpm, 120);
     expect((await repository.loadAll()).single.id, training.id);
@@ -207,10 +195,6 @@ void main() {
   test(
     'a deleted training leaves the phone list and keeps a tombstone',
     () async {
-      final directory = await Directory.systemTemp.createTemp('history-delete');
-      addTearDown(() => directory.delete(recursive: true));
-      final repository = FileTrainingHistoryRepository(() async => directory);
-
       await repository.save(training);
       await repository.delete(training.id);
 
@@ -222,9 +206,21 @@ void main() {
     },
   );
 
+  test('erase clears visible history and archived rows', () async {
+    await repository.save(training);
+    await repository.archive(<SavedTraining>[training]);
+    await repository.setLastPullAt(DateTime.utc(2026, 6));
+
+    await repository.erase();
+
+    expect(await repository.loadAll(), isEmpty);
+    expect(await repository.lastPullAt(), isNull);
+    expect(await database.select(database.trainings).get(), isEmpty);
+  });
+
   test('csv and tcx contain the recorded heart rate', () {
-    final csv = encodeTrainingCsv(training);
-    final tcx = encodeTrainingTcx(training);
+    final String csv = encodeTrainingCsv(training);
+    final String tcx = encodeTrainingTcx(training);
 
     expect(csv, contains('heart_rate_bpm'));
     expect(csv, contains(',120'));
@@ -232,17 +228,17 @@ void main() {
   });
 
   test('fit file has a valid header and checksum', () {
-    final bytes = encodeTrainingFit(training);
+    final List<int> bytes = encodeTrainingFit(training);
 
     expect(String.fromCharCodes(bytes.sublist(8, 12)), '.FIT');
-    final stored = bytes[bytes.length - 2] | (bytes[bytes.length - 1] << 8);
+    final int stored = bytes[bytes.length - 2] | (bytes[bytes.length - 1] << 8);
     expect(_crc(bytes.sublist(0, bytes.length - 2)), stored);
     expect(bytes.contains(120), isTrue);
   });
 }
 
 int _crc(List<int> bytes) {
-  const table = <int>[
+  const List<int> table = <int>[
     0x0000,
     0xCC01,
     0xD801,
@@ -261,7 +257,7 @@ int _crc(List<int> bytes) {
     0x4400,
   ];
   var crc = 0;
-  for (final byte in bytes) {
+  for (final int byte in bytes) {
     var tmp = table[crc & 0xF];
     crc = (crc >> 4) & 0x0FFF;
     crc = crc ^ tmp ^ table[byte & 0xF];

@@ -14,7 +14,6 @@ import 'package:fitness_challenge/features/entry/data/entry_store.dart';
 import 'package:fitness_challenge/features/entry/domain/entry_gate.dart';
 import 'package:fitness_challenge/features/entry/entry_flow.dart';
 import 'package:fitness_challenge/features/history/data/training_history_sync.dart';
-import 'package:fitness_challenge/features/history/data/training_history_sync_state.dart';
 import 'package:fitness_challenge/features/history/history_providers.dart';
 import 'package:fitness_challenge/features/premium/owned_program_tab.dart';
 import 'package:fitness_challenge/features/premium/premium_providers.dart';
@@ -62,9 +61,7 @@ final class AppLaunchSync {
     await _applyCachedPolicies();
 
     try {
-      await _ref
-          .read(accountControllerProvider.notifier)
-          .refresh(force: cold);
+      await _ref.read(accountControllerProvider.notifier).refresh(force: cold);
     } on Object {
       // The phone stays a guest when the account cannot be read.
     }
@@ -90,12 +87,17 @@ final class AppLaunchSync {
     }
     final bool blocked = record.blocksTrainingUpload(session?.email);
     final FitnessApi api = _ref.read(fitnessApiProvider);
-    final TrainingHistorySyncState syncState = _ref.read(
-      trainingHistorySyncStateProvider,
-    );
-    final TrainingHistorySyncSnapshot historySnap = await syncState.read();
-    final bool lightHistoryPull =
-        historySnap.digests.isNotEmpty || !cold;
+    final localHistory = _ref.read(localTrainingHistoryRepositoryProvider);
+    if (cold && record.guest) {
+      try {
+        await localHistory.purgeGuestDeletedSamples(DateTime.now().toUtc());
+      } on Object {
+        // A later start tries the guest cleanup again.
+      }
+    }
+    final Map<String, String> fingerprints = await localHistory
+        .syncedFingerprints();
+    final bool lightHistoryPull = fingerprints.isNotEmpty || !cold;
 
     if (session != null && !blocked) {
       try {
@@ -108,8 +110,7 @@ final class AppLaunchSync {
           record: record,
           signedInEmail: session.email,
           api: api,
-          local: _ref.read(localTrainingHistoryRepositoryProvider),
-          syncState: syncState,
+          local: localHistory,
           preferLightPull: lightHistoryPull,
         );
       } on Object {

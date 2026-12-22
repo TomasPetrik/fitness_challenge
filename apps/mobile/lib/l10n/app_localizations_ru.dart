@@ -482,6 +482,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get shortTrainingSave => 'Сохранить';
 
   @override
+  String get interruptedTrainingTitle => 'Прерванная тренировка';
+
+  @override
+  String get interruptedTrainingBody =>
+      'На телефоне осталась незавершённая тренировка. Сохранить её в историю?';
+
+  @override
+  String get interruptedTrainingSave => 'Сохранить';
+
+  @override
+  String get interruptedTrainingDiscard => 'Отменить';
+
+  @override
   String get trainingFinished => 'Тренировка завершена.';
 
   @override

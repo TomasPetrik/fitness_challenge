@@ -8,8 +8,6 @@ import 'package:fitness_challenge/features/heart_rate_monitor/heart_rate_provide
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_monitor_controller.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_monitor_state.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_profile.dart';
-import 'package:fitness_challenge/features/history/domain/saved_training.dart';
-import 'package:fitness_challenge/features/history/domain/training_history_repository.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/history/history_providers.dart';
 import 'package:fitness_challenge/features/profile/domain/athlete_profile.dart';
@@ -36,12 +34,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import '../heart_rate_monitor/fake_heart_rate_repository.dart';
+import '../history/memory_local_history.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late Directory dir;
-  late _MemoryHistory history;
+  late MemoryLocalTrainingHistoryRepository history;
   late FakeHeartRateRepository heart;
   late ProviderContainer container;
   void Function(FlutterErrorDetails)? _errors;
@@ -55,12 +54,13 @@ void main() {
       _errors?.call(details);
     };
     dir = Directory.systemTemp.createTempSync('fresh-session');
-    history = _MemoryHistory();
+    history = MemoryLocalTrainingHistoryRepository();
     heart = FakeHeartRateRepository();
     final directory = Future<Directory>.value(dir);
     container = ProviderContainer(
       overrides: [
         heartRateRepositoryProvider.overrideWithValue(heart),
+        localTrainingHistoryRepositoryProvider.overrideWithValue(history),
         trainingHistoryRepositoryProvider.overrideWithValue(history),
         timerCuePreferenceStoreProvider.overrideWithValue(
           TimerCuePreferenceStore(() async => dir),
@@ -97,6 +97,7 @@ void main() {
 
   tearDown(() async {
     await Future<void>.delayed(const Duration(milliseconds: 50));
+    container.read(trainingSessionProvider.notifier).discard();
     container.dispose();
     FlutterError.onError = _errors;
     await heart.close();
@@ -306,35 +307,4 @@ class _ReadyProfile extends AthleteProfileController {
       ),
     );
   }
-}
-
-final class _MemoryHistory implements TrainingHistoryRepository {
-  final List<SavedTraining> items = <SavedTraining>[];
-
-  @override
-  Future<List<SavedTraining>> loadAll() async => items;
-
-  @override
-  Future<List<SavedTraining>> loadDeleted() async => const <SavedTraining>[];
-
-  @override
-  Future<SavedTraining?> load(String id) async {
-    for (final SavedTraining item in items) {
-      if (item.id == id) {
-        return item;
-      }
-    }
-    return null;
-  }
-
-  @override
-  Future<void> save(
-    SavedTraining training, {
-    bool replaceLoggedWork = false,
-  }) async {
-    items.add(training);
-  }
-
-  @override
-  Future<void> delete(String id) async {}
 }

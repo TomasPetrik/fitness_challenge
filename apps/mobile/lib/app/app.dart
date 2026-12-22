@@ -18,6 +18,7 @@ import 'package:fitness_challenge/features/premium/domain/feature_policy.dart';
 import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';
 import 'package:fitness_challenge/features/timer/data/training_runtime.dart';
 import 'package:fitness_challenge/features/timer/presentation/state/advanced_timer_controller.dart';
+import 'package:fitness_challenge/features/training_session/presentation/interrupted_training_gate.dart';
 import 'package:fitness_challenge/features/training_session/presentation/state/training_session_controller.dart';
 import 'package:fitness_challenge/features/training_session/presentation/state/training_session_state.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
@@ -57,6 +58,8 @@ class _FitnessChallengeAppState extends ConsumerState<FitnessChallengeApp>
     if (state == AppLifecycleState.resumed) {
       unawaited(AppOrientation.reapply());
       unawaited(ref.read(appLaunchSyncProvider)(AppLaunchKind.foreground));
+    } else {
+      unawaited(ref.read(trainingSessionProvider.notifier).flushLive());
     }
   }
 
@@ -114,7 +117,11 @@ class _FitnessChallengeAppState extends ConsumerState<FitnessChallengeApp>
         return resolveAppLocale(locale);
       },
       builder: (BuildContext context, Widget? child) {
-        return KeyboardDismiss(child: child ?? const SizedBox.shrink());
+        return KeyboardDismiss(
+          child: InterruptedTrainingGate(
+            child: child ?? const SizedBox.shrink(),
+          ),
+        );
       },
       routerConfig: router,
     );

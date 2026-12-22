@@ -52,6 +52,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/heart_rate_monitor/fake_heart_rate_repository.dart';
+import '../features/history/memory_local_history.dart';
 import 'golden_screen_registry.dart';
 import 'golden_test_data.dart';
 
@@ -230,6 +231,9 @@ Widget goldenTestApp({required GoldenShot shot, required Directory sandbox}) {
       ),
       appVersionProvider.overrideWith((Ref ref) async => '1.0.1 (5)'),
       trainingHistoryRepositoryProvider.overrideWithValue(history),
+      localTrainingHistoryRepositoryProvider.overrideWithValue(
+        MemoryLocalTrainingHistoryRepository(),
+      ),
       entryStoreProvider.overrideWithValue(entryStore),
       entryRecordProvider.overrideWith(() => GoldenEntryRecord(entryStore)),
       syncPreviewProvider.overrideWith(GoldenSyncPreview.new),

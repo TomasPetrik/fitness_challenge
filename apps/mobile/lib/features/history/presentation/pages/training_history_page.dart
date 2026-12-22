@@ -6,10 +6,10 @@ import 'package:fitness_challenge/features/backend/backend_providers.dart';
 import 'package:fitness_challenge/features/entry/data/entry_store.dart';
 import 'package:fitness_challenge/features/entry/domain/entry_gate.dart';
 import 'package:fitness_challenge/features/history/data/training_history_sync.dart';
-import 'package:fitness_challenge/features/history/data/training_history_sync_state.dart';
 import 'package:fitness_challenge/features/history/domain/cardio_style.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
+import 'package:fitness_challenge/features/history/domain/training_summary.dart';
 import 'package:fitness_challenge/features/history/history_providers.dart';
 import 'package:fitness_challenge/features/history/presentation/training_started_label.dart';
 import 'package:fitness_challenge/features/history/presentation/widgets/history_training_card.dart';
@@ -49,10 +49,11 @@ class _TrainingHistoryPageState extends ConsumerState<TrainingHistoryPage> {
         signedInEmail: email,
         api: ref.read(fitnessApiProvider),
         local: ref.read(localTrainingHistoryRepositoryProvider),
-        syncState: ref.read(trainingHistorySyncStateProvider),
         preferLightPull: false,
       );
       ref.invalidate(trainingHistoryProvider);
+      ref.invalidate(trainingHistorySummariesProvider);
+      ref.invalidate(trainingHistoryCardExtrasProvider);
       await ref.read(trainingHistoryProvider.future);
     } finally {
       if (mounted) {
@@ -64,8 +65,11 @@ class _TrainingHistoryPageState extends ConsumerState<TrainingHistoryPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final AsyncValue<List<SavedTraining>> history = ref.watch(
-      trainingHistoryProvider,
+    final AsyncValue<List<TrainingSummary>> summaries = ref.watch(
+      trainingHistorySummariesProvider,
+    );
+    final AsyncValue<Map<String, TrainingCardExtras>> extras = ref.watch(
+      trainingHistoryCardExtrasProvider,
     );
     return Scaffold(
       extendBodyBehindAppBar: true,
@@ -79,42 +83,38 @@ class _TrainingHistoryPageState extends ConsumerState<TrainingHistoryPage> {
               )
             : null,
       ),
-      body: _historyBody(context, l10n, history),
+      body: _historyBody(context, l10n, summaries, extras),
     );
   }
 
   Widget _historyBody(
     BuildContext context,
     AppLocalizations l10n,
-    AsyncValue<List<SavedTraining>> history,
+    AsyncValue<List<TrainingSummary>> summaries,
+    AsyncValue<Map<String, TrainingCardExtras>> extras,
   ) {
-    final List<SavedTraining>? cached = history.value;
-    if (cached != null) {
-      return _historyList(context, l10n, cached);
+    final List<TrainingSummary>? cached = summaries.value;
+    final Map<String, TrainingCardExtras>? cardExtras = extras.value;
+    if (cached != null && cardExtras != null) {
+      return _historyList(context, l10n, cached, cardExtras);
     }
-    return history.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
-      error: (Object error, StackTrace stackTrace) {
-        return _RefreshableMessage(
-          onRefresh: _sync,
-          message: l10n.historyLoadFailed,
-        );
-      },
-      data: (List<SavedTraining> trainings) =>
-          _historyList(context, l10n, trainings),
-    );
+    if (summaries.hasError || extras.hasError) {
+      return _RefreshableMessage(
+        onRefresh: _sync,
+        message: l10n.historyLoadFailed,
+      );
+    }
+    return const Center(child: CircularProgressIndicator());
   }
 
   Widget _historyList(
     BuildContext context,
     AppLocalizations l10n,
-    List<SavedTraining> trainings,
+    List<TrainingSummary> summaries,
+    Map<String, TrainingCardExtras> extras,
   ) {
-    if (trainings.isEmpty) {
-      return _RefreshableMessage(
-        onRefresh: _sync,
-        message: l10n.historyEmpty,
-      );
+    if (summaries.isEmpty) {
+      return _RefreshableMessage(onRefresh: _sync, message: l10n.historyEmpty);
     }
     return RefreshIndicator(
       onRefresh: _sync,
@@ -124,12 +124,21 @@ class _TrainingHistoryPageState extends ConsumerState<TrainingHistoryPage> {
           context,
           const EdgeInsets.fromLTRB(0, 16, 0, 96),
         ),
-        itemCount: trainings.length,
+        itemCount: summaries.length,
         itemBuilder: (BuildContext context, int index) {
-          final training = trainings[index];
+          final TrainingSummary summary = summaries[index];
+          final TrainingCardExtras? card = extras[summary.id];
           return HistoryTrainingCard(
-            training: training,
-            onTap: () => context.push('/history/${training.id}'),
+            training: SavedTraining(
+              id: summary.id,
+              startedAt: summary.startedAt,
+              endedAt: summary.endedAt,
+              samples: card?.samples ?? const [],
+              effortSpans: card?.effortSpans ?? const [],
+              kind: summary.kind,
+              cardioMode: summary.cardioMode,
+            ),
+            onTap: () => context.push('/history/${summary.id}'),
           );
         },
       ),
@@ -247,6 +256,8 @@ Future<void> _deleteTraining(
   }
   await ref.read(trainingHistoryRepositoryProvider).delete(training.id);
   ref.invalidate(trainingHistoryProvider);
+  ref.invalidate(trainingHistorySummariesProvider);
+  ref.invalidate(trainingHistoryCardExtrasProvider);
   ref.invalidate(savedTrainingProvider(training.id));
   if (context.mounted) {
     context.pop();
