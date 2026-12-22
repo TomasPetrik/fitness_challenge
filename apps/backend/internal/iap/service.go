@@ -14,12 +14,13 @@ type Service struct {
 	Entitlements *entitlement.Service
 	Play         PlayVerifier
 	Email        func(ctx context.Context, userID string) (string, error)
+	Apple        *AppleRuntime
 }
 
 type ProductRow struct {
-	Kind             string
-	GoogleProductID  string
-	IncludesPremium  bool
+	Kind            string
+	GoogleProductID string
+	IncludesPremium bool
 }
 
 func (s *Service) loadProduct(ctx context.Context, catalogID string) (ProductRow, error) {

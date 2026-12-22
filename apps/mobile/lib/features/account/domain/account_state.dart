@@ -57,14 +57,17 @@ class AccountSession {
     required this.email,
     required this.premium,
     required this.programs,
+    this.id = '',
   });
 
+  final String id;
   final String email;
   final bool premium;
   final List<PurchasedProgram> programs;
 
   Map<String, Object?> toJson() {
     return <String, Object?>{
+      if (id.isNotEmpty) 'id': id,
       'email': email,
       'premium': premium,
       'purchased_programs': <Map<String, String>>[
@@ -83,7 +86,7 @@ class AccountSession {
     }
     final Map<String, Object?> map = Map<String, Object?>.from(raw);
     return fromParts(
-      <String, Object?>{'email': map['email']},
+      <String, Object?>{'email': map['email'], 'id': map['id']},
       <String, Object?>{
         'premium': map['premium'],
         'purchased_programs': map['purchased_programs'],
@@ -99,6 +102,8 @@ class AccountSession {
     if (email is! String || email.isEmpty) {
       return null;
     }
+    final Object? rawId = user['id'];
+    final String id = rawId is String ? rawId : '';
     var premium = false;
     final programs = <PurchasedProgram>[];
     if (entitlements is Map) {
@@ -117,6 +122,11 @@ class AccountSession {
         }
       }
     }
-    return AccountSession(email: email, premium: premium, programs: programs);
+    return AccountSession(
+      id: id,
+      email: email,
+      premium: premium,
+      programs: programs,
+    );
   }
 }

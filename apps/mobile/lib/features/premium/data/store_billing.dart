@@ -28,8 +28,11 @@ class StoreBilling {
     throw StateError('product $storeProductId not found in store');
   }
 
-  Future<void> buy(ProductDetails details) {
-    final PurchaseParam param = PurchaseParam(productDetails: details);
+  Future<void> buy(ProductDetails details, {String? applicationUserName}) {
+    final PurchaseParam param = PurchaseParam(
+      productDetails: details,
+      applicationUserName: applicationUserName,
+    );
     return _iap.buyNonConsumable(purchaseParam: param);
   }
 

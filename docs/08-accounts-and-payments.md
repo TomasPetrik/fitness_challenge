@@ -463,12 +463,12 @@ V Google Play Console, tá istá aplikácia:
 
 Identifikátor z každého obchodu sa zapíše do prostredia servera v tej fáze, ktorá overenie potvrdenia pridá. Mena premenných vznikne s tým kódom. Paywall potom ukáže cenu, ktorú vráti obchod.
 
-- [ ] Predplatné Apple a jednorazové odomknutie Apple, overené serverom z potvrdenia obchodu.
-- [ ] Predplatné Google Play a jednorazové odomknutie Google Play, overené rovnako.
-- [ ] Každý overený nákup plánu v obchode zapíše oprávnenie na plán (a premium, ak produkt obsahuje). Predplatné zapíše `subscription` / premium bez plánu. Žiadny súbor na stiahnutie.
-- [ ] Skončené predplatné premium vezme. Jednorazové odomknutie v obchode ostáva, kým ho správca neodoberie.
-- [ ] Obrazovka premium spustí nákup v obchode. GoPay stále neotvorí.
-- [ ] Obnovenie nákupov ide cez Apple a Google, oddelene od e-mailového kódu. Server potvrdenie overí a zapíše oprávnenie.
+- [x] Predplatné Apple a jednorazové odomknutie Apple, overené serverom z potvrdenia obchodu. Kód je na API; živý nákup čaká na credentials a SKU v App Store Connect.
+- [x] Predplatné Google Play a jednorazové odomknutie Google Play, overené rovnako.
+- [x] Každý overený nákup plánu v obchode zapíše oprávnenie na plán (a premium, ak produkt obsahuje). Predplatné zapíše `subscription` / premium bez plánu. Žiadny súbor na stiahnutie.
+- [x] Skončené predplatné premium vezme. Jednorazové odomknutie v obchode ostáva, kým ho správca neodoberie. Apple refund a revoke zatvoria oprávnenie cez notifikáciu V2.
+- [x] Obrazovka premium spustí nákup v obchode. GoPay stále neotvorí. iOS klient posiela StoreKit JWS na `/api/v1/purchases/apple/verify`.
+- [x] Obnovenie nákupov ide cez Apple a Google, oddelene od e-mailového kódu. Server potvrdenie overí a zapíše oprávnenie. Apple restore ide cez `/api/v1/purchases/apple/sync`.
 - [ ] Tomu, kto už má platné premium, sa ten istý odomyk nekúpi znova.
 
 Scenáre:
@@ -477,3 +477,15 @@ Scenáre:
 - [ ] Skončené predplatné premium vezme. Jednorazové odomknutie ostane.
 - [ ] Obnovenie nákupov nežiada e-mailový kód.
 - [ ] Účet, ktorý premium už má, paywall na ten istý nákup znova neponúkne.
+
+### Todo: otvorené riziká Apple IAP
+
+Kód overenia, notifikácií V2 a iOS klienta je v repozitári. Migrácia `0039_apple_iap.sql` je na `fch`. Živý predaj ešte nie je uzavretý. SKU v katalógu: `com.petrixon.fch.premium.monthly`, `com.petrixon.fch.premium.yearly`, `com.petrixon.fch.program1.lifetime`, `com.petrixon.fch.program2.lifetime`, `com.petrixon.fch.program3.lifetime`. Mapovanie programov: `program1` = ZAČIATOČNÍK, `program2` = POKROČILÝ, `program3` = PROFESSIONAL. Finálne ID v App Store Connect treba zosúladiť s `products.apple_product_id`.
+
+- [ ] Do `/etc/fch-api/dev.env` a `prod.env` doplniť `APPLE_ISSUER_ID`, `APPLE_KEY_ID` a súbor `/etc/fch-api/apple-iap.p8`. Bez toho Apple verify aj webhook vracajú `503 apple verify not configured`.
+- [ ] V App Store Connect založiť 2 auto-renewable subscriptions a 3 non-consumable programy s ID z katalógu. Paid Apps, banka, dane.
+- [ ] Nastaviť App Store Server Notifications V2 na `https://fitness.petrixon.com/api/v1/webhooks/apple` pre Production aj Sandbox.
+- [ ] Vydať nový iOS build. StoreKit 2 musí posielať JWS v `serverVerificationData`, nie starý receipt.
+- [ ] Sandbox E2E: nákup mesačného a ročného predplatného, nákup každého lifetime programu, restore na druhom zariadení, refund, revoke, obnova a expirácia. Úspešný HTTP request sám o sebe nie je dôkaz nákupu.
+- [ ] Po ostrom štarte vypnúť `APPLE_ACCEPT_SANDBOX` na prode. Kým je `true`, produkčné API prijme aj sandbox transakcie.
+- [ ] Overiť, že paywall na iOS ukáže cenu z App Store a že už vlastnený produkt sa znova neponúkne.

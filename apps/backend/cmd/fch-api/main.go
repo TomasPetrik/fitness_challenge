@@ -206,12 +206,36 @@ func runServe(log *slog.Logger) error {
 		}
 	} else {
 		playVerifier = play
+		adminH.GooglePlay = play
 	}
 	iapSvc := &iap.Service{
 		DB:           sqlDB,
 		Entitlements: adminH.Entitlements,
 		Play:         playVerifier,
 		Email:        authH.Service.PrimaryEmail,
+	}
+	if appleVerifier, err := iap.ProductionAppleVerifier(); err != nil {
+		log.Warn("apple jws verifier unavailable", "err", err)
+	} else if appleAPI, err := iap.NewAppStoreClient(
+		cfg.AppleIssuerID, cfg.AppleKeyID, cfg.AppleBundleID, cfg.ApplePrivateKeyFile, cfg.ApplePrivateKey,
+	); err != nil {
+		if cfg.AppleIssuerID != "" || cfg.AppleKeyID != "" || cfg.ApplePrivateKeyFile != "" || cfg.ApplePrivateKey != "" {
+			log.Warn("apple app store api client unavailable", "err", err)
+		}
+	} else {
+		adminH.AppleStore = appleAPI
+		iapSvc.Apple = &iap.AppleRuntime{
+			BundleID:      cfg.AppleBundleID,
+			Environment:   cfg.AppleStoreEnvironment,
+			AcceptSandbox: cfg.AppleAcceptSandbox,
+			Verifier:      appleVerifier,
+			API:           appleAPI,
+			Ledger: &iap.SQLLedger{
+				DB:    sqlDB,
+				Email: authH.Service.PrimaryEmail,
+			},
+			Entitlements: iap.EntitlementAdapter(adminH.Entitlements),
+		}
 	}
 	iapH := &iap.Handler{Service: iapSvc}
 
@@ -291,6 +315,21 @@ func runServe(log *slog.Logger) error {
 		}
 		iapH.VerifyGoogle(w, r, userID)
 	})
+	mux.HandleFunc("POST /api/v1/purchases/apple/verify", func(w http.ResponseWriter, r *http.Request) {
+		userID, ok := authH.UserID(w, r)
+		if !ok {
+			return
+		}
+		iapH.VerifyApple(w, r, userID)
+	})
+	mux.HandleFunc("POST /api/v1/purchases/apple/sync", func(w http.ResponseWriter, r *http.Request) {
+		userID, ok := authH.UserID(w, r)
+		if !ok {
+			return
+		}
+		iapH.SyncApple(w, r, userID)
+	})
+	mux.HandleFunc("POST /api/v1/webhooks/apple", iapH.AppleNotification)
 	mux.Handle("GET /api/v1/auth/sessions", http.HandlerFunc(authH.Sessions))
 	mux.Handle("DELETE /api/v1/auth/sessions/{id}", http.HandlerFunc(authH.DeleteSession))
 
@@ -357,6 +396,7 @@ func runServe(log *slog.Logger) error {
 	mux.Handle("GET /admin/products/{id}/plan-view", adminH.RequireAuth(http.HandlerFunc(adminH.ProductPlanView)))
 	mux.Handle("POST /admin/products/{id}/plan-view", adminH.RequireAuth(http.HandlerFunc(adminH.ProductPlanView)))
 	mux.Handle("POST /admin/products/{id}", adminH.RequireAuth(http.HandlerFunc(adminH.ProductUpdate)))
+	mux.Handle("GET /admin/products/store-skus", adminH.RequireAuth(http.HandlerFunc(adminH.ProductStoreSKUs)))
 	if planPreview, err := admin.PlanPreviewFileServer(); err != nil {
 		log.Warn("admin plan preview static unavailable", "err", err)
 	} else {

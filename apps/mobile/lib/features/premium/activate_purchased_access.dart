@@ -49,7 +49,7 @@ bool accountHasPurchasedAccess(AccountSession? session) {
   return session.premium || session.programs.isNotEmpty;
 }
 
-/// Refresh server entitlements, then verify Play purchases for the signed-in user.
+/// Refresh server entitlements, then verify store purchases for the signed-in user.
 Future<ActivateAccessResult> activatePurchasedAccess(WidgetRef ref) async {
   final AccountController account = ref.read(accountControllerProvider.notifier);
   await account.refresh(force: true);

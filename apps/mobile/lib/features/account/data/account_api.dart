@@ -96,6 +96,30 @@ class AccountApi {
     );
   }
 
+  Future<void> verifyApplePurchase({
+    required String catalogProductId,
+    required String signedTransaction,
+  }) {
+    return _guard(
+      _dio.post<Object>(
+        '/api/v1/purchases/apple/verify',
+        data: <String, String>{
+          'product_id': catalogProductId,
+          'signed_transaction': signedTransaction,
+        },
+      ),
+    );
+  }
+
+  Future<void> syncApplePurchases(List<String> signedTransactions) {
+    return _guard(
+      _dio.post<Object>(
+        '/api/v1/purchases/apple/sync',
+        data: <String, Object>{'signed_transactions': signedTransactions},
+      ),
+    );
+  }
+
   Future<TrainingPlanDocument> programPlan(String productId) async {
     return (await fetchProgramPlan(productId)).document;
   }

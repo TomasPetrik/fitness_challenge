@@ -20,6 +20,7 @@ import (
 	"fitness_challenge/backend/internal/devicestate"
 	"fitness_challenge/backend/internal/entitlement"
 	"fitness_challenge/backend/internal/gopay"
+	"fitness_challenge/backend/internal/iap"
 	"fitness_challenge/backend/internal/mail"
 	"fitness_challenge/backend/internal/paymentsettings"
 )
@@ -36,6 +37,8 @@ type Handler struct {
 	Tmpl         *template.Template
 	GoPay        *gopay.Registry
 	PaySettings  *paymentsettings.Service
+	GooglePlay   *iap.GooglePlay
+	AppleStore   *iap.AppStoreClient
 }
 
 func (h *Handler) LoginForm(w http.ResponseWriter, r *http.Request) {

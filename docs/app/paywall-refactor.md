@@ -155,8 +155,9 @@ Bez živého IAP; ceny predplatného z API (7,99 / 39,99) alebo l10n fallback zh
 - [x] `POST /api/v1/purchases/google/verify` — Play Subscriptions v2 / Products + zápis `entitlements` (`source=google`).
 - [ ] **Prod:** `GOOGLE_PLAY_SERVICE_ACCOUNT_FILE` na serveri + oprávnenie API k `com.petrixon.fch` (bez toho verify vráti 503).
 - [ ] Paywall zobrazuje **localized price zo store** (`StorePriceSource`); zatiaľ ceny z API.
-- [ ] Apple IAP (čaká App Store Connect po migrácii účtu).
-- [ ] Notifikácie obchodov (RTDN / App Store Server Notifications).
+- [x] Apple IAP v kóde: iOS `in_app_purchase`, `POST /api/v1/purchases/apple/verify` a `/sync`, JWS + App Store Server API. Živý beh čaká na credentials a SKU — pozri todo v [08](../08-accounts-and-payments.md#todo-otvorené-riziká-apple-iap).
+- [x] App Store Server Notifications V2: `POST /api/v1/webhooks/apple`. Google RTDN ešte nie.
+- [ ] Notifikácie Google Play (RTDN).
 - [ ] Prihlásenie s menom pred nákupom (postup §4.3) — dnes stačí prihlásený účet.
 
 ---
@@ -185,8 +186,8 @@ Toto je dohodnutá postupnosť po dokončení Moje plány. Ne preskakovať bez d
 
 1. **Sandbox SKU v Apple / Google Play**  
    - [x] **Google Play:** 5 SKU Active (`premium_monthly`, `premium_yearly`, `plan_beginner`, `plan_advanced`, `plan_pro`) pri `com.petrixon.fch`; internal draft `1.0.0-iap-setup` (`versionCode` 2, `BILLING`). Pred sandbox testom **publish** draft len do Internal testing + testeri.  
-   - [ ] **App Store Connect:** čaká na dokončenie migrácie účtu individual → organization (HTTP 500 pri vytvorení app). Po migrácii: app + 5 Apple SKU (rovnaké ID ako v [tabuľke mapovania](#mapovanie-store-sku--admin-katalóg)). Paid Apps, banka, dane, 2× Sandbox tester, Bundle ID `com.petrixon.fch` sú ready.  
-   - [x] **DB / API:** migrácia `0034_store_product_ids.sql` zapíše `google_product_id` a plánované `apple_product_id` do `products` (admin konzola ich zobrazí po `migrate up`).  
+   - [ ] **App Store Connect:** 5 Apple SKU podľa tabuľky nižšie. Paid Apps, banka, dane, sandbox tester, Bundle ID `com.petrixon.fch`. Credentials a E2E sú v todo [08](../08-accounts-and-payments.md#todo-otvorené-riziká-apple-iap).  
+   - [x] **DB / API:** migrácia `0034_store_product_ids.sql` zapísala Google SKU. Migrácia `0039_apple_iap.sql` zapísala aktuálne `apple_product_id`.  
    - [ ] **Upgrady:** v API zatiaľ nie sú riadky `product_kind=upgrade`; v obchodoch nezakladané. Šablóna SKU: [nižšie](#upgrady-budúce-sku).  
    - **Žiadny lifetime 99 €.**  
    - Sandbox / licenční testeri (Google Internal Testers Group; Apple po migrácii).
@@ -196,7 +197,7 @@ Toto je dohodnutá postupnosť po dokončení Moje plány. Ne preskakovať bez d
    - [ ] Na serveri nastaviť Play service account JSON (`GOOGLE_PLAY_SERVICE_ACCOUNT_FILE`).  
    - [ ] Internal testing build publikovaný + tester účet.  
    - E2E test: **PREMIUM MESAČNE** / `premium_monthly` → verify → refresh entitlements.  
-   - Ďalej: `StorePriceSource`, Apple IAP, meno pred nákupom.
+   - [x] Apple IAP v appke a na serveri (kód). Ďalej: `StorePriceSource`, meno pred nákupom, živý Apple sandbox.
 
 3. **Backend + credentials**  
    - Overenie nákupov na serveri (Apple App Store Server API, Google Play Developer API).  
@@ -219,15 +220,15 @@ Toto je dohodnutá postupnosť po dokončení Moje plány. Ne preskakovať bez d
 
 ## Mapovanie store SKU ↔ admin katalóg
 
-Platné po nastavení Play Console (2026-03) a migrácii `0034`. Overiť: `GET https://fitness.petrixon.com/api/v1/products`.
+Platné po Play Console (2026-03), migrácii `0034` a Apple SKU z migrácie `0039`. Overiť: `GET https://fitness.petrixon.com/api/v1/products`.
 
 | Produkt (konzola) | `products.id` | `google_product_id` | `apple_product_id` |
 | --- | --- | --- | --- |
-| PREMIUM MESAČNE | `01a2f3c0-7c11-7a11-9c01-0000000000b1` | `premium_monthly` | `com.petrixon.fch.premium.month` |
-| PREMIUM ROČNE | `01a2f3c0-7c11-7a11-9c01-0000000000b2` | `premium_yearly` | `com.petrixon.fch.premium.year` |
-| ZAČIATOČNÍK | `01a23b76-bb8e-7160-896f-170f6c3958df` | `plan_beginner` | `com.petrixon.fch.plan.beginner` |
-| POKROČILÝ | `01a2390c-d897-7ccb-9f3b-081c23f74ac7` | `plan_advanced` | `com.petrixon.fch.plan.advanced` |
-| PROFESSIONAL | `01a2f3c0-7c11-7a11-9c01-000000000049` | `plan_pro` | `com.petrixon.fch.plan.pro` |
+| PREMIUM MESAČNE | `01a2f3c0-7c11-7a11-9c01-0000000000b1` | `premium_monthly` | `com.petrixon.fch.premium.monthly` |
+| PREMIUM ROČNE | `01a2f3c0-7c11-7a11-9c01-0000000000b2` | `premium_yearly` | `com.petrixon.fch.premium.yearly` |
+| ZAČIATOČNÍK | `01a23b76-bb8e-7160-896f-170f6c3958df` | `plan_beginner` | `com.petrixon.fch.program1.lifetime` |
+| POKROČILÝ | `01a2390c-d897-7ccb-9f3b-081c23f74ac7` | `plan_advanced` | `com.petrixon.fch.program2.lifetime` |
+| PROFESSIONAL | `01a2f3c0-7c11-7a11-9c01-000000000049` | `plan_pro` | `com.petrixon.fch.program3.lifetime` |
 
 ### Upgrady (budúce SKU)
 
@@ -249,4 +250,8 @@ Keď v admin konzole pribudnú tri riadky `upgrade`, v oboch obchodoch jednorazo
 | GET | `/api/v1/me/entitlements` | Vlastnené programy, premium |
 | POST | `/api/v1/auth/request-code` | Unlock web |
 | POST | `/api/v1/auth/verify-code` | Unlock web |
+| POST | `/api/v1/purchases/google/verify` | Overenie Google Play nákupu |
+| POST | `/api/v1/purchases/apple/verify` | Overenie Apple nákupu |
+| POST | `/api/v1/purchases/apple/sync` | Restore / sync Apple nákupov |
+| POST | `/api/v1/webhooks/apple` | App Store Server Notifications V2 |
 | TBD | `/admin/.../store-products` | Načítanie a mapovanie SKU (fáza 0 / D) |

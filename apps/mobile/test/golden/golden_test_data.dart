@@ -127,7 +127,7 @@ abstract final class GoldenTestData {
         'Inštruktážne videá v programe a appke',
       ],
       googleProductId: 'plan_beginner',
-      appleProductId: 'com.petrixon.fch.plan.beginner',
+      appleProductId: 'com.petrixon.fch.program1.lifetime',
     ),
     CatalogProduct(
       id: '01a2390c-d897-7ccb-9f3b-081c23f74ac7',
@@ -145,7 +145,7 @@ abstract final class GoldenTestData {
         'Regeneračné a dychové protokoly',
       ],
       googleProductId: 'plan_advanced',
-      appleProductId: 'com.petrixon.fch.plan.advanced',
+      appleProductId: 'com.petrixon.fch.program2.lifetime',
     ),
     CatalogProduct(
       id: planProductId,
@@ -162,7 +162,7 @@ abstract final class GoldenTestData {
         'Dvojminútový test na konci plánu',
       ],
       googleProductId: 'plan_pro',
-      appleProductId: 'com.petrixon.fch.plan.pro',
+      appleProductId: 'com.petrixon.fch.program3.lifetime',
     ),
     CatalogProduct(
       id: '01a2f3c0-7c11-7a11-9c01-0000000000b1',
@@ -181,7 +181,7 @@ abstract final class GoldenTestData {
         'Bez rozpisu plánu po týždňoch',
       ],
       googleProductId: 'premium_monthly',
-      appleProductId: 'com.petrixon.fch.premium.month',
+      appleProductId: 'com.petrixon.fch.premium.monthly',
     ),
     CatalogProduct(
       id: '01a2f3c0-7c11-7a11-9c01-0000000000b2',
@@ -200,7 +200,7 @@ abstract final class GoldenTestData {
         'Bez rozpisu plánu po týždňoch',
       ],
       googleProductId: 'premium_yearly',
-      appleProductId: 'com.petrixon.fch.premium.year',
+      appleProductId: 'com.petrixon.fch.premium.yearly',
     ),
   ];
 

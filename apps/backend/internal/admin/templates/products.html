@@ -27,6 +27,45 @@
     background: var(--surface-high); color: var(--amber); border-color: transparent;
   }
   .preview-toolbar { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; flex-wrap: wrap; }
+  .channel-strip {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+    margin: 0 0 1rem;
+  }
+  @media (max-width: 900px) { .channel-strip { grid-template-columns: 1fr; } }
+  .channel-card {
+    border: 1px solid var(--outline-variant); border-radius: var(--radius);
+    padding: 12px 14px; background: var(--surface-low); min-height: 7.5rem;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .channel-card.linked { border-color: color-mix(in srgb, var(--live) 45%, var(--outline-variant)); }
+  .channel-card .channel-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--on-surface-variant);
+  }
+  .channel-card .channel-title { font-weight: 700; color: var(--on-surface); font-size: 14px; }
+  .channel-card .channel-id {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px;
+    word-break: break-all; color: var(--gold);
+  }
+  .channel-card .channel-meta { font-size: 12px; color: var(--on-surface-variant); line-height: 1.35; }
+  .channel-card .channel-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 4px; }
+  .channel-card .channel-actions button, .channel-card .channel-actions select {
+    font-size: 12px; padding: 4px 8px; border-radius: var(--radius-control);
+    border: 1px solid var(--outline-variant); background: var(--surface); color: var(--on-surface);
+  }
+  .channel-pill {
+    display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 999px;
+    font-size: 10px; font-weight: 700; text-transform: uppercase;
+  }
+  .channel-pill.ok { background: color-mix(in srgb, var(--live) 22%, transparent); color: var(--live); }
+  .channel-pill.miss { background: var(--surface-high); color: var(--on-surface-variant); }
+  .channel-badges { display: inline-flex; gap: 4px; margin-left: 6px; vertical-align: middle; }
+  .channel-badges span {
+    font-size: 9px; font-weight: 700; letter-spacing: 0.04em; padding: 1px 4px; border-radius: 3px;
+    background: var(--surface-high); color: var(--on-surface-variant);
+  }
+  .channel-badges span.on { background: color-mix(in srgb, var(--live) 25%, var(--surface-high)); color: var(--live); }
 </style>
 <div class="split">
   <aside class="column">
@@ -34,21 +73,47 @@
     <p class="page-intro">Plans and upgrades appear on the website (GoPay). Subscriptions are app-only. Map Apple and Google product IDs here; prices in the app will come from the stores once IAP is live.</p>
     <div class="stack tight">
       <a class="record{{if not .Selected}} active{{end}}" href="/admin/products">
-        <div class="name">New training plan</div>
+        <div class="name">New product</div>
       </a>
       {{range .Products}}
       <a class="record{{if and $.Selected (eq $.Selected.ID .ID)}} active{{end}}" href="/admin/products/{{.ID}}">
         <div class="eyebrow">{{if .Active}}Published{{else}}Hidden{{end}}</div>
-        <div class="name">{{.Name}}</div>
+        <div class="name">{{.Name}}<span class="channel-badges" aria-hidden="true"><span class="{{if .Active}}on{{end}}">Web</span><span class="{{if .GoogleProductID}}on{{end}}">Play</span><span class="{{if .AppleProductID}}on{{end}}">App Store</span></span></div>
         <div class="meta">{{.Kind}}{{if .SubscriptionPeriod}} · {{.SubscriptionPeriod}}{{end}} · {{.Currency}} {{.PriceLabel}}{{if .PDFPath}} · PDF{{end}}{{if .PlanSlug}} · page{{end}}</div>
       </a>
       {{else}}
-      <div class="card"><div class="empty-detail"><strong>No training plans yet</strong><span>Create one to set its price.</span></div></div>
+      <div class="card"><div class="empty-detail"><strong>No products yet</strong><span>Create a catalog row on the web, then map Play and App Store SKUs.</span></div></div>
       {{end}}
     </div>
   </aside>
   <section class="column product-page">
     {{if .Selected}}
+    <div class="channel-strip" aria-label="Sales channels">
+      <div class="channel-card{{if .Selected.Active}} linked{{end}}">
+        <div class="channel-head"><span>Web</span><span class="channel-pill {{if .Selected.Active}}ok{{else}}miss{{end}}">{{if .Selected.Active}}Live{{else}}Hidden{{end}}</span></div>
+        <div class="channel-title">GoPay · catalog</div>
+        <div class="channel-id" title="{{.Selected.ID}}">{{.Selected.ID}}</div>
+        <div class="channel-meta">{{.Currency}} {{.Price}}{{if .Selected.PlanSlug}} · <a href="https://fitness.petrixon.com/{{.Selected.PlanSlug}}.html" target="_blank" rel="noopener">/{{.Selected.PlanSlug}}.html</a>{{else}} · no public page slug{{end}}</div>
+      </div>
+      <div class="channel-card{{if .Selected.GoogleProductID}} linked{{end}}" id="channel-google">
+        <div class="channel-head"><span>Google Play</span><span class="channel-pill {{if .Selected.GoogleProductID}}ok{{else}}miss{{end}}">{{if .Selected.GoogleProductID}}Linked{{else}}Not linked{{end}}</span></div>
+        <div class="channel-title">In-app product ID</div>
+        <div class="channel-id" id="channel-google-display">{{if .Selected.GoogleProductID}}{{.Selected.GoogleProductID}}{{else}}—{{end}}</div>
+        <div class="channel-actions">
+          <button type="button" data-load-store="google">Load from Play</button>
+          <select id="picker-google" hidden aria-label="Pick Google Play SKU"><option value="">Choose SKU…</option></select>
+        </div>
+      </div>
+      <div class="channel-card{{if .Selected.AppleProductID}} linked{{end}}" id="channel-apple">
+        <div class="channel-head"><span>App Store</span><span class="channel-pill {{if .Selected.AppleProductID}}ok{{else}}miss{{end}}">{{if .Selected.AppleProductID}}Linked{{else}}Not linked{{end}}</span></div>
+        <div class="channel-title">Apple product ID</div>
+        <div class="channel-id" id="channel-apple-display">{{if .Selected.AppleProductID}}{{.Selected.AppleProductID}}{{else}}—{{end}}</div>
+        <div class="channel-actions">
+          <button type="button" data-load-store="apple">Load from App Store</button>
+          <select id="picker-apple" hidden aria-label="Pick App Store SKU"><option value="">Choose SKU…</option></select>
+        </div>
+      </div>
+    </div>
     <div class="product-tabs" role="tablist">
       <a href="/admin/products/{{.Selected.ID}}?tab=content" class="{{if eq .Tab "content"}}active{{end}}" role="tab">Content</a>
       <a href="/admin/products/{{.Selected.ID}}?tab=preview" class="{{if eq .Tab "preview"}}active{{end}}" role="tab">Preview</a>
@@ -197,7 +262,7 @@
         <h3 style="margin:0 0 .5rem;font-family:var(--font-display);text-transform:uppercase">Type &amp; stores</h3>
         <label>Product kind
           <select name="product_kind" id="product-kind">
-            <option value="plan" {{if eq .Selected.Kind "plan"}}selected{{end}}>Training plan</option>
+            <option value="plan" {{if eq .Selected.Kind "plan"}}selected{{end}}>Plan (one-time)</option>
             <option value="upgrade" {{if eq .Selected.Kind "upgrade"}}selected{{end}}>Upgrade</option>
             <option value="subscription" {{if eq .Selected.Kind "subscription"}}selected{{end}}>Subscription (app only)</option>
           </select>
@@ -218,12 +283,12 @@
           </select>
         </label>
         <label>Apple product ID
-          <input name="apple_product_id" maxlength="128" placeholder="com.petrixon.fch.premium.month" value="{{.Selected.AppleProductID}}">
+          <input name="apple_product_id" id="input-apple_product_id" maxlength="128" placeholder="com.petrixon.fch.premium.month" value="{{.Selected.AppleProductID}}">
         </label>
         <label>Google Play product ID
-          <input name="google_product_id" maxlength="128" placeholder="premium_monthly" value="{{.Selected.GoogleProductID}}">
+          <input name="google_product_id" id="input-google_product_id" maxlength="128" placeholder="premium_monthly" value="{{.Selected.GoogleProductID}}">
         </label>
-        <p class="card-lead">Loading SKUs from App Store Connect and Play Console will be added in a later release. Enter IDs manually after you create products in each store.</p>
+        <p class="card-lead">Use the channel row above to load SKUs from each store, or type IDs here. Save the form to persist links.</p>
         <p class="card-lead">Website cards use plan and upgrade rows only. Subscriptions use mock prices in the app until store prices replace them.</p>
         <label class="check"><input type="checkbox" name="includes_premium" value="1" {{if .Selected.IncludesPremium}}checked{{end}}> Purchase includes Premium in the app</label>
         <label class="check"><input type="checkbox" name="is_featured" value="1" {{if .Selected.Featured}}checked{{end}}> Highlight this card</label>
@@ -256,7 +321,7 @@
       </script>
       {{end}}
       {{else}}
-      <h2>New training plan</h2>
+      <h2>New product</h2>
       <form method="post" action="/admin/products" enctype="multipart/form-data">
         <input type="hidden" name="csrf" value="{{.CSRF}}">
         <label>Card label
@@ -299,7 +364,7 @@
         <h3 style="margin:0 0 .5rem;font-family:var(--font-display);text-transform:uppercase">Type &amp; stores</h3>
         <label>Product kind
           <select name="product_kind" id="product-kind">
-            <option value="plan" selected>Training plan</option>
+            <option value="plan" selected>Plan (one-time)</option>
             <option value="upgrade">Upgrade</option>
             <option value="subscription">Subscription (app only)</option>
           </select>
@@ -346,6 +411,71 @@
     </div>
   </section>
 </div>
+<script>
+(function () {
+  const appleInput = document.getElementById("input-apple_product_id");
+  const googleInput = document.getElementById("input-google_product_id");
+  function syncChannelDisplay() {
+    const gVal = googleInput ? googleInput.value.trim() : "";
+    const aVal = appleInput ? appleInput.value.trim() : "";
+    const gDisp = document.getElementById("channel-google-display");
+    const aDisp = document.getElementById("channel-apple-display");
+    if (gDisp) gDisp.textContent = gVal || "—";
+    if (aDisp) aDisp.textContent = aVal || "—";
+    const gCard = document.getElementById("channel-google");
+    const aCard = document.getElementById("channel-apple");
+    if (gCard) gCard.classList.toggle("linked", !!gVal);
+    if (aCard) aCard.classList.toggle("linked", !!aVal);
+  }
+  appleInput?.addEventListener("input", syncChannelDisplay);
+  googleInput?.addEventListener("input", syncChannelDisplay);
+
+  async function loadStoreSKUs(store) {
+    const picker = document.getElementById("picker-" + store);
+    const btn = document.querySelector('[data-load-store="' + store + '"]');
+    if (!picker || !btn) return;
+    btn.disabled = true;
+  btn.textContent = "Loading…";
+    try {
+      const res = await fetch("/admin/products/store-skus?store=" + encodeURIComponent(store), { credentials: "same-origin" });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "HTTP " + res.status);
+      picker.innerHTML = '<option value="">Choose SKU…</option>';
+      for (const sku of data.skus || []) {
+        const opt = document.createElement("option");
+        opt.value = sku.id;
+        const label = sku.title ? sku.id + " — " + sku.title : sku.id;
+        opt.textContent = sku.kind ? label + " (" + sku.kind + ")" : label;
+        picker.appendChild(opt);
+      }
+      picker.hidden = false;
+    } catch (err) {
+      alert(err.message || String(err));
+    } finally {
+      btn.disabled = false;
+      btn.textContent = store === "google" ? "Load from Play" : "Load from App Store";
+    }
+  }
+
+  document.querySelectorAll("[data-load-store]").forEach((btn) => {
+    btn.addEventListener("click", () => loadStoreSKUs(btn.getAttribute("data-load-store")));
+  });
+
+  function applyStorePick(store) {
+    const picker = document.getElementById("picker-" + store);
+    const input = store === "google" ? googleInput : appleInput;
+    if (!picker || !picker.value) return;
+    if (!input) {
+      alert("Open the Content tab to edit and save store links.");
+      return;
+    }
+    input.value = picker.value;
+    syncChannelDisplay();
+  }
+  document.getElementById("picker-google")?.addEventListener("change", () => applyStorePick("google"));
+  document.getElementById("picker-apple")?.addEventListener("change", () => applyStorePick("apple"));
+})();
+</script>
 <script>
 (function () {
   var kind = document.getElementById("product-kind");

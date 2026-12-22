@@ -170,6 +170,44 @@ func (s *Service) Grant(ctx context.Context, in Grant) (string, error) {
 	return id, nil
 }
 
+// UpsertStore writes or refreshes a store entitlement identified by source + external ref.
+// Duplicate inserts update validity so subscription renewals extend access.
+func (s *Service) UpsertStore(ctx context.Context, in Grant) error {
+	if _, err := s.Grant(ctx, in); err != nil {
+		return err
+	}
+	ref := strings.TrimSpace(in.ExternalRef)
+	if ref == "" {
+		return nil
+	}
+	_, err := s.DB.ExecContext(ctx, `
+		UPDATE entitlements
+		SET status = 'active', valid_until = ?, product_id = COALESCE(?, product_id), updated_at = ?
+		WHERE source = ? AND external_reference = ?`,
+		in.ValidUntil, nullable(in.ProductID), s.now(), in.Source, ref)
+	return err
+}
+
+// CloseStoreRef marks every matching store entitlement with the given closed status.
+func (s *Service) CloseStoreRef(ctx context.Context, source, ref, status string) error {
+	switch status {
+	case "revoked", "expired", "refunded":
+	default:
+		return errors.New("invalid close status")
+	}
+	ref = strings.TrimSpace(ref)
+	if ref == "" {
+		return nil
+	}
+	_, err := s.DB.ExecContext(ctx, `
+		UPDATE entitlements
+		SET status = ?, updated_at = ?
+		WHERE source = ? AND status = 'active'
+		  AND (external_reference = ? OR external_reference LIKE ?)`,
+		status, s.now(), source, ref, ref+":%")
+	return err
+}
+
 func (s *Service) Revoke(ctx context.Context, id, adminID, ip string) error {
 	res, err := s.DB.ExecContext(ctx, `
 		UPDATE entitlements SET status = 'revoked' WHERE id = ? AND status = 'active'`, id)

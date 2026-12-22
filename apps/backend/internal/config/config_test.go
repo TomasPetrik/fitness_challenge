@@ -21,6 +21,27 @@ func TestLoadDefaultsToDev(t *testing.T) {
 	if len(cfg.LegacyReturnHosts) != 2 {
 		t.Fatalf("legacy return hosts = %v", cfg.LegacyReturnHosts)
 	}
+	if cfg.AppleBundleID != "com.petrixon.fch" {
+		t.Fatalf("apple bundle id = %q", cfg.AppleBundleID)
+	}
+	if cfg.AppleStoreEnvironment != "Sandbox" {
+		t.Fatalf("apple store environment = %q", cfg.AppleStoreEnvironment)
+	}
+}
+
+func TestLoadProdDefaultsAppleStoreToProduction(t *testing.T) {
+	t.Setenv("APP_ENV", "prod")
+	t.Setenv("DATABASE_DSN", "user:pass@tcp(127.0.0.1:3306)/fch")
+	t.Setenv("DEVICE_ID_HMAC_KEY", "secret")
+	t.Setenv("APPLE_STORE_ENVIRONMENT", "")
+
+	cfg, err := Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.AppleStoreEnvironment != "Production" {
+		t.Fatalf("apple store environment = %q", cfg.AppleStoreEnvironment)
+	}
 }
 
 func TestLoadRejectsUnknownEnvironment(t *testing.T) {

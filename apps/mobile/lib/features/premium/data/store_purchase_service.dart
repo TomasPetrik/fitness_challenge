@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:fitness_challenge/core/network/auth_failure.dart';
 import 'package:fitness_challenge/features/account/account_providers.dart';
+import 'package:fitness_challenge/features/account/domain/account_state.dart';
 import 'package:fitness_challenge/features/premium/data/store_billing.dart';
 import 'package:fitness_challenge/features/premium/domain/catalog_product.dart';
 import 'package:fitness_challenge/features/premium/premium_providers.dart';
@@ -46,7 +47,7 @@ class StorePurchaseService {
     if (kIsWeb) {
       return false;
     }
-    return Platform.isAndroid;
+    return Platform.isAndroid || Platform.isIOS;
   }
 
   Future<void> buy(CatalogProduct product) async {
@@ -66,7 +67,7 @@ class StorePurchaseService {
     _purchaseWaiter = waiter;
     _pendingCatalogProductId = product.id;
     try {
-      await billing.buy(details);
+      await billing.buy(details, applicationUserName: _accountToken());
       await waiter.future.timeout(
         const Duration(minutes: 5),
         onTimeout: () {
@@ -81,12 +82,12 @@ class StorePurchaseService {
     }
   }
 
-  /// Play refused a new charge because the SKU is already owned — sync and verify.
+  /// Store refused a new charge because the SKU is already owned — sync and verify.
   Future<void> recoverOwned(CatalogProduct product) {
     return restore(catalogProductId: product.id);
   }
 
-  /// Re-verify Play purchases (query past purchases first — required for one-time INAPP).
+  /// Re-verify store purchases. Access is granted only after the server confirms them.
   Future<void> restore({String? catalogProductId}) async {
     if (!supportsStorePurchase) {
       throw const StorePurchaseException('platform');
@@ -195,6 +196,9 @@ class StorePurchaseService {
   }
 
   Future<bool> _syncPastPurchases({String? storeProductId}) async {
+    if (Platform.isIOS) {
+      return false;
+    }
     final StoreBilling billing = _ref.read(storeBillingProvider);
     final List<PurchaseDetails> past = await billing.queryPastPurchases();
     var sawCandidate = false;
@@ -229,7 +233,7 @@ class StorePurchaseService {
     required bool failWaiterOnError,
   }) async {
     try {
-      if (!Platform.isAndroid) {
+      if (!Platform.isAndroid && !Platform.isIOS) {
         throw const StorePurchaseException('platform');
       }
       final String? catalogId = _catalogIdForPurchase(purchase);
@@ -240,14 +244,21 @@ class StorePurchaseService {
       if (token.isEmpty) {
         throw const StorePurchaseException('no_token');
       }
-      await _ref.read(accountApiProvider).verifyGooglePurchase(
-        catalogProductId: catalogId,
-        purchaseToken: token,
-      );
+      if (Platform.isIOS) {
+        await _ref.read(accountApiProvider).verifyApplePurchase(
+          catalogProductId: catalogId,
+          signedTransaction: token,
+        );
+      } else {
+        await _ref.read(accountApiProvider).verifyGooglePurchase(
+          catalogProductId: catalogId,
+          purchaseToken: token,
+        );
+      }
       try {
         await _ref.read(storeBillingProvider).complete(purchase);
       } on Object {
-        // Item may already be acknowledged on Play after a prior verify.
+        // Item may already be acknowledged after a prior verify.
       }
       await _ref
           .read(accountControllerProvider.notifier)
@@ -288,11 +299,24 @@ class StorePurchaseService {
     final List<CatalogProduct> catalog =
         _ref.read(catalogProductsProvider).asData?.value ?? <CatalogProduct>[];
     for (final CatalogProduct item in catalog) {
-      if (item.googleProductId == purchase.productID) {
+      if (Platform.isAndroid && item.googleProductId == purchase.productID) {
+        return item.id;
+      }
+      if (Platform.isIOS && item.appleProductId == purchase.productID) {
         return item.id;
       }
     }
     return null;
+  }
+
+  String? _accountToken() {
+    final AccountSession? session =
+        _ref.read(accountControllerProvider).asData?.value;
+    final String id = session?.id.trim() ?? '';
+    if (id.isEmpty) {
+      return null;
+    }
+    return id;
   }
 }
 

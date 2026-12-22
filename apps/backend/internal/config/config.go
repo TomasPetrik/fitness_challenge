@@ -37,6 +37,13 @@ type Config struct {
 	GoPaySandboxGrantEntitlements bool
 	GooglePlayPackage             string
 	GooglePlayCreds               string
+	AppleBundleID                 string
+	AppleIssuerID                 string
+	AppleKeyID                    string
+	ApplePrivateKeyFile           string
+	ApplePrivateKey               string
+	AppleStoreEnvironment         string
+	AppleAcceptSandbox            bool
 }
 
 func Load() (Config, error) {
@@ -84,6 +91,23 @@ func Load() (Config, error) {
 	cfg.GoPaySandboxGrantEntitlements = strings.EqualFold(os.Getenv("GOPAY_SANDBOX_GRANT_ENTITLEMENTS"), "true")
 	cfg.GooglePlayPackage = getenv("GOOGLE_PLAY_PACKAGE", "com.petrixon.fch")
 	cfg.GooglePlayCreds = os.Getenv("GOOGLE_PLAY_SERVICE_ACCOUNT_FILE")
+	cfg.AppleBundleID = getenv("APPLE_BUNDLE_ID", "com.petrixon.fch")
+	cfg.AppleIssuerID = os.Getenv("APPLE_ISSUER_ID")
+	cfg.AppleKeyID = os.Getenv("APPLE_KEY_ID")
+	cfg.ApplePrivateKeyFile = os.Getenv("APPLE_PRIVATE_KEY_FILE")
+	cfg.ApplePrivateKey = os.Getenv("APPLE_PRIVATE_KEY")
+	defaultAppleEnv := "Sandbox"
+	if env == "prod" {
+		defaultAppleEnv = "Production"
+	}
+	cfg.AppleStoreEnvironment = getenv("APPLE_STORE_ENVIRONMENT", defaultAppleEnv)
+	if cfg.AppleStoreEnvironment != "Sandbox" && cfg.AppleStoreEnvironment != "Production" {
+		return Config{}, fmt.Errorf("APPLE_STORE_ENVIRONMENT must be Sandbox or Production")
+	}
+	cfg.AppleAcceptSandbox = strings.EqualFold(os.Getenv("APPLE_ACCEPT_SANDBOX"), "true")
+	if cfg.Environment == "dev" {
+		cfg.AppleAcceptSandbox = true
+	}
 	return cfg, nil
 }
 
