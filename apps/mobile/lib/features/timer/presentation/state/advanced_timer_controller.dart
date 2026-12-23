@@ -356,14 +356,11 @@ class AdvancedTimerController extends Notifier<AdvancedTimer>
     _syncRuntime();
   }
 
-  bool get _keepScreenAwake =>
-      state.running &&
-      state.segment != TimerSegment.finished &&
-      state.segment != TimerSegment.ready;
-
   void _syncRuntime() {
     unawaited(
-      TrainingRuntime.instance.syncKeepScreenOn(running: _keepScreenAwake),
+      TrainingRuntime.instance.syncKeepScreenOn(
+        running: state.keepsScreenAwake,
+      ),
     );
     if (!state.running) {
       unawaited(TrainingRuntime.instance.stop());

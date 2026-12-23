@@ -28,6 +28,7 @@ final class TrainingRuntime {
   AppLifecycleState _lifecycle = AppLifecycleState.resumed;
   var _keepScreenOnRequested = false;
   var _keepScreenOnApplied = false;
+  Future<void> _keepScreenChain = Future<void>.value();
   var _platformBusy = false;
   String? _queuedTitle;
   String? _queuedBody;
@@ -38,7 +39,7 @@ final class TrainingRuntime {
     final bool isForeground = state == AppLifecycleState.resumed;
     _lifecycle = state;
     if (wasForeground != isForeground) {
-      unawaited(_applyKeepScreenOn());
+      unawaited(_enqueueKeepScreenApply());
     }
     if (wasForeground &&
         state != AppLifecycleState.resumed &&
@@ -63,7 +64,17 @@ final class TrainingRuntime {
   /// is cleared so the battery is not drained needlessly.
   Future<void> syncKeepScreenOn({required bool running}) async {
     _keepScreenOnRequested = running;
-    await _applyKeepScreenOn();
+    await _enqueueKeepScreenApply();
+  }
+
+  /// Applies keep-screen changes one after another so a late enable cannot
+  /// land after the training has already finished.
+  Future<void> _enqueueKeepScreenApply() {
+    final Future<void> next = _keepScreenChain.then(
+      (_) => _applyKeepScreenOn(),
+    );
+    _keepScreenChain = next.catchError((Object _) {});
+    return next;
   }
 
   Future<void> _applyKeepScreenOn() async {
@@ -152,7 +163,9 @@ final class TrainingRuntime {
   Future<void> _drainPlatformQueue() async {
     _platformBusy = true;
     try {
-      while (_queuedTitle != null && _queuedBody != null && _queuedTime != null) {
+      while (_queuedTitle != null &&
+          _queuedBody != null &&
+          _queuedTime != null) {
         final String title = _queuedTitle!;
         final String body = _queuedBody!;
         final String time = _queuedTime!;
@@ -185,6 +198,7 @@ final class TrainingRuntime {
   }
 
   Future<void> stop() async {
+    await syncKeepScreenOn(running: false);
     if (!_active) {
       return;
     }

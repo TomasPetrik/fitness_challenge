@@ -69,6 +69,9 @@ class _ChromaKeyVideoState extends State<ChromaKeyVideo>
   Future<void> _start() async {
     final VideoPlayerController controller = VideoPlayerController.asset(
       widget.asset,
+      videoPlayerOptions: VideoPlayerOptions(
+        preventsDisplaySleepDuringVideoPlayback: false,
+      ),
     );
     try {
       final FragmentProgram program = await _program();

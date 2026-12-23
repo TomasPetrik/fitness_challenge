@@ -419,6 +419,29 @@ void main() {
     expect(running.reset().rounds, 6);
   });
 
+  test('the screen stays awake only after the timer has started', () {
+    const ready = AdvancedTimer();
+    expect(ready.keepsScreenAwake, isFalse);
+
+    final intro = ready.start(start).timer;
+    expect(intro.segment, TimerSegment.intro);
+    expect(intro.keepsScreenAwake, isTrue);
+
+    final work = beginWork();
+    expect(work.keepsScreenAwake, isTrue);
+
+    final paused = work.pause(start.add(const Duration(seconds: 8))).timer;
+    expect(paused.keepsScreenAwake, isFalse);
+
+    expect(work.reset().keepsScreenAwake, isFalse);
+
+    final finished = work
+        .tick(start.add(const Duration(minutes: 22, seconds: 5)))
+        .timer;
+    expect(finished.segment, TimerSegment.finished);
+    expect(finished.keepsScreenAwake, isFalse);
+  });
+
   test('an EMOM minute and its break fill the ring', () {
     final timer = const AdvancedTimer()
         .changeMode(AdvancedTimerMode.emom)

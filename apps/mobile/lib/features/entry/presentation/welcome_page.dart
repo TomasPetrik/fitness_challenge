@@ -61,6 +61,9 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
   Future<void> _startVideo() async {
     final VideoPlayerController controller = VideoPlayerController.asset(
       'assets/welcome/intro.mp4',
+      videoPlayerOptions: VideoPlayerOptions(
+        preventsDisplaySleepDuringVideoPlayback: false,
+      ),
     );
     try {
       await controller.initialize();

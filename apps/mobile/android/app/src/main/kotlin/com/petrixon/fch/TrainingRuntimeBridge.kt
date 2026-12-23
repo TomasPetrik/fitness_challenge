@@ -39,15 +39,17 @@ object TrainingRuntimeBridge {
                 "stop" -> {
                     pendingTitle = null
                     pendingBody = null
-                    setKeepScreenOn(current, false)
-                    TrainingRuntimeService.stop(current)
-                    result.success(null)
+                    setKeepScreenOn(current, false) {
+                        TrainingRuntimeService.stop(current)
+                        result.success(null)
+                    }
                 }
                 "setKeepScreenOn" -> {
                     val args = call.arguments as? Map<*, *>
                     val enabled = args?.get("enabled") as? Boolean ?: false
-                    setKeepScreenOn(current, enabled)
-                    result.success(null)
+                    setKeepScreenOn(current, enabled) {
+                        result.success(null)
+                    }
                 }
                 else -> result.notImplemented()
             }
@@ -91,13 +93,18 @@ object TrainingRuntimeBridge {
         TrainingRuntimeService.update(host, title, body)
     }
 
-    private fun setKeepScreenOn(host: Activity, enabled: Boolean) {
+    private fun setKeepScreenOn(
+        host: Activity,
+        enabled: Boolean,
+        done: () -> Unit,
+    ) {
         host.runOnUiThread {
             if (enabled) {
                 host.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             } else {
                 host.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             }
+            done()
         }
     }
 

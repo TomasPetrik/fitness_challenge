@@ -131,6 +131,12 @@ final class AdvancedTimer {
 
   bool get canEdit => !running && segment == TimerSegment.ready;
 
+  /// True while a started timer should keep the phone from dimming.
+  bool get keepsScreenAwake =>
+      running &&
+      segment != TimerSegment.finished &&
+      segment != TimerSegment.ready;
+
   /// Exercises in this EMOM. A custom list replaces the single exercise count.
   int get emomExerciseTotal =>
       emomCounts.isEmpty ? exerciseCount : emomCounts.length;

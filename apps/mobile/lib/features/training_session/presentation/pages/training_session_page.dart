@@ -118,6 +118,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     // Local state and platform runtime only — Riverpod must not update in initState.
     _resetVisitLocalState();
     unawaited(TrainingRuntime.instance.stop());
+    unawaited(TrainingRuntime.instance.syncKeepScreenOn(running: false));
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || visit != _visit) {
         return;
@@ -901,6 +902,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
   void _killSessionForNewVisit() {
     _resetVisitLocalState();
     unawaited(TrainingRuntime.instance.stop());
+    unawaited(TrainingRuntime.instance.syncKeepScreenOn(running: false));
     ref.read(trainingSessionProvider.notifier).discard();
   }
 
