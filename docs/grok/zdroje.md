@@ -1,0 +1,13 @@
+# Zdroje
+
+Čísla v hranatých zátvorkách v [treningovy-plan-draft.md](treningovy-plan-draft.md) odkazujú na tieto práce. Odkazy vedú na záznam v PubMed.
+
+Návrh sám hovorí, že citované práce netestovali presný formát Fitness Challenge (2 minúty práce a 2 minúty oddychu, EMOM ani Speed Fit). Opisujú všeobecné zistenia, o ktoré sa dá plán oprieť, kým sa doplnia konkrétne recepty tréningov.
+
+1. American College of Sports Medicine. Progression models in resistance training for healthy adults. *Medicine & Science in Sports & Exercise.* 2009;41(3):687–708. DOI: [10.1249/MSS.0b013e3181915670](https://doi.org/10.1249/MSS.0b013e3181915670). [PubMed](https://pubmed.ncbi.nlm.nih.gov/19204579/)
+2. Schoenfeld B. J., Ogborn D., Krieger J. W. Effects of resistance training frequency on measures of muscle hypertrophy: a systematic review and meta-analysis. *Sports Medicine.* 2016;46(11):1689–1697. DOI: [10.1007/s40279-016-0543-8](https://doi.org/10.1007/s40279-016-0543-8). [PubMed](https://pubmed.ncbi.nlm.nih.gov/27102172/)
+3. Schoenfeld B. J., Ogborn D., Krieger J. W. Dose-response relationship between weekly resistance training volume and increases in muscle mass: a systematic review and meta-analysis. *Journal of Sports Sciences.* 2017;35(11):1073–1082. DOI: [10.1080/02640414.2016.1210197](https://doi.org/10.1080/02640414.2016.1210197). [PubMed](https://pubmed.ncbi.nlm.nih.gov/27433992/)
+4. Milanović Z., Sporiš G., Weston M. Effectiveness of high-intensity interval training (HIT) and continuous endurance training for VO2max improvements: a systematic review and meta-analysis of controlled trials. *Sports Medicine.* 2015;45:1469–1481. DOI: [10.1007/s40279-015-0365-0](https://doi.org/10.1007/s40279-015-0365-0). [PubMed](https://pubmed.ncbi.nlm.nih.gov/26243014/)
+5. Helgerud J. a kol. Aerobic high-intensity intervals improve VO2max more than moderate training. *Medicine & Science in Sports & Exercise.* 2007;39(4):665–671. DOI: [10.1249/mss.0b013e3180304570](https://doi.org/10.1249/mss.0b013e3180304570). [PubMed](https://pubmed.ncbi.nlm.nih.gov/17414804/)
+6. Gibala M. J., Little J. P., MacDonald M. J., Hawley J. A. Physiological adaptations to low-volume, high-intensity interval training in health and disease. *The Journal of Physiology.* 2012;590(5):1077–1084. DOI: [10.1113/jphysiol.2011.224725](https://doi.org/10.1113/jphysiol.2011.224725). [PubMed](https://pubmed.ncbi.nlm.nih.gov/22289907/)
+7. Bull F. C. a kol. World Health Organization 2020 guidelines on physical activity and sedentary behaviour. *British Journal of Sports Medicine.* 2020;54(24):1451–1462. DOI: [10.1136/bjsports-2020-102955](https://doi.org/10.1136/bjsports-2020-102955). [PubMed](https://pubmed.ncbi.nlm.nih.gov/33239350/)
