@@ -7,6 +7,7 @@ import 'package:fitness_challenge/features/account/domain/account_state.dart';
 import 'package:fitness_challenge/features/account/domain/training_plan.dart';
 import 'package:fitness_challenge/features/account/presentation/training_plan_reader.dart';
 import 'package:fitness_challenge/features/account/training_plan_providers.dart';
+import 'package:fitness_challenge/features/premium/domain/catalog_paywall_copy.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -44,9 +45,7 @@ class _ProgramPlanPageState extends ConsumerState<ProgramPlanPage> {
       });
     }
     try {
-      await ref
-          .read(accountControllerProvider.notifier)
-          .programPlan(productId);
+      await ref.read(accountControllerProvider.notifier).programPlan(productId);
       if (!mounted) {
         return;
       }
@@ -58,9 +57,9 @@ class _ProgramPlanPageState extends ConsumerState<ProgramPlanPage> {
       if (!mounted) {
         return;
       }
-      final bool hasLocal = ref.read(trainingPlanCacheProvider).containsKey(
-        productId,
-      );
+      final bool hasLocal = ref
+          .read(trainingPlanCacheProvider)
+          .containsKey(productId);
       setState(() {
         _awaitingFirstFetch = false;
         if (!hasLocal) {
@@ -85,7 +84,9 @@ class _ProgramPlanPageState extends ConsumerState<ProgramPlanPage> {
         }
       }
     }
-    final String title = program?.name ?? l10n.myPrograms;
+    final String title = program == null
+        ? l10n.myPrograms
+        : localizedOwnedProgramTitle(l10n, program);
     final TrainingPlanDocument? document = ref.watch(
       trainingPlanCacheProvider.select(
         (Map<String, TrainingPlanDocument> plans) => plans[widget.productId],

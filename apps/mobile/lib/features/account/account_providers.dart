@@ -1,6 +1,4 @@
 import 'dart:async';
-import 'dart:io';
-import 'dart:ui';
 
 import 'package:fitness_challenge/core/config/app_config.dart';
 import 'package:fitness_challenge/core/network/api_dio.dart';
@@ -10,9 +8,9 @@ import 'package:fitness_challenge/core/storage/secure_store.dart';
 import 'package:fitness_challenge/features/access/presentation/access_preview_controller.dart';
 import 'package:fitness_challenge/features/account/data/account_api.dart';
 import 'package:fitness_challenge/features/account/data/account_session_store.dart';
-import 'package:fitness_challenge/features/account/training_plan_providers.dart';
 import 'package:fitness_challenge/features/account/domain/account_state.dart';
 import 'package:fitness_challenge/features/account/domain/training_plan.dart';
+import 'package:fitness_challenge/features/account/training_plan_providers.dart';
 import 'package:fitness_challenge/features/device/data/device_info_source.dart';
 import 'package:fitness_challenge/features/device/data/device_installation.dart';
 import 'package:fitness_challenge/features/premium/domain/feature_policy.dart';
@@ -183,24 +181,6 @@ class AccountController extends AsyncNotifier<AccountSession?> {
         .read(trainingPlanCacheProvider.notifier)
         .remember(productId, fetched.document);
     return fetched.document;
-  }
-
-  Future<File> programPdf(String productId) {
-    return ref.read(accountApiProvider).programPdf(productId);
-  }
-
-  Future<void> shareProgramFile(
-    File file, {
-    required String name,
-    Rect? sharePositionOrigin,
-  }) {
-    return ref
-        .read(accountApiProvider)
-        .shareProgramFile(
-          file,
-          name: name,
-          sharePositionOrigin: sharePositionOrigin,
-        );
   }
 
   Future<void> refresh({bool force = false}) async {

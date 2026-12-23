@@ -19,6 +19,7 @@ class TrainingPlanReader extends StatefulWidget {
     required this.document,
     this.layout = TrainingPlanReaderLayout.paged,
     this.titleBarLeading,
+    this.titleBarTrailing,
     this.onScrollNotification,
     this.onContentTap,
     this.onPageIndexChanged,
@@ -30,6 +31,9 @@ class TrainingPlanReader extends StatefulWidget {
 
   /// Shown in the sticky chapter bar, immediately left of the page counter.
   final Widget? titleBarLeading;
+
+  /// Shown at the far right of the chapter bar. The page counter sits to its left.
+  final Widget? titleBarTrailing;
 
   /// Called for inner content scroll and vertical page changes (any depth).
   final void Function(ScrollNotification notification)? onScrollNotification;
@@ -126,73 +130,74 @@ class _TrainingPlanReaderState extends State<TrainingPlanReader> {
             accent: chapterAccent,
             palette: palette,
             leading: widget.titleBarLeading,
+            trailing: widget.titleBarTrailing,
           ),
           Expanded(
             child: _PlanReadingTouchLayer(
               onTap: widget.onContentTap,
               enabled: widget.onContentTap != null,
               child: Stack(
-              clipBehavior: Clip.none,
-              children: <Widget>[
-                NotificationListener<ScrollNotification>(
-                  onNotification: (ScrollNotification notification) {
-                    if (_chromeHooks) {
-                      _handleScrollNotification(notification);
-                    }
-                    return false;
-                  },
-                  child: PageView.builder(
-                  controller: _pageController,
-                  scrollDirection: Axis.vertical,
-                  physics: const PageScrollPhysics(
-                    parent: ClampingScrollPhysics(),
-                  ),
-                  itemCount: doc.pages.length,
-                  onPageChanged: (int index) {
-                    widget.onPageIndexChanged?.call(_currentPage, index);
-                    setState(() => _currentPage = index);
-                  },
-                  itemBuilder: (BuildContext context, int index) {
-                    final TrainingPlanChapter? pageChapter =
-                        doc.chapterForPage(index);
-                    final String pageChapterTitle =
-                        pageChapter?.title ?? chapterTitle;
-                    final List<TrainingPlanBlock> blocks =
-                        planBlocksWithoutDuplicateChapterTitle(
-                          doc.pages[index].blocks,
-                          pageChapterTitle,
+                clipBehavior: Clip.none,
+                children: <Widget>[
+                  NotificationListener<ScrollNotification>(
+                    onNotification: (ScrollNotification notification) {
+                      if (_chromeHooks) {
+                        _handleScrollNotification(notification);
+                      }
+                      return false;
+                    },
+                    child: PageView.builder(
+                      controller: _pageController,
+                      scrollDirection: Axis.vertical,
+                      physics: const PageScrollPhysics(
+                        parent: ClampingScrollPhysics(),
+                      ),
+                      itemCount: doc.pages.length,
+                      onPageChanged: (int index) {
+                        widget.onPageIndexChanged?.call(_currentPage, index);
+                        setState(() => _currentPage = index);
+                      },
+                      itemBuilder: (BuildContext context, int index) {
+                        final TrainingPlanChapter? pageChapter = doc
+                            .chapterForPage(index);
+                        final String pageChapterTitle =
+                            pageChapter?.title ?? chapterTitle;
+                        final List<TrainingPlanBlock> blocks =
+                            planBlocksWithoutDuplicateChapterTitle(
+                              doc.pages[index].blocks,
+                              pageChapterTitle,
+                            );
+                        return Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            14,
+                            8,
+                            kPlanContentRightPadding,
+                            8,
+                          ),
+                          child: _PlanPagedPageScroll(
+                            blocks: blocks,
+                            palette: palette,
+                          ),
                         );
-                    return Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        14,
-                        8,
-                        kPlanContentRightPadding,
-                        8,
-                      ),
-                      child: _PlanPagedPageScroll(
-                        blocks: blocks,
-                        palette: palette,
-                      ),
-                    );
-                  },
-                ),
-                ),
-                Positioned(
-                  right: -MediaQuery.paddingOf(context).right,
-                  top: 0,
-                  bottom: 0,
-                  width:
-                      kPlanRailHitWidth + MediaQuery.paddingOf(context).right,
-                  child: PlanChapterRail(
-                    chapters: chapters,
-                    pageCount: doc.pages.length,
-                    currentPage: _currentPage,
-                    groupColor: PlanChapterColors.forGroup,
-                    onPageSelected: _goToPage,
+                      },
+                    ),
                   ),
-                ),
-              ],
-            ),
+                  Positioned(
+                    right: -MediaQuery.paddingOf(context).right,
+                    top: 0,
+                    bottom: 0,
+                    width:
+                        kPlanRailHitWidth + MediaQuery.paddingOf(context).right,
+                    child: PlanChapterRail(
+                      chapters: chapters,
+                      pageCount: doc.pages.length,
+                      currentPage: _currentPage,
+                      groupColor: PlanChapterColors.forGroup,
+                      onPageSelected: _goToPage,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ],
@@ -224,10 +229,7 @@ class _TrainingPlanContinuous extends StatelessWidget {
             : PlanChapterColors.forGroup(chapterGroup);
         sections.add(
           Padding(
-            padding: EdgeInsets.only(
-              top: pageIndex == 0 ? 4 : 20,
-              bottom: 8,
-            ),
+            padding: EdgeInsets.only(top: pageIndex == 0 ? 4 : 20, bottom: 8),
             child: _ContinuousChapterHeader(
               title: pageChapterTitle,
               accent: accent,
@@ -241,9 +243,7 @@ class _TrainingPlanContinuous extends StatelessWidget {
             doc.pages[pageIndex].blocks,
             pageChapterTitle,
           );
-      sections.add(
-        PlanPageBody(blocks: blocks, palette: palette),
-      );
+      sections.add(PlanPageBody(blocks: blocks, palette: palette));
       if (pageIndex < doc.pages.length - 1) {
         sections.add(const SizedBox(height: 16));
       }
@@ -320,13 +320,13 @@ class PlanChapterTitleBar extends StatelessWidget {
     required this.accent,
     required this.palette,
     this.leading,
+    this.trailing,
     super.key,
   });
 
   static const double _minBarHeight = 56;
   static const double _markerHeight = 40;
-  static const double _trailingIconSlot = 40;
-  static const double _trailingPageSlot = 48;
+  static const double _barGap = 8;
   static const double _trailingRightPadding = 12;
 
   final String title;
@@ -335,16 +335,11 @@ class PlanChapterTitleBar extends StatelessWidget {
   final Color accent;
   final AppPalette palette;
 
-  /// Left of [pageNumber] / [pageCount], e.g. shortcuts for program reading.
+  /// Shown immediately left of the page counter.
   final Widget? leading;
 
-  double get _trailingSlotWidth {
-    var width = _trailingPageSlot;
-    if (leading != null) {
-      width += _trailingIconSlot;
-    }
-    return width;
-  }
+  /// Shown at the far right. The page counter sits immediately to its left.
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -377,7 +372,7 @@ class PlanChapterTitleBar extends StatelessWidget {
         child: Container(
           width: double.infinity,
           constraints: const BoxConstraints(minHeight: _minBarHeight),
-          padding: const EdgeInsets.fromLTRB(14, 8, 0, 8),
+          padding: const EdgeInsets.fromLTRB(14, 8, _trailingRightPadding, 8),
           decoration: BoxDecoration(
             border: Border(
               bottom: BorderSide(
@@ -385,62 +380,40 @@ class PlanChapterTitleBar extends StatelessWidget {
               ),
             ),
           ),
-          child: Stack(
-            alignment: Alignment.centerLeft,
-            clipBehavior: Clip.none,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: <Widget>[
-              Padding(
-                padding: EdgeInsets.only(
-                  right:
-                      _trailingSlotWidth +
-                      _trailingRightPadding +
-                      kPlanRailVisualWidth,
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: <Widget>[
-                    Container(
-                      width: 4,
-                      height: _markerHeight,
-                      decoration: BoxDecoration(
-                        color: accent,
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: titleStyle,
-                      ),
-                    ),
-                  ],
+              Container(
+                width: 4,
+                height: _markerHeight,
+                decoration: BoxDecoration(
+                  color: accent,
+                  borderRadius: BorderRadius.circular(2),
                 ),
               ),
-              if (leading != null)
-                Positioned(
-                  right: _trailingRightPadding + _trailingPageSlot,
-                  top: 0,
-                  bottom: 0,
-                  width: _trailingIconSlot,
-                  child: Center(child: leading),
-                ),
-              Positioned(
-                right: _trailingRightPadding,
-                top: 0,
-                bottom: 0,
-                width: _trailingPageSlot,
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  child: Text(
-                    '$pageNumber / $pageCount',
-                    textAlign: TextAlign.right,
-                    style: pageStyle,
-                  ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: titleStyle,
                 ),
               ),
+              if (leading != null) ...<Widget>[
+                const SizedBox(width: _barGap),
+                leading!,
+              ],
+              const SizedBox(width: _barGap),
+              Text(
+                '$pageNumber / $pageCount',
+                textAlign: TextAlign.right,
+                style: pageStyle,
+              ),
+              if (trailing != null) ...<Widget>[
+                const SizedBox(width: _barGap),
+                trailing!,
+              ],
             ],
           ),
         ),
@@ -496,10 +469,7 @@ class _PlanReadingTouchLayerState extends State<_PlanReadingTouchLayer> {
 
 /// One screen of the paged reader; scrolls when blocks exceed the viewport.
 class _PlanPagedPageScroll extends StatelessWidget {
-  const _PlanPagedPageScroll({
-    required this.blocks,
-    required this.palette,
-  });
+  const _PlanPagedPageScroll({required this.blocks, required this.palette});
 
   final List<TrainingPlanBlock> blocks;
   final AppPalette palette;
@@ -514,11 +484,7 @@ class _PlanPagedPageScroll extends StatelessWidget {
 }
 
 class PlanPageBody extends StatelessWidget {
-  const PlanPageBody({
-    required this.blocks,
-    required this.palette,
-    super.key,
-  });
+  const PlanPageBody({required this.blocks, required this.palette, super.key});
 
   final List<TrainingPlanBlock> blocks;
   final AppPalette palette;
@@ -549,9 +515,7 @@ Widget _maybeHighlighted({
     return child;
   }
   return DecoratedBox(
-    decoration: BoxDecoration(
-      color: const Color(0x4522C55E),
-    ),
+    decoration: BoxDecoration(color: const Color(0x4522C55E)),
     child: child,
   );
 }
@@ -635,9 +599,7 @@ class PlanBlockWidget extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(
-              color: palette.amber.withValues(alpha: 0.55),
-            ),
+            border: Border.all(color: palette.amber.withValues(alpha: 0.55)),
           ),
           child: Text(
             block.text,
@@ -768,8 +730,9 @@ class PlanTable extends StatelessWidget {
           letterSpacing: 1.1,
           fontWeight: FontWeight.w600,
         );
-    final TextStyle cellStyle = Theme.of(context).textTheme.bodySmall!
-        .copyWith(color: palette.onSurface, height: 1.35);
+    final TextStyle cellStyle = Theme.of(
+      context,
+    ).textTheme.bodySmall!.copyWith(color: palette.onSurface, height: 1.35);
     final int cols = block.columns.isNotEmpty
         ? block.columns.length
         : (block.rows.isEmpty ? 0 : block.rows.first.length);

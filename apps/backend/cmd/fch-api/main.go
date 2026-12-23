@@ -196,6 +196,8 @@ func runServe(log *slog.Logger) error {
 			OTPCooldown:    cfg.OTPCooldown,
 			PublicBaseURL:  cfg.PublicBaseURL,
 			ReplyTo:        cfg.EmailReplyTo,
+			ReviewEmail:    cfg.AppleReviewEmail,
+			ReviewCode:     cfg.AppleReviewCode,
 		},
 	}}
 

@@ -127,12 +127,11 @@ final class AppLaunchSync {
         // A plan that could not be sent stays on the phone until the next start.
       }
       if (cold) {
-        final String? ownedPlanId = ownedProgramIdForTab(session);
-        if (ownedPlanId != null) {
+        for (final PurchasedProgram program in ownedProgramsForTab(session)) {
           try {
             await _ref
                 .read(trainingPlanCacheProvider.notifier)
-                .warmFromDisk(ownedPlanId);
+                .warmFromDisk(program.id);
           } on Object {
             // The tab still tries when opened.
           }

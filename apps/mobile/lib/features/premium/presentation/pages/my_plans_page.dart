@@ -5,6 +5,7 @@ import 'package:fitness_challenge/features/account/account_providers.dart';
 import 'package:fitness_challenge/features/account/domain/account_state.dart';
 import 'package:fitness_challenge/features/premium/active_program_provider.dart';
 import 'package:fitness_challenge/features/premium/domain/catalog_filters.dart';
+import 'package:fitness_challenge/features/premium/domain/catalog_paywall_copy.dart';
 import 'package:fitness_challenge/features/premium/domain/catalog_product.dart';
 import 'package:fitness_challenge/features/premium/premium_providers.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
@@ -55,9 +56,7 @@ class _MyPlansPageState extends ConsumerState<MyPlansPage> {
       final Set<String> ids = ownedProgramIds(next.asData?.value);
       final String? active = ref.read(activeProgramIdProvider).asData?.value;
       if (active != null && !ids.contains(active)) {
-        unawaited(
-          ref.read(activeProgramIdProvider.notifier).clearActive(),
-        );
+        unawaited(ref.read(activeProgramIdProvider.notifier).clearActive());
       }
     });
 
@@ -143,8 +142,8 @@ class _PlanRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
-    final String subtitle = plan.subtitle ?? '';
-    final String period = plan.priceSuffix ?? plan.periodLabel;
+    final String subtitle = catalogPaywallPlanDescription(l10n, plan);
+    final String period = catalogPaywallPeriodSuffix(l10n, plan);
     return Material(
       color: palette.surfaceLow,
       shape: RoundedRectangleBorder(
@@ -168,7 +167,7 @@ class _PlanRow extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
-                        plan.name.toUpperCase(),
+                        catalogPaywallProductTitle(l10n, plan).toUpperCase(),
                         style: TextStyle(
                           fontFamily: AppFonts.display,
                           fontSize: 18,
@@ -182,18 +181,16 @@ class _PlanRow extends StatelessWidget {
                         const SizedBox(height: 2),
                         Text(
                           subtitle,
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: palette.onSurfaceVariant,
-                          ),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: palette.onSurfaceVariant),
                         ),
                       ],
                       if (period.isNotEmpty) ...<Widget>[
                         const SizedBox(height: 2),
                         Text(
                           period,
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: palette.onSurfaceVariant,
-                          ),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: palette.onSurfaceVariant),
                         ),
                       ],
                     ],

@@ -1707,6 +1707,12 @@ class AppLocalizationsSk extends AppLocalizations {
   String get myPrograms => 'Moje tréningové plány';
 
   @override
+  String get purchasedPlans => 'Tvoje plány';
+
+  @override
+  String get choosePlan => 'Vybrať plán';
+
+  @override
   String get myPlansActivate => 'Aktivovať';
 
   @override
@@ -1726,10 +1732,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get myPlansActivated => 'Tento plán je teraz váš aktívny rozvrh.';
 
   @override
-  String get downloadPdf => 'Stiahnuť PDF';
-
-  @override
-  String get downloadFailed => 'PDF pre tento účet nie je dostupné.';
+  String get downloadFailed => 'Tréningový plán sa nepodarilo načítať.';
 
   @override
   String get sessions => 'Relácie';

@@ -9,6 +9,7 @@ import 'package:fitness_challenge/features/account/presentation/account_pages.da
 import 'package:fitness_challenge/features/entry/entry_flow.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_zones.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
+import 'package:fitness_challenge/features/premium/domain/catalog_paywall_copy.dart';
 import 'package:fitness_challenge/features/profile/presentation/standard_name.dart';
 import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
@@ -59,13 +60,13 @@ class _MyAccountPageState extends ConsumerState<MyAccountPage> {
             ),
           ),
           SlideTransition(
-            position: Tween<Offset>(
-              begin: const Offset(0, 1),
-              end: Offset.zero,
-            ).animate(CurvedAnimation(
-              parent: animation,
-              curve: const Cubic(0.16, 1, 0.3, 1),
-            )),
+            position: Tween<Offset>(begin: const Offset(0, 1), end: Offset.zero)
+                .animate(
+                  CurvedAnimation(
+                    parent: animation,
+                    curve: const Cubic(0.16, 1, 0.3, 1),
+                  ),
+                ),
             child: const Align(
               alignment: Alignment.bottomCenter,
               child: _MyAccountSheet(),
@@ -98,10 +99,10 @@ class _MyAccountSheet extends ConsumerWidget {
       color: palette.surfaceLow,
       elevation: 24,
       shadowColor: Colors.black.withValues(alpha: 0.65),
-        shape: RoundedRectangleBorder(
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
-          side: BorderSide(color: palette.surfaceBright),
-        ),
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+        side: BorderSide(color: palette.surfaceBright),
+      ),
       child: SafeArea(
         top: false,
         child: ConstrainedBox(
@@ -156,12 +157,7 @@ class _MyAccountSheet extends ConsumerWidget {
               const SizedBox(height: 24),
               _SheetSectionTitle(l10n.membershipSection),
               const SizedBox(height: 10),
-              ..._membershipSection(
-                context,
-                ref,
-                l10n,
-                session,
-              ),
+              ..._membershipSection(context, ref, l10n, session),
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 20),
                 child: Divider(height: 1),
@@ -218,10 +214,7 @@ class _SheetSectionTitle extends StatelessWidget {
 }
 
 class _ProfileChip extends StatelessWidget {
-  const _ProfileChip({
-    required this.label,
-    this.highlight = false,
-  });
+  const _ProfileChip({required this.label, this.highlight = false});
 
   final String label;
   final bool highlight;
@@ -319,7 +312,8 @@ Widget _profileStatsBody({
         _ProfileChip(label: '${profile.ageYears}'),
         if (profile.weightKg case final int weight)
           _ProfileChip(
-            label: '${BodyWeight.display(weight, units)} ${BodyWeight.unit(units)}',
+            label:
+                '${BodyWeight.display(weight, units)} ${BodyWeight.unit(units)}',
           ),
         _ProfileChip(
           label: switch (profile.sex) {
@@ -357,10 +351,7 @@ Widget _profileStatsBody({
 }
 
 class _MembershipPlanRow extends StatelessWidget {
-  const _MembershipPlanRow({
-    required this.title,
-    required this.badge,
-  });
+  const _MembershipPlanRow({required this.title, required this.badge});
 
   final String title;
   final String badge;
@@ -379,9 +370,7 @@ class _MembershipPlanRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         child: Row(
           children: <Widget>[
-            Expanded(
-              child: Text(title, style: theme.textTheme.headlineSmall),
-            ),
+            Expanded(child: Text(title, style: theme.textTheme.headlineSmall)),
             DecoratedBox(
               decoration: BoxDecoration(
                 color: palette.amber,
@@ -483,8 +472,9 @@ class _AccountInfoRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
-    final Color foreground =
-        destructive ? Theme.of(context).colorScheme.error : palette.onSurface;
+    final Color foreground = destructive
+        ? Theme.of(context).colorScheme.error
+        : palette.onSurface;
     final Widget row = Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
       child: Row(
@@ -501,9 +491,9 @@ class _AccountInfoRow extends StatelessWidget {
             child: Text(
               label,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    fontWeight: emphasize ? FontWeight.w600 : FontWeight.w400,
-                    color: foreground,
-                  ),
+                fontWeight: emphasize ? FontWeight.w600 : FontWeight.w400,
+                color: foreground,
+              ),
             ),
           ),
         ],
@@ -538,8 +528,8 @@ List<Widget> _membershipSection(
       Text(
         l10n.membershipGuestBody,
         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: AppPalette.of(context).onSurfaceVariant,
-            ),
+          color: AppPalette.of(context).onSurfaceVariant,
+        ),
       ),
       const SizedBox(height: 8),
       _MembershipNavRow(
@@ -557,7 +547,7 @@ List<Widget> _membershipSection(
     for (final PurchasedProgram program in session.programs) {
       children.add(
         _MembershipPlanRow(
-          title: program.name,
+          title: localizedOwnedProgramTitle(l10n, program),
           badge: session.premium ? l10n.activeProgramAccess : l10n.premiumOff,
         ),
       );
@@ -570,8 +560,8 @@ List<Widget> _membershipSection(
       Text(
         l10n.membershipNoProgramBody,
         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: AppPalette.of(context).onSurfaceVariant,
-            ),
+          color: AppPalette.of(context).onSurfaceVariant,
+        ),
       ),
       const SizedBox(height: 8),
     ]);
@@ -580,8 +570,9 @@ List<Widget> _membershipSection(
   children.add(
     _MembershipNavRow(
       title: l10n.myPrograms,
-      subtitle:
-          hasPrograms ? l10n.myPlansBrowseHint : l10n.exploreTrainingPrograms,
+      subtitle: hasPrograms
+          ? l10n.myPlansBrowseHint
+          : l10n.exploreTrainingPrograms,
       onTap: () => unawaited(context.push('/settings/plans')),
     ),
   );

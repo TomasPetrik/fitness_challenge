@@ -77,6 +77,32 @@ func TestClassifyRefresh(t *testing.T) {
 	}
 }
 
+func TestReviewLoginOnlyMatchesConfiguredAccount(t *testing.T) {
+	svc := &Service{Cfg: Config{
+		ReviewEmail: "Test-Premium@Petrixon.com",
+		ReviewCode:  "246810",
+	}}
+	if !svc.reviewEmail("test-premium@petrixon.com") {
+		t.Fatal("review email should be recognized")
+	}
+	if !svc.reviewLogin("test-premium@petrixon.com", "246810", purposeLogin) {
+		t.Fatal("review account should accept the fixed code")
+	}
+	if svc.reviewLogin("someone@petrixon.com", "246810", purposeLogin) {
+		t.Fatal("fixed code must stay bound to the review email")
+	}
+	if svc.reviewLogin("test-premium@petrixon.com", "246810", purposePurchaseLink) {
+		t.Fatal("fixed code must not unlock a purchase-link check")
+	}
+	if svc.reviewLogin("test-premium@petrixon.com", "000000", purposeLogin) {
+		t.Fatal("wrong review code must fail")
+	}
+	off := &Service{}
+	if off.reviewLogin("test-premium@petrixon.com", "246810", purposeLogin) {
+		t.Fatal("review login stays off until both values are set")
+	}
+}
+
 func TestLogMailerOmitsCode(t *testing.T) {
 	var buf bytes.Buffer
 	logger := slog.New(slog.NewTextHandler(&buf, nil))

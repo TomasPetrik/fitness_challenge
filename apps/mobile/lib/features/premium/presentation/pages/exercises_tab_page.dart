@@ -12,7 +12,10 @@ class ExercisesTabPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final String? productId = ref.watch(ownedProgramTabIdProvider);
     if (productId != null) {
-      return ProgramTabPage(key: ValueKey<String>(productId), productId: productId);
+      return ProgramTabPage(
+        key: ValueKey<String>(productId),
+        productId: productId,
+      );
     }
     return const StandardsPage();
   }

@@ -43,7 +43,7 @@ dependencies:
   flutter_riverpod: ^3.3.2
   flutter_secure_storage: ^11.2.0
   go_router: ^17.5.0
-  mobile_device_identifier: ^0.0.3
+  mobile_device_identifier: ^0.0.4
   package_info_plus: ^10.2.2
   path_provider: ^2.1.6
   share_plus: ^13.3.1
@@ -99,9 +99,6 @@ flutter:
     - brand/splash-logo.png
     - brand/splash-android-icon.png
     - assets/cues/en/
-    - assets/cues/sk/
-    - assets/cues/ru/
-    - assets/cues/ar/
     - assets/speed_fit/
     - assets/welcome/intro.mp4
     - assets/welcome/intro_still.jpg

@@ -1,4 +1,6 @@
+import 'package:fitness_challenge/features/account/domain/account_state.dart';
 import 'package:fitness_challenge/features/premium/domain/catalog_product.dart';
+import 'package:fitness_challenge/features/premium/owned_program_tab.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 
 /// Paywall labels come from l10n, not catalog `name` / `price_suffix` (admin copy).
@@ -13,7 +15,28 @@ String catalogPaywallProductTitle(
       _ => product.name,
     };
   }
-  final String key = product.name.toLowerCase();
+  return localizedProgramTitle(
+    l10n,
+    productId: product.id,
+    fallbackName: product.name,
+  );
+}
+
+/// Plan titles follow the app language. Catalog `name` stays the admin copy.
+String localizedProgramTitle(
+  AppLocalizations l10n, {
+  required String productId,
+  required String fallbackName,
+}) {
+  switch (productId) {
+    case kBeginnerProgramId:
+      return l10n.paywallPlanBeginner;
+    case kAdvancedProgramId:
+      return l10n.paywallPlanAdvanced;
+    case kProfessionalProgramId:
+      return l10n.paywallPlanPro;
+  }
+  final String key = fallbackName.toLowerCase();
   if (_isBeginnerPlan(key)) {
     return l10n.paywallPlanBeginner;
   }
@@ -23,7 +46,18 @@ String catalogPaywallProductTitle(
   if (_isProPlan(key)) {
     return l10n.paywallPlanPro;
   }
-  return product.name;
+  return fallbackName;
+}
+
+String localizedOwnedProgramTitle(
+  AppLocalizations l10n,
+  PurchasedProgram program,
+) {
+  return localizedProgramTitle(
+    l10n,
+    productId: program.id,
+    fallbackName: program.name,
+  );
 }
 
 String catalogPaywallPlanDescription(

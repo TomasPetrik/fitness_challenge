@@ -1695,6 +1695,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get myPrograms => 'خطط التدريب';
 
   @override
+  String get purchasedPlans => 'خططك';
+
+  @override
+  String get choosePlan => 'اختر الخطة';
+
+  @override
   String get myPlansActivate => 'تفعيل';
 
   @override
@@ -1713,10 +1719,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get myPlansActivated => 'هذه الخطة هي جدولك النشط الآن.';
 
   @override
-  String get downloadPdf => 'تنزيل PDF';
-
-  @override
-  String get downloadFailed => 'ملف PDF غير متاح لهذا الحساب.';
+  String get downloadFailed => 'تعذر تحميل خطة التدريب.';
 
   @override
   String get sessions => 'الجلسات';

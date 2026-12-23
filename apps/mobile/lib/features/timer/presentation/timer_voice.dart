@@ -1,13 +1,10 @@
 import 'dart:async';
 
 import 'package:audioplayers/audioplayers.dart';
-import 'package:fitness_challenge/l10n/l10n.dart';
-import 'package:flutter/widgets.dart';
 
-/// Plays the short timer cues bundled with the app.
+/// Plays the short English timer cues bundled with the app.
 final class TimerVoice {
-  TimerVoice({String languageCode = 'en'})
-    : _languageCode = _supportedCode(languageCode);
+  TimerVoice();
 
   static const _clipFiles = <String, String>{
     'one': 'one.wav',
@@ -29,7 +26,6 @@ final class TimerVoice {
     'finish': 'finish.wav',
   };
 
-  String _languageCode;
   final Map<String, AudioPool> _pools = <String, AudioPool>{};
   Future<void>? _ready;
   var _generation = 0;
@@ -37,22 +33,7 @@ final class TimerVoice {
   Future<void> Function()? _stopCurrent;
   Future<void>? _speakChain;
 
-  static String _supportedCode(String code) {
-    return resolveAppLocale(Locale(code)).languageCode;
-  }
-
-  /// Switches clip language. Reloads pools when the code changes.
-  Future<void> setLanguage(String languageCode) async {
-    final next = _supportedCode(languageCode);
-    if (next == _languageCode && _pools.isNotEmpty) {
-      return;
-    }
-    _languageCode = next;
-    _loadGeneration++;
-    await _disposePools();
-  }
-
-  /// Loads every clip once for the active language. Later calls return the same load.
+  /// Loads every English clip once. Later calls return the same load.
   Future<void> prepare() async {
     if (_pools.isNotEmpty) {
       return;
@@ -72,7 +53,7 @@ final class TimerVoice {
       if (_pools.isNotEmpty) {
         return;
       }
-      // Failed or superseded by setLanguage. Retry only when a newer load was requested.
+      // Failed or superseded by dispose. Retry only when a newer load was requested.
       if (loadGeneration == _loadGeneration) {
         return;
       }
@@ -84,7 +65,7 @@ final class TimerVoice {
       _clipFiles.entries.map((MapEntry<String, String> entry) {
         return MapEntry<String, String>(
           entry.key,
-          'cues/$_languageCode/${entry.value}',
+          'cues/en/${entry.value}',
         );
       }),
     );

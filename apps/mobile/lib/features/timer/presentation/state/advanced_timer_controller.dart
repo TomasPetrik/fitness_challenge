@@ -38,10 +38,6 @@ class AdvancedTimerController extends Notifier<AdvancedTimer>
   @override
   AdvancedTimer build() {
     WidgetsBinding.instance.addObserver(this);
-    ref.listen<Locale?>(localeProvider, (Locale? previous, Locale? next) {
-      final code = resolveAppLocale(next).languageCode;
-      unawaited(_voice.setLanguage(code).then((_) => _voice.prepare()));
-    }, fireImmediately: true);
     ref.onDispose(() {
       _startToken++;
       _ticker?.cancel();

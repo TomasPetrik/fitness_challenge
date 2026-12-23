@@ -44,6 +44,8 @@ type Config struct {
 	ApplePrivateKey               string
 	AppleStoreEnvironment         string
 	AppleAcceptSandbox            bool
+	AppleReviewEmail              string
+	AppleReviewCode               string
 }
 
 func Load() (Config, error) {
@@ -108,7 +110,26 @@ func Load() (Config, error) {
 	if cfg.Environment == "dev" {
 		cfg.AppleAcceptSandbox = true
 	}
+	cfg.AppleReviewEmail = strings.ToLower(strings.TrimSpace(os.Getenv("APPLE_REVIEW_EMAIL")))
+	cfg.AppleReviewCode = strings.TrimSpace(os.Getenv("APPLE_REVIEW_CODE"))
+	if cfg.AppleReviewEmail != "" || cfg.AppleReviewCode != "" {
+		if cfg.AppleReviewEmail == "" || !sixDigits(cfg.AppleReviewCode) {
+			return Config{}, fmt.Errorf("APPLE_REVIEW_EMAIL and a 6-digit APPLE_REVIEW_CODE must both be set")
+		}
+	}
 	return cfg, nil
+}
+
+func sixDigits(value string) bool {
+	if len(value) != 6 {
+		return false
+	}
+	for _, r := range value {
+		if r < '0' || r > '9' {
+			return false
+		}
+	}
+	return true
 }
 
 func durationEnv(key string, fallback time.Duration) time.Duration {

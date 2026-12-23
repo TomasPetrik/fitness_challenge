@@ -1,5 +1,7 @@
+import 'package:fitness_challenge/features/account/domain/account_state.dart';
 import 'package:fitness_challenge/features/premium/domain/catalog_paywall_copy.dart';
 import 'package:fitness_challenge/features/premium/domain/catalog_product.dart';
+import 'package:fitness_challenge/features/premium/owned_program_tab.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -33,9 +35,36 @@ void main() {
         home: Builder(
           builder: (BuildContext context) {
             final AppLocalizations l10n = context.l10n;
+            expect(catalogPaywallProductTitle(l10n, beginner), 'Beginner');
             expect(
-              catalogPaywallProductTitle(l10n, beginner),
+              localizedOwnedProgramTitle(
+                l10n,
+                const PurchasedProgram(
+                  id: kBeginnerProgramId,
+                  name: 'ZAČIATOČNÍK',
+                ),
+              ),
               'Beginner',
+            );
+            expect(
+              localizedOwnedProgramTitle(
+                l10n,
+                const PurchasedProgram(
+                  id: kAdvancedProgramId,
+                  name: 'POKROČILÝ',
+                ),
+              ),
+              'Advanced',
+            );
+            expect(
+              localizedOwnedProgramTitle(
+                l10n,
+                const PurchasedProgram(
+                  id: kProfessionalProgramId,
+                  name: 'PROFESSIONAL',
+                ),
+              ),
+              'Pro',
             );
             expect(
               catalogPaywallProductTitle(l10n, subMonth),
@@ -43,10 +72,7 @@ void main() {
             );
             expect(catalogPaywallPeriodSuffix(l10n, beginner), '/ one-time');
             expect(catalogPaywallPeriodSuffix(l10n, subMonth), '/ month');
-            expect(
-              catalogPaywallPlanDescription(l10n, beginner),
-              isNotEmpty,
-            );
+            expect(catalogPaywallPlanDescription(l10n, beginner), isNotEmpty);
             return const SizedBox.shrink();
           },
         ),
@@ -63,10 +89,7 @@ void main() {
         home: Builder(
           builder: (BuildContext context) {
             final AppLocalizations l10n = context.l10n;
-            expect(
-              catalogPaywallProductTitle(l10n, beginner),
-              'Začiatočník',
-            );
+            expect(catalogPaywallProductTitle(l10n, beginner), 'Začiatočník');
             expect(
               catalogPaywallProductTitle(l10n, subMonth),
               'Premium mesačne',

@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/rand"
 	"crypto/sha256"
+	"crypto/subtle"
 	"database/sql"
 	"encoding/hex"
 	"errors"
@@ -31,6 +32,8 @@ type Config struct {
 	OTPCooldown    time.Duration
 	PublicBaseURL  string
 	ReplyTo        string
+	ReviewEmail    string
+	ReviewCode     string
 }
 
 type LoginHook interface {
@@ -171,6 +174,9 @@ func (s *Service) RequestCode(ctx context.Context, email, purpose, ip string) er
 		return errInvalidEmail
 	}
 	purpose = normalizePurpose(purpose)
+	if s.reviewEmail(normalized) {
+		return nil
+	}
 	return s.issueCode(ctx, normalized, purpose, ip)
 }
 
@@ -186,6 +192,12 @@ func (s *Service) VerifyCode(ctx context.Context, email, code, purpose, currentU
 	code = strings.TrimSpace(code)
 	if len(code) != 6 {
 		return Tokens{}, errInvalidCode
+	}
+	if purpose == purposeLogin && s.reviewEmail(normalized) {
+		if !s.reviewLogin(normalized, code, purpose) {
+			return Tokens{}, errInvalidCode
+		}
+		return s.openReviewSession(ctx, normalized, session)
 	}
 	var id, hash string
 	var attempts, maxAttempts int
@@ -651,6 +663,44 @@ func (s *Service) issueCode(ctx context.Context, email, purpose, ip string) erro
 	msg.To = email
 	msg.ReplyTo = s.Cfg.ReplyTo
 	return s.Mail.Send(ctx, msg)
+}
+
+func (s *Service) reviewEmail(email string) bool {
+	want := strings.TrimSpace(strings.ToLower(s.Cfg.ReviewEmail))
+	return want != "" && email == want && len(strings.TrimSpace(s.Cfg.ReviewCode)) == 6
+}
+
+func (s *Service) reviewLogin(email, code, purpose string) bool {
+	if purpose != purposeLogin || !s.reviewEmail(email) {
+		return false
+	}
+	want := strings.TrimSpace(s.Cfg.ReviewCode)
+	if len(code) != len(want) {
+		return false
+	}
+	return subtle.ConstantTimeCompare([]byte(code), []byte(want)) == 1
+}
+
+func (s *Service) openReviewSession(ctx context.Context, email string, session SessionInput) (Tokens, error) {
+	now := s.now()
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return Tokens{}, err
+	}
+	defer func() { _ = tx.Rollback() }()
+	userID, tokenEmail, err := s.finishCode(ctx, tx, email, purposeLogin, "", now)
+	if err != nil {
+		return Tokens{}, err
+	}
+	tokens, err := s.insertSession(ctx, tx, userID, tokenEmail, true, session, now)
+	if err != nil {
+		return Tokens{}, err
+	}
+	if err := tx.Commit(); err != nil {
+		return Tokens{}, err
+	}
+	s.markLogin(ctx, userID, session.IP, session.UserAgent, session.Platform, session.DeviceName, now)
+	return tokens, nil
 }
 
 func (s *Service) openSession(ctx context.Context, userID, email string, verified bool, session SessionInput) (Tokens, error) {

@@ -15,6 +15,11 @@ dependency_overrides:
   # path_provider_foundation 2.6.0 loads objective_c via FFI with a broken
   # dyld path on iOS sim/device (flutter/flutter#186794).
   path_provider_foundation: 2.5.1
+  # 0.0.4 is on GitHub (SPM + native Keychain) but was never published to pub.dev.
+  mobile_device_identifier:
+    git:
+      url: https://github.com/alfanthariq/mobile_device_identifier.git
+      ref: 0c593453b407baed1b9490df13b17d68f1de5d12
 
 dev_dependencies:
   melos: ^7.0.0

@@ -3144,6 +3144,18 @@ abstract class AppLocalizations {
   /// **'My training plans'**
   String get myPrograms;
 
+  /// No description provided for @purchasedPlans.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plans'**
+  String get purchasedPlans;
+
+  /// No description provided for @choosePlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose plan'**
+  String get choosePlan;
+
   /// No description provided for @myPlansActivate.
   ///
   /// In en, this message translates to:
@@ -3180,16 +3192,10 @@ abstract class AppLocalizations {
   /// **'This plan is now your active schedule.'**
   String get myPlansActivated;
 
-  /// No description provided for @downloadPdf.
-  ///
-  /// In en, this message translates to:
-  /// **'Download PDF'**
-  String get downloadPdf;
-
   /// No description provided for @downloadFailed.
   ///
   /// In en, this message translates to:
-  /// **'The PDF is not available for this account.'**
+  /// **'This training plan could not be loaded.'**
   String get downloadFailed;
 
   /// No description provided for @sessions.

@@ -44,6 +44,34 @@ func TestLoadProdDefaultsAppleStoreToProduction(t *testing.T) {
 	}
 }
 
+func TestLoadReviewLogin(t *testing.T) {
+	t.Setenv("APP_ENV", "prod")
+	t.Setenv("DATABASE_DSN", "user:pass@tcp(127.0.0.1:3306)/fch")
+	t.Setenv("DEVICE_ID_HMAC_KEY", "secret")
+	t.Setenv("APPLE_REVIEW_EMAIL", "Test-Premium@Petrixon.com")
+	t.Setenv("APPLE_REVIEW_CODE", "246810")
+
+	cfg, err := Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.AppleReviewEmail != "test-premium@petrixon.com" || cfg.AppleReviewCode != "246810" {
+		t.Fatalf("review login = %q %q", cfg.AppleReviewEmail, cfg.AppleReviewCode)
+	}
+}
+
+func TestLoadRejectsIncompleteReviewLogin(t *testing.T) {
+	t.Setenv("APP_ENV", "prod")
+	t.Setenv("DATABASE_DSN", "user:pass@tcp(127.0.0.1:3306)/fch")
+	t.Setenv("DEVICE_ID_HMAC_KEY", "secret")
+	t.Setenv("APPLE_REVIEW_EMAIL", "test-premium@petrixon.com")
+	t.Setenv("APPLE_REVIEW_CODE", "12")
+
+	if _, err := Load(); err == nil {
+		t.Fatal("expected error")
+	}
+}
+
 func TestLoadRejectsUnknownEnvironment(t *testing.T) {
 	t.Setenv("APP_ENV", "staging")
 	t.Setenv("DATABASE_DSN", "user:pass@tcp(127.0.0.1:3306)/fch")

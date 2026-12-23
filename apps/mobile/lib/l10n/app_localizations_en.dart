@@ -1711,6 +1711,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get myPrograms => 'My training plans';
 
   @override
+  String get purchasedPlans => 'Your plans';
+
+  @override
+  String get choosePlan => 'Choose plan';
+
+  @override
   String get myPlansActivate => 'Activate';
 
   @override
@@ -1729,10 +1735,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get myPlansActivated => 'This plan is now your active schedule.';
 
   @override
-  String get downloadPdf => 'Download PDF';
-
-  @override
-  String get downloadFailed => 'The PDF is not available for this account.';
+  String get downloadFailed => 'This training plan could not be loaded.';
 
   @override
   String get sessions => 'Sessions';

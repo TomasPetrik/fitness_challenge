@@ -1703,6 +1703,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get myPrograms => 'Мои тренировочные планы';
 
   @override
+  String get purchasedPlans => 'Твои планы';
+
+  @override
+  String get choosePlan => 'Выбрать план';
+
+  @override
   String get myPlansActivate => 'Активировать';
 
   @override
@@ -1721,10 +1727,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get myPlansActivated => 'Этот план теперь ваш активный график.';
 
   @override
-  String get downloadPdf => 'Скачать PDF';
-
-  @override
-  String get downloadFailed => 'PDF для этого аккаунта недоступен.';
+  String get downloadFailed => 'Не удалось загрузить тренировочный план.';
 
   @override
   String get sessions => 'Сессии';
