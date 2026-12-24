@@ -176,6 +176,8 @@ class TrainingPlanBlock {
     this.columns = const <String>[],
     this.rows = const <List<String>>[],
     this.parts = const <TrainingPlanInlinePart>[],
+    this.entries = const <TrainingPlanListEntry>[],
+    this.images = const <TrainingPlanImage>[],
     this.highlight = false,
   });
 
@@ -193,6 +195,12 @@ class TrainingPlanBlock {
   final List<List<String>> rows;
   final List<TrainingPlanInlinePart> parts;
 
+  /// Lines of a list.
+  final List<TrainingPlanListEntry> entries;
+
+  /// Pictures of a figure, shown in one row.
+  final List<TrainingPlanImage> images;
+
   static TrainingPlanBlock? fromJson(Object? body) {
     if (body is! Map) {
       return null;
@@ -202,16 +210,6 @@ class TrainingPlanBlock {
     if (type is! String || type.isEmpty) {
       return null;
     }
-    final List<TrainingPlanInlinePart> parts = <TrainingPlanInlinePart>[];
-    final Object? rawParts = map['parts'];
-    if (rawParts is List) {
-      for (final Object? item in rawParts) {
-        final TrainingPlanInlinePart? p = TrainingPlanInlinePart.fromJson(item);
-        if (p != null) {
-          parts.add(p);
-        }
-      }
-    }
     return TrainingPlanBlock(
       type: type,
       level: map['level'] is int ? map['level']! as int : 0,
@@ -220,7 +218,9 @@ class TrainingPlanBlock {
       items: _stringList(map['items']),
       columns: _stringList(map['columns']),
       rows: _rowList(map['rows']),
-      parts: parts,
+      parts: _parsedList(map['parts'], TrainingPlanInlinePart.fromJson),
+      entries: _parsedList(map['entries'], TrainingPlanListEntry.fromJson),
+      images: _parsedList(map['images'], TrainingPlanImage.fromJson),
       highlight: map['highlight'] == true,
     );
   }
@@ -249,11 +249,30 @@ class TrainingPlanBlock {
   }
 }
 
-class TrainingPlanInlinePart {
-  const TrainingPlanInlinePart({required this.type, required this.text});
+/// Items of a JSON list that [parse] understands.
+List<T> _parsedList<T extends Object>(
+  Object? raw,
+  T? Function(Object? body) parse,
+) {
+  return raw is List
+      ? raw.map(parse).whereType<T>().toList(growable: false)
+      : <T>[];
+}
 
+/// Run of text with one style. The text keeps its outer spaces.
+class TrainingPlanInlinePart {
+  const TrainingPlanInlinePart({
+    required this.type,
+    required this.text,
+    this.links = const <TrainingPlanLink>[],
+  });
+
+  /// `text`, `strong`, `change`, `chip`, `link`, or `source`.
   final String type;
   final String text;
+
+  /// Web pages behind a `link` or a `source`.
+  final List<TrainingPlanLink> links;
 
   static TrainingPlanInlinePart? fromJson(Object? body) {
     if (body is! Map) {
@@ -264,6 +283,67 @@ class TrainingPlanInlinePart {
     if (type is! String || text is! String) {
       return null;
     }
-    return TrainingPlanInlinePart(type: type, text: text);
+    return TrainingPlanInlinePart(
+      type: type,
+      text: text,
+      links: _parsedList(body['links'], TrainingPlanLink.fromJson),
+    );
+  }
+}
+
+class TrainingPlanLink {
+  const TrainingPlanLink({required this.text, required this.url});
+
+  final String text;
+  final Uri url;
+
+  static TrainingPlanLink? fromJson(Object? body) {
+    if (body is! Map) {
+      return null;
+    }
+    final Object? text = body['text'];
+    final Object? url = body['url'];
+    final Uri? uri = url is String ? Uri.tryParse(url) : null;
+    if (text is! String || uri == null || !uri.isScheme('https')) {
+      return null;
+    }
+    return TrainingPlanLink(text: text, url: uri);
+  }
+}
+
+class TrainingPlanListEntry {
+  const TrainingPlanListEntry({required this.marker, required this.parts});
+
+  /// Bullet or number.
+  final String marker;
+  final List<TrainingPlanInlinePart> parts;
+
+  static TrainingPlanListEntry? fromJson(Object? body) {
+    if (body is! Map) {
+      return null;
+    }
+    final Object? marker = body['marker'];
+    return TrainingPlanListEntry(
+      marker: marker is String ? marker : '•',
+      parts: _parsedList(body['parts'], TrainingPlanInlinePart.fromJson),
+    );
+  }
+}
+
+class TrainingPlanImage {
+  const TrainingPlanImage({required this.url, this.alt = ''});
+
+  final String url;
+  final String alt;
+
+  static TrainingPlanImage? fromJson(Object? body) {
+    if (body is! Map) {
+      return null;
+    }
+    final Object? url = body['url'];
+    final Object? alt = body['alt'];
+    return url is String
+        ? TrainingPlanImage(url: url, alt: alt is String ? alt : '')
+        : null;
   }
 }

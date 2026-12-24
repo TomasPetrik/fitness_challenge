@@ -14,9 +14,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 class ProgramCalculator extends ConsumerWidget {
   const ProgramCalculator({super.key});
 
-  /// Lets the last table scroll above the tab bar floating over the page.
-  static const double _bottomSpace = 96;
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ProgramInputs? inputs = ref.watch(programInputsProvider).value;
@@ -48,7 +45,6 @@ class ProgramCalculator extends ConsumerWidget {
         SetProgramWeek(inputs: inputs, schedule: schedule),
         Text(l10n.programTablesNote),
         ProgramTables(schedule: schedule, level: inputs.level),
-        const SizedBox(height: _bottomSpace),
       ],
     );
   }

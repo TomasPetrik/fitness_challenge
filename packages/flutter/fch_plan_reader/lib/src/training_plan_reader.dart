@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:fch_design/fch_design.dart';
+import 'package:fch_plan_reader/src/plan_block_widgets.dart';
 import 'package:fch_plan_reader/src/plan_chapter_colors.dart';
 import 'package:fch_plan_reader/src/plan_chapter_rail.dart';
 import 'package:fch_plan_reader/src/plan_page_blocks.dart';
@@ -25,6 +28,7 @@ class TrainingPlanReader extends StatefulWidget {
     this.onPageIndexChanged,
     this.leadingPage,
     this.leadingPageTitle = '',
+    this.onOpenLink,
     super.key,
   });
 
@@ -52,6 +56,9 @@ class TrainingPlanReader extends StatefulWidget {
 
   /// Chapter title of [leadingPage] in the title bar and on the rail.
   final String leadingPageTitle;
+
+  /// Opens a web page from the text. Null shows links and sources as text.
+  final ValueChanged<Uri>? onOpenLink;
 
   @override
   State<TrainingPlanReader> createState() => _TrainingPlanReaderState();
@@ -132,10 +139,56 @@ class _TrainingPlanReaderState extends State<TrainingPlanReader> {
     setState(() => _currentPage = index);
   }
 
+  void _turnPage(int step) {
+    final int next = _currentPage + step;
+    if (next < 0 || next >= _document.pages.length) {
+      return;
+    }
+    unawaited(
+      _pageController.animateToPage(
+        next,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOutCubic,
+      ),
+    );
+  }
+
+  /// Button to the page after [index], named by its first heading.
+  Widget? _nextPageButton(int index) {
+    if (index + 1 >= _document.pages.length) {
+      return null;
+    }
+    final String title = _document.pages[index + 1].blocks
+        .firstWhere(
+          (TrainingPlanBlock block) => block.type == 'heading',
+          orElse: () => TrainingPlanBlock(
+            type: 'heading',
+            text: _document.chapterForPage(index + 1)?.title ?? '',
+          ),
+        )
+        .text;
+    return OutlinedButton(
+      onPressed: () => _turnPage(1),
+      style: OutlinedButton.styleFrom(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      ),
+      child: Row(
+        children: <Widget>[
+          Expanded(child: Text(title)),
+          const SizedBox(width: 8),
+          const Icon(Icons.arrow_downward, size: 18),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (widget.layout == TrainingPlanReaderLayout.continuous) {
-      return _TrainingPlanContinuous(document: widget.document);
+      return _TrainingPlanContinuous(
+        document: widget.document,
+        onOpenLink: widget.onOpenLink,
+      );
     }
     final AppPalette palette = AppPalette.of(context);
     final TrainingPlanDocument doc = _document;
@@ -200,7 +253,10 @@ class _TrainingPlanReaderState extends State<TrainingPlanReader> {
                       },
                       itemBuilder: (BuildContext context, int index) {
                         if (_isLeadingPage(index)) {
-                          return _LeadingPageScroll(child: widget.leadingPage!);
+                          return _LeadingPageScroll(
+                            nextPageButton: _nextPageButton(index),
+                            child: widget.leadingPage!,
+                          );
                         }
                         final TrainingPlanChapter? pageChapter = doc
                             .chapterForPage(index);
@@ -212,11 +268,9 @@ class _TrainingPlanReaderState extends State<TrainingPlanReader> {
                               pageChapterTitle,
                             );
                         return Padding(
-                          padding: const EdgeInsets.fromLTRB(
-                            14,
-                            8,
-                            kPlanContentRightPadding,
-                            8,
+                          padding: const EdgeInsets.only(
+                            left: 14,
+                            right: kPlanContentRightPadding,
                           ),
                           child: _PlanPagedPageScroll(
                             blocks: blocks,
@@ -224,6 +278,9 @@ class _TrainingPlanReaderState extends State<TrainingPlanReader> {
                             onLeadingPageLink: widget.leadingPage == null
                                 ? null
                                 : () => _goToPage(0),
+                            onOpenLink: widget.onOpenLink,
+                            nextPageButton: _nextPageButton(index),
+                            onTurnPage: _turnPage,
                           ),
                         );
                       },
@@ -254,9 +311,10 @@ class _TrainingPlanReaderState extends State<TrainingPlanReader> {
 }
 
 class _TrainingPlanContinuous extends StatelessWidget {
-  const _TrainingPlanContinuous({required this.document});
+  const _TrainingPlanContinuous({required this.document, this.onOpenLink});
 
   final TrainingPlanDocument document;
+  final ValueChanged<Uri>? onOpenLink;
 
   @override
   Widget build(BuildContext context) {
@@ -290,7 +348,9 @@ class _TrainingPlanContinuous extends StatelessWidget {
             doc.pages[pageIndex].blocks,
             pageChapterTitle,
           );
-      sections.add(PlanPageBody(blocks: blocks, palette: palette));
+      sections.add(
+        PlanPageBody(blocks: blocks, palette: palette, onOpenLink: onOpenLink),
+      );
       if (pageIndex < doc.pages.length - 1) {
         sections.add(const SizedBox(height: 16));
       }
@@ -514,26 +574,86 @@ class _PlanReadingTouchLayerState extends State<_PlanReadingTouchLayer> {
   }
 }
 
+/// Lets the end of a page scroll above the tab bar floating over it.
+const double _pageBottomSpace = 96;
+
 /// One screen of the paged reader; scrolls when blocks exceed the viewport.
-class _PlanPagedPageScroll extends StatelessWidget {
+///
+/// A scrolling page keeps the drag for itself, so a new drag past the end it
+/// rests on turns the page.
+class _PlanPagedPageScroll extends StatefulWidget {
   const _PlanPagedPageScroll({
     required this.blocks,
     required this.palette,
+    required this.onTurnPage,
+    this.nextPageButton,
     this.onLeadingPageLink,
+    this.onOpenLink,
   });
 
   final List<TrainingPlanBlock> blocks;
   final AppPalette palette;
+
+  /// Called with 1 for the next page and -1 for the previous one.
+  final ValueChanged<int> onTurnPage;
+  final Widget? nextPageButton;
   final VoidCallback? onLeadingPageLink;
+  final ValueChanged<Uri>? onOpenLink;
+
+  @override
+  State<_PlanPagedPageScroll> createState() => _PlanPagedPageScrollState();
+}
+
+class _PlanPagedPageScrollState extends State<_PlanPagedPageScroll> {
+  static const double _turnDistance = 60;
+
+  double _draggedPast = 0;
+  bool _startedAtTop = false;
+  bool _startedAtEnd = false;
+
+  bool _onScroll(ScrollNotification notification) {
+    if (notification.metrics.axis != Axis.vertical) {
+      return false;
+    }
+    if (notification is ScrollStartNotification) {
+      _draggedPast = 0;
+      _startedAtTop = notification.metrics.extentBefore == 0;
+      _startedAtEnd = notification.metrics.extentAfter == 0;
+    } else if (notification is OverscrollNotification &&
+        notification.dragDetails != null) {
+      _draggedPast += notification.overscroll;
+    } else if (notification is ScrollEndNotification) {
+      final double dragged = _draggedPast;
+      _draggedPast = 0;
+      if (_startedAtEnd && dragged >= _turnDistance) {
+        widget.onTurnPage(1);
+      } else if (_startedAtTop && dragged <= -_turnDistance) {
+        widget.onTurnPage(-1);
+      }
+    }
+    return false;
+  }
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      physics: const ClampingScrollPhysics(),
-      child: PlanPageBody(
-        blocks: blocks,
-        palette: palette,
-        onLeadingPageLink: onLeadingPageLink,
+    final Widget? next = widget.nextPageButton;
+    return NotificationListener<ScrollNotification>(
+      onNotification: _onScroll,
+      child: SingleChildScrollView(
+        physics: const ClampingScrollPhysics(),
+        padding: const EdgeInsets.only(top: 12, bottom: _pageBottomSpace),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            PlanPageBody(
+              blocks: widget.blocks,
+              palette: widget.palette,
+              onLeadingPageLink: widget.onLeadingPageLink,
+              onOpenLink: widget.onOpenLink,
+            ),
+            if (next != null) ...<Widget>[const SizedBox(height: 28), next],
+          ],
+        ),
       ),
     );
   }
@@ -542,341 +662,29 @@ class _PlanPagedPageScroll extends StatelessWidget {
 /// Scroll around the interactive page. Its right inset covers the whole touch
 /// width of the rail, so a tap on a field never jumps to another page.
 class _LeadingPageScroll extends StatelessWidget {
-  const _LeadingPageScroll({required this.child});
+  const _LeadingPageScroll({required this.child, this.nextPageButton});
 
   final Widget child;
+  final Widget? nextPageButton;
 
   @override
   Widget build(BuildContext context) {
+    final Widget? next = nextPageButton;
     return SingleChildScrollView(
       key: const PageStorageKey<String>('leading-page'),
       physics: const ClampingScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(14, 8, kPlanRailHitWidth, 8),
-      child: child,
-    );
-  }
-}
-
-class PlanPageBody extends StatelessWidget {
-  const PlanPageBody({
-    required this.blocks,
-    required this.palette,
-    this.onLeadingPageLink,
-    super.key,
-  });
-
-  final List<TrainingPlanBlock> blocks;
-  final AppPalette palette;
-
-  /// Opens the leading page. Null hides the blocks that link to it.
-  final VoidCallback? onLeadingPageLink;
-
-  @override
-  Widget build(BuildContext context) {
-    if (blocks.isEmpty) {
-      return const SizedBox.shrink();
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        for (var i = 0; i < blocks.length; i++) ...<Widget>[
-          if (i > 0) const SizedBox(height: 8),
-          PlanBlockWidget(
-            block: blocks[i],
-            palette: palette,
-            onLeadingPageLink: onLeadingPageLink,
-          ),
+      padding: const EdgeInsets.fromLTRB(
+        14,
+        8,
+        kPlanRailHitWidth,
+        _pageBottomSpace,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          child,
+          if (next != null) ...<Widget>[const SizedBox(height: 28), next],
         ],
-      ],
-    );
-  }
-}
-
-Widget _maybeHighlighted({
-  required bool highlight,
-  required AppPalette palette,
-  required Widget child,
-}) {
-  if (!highlight) {
-    return child;
-  }
-  return DecoratedBox(
-    decoration: BoxDecoration(color: const Color(0x4522C55E)),
-    child: child,
-  );
-}
-
-class PlanBlockWidget extends StatelessWidget {
-  const PlanBlockWidget({
-    required this.block,
-    required this.palette,
-    this.onLeadingPageLink,
-    super.key,
-  });
-
-  final TrainingPlanBlock block;
-  final AppPalette palette;
-  final VoidCallback? onLeadingPageLink;
-
-  @override
-  Widget build(BuildContext context) {
-    final TextTheme text = Theme.of(context).textTheme;
-    switch (block.type) {
-      case TrainingPlanBlock.leadingPageLinkType:
-        final VoidCallback? onLink = onLeadingPageLink;
-        if (onLink == null) {
-          return const SizedBox.shrink();
-        }
-        return Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: OutlinedButton(onPressed: onLink, child: Text(block.text)),
-        );
-      case 'heading':
-        return _maybeHighlighted(
-          highlight: block.highlight,
-          palette: palette,
-          child: Text(
-            block.text,
-            style: _headingStyle(text, block.level)?.copyWith(
-              color: block.level <= 2 ? palette.onSurface : palette.gold,
-            ),
-          ),
-        );
-      case 'continuation':
-        return Text(
-          block.text,
-          style: text.labelSmall?.copyWith(
-            fontFamily: AppFonts.display,
-            color: palette.gold,
-            letterSpacing: 1.2,
-          ),
-        );
-      case 'paragraph':
-        if (block.parts.isNotEmpty) {
-          return Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: <Widget>[
-              for (final TrainingPlanInlinePart part in block.parts)
-                if (part.type == 'chip')
-                  PlanAppChip(label: part.text, palette: palette)
-                else if (part.text.isNotEmpty)
-                  _maybeHighlighted(
-                    highlight: part.type == 'change' || block.highlight,
-                    palette: palette,
-                    child: Text(
-                      part.text,
-                      style: text.bodyMedium?.copyWith(
-                        color: palette.onSurface,
-                        height: 1.45,
-                      ),
-                    ),
-                  ),
-            ],
-          );
-        }
-        return _maybeHighlighted(
-          highlight: block.highlight,
-          palette: palette,
-          child: Text(
-            block.text,
-            style: text.bodyMedium?.copyWith(
-              color: palette.onSurface,
-              height: 1.45,
-            ),
-          ),
-        );
-      case 'table':
-        return PlanTable(block: block, palette: palette);
-      case 'card':
-        return PlanCard(block: block, palette: palette);
-      case 'placeholder':
-        return Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: palette.amber.withValues(alpha: 0.55)),
-          ),
-          child: Text(
-            block.text,
-            style: text.bodySmall?.copyWith(color: palette.onSurfaceVariant),
-          ),
-        );
-      default:
-        if (block.text.isEmpty) {
-          return const SizedBox.shrink();
-        }
-        return Text(
-          block.text,
-          style: text.bodyMedium?.copyWith(color: palette.onSurface),
-        );
-    }
-  }
-
-  TextStyle? _headingStyle(TextTheme text, int level) {
-    switch (level) {
-      case 1:
-        return text.headlineSmall?.copyWith(
-          fontFamily: AppFonts.display,
-          letterSpacing: 0.5,
-        );
-      case 2:
-        return text.titleMedium?.copyWith(
-          fontFamily: AppFonts.display,
-          letterSpacing: 0.4,
-        );
-      case 3:
-        return text.titleSmall?.copyWith(
-          fontFamily: AppFonts.display,
-          letterSpacing: 0.3,
-        );
-      default:
-        return text.labelLarge?.copyWith(
-          fontFamily: AppFonts.display,
-          letterSpacing: 1,
-        );
-    }
-  }
-}
-
-class PlanAppChip extends StatelessWidget {
-  const PlanAppChip({required this.label, required this.palette, super.key});
-
-  final String label;
-  final AppPalette palette;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: palette.amber,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Text(
-        label,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          fontFamily: AppFonts.display,
-          color: palette.onAmber,
-          letterSpacing: 0.8,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
-  }
-}
-
-class PlanCard extends StatelessWidget {
-  const PlanCard({required this.block, required this.palette, super.key});
-
-  final TrainingPlanBlock block;
-  final AppPalette palette;
-
-  @override
-  Widget build(BuildContext context) {
-    final bool night = palette.brightness == Brightness.dark;
-    return DecoratedBox(
-      decoration: hudCardDecoration(accent: palette.amber, night: night),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            if (block.title.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: Text(
-                  block.title,
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    fontFamily: AppFonts.display,
-                    color: palette.onSurface,
-                  ),
-                ),
-              ),
-            for (final String item in block.items)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(
-                  item,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: palette.onSurfaceVariant,
-                    height: 1.4,
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class PlanTable extends StatelessWidget {
-  const PlanTable({required this.block, required this.palette, super.key});
-
-  final TrainingPlanBlock block;
-  final AppPalette palette;
-
-  @override
-  Widget build(BuildContext context) {
-    final TextStyle headerStyle = Theme.of(context).textTheme.labelSmall!
-        .copyWith(
-          fontFamily: AppFonts.display,
-          color: palette.gold,
-          letterSpacing: 1.1,
-          fontWeight: FontWeight.w600,
-        );
-    final TextStyle cellStyle = Theme.of(
-      context,
-    ).textTheme.bodySmall!.copyWith(color: palette.onSurface, height: 1.35);
-    final int cols = block.columns.isNotEmpty
-        ? block.columns.length
-        : (block.rows.isEmpty ? 0 : block.rows.first.length);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: palette.surfaceLow,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(10),
-        child: Table(
-          columnWidths: <int, TableColumnWidth>{
-            for (int i = 0; i < cols; i++) i: const FlexColumnWidth(),
-          },
-          children: <TableRow>[
-            if (block.columns.isNotEmpty)
-              TableRow(
-                children: <Widget>[
-                  for (final String col in block.columns)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(8, 8, 8, 6),
-                      child: Text(col, style: headerStyle),
-                    ),
-                ],
-              ),
-            for (final List<String> row in block.rows)
-              TableRow(
-                decoration: BoxDecoration(
-                  border: Border(
-                    top: BorderSide(
-                      color: palette.outlineVariant.withValues(alpha: 0.35),
-                    ),
-                  ),
-                ),
-                children: <Widget>[
-                  for (int i = 0; i < cols; i++)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
-                      child: Text(
-                        i < row.length ? row[i] : '',
-                        style: cellStyle,
-                      ),
-                    ),
-                ],
-              ),
-          ],
-        ),
       ),
     );
   }

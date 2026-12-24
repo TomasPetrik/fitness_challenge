@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fitness_challenge/app/theme/app_palette.dart';
+import 'package:fitness_challenge/app/widgets/open_web_page.dart';
 import 'package:fitness_challenge/core/network/auth_failure.dart';
 import 'package:fitness_challenge/features/account/account_providers.dart';
 import 'package:fitness_challenge/features/account/domain/account_state.dart';
@@ -168,6 +169,7 @@ class _ProgramTabPageState extends ConsumerState<ProgramTabPage> {
                 titleBarTrailing: planMenu,
                 onScrollNotification: _onReaderScroll,
                 onContentTap: _showTabBar,
+                onOpenLink: (Uri uri) => unawaited(openWebPage(context, uri)),
                 onPageIndexChanged: (int previous, int next) {
                   if (next > previous) {
                     ref

@@ -56,11 +56,13 @@
             "continuation",
             "placeholder",
             "table",
-            "card"
+            "card",
+            "list",
+            "figure"
           ]
         },
         "level": { "type": "integer" },
-        "text": { "type": "string" },
+        "text": { "type": "string", "description": "A list repeats its entries here for app versions without list support" },
         "title": { "type": "string" },
         "items": {
           "type": "array",
@@ -81,7 +83,45 @@
           "type": "array",
           "items": { "$ref": "#/$defs/inlinePart" }
         },
+        "entries": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/listEntry" }
+        },
+        "images": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/image" }
+        },
         "highlight": { "type": "boolean" }
+      }
+    },
+    "listEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["marker", "parts"],
+      "properties": {
+        "marker": { "type": "string", "description": "Bullet or number" },
+        "parts": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/inlinePart" }
+        }
+      }
+    },
+    "image": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url"],
+      "properties": {
+        "url": { "type": "string", "format": "uri" },
+        "alt": { "type": "string" }
+      }
+    },
+    "link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "url"],
+      "properties": {
+        "text": { "type": "string" },
+        "url": { "type": "string", "format": "uri" }
       }
     },
     "inlinePart": {
@@ -89,8 +129,12 @@
       "additionalProperties": false,
       "required": ["type", "text"],
       "properties": {
-        "type": { "type": "string", "enum": ["text", "chip", "change"] },
-        "text": { "type": "string" }
+        "type": { "type": "string", "enum": ["text", "strong", "chip", "change", "link", "source"] },
+        "text": { "type": "string", "description": "Keeps its outer spaces; \"\\n\" is a line break" },
+        "links": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/link" }
+        }
       }
     }
   }

@@ -41,13 +41,35 @@ type PlanBlock struct {
 	Columns   []string         `json:"columns,omitempty"`
 	Rows      [][]string       `json:"rows,omitempty"`
 	Parts     []PlanInlinePart `json:"parts,omitempty"`
+	Entries   []PlanListEntry  `json:"entries,omitempty"`
+	Images    []PlanImage      `json:"images,omitempty"`
 	Highlight bool             `json:"highlight,omitempty"`
 }
 
-// PlanInlinePart is a text run or app chip inside a paragraph.
+// PlanInlinePart is a text run, app chip, link, or source label inside a
+// paragraph. Text keeps the spaces around it, so the parts join as they are.
 type PlanInlinePart struct {
-	Type string `json:"type"`
+	Type  string     `json:"type"`
+	Text  string     `json:"text"`
+	Links []PlanLink `json:"links,omitempty"`
+}
+
+// PlanLink is a web address behind a link or a source label.
+type PlanLink struct {
 	Text string `json:"text"`
+	URL  string `json:"url"`
+}
+
+// PlanListEntry is one line of a list with its bullet or number.
+type PlanListEntry struct {
+	Marker string           `json:"marker"`
+	Parts  []PlanInlinePart `json:"parts"`
+}
+
+// PlanImage is one picture of a figure. The pictures of a figure form a row.
+type PlanImage struct {
+	URL string `json:"url"`
+	Alt string `json:"alt,omitempty"`
 }
 
 var planH1Re = regexp.MustCompile(`(?is)<h1[^>]*>(.*?)</h1>`)
@@ -129,12 +151,28 @@ func buildPagesAndChapters(mainInner, planTitle string) ([]PlanPage, []PlanChapt
 			[]string{wrapPlanSheet(compactHero(prefix))})
 	}
 
+	// Plans with numbered headings (1.1, A.1) are paged by them. The others
+	// keep the split by tables and articles.
+	numbered := numberedHeadingRe.MatchString(mainInner)
 	for _, span := range loc {
 		section := mainInner[span[0]:span[1]]
 		id := sectionID(section)
-		title := sectionHeading(section)
+		title := normSpace(html.UnescapeString(sectionHeading(section)))
 		group := planChapterGroup(id, section)
-		appendSheets(id, title, group, segmentSection(section))
+		if !numbered {
+			appendSheets(id, title, group, segmentSection(section))
+			continue
+		}
+		sectionPages := pagesByHeading(parseSheetBlocks(section))
+		if len(sectionPages) == 0 {
+			continue
+		}
+		chapters = append(chapters, PlanChapter{
+			ID: id, Title: title, Group: group,
+			StartPage: pageIdx, PageCount: len(sectionPages),
+		})
+		pages = append(pages, sectionPages...)
+		pageIdx += len(sectionPages)
 	}
 	return pages, chapters
 }
@@ -202,7 +240,7 @@ func extractPlanTitle(mainInner string) string {
 	if len(m) < 2 {
 		return ""
 	}
-	return strings.TrimSpace(stripTags(m[1]))
+	return normSpace(html.UnescapeString(stripTags(m[1])))
 }
 
 func unwrapPlanSheet(sheet string) string {
@@ -254,11 +292,27 @@ func collectBlocks(n *html.Node) []PlanBlock {
 			return []PlanBlock{{Type: "continuation", Text: textContent(n)}}
 		}
 		block := paragraphBlock(n, hasClass(n, "ai-change"))
+		if block.Text == "" && len(block.Parts) == 0 {
+			return nil
+		}
 		return []PlanBlock{block}
 	case "table":
 		return []PlanBlock{tableBlock(n)}
+	case "ul", "ol":
+		return listBlocks(n)
+	case "figure":
+		return figureBlocks(n)
+	case "summary":
+		return []PlanBlock{{Type: "heading", Level: minorHeadingLevel, Text: textContent(n)}}
 	case "article":
-		return []PlanBlock{cardBlock(n)}
+		if isPlanCard(n) {
+			return []PlanBlock{cardBlock(n)}
+		}
+		var out []PlanBlock
+		for c := n.FirstChild; c != nil; c = c.NextSibling {
+			out = append(out, collectBlocks(c)...)
+		}
+		return out
 	case "header":
 		var out []PlanBlock
 		for c := n.FirstChild; c != nil; c = c.NextSibling {
@@ -302,51 +356,10 @@ func collectBlocks(n *html.Node) []PlanBlock {
 
 func paragraphBlock(n *html.Node, wholeParagraphChange bool) PlanBlock {
 	parts := inlineParts(n, wholeParagraphChange)
-	block := PlanBlock{Type: "paragraph", Parts: parts}
-	if wholeParagraphChange {
-		block.Highlight = true
-	}
-	if len(parts) == 1 && parts[0].Type == "text" && !wholeParagraphChange {
+	if len(parts) == 1 && parts[0].Type == "text" {
 		return PlanBlock{Type: "paragraph", Text: parts[0].Text}
 	}
-	return block
-}
-
-func inlineParts(n *html.Node, wholeParagraphChange bool) []PlanInlinePart {
-	var parts []PlanInlinePart
-	var walk func(*html.Node)
-	walk = func(node *html.Node) {
-		switch node.Type {
-		case html.TextNode:
-			t := strings.TrimSpace(node.Data)
-			if t != "" {
-				typ := "text"
-				if wholeParagraphChange {
-					typ = "change"
-				}
-				parts = append(parts, PlanInlinePart{Type: typ, Text: t})
-			}
-		case html.ElementNode:
-			if node.Data == "span" && hasClass(node, "app-chip") {
-				parts = append(parts, PlanInlinePart{Type: "chip", Text: textContent(node)})
-				return
-			}
-			if node.Data == "span" && hasClass(node, "ai-change") {
-				parts = append(parts, PlanInlinePart{Type: "change", Text: textContent(node)})
-				return
-			}
-			for c := node.FirstChild; c != nil; c = c.NextSibling {
-				walk(c)
-			}
-		}
-	}
-	for c := n.FirstChild; c != nil; c = c.NextSibling {
-		walk(c)
-	}
-	if len(parts) == 0 {
-		return []PlanInlinePart{{Type: "text", Text: ""}}
-	}
-	return parts
+	return PlanBlock{Type: "paragraph", Parts: parts, Highlight: wholeParagraphChange}
 }
 
 func tableBlock(n *html.Node) PlanBlock {
@@ -467,6 +480,7 @@ func hasClass(n *html.Node, class string) bool {
 	return false
 }
 
+// textContent is the visible text without icons, sources, and controls.
 func textContent(n *html.Node) string {
 	if n == nil {
 		return ""
@@ -474,6 +488,18 @@ func textContent(n *html.Node) string {
 	var b strings.Builder
 	var walk func(*html.Node)
 	walk = func(node *html.Node) {
+		if node.Type == html.ElementNode {
+			if isHiddenInPlan(node) || hasClass(node, "source") {
+				return
+			}
+			if node.Data == "br" {
+				b.WriteString(" ")
+			}
+			// "Tabuľka" + "Prehľad" are two labels side by side on the web.
+			if hasClass(node, "plan-fold-tag") {
+				defer b.WriteString(": ")
+			}
+		}
 		if node.Type == html.TextNode {
 			b.WriteString(node.Data)
 		}

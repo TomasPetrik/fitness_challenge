@@ -267,7 +267,7 @@ Po fáze 2 sa funkcia vyskúša na telefóne a pripomienky sa zapíšu sem. Tla�
 | Uloženie vstupov | `data/program_inputs_store.dart`, súbor `training_program_inputs.json`. Pri odhlásení sa zmaže spolu s profilom. |
 | Formulár a tabuľky | `presentation/program_calculator.dart` a `presentation/widgets/` |
 | Vloženie do plánu | `TrainingPlanReader.leadingPage` v `fch_plan_reader`, vkladá ho `ProgramTabPage` len pre PROFESIONÁL |
-| Kapitola 3.1 | `presentation/calculator_chapter.dart` nahradí obsah medzi nadpismi 3.1 a 3.2 tlačidlom na kalkulačku |
+| Kapitola 3.1 | `presentation/calculator_chapter.dart` nahradí obsah medzi nadpismi 3.1 a 3.2 tlačidlom na kalkulačku, aj keď je na viacerých stranách |
 
 Po zmene vzorca v HTML: spusti generátor, uprav `calculate_program.dart` a spusti testy v `apps/mobile/test/features/training_program`.
 
@@ -318,3 +318,4 @@ Kým nepadne rozhodnutie, platí návrh.
 | 2026-12-24 | Skrátené tréningy sa zatiaľ vynechávajú, neskôr pôjdu za sebou. Doplnkové cviky silovej fázy ostávajú otvorené (TODO v časti 6). |
 | 2026-12-24 | Nastaviť plán sa v dialógu pýta na dĺžku prípravy, nie na týždeň, a vždy začne od 1. týždňa. Ak sa podľa predošlého plánu už trénovalo, upozorní na jeho ukončenie. Ďalší týždeň má vlastné tlačidlo. Nahrádza skorší zápis o výbere týždňa. |
 | 2026-12-24 | Samostatné pole Overený počet v appke nie je. Vypočítaný štart EMOM je napravo od výsledku testu a dá sa znížiť ceruzkou. Vyšší počet sa vráti na vypočítaný, vzorec sa nemení. |
+| 2026-12-24 | Text plánu za kalkulačkou je `apps/marketing/plan-profesional-2.html`. Do databázy (`products.plan_html`) ho dáva migrácia 0042, ďalšia zmena textu potrebuje novú migráciu alebo vloženie v admine. Strany sa delia podľa nadpisov, tabuľky s 3 a viac stĺpcami sa posúvajú do strán. |

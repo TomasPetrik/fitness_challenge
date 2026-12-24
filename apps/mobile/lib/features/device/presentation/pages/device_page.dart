@@ -5,6 +5,7 @@ import 'package:fitness_challenge/app/theme/glass_bar.dart';
 import 'package:fitness_challenge/app/theme/theme_mode_controller.dart';
 import 'package:fitness_challenge/app/units/measurement_system.dart';
 import 'package:fitness_challenge/app/units/measurement_system_controller.dart';
+import 'package:fitness_challenge/app/widgets/open_web_page.dart';
 import 'package:fitness_challenge/app/widgets/settings_section.dart';
 import 'package:fitness_challenge/core/config/app_config.dart';
 import 'package:fitness_challenge/features/app_update/presentation/update_prompt.dart';
@@ -21,21 +22,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 const _privacyPolicyUrl = 'https://fitness.petrixon.com/privacy.html';
 const _termsOfUseUrl = 'https://fitness.petrixon.com/terms.html';
-
-Future<void> _openLegal(BuildContext context, String url) async {
-  final Uri? uri = Uri.tryParse(url);
-  final bool opened =
-      uri != null && await launchUrl(uri, mode: LaunchMode.externalApplication);
-  if (!opened && context.mounted) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(context.l10n.couldNotOpen(url))));
-  }
-}
 
 class DevicePage extends ConsumerWidget {
   const DevicePage({super.key});
@@ -186,7 +175,7 @@ class DevicePage extends ConsumerWidget {
               color: AppPalette.of(context).gold,
             ),
             onTap: () {
-              unawaited(_openLegal(context, _privacyPolicyUrl));
+              unawaited(openWebPage(context, Uri.parse(_privacyPolicyUrl)));
             },
           ),
           ListTile(
@@ -197,7 +186,7 @@ class DevicePage extends ConsumerWidget {
               color: AppPalette.of(context).gold,
             ),
             onTap: () {
-              unawaited(_openLegal(context, _termsOfUseUrl));
+              unawaited(openWebPage(context, Uri.parse(_termsOfUseUrl)));
             },
           ),
         ],
@@ -225,9 +214,9 @@ class _DeviceIdTile extends StatelessWidget {
         onTap: () async {
           await Clipboard.setData(ClipboardData(text: id));
           if (context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(l10n.deviceIdCopied)),
-            );
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(l10n.deviceIdCopied)));
           }
         },
       ),

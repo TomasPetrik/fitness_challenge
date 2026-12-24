@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fitness_challenge/app/theme/glass_bar.dart';
+import 'package:fitness_challenge/app/widgets/open_web_page.dart';
 import 'package:fitness_challenge/core/network/auth_failure.dart';
 import 'package:fitness_challenge/features/account/account_providers.dart';
 import 'package:fitness_challenge/features/account/domain/account_state.dart';
@@ -107,7 +108,10 @@ class _ProgramPlanPageState extends ConsumerState<ProgramPlanPage> {
           ? Center(child: Text(_error!))
           : document == null
           ? Center(child: Text(l10n.downloadFailed))
-          : TrainingPlanReader(document: document),
+          : TrainingPlanReader(
+              document: document,
+              onOpenLink: (Uri uri) => unawaited(openWebPage(context, uri)),
+            ),
     );
   }
 }

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 const double kPlanRailVisualWidth = 15;
 const double kPlanRailHitWidth = 50;
+
 /// Space between plan body text and the colored rail.
 const double kPlanRailContentGap = 10;
 
@@ -68,8 +69,9 @@ class _PlanChapterRailState extends State<PlanChapterRail> {
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
-    final Color topChapterMarker =
-        PlanChapterColors.introMarkerColor(Theme.of(context).brightness);
+    final Color topChapterMarker = PlanChapterColors.introMarkerColor(
+      Theme.of(context).brightness,
+    );
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         final double height = constraints.maxHeight;
@@ -81,8 +83,7 @@ class _PlanChapterRailState extends State<PlanChapterRail> {
             ? _pageAtLocalY(_dragLocalY ?? thumbY, height)
             : widget.currentPage;
         final String? hintTitle = _chapterAtPage(pageForHint)?.title;
-        final double hintAnchorY =
-            _dragging ? (_dragLocalY ?? thumbY) : thumbY;
+        final double hintAnchorY = _dragging ? (_dragLocalY ?? thumbY) : thumbY;
 
         return Stack(
           clipBehavior: Clip.none,
@@ -92,10 +93,7 @@ class _PlanChapterRailState extends State<PlanChapterRail> {
               Positioned(
                 right: kPlanRailHitWidth + 6,
                 top: hintAnchorY.clamp(36.0, height - 36) - 24,
-                child: _ChapterHint(
-                  title: hintTitle,
-                  palette: palette,
-                ),
+                child: _ChapterHint(title: hintTitle, palette: palette),
               ),
             GestureDetector(
               behavior: HitTestBehavior.translucent,
@@ -112,7 +110,10 @@ class _PlanChapterRailState extends State<PlanChapterRail> {
                 });
               },
               onTapDown: (TapDownDetails details) {
-                final int page = _pageAtLocalY(details.localPosition.dy, height);
+                final int page = _pageAtLocalY(
+                  details.localPosition.dy,
+                  height,
+                );
                 widget.onPageSelected(page);
               },
               child: SizedBox(
@@ -143,10 +144,7 @@ class _PlanChapterRailState extends State<PlanChapterRail> {
 }
 
 class _ChapterHint extends StatelessWidget {
-  const _ChapterHint({
-    required this.title,
-    required this.palette,
-  });
+  const _ChapterHint({required this.title, required this.palette});
 
   final String title;
   final AppPalette palette;
@@ -211,7 +209,10 @@ class _PlanChapterRailPainter extends CustomPainter {
 
     if (chapters.isEmpty || pageCount == 0) {
       trackPaint.color = trackColor;
-      canvas.drawRect(Rect.fromLTWH(trackLeft, 0, kPlanRailVisualWidth, h), trackPaint);
+      canvas.drawRect(
+        Rect.fromLTWH(trackLeft, 0, kPlanRailVisualWidth, h),
+        trackPaint,
+      );
       return;
     }
 
@@ -222,8 +223,7 @@ class _PlanChapterRailPainter extends CustomPainter {
       if (segH <= 0) {
         continue;
       }
-      trackPaint.color =
-          i == 0 ? topChapterMarker : groupColor(ch.group);
+      trackPaint.color = i == 0 ? topChapterMarker : groupColor(ch.group);
       // Flush rects — one continuous vertical bar flush to the screen edge.
       final double drawH = i == chapters.length - 1 ? h - y : segH;
       canvas.drawRect(
@@ -232,25 +232,21 @@ class _PlanChapterRailPainter extends CustomPainter {
       );
 
       // Chapter ring on the shared edge between colored segments.
-      final Color markerColor =
-          i == 0 ? topChapterMarker : groupColor(ch.group);
+      final Color markerColor = i == 0
+          ? topChapterMarker
+          : groupColor(ch.group);
       final Paint ring = Paint()
         ..color = markerColor
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2.5;
       canvas.drawCircle(Offset(cx, y), 5.5, ring);
-      canvas.drawCircle(
-        Offset(cx, y),
-        2.5,
-        Paint()..color = markerColor,
-      );
+      canvas.drawCircle(Offset(cx, y), 2.5, Paint()..color = markerColor);
       y += segH;
     }
 
     // Active page thumb
     final int group = _groupForPage(currentPage);
-    final Color thumbColor =
-        group == 0 ? topChapterMarker : groupColor(group);
+    final Color thumbColor = group == 0 ? topChapterMarker : groupColor(group);
     final Paint thumbFill = Paint()..color = thumbColor;
     final Paint thumbRing = Paint()
       ..color = group == 0
