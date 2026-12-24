@@ -11,6 +11,7 @@ import 'package:fitness_challenge/features/app_update/domain/update_policy.dart'
 import 'package:fitness_challenge/features/backend/data/app_settings.dart';
 import 'package:fitness_challenge/features/backend/data/device_state_payload.dart';
 import 'package:fitness_challenge/features/backend/data/training_payload.dart';
+import 'package:fitness_challenge/features/backend/data/training_upload_outcome.dart';
 import 'package:fitness_challenge/features/backend/data/training_plans.dart';
 import 'package:fitness_challenge/features/device/data/device_info_source.dart';
 import 'package:fitness_challenge/features/device/data/device_installation.dart';
@@ -175,16 +176,17 @@ class FitnessApi {
     return null;
   }
 
-  Future<void> upload(List<SavedTraining> trainings) async {
+  Future<List<TrainingUploadOutcome>> upload(List<SavedTraining> trainings) async {
     if (trainings.isEmpty) {
-      return;
+      return const <TrainingUploadOutcome>[];
     }
     await _bearer();
+    final List<TrainingUploadOutcome> outcomes = <TrainingUploadOutcome>[];
     for (var start = 0; start < trainings.length; start += 20) {
       final int end = start + 20 > trainings.length
           ? trainings.length
           : start + 20;
-      await _map(
+      final Map<String, Object?> response = await _map(
         _client.uploadTrainings(<String, dynamic>{
           'trainings': <Map<String, Object>>[
             for (final SavedTraining training in trainings.sublist(start, end))
@@ -192,7 +194,9 @@ class FitnessApi {
           ],
         }),
       );
+      outcomes.addAll(uploadOutcomesFromResponse(response));
     }
+    return outcomes;
   }
 
   Future<AthleteProfile?> downloadProfile() async {
@@ -307,7 +311,7 @@ class FitnessApi {
       if (cause is ApiRejected) {
         throw cause;
       }
-      throw const ApiRejected();
+      throw ApiRejected();
     }
   }
 }

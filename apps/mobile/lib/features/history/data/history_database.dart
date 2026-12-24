@@ -113,16 +113,38 @@ class HistoryMeta extends Table {
 final class HistoryDatabase extends _$HistoryDatabase {
   HistoryDatabase(super.executor);
 
+  /// [onUpgrade] from v1 adds this column; v2 fresh installs need it too.
+  Future<void> _ensureServerUpdatedAtColumn() async {
+    final List<QueryRow> rows = await customSelect(
+      "SELECT name FROM pragma_table_info('trainings') "
+      "WHERE name = 'server_updated_at_us'",
+    ).get();
+    if (rows.isNotEmpty) {
+      return;
+    }
+    await customStatement(
+      'ALTER TABLE trainings ADD COLUMN server_updated_at_us INTEGER',
+    );
+  }
+
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration {
     return MigrationStrategy(
+      onUpgrade: (Migrator migrator, int from, int to) async {
+        if (from < 2) {
+          await customStatement(
+            'ALTER TABLE trainings ADD COLUMN server_updated_at_us INTEGER',
+          );
+        }
+      },
       beforeOpen: (OpeningDetails details) async {
         await customStatement('PRAGMA foreign_keys = ON');
         await customStatement('PRAGMA journal_mode = WAL');
         await customStatement('PRAGMA synchronous = NORMAL');
+        await _ensureServerUpdatedAtColumn();
       },
     );
   }

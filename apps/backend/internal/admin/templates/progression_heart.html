@@ -1,0 +1,207 @@
+{{define "strength-heart-chart"}}
+{{if .HasStrengthHeartChart}}
+<div class="card compact">
+  <h2>Heart rate · strength</h2>
+  <div class="progression-legend">
+    {{range .StrengthHeartLegend}}
+    <div class="progression-legend-row">
+      <span class="progression-swatch" aria-hidden="true"></span>
+      <span class="progression-legend-label">{{.Label}}</span>
+      <span class="progression-legend-span">{{.Span}}</span>
+    </div>
+    {{end}}
+  </div>
+  <canvas id="strength-heart-progression" class="progression-chart" width="640" height="196" aria-label="Strength heart rate progression"></canvas>
+  <script>
+  (function () {
+    var canvas = document.getElementById("strength-heart-progression");
+  if (!canvas) return;
+    var payload = {{.StrengthHeartChart}};
+    var height = 196;
+    var top = 18, bottom = 22, left = 34, side = 16;
+
+    function cssColor(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+    function zoneColor(bpm) {
+      var bounds = payload.bounds;
+      if (!bounds || bounds.length !== 6) return "#7AD138";
+      var colors = ["#CBD4D5", "#52D0EF", "#7AD138", "#F8CA22", "#E92F6F"];
+      if (bpm < bounds[0]) return colors[0];
+      for (var z = 0; z < 4; z++) {
+        if (bpm >= bounds[z] && bpm < bounds[z + 1]) return colors[z];
+      }
+      return colors[4];
+    }
+    function fraction(index, count) {
+      if (count <= 1) return 0.5;
+      return index / (count - 1);
+    }
+
+    function paint() {
+      var width = canvas.clientWidth;
+      if (width < 1) return;
+      var dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      var ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = cssColor("--canvas");
+      ctx.fillRect(0, 0, width, height);
+
+      var lines = payload.lines || [];
+      if (!lines.length) return;
+      var sessions = [];
+      var low = null, high = null;
+      for (var li = 0; li < lines.length; li++) {
+        var dots = lines[li].dots || [];
+        for (var di = 0; di < dots.length; di++) {
+          sessions.push(dots[di].at);
+          var v = dots[di].value;
+          low = low === null || v < low ? v : low;
+          high = high === null || v > high ? v : high;
+        }
+      }
+      if (low === null || high === null) return;
+      if (high <= low) high = low + 10;
+      var pad = (high - low) * 0.12;
+      var floorValue = low - pad;
+      var ceiling = high + pad;
+      var span = ceiling - floorValue;
+
+      sessions.sort(function (a, b) { return a - b; });
+      var places = [];
+      for (var si = 0; si < sessions.length; si++) {
+        if (!places.length || places[places.length - 1] !== sessions[si]) {
+          places.push(sessions[si]);
+        }
+      }
+      var placeOf = {};
+      for (var pi = 0; pi < places.length; pi++) placeOf[places[pi]] = pi;
+
+      var plotHeight = height - top - bottom;
+      var plotWidth = width - left - side;
+      function yOf(value) {
+        var f = span <= 0 ? 0.5 : (value - floorValue) / span;
+        f = Math.max(0, Math.min(1, f));
+        return top + (1 - f) * plotHeight;
+      }
+      function xOf(at) {
+        var idx = placeOf[at];
+        if (idx === undefined) idx = 0;
+        var t = fraction(idx, places.length);
+        return left + t * plotWidth;
+      }
+
+      ctx.fillStyle = cssColor("--on-surface-variant");
+      ctx.font = "11px \"Plus Jakarta Sans\", ui-sans-serif, system-ui, sans-serif";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      for (var tick = 0; tick < 4; tick++) {
+        var bpm = floorValue + (span * tick) / 3;
+        var y = yOf(bpm);
+        ctx.fillText(String(Math.round(bpm)), left - 6, y);
+      }
+
+      var floorY = top + plotHeight;
+      ctx.strokeStyle = cssColor("--on-surface-variant");
+      ctx.globalAlpha = 0.45;
+      ctx.beginPath();
+      ctx.moveTo(left, floorY);
+      ctx.lineTo(width - side, floorY);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+
+      if (lines.length >= 2 && lines[0].dots.length && lines[1].dots.length) {
+        ctx.beginPath();
+        for (var bi = 0; bi < lines[0].dots.length; bi++) {
+          var d0 = lines[0].dots[bi];
+          var d1 = lines[1].dots[bi];
+          if (bi === 0) {
+            ctx.moveTo(xOf(d0.at), yOf(d0.value));
+          } else {
+            ctx.lineTo(xOf(d0.at), yOf(d0.value));
+          }
+        }
+        for (var bj = lines[1].dots.length - 1; bj >= 0; bj--) {
+          var d2 = lines[1].dots[bj];
+          ctx.lineTo(xOf(d2.at), yOf(d2.value));
+        }
+        ctx.closePath();
+        ctx.fillStyle = cssColor("--zone3-band");
+        ctx.globalAlpha = 0.35;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+
+      for (var lineIndex = 0; lineIndex < lines.length; lineIndex++) {
+        var line = lines[lineIndex];
+        var pts = line.dots || [];
+        if (pts.length < 2) {
+          if (pts.length === 1) {
+            ctx.fillStyle = zoneColor(pts[0].value);
+            ctx.beginPath();
+            ctx.arc(xOf(pts[0].at), yOf(pts[0].value), 3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          continue;
+        }
+        ctx.lineWidth = lineIndex === 0 ? 2.8 : 2.4;
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        for (var pt = 0; pt < pts.length; pt++) {
+          var px = xOf(pts[pt].at);
+          var py = yOf(pts[pt].value);
+          if (pt === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = zoneColor(pts[pts.length - 1].value);
+        ctx.stroke();
+        for (var ring = 0; ring < pts.length; ring++) {
+          ctx.fillStyle = cssColor("--canvas");
+          ctx.beginPath();
+          ctx.arc(xOf(pts[ring].at), yOf(pts[ring].value), 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = zoneColor(pts[ring].value);
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+          ctx.fillStyle = zoneColor(pts[ring].value);
+          ctx.beginPath();
+          ctx.arc(xOf(pts[ring].at), yOf(pts[ring].value), 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      ctx.fillStyle = cssColor("--on-surface-variant");
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      for (var di2 = 0; di2 < places.length; di2++) {
+        var atMs = places[di2];
+        var label = "";
+        for (var li2 = 0; li2 < lines.length && !label; li2++) {
+          var dots2 = lines[li2].dots || [];
+          for (var dj = 0; dj < dots2.length; dj++) {
+            if (dots2[dj].at === atMs) { label = dots2[dj].date; break; }
+          }
+        }
+        var x = left + fraction(di2, places.length) * plotWidth;
+        ctx.fillText(label, x, floorY + 4);
+      }
+
+      var legendRows = canvas.parentElement.querySelectorAll(".progression-legend-row");
+      for (var lr = 0; lr < legendRows.length && lr < lines.length; lr++) {
+        var sw = legendRows[lr].querySelector(".progression-swatch");
+        if (sw) sw.style.background = zoneColor((lines[lr].dots[lines[lr].dots.length - 1] || {}).value || 130);
+      }
+    }
+
+    paint();
+    if (window.ResizeObserver) new ResizeObserver(paint).observe(canvas);
+    else window.addEventListener("resize", paint);
+    new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(paint);
+  })();
+  </script>
+</div>
+{{end}}
+{{end}}

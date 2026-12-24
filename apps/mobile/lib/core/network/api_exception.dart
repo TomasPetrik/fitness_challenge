@@ -1,3 +1,8 @@
 class ApiRejected implements Exception {
-  const ApiRejected();
+  const ApiRejected([this.detail]);
+
+  final String? detail;
+
+  @override
+  String toString() => detail ?? 'ApiRejected';
 }

@@ -93,8 +93,30 @@ class ApiFailureInterceptor extends Interceptor {
         response: response,
         type: err.type,
         message: err.message,
-        error: const ApiRejected(),
+        error: ApiRejected(_apiFailureDetail(response)),
       ),
     );
   }
+}
+
+String? _apiFailureDetail(Response<dynamic>? response) {
+  final Object? data = response?.data;
+  if (data is Map) {
+    final Object? message = data['message'];
+    final Object? code = data['code'] ?? data['error'];
+    if (message is String && message.isNotEmpty) {
+      if (code is String && code.isNotEmpty) {
+        return 'HTTP ${response?.statusCode} $code: $message';
+      }
+      return 'HTTP ${response?.statusCode} $message';
+    }
+    if (code is String && code.isNotEmpty) {
+      return 'HTTP ${response?.statusCode} $code';
+    }
+  }
+  final int? status = response?.statusCode;
+  if (status != null) {
+    return 'HTTP $status';
+  }
+  return null;
 }

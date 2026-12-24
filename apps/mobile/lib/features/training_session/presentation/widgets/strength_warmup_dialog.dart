@@ -7,6 +7,7 @@ import 'package:fitness_challenge/features/training_session/presentation/widgets
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 /// Optional warmup card between the session buttons and the heart-rate chart.
 class StrengthWarmupCard extends ConsumerStatefulWidget {
@@ -32,10 +33,21 @@ class StrengthWarmupCard extends ConsumerStatefulWidget {
 class _StrengthWarmupCardState extends ConsumerState<StrengthWarmupCard> {
   late final TextEditingController _planned;
 
+  var _filled = false;
+
   @override
   void initState() {
     super.initState();
-    _planned = TextEditingController(text: _initialText());
+    _planned = TextEditingController();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_filled) {
+      _filled = true;
+      _planned.text = _initialText();
+    }
   }
 
   String _initialText() {
@@ -44,6 +56,13 @@ class _StrengthWarmupCardState extends ConsumerState<StrengthWarmupCard> {
       return '';
     }
     final system = ref.read(measurementSystemProvider);
+    if (system == MeasurementSystem.metric) {
+      // Program loads use plates of 1.25 kg.
+      return NumberFormat(
+        '0.##',
+        Localizations.localeOf(context).toLanguageTag(),
+      ).format(kg);
+    }
     return '${BodyWeight.display(kg.round(), system)}';
   }
 
@@ -132,10 +151,8 @@ class _StrengthWarmupCardState extends ConsumerState<StrengthWarmupCard> {
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
-                    onTap: () => selectEntireField(
-                      _planned,
-                      alive: () => mounted,
-                    ),
+                    onTap: () =>
+                        selectEntireField(_planned, alive: () => mounted),
                     style: TextStyle(
                       fontFamily: AppFonts.body,
                       fontSize: 16,
@@ -198,10 +215,7 @@ class _StrengthWarmupCardState extends ConsumerState<StrengthWarmupCard> {
     final kg = set.addedLoadKg!;
     final shown = BodyWeight.display(kg, system);
     final unit = BodyWeight.unit(system);
-    return l10n.strengthWarmupSetWeighted(
-      set.repetitions,
-      '$shown $unit',
-    );
+    return l10n.strengthWarmupSetWeighted(set.repetitions, '$shown $unit');
   }
 }
 

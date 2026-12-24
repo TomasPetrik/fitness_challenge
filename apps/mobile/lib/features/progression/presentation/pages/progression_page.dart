@@ -234,21 +234,6 @@ class _TrainingCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: mark.withValues(alpha: 0.14),
-                borderRadius: const BorderRadius.all(Radius.circular(4)),
-                border: Border.all(color: mark.withValues(alpha: 0.45)),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                child: Text(
-                  cardio == null ? _badge(group.kind) : cardioBadge(cardio),
-                  style: _strap(mark),
-                ),
-              ),
-            ),
-            const SizedBox(height: 8),
             Text(
               (cardio == null ? group.kind.label : cardioName(cardio))
                   .toUpperCase(),
@@ -829,19 +814,6 @@ String _clock(Duration duration, {bool tenths = false}) {
   }
   final int tenth = duration.inMilliseconds.remainder(1000) ~/ 100;
   return '$body.$tenth';
-}
-
-String _badge(TrainingKind kind) {
-  return switch (kind) {
-    TrainingKind.emom => 'EMOM',
-    TrainingKind.gold => 'FC GOLD',
-    TrainingKind.silver => 'FC SILVER',
-    TrainingKind.bronze => 'FC BRONZE',
-    TrainingKind.speedFit => 'SPEED FIT',
-    TrainingKind.cardio => 'CARDIO',
-    TrainingKind.strength => 'STRENGTH',
-    TrainingKind.lightCardio => 'LIGHT CARDIO',
-  };
 }
 
 TextStyle _strap(Color color) {

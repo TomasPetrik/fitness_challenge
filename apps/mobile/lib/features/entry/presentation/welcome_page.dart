@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:ui';
 
+import 'package:fitness_challenge/app/app_audio.dart';
 import 'package:fitness_challenge/app/theme/app_palette.dart';
 import 'package:fitness_challenge/app/widgets/primary_cta_button.dart';
 import 'package:fitness_challenge/core/network/auth_failure.dart';
@@ -61,9 +62,7 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
   Future<void> _startVideo() async {
     final VideoPlayerController controller = VideoPlayerController.asset(
       'assets/welcome/intro.mp4',
-      videoPlayerOptions: VideoPlayerOptions(
-        preventsDisplaySleepDuringVideoPlayback: false,
-      ),
+      videoPlayerOptions: decorativeVideoOptions,
     );
     try {
       await controller.initialize();
@@ -153,7 +152,7 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
                       Text(
                         l10n.welcomeBody,
                         style: text.bodyMedium?.copyWith(
-                          color: AppColors.onSurfaceVariant,
+                          color: AppColors.amber,
                         ),
                       ),
                       const Spacer(),

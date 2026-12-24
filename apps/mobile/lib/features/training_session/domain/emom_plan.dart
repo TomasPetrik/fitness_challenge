@@ -3,13 +3,22 @@ import 'package:fitness_challenge/features/timer/domain/advanced_timer.dart';
 
 /// One exercise in an EMOM, with its own minute count.
 class EmomSlot {
-  const EmomSlot({required this.move, required this.emoms});
+  const EmomSlot({required this.move, required this.emoms, this.repetitions});
+
+  static const int maximumRepetitions = 99;
 
   final StandardMove move;
   final int emoms;
 
+  /// Repetitions a minute asked by the training program. Null without one.
+  final int? repetitions;
+
   EmomSlot copyWith({int? emoms}) {
-    return EmomSlot(move: move, emoms: emoms ?? this.emoms);
+    return EmomSlot(
+      move: move,
+      emoms: emoms ?? this.emoms,
+      repetitions: repetitions,
+    );
   }
 }
 
@@ -35,6 +44,11 @@ class EmomPlan {
     return slots[index].move;
   }
 
+  int? repetitionsAt(int exerciseNumber) {
+    final index = exerciseNumber - 1;
+    return index < 0 || index >= slots.length ? null : slots[index].repetitions;
+  }
+
   static EmomPlan standard(StandardLevel level) {
     return EmomPlan(
       level: level,
@@ -52,7 +66,11 @@ class EmomPlan {
       'breakSeconds': exerciseBreak.inSeconds,
       'slots': <Object?>[
         for (final slot in slots)
-          <String, Object?>{'move': slot.move.name, 'emoms': slot.emoms},
+          <String, Object?>{
+            'move': slot.move.name,
+            'emoms': slot.emoms,
+            'repetitions': ?slot.repetitions,
+          },
       ],
     };
   }
@@ -85,6 +103,7 @@ class EmomPlan {
         continue;
       }
       seen.add(move);
+      final repetitions = entry['repetitions'];
       slots.add(
         EmomSlot(
           move: move,
@@ -92,6 +111,9 @@ class EmomPlan {
             AdvancedTimer.minimumEmoms,
             AdvancedTimer.maximumEmoms,
           ),
+          repetitions: repetitions is int && repetitions > 0
+              ? repetitions.clamp(1, EmomSlot.maximumRepetitions)
+              : null,
         ),
       );
     }

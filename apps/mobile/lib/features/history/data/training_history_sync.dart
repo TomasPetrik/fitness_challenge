@@ -1,7 +1,9 @@
 import 'package:fitness_challenge/features/backend/data/fitness_api.dart';
 import 'package:fitness_challenge/features/backend/data/training_payload.dart';
+import 'package:fitness_challenge/features/backend/data/training_upload_outcome.dart';
 import 'package:fitness_challenge/features/entry/domain/entry_gate.dart';
 import 'package:fitness_challenge/features/history/data/training_sync_digest.dart';
+import 'package:fitness_challenge/features/history/data/training_sync_health.dart';
 import 'package:fitness_challenge/features/history/domain/manual_volume.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/history/domain/training_history_repository.dart';
@@ -38,7 +40,6 @@ Future<void> syncTrainingHistory({
   } on Object {
     // A later upload or download still tries with the token we already have.
   }
-  await uploadPendingTrainings(api: api, local: local);
   try {
     final Map<String, String> fingerprints = await local.syncedFingerprints();
     final List<SavedTraining> localVisible = await local.loadAll();
@@ -59,6 +60,7 @@ Future<void> syncTrainingHistory({
   } on Object {
     // The list stays as it was stored on the phone.
   }
+  await uploadPendingTrainings(api: api, local: local);
 }
 
 /// Uploads each pending training on its own. One failure does not stop the rest.
@@ -73,12 +75,61 @@ Future<void> uploadPendingTrainings({
       if (!identical(eased, item.training)) {
         await local.save(eased, replaceLoggedWork: true);
       }
+      if (hasCorruptHeartSamples(eased)) {
+        final SavedTraining? remote = await api.fetchTraining(eased.id);
+        if (remote != null) {
+          await local.applyRemote(
+            remote,
+            fingerprint: trainingSyncDigest(trainingDigestRow(remote)),
+          );
+        }
+        continue;
+      }
+      final SavedTraining? stored = await local.load(item.training.id);
+      final SavedTraining uploadBody = stored == null
+          ? eased
+          : SavedTraining(
+              id: eased.id,
+              startedAt: eased.startedAt,
+              endedAt: eased.endedAt,
+              samples: eased.samples,
+              exerciseReps: eased.exerciseReps,
+              exerciseWeights: eased.exerciseWeights,
+              exerciseSetReps: eased.exerciseSetReps,
+              emomCounts: eased.emomCounts,
+              exerciseMoves: eased.exerciseMoves,
+              effortSpans: eased.effortSpans,
+              kind: eased.kind,
+              cardioMode: eased.cardioMode,
+              deletedAt: eased.deletedAt,
+              serverUpdatedAt: stored.serverUpdatedAt,
+            );
       final int revision =
           await local.revisionOf(item.training.id) ?? item.revision;
-      await api.upload(<SavedTraining>[eased]);
-      await local.markSynced(item.training.id, revision);
-      if (eased.isDeleted) {
-        await local.confirmDelete(eased.id);
+      final List<TrainingUploadOutcome> outcomes = await api.upload(
+        <SavedTraining>[uploadBody],
+      );
+      for (final TrainingUploadOutcome outcome in outcomes) {
+        if (outcome.id != item.training.id) {
+          continue;
+        }
+        if (outcome.accepted) {
+          await local.markSynced(
+            item.training.id,
+            revision,
+            serverUpdatedAt: outcome.updatedAt,
+          );
+          if (eased.isDeleted) {
+            await local.confirmDelete(eased.id);
+          }
+          break;
+        }
+        final SavedTraining? remote = await api.fetchTraining(outcome.id);
+        if (remote != null) {
+          final String digest = trainingSyncDigest(trainingDigestRow(remote));
+          await local.applyRemote(remote, fingerprint: digest);
+        }
+        break;
       }
     } on Object {
       // This training stays pending. The next one still uploads.

@@ -8,6 +8,8 @@ Map<String, Object> trainingPayload(SavedTraining training) {
     'id': training.id,
     'started_at': training.startedAt.toUtc().toIso8601String(),
     'ended_at': training.endedAt.toUtc().toIso8601String(),
+    if (training.serverUpdatedAt != null)
+      'base_updated_at': training.serverUpdatedAt!.toUtc().toIso8601String(),
     'kind': training.kind.name,
     if (training.cardioMode != null) 'cardio_mode': training.cardioMode!,
     'samples': <Map<String, Object>>[
@@ -87,6 +89,11 @@ SavedTraining? trainingFromApi(Map<String, Object?> json) {
   }
   final weights = _weights(json['exercise_weights']);
   final setReps = _setReps(json['exercise_set_reps']);
+  DateTime? serverUpdatedAt;
+  final rawUpdated = json['updated_at'];
+  if (rawUpdated is String && rawUpdated.isNotEmpty) {
+    serverUpdatedAt = DateTime.parse(rawUpdated).toUtc();
+  }
   return SavedTraining(
     id: id,
     startedAt: DateTime.parse(started),
@@ -105,6 +112,7 @@ SavedTraining? trainingFromApi(Map<String, Object?> json) {
         ? json['cardio_mode'] as String
         : null,
     samples: List<HeartRateMeasurement>.unmodifiable(samples),
+    serverUpdatedAt: serverUpdatedAt,
   );
 }
 

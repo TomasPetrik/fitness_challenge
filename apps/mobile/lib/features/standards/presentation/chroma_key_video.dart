@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:ui';
 
+import 'package:fitness_challenge/app/app_audio.dart';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
@@ -69,9 +70,7 @@ class _ChromaKeyVideoState extends State<ChromaKeyVideo>
   Future<void> _start() async {
     final VideoPlayerController controller = VideoPlayerController.asset(
       widget.asset,
-      videoPlayerOptions: VideoPlayerOptions(
-        preventsDisplaySleepDuringVideoPlayback: false,
-      ),
+      videoPlayerOptions: decorativeVideoOptions,
     );
     try {
       final FragmentProgram program = await _program();

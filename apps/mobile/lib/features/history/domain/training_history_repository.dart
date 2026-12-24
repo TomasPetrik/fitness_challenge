@@ -49,7 +49,12 @@ abstract interface class LocalTrainingHistoryRepository
   Future<int?> revisionOf(String id);
 
   /// Records that [revision] was accepted. A newer local edit stays pending.
-  Future<void> markSynced(String id, int revision, {String? fingerprint});
+  Future<void> markSynced(
+    String id,
+    int revision, {
+    String? fingerprint,
+    DateTime? serverUpdatedAt,
+  });
 
   /// Writes a server copy. Returns false when a local edit is still unsent.
   Future<bool> applyRemote(SavedTraining training, {String? fingerprint});

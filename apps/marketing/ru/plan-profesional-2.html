@@ -498,6 +498,11 @@
       display: none
     }
 
+    html.plan-hide-author-chrome .toc-controls,
+    html.plan-hide-author-chrome .toc-legend {
+      display: none
+    }
+
     .toc ol {
       list-style: none;
       margin: 0;
@@ -3049,6 +3054,19 @@
  </script>
  <script>
  (function () {
+ function applyHide(hidden) {
+ document.documentElement.classList.toggle("plan-hide-ai-change", hidden);
+ }
+ function authorMode() {
+ var host = location.hostname;
+ if (host === "localhost" || host === "127.0.0.1") return true;
+ return /(?:^|[?&])author(?:=1)?(?:&|$)/.test(location.search);
+ }
+ if (!authorMode()) {
+ applyHide(true);
+ document.documentElement.classList.add("plan-hide-author-chrome");
+ return;
+ }
  if (!document.querySelector(".ai-change")) return;
  var bar = document.getElementById("plan-sticky-bar");
  var hideToggle = document.getElementById("plan-hide-ai-change");
@@ -3056,9 +3074,6 @@
  if (!bar || !hideToggle) return;
  bar.hidden = false;
  document.documentElement.classList.add("has-plan-sticky-bar");
- function applyHide(hidden) {
- document.documentElement.classList.toggle("plan-hide-ai-change", hidden);
- }
  try {
  var saved = localStorage.getItem(storageKey);
  if (saved === "0") hideToggle.checked = false;

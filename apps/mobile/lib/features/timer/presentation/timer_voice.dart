@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:audioplayers/audioplayers.dart';
+import 'package:fitness_challenge/app/app_audio.dart';
 
 /// Plays the short English timer cues bundled with the app.
 final class TimerVoice {
@@ -63,10 +64,7 @@ final class TimerVoice {
   Map<String, String> _clipPaths() {
     return Map<String, String>.fromEntries(
       _clipFiles.entries.map((MapEntry<String, String> entry) {
-        return MapEntry<String, String>(
-          entry.key,
-          'cues/en/${entry.value}',
-        );
+        return MapEntry<String, String>(entry.key, 'cues/en/${entry.value}');
       }),
     );
   }
@@ -76,15 +74,7 @@ final class TimerVoice {
     if (loadGeneration != _loadGeneration) {
       return;
     }
-    try {
-      await AudioPlayer.global.setAudioContext(
-        AudioContextConfig(
-          focus: AudioContextConfigFocus.mixWithOthers,
-        ).build(),
-      );
-    } on Object {
-      // Cues still load; the OS may route audio without this session.
-    }
+    await allowMixedAppAudio();
     if (loadGeneration != _loadGeneration) {
       return;
     }

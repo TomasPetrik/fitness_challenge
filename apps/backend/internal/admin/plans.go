@@ -51,7 +51,7 @@ func (h *Handler) accountTrainingPlans(ctx context.Context, userID string) plans
 
 func describePlans(plans map[string]json.RawMessage) plansView {
 	lines := make([]planLine, 0, 8)
-	for _, kind := range []string{"emom", "strength", "gold", "silver", "bronze", "cardio"} {
+	for _, kind := range []string{"emom", "strength", "gold", "silver", "bronze", "speedFit", "cardio"} {
 		raw, ok := plans[kind]
 		if !ok {
 			continue
@@ -93,6 +93,8 @@ func planDetail(kind string, raw json.RawMessage) string {
 		return emomDetail(body)
 	case "strength":
 		return strengthDetail(body)
+	case "speedFit":
+		return speedFitDetail(body)
 	default:
 		return intervalDetail(body)
 	}
@@ -147,6 +149,20 @@ func strengthDetail(body map[string]any) string {
 		parts = append(parts, "between "+clockLabel(seconds))
 	}
 	return strings.Join(parts, " · ")
+}
+
+func speedFitDetail(body map[string]any) string {
+	attempts, _ := body["repetitions"].([]any)
+	counts := make([]string, 0, len(attempts))
+	for _, item := range attempts {
+		if count, ok := jsonInt(item); ok {
+			counts = append(counts, fmt.Sprintf("%d", count))
+		}
+	}
+	if len(counts) == 0 {
+		return ""
+	}
+	return strings.Join(counts, " / ") + " reps"
 }
 
 func cardioPlanLines(raw json.RawMessage) []planLine {

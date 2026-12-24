@@ -1,13 +1,17 @@
+import 'dart:async';
+
 import 'package:fitness_challenge/features/backend/backend_providers.dart';
 import 'package:fitness_challenge/features/entry/account_data_sync.dart';
 import 'package:fitness_challenge/features/entry/data/entry_store.dart';
 import 'package:fitness_challenge/features/entry/domain/entry_gate.dart';
 import 'package:fitness_challenge/features/backend/data/fitness_api.dart';
+import 'package:fitness_challenge/features/backend/data/pending_plan_upload.dart';
 import 'package:fitness_challenge/features/backend/data/training_plans.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/training_session/data/cardio_plan_store.dart';
 import 'package:fitness_challenge/features/training_session/data/emom_plan_store.dart';
 import 'package:fitness_challenge/features/training_session/data/interval_plan_store.dart';
+import 'package:fitness_challenge/features/training_session/data/speed_fit_plan_store.dart';
 import 'package:fitness_challenge/features/training_session/data/strength_plan_store.dart';
 import 'package:fitness_challenge/features/training_session/domain/interval_plan.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -28,6 +32,8 @@ final class TrainingPlanSync {
   TrainingPlanSync._(this._ref, {bool offline = false}) : _offline = offline;
 
   final Ref _ref;
+
+  PendingPlanUpload get _pending => _ref.read(pendingPlanUploadProvider);
   final bool _offline;
   Future<void> _tail = Future<void>.value();
 
@@ -35,6 +41,10 @@ final class TrainingPlanSync {
   /// missing was never saved, so the next open does not wait again.
   var _reconciled = false;
   var _dirty = false;
+
+  /// Grows with every local change. A download started before the change must
+  /// not write over it.
+  var _localChanges = 0;
 
   /// Uploads what this phone has chosen, then fills trainings it has not.
   Future<void> sync({bool force = false}) {
@@ -67,8 +77,18 @@ final class TrainingPlanSync {
     await _enqueue(_reconcile);
   }
 
+  /// Replaces several setups at once, then sends them.
+  Future<void> install(
+    TrainingPlans Function(TrainingPlans current) change,
+  ) async {
+    _localChanges++;
+    await _adopt(change(await _read()));
+    unawaited(push());
+  }
+
   /// Sends the plans on the phone. SET writes the file first, then calls this.
   Future<void> push() {
+    _localChanges++;
     if (_offline) {
       return Future<void>.value();
     }
@@ -92,6 +112,7 @@ final class TrainingPlanSync {
           .downloadTrainingPlans();
       if (remote != null && !remote.isEmpty) {
         await _adopt(remote);
+        await _pending.clear();
       }
       _reconciled = true;
     } on Object {
@@ -109,6 +130,14 @@ final class TrainingPlanSync {
     if (await accountDataSyncBlocked(_ref)) {
       return;
     }
+    if (await _pending.isSet()) {
+      // The last change never reached the account, so it goes first.
+      await _push();
+      if (await _pending.isSet()) {
+        return;
+      }
+    }
+    final int changes = _localChanges;
     try {
       final TrainingPlans local = await _read();
       final FitnessApi api = _ref.read(fitnessApiProvider);
@@ -151,6 +180,9 @@ final class TrainingPlanSync {
           // The account copy still fills what this phone can take.
         }
       }
+      if (changes != _localChanges) {
+        return;
+      }
       await _adopt(shared);
       _reconciled = true;
     } on Object {
@@ -162,14 +194,18 @@ final class TrainingPlanSync {
     if (await accountDataSyncBlocked(_ref)) {
       return;
     }
+    await _pending.set();
     try {
+      final int changes = _localChanges;
       final TrainingPlans local = await _read();
-      if (local.isEmpty) {
-        return;
+      if (!local.isEmpty) {
+        await _ref.read(fitnessApiProvider).uploadTrainingPlans(local);
       }
-      await _ref.read(fitnessApiProvider).uploadTrainingPlans(local);
+      if (changes == _localChanges) {
+        await _pending.clear();
+      }
     } on Object {
-      // SET already wrote the file. The next save sends it again.
+      // The files stay marked. The next start sends them before a download.
     }
   }
 
@@ -194,11 +230,16 @@ final class TrainingPlanSync {
     if (!_ref.mounted) {
       return const TrainingPlans();
     }
+    final speedFit = await _ref.read(speedFitPlanStoreProvider).load();
+    if (!_ref.mounted) {
+      return const TrainingPlans();
+    }
     final intervals = await _ref.read(intervalPlanStoreProvider).loadAll();
     return TrainingPlans(
       emom: emom,
       strength: strength,
       cardio: cardio,
+      speedFit: speedFit,
       intervals: intervals,
     );
   }
@@ -219,6 +260,10 @@ final class TrainingPlanSync {
     final cardio = remote.cardio;
     if (cardio != null) {
       await _ref.read(cardioPlanStoreProvider).save(cardio);
+    }
+    final speedFit = remote.speedFit;
+    if (speedFit != null) {
+      await _ref.read(speedFitPlanStoreProvider).save(speedFit);
     }
     final IntervalPlanStore intervals = _ref.read(intervalPlanStoreProvider);
     for (final MapEntry<TrainingKind, IntervalPlan> entry

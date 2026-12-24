@@ -23,6 +23,8 @@ Map<String, Object?> trainingDigestRow(SavedTraining training) {
         ? <Object?>[...training.exerciseReps]
         : null,
     'kind': training.kind.name,
+    if (training.serverUpdatedAt != null)
+      'updated_at': training.serverUpdatedAt!.toUtc().toIso8601String(),
     'samples': <Map<String, Object>>[
       for (final HeartRateMeasurement sample in training.samples)
         <String, Object>{

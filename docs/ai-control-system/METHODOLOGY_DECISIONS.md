@@ -72,6 +72,24 @@ Tu sú rozhodnutia, ktoré už v textoch programu sú. Nové dávky, deliče a p
 - **Kapitoly:** 3.2.5
 - **Stav:** APPROVED
 
+## MD-08 Týždeň v jednotlivých fázach
+
+- **Znenie:** Silová fáza, komplexná fáza aj posledný mesiac majú sedem dní. Rozpis dní je v 3.5. Posledný mesiac má jeden rozvrh s dvomi simuláciami, druhá je ľahšia. Silová fáza má tri rôzne silové tréningy v dvoch variantoch, mŕtvy ťah aj drep aspoň raz týždenne.
+- **Dôvod:** Zadania používateľa 24. 12. 2026.
+- **Zdroje:** Bez externého zdroja, vlastná metodika.
+- **Obmedzenie:** Vyradený variant posledného mesiaca je v `docs/training-program/plan-profesional-zalohovane-varianty.md` a do plánu sa bez pokynu nevracia.
+- **Vyhodnotenie:** Šesťdňový ani štvordňový cyklus sa v novom texte nepoužíva.
+- **Kapitoly:** 3.5, príloha C
+- **Stav:** APPROVED
+
+## MD-09 Vynechaný deň
+
+- **Znenie:** Vynechaný deň sa berie ako voľno, ľahké alebo stredne ťažké kardio. Prednosť majú simulácia, EMOM a sila. Rozvrh sa neposúva a tréning sa neprenáša do ďalšieho týždňa. V poslednom mesiaci sú na presun dni 3 a 7.
+- **Dôvod:** Zadanie používateľa 24. 12. 2026. Zákaz prenosu do ďalšieho týždňa doplnil agent, aby rozvrh sedel na týždeň.
+- **Zdroje:** Bez externého zdroja, vlastná metodika.
+- **Kapitoly:** 3.8
+- **Stav:** APPROVED
+
 ## Čo tu zámerne nie je
 
 Pevná pracovná dávka počas tréningového EMOM, maximálna posledná minúta a ďalšie dávky, ktoré nie sú v aktívnych metadátach jednou vetou, sa tu nezakladajú. Keď ich používateľ diktuje, dostanú nové ID.

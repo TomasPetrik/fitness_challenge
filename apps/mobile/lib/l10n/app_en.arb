@@ -768,7 +768,7 @@
   "continueWithEmail": "Continue with email",
   "continueWithoutAccount": "Continue without an account",
   "welcomeTitle": "Petrik Fitness",
-  "welcomeBody": "Train with an account, or start on this phone and sign in later.",
+  "welcomeBody": "LET’S BE FITTER, FASTER, STRONGER",
   "guestDataWarning": "Without an account, trainings stay on this phone. Uninstalling the app or losing the phone can erase them. You can sign in later and sync.",
   "emailContinueBody": "Enter your email. We will send a six-digit code.",
   "guestUsingTitle": "This phone has no account",
@@ -1002,5 +1002,242 @@
   "progressionMeanFloor": "Average lower bound",
   "progressionAfterMinute": "After 1 min",
   "progressionAfterRest": "After rest",
-  "progressionBeforeMinute": "Before the minute"
+  "progressionBeforeMinute": "Before the minute",
+  "programCalculatorTitle": "Plan calculator",
+  "programCalculatorLink": "Open the calculator",
+  "programCalculatorIntro": "Enter your test results and the tables below recalculate at once. The numbers in the fields are an example.",
+  "programSetPlan": "Set the plan",
+  "programSetConfirm": "Confirm",
+  "programSetEndsPrevious": "Your previous plan will be ended. The trainings you have done stay in your history.",
+  "programSetNextWeek": "Set week {week} of {total}",
+  "@programSetNextWeek": {
+    "placeholders": {
+      "week": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "programSetNextHint": "In a week you can set the next one here.",
+  "programSetStrengthOnly": "The plan starts with the strength phase: only strength is set, the other trainings stay as they are.",
+  "programSetOverwrites": "The plan starts from week 1 and replaces the current setups of the trainings.",
+  "programSetWeekDone": "Week {week} is set ({date})",
+  "@programSetWeekDone": {
+    "placeholders": {
+      "week": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "programLength": "Preparation (months)",
+  "programLengthLong": "4+",
+  "programTotalMonths": "Months in total",
+  "programDiscipline": "Discipline",
+  "programMaxStrength": "Maximum strength",
+  "programMaxMode": "I enter maximums as",
+  "programMaxModeOneRepMax": "1RM (estimate)",
+  "programMaxModeTest": "3–5RM test",
+  "programLiftPullUp": "Pull-ups, added (kg)",
+  "programLiftDip": "Dips, added (kg)",
+  "programLiftDeadlift": "Deadlift (kg)",
+  "programLiftSquat": "Squat (kg)",
+  "programTestRepetitions": "Repetitions",
+  "programEstimatedOneRepMax": "1RM ≈ {weight} kg",
+  "@programEstimatedOneRepMax": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "programEnduranceTests": "Strength endurance tests (repetitions)",
+  "programEnduranceTestsNote": "The test result gives your EMOM start, repetitions a minute. If you cannot hold it for 5 minutes in the check EMOM, lower it with the pencil.",
+  "programTestOneSet": "Max in one set",
+  "programTestOneSetMinute": "Max in one set, up to 1 min",
+  "programTestOneMinute": "Max in 1 minute",
+  "programEmomStart": "EMOM start",
+  "programStartRestore": "Back to the calculated count",
+  "programStartEdit": "Lower the calculated count",
+  "programEmomFormulaCapped": "{test} ÷ {divisor}, max. {maximum}",
+  "@programEmomFormulaCapped": {
+    "placeholders": {
+      "test": {
+        "type": "int"
+      },
+      "divisor": {
+        "type": "int"
+      },
+      "maximum": {
+        "type": "int"
+      }
+    }
+  },
+  "programByFeelHint": "Silver and Bronze go by performance.",
+  "programFieldRange": "{min}–{max}",
+  "@programFieldRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "programPhaseNote": "With {total} months, the first {strength, plural, =1{month is} other{{strength} months are}} a strength phase with light cardio. Three months of the complex plan follow. The strength table covers the whole preparation, the other tables the last 12 weeks.",
+  "@programPhaseNote": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "strength": {
+        "type": "int"
+      }
+    }
+  },
+  "programTablesNote": "The tables are a guide. When you cannot raise the load in a week, keep it from that week on, or go back to the previous level and hold it. While maintaining, keep the intensity even with fewer sets or repetitions.",
+  "programWeek": "Week",
+  "programPhase": "Phase",
+  "programPhaseStrength": "Strength",
+  "programPhaseComplex": "Complex",
+  "programStrengthTitle": "Strength training",
+  "programStrengthPullUp": "Pull-ups (added)",
+  "programStrengthDip": "Dips (added)",
+  "programStrengthDeadlift": "Deadlift",
+  "programStrengthSquat": "Squat",
+  "programSets": "Sets × repetitions",
+  "programSetsRegular": "3–5 × 3–5",
+  "programSetsDeload": "2 × 3–5 (deload)",
+  "programKg": "{weight} kg",
+  "@programKg": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "programStrengthNote": "Rest 3 minutes between sets. Add weight only when all sets are technically clean, otherwise stay at the same weight. The goal is about 90% of 1RM and the weight does not go above it.",
+  "programEmomTitle": "EMOM",
+  "programEmomTargets": "Repetitions a minute",
+  "programEmomTarget": "{exercise}: {repetitions}",
+  "@programEmomTarget": {
+    "placeholders": {
+      "exercise": {
+        "type": "String"
+      },
+      "repetitions": {
+        "type": "int"
+      }
+    }
+  },
+  "programEmomTargetByFeel": "{exercise}: by performance",
+  "@programEmomTargetByFeel": {
+    "placeholders": {
+      "exercise": {
+        "type": "String"
+      }
+    }
+  },
+  "programEmomBlock": "Block per exercise",
+  "programEmomTotal": "Total",
+  "programMinutes": "{minutes} min",
+  "@programMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "programEmomChange": "What changed",
+  "programEmomStartWeek": "Start",
+  "programEmomLongerBlock": "Block 1 min longer, same repetitions",
+  "programEmomMoreRepetitions": "More repetitions, same block",
+  "programEmomAddedExercise": "{change}; one more exercise",
+  "@programEmomAddedExercise": {
+    "placeholders": {
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "programEmomNote": "EMOM uses the same exercises as the simulation every week. Go to your maximum in the last minute of each block. Only one thing grows in a week: the block or the repetitions. When you cannot raise something, keep the numbers of the previous week.",
+  "programExercise": "Exercise",
+  "programLoad": "Load",
+  "programLastMinute": "Last minute of the block",
+  "programLoadBodyWeight": "own body weight",
+  "programLoadPlate": "{weight} kg plate",
+  "@programLoadPlate": {
+    "placeholders": {
+      "weight": {
+        "type": "int"
+      }
+    }
+  },
+  "programLoadKettlebell": "{weight} kg kettlebell",
+  "@programLoadKettlebell": {
+    "placeholders": {
+      "weight": {
+        "type": "int"
+      }
+    }
+  },
+  "programLoadBarbell": "{weight} kg barbell",
+  "@programLoadBarbell": {
+    "placeholders": {
+      "weight": {
+        "type": "int"
+      }
+    }
+  },
+  "programLoadLevelRules": "by the level rules",
+  "programLastMinuteMaximum": "maximum",
+  "programLastMinuteDip": "add 5–10 or more",
+  "programLastMinuteLegRaise": "add 5–10",
+  "programLastMinuteSquat": "30 seconds at maximum",
+  "programLastMinuteLunge": "add 4–6",
+  "programSimulationTitle": "Simulation",
+  "programExerciseCount": "Exercises",
+  "programExercises": "Order",
+  "programWorkAndRest": "Work and rest",
+  "programSimulationNote": "When you cannot manage the next step in time or exercises, repeat the previous week and keep it.",
+  "programSimulationLevelNote": "Silver and Bronze use different exercises and weights than Gold. The exact conditions are in the official IFBB rules (appendix B).",
+  "programSpeedFitTitle": "SpeedFIT",
+  "programSpeedFitAttempt": "Attempt {number}",
+  "@programSpeedFitAttempt": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "programSpeedFitNote": "Three attempts with 3–5 minutes of rest. The number is the repetitions at each of the three stops (burpees, pull-ups, lunges). When you cannot manage more, keep the number of the previous week.",
+  "programSprintTitle": "Sprint intervals (15 minutes after strength)",
+  "programSprintNote": "When you cannot manage a shorter window, stay at the one you can and keep it.",
+  "programTempoTitle": "Medium intervals (30 minutes after EMOM)",
+  "programTempoNote": "When you cannot manage longer work or a shorter window, keep the previous week.",
+  "programWindow": "Window",
+  "programWork": "Work",
+  "programSprintWork": "{seconds} s at maximum",
+  "@programSprintWork": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "programTempoWork": "{seconds} s at 70–80%",
+  "@programTempoWork": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "programRest": "Rest",
+  "programCount": "Count"
 }

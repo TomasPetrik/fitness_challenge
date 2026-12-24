@@ -70,6 +70,8 @@ func validatePlan(kind string, raw json.RawMessage) error {
 		return validateStrength(body)
 	case "cardio":
 		return validateCardio(body)
+	case "speedFit":
+		return validateSpeedFit(body)
 	default:
 		if !intervalKinds[kind] {
 			return ErrInvalid
@@ -155,6 +157,21 @@ func validateCardio(body map[string]any) error {
 		return ErrInvalid
 	}
 	return optionalModality(zone["modality"])
+}
+
+// validateSpeedFit expects one repetition count for each attempt.
+func validateSpeedFit(body map[string]any) error {
+	attempts, ok := body["repetitions"].([]any)
+	if !ok || len(attempts) == 0 || len(attempts) > 5 {
+		return ErrInvalid
+	}
+	for _, item := range attempts {
+		count, ok := asInt(item)
+		if !ok || count < 1 || count > 99 {
+			return ErrInvalid
+		}
+	}
+	return nil
 }
 
 func validateCardioBlock(raw any, sprint bool) error {

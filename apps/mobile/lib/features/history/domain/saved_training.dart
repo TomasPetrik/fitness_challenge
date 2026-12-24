@@ -19,6 +19,7 @@ final class SavedTraining {
     this.kind = TrainingKind.gold,
     this.cardioMode,
     this.deletedAt,
+    this.serverUpdatedAt,
   });
 
   final String id;
@@ -53,6 +54,9 @@ final class SavedTraining {
   /// Empty when the session was saved before types were recorded.
   final String? cardioMode;
   final DateTime? deletedAt;
+
+  /// Last server change time. Used for upload conflicts, not shown in the UI.
+  final DateTime? serverUpdatedAt;
 
   String get name => kind.label;
 
@@ -100,6 +104,7 @@ final class SavedTraining {
       kind: kind,
       cardioMode: cardioMode,
       deletedAt: deletedAt,
+      serverUpdatedAt: serverUpdatedAt,
     );
   }
 
@@ -118,6 +123,7 @@ final class SavedTraining {
       kind: kind,
       cardioMode: cardioMode,
       deletedAt: deletedAt,
+      serverUpdatedAt: serverUpdatedAt,
     );
   }
 

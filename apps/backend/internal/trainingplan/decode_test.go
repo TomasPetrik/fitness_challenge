@@ -41,6 +41,12 @@ func TestDecodeAcceptsStrengthAndAStandardInterval(t *testing.T) {
 	}
 }
 
+func TestDecodeAcceptsSpeedFitRepetitions(t *testing.T) {
+	if _, err := DecodePlans([]byte(`{"speedFit":{"repetitions":[8,7,5]}}`)); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestMergeReplacesOnlyTheSentPlan(t *testing.T) {
 	current := map[string]json.RawMessage{
 		"emom": json.RawMessage(`{"level":"gold","breakSeconds":0,"slots":[{"move":"goldChin","emoms":10}]}`),
@@ -86,6 +92,8 @@ func TestDecodeRejectsAPlanTheAppCannotRestore(t *testing.T) {
 	samples := []string{
 		`{}`,
 		`{"speedFit":{"workSeconds":45,"restSeconds":15,"rounds":8}}`,
+		`{"speedFit":{"repetitions":[]}}`,
+		`{"speedFit":{"repetitions":[8,0,5]}}`,
 		`{"emom":{"level":"platinum","breakSeconds":0,"slots":[{"move":"goldChin","emoms":10}]}}`,
 		`{"emom":{"level":"gold","breakSeconds":0,"slots":[]}}`,
 		`{"emom":{"level":"gold","breakSeconds":0,"slots":[{"move":"goldChin","emoms":1.5}]}}`,

@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"fitness_challenge/backend/internal/mail"
+	"fitness_challenge/backend/internal/training"
 
 	"github.com/google/uuid"
 )
@@ -329,6 +330,9 @@ func (s *Service) Logout(ctx context.Context, userID, sessionID string) error {
 		return err
 	}
 	if deviceKey.Valid {
+		if err := training.StampOrphanTrainingsOnDevice(ctx, s.DB, deviceKey.String, userID); err != nil {
+			return err
+		}
 		return releaseSignedOutDevice(ctx, s.DB, deviceKey.String)
 	}
 	return nil
@@ -580,6 +584,9 @@ func (s *Service) RevokeSession(ctx context.Context, userID, sessionID string) e
 		return errNotFound
 	}
 	if deviceKey.Valid {
+		if err := training.StampOrphanTrainingsOnDevice(ctx, s.DB, deviceKey.String, userID); err != nil {
+			return err
+		}
 		return releaseSignedOutDevice(ctx, s.DB, deviceKey.String)
 	}
 	return nil

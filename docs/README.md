@@ -18,6 +18,7 @@ Zdroj produktových poznámok je hlasový report. Pôvodný prepis je v [`prepis
 | [app/3_bluetooth_hearh_rate_belt.md](app/3_bluetooth_hearh_rate_belt.md) | Implementácia hrudného pásu |
 | [app/flutter_senior_developer_code_standards.md](app/flutter_senior_developer_code_standards.md) | Pravidlá Flutter kódu |
 | [app/paywall-refactor.md](app/paywall-refactor.md) | Paywall a Moje plány: stav fáz, **platné poradie po fáze C** (SKU → IAP → backend → upgrady) |
+| [app/program-kalkulator.md](app/program-kalkulator.md) | Kalkulačka plánu v tabe Program a tlačidlo Začať plán — **zdroj pravdy** pre vývoj |
 | [graphify.md](graphify.md) | Lokálny Graphify — mapa kódu, Cursor agent, update grafu |
 | [ai-control-system/README.md](ai-control-system/README.md) | AI Control System — tvorba obsahu tréningového plánu (moduly, workflow) |
 | [training-program/plan-zaciatocnik-poznamka.md](training-program/plan-zaciatocnik-poznamka.md) | Kapitoly odložené z PROFESIONÁL pre budúci plán začiatočník |

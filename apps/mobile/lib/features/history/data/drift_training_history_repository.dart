@@ -2,6 +2,8 @@ import 'package:drift/drift.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_measurement.dart';
 import 'package:fitness_challenge/features/history/data/history_database.dart';
 import 'package:fitness_challenge/features/history/data/training_details_codec.dart';
+import 'package:fitness_challenge/features/history/data/training_server_clock.dart';
+import 'package:fitness_challenge/features/history/data/training_sync_health.dart';
 import 'package:fitness_challenge/features/history/domain/heart_rate_summary.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/history/domain/training_history_repository.dart';
@@ -326,6 +328,7 @@ final class DriftTrainingHistoryRepository
     String id,
     int revision, {
     String? fingerprint,
+    DateTime? serverUpdatedAt,
   }) async {
     final Training? row = await _find(id);
     if (row == null) {
@@ -341,6 +344,9 @@ final class DriftTrainingHistoryRepository
             : Value<String?>(fingerprint),
       ),
     );
+    if (serverUpdatedAt != null) {
+      await _db.writeServerUpdatedAt(id, serverUpdatedAt);
+    }
   }
 
   @override
@@ -350,8 +356,23 @@ final class DriftTrainingHistoryRepository
   }) async {
     return _db.transaction(() async {
       final Training? existing = await _find(training.id);
+      final DateTime? localServerAt = existing == null
+          ? null
+          : await _db.readServerUpdatedAt(training.id);
+      if (existing != null &&
+          training.serverUpdatedAt != null &&
+          localServerAt != null &&
+          training.serverUpdatedAt!.isBefore(localServerAt)) {
+        final SavedTraining local = await _read(existing);
+        if (!remoteReplacesCorruptHeart(local, training)) {
+          return false;
+        }
+      }
       if (existing != null && existing.revision > existing.syncedRevision) {
-        return false;
+        final SavedTraining local = await _read(existing);
+        if (!remoteReplacesCorruptHeart(local, training)) {
+          return false;
+        }
       }
       if (existing != null &&
           existing.payloadPurged &&
@@ -366,6 +387,12 @@ final class DriftTrainingHistoryRepository
         synced: true,
         fingerprint: fingerprint,
       );
+      if (training.serverUpdatedAt != null) {
+        await _db.writeServerUpdatedAt(
+          training.id,
+          training.serverUpdatedAt!,
+        );
+      }
       return true;
     });
   }
@@ -569,6 +596,7 @@ final class DriftTrainingHistoryRepository
         moves: moves,
       ),
       cardioMode: row.cardioMode,
+      serverUpdatedAt: await _db.readServerUpdatedAt(row.clientId),
     );
   }
 
@@ -643,6 +671,12 @@ final class DriftTrainingHistoryRepository
               syncedFingerprint: Value<String?>(fingerprint),
             ),
           );
+      if (training.serverUpdatedAt != null) {
+        await _db.writeServerUpdatedAt(
+          training.id,
+          training.serverUpdatedAt!,
+        );
+      }
     } else {
       localId = existing.localId;
       await (_db.update(
@@ -671,6 +705,12 @@ final class DriftTrainingHistoryRepository
           payloadPurged: const Value<bool>(false),
         ),
       );
+      if (training.serverUpdatedAt != null) {
+        await _db.writeServerUpdatedAt(
+          training.id,
+          training.serverUpdatedAt!,
+        );
+      }
       await (_db.delete(_db.heartRateSamples)..where(
             ($HeartRateSamplesTable row) => row.trainingId.equals(localId),
           ))

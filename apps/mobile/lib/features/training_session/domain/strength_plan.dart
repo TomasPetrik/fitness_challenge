@@ -1,6 +1,57 @@
 import 'package:fitness_challenge/features/standards/domain/standard_exercise.dart';
 import 'package:fitness_challenge/features/timer/domain/advanced_timer.dart';
 
+/// Working loads taken from one week of the training program.
+class StrengthProgramLoads {
+  const StrengthProgramLoads({
+    required this.week,
+    required this.setAt,
+    required this.loadsKg,
+  });
+
+  /// Week of the whole preparation, from 1.
+  final int week;
+
+  /// A training recorded later knows the load better than the program.
+  final DateTime setAt;
+
+  /// Added load for pull-ups and dips. Zero means body weight only.
+  final Map<StandardMove, double> loadsKg;
+
+  Map<String, Object?> toJson() {
+    return <String, Object?>{
+      'week': week,
+      'setAt': setAt.toUtc().toIso8601String(),
+      'loadsKg': <String, Object?>{
+        for (final MapEntry<StandardMove, double> entry in loadsKg.entries)
+          entry.key.name: entry.value,
+      },
+    };
+  }
+
+  static StrengthProgramLoads? tryParse(Object? raw) {
+    if (raw is! Map) {
+      return null;
+    }
+    final Object? week = raw['week'];
+    final Object? setAt = raw['setAt'];
+    final Object? loads = raw['loadsKg'];
+    final DateTime? time = setAt is String ? DateTime.tryParse(setAt) : null;
+    if (week is! int || week < 1 || time == null || loads is! Map) {
+      return null;
+    }
+    return StrengthProgramLoads(
+      week: week,
+      setAt: time.toLocal(),
+      loadsKg: <StandardMove, double>{
+        for (final StandardMove move in strengthMoves)
+          if (loads[move.name] case final num kg when kg >= 0 && kg.isFinite)
+            move: kg.toDouble(),
+      },
+    );
+  }
+}
+
 /// Pull-up, dip, and either a deadlift or a squat.
 class StrengthPlan {
   const StrengthPlan({
@@ -9,6 +60,7 @@ class StrengthPlan {
     required this.setLength,
     required this.setRest,
     required this.exerciseRest,
+    this.program,
   });
 
   static const int exerciseCount = AdvancedTimer.strengthExerciseCount;
@@ -22,6 +74,9 @@ class StrengthPlan {
   final Duration setLength;
   final Duration setRest;
   final Duration exerciseRest;
+
+  /// Null until a week of the training program is set.
+  final StrengthProgramLoads? program;
 
   List<StandardMove> get moves => <StandardMove>[
     StandardMove.strengthChin,
@@ -65,6 +120,7 @@ class StrengthPlan {
       'setSeconds': setLength.inSeconds,
       'setRestSeconds': setRest.inSeconds,
       'exerciseRestSeconds': exerciseRest.inSeconds,
+      'program': ?program?.toJson(),
     };
   }
 
@@ -87,6 +143,7 @@ class StrengthPlan {
       setLength: defaultSetLength,
       setRest: _span(json['setRestSeconds'], defaultRest),
       exerciseRest: _span(json['exerciseRestSeconds'], defaultRest),
+      program: StrengthProgramLoads.tryParse(json['program']),
     );
   }
 }

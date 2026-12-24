@@ -40,6 +40,7 @@ import 'package:fitness_challenge/features/training_session/data/cardio_plan_sto
 import 'package:fitness_challenge/features/training_session/data/emom_plan_store.dart';
 import 'package:fitness_challenge/features/training_session/data/interval_plan_store.dart';
 import 'package:fitness_challenge/features/training_session/data/speed_fit_intro_store.dart';
+import 'package:fitness_challenge/features/training_session/data/speed_fit_plan_store.dart';
 import 'package:fitness_challenge/features/training_session/data/strength_plan_store.dart';
 import 'package:fitness_challenge/features/training_session/domain/cardio_plan.dart';
 import 'package:fitness_challenge/features/training_session/domain/emom_plan.dart';
@@ -264,6 +265,7 @@ Widget goldenTestApp({required GoldenShot shot, required Directory sandbox}) {
             kind: IntervalPlan.defaults(kind),
         }),
       ),
+      speedFitPlanStoreProvider.overrideWithValue(SpeedFitPlanStore.memory()),
       speedFitIntroStoreProvider.overrideWithValue(
         SpeedFitIntroStore(openSandbox),
       ),

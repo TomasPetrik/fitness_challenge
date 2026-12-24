@@ -35,6 +35,7 @@ class EmomSessionView extends ConsumerWidget {
   const EmomSessionView({
     required this.timer,
     this.plan,
+    this.standardMoves = const <StandardMove>[],
     this.strengthPlan,
     this.cardioModality,
     this.kind = TrainingKind.emom,
@@ -54,6 +55,9 @@ class EmomSessionView extends ConsumerWidget {
 
   final AdvancedTimer timer;
   final EmomPlan? plan;
+
+  /// Exercise of each round when a standard is shortened. Empty means all six.
+  final List<StandardMove> standardMoves;
   final StrengthPlan? strengthPlan;
   final CardioModality? cardioModality;
   final TrainingKind kind;
@@ -93,6 +97,7 @@ class EmomSessionView extends ConsumerWidget {
                   ? _RestPhase(
                       timer: timer,
                       plan: plan,
+                      standardMoves: standardMoves,
                       strengthPlan: strengthPlan,
                       kind: kind,
                       target: target,
@@ -109,6 +114,7 @@ class EmomSessionView extends ConsumerWidget {
                   : _WorkPhase(
                       timer: timer,
                       plan: plan,
+                      standardMoves: standardMoves,
                       strengthPlan: strengthPlan,
                       cardioModality: cardioModality,
                       kind: kind,
@@ -135,6 +141,7 @@ class _WorkPhase extends ConsumerWidget {
   const _WorkPhase({
     required this.timer,
     required this.plan,
+    required this.standardMoves,
     required this.strengthPlan,
     required this.cardioModality,
     required this.kind,
@@ -152,6 +159,7 @@ class _WorkPhase extends ConsumerWidget {
 
   final AdvancedTimer timer;
   final EmomPlan? plan;
+  final List<StandardMove> standardMoves;
   final StrengthPlan? strengthPlan;
   final CardioModality? cardioModality;
   final TrainingKind kind;
@@ -169,6 +177,7 @@ class _WorkPhase extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final zones = ref.watch(heartRateZonesProvider);
+    final int? repetitions = plan?.repetitionsAt(timer.exercise);
     return ListView(
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
       children: <Widget>[
@@ -191,6 +200,7 @@ class _WorkPhase extends ConsumerWidget {
             context,
             timer,
             plan,
+            standardMoves,
             strengthPlan,
             cardioModality,
             kind,
@@ -210,9 +220,21 @@ class _WorkPhase extends ConsumerWidget {
             zones: zones,
             chartFrom: chartFrom,
           ),
-          athlete: _dialFigureMove(timer, kind, plan, strengthPlan),
+          athlete: _dialFigureMove(
+            timer,
+            kind,
+            plan,
+            standardMoves,
+            strengthPlan,
+          ),
           athleteColor: _exerciseFigureColor,
-          mark: _dialMark(timer, kind, target),
+          mark: _dialMark(context, timer, kind, target),
+          lowerMark: repetitions == null
+              ? null
+              : SessionCornerMark(
+                  label: context.l10n.repetitions,
+                  value: '$repetitions',
+                ),
         ),
         const SizedBox(height: 16),
         _HeartChart(
@@ -233,6 +255,7 @@ List<_DialLine> _workLines(
   BuildContext context,
   AdvancedTimer timer,
   EmomPlan? plan,
+  List<StandardMove> standardMoves,
   StrengthPlan? strengthPlan,
   CardioModality? cardioModality,
   TrainingKind kind,
@@ -264,7 +287,15 @@ List<_DialLine> _workLines(
     ],
     _ => <_DialLine>[
       _DialLine(
-        _activeLine(context, timer, plan, strengthPlan, cardioModality, kind),
+        _activeLine(
+          context,
+          timer,
+          plan,
+          standardMoves,
+          strengthPlan,
+          cardioModality,
+          kind,
+        ),
         kind == TrainingKind.strength ? nameInk : accent,
         large: true,
         wide: kind == TrainingKind.strength,
@@ -313,6 +344,7 @@ String _activeLine(
   BuildContext context,
   AdvancedTimer timer,
   EmomPlan? plan,
+  List<StandardMove> standardMoves,
   StrengthPlan? strengthPlan,
   CardioModality? cardioModality,
   TrainingKind kind,
@@ -334,7 +366,7 @@ String _activeLine(
     }
     return l10n.strengthTitle.toUpperCase();
   }
-  final move = _standardMove(kind, timer.round);
+  final move = _standardMove(kind, timer.round, standardMoves);
   if (move == null) {
     return l10n.emomExerciseOf(timer.round, timer.rounds).toUpperCase();
   }
@@ -432,18 +464,20 @@ StandardMove? _dialFigureMove(
   AdvancedTimer timer,
   TrainingKind kind,
   EmomPlan? plan,
+  List<StandardMove> standardMoves,
   StrengthPlan? strengthPlan, {
   StandardMove? prefer,
 }) {
   if (_sessionCooldown(timer)) {
     return null;
   }
-  return prefer ?? _sessionMove(kind, plan, strengthPlan, timer);
+  return prefer ?? _sessionMove(kind, plan, standardMoves, strengthPlan, timer);
 }
 
 StandardMove? _sessionMove(
   TrainingKind kind,
   EmomPlan? plan,
+  List<StandardMove> standardMoves,
   StrengthPlan? strengthPlan,
   AdvancedTimer timer,
 ) {
@@ -456,7 +490,7 @@ StandardMove? _sessionMove(
   if (kind == TrainingKind.cardio || kind == TrainingKind.lightCardio) {
     return _cardioFigure;
   }
-  return _standardMove(kind, timer.round);
+  return _standardMove(kind, timer.round, standardMoves);
 }
 
 /// The exercise that starts when this Gold, Silver, or Bronze rest ends.
@@ -464,7 +498,11 @@ StandardMove? _sessionMove(
 /// A rest keeps the round that just finished, so the next one is the following
 /// round. A rest that already points at the coming round stays on that round.
 /// The cooldown after the last effort has no next exercise.
-StandardMove? _upcomingStandardMove(TrainingKind kind, AdvancedTimer timer) {
+StandardMove? _upcomingStandardMove(
+  TrainingKind kind,
+  AdvancedTimer timer,
+  List<StandardMove> standardMoves,
+) {
   if (timer.standardCooldown ||
       (kind != TrainingKind.gold &&
           kind != TrainingKind.silver &&
@@ -475,7 +513,7 @@ StandardMove? _upcomingStandardMove(TrainingKind kind, AdvancedTimer timer) {
   if (nextRound > timer.rounds) {
     return null;
   }
-  return _standardMove(kind, nextRound);
+  return _standardMove(kind, nextRound, standardMoves);
 }
 
 /// The set now underway, counted across every lift. Rest keeps the set that
@@ -485,7 +523,11 @@ int _strengthSetsDone(AdvancedTimer timer) {
   return before + timer.round;
 }
 
-StandardMove? _standardMove(TrainingKind kind, int round) {
+StandardMove? _standardMove(
+  TrainingKind kind,
+  int round,
+  List<StandardMove> chosen,
+) {
   final StandardLevel? level = switch (kind) {
     TrainingKind.gold => StandardLevel.gold,
     TrainingKind.silver => StandardLevel.silver,
@@ -495,7 +537,7 @@ StandardMove? _standardMove(TrainingKind kind, int round) {
   if (level == null) {
     return null;
   }
-  final moves = level.moves;
+  final moves = chosen.isEmpty ? level.moves : chosen;
   final index = round - 1;
   if (index < 0 || index >= moves.length) {
     return null;
@@ -521,6 +563,7 @@ class _RestPhase extends ConsumerWidget {
   const _RestPhase({
     required this.timer,
     required this.plan,
+    required this.standardMoves,
     required this.strengthPlan,
     required this.kind,
     required this.target,
@@ -537,6 +580,7 @@ class _RestPhase extends ConsumerWidget {
 
   final AdvancedTimer timer;
   final EmomPlan? plan;
+  final List<StandardMove> standardMoves;
   final StrengthPlan? strengthPlan;
   final TrainingKind kind;
   final Duration? target;
@@ -599,7 +643,11 @@ class _RestPhase extends ConsumerWidget {
     final nextMove = betweenExercises
         ? strengthPlan?.moveAt(timer.exercise + 1)
         : null;
-    final StandardMove? nextStandard = _upcomingStandardMove(kind, timer);
+    final StandardMove? nextStandard = _upcomingStandardMove(
+      kind,
+      timer,
+      standardMoves,
+    );
     return ListView(
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
       children: <Widget>[
@@ -723,11 +771,12 @@ class _RestPhase extends ConsumerWidget {
             timer,
             kind,
             plan,
+            standardMoves,
             strengthPlan,
             prefer: nextMove ?? nextStandard,
           ),
           athleteColor: _exerciseFigureColor,
-          mark: _dialMark(timer, kind, target),
+          mark: _dialMark(context, timer, kind, target),
         ),
         const SizedBox(height: 16),
         _HeartChart(
@@ -844,7 +893,9 @@ class _WarmupInsertState extends State<_WarmupInsert>
   }
 
   void _onStatus(AnimationStatus status) {
-    if (status == AnimationStatus.dismissed && widget.child == null && mounted) {
+    if (status == AnimationStatus.dismissed &&
+        widget.child == null &&
+        mounted) {
       setState(() => _shown = null);
     }
   }
@@ -854,7 +905,8 @@ class _WarmupInsertState extends State<_WarmupInsert>
     super.didUpdateWidget(oldWidget);
     if (widget.child != null) {
       _shown = widget.child;
-      if (oldWidget.child == null || widget.child!.key != oldWidget.child?.key) {
+      if (oldWidget.child == null ||
+          widget.child!.key != oldWidget.child?.key) {
         _controller.forward(from: 0);
       }
     } else if (oldWidget.child != null) {
@@ -913,21 +965,34 @@ class _BubbleCurve extends Curve {
   }
 }
 
-Widget? _dialMark(AdvancedTimer timer, TrainingKind kind, Duration? target) {
+Widget? _dialMark(
+  BuildContext context,
+  AdvancedTimer timer,
+  TrainingKind kind,
+  Duration? target,
+) {
   if (kind == TrainingKind.lightCardio) {
     if (target == null || target <= Duration.zero) {
       return null;
     }
-    return _TargetMark(duration: target);
+    return SessionCornerMark(
+      label: context.l10n.durationLabel,
+      value: _minuteClock(target),
+    );
   }
   return _SessionMark(timer: timer, kind: kind);
 }
 
-/// Chosen light-cardio length, top right of the ring.
-class _TargetMark extends StatelessWidget {
-  const _TargetMark({required this.duration});
+/// Caption over a number, in a corner beside the ring.
+class SessionCornerMark extends StatelessWidget {
+  const SessionCornerMark({
+    required this.label,
+    required this.value,
+    super.key,
+  });
 
-  final Duration duration;
+  final String label;
+  final String value;
 
   @override
   Widget build(BuildContext context) {
@@ -936,19 +1001,16 @@ class _TargetMark extends StatelessWidget {
         ? const Color(0xFFFFFFFF)
         : palette.onSurface;
     return Column(
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.end,
       children: <Widget>[
         Text(
-          context.l10n.durationLabel.toUpperCase(),
+          label.toUpperCase(),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: _captionStyle,
         ),
-        Text(
-          _minuteClock(duration),
-          maxLines: 1,
-          style: _bpmStyle.copyWith(color: numberColor),
-        ),
+        Text(value, maxLines: 1, style: _bpmStyle.copyWith(color: numberColor)),
       ],
     );
   }
@@ -976,26 +1038,7 @@ class _SessionMark extends StatelessWidget {
     final label = kind == TrainingKind.strength
         ? l10n.strengthDoneSets
         : l10n.roundLabel;
-    final palette = AppPalette.of(context);
-    final numberColor = palette.brightness == Brightness.dark
-        ? const Color(0xFFFFFFFF)
-        : palette.onSurface;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: <Widget>[
-        Text(
-          label.toUpperCase(),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: _captionStyle,
-        ),
-        Text(
-          '$done / $total',
-          maxLines: 1,
-          style: _bpmStyle.copyWith(color: numberColor),
-        ),
-      ],
-    );
+    return SessionCornerMark(label: label, value: '$done / $total');
   }
 }
 
@@ -1294,6 +1337,7 @@ class _PhaseDial extends StatefulWidget {
     this.athlete,
     this.athleteColor,
     this.mark,
+    this.lowerMark,
     this.showClock = true,
   });
 
@@ -1317,6 +1361,9 @@ class _PhaseDial extends StatefulWidget {
   final StandardMove? athlete;
   final Color? athleteColor;
   final Widget? mark;
+
+  /// Bottom right, outside the ring.
+  final Widget? lowerMark;
   final bool showClock;
 
   @override
@@ -1496,6 +1543,16 @@ class _PhaseDialState extends State<_PhaseDial>
                       child: Align(
                         alignment: Alignment.topRight,
                         child: widget.mark,
+                      ),
+                    ),
+                  if (widget.lowerMark != null && side > 0)
+                    Positioned(
+                      right: 0,
+                      bottom: 4,
+                      width: math.max(side, 132),
+                      child: Align(
+                        alignment: Alignment.bottomRight,
+                        child: widget.lowerMark,
                       ),
                     ),
                   if (widget.athlete != null && (clip || side > 8))

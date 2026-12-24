@@ -1,3 +1,4 @@
+import 'package:fitness_challenge/features/backend/data/pending_plan_upload.dart';
 import 'package:fitness_challenge/features/account/account_providers.dart';
 import 'package:fitness_challenge/features/account/domain/account_state.dart';
 import 'package:fitness_challenge/features/backend/backend_providers.dart';
@@ -7,11 +8,14 @@ import 'package:fitness_challenge/features/backend/data/training_plan_sync.dart'
 import 'package:fitness_challenge/features/entry/data/entry_history_compute.dart';
 import 'package:fitness_challenge/features/entry/data/entry_store.dart';
 import 'package:fitness_challenge/features/entry/domain/entry_gate.dart';
+import 'package:fitness_challenge/features/entry/domain/entry_sync_failure.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/history/domain/training_history_repository.dart';
 import 'package:fitness_challenge/features/history/history_providers.dart';
 import 'package:fitness_challenge/features/profile/domain/athlete_profile.dart';
 import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';
+import 'package:fitness_challenge/features/training_program/data/program_inputs_store.dart';
+import 'package:fitness_challenge/features/training_program/presentation/state/program_calculator_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final entryRecordProvider =
@@ -114,7 +118,22 @@ class EntryFlow {
 
   Future<void> holdForSignIn() async {
     final EntryRecord current = await _current();
-    await _write(current.copyWith(hold: true, sync: EntryRecord.syncPending));
+    if (current.reconciledEmail != null) {
+      await _files()?.erase();
+      _ref.invalidate(trainingHistoryProvider);
+      _ref.invalidate(trainingHistorySummariesProvider);
+      _ref.invalidate(trainingHistoryCardExtrasProvider);
+    }
+    _ref.read(syncPreviewProvider.notifier).show(null);
+    await _write(
+      current.copyWith(
+        hold: true,
+        sync: EntryRecord.syncPending,
+        profilePending: false,
+        historyPending: false,
+        clearReconciled: true,
+      ),
+    );
   }
 
   Future<void> releaseHold() async {
@@ -151,6 +170,18 @@ class EntryFlow {
     await _write(
       current.copyWith(hold: true, sync: EntryRecord.syncPending, guest: false),
     );
+    final SyncPreview? priorPreview = _ref.read(syncPreviewProvider);
+    if (priorPreview != null && priorPreview.error) {
+      _ref
+          .read(syncPreviewProvider.notifier)
+          .show(
+            SyncPreview(
+              phoneProfile: priorPreview.phoneProfile,
+              accountProfile: priorPreview.accountProfile,
+              history: priorPreview.history,
+            ),
+          );
+    }
     try {
       final RemoteProfile remote = await _ref
           .read(fitnessApiProvider)
@@ -206,7 +237,13 @@ class EntryFlow {
           guest: false,
         ),
       );
-    } on Object {
+    } on Object catch (error, stack) {
+      final String detail = formatEntrySyncFailure(error, stack);
+      assert(() {
+        // ignore: avoid_print
+        print('entry reconcile failed: $detail\n$stack');
+        return true;
+      }());
       await _write(
         (await _current()).copyWith(hold: true, sync: EntryRecord.syncFailed),
       );
@@ -343,6 +380,10 @@ class EntryFlow {
   Future<void> _erasePhone() async {
     await _ref.read(athleteProfileProvider.notifier).clear();
     await _files()?.erase();
+    // The calculator keeps sex, body weight, and lifts of the same person.
+    await _ref.read(programInputsStoreProvider).delete();
+    _ref.invalidate(programInputsProvider);
+    await _ref.read(pendingPlanUploadProvider).clear();
     _ref.read(syncPreviewProvider.notifier).show(null);
     await _write(const EntryRecord());
     _ref.invalidate(trainingHistoryProvider);

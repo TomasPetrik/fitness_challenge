@@ -110,6 +110,7 @@ final class MemoryLocalTrainingHistoryRepository
     String id,
     int revision, {
     String? fingerprint,
+    DateTime? serverUpdatedAt,
   }) async {}
 
   @override

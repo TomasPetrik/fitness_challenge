@@ -55,6 +55,7 @@ class _StrengthSetupDialogState extends State<_StrengthSetupDialog> {
       setLength: StrengthPlan.defaultSetLength,
       setRest: _setRest,
       exerciseRest: _exerciseRest,
+      program: widget.initial?.program,
     );
   }
 

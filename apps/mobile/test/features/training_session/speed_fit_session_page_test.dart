@@ -13,6 +13,7 @@ import 'package:fitness_challenge/features/history/history_providers.dart';
 import 'package:fitness_challenge/features/timer/data/timer_cue_preference_store.dart';
 import 'package:fitness_challenge/features/timer/presentation/state/advanced_timer_controller.dart';
 import 'package:fitness_challenge/features/training_session/data/speed_fit_intro_store.dart';
+import 'package:fitness_challenge/features/training_session/data/speed_fit_plan_store.dart';
 import 'package:fitness_challenge/features/training_session/presentation/pages/training_session_page.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/emom_session_view.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
@@ -126,6 +127,7 @@ Widget _host(HeartRateMonitorState heart, Directory cues, Directory intro) {
       speedFitIntroStoreProvider.overrideWithValue(
         SpeedFitIntroStore(() async => intro),
       ),
+      speedFitPlanStoreProvider.overrideWithValue(SpeedFitPlanStore.memory()),
       timerCuePreferenceStoreProvider.overrideWithValue(
         TimerCuePreferenceStore(() async => cues),
       ),

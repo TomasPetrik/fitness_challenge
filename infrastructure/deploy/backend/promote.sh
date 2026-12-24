@@ -25,6 +25,8 @@ mkdir -p /opt/fch-api/prod/releases /var/lib/fch-api/prod
 install -m 755 "$dev_bin" "/opt/fch-api/prod/releases/fch-api-${stamp}"
 ln -sfn "/opt/fch-api/prod/releases/fch-api-${stamp}" /opt/fch-api/prod/current
 chown fchapi:fchapi /var/lib/fch-api/prod
+systemd-run --wait --pipe -p User=fchapi -p EnvironmentFile=/etc/fch-api/prod.env \
+  /opt/fch-api/prod/current migrate up
 systemctl enable fch-api-prod
 systemctl restart fch-api-prod
 systemctl is-active fch-api-prod

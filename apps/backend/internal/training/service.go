@@ -16,6 +16,7 @@ type Listed struct {
 	ClientID   string
 	StartedAt  time.Time
 	EndedAt    time.Time
+	UpdatedAt  time.Time
 	DeletedAt  sql.NullTime
 	Samples    json.RawMessage
 	Reps       json.RawMessage
@@ -32,14 +33,15 @@ type Sample struct {
 }
 
 type Record struct {
-	ClientID   string
-	StartedAt  time.Time
-	EndedAt    time.Time
-	Deleted    bool
-	Samples    []Sample
-	Work       Work
-	Kind       string
-	CardioMode string
+	ClientID      string
+	StartedAt     time.Time
+	EndedAt       time.Time
+	Deleted       bool
+	Samples       []Sample
+	Work          Work
+	Kind          string
+	CardioMode    string
+	BaseUpdatedAt time.Time
 }
 
 type Service struct {
@@ -62,7 +64,7 @@ func (s *Service) List(ctx context.Context, deviceID, accountID, userID string, 
 		// NULL reps cannot be scanned straight into json.RawMessage.
 		var samples, reps []byte
 		var cardioMode sql.NullString
-		if err := rows.Scan(&item.ClientID, &item.StartedAt, &item.EndedAt, &item.DeletedAt, &samples, &reps, &item.Kind, &cardioMode); err != nil {
+		if err := rows.Scan(&item.ClientID, &item.StartedAt, &item.EndedAt, &item.UpdatedAt, &item.DeletedAt, &samples, &reps, &item.Kind, &cardioMode); err != nil {
 			return nil, "", err
 		}
 		if len(samples) == 0 {
@@ -95,7 +97,7 @@ func (s *Service) Get(ctx context.Context, deviceID, accountID, userID, clientID
 	var item Listed
 	var samples, reps []byte
 	var cardioMode sql.NullString
-	if err := row.Scan(&item.ClientID, &item.StartedAt, &item.EndedAt, &item.DeletedAt, &samples, &reps, &item.Kind, &cardioMode); err != nil {
+	if err := row.Scan(&item.ClientID, &item.StartedAt, &item.EndedAt, &item.UpdatedAt, &item.DeletedAt, &samples, &reps, &item.Kind, &cardioMode); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, nil
 		}
@@ -120,25 +122,12 @@ func getQuery(deviceID, accountID, userID, clientID string) (string, []any) {
 	args = append(args, clientID)
 	var b strings.Builder
 	b.WriteString(`
-		SELECT client_id, started_at, ended_at, deleted_at, samples_json, reps_json, kind, cardio_mode
+		SELECT client_id, started_at, ended_at, updated_at, deleted_at, samples_json, reps_json, kind, cardio_mode
 		FROM trainings
 		WHERE client_id = ? AND `)
-	if accountID == "" && userID == "" {
-		b.WriteString(`device_id = ?`)
-		args = append(args, deviceID)
-	} else {
-		b.WriteString(`(device_id = ?`)
-		args = append(args, deviceID)
-		if accountID != "" {
-			b.WriteString(` OR account_id = ? OR device_id IN (SELECT id FROM devices WHERE account_id = ?)`)
-			args = append(args, accountID, accountID)
-		}
-		if userID != "" {
-			b.WriteString(` OR device_id IN (SELECT id FROM devices WHERE user_id = ?)`)
-			args = append(args, userID)
-		}
-		b.WriteString(`)`)
-	}
+	scope, scopeArgs := visibleScope(deviceID, accountID, userID)
+	b.WriteString(scope)
+	args = append(args, scopeArgs...)
 	b.WriteString(` AND superseded_at IS NULL AND deleted_at IS NULL
 		LIMIT 1`)
 	return b.String(), args
@@ -164,23 +153,23 @@ func keptSpans(ctx context.Context, tx *sql.Tx, deviceID, clientID string) ([]Sp
 	return stored.Spans, nil
 }
 
-func (s *Service) Save(ctx context.Context, deviceID, accountID string, records []Record) (int, error) {
+func (s *Service) Save(ctx context.Context, deviceID, accountID, userID string, records []Record) (SaveReport, error) {
 	if len(records) == 0 {
-		return 0, fmt.Errorf("empty")
+		return SaveReport{}, fmt.Errorf("empty")
 	}
 	if len(records) > maxBatch {
-		return 0, fmt.Errorf("too_many")
+		return SaveReport{}, fmt.Errorf("too_many")
 	}
 	tx, err := s.DB.BeginTx(ctx, nil)
 	if err != nil {
-		return 0, err
+		return SaveReport{}, err
 	}
 	defer func() { _ = tx.Rollback() }()
 
-	saved := 0
+	report := SaveReport{Results: make([]SaveResult, 0, len(records))}
 	for _, record := range records {
 		if err := validate(record); err != nil {
-			return 0, err
+			return SaveReport{}, err
 		}
 		// The phone re-uploads local deletions. Inserting one that is no
 		// longer stored would bring a removed training back as deleted.
@@ -193,16 +182,39 @@ func (s *Service) Save(ctx context.Context, deviceID, accountID string, records 
 				continue
 			}
 			if err != nil {
-				return 0, err
+				return SaveReport{}, err
 			}
+		}
+		var serverUpdated time.Time
+		var existingMax sql.NullInt64
+		rowErr := tx.QueryRowContext(ctx, `
+			SELECT updated_at, max_bpm FROM trainings WHERE device_id = ? AND client_id = ?`,
+			deviceID, record.ClientID).Scan(&serverUpdated, &existingMax)
+		hasRow := rowErr == nil
+		if rowErr != nil && !errors.Is(rowErr, sql.ErrNoRows) {
+			return SaveReport{}, rowErr
+		}
+		hasBase := !record.BaseUpdatedAt.IsZero()
+		if hasRow && (staleUpload(serverUpdated, record.BaseUpdatedAt, hasBase) ||
+			degradesHeartRecord(existingMax, record.Samples)) {
+			report.Results = append(report.Results, SaveResult{
+				ClientID:  record.ClientID,
+				UpdatedAt: serverUpdated.UTC(),
+				Accepted:  false,
+			})
+			continue
 		}
 		payload, avg, maxBPM, err := summarize(record.Samples)
 		if err != nil {
-			return 0, err
+			return SaveReport{}, err
 		}
 		var account any
 		if accountID != "" {
 			account = accountID
+		}
+		var owner any
+		if userID != "" {
+			owner = userID
 		}
 		var deletedAt any
 		if record.Deleted {
@@ -211,7 +223,7 @@ func (s *Service) Save(ctx context.Context, deviceID, accountID string, records 
 		if len(record.Work.Spans) == 0 {
 			kept, keepErr := keptSpans(ctx, tx, deviceID, record.ClientID)
 			if keepErr != nil {
-				return 0, keepErr
+				return SaveReport{}, keepErr
 			}
 			record.Work.Spans = kept
 		}
@@ -221,7 +233,7 @@ func (s *Service) Save(ctx context.Context, deviceID, accountID string, records 
 		var reps any
 		encoded, err := EncodeStored(record.Work)
 		if err != nil {
-			return 0, err
+			return SaveReport{}, err
 		}
 		if len(encoded) > 0 {
 			reps = encoded
@@ -232,12 +244,13 @@ func (s *Service) Save(ctx context.Context, deviceID, accountID string, records 
 		}
 		res, err := tx.ExecContext(ctx, `
 			INSERT INTO trainings (
-				id, client_id, device_id, account_id, started_at, ended_at,
+				id, client_id, device_id, account_id, user_id, started_at, ended_at,
 				avg_bpm, max_bpm, sample_count, samples_json, deleted_at, reps_json, kind,
 				cardio_mode
-			) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) AS new
+			) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) AS new
 			ON DUPLICATE KEY UPDATE
 				account_id = new.account_id,
+				user_id = COALESCE(new.user_id, trainings.user_id),
 				started_at = new.started_at,
 				ended_at = new.ended_at,
 				avg_bpm = new.avg_bpm,
@@ -248,19 +261,29 @@ func (s *Service) Save(ctx context.Context, deviceID, accountID string, records 
 				reps_json = COALESCE(new.reps_json, trainings.reps_json),
 				kind = IF(new.kind = 'gold' AND trainings.kind <> 'gold', trainings.kind, new.kind),
 				cardio_mode = IF(new.cardio_mode IS NULL, trainings.cardio_mode, new.cardio_mode)`,
-			uuid.Must(uuid.NewV7()).String(), record.ClientID, deviceID, account,
+			uuid.Must(uuid.NewV7()).String(), record.ClientID, deviceID, account, owner,
 			record.StartedAt.UTC(), record.EndedAt.UTC(), avg, maxBPM, len(record.Samples), payload, deletedAt, reps, normalizeKind(record.Kind), cardioMode)
 		if err != nil {
-			return 0, err
+			return SaveReport{}, err
 		}
-		if n, _ := res.RowsAffected(); n >= 0 {
-			saved++
+		_ = res
+		var updated time.Time
+		if err := tx.QueryRowContext(ctx, `
+			SELECT updated_at FROM trainings WHERE device_id = ? AND client_id = ?`,
+			deviceID, record.ClientID).Scan(&updated); err != nil {
+			return SaveReport{}, err
 		}
+		report.Saved++
+		report.Results = append(report.Results, SaveResult{
+			ClientID:  record.ClientID,
+			UpdatedAt: updated.UTC(),
+			Accepted:  true,
+		})
 	}
 	if err := tx.Commit(); err != nil {
-		return 0, err
+		return SaveReport{}, err
 	}
-	return saved, nil
+	return report, nil
 }
 
 func validate(record Record) error {
@@ -330,15 +353,15 @@ func (s *Service) markSuperseded(ctx context.Context, deviceID, userID string, k
 }
 
 func accountTrainings(keep int) string {
-	query := `(device_id = ? OR device_id IN (SELECT id FROM devices WHERE user_id = ?))`
+	query := `user_id = ?`
 	if keep == 0 {
 		return query
 	}
 	return query + ` AND client_id NOT IN (` + marks(keep) + `)`
 }
 
-func scopeArgs(deviceID, userID string) []any {
-	return []any{deviceID, userID}
+func scopeArgs(_ string, userID string) []any {
+	return []any{userID}
 }
 
 func marks(n int) string {

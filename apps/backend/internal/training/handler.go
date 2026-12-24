@@ -23,10 +23,11 @@ type sampleBody struct {
 }
 
 type recordBody struct {
-	ID         string          `json:"id"`
-	StartedAt  string          `json:"started_at"`
-	EndedAt    string          `json:"ended_at"`
-	Deleted    bool            `json:"deleted"`
+	ID            string          `json:"id"`
+	StartedAt     string          `json:"started_at"`
+	EndedAt       string          `json:"ended_at"`
+	BaseUpdatedAt string          `json:"base_updated_at,omitempty"`
+	Deleted       bool            `json:"deleted"`
 	Reps       json.RawMessage `json:"exercise_reps"`
 	Weights    json.RawMessage `json:"exercise_weights"`
 	Sets       json.RawMessage `json:"exercise_set_reps"`
@@ -131,6 +132,7 @@ func trainingJSON(item Listed, deletedAt any) map[string]any {
 		"id":            item.ClientID,
 		"started_at":    item.StartedAt.UTC().Format(time.RFC3339Nano),
 		"ended_at":      item.EndedAt.UTC().Format(time.RFC3339Nano),
+		"updated_at":    item.UpdatedAt.UTC().Format(time.RFC3339Nano),
 		"deleted_at":    deletedAt,
 		"exercise_reps": jsonReps(work.Reps),
 		"kind":          item.Kind,
@@ -206,18 +208,32 @@ func (h *Handler) Save(w http.ResponseWriter, r *http.Request) {
 			httpapi.WriteError(w, http.StatusBadRequest, "invalid_training", "invalid training")
 			return
 		}
+		var baseUpdated time.Time
+		if item.BaseUpdatedAt != "" {
+			parsed, err := time.Parse(time.RFC3339Nano, item.BaseUpdatedAt)
+			if err != nil {
+				parsed, err = time.Parse(time.RFC3339, item.BaseUpdatedAt)
+			}
+			if err != nil {
+				httpapi.WriteError(w, http.StatusBadRequest, "invalid_training", "invalid base_updated_at")
+				return
+			}
+			baseUpdated = parsed.UTC()
+		}
 		records = append(records, Record{
-			ClientID:   item.ID,
-			StartedAt:  started,
-			EndedAt:    ended,
-			Deleted:    item.Deleted,
-			Work:       work,
-			Kind:       item.Kind,
-			CardioMode: item.CardioMode,
-			Samples:    samples,
+			ClientID:      item.ID,
+			StartedAt:     started,
+			EndedAt:       ended,
+			BaseUpdatedAt: baseUpdated,
+			Deleted:       item.Deleted,
+			Work:          work,
+			Kind:          item.Kind,
+			CardioMode:    item.CardioMode,
+			Samples:       samples,
 		})
 	}
-	saved, err := h.Service.Save(r.Context(), deviceID, accountID, records)
+	userID, _ := r.Context().Value(httpapi.CtxUserID).(string)
+	report, err := h.Service.Save(r.Context(), deviceID, accountID, userID, records)
 	if err != nil {
 		switch err.Error() {
 		case "empty", "invalid_training":
@@ -229,7 +245,19 @@ func (h *Handler) Save(w http.ResponseWriter, r *http.Request) {
 		}
 		return
 	}
-	httpapi.WriteJSON(w, http.StatusOK, map[string]int{"saved": saved})
+	results := make([]map[string]any, 0, len(report.Results))
+	for _, item := range report.Results {
+		row := map[string]any{
+			"id":         item.ClientID,
+			"updated_at": item.UpdatedAt.Format(time.RFC3339Nano),
+			"accepted":   item.Accepted,
+		}
+		results = append(results, row)
+	}
+	httpapi.WriteJSON(w, http.StatusOK, map[string]any{
+		"saved":   report.Saved,
+		"results": results,
+	})
 }
 
 func (h *Handler) Supersede(w http.ResponseWriter, r *http.Request) {

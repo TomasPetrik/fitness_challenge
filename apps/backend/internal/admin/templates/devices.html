@@ -49,6 +49,7 @@
 {{define "device-pane"}}
 <div class="stack flush">
   {{if or .Narrow .Training}}
+  {{template "strength-heart-chart" .}}
   <div class="card compact">
     <h2>Trainings</h2>
     {{template "training-list" .Trainings}}
@@ -65,6 +66,7 @@
     <p class="card-lead">{{.Selected.Platform}} · {{.Selected.Version}}</p>
   </div>
   {{template "device-facts" .}}
+  {{template "strength-heart-chart" .}}
   <div class="card compact">
     <h2>Trainings</h2>
     {{template "training-list" .Trainings}}

@@ -4,7 +4,9 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"fmt"
 	"net/http"
+	"strings"
 	"time"
 
 	"fitness_challenge/backend/internal/accesspreview"
@@ -72,11 +74,12 @@ type shopDevice struct {
 	Mode  string
 }
 
-type shopSession struct {
-	ID       string
+type shopSessionDevice struct {
+	Key      string
+	DeviceID string
 	Label    string
 	Platform string
-	Current  bool
+	Count    int
 }
 
 type shopAudit struct {
@@ -164,6 +167,26 @@ func (h *Handler) RevokeUserSession(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/admin/users/"+id, http.StatusSeeOther)
 }
 
+func (h *Handler) RevokeUserDeviceSessions(w http.ResponseWriter, r *http.Request) {
+	if !h.csrfOK(r) {
+		http.Error(w, "csrf", http.StatusForbidden)
+		return
+	}
+	userID := r.PathValue("id")
+	deviceKey := strings.TrimSpace(r.FormValue("device_key"))
+	query, args, err := revokeSessionsForDeviceKey(userID, deviceKey)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	if _, err := h.DB.ExecContext(r.Context(), query, args...); err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	h.audit(r, "session.revoke_device", "user", userID, map[string]string{"device_key": deviceKey})
+	http.Redirect(w, r, "/admin/users/"+userID, http.StatusSeeOther)
+}
+
 func (h *Handler) RevokeUserSessions(w http.ResponseWriter, r *http.Request) {
 	if !h.csrfOK(r) {
 		http.Error(w, "csrf", http.StatusForbidden)
@@ -237,7 +260,7 @@ func (h *Handler) renderUser(w http.ResponseWriter, r *http.Request, id, trainin
 		"Current":       currentValue(current),
 		"History":       history,
 		"Devices":       h.userDevices(ctx, id),
-		"Sessions":      h.userSessions(ctx, id),
+		"SessionDevices": h.userSessionDevices(ctx, id),
 		"Products":      h.accountProducts(ctx),
 		"AccessMode":    accessMode,
 		"AccessNow":     accessViewFrom(accesspreview.PictureOf("", accessMode, h.globalMode(), current != nil)),
@@ -553,7 +576,8 @@ func (h *Handler) userDevices(ctx context.Context, userID string) []shopDevice {
 			SELECT device_id FROM user_sessions WHERE user_id = ? AND device_id IS NOT NULL
 		) OR d.installation_id IN (
 			SELECT device_id FROM user_sessions WHERE user_id = ? AND device_id IS NOT NULL
-		)`, userID, userID, userID)
+		)
+		GROUP BY d.id, d.manufacturer, d.model, d.access_mode`, userID, userID, userID)
 	if err != nil {
 		return nil
 	}
@@ -572,9 +596,9 @@ func (h *Handler) userDevices(ctx context.Context, userID string) []shopDevice {
 	return list
 }
 
-func (h *Handler) userSessions(ctx context.Context, userID string) []shopSession {
+func (h *Handler) userSessionDevices(ctx context.Context, userID string) []shopSessionDevice {
 	rows, err := h.DB.QueryContext(ctx, `
-		SELECT id, COALESCE(device_name, ''), COALESCE(platform, '')
+		SELECT COALESCE(device_id, ''), COALESCE(device_name, ''), COALESCE(platform, '')
 		FROM user_sessions
 		WHERE user_id = ? AND revoked_at IS NULL AND expires_at > UTC_TIMESTAMP(6)
 		ORDER BY last_used_at DESC`, userID)
@@ -582,15 +606,102 @@ func (h *Handler) userSessions(ctx context.Context, userID string) []shopSession
 		return nil
 	}
 	defer rows.Close()
-	var list []shopSession
+	groups := make(map[string]*shopSessionDevice)
+	var order []string
 	for rows.Next() {
-		var item shopSession
-		if err := rows.Scan(&item.ID, &item.Label, &item.Platform); err != nil {
-			return list
+		var deviceKey, name, platform string
+		if err := rows.Scan(&deviceKey, &name, &platform); err != nil {
+			return nil
 		}
-		list = append(list, item)
+		formKey, deviceID, label := h.sessionDeviceGroup(ctx, deviceKey, name, platform)
+		item, ok := groups[formKey]
+		if !ok {
+			item = &shopSessionDevice{
+				Key:      formKey,
+				DeviceID: deviceID,
+				Label:    label,
+				Platform: platform,
+			}
+			groups[formKey] = item
+			order = append(order, formKey)
+		}
+		item.Count++
+	}
+	list := make([]shopSessionDevice, 0, len(order))
+	for _, key := range order {
+		list = append(list, *groups[key])
 	}
 	return list
+}
+
+func (h *Handler) sessionDeviceGroup(ctx context.Context, deviceKey, name, platform string) (formKey, deviceID, label string) {
+	label = strings.TrimSpace(name)
+	if label == "" {
+		label = "This phone"
+	}
+	if deviceKey == "" {
+		return "anon:" + strings.ToLower(name) + "|" + strings.ToLower(platform), "", label
+	}
+	var id, install string
+	err := h.DB.QueryRowContext(ctx, `
+		SELECT id, installation_id FROM devices WHERE id = ? OR installation_id = ? LIMIT 1`,
+		deviceKey, deviceKey).Scan(&id, &install)
+	if err == nil {
+		formKey = "device:" + id
+		deviceID = id
+		var phone string
+		_ = h.DB.QueryRowContext(ctx, `
+			SELECT COALESCE(NULLIF(TRIM(CONCAT(COALESCE(manufacturer, ''), ' ', COALESCE(model, ''))), ''), 'Phone')
+			FROM devices WHERE id = ?`, id).Scan(&phone)
+		if phone != "" {
+			label = phone
+		}
+		return formKey, deviceID, label
+	}
+	return "raw:" + deviceKey, "", label
+}
+
+func revokeSessionsForDeviceKey(userID, deviceKey string) (string, []any, error) {
+	switch {
+	case strings.HasPrefix(deviceKey, "device:"):
+		id := strings.TrimPrefix(deviceKey, "device:")
+		if id == "" {
+			return "", nil, fmt.Errorf("invalid device_key")
+		}
+		return `
+			UPDATE user_sessions SET revoked_at = UTC_TIMESTAMP(6)
+			WHERE user_id = ? AND revoked_at IS NULL
+				AND device_id IN (
+					?, (
+						SELECT installation_id FROM devices WHERE id = ? LIMIT 1
+					)
+				)`,
+			[]any{userID, id, id}, nil
+	case strings.HasPrefix(deviceKey, "raw:"):
+		raw := strings.TrimPrefix(deviceKey, "raw:")
+		if raw == "" {
+			return "", nil, fmt.Errorf("invalid device_key")
+		}
+		return `
+			UPDATE user_sessions SET revoked_at = UTC_TIMESTAMP(6)
+			WHERE user_id = ? AND revoked_at IS NULL AND device_id = ?`,
+			[]any{userID, raw}, nil
+	case strings.HasPrefix(deviceKey, "anon:"):
+		rest := strings.TrimPrefix(deviceKey, "anon:")
+		name, platform, ok := strings.Cut(rest, "|")
+		if !ok {
+			return "", nil, fmt.Errorf("invalid device_key")
+		}
+		return `
+			UPDATE user_sessions SET revoked_at = UTC_TIMESTAMP(6)
+			WHERE user_id = ? AND revoked_at IS NULL
+				AND (device_id IS NULL OR TRIM(device_id) = '')
+				AND LOWER(COALESCE(device_name, '')) = ?
+				AND LOWER(COALESCE(platform, '')) = ?`,
+			[]any{userID, name, platform}, nil
+	default:
+		return "", nil, fmt.Errorf("invalid device_key")
+	}
 }
 
 func (h *Handler) auditRows(ctx context.Context) []shopAudit {

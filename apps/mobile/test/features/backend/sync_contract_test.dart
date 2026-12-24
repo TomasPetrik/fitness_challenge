@@ -1,5 +1,6 @@
 import 'package:fitness_challenge/features/app_update/domain/update_policy.dart';
 import 'package:fitness_challenge/features/backend/data/training_payload.dart';
+import 'package:fitness_challenge/features/backend/data/training_upload_outcome.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_measurement.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -70,6 +71,37 @@ void main() {
     expect(training!.id, 'session-1');
     expect(training.samples.single.bpm, 120);
     expect(training.isDeleted, isFalse);
+  });
+
+  test('server updated_at is parsed from list rows', () {
+    final training = trainingFromApi(<String, Object?>{
+      'id': 'session-1',
+      'started_at': '2026-11-29T08:00:00.000Z',
+      'ended_at': '2026-11-29T08:30:00.000Z',
+      'updated_at': '2026-12-24T12:57:28.876883Z',
+      'samples': <Map<String, Object>>[],
+    });
+    expect(training?.serverUpdatedAt?.toUtc().toIso8601String(),
+        '2026-12-24T12:57:28.876883Z');
+  });
+
+  test('upload results map accepted and stale rows', () {
+    final outcomes = uploadOutcomesFromResponse(<String, Object?>{
+      'results': <Map<String, Object?>>[
+        <String, Object?>{
+          'id': 'a',
+          'updated_at': '2026-12-24T12:00:00.000Z',
+          'accepted': true,
+        },
+        <String, Object?>{
+          'id': 'b',
+          'updated_at': '2026-12-24T13:00:00.000Z',
+          'accepted': false,
+        },
+      ],
+    });
+    expect(outcomes, hasLength(2));
+    expect(outcomes[1].accepted, isFalse);
   });
 
   test('a deleted server training stays marked deleted', () {

@@ -1488,8 +1488,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get welcomeTitle => 'Petrik Fitness';
 
   @override
-  String get welcomeBody =>
-      'Trénuj s účtom, alebo začni na tomto telefóne a prihlás sa neskôr.';
+  String get welcomeBody => 'BUĎME ZDRAVŠÍ, RÝCHLEJŠÍ, SILNEJŠÍ';
 
   @override
   String get guestDataWarning =>
@@ -1920,4 +1919,349 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get progressionBeforeMinute => 'Pred minútou';
+
+  @override
+  String get programCalculatorTitle => 'Kalkulačka plánu';
+
+  @override
+  String get programCalculatorLink => 'Otvoriť kalkulačku';
+
+  @override
+  String get programCalculatorIntro =>
+      'Zadaj výsledky testov, tabuľky nižšie sa hneď prepočítajú. Čísla v poliach sú príklad.';
+
+  @override
+  String get programSetPlan => 'Nastaviť plán';
+
+  @override
+  String get programSetConfirm => 'Potvrdiť';
+
+  @override
+  String get programSetEndsPrevious =>
+      'Predošlý plán bude ukončený. Odcvičené tréningy ostanú v histórii.';
+
+  @override
+  String programSetNextWeek(int week, int total) {
+    return 'Nastaviť týždeň $week z $total';
+  }
+
+  @override
+  String get programSetNextHint => 'O týždeň tu nastavíš ďalší.';
+
+  @override
+  String get programSetStrengthOnly =>
+      'Plán začne silovou fázou: nastaví sa len sila, ostatné tréningy ostanú bez zmeny.';
+
+  @override
+  String get programSetOverwrites =>
+      'Plán začne od 1. týždňa a prepíše súčasné nastavenia tréningov.';
+
+  @override
+  String programSetWeekDone(int week, String date) {
+    return 'Nastavený týždeň $week ($date)';
+  }
+
+  @override
+  String get programLength => 'Dĺžka prípravy (mesiace)';
+
+  @override
+  String get programLengthLong => '4+';
+
+  @override
+  String get programTotalMonths => 'Mesiacov spolu';
+
+  @override
+  String get programDiscipline => 'Disciplína';
+
+  @override
+  String get programMaxStrength => 'Maximálna sila';
+
+  @override
+  String get programMaxMode => 'Zadávam maximá ako';
+
+  @override
+  String get programMaxModeOneRepMax => '1RM (odhad)';
+
+  @override
+  String get programMaxModeTest => 'Test 3–5RM';
+
+  @override
+  String get programLiftPullUp => 'Zhyby, závažie (kg)';
+
+  @override
+  String get programLiftDip => 'Dipy, závažie (kg)';
+
+  @override
+  String get programLiftDeadlift => 'Mŕtvy ťah (kg)';
+
+  @override
+  String get programLiftSquat => 'Drep (kg)';
+
+  @override
+  String get programTestRepetitions => 'Opakovania';
+
+  @override
+  String programEstimatedOneRepMax(String weight) {
+    return '1RM ≈ $weight kg';
+  }
+
+  @override
+  String get programEnduranceTests => 'Testy silovej vytrvalosti (opakovania)';
+
+  @override
+  String get programEnduranceTestsNote =>
+      'Z výsledku testu sa vypočíta štart EMOM, teda opakovania za minútu. Ak ho v overovacom EMOM neudržíš 5 minút, zníž ho ceruzkou.';
+
+  @override
+  String get programTestOneSet => 'Max. v jednej sérii';
+
+  @override
+  String get programTestOneSetMinute => 'Max. v sérii, do 1 min';
+
+  @override
+  String get programTestOneMinute => 'Max. za 1 minútu';
+
+  @override
+  String get programEmomStart => 'Štart EMOM';
+
+  @override
+  String get programStartRestore => 'Vrátiť vypočítaný počet';
+
+  @override
+  String get programStartEdit => 'Znížiť vypočítaný počet';
+
+  @override
+  String programEmomFormulaCapped(int test, int divisor, int maximum) {
+    return '$test ÷ $divisor, max. $maximum';
+  }
+
+  @override
+  String get programByFeelHint => 'Pri Silver a Bronze podľa výkonu.';
+
+  @override
+  String programFieldRange(int min, int max) {
+    return '$min–$max';
+  }
+
+  @override
+  String programPhaseNote(int total, int strength) {
+    String _temp0 = intl.Intl.pluralLogic(
+      strength,
+      locale: localeName,
+      other: '$strength mesiacov',
+      few: '$strength mesiace',
+      one: '1 mesiac',
+    );
+    return 'Pri $total mesiacoch ide najprv $_temp0 silová fáza a ľahké kardio (doplnkové cviky sú v nej v poriadku). Potom nasledujú 3 mesiace komplexného plánu. Tabuľka sily platí pre celú prípravu, ostatné tabuľky pre posledných 12 týždňov.';
+  }
+
+  @override
+  String get programTablesNote =>
+      'Tabuľky sú orientačné. Ak v niektorom týždni záťaž už nezvládaš zvýšiť, je v poriadku od toho týždňa ju len udržiavať alebo ju znížiť na predošlú úroveň a tú držať. Pri udržiavaní drž intenzitu, aj keď je menej sérií alebo opakovaní.';
+
+  @override
+  String get programWeek => 'Týždeň';
+
+  @override
+  String get programPhase => 'Fáza';
+
+  @override
+  String get programPhaseStrength => 'Silová';
+
+  @override
+  String get programPhaseComplex => 'Komplexná';
+
+  @override
+  String get programStrengthTitle => 'Silový tréning';
+
+  @override
+  String get programStrengthPullUp => 'Zhyby (prídavné)';
+
+  @override
+  String get programStrengthDip => 'Dipy (prídavné)';
+
+  @override
+  String get programStrengthDeadlift => 'Mŕtvy ťah';
+
+  @override
+  String get programStrengthSquat => 'Drep';
+
+  @override
+  String get programSets => 'Série × opakovania';
+
+  @override
+  String get programSetsRegular => '3–5 × 3–5';
+
+  @override
+  String get programSetsDeload => '2 × 3–5 (odľahčenie)';
+
+  @override
+  String programKg(String weight) {
+    return '$weight kg';
+  }
+
+  @override
+  String get programStrengthNote =>
+      'Oddych medzi sériami 3 minúty. Váhu pridávaj, len ak zvládneš všetky série technicky čisto, inak ostaň na rovnakej. Cieľ je približne 90 % 1RM, nad to sa váha nezvyšuje. Ak váhu nezvládaš pridať, drž ju alebo zníž na predošlú a udržiavaj.';
+
+  @override
+  String get programEmomTitle => 'EMOM';
+
+  @override
+  String get programEmomTargets => 'Opakovania za minútu';
+
+  @override
+  String programEmomTarget(String exercise, int repetitions) {
+    return '$exercise: $repetitions';
+  }
+
+  @override
+  String programEmomTargetByFeel(String exercise) {
+    return '$exercise: podľa výkonu';
+  }
+
+  @override
+  String get programEmomBlock => 'Dĺžka bloku na cvik';
+
+  @override
+  String get programEmomTotal => 'Spolu';
+
+  @override
+  String programMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get programEmomChange => 'Čo sa zmenilo';
+
+  @override
+  String get programEmomStartWeek => 'Štart';
+
+  @override
+  String get programEmomLongerBlock => 'Dlhší blok o 1 min, opakovania držíš';
+
+  @override
+  String get programEmomMoreRepetitions => 'Viac opakovaní, blok rovnaký';
+
+  @override
+  String programEmomAddedExercise(String change) {
+    return '$change; pribudol cvik';
+  }
+
+  @override
+  String get programEmomNote =>
+      'EMOM používa v každom týždni tie isté cviky ako simulácia. Poslednú minútu každého bloku choď na maximum. V jednom týždni rastie len jedna vec: buď dĺžka bloku, alebo počet opakovaní. Ak niečo nezvládaš zvýšiť, drž čísla predošlého týždňa.';
+
+  @override
+  String get programExercise => 'Cvik';
+
+  @override
+  String get programLoad => 'Záťaž';
+
+  @override
+  String get programLastMinute => 'Posledná minúta bloku';
+
+  @override
+  String get programLoadBodyWeight => 'vlastná váha';
+
+  @override
+  String programLoadPlate(int weight) {
+    return 'kotúč $weight kg';
+  }
+
+  @override
+  String programLoadKettlebell(int weight) {
+    return 'kettlebell $weight kg';
+  }
+
+  @override
+  String programLoadBarbell(int weight) {
+    return 'činka $weight kg';
+  }
+
+  @override
+  String get programLoadLevelRules => 'podľa pravidiel úrovne';
+
+  @override
+  String get programLastMinuteMaximum => 'maximum';
+
+  @override
+  String get programLastMinuteDip => 'pridaj 5–10 a viac';
+
+  @override
+  String get programLastMinuteLegRaise => 'pridaj 5–10';
+
+  @override
+  String get programLastMinuteSquat => '30 sekúnd na maximum';
+
+  @override
+  String get programLastMinuteLunge => 'pridaj 4–6';
+
+  @override
+  String get programSimulationTitle => 'Simulácia';
+
+  @override
+  String get programExerciseCount => 'Počet cvikov';
+
+  @override
+  String get programExercises => 'Cviky';
+
+  @override
+  String get programWorkAndRest => 'Čas práce a oddychu';
+
+  @override
+  String get programSimulationNote =>
+      'Ak nezvládaš ďalší krok času alebo cviku, opakuj predošlý týždeň a udržiavaj ho.';
+
+  @override
+  String get programSimulationLevelNote =>
+      'Pri úrovni Silver a Bronze sa cviky a váhy líšia od Gold. Presné podmienky sú v oficiálnych pravidlách IFBB (príloha B).';
+
+  @override
+  String get programSpeedFitTitle => 'SpeedFIT';
+
+  @override
+  String programSpeedFitAttempt(int number) {
+    return 'Pokus $number';
+  }
+
+  @override
+  String get programSpeedFitNote =>
+      'Tri pokusy s oddychom 3–5 minút. Číslo je počet opakovaní na každom z troch stanovíšť (angličáky, zhyby, výpady). Ak nezvládaš vyšší počet opakovaní, drž číslo predošlého týždňa a udržiavaj.';
+
+  @override
+  String get programSprintTitle => 'Šprintové intervaly (15 minút po sile)';
+
+  @override
+  String get programSprintNote =>
+      'Ak nezvládaš kratšie okno, ostaň pri tom, ktoré zvládaš, a udržiavaj ho.';
+
+  @override
+  String get programTempoTitle => 'Stredne ťažké intervaly (30 minút po EMOM)';
+
+  @override
+  String get programTempoNote =>
+      'Ak nezvládaš dlhšiu prácu alebo kratšie okno, drž predošlý týždeň a udržiavaj.';
+
+  @override
+  String get programWindow => 'Okno';
+
+  @override
+  String get programWork => 'Práca';
+
+  @override
+  String programSprintWork(int seconds) {
+    return '$seconds s na maximum';
+  }
+
+  @override
+  String programTempoWork(int seconds) {
+    return '$seconds s na 70–80 %';
+  }
+
+  @override
+  String get programRest => 'Oddych';
+
+  @override
+  String get programCount => 'Počet';
 }

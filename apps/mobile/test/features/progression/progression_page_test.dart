@@ -53,7 +53,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('STRENGTH'), findsWidgets);
+    expect(find.text('STRENGTH'), findsOneWidget);
     expect(find.text('Weighted pull-ups'), findsOneWidget);
     expect(find.text('Weighted dips'), findsOneWidget);
     expect(find.text('Deadlift'), findsOneWidget);

@@ -18,6 +18,60 @@ Formát záznamu:
 
 ## Záznamy
 
+## 2026-12-24 15:58 — `periodizacia-09`, `vstupna-diagnostika-12` — add, edit
+
+- **Miesto:** 3.1 polia silovej vytrvalosti a výpočet EMOM; 2.2.2 B, riadok angličákov
+- **Typ:** add, edit
+- **Popis:** Pri každom zo šiestich cvikov EMOM pribudol nepovinný overený počet, ktorý štart len znižuje. Angličáky majú najviac 5 za minútu, aj v tabuľke 2.2.2 B. Drep s príťahom rastie od štartu o polovicu počtu týždňov, nie do pevných 15.
+- **Príkaz:** pridať nepovinné pole overeného počtu; rast počítať od štartu, angličáky max. 5
+- **Moduly:** STRUCTURE PASS, CONTEXT WARNING (ruská verzia má pôvodné polia a výpočet), SOURCE PASS (metodika programu bez nového odborného tvrdenia), CHANGE PASS
+- **ai-change:** áno, na nových textoch. Predchádzajúca zeleň je zložená.
+
+## 2026-12-24 15:45 — `periodizacia-09` — edit
+
+- **Miesto:** 3.1 Zostav si tréningový plán, polia silovej vytrvalosti a výpočet štartu EMOM
+- **Typ:** edit
+- **Popis:** Šesť polí EMOM už nepýta štart za minútu, ale výsledok testu z 2.2.2 B. Štart sa vypočíta podľa tabuľky v 2.2.2 B (÷ 3 alebo ÷ 4, nadol, najmenej 1) a ukáže sa pod poľom. Príklady v poliach sú z tabuľky v 2.2.2 B. Cieľ angličákov a výpadov neklesne pod štart.
+- **Príkaz:** všetky výpočty EMOM majú vychádzať z výsledku testu a sedieť s tabuľkou 2.2.2 B
+- **Moduly:** STRUCTURE PASS, CONTEXT WARNING (ruská verzia má pôvodné polia), SOURCE PASS (bez nového odborného tvrdenia), CHANGE PASS
+- **ai-change:** áno, na popisoch polí a novom texte v úvode 3.1. Predchádzajúca zeleň je zložená.
+
+## 2026-12-24 12:45 — `periodizacia-07`, `periodizacia-08` — remove, edit
+
+- **Miesto:** 3.5 posledný mesiac, 3.8 vynechaný deň; nadväzne 3.2, 3.3, 3.4, 3.6, 9.5, 9.6
+- **Typ:** remove, edit
+- **Popis:** Z posledného mesiaca je vyradený Variant 2 (opakovanie dní 1 až 3). Ostáva jeden týždeň s dvomi simuláciami. Vyradený text je v `docs/training-program/plan-profesional-zalohovane-varianty.md`. V 3.8 pribudlo, ako sa v poslednom mesiaci presúva vynechaný tréning. Pri únave sa druhá simulácia nahradí ľahkým kardiom.
+- **Príkaz:** skryť alebo zálohovať Variant 2, pre Variant 1 použiť navrhnutú logiku vynechaného tréningu
+- **Moduly:** STRUCTURE PASS, CONTEXT WARNING (MD-08 a `docs/app/program-kalkulator.md` ešte uvádzajú dva varianty), SOURCE PASS (bez nového odborného tvrdenia), CHANGE PASS
+- **ai-change:** áno, na nových a prepísaných vetách. Predchádzajúca zeleň je zložená.
+
+## 2026-12-24 12:33 — `priloha-cviky-01`, `periodizacia-07` — edit
+
+- **Miesto:** C.1 katalóg, 3.5 rozpis doplnkových cvikov silovej fázy; nadväzne 8 (príklad jednostranných cvikov)
+- **Typ:** edit
+- **Popis:** Doplnkové cviky sú kompletne vymenené. Von išli farmárska chôdza, Pallof press, dead bug a ostatné cviky pôvodného katalógu. Nové sú cviky zo Silver a Bronze podľa názvov v appke a klasické cviky military press, dipy na kruhoch a biceps curl. Každý silový tréning má tri doplnkové cviky.
+- **Príkaz:** úplne zmeniť doplnkové cviky, vyhodiť farmársku chôdzu, Pallof press a dead bug, použiť cviky zo Silver, Bronze a štandardné cviky
+- **Moduly:** STRUCTURE PASS, CONTEXT WARNING (ruská verzia má pôvodný katalóg), SOURCE WARNING (výber cvikov je metodika programu bez externého zdroja), CHANGE PASS
+- **ai-change:** áno, na nových cvikoch, vetách a tabuľke C.1. Predchádzajúca zeleň je zložená.
+
+## 2026-12-24 12:22 — `periodizacia-07` — edit
+
+- **Miesto:** 3.5 (komplexná fáza, posledný mesiac); nadväzne úvod, 3.1.2, 3.1.3, 3.2, 3.3, 3.4, 3.6, 7.2.4, 7.3, 7.5, 9.5, 9.6
+- **Typ:** edit
+- **Popis:** Komplexná fáza má namiesto šesťdňového cyklu sedemdňový týždeň: sila so SpeedFIT a šprintmi, rehab, EMOM s intervalmi, rehab s masážou, simulácia, polovičná sila a EMOM, voľno. V poslednom mesiaci je odporúčaný variant 1. Výpočty kalkulačky sú bez zmeny.
+- **Príkaz:** komplexnú fázu zmeniť na 7 dní podľa zadaného rozpisu, odporúčať variant 1, ruskú verziu zatiaľ vynechať, upraviť iba tréningový plán
+- **Moduly:** STRUCTURE PASS, CONTEXT WARNING (MD-08, `structure.md`, `docs/app/program-kalkulator.md`, `docs/03`, `docs/07` a ruská verzia ešte opisujú starší stav; pojem rehab nie je v TERMINOLOGY.md), SOURCE WARNING (rozloženie týždňa je metodika programu bez externého zdroja), CHANGE PASS
+- **ai-change:** áno, na novej tabuľke, odsekoch a vetách. Predchádzajúca zeleň je zložená.
+
+## 2026-12-24 12:03 — `periodizacia-07`, `periodizacia-08`, 3.1 kalkulačka — edit
+
+- **Miesto:** 3.5 (posledný mesiac, silová fáza), 3.8 (vynechaný deň); nadväzne úvod, 2.2.1, 3.1, 3.1.1, 3.2, 3.3, 3.4, 3.7, 3.9, 3.9.3, 7.1.5, 9.5, 9.6, C.1
+- **Typ:** edit
+- **Popis:** Posledný mesiac má namiesto štvordňového cyklu sedemdňový týždeň v dvoch variantoch, odporúčaný je variant 2. Silová fáza má tri rôzne silové tréningy, tri ľahké dni a voľno, tiež v dvoch variantoch, s doplnkovými cvikmi z prílohy C. Vynechaný deň sa berie ako voľno alebo kardio, prednosť majú simulácia, EMOM a sila; cyklus sa už neposúva. Kalkulačka má pri 4 a viac mesiacoch vstup a stĺpec Drep. Ostatné výpočty sú bez zmeny. Šesťdňový cyklus komplexnej fázy ostal.
+- **Príkaz:** posledný mesiac a silovú fázu prispôsobiť týždňu, navrhnúť doplnkové cviky, upraviť vynechaný deň, zapracovať najprv do HTML
+- **Moduly:** STRUCTURE PASS, CONTEXT WARNING (ruská verzia, `docs/03-treningovy-system.md` a `docs/07-priklady-planov.md` majú stále štvordňový cyklus), SOURCE WARNING (rozloženie týždňa a výber doplnkových cvikov sú metodika programu bez externého zdroja), CHANGE PASS
+- **ai-change:** áno, na nových odsekoch, nadpisoch, tabuľkách a vetách. Text a stĺpec drepu v kalkulačke zvýraznené nie sú. Predchádzajúca zeleň je zložená.
+
 ## 2026-12-20 13:05 — `personalizovany-plan-emom`, `silova-vytrvalost-06` — edit
 
 - **Miesto:** 3.1.2 úvod a tabuľka EMOM v kalkulačke; 7.2.5 Progresia silovej vytrvalosti

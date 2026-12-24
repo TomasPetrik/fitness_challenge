@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fitness_challenge/app/app.dart';
+import 'package:fitness_challenge/app/app_audio.dart';
 import 'package:fitness_challenge/app/app_orientation.dart';
 import 'package:fitness_challenge/features/account/account_providers.dart';
 import 'package:fitness_challenge/features/backend/backend_providers.dart';
@@ -15,6 +16,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await AppOrientation.lockPortrait();
+  await allowMixedAppAudio();
   runApp(
     ProviderScope(
       overrides: [

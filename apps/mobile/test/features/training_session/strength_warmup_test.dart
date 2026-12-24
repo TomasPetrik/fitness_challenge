@@ -36,11 +36,34 @@ void main() {
   });
 
   test('squat warmups match deadlift rounding', () {
-    expect(
-      strengthWarmupRoundKg(67, StandardMove.strengthSquat),
-      70,
-    );
+    expect(strengthWarmupRoundKg(67, StandardMove.strengthSquat), 70);
     expect(strengthWarmupRoundKg(12, StandardMove.strengthChin), 10);
+  });
+
+  testWidgets('a program load keeps its quarter kilograms', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [measurementSystemProvider.overrideWith(_FixedUnits.new)],
+        child: MaterialApp(
+          locale: const Locale('sk'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          theme: AppTheme.dark,
+          home: Scaffold(
+            body: StrengthWarmupCard(
+              move: StandardMove.strengthChin,
+              initialPlannedKg: 16.25,
+              onPlannedKg: (_) {},
+              onClose: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('16,25'), findsOneWidget);
+    expect(find.textContaining('10 kg'), findsOneWidget);
   });
 
   testWidgets('warmup lists numbered sets and the rest between them', (

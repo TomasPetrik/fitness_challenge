@@ -1487,8 +1487,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get welcomeTitle => 'Petrik Fitness';
 
   @override
-  String get welcomeBody =>
-      'Тренируйся с аккаунтом или начни на этом телефоне и войди позже.';
+  String get welcomeBody => 'БУДЕМ ЗДОРОВЕЕ, БЫСТРЕЕ, СИЛЬНЕЕ';
 
   @override
   String get guestDataWarning =>
@@ -1915,4 +1914,349 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get progressionBeforeMinute => 'Перед минутой';
+
+  @override
+  String get programCalculatorTitle => 'Plan calculator';
+
+  @override
+  String get programCalculatorLink => 'Open the calculator';
+
+  @override
+  String get programCalculatorIntro =>
+      'Enter your test results and the tables below recalculate at once. The numbers in the fields are an example.';
+
+  @override
+  String get programSetPlan => 'Set the plan';
+
+  @override
+  String get programSetConfirm => 'Confirm';
+
+  @override
+  String get programSetEndsPrevious =>
+      'Your previous plan will be ended. The trainings you have done stay in your history.';
+
+  @override
+  String programSetNextWeek(int week, int total) {
+    return 'Set week $week of $total';
+  }
+
+  @override
+  String get programSetNextHint => 'In a week you can set the next one here.';
+
+  @override
+  String get programSetStrengthOnly =>
+      'The plan starts with the strength phase: only strength is set, the other trainings stay as they are.';
+
+  @override
+  String get programSetOverwrites =>
+      'The plan starts from week 1 and replaces the current setups of the trainings.';
+
+  @override
+  String programSetWeekDone(int week, String date) {
+    return 'Week $week is set ($date)';
+  }
+
+  @override
+  String get programLength => 'Preparation (months)';
+
+  @override
+  String get programLengthLong => '4+';
+
+  @override
+  String get programTotalMonths => 'Months in total';
+
+  @override
+  String get programDiscipline => 'Discipline';
+
+  @override
+  String get programMaxStrength => 'Maximum strength';
+
+  @override
+  String get programMaxMode => 'I enter maximums as';
+
+  @override
+  String get programMaxModeOneRepMax => '1RM (estimate)';
+
+  @override
+  String get programMaxModeTest => '3–5RM test';
+
+  @override
+  String get programLiftPullUp => 'Pull-ups, added (kg)';
+
+  @override
+  String get programLiftDip => 'Dips, added (kg)';
+
+  @override
+  String get programLiftDeadlift => 'Deadlift (kg)';
+
+  @override
+  String get programLiftSquat => 'Squat (kg)';
+
+  @override
+  String get programTestRepetitions => 'Repetitions';
+
+  @override
+  String programEstimatedOneRepMax(String weight) {
+    return '1RM ≈ $weight kg';
+  }
+
+  @override
+  String get programEnduranceTests => 'Strength endurance tests (repetitions)';
+
+  @override
+  String get programEnduranceTestsNote =>
+      'The test result gives your EMOM start, repetitions a minute. If you cannot hold it for 5 minutes in the check EMOM, lower it with the pencil.';
+
+  @override
+  String get programTestOneSet => 'Max in one set';
+
+  @override
+  String get programTestOneSetMinute => 'Max in one set, up to 1 min';
+
+  @override
+  String get programTestOneMinute => 'Max in 1 minute';
+
+  @override
+  String get programEmomStart => 'EMOM start';
+
+  @override
+  String get programStartRestore => 'Back to the calculated count';
+
+  @override
+  String get programStartEdit => 'Lower the calculated count';
+
+  @override
+  String programEmomFormulaCapped(int test, int divisor, int maximum) {
+    return '$test ÷ $divisor, max. $maximum';
+  }
+
+  @override
+  String get programByFeelHint => 'Silver and Bronze go by performance.';
+
+  @override
+  String programFieldRange(int min, int max) {
+    return '$min–$max';
+  }
+
+  @override
+  String programPhaseNote(int total, int strength) {
+    String _temp0 = intl.Intl.pluralLogic(
+      strength,
+      locale: localeName,
+      other: '$strength months are',
+      one: 'month is',
+    );
+    return 'With $total months, the first $_temp0 a strength phase with light cardio. Three months of the complex plan follow. The strength table covers the whole preparation, the other tables the last 12 weeks.';
+  }
+
+  @override
+  String get programTablesNote =>
+      'The tables are a guide. When you cannot raise the load in a week, keep it from that week on, or go back to the previous level and hold it. While maintaining, keep the intensity even with fewer sets or repetitions.';
+
+  @override
+  String get programWeek => 'Week';
+
+  @override
+  String get programPhase => 'Phase';
+
+  @override
+  String get programPhaseStrength => 'Strength';
+
+  @override
+  String get programPhaseComplex => 'Complex';
+
+  @override
+  String get programStrengthTitle => 'Strength training';
+
+  @override
+  String get programStrengthPullUp => 'Pull-ups (added)';
+
+  @override
+  String get programStrengthDip => 'Dips (added)';
+
+  @override
+  String get programStrengthDeadlift => 'Deadlift';
+
+  @override
+  String get programStrengthSquat => 'Squat';
+
+  @override
+  String get programSets => 'Sets × repetitions';
+
+  @override
+  String get programSetsRegular => '3–5 × 3–5';
+
+  @override
+  String get programSetsDeload => '2 × 3–5 (deload)';
+
+  @override
+  String programKg(String weight) {
+    return '$weight kg';
+  }
+
+  @override
+  String get programStrengthNote =>
+      'Rest 3 minutes between sets. Add weight only when all sets are technically clean, otherwise stay at the same weight. The goal is about 90% of 1RM and the weight does not go above it.';
+
+  @override
+  String get programEmomTitle => 'EMOM';
+
+  @override
+  String get programEmomTargets => 'Repetitions a minute';
+
+  @override
+  String programEmomTarget(String exercise, int repetitions) {
+    return '$exercise: $repetitions';
+  }
+
+  @override
+  String programEmomTargetByFeel(String exercise) {
+    return '$exercise: by performance';
+  }
+
+  @override
+  String get programEmomBlock => 'Block per exercise';
+
+  @override
+  String get programEmomTotal => 'Total';
+
+  @override
+  String programMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get programEmomChange => 'What changed';
+
+  @override
+  String get programEmomStartWeek => 'Start';
+
+  @override
+  String get programEmomLongerBlock => 'Block 1 min longer, same repetitions';
+
+  @override
+  String get programEmomMoreRepetitions => 'More repetitions, same block';
+
+  @override
+  String programEmomAddedExercise(String change) {
+    return '$change; one more exercise';
+  }
+
+  @override
+  String get programEmomNote =>
+      'EMOM uses the same exercises as the simulation every week. Go to your maximum in the last minute of each block. Only one thing grows in a week: the block or the repetitions. When you cannot raise something, keep the numbers of the previous week.';
+
+  @override
+  String get programExercise => 'Exercise';
+
+  @override
+  String get programLoad => 'Load';
+
+  @override
+  String get programLastMinute => 'Last minute of the block';
+
+  @override
+  String get programLoadBodyWeight => 'own body weight';
+
+  @override
+  String programLoadPlate(int weight) {
+    return '$weight kg plate';
+  }
+
+  @override
+  String programLoadKettlebell(int weight) {
+    return '$weight kg kettlebell';
+  }
+
+  @override
+  String programLoadBarbell(int weight) {
+    return '$weight kg barbell';
+  }
+
+  @override
+  String get programLoadLevelRules => 'by the level rules';
+
+  @override
+  String get programLastMinuteMaximum => 'maximum';
+
+  @override
+  String get programLastMinuteDip => 'add 5–10 or more';
+
+  @override
+  String get programLastMinuteLegRaise => 'add 5–10';
+
+  @override
+  String get programLastMinuteSquat => '30 seconds at maximum';
+
+  @override
+  String get programLastMinuteLunge => 'add 4–6';
+
+  @override
+  String get programSimulationTitle => 'Simulation';
+
+  @override
+  String get programExerciseCount => 'Exercises';
+
+  @override
+  String get programExercises => 'Order';
+
+  @override
+  String get programWorkAndRest => 'Work and rest';
+
+  @override
+  String get programSimulationNote =>
+      'When you cannot manage the next step in time or exercises, repeat the previous week and keep it.';
+
+  @override
+  String get programSimulationLevelNote =>
+      'Silver and Bronze use different exercises and weights than Gold. The exact conditions are in the official IFBB rules (appendix B).';
+
+  @override
+  String get programSpeedFitTitle => 'SpeedFIT';
+
+  @override
+  String programSpeedFitAttempt(int number) {
+    return 'Attempt $number';
+  }
+
+  @override
+  String get programSpeedFitNote =>
+      'Three attempts with 3–5 minutes of rest. The number is the repetitions at each of the three stops (burpees, pull-ups, lunges). When you cannot manage more, keep the number of the previous week.';
+
+  @override
+  String get programSprintTitle =>
+      'Sprint intervals (15 minutes after strength)';
+
+  @override
+  String get programSprintNote =>
+      'When you cannot manage a shorter window, stay at the one you can and keep it.';
+
+  @override
+  String get programTempoTitle => 'Medium intervals (30 minutes after EMOM)';
+
+  @override
+  String get programTempoNote =>
+      'When you cannot manage longer work or a shorter window, keep the previous week.';
+
+  @override
+  String get programWindow => 'Window';
+
+  @override
+  String get programWork => 'Work';
+
+  @override
+  String programSprintWork(int seconds) {
+    return '$seconds s at maximum';
+  }
+
+  @override
+  String programTempoWork(int seconds) {
+    return '$seconds s at 70–80%';
+  }
+
+  @override
+  String get programRest => 'Rest';
+
+  @override
+  String get programCount => 'Count';
 }

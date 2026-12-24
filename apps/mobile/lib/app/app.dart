@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fitness_challenge/app/app_audio.dart';
 import 'package:fitness_challenge/app/app_orientation.dart';
 import 'package:fitness_challenge/app/keyboard_dismiss.dart';
 import 'package:fitness_challenge/app/locale/locale_controller.dart';
@@ -56,6 +57,7 @@ class _FitnessChallengeAppState extends ConsumerState<FitnessChallengeApp>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     TrainingRuntime.instance.setLifecycle(state);
     if (state == AppLifecycleState.resumed) {
+      unawaited(allowMixedAppAudio());
       unawaited(AppOrientation.reapply());
       unawaited(ref.read(appLaunchSyncProvider)(AppLaunchKind.foreground));
     } else {
@@ -107,6 +109,7 @@ class _FitnessChallengeAppState extends ConsumerState<FitnessChallengeApp>
     };
     return MaterialApp.router(
       title: 'Petrik Fitness',
+      debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: ref.watch(themeModeProvider),

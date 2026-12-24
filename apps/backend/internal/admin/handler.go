@@ -191,6 +191,9 @@ func (h *Handler) renderDevice(w http.ResponseWriter, r *http.Request, id, train
 		"Settings": pane["Settings"], "Trainings": pane["Trainings"],
 		"AccessNow": pane["AccessNow"], "GlobalMode": h.globalMode(),
 		"CSRF": csrfFrom(r), "AccessNext": "/admin/devices/" + id,
+		"Narrow": pane["Narrow"],
+		"StrengthHeartChart": pane["StrengthHeartChart"], "StrengthHeartLegend": pane["StrengthHeartLegend"],
+		"HasStrengthHeartChart": pane["HasStrengthHeartChart"],
 	}
 	if trainingID != "" {
 		if err := h.attachTraining(r.Context(), data, trainingID, id, "/admin/devices/"+id); err != nil {
@@ -315,6 +318,10 @@ func (h *Handler) devicePaneData(ctx context.Context, deviceID, trainingBase, tr
 	if err != nil {
 		return nil, err
 	}
+	chart, legend, err := h.strengthHeartProgression(deviceID, profile.Bounds)
+	if err != nil {
+		return nil, err
+	}
 	return map[string]any{
 		"Selected": device, "Onboarding": profile, "Account": account, "Settings": settingsFrom(stored, saved),
 		"Trainings":  markTrainings(trainings, trainingBase, trainingID),
@@ -322,6 +329,8 @@ func (h *Handler) devicePaneData(ctx context.Context, deviceID, trainingBase, tr
 		"AccessNow":  accessViewFrom(accesspreview.PictureOf(device.AccessMode, accountMode, h.globalMode(), entitled)),
 		"GlobalMode": h.globalMode(),
 		"CSRF":       csrf, "AccessNext": accessNext,
+		"StrengthHeartChart": chart, "StrengthHeartLegend": legend,
+		"HasStrengthHeartChart": chart != "",
 	}, nil
 }
 

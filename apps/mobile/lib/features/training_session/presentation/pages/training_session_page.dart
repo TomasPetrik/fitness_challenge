@@ -9,6 +9,7 @@ import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_profile.dart';
 import 'package:fitness_challenge/features/history/domain/cardio_style.dart';
 import 'package:fitness_challenge/features/history/domain/effort_span.dart';
+import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/history/history_providers.dart';
 import 'package:fitness_challenge/features/standards/domain/standard_exercise.dart';
@@ -20,11 +21,13 @@ import 'package:fitness_challenge/features/training_session/data/cardio_plan_sto
 import 'package:fitness_challenge/features/training_session/data/emom_plan_store.dart';
 import 'package:fitness_challenge/features/training_session/data/interval_plan_store.dart';
 import 'package:fitness_challenge/features/training_session/data/speed_fit_intro_store.dart';
+import 'package:fitness_challenge/features/training_session/data/speed_fit_plan_store.dart';
 import 'package:fitness_challenge/features/training_session/data/strength_plan_store.dart';
 import 'package:fitness_challenge/features/training_session/domain/cardio_plan.dart';
 import 'package:fitness_challenge/features/training_session/domain/emom_plan.dart';
 import 'package:fitness_challenge/features/training_session/domain/interval_plan.dart';
 import 'package:fitness_challenge/features/training_session/domain/short_training.dart';
+import 'package:fitness_challenge/features/training_session/domain/speed_fit_plan.dart';
 import 'package:fitness_challenge/features/training_session/domain/strength_plan.dart';
 import 'package:fitness_challenge/features/training_session/domain/strength_planned_load.dart';
 import 'package:fitness_challenge/features/training_session/presentation/state/training_session_controller.dart';
@@ -61,6 +64,12 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
   EmomPlan? _emomPlan;
   StrengthPlan? _strengthPlan;
   CardioSetup? _cardio;
+
+  /// Exercises of a standard shortened by the training program.
+  List<StandardMove> _intervalMoves = const <StandardMove>[];
+
+  /// Repetitions of a Speed Fit attempt set from the training program.
+  List<int> _speedFitRepetitions = const <int>[];
 
   /// Beats recorded before this screen opened belong to the previous session.
   final DateTime _openedAt = DateTime.now();
@@ -126,6 +135,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
       _killSessionForNewVisit();
       if (widget.kind == TrainingKind.speedFit) {
         unawaited(_showSpeedFitIntroOnce());
+        unawaited(_restoreSpeedFitPlan());
       }
       if (widget.kind == TrainingKind.lightCardio) {
         final notifier = ref.read(advancedTimerProvider.notifier);
@@ -316,6 +326,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
           body: EmomSessionView(
             timer: timer,
             plan: widget.kind == TrainingKind.emom ? _emomPlan : null,
+            standardMoves: _intervalMoves,
             strengthPlan: widget.kind == TrainingKind.strength
                 ? _strengthPlan
                 : null,
@@ -401,6 +412,12 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
                 zones: zones,
                 chartFrom: _openedAt,
               ),
+              repetitions: _speedFitRepetitions.isEmpty
+                  ? null
+                  : SessionCornerMark(
+                      label: l10n.repetitions,
+                      value: _speedFitRepetitions.join('/'),
+                    ),
               button: _SprintButton(
                 label: timer.running || timer.elapsed > Duration.zero
                     ? l10n.stop
@@ -421,6 +438,17 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
         ),
       ),
     );
+  }
+
+  Future<void> _restoreSpeedFitPlan() async {
+    final int visit = _visit;
+    final SpeedFitPlan? saved = await ref
+        .read(speedFitPlanStoreProvider)
+        .load();
+    if (!mounted || visit != _visit || saved == null) {
+      return;
+    }
+    setState(() => _speedFitRepetitions = saved.repetitions);
   }
 
   Future<void> _showSpeedFitIntroOnce() async {
@@ -478,6 +506,9 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     if (widget.kind == TrainingKind.strength) {
       final plan = _strengthPlan ?? StrengthPlan.standard();
       return <String>[for (final move in plan.moves) move.name];
+    }
+    if (_intervalMoves.isNotEmpty) {
+      return <String>[for (final move in _intervalMoves) move.name];
     }
     return _finishedEmomMoves();
   }
@@ -805,7 +836,10 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     if (saved != null && ref.read(advancedTimerProvider).canEdit) {
       _applyInterval(ref.read(advancedTimerProvider.notifier), saved);
     }
-    setState(() => _screenReady = true);
+    setState(() {
+      _intervalMoves = saved?.moves ?? const <StandardMove>[];
+      _screenReady = true;
+    });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || visit != _visit) {
         return;
@@ -823,7 +857,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     }
     _setupOpen = true;
     final timer = ref.read(advancedTimerProvider);
-    final plan = await showIntervalSetupDialog(
+    final chosen = await showIntervalSetupDialog(
       context,
       initial: IntervalPlan(
         work: timer.work,
@@ -835,6 +869,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     if (!mounted) {
       return;
     }
+    final plan = chosen?.keepingMovesOf(_intervalMoves);
     if (plan == null) {
       if (!leaveOnCancel) {
         return;
@@ -857,6 +892,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
       return;
     }
     _applyInterval(ref.read(advancedTimerProvider.notifier), plan);
+    setState(() => _intervalMoves = plan.moves);
     await ref.read(intervalPlanStoreProvider).save(widget.kind, plan);
     unawaited(ref.read(trainingPlanSyncProvider).push());
   }
@@ -893,6 +929,8 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     _shortChoiceApplied = false;
     _strengthWarmupDone.clear();
     _strengthPlannedKg.clear();
+    _intervalMoves = const <StandardMove>[];
+    _speedFitRepetitions = const <int>[];
     _warmupExercise = null;
     _warmupHold?.cancel();
     _warmupHold = null;
@@ -1321,13 +1359,11 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     if (plan == null) {
       return null;
     }
-    final history = ref.read(trainingHistoryProvider).asData?.value;
-    if (history == null) {
-      return null;
-    }
-    return strengthPlannedLoadsFromHistory(
+    return strengthPlannedLoads(
       plan: plan,
-      history: history,
+      history:
+          ref.read(trainingHistoryProvider).asData?.value ??
+          const <SavedTraining>[],
     )[exerciseIndex];
   }
 
@@ -1462,9 +1498,16 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
 
 /// Start circle with the heart readout in the same corner as on EMOM.
 class _SprintStage extends StatelessWidget {
-  const _SprintStage({required this.readout, required this.button});
+  const _SprintStage({
+    required this.readout,
+    required this.button,
+    this.repetitions,
+  });
 
   final Widget readout;
+
+  /// One number for each attempt, bottom right of the circle.
+  final Widget? repetitions;
   final Widget button;
 
   @override
@@ -1490,6 +1533,8 @@ class _SprintStage extends StatelessWidget {
                   width: side,
                   child: Align(alignment: Alignment.topRight, child: readout),
                 ),
+              if (repetitions != null)
+                Positioned(right: 0, bottom: 4, child: repetitions!),
             ],
           ),
         );

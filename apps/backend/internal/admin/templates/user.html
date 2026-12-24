@@ -94,15 +94,18 @@
   <div class="pair">
     <section class="card compact">
       <h2>Sessions</h2>
-      {{range .Sessions}}
-      <form method="post" action="/admin/users/{{$.ID}}/sessions/{{.ID}}/revoke">
+      {{range .SessionDevices}}
+      <form method="post" action="/admin/users/{{$.ID}}/sessions/revoke-device">
         <input type="hidden" name="csrf" value="{{$.CSRF}}">
-        <div class="meta">{{if .Label}}{{.Label}}{{else}}This phone{{end}}{{if .Platform}} · {{.Platform}}{{end}}</div>
+        <input type="hidden" name="device_key" value="{{.Key}}">
+        <div class="meta">
+          {{if .DeviceID}}<a href="/admin/devices/{{.DeviceID}}">{{.Label}}</a>{{else}}{{.Label}}{{end}}{{if .Platform}} · {{.Platform}}{{end}}{{if gt .Count 1}} · {{.Count}} active sessions merged{{end}}
+        </div>
         <button type="submit" class="outline">Sign out this phone</button>
       </form>
       {{else}}<p>No active sessions.</p>{{end}}
       <div class="btn-row tight">
-        {{if .Sessions}}
+        {{if .SessionDevices}}
         <form method="post" action="/admin/users/{{.ID}}/sessions/revoke-all">
           <input type="hidden" name="csrf" value="{{.CSRF}}">
           <button type="submit" class="outline">Sign out every phone</button>

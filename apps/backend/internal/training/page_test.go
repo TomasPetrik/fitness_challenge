@@ -11,7 +11,7 @@ func TestAccountTrainingsExcludesKeptIDs(t *testing.T) {
 	if !strings.Contains(query, "client_id NOT IN (?,?)") {
 		t.Fatalf("query = %s", query)
 	}
-	if accountTrainings(0) != `(device_id = ? OR device_id IN (SELECT id FROM devices WHERE user_id = ?))` {
+	if accountTrainings(0) != `user_id = ?` {
 		t.Fatalf("restore query = %s", accountTrainings(0))
 	}
 }
@@ -68,16 +68,19 @@ func TestListQueryPagesTheAccount(t *testing.T) {
 	if !strings.Contains(query, "account_id = ?") || !strings.Contains(query, "LIMIT ?") {
 		t.Fatalf("query = %s", query)
 	}
+	if strings.Contains(query, "device_id = ?") && !strings.Contains(query, "devices WHERE account_id") {
+		t.Fatalf("bare device_id leak = %s", query)
+	}
 	if !strings.Contains(query, "superseded_at IS NULL") {
 		t.Fatalf("query = %s", query)
 	}
 	if !strings.Contains(query, "deleted_at IS NULL") {
 		t.Fatalf("query = %s", query)
 	}
-	if len(args) != 7 {
+	if len(args) != 6 {
 		t.Fatalf("args = %#v", args)
 	}
-	if args[0] != "device" || args[1] != "account" || args[2] != "account" || args[5] != "id-9" || args[6] != 21 {
+	if args[0] != "account" || args[1] != "account" || args[4] != "id-9" || args[5] != 21 {
 		t.Fatalf("args = %#v", args)
 	}
 }

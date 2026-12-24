@@ -290,9 +290,11 @@ class _EmomSetupDialogState extends State<_EmomSetupDialog> {
                                       ReorderableDragStartListener(
                                         index: index,
                                         child: Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 8,
-                                            vertical: 12,
+                                          padding: const EdgeInsets.fromLTRB(
+                                            8,
+                                            12,
+                                            4,
+                                            12,
                                           ),
                                           child: Icon(
                                             Icons.drag_handle,
@@ -302,12 +304,14 @@ class _EmomSetupDialogState extends State<_EmomSetupDialog> {
                                       ),
                                       Expanded(
                                         child: Text(
-                                          standardMoveTitle(l10n, slot.move),
+                                          _slotTitle(l10n, slot),
+                                          style: const TextStyle(fontSize: 13),
                                           maxLines: 2,
                                           overflow: TextOverflow.ellipsis,
                                         ),
                                       ),
                                       IconButton(
+                                        style: _stepStyle,
                                         onPressed:
                                             slot.emoms <=
                                                 AdvancedTimer.minimumEmoms
@@ -316,7 +320,7 @@ class _EmomSetupDialogState extends State<_EmomSetupDialog> {
                                         icon: const Icon(Icons.remove),
                                       ),
                                       SizedBox(
-                                        width: 28,
+                                        width: 24,
                                         child: Text(
                                           '${slot.emoms}',
                                           textAlign: TextAlign.center,
@@ -328,6 +332,7 @@ class _EmomSetupDialogState extends State<_EmomSetupDialog> {
                                         ),
                                       ),
                                       IconButton(
+                                        style: _stepStyle,
                                         onPressed:
                                             slot.emoms >=
                                                 AdvancedTimer.maximumEmoms
@@ -441,6 +446,20 @@ class _EmomSetupDialogState extends State<_EmomSetupDialog> {
       ),
     );
   }
+}
+
+/// Narrow, but as tall as the row, so the exercise name gets the width.
+final ButtonStyle _stepStyle = IconButton.styleFrom(
+  padding: EdgeInsets.zero,
+  minimumSize: const Size(36, 48),
+  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+);
+
+/// Exercise with the repetitions a minute from the training program, if set.
+String _slotTitle(AppLocalizations l10n, EmomSlot slot) {
+  final title = standardMoveTitle(l10n, slot.move);
+  final repetitions = slot.repetitions;
+  return repetitions == null ? title : '$title ($repetitions)';
 }
 
 class _StandardChoice extends StatelessWidget {

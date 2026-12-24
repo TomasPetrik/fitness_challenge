@@ -8,6 +8,7 @@ import 'package:fitness_challenge/features/heart_rate_monitor/presentation/widge
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/standards/domain/standard_exercise.dart';
 import 'package:fitness_challenge/features/standards/presentation/exercise_figure.dart';
+import 'package:fitness_challenge/features/training_session/domain/emom_plan.dart';
 import 'package:fitness_challenge/features/timer/domain/advanced_timer.dart';
 import 'package:fitness_challenge/features/training_session/domain/strength_plan.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/emom_session_view.dart';
@@ -155,50 +156,51 @@ void main() {
     expect(minute.style?.fontSize, 30);
   });
 
-  testWidgets('a dropped strap keeps the connect prompt until live beats return', (
-    WidgetTester tester,
-  ) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        child: MaterialApp(
-          locale: const Locale('sk'),
-          supportedLocales: AppLocalizations.supportedLocales,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          theme: AppTheme.dark,
-          home: Scaffold(
-            body: EmomSessionView(
-              timer: const AdvancedTimer(
-                mode: AdvancedTimerMode.emom,
-                exerciseCount: 4,
-                segment: TimerSegment.work,
-              ),
-              heart: HeartRateMonitorReconnecting(
-                device: const HeartRateDevice(
-                  id: 'strap-1',
-                  name: 'Polar H10',
-                  connectionStatus: HeartRateConnectionStatus.disconnected,
+  testWidgets(
+    'a dropped strap keeps the connect prompt until live beats return',
+    (WidgetTester tester) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            locale: const Locale('sk'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            theme: AppTheme.dark,
+            home: Scaffold(
+              body: EmomSessionView(
+                timer: const AdvancedTimer(
+                  mode: AdvancedTimerMode.emom,
+                  exerciseCount: 4,
+                  segment: TimerSegment.work,
                 ),
-                session: HeartRateSession.empty().add(
-                  HeartRateMeasurement(
-                    bpm: 80,
-                    timestamp: DateTime(2026, 11, 29, 12, 1),
+                heart: HeartRateMonitorReconnecting(
+                  device: const HeartRateDevice(
+                    id: 'strap-1',
+                    name: 'Polar H10',
+                    connectionStatus: HeartRateConnectionStatus.disconnected,
                   ),
+                  session: HeartRateSession.empty().add(
+                    HeartRateMeasurement(
+                      bpm: 80,
+                      timestamp: DateTime(2026, 11, 29, 12, 1),
+                    ),
+                  ),
+                  connectedAt: DateTime(2026, 11, 29, 12),
                 ),
-                connectedAt: DateTime(2026, 11, 29, 12),
+                onStartOrPause: () {},
+                onReset: () {},
+                chartFrom: DateTime(2026, 11, 29, 12),
               ),
-              onStartOrPause: () {},
-              onReset: () {},
-              chartFrom: DateTime(2026, 11, 29, 12),
             ),
           ),
         ),
-      ),
-    );
-    expect(find.text('Nájdi pás'), findsOneWidget);
-    expect(find.text('Pripoj hrudný pás, aby si videl tep.'), findsOneWidget);
-    expect(find.text('--'), findsOneWidget);
-    expect(find.text('80'), findsNothing);
-  });
+      );
+      expect(find.text('Nájdi pás'), findsOneWidget);
+      expect(find.text('Pripoj hrudný pás, aby si videl tep.'), findsOneWidget);
+      expect(find.text('--'), findsOneWidget);
+      expect(find.text('80'), findsNothing);
+    },
+  );
 
   testWidgets('finding a strap does not zoom the heart chart', (
     WidgetTester tester,
@@ -293,6 +295,67 @@ void main() {
       expect(find.text('SÉRIA · WORK'), findsNothing);
     },
   );
+
+  testWidgets('a program shows its repetitions beside the ring, not inside', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(
+        timer: const AdvancedTimer(
+          mode: AdvancedTimerMode.emom,
+          exerciseCount: 6,
+          emomsPerExercise: 10,
+          segment: TimerSegment.work,
+        ),
+        plan: const EmomPlan(
+          level: StandardLevel.gold,
+          slots: <EmomSlot>[
+            EmomSlot(move: StandardMove.goldChin, emoms: 10, repetitions: 12),
+          ],
+          exerciseBreak: Duration.zero,
+        ),
+      ),
+    );
+    final Rect mark = tester.getRect(find.text('12'));
+    final Rect minute = tester.getRect(find.text('1 / 60'));
+    final Rect clock = tester.getRect(
+      find.textContaining(RegExp(r'^\d+:\d\d$')),
+    );
+    expect(mark.right, minute.right);
+    expect(mark.top, greaterThan(clock.bottom));
+    expect(mark.left, greaterThan(clock.right));
+    expect(find.textContaining('×'), findsNothing);
+  });
+
+  testWidgets('a shortened gold names the exercise of the program', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(
+        kind: TrainingKind.gold,
+        timer: const AdvancedTimer(
+          rounds: 3,
+          round: 2,
+          segment: TimerSegment.work,
+        ),
+        standardMoves: const <StandardMove>[
+          StandardMove.goldChin,
+          StandardMove.goldLunge,
+          StandardMove.goldToes,
+        ],
+      ),
+    );
+    final AppLocalizations l10n = lookupAppLocalizations(const Locale('sk'));
+    String name(String title) => title.toUpperCase();
+    expect(
+      find.textContaining(name(l10n.stdGoldLungeTitle).split(' ').first),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining(name(l10n.stdGoldSquatPullTitle).split(' ').first),
+      findsNothing,
+    );
+  });
 
   testWidgets('gold keeps the dial, heart, figure, and chart', (
     WidgetTester tester,
@@ -777,6 +840,8 @@ Widget _host({
   required AdvancedTimer timer,
   HeartRateMonitorState heart = const HeartRateMonitorReady(),
   TrainingKind kind = TrainingKind.emom,
+  EmomPlan? plan,
+  List<StandardMove> standardMoves = const <StandardMove>[],
   StrengthPlan? strengthPlan,
   Duration? target,
   VoidCallback? onSkipRest,
@@ -799,6 +864,8 @@ Widget _host({
           child: EmomSessionView(
             timer: timer,
             kind: kind,
+            plan: plan,
+            standardMoves: standardMoves,
             strengthPlan: strengthPlan,
             target: target,
             heart: heart,

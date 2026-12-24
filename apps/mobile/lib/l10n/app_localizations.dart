@@ -2757,7 +2757,7 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeBody.
   ///
   /// In en, this message translates to:
-  /// **'Train with an account, or start on this phone and sign in later.'**
+  /// **'LET’S BE FITTER, FASTER, STRONGER'**
   String get welcomeBody;
 
   /// No description provided for @guestDataWarning.
@@ -3533,6 +3533,588 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Before the minute'**
   String get progressionBeforeMinute;
+
+  /// No description provided for @programCalculatorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan calculator'**
+  String get programCalculatorTitle;
+
+  /// No description provided for @programCalculatorLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the calculator'**
+  String get programCalculatorLink;
+
+  /// No description provided for @programCalculatorIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your test results and the tables below recalculate at once. The numbers in the fields are an example.'**
+  String get programCalculatorIntro;
+
+  /// No description provided for @programSetPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Set the plan'**
+  String get programSetPlan;
+
+  /// No description provided for @programSetConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get programSetConfirm;
+
+  /// No description provided for @programSetEndsPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Your previous plan will be ended. The trainings you have done stay in your history.'**
+  String get programSetEndsPrevious;
+
+  /// No description provided for @programSetNextWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Set week {week} of {total}'**
+  String programSetNextWeek(int week, int total);
+
+  /// No description provided for @programSetNextHint.
+  ///
+  /// In en, this message translates to:
+  /// **'In a week you can set the next one here.'**
+  String get programSetNextHint;
+
+  /// No description provided for @programSetStrengthOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'The plan starts with the strength phase: only strength is set, the other trainings stay as they are.'**
+  String get programSetStrengthOnly;
+
+  /// No description provided for @programSetOverwrites.
+  ///
+  /// In en, this message translates to:
+  /// **'The plan starts from week 1 and replaces the current setups of the trainings.'**
+  String get programSetOverwrites;
+
+  /// No description provided for @programSetWeekDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Week {week} is set ({date})'**
+  String programSetWeekDone(int week, String date);
+
+  /// No description provided for @programLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparation (months)'**
+  String get programLength;
+
+  /// No description provided for @programLengthLong.
+  ///
+  /// In en, this message translates to:
+  /// **'4+'**
+  String get programLengthLong;
+
+  /// No description provided for @programTotalMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Months in total'**
+  String get programTotalMonths;
+
+  /// No description provided for @programDiscipline.
+  ///
+  /// In en, this message translates to:
+  /// **'Discipline'**
+  String get programDiscipline;
+
+  /// No description provided for @programMaxStrength.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum strength'**
+  String get programMaxStrength;
+
+  /// No description provided for @programMaxMode.
+  ///
+  /// In en, this message translates to:
+  /// **'I enter maximums as'**
+  String get programMaxMode;
+
+  /// No description provided for @programMaxModeOneRepMax.
+  ///
+  /// In en, this message translates to:
+  /// **'1RM (estimate)'**
+  String get programMaxModeOneRepMax;
+
+  /// No description provided for @programMaxModeTest.
+  ///
+  /// In en, this message translates to:
+  /// **'3–5RM test'**
+  String get programMaxModeTest;
+
+  /// No description provided for @programLiftPullUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Pull-ups, added (kg)'**
+  String get programLiftPullUp;
+
+  /// No description provided for @programLiftDip.
+  ///
+  /// In en, this message translates to:
+  /// **'Dips, added (kg)'**
+  String get programLiftDip;
+
+  /// No description provided for @programLiftDeadlift.
+  ///
+  /// In en, this message translates to:
+  /// **'Deadlift (kg)'**
+  String get programLiftDeadlift;
+
+  /// No description provided for @programLiftSquat.
+  ///
+  /// In en, this message translates to:
+  /// **'Squat (kg)'**
+  String get programLiftSquat;
+
+  /// No description provided for @programTestRepetitions.
+  ///
+  /// In en, this message translates to:
+  /// **'Repetitions'**
+  String get programTestRepetitions;
+
+  /// No description provided for @programEstimatedOneRepMax.
+  ///
+  /// In en, this message translates to:
+  /// **'1RM ≈ {weight} kg'**
+  String programEstimatedOneRepMax(String weight);
+
+  /// No description provided for @programEnduranceTests.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength endurance tests (repetitions)'**
+  String get programEnduranceTests;
+
+  /// No description provided for @programEnduranceTestsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The test result gives your EMOM start, repetitions a minute. If you cannot hold it for 5 minutes in the check EMOM, lower it with the pencil.'**
+  String get programEnduranceTestsNote;
+
+  /// No description provided for @programTestOneSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Max in one set'**
+  String get programTestOneSet;
+
+  /// No description provided for @programTestOneSetMinute.
+  ///
+  /// In en, this message translates to:
+  /// **'Max in one set, up to 1 min'**
+  String get programTestOneSetMinute;
+
+  /// No description provided for @programTestOneMinute.
+  ///
+  /// In en, this message translates to:
+  /// **'Max in 1 minute'**
+  String get programTestOneMinute;
+
+  /// No description provided for @programEmomStart.
+  ///
+  /// In en, this message translates to:
+  /// **'EMOM start'**
+  String get programEmomStart;
+
+  /// No description provided for @programStartRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the calculated count'**
+  String get programStartRestore;
+
+  /// No description provided for @programStartEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower the calculated count'**
+  String get programStartEdit;
+
+  /// No description provided for @programEmomFormulaCapped.
+  ///
+  /// In en, this message translates to:
+  /// **'{test} ÷ {divisor}, max. {maximum}'**
+  String programEmomFormulaCapped(int test, int divisor, int maximum);
+
+  /// No description provided for @programByFeelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Silver and Bronze go by performance.'**
+  String get programByFeelHint;
+
+  /// No description provided for @programFieldRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{min}–{max}'**
+  String programFieldRange(int min, int max);
+
+  /// No description provided for @programPhaseNote.
+  ///
+  /// In en, this message translates to:
+  /// **'With {total} months, the first {strength, plural, =1{month is} other{{strength} months are}} a strength phase with light cardio. Three months of the complex plan follow. The strength table covers the whole preparation, the other tables the last 12 weeks.'**
+  String programPhaseNote(int total, int strength);
+
+  /// No description provided for @programTablesNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The tables are a guide. When you cannot raise the load in a week, keep it from that week on, or go back to the previous level and hold it. While maintaining, keep the intensity even with fewer sets or repetitions.'**
+  String get programTablesNote;
+
+  /// No description provided for @programWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get programWeek;
+
+  /// No description provided for @programPhase.
+  ///
+  /// In en, this message translates to:
+  /// **'Phase'**
+  String get programPhase;
+
+  /// No description provided for @programPhaseStrength.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength'**
+  String get programPhaseStrength;
+
+  /// No description provided for @programPhaseComplex.
+  ///
+  /// In en, this message translates to:
+  /// **'Complex'**
+  String get programPhaseComplex;
+
+  /// No description provided for @programStrengthTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength training'**
+  String get programStrengthTitle;
+
+  /// No description provided for @programStrengthPullUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Pull-ups (added)'**
+  String get programStrengthPullUp;
+
+  /// No description provided for @programStrengthDip.
+  ///
+  /// In en, this message translates to:
+  /// **'Dips (added)'**
+  String get programStrengthDip;
+
+  /// No description provided for @programStrengthDeadlift.
+  ///
+  /// In en, this message translates to:
+  /// **'Deadlift'**
+  String get programStrengthDeadlift;
+
+  /// No description provided for @programStrengthSquat.
+  ///
+  /// In en, this message translates to:
+  /// **'Squat'**
+  String get programStrengthSquat;
+
+  /// No description provided for @programSets.
+  ///
+  /// In en, this message translates to:
+  /// **'Sets × repetitions'**
+  String get programSets;
+
+  /// No description provided for @programSetsRegular.
+  ///
+  /// In en, this message translates to:
+  /// **'3–5 × 3–5'**
+  String get programSetsRegular;
+
+  /// No description provided for @programSetsDeload.
+  ///
+  /// In en, this message translates to:
+  /// **'2 × 3–5 (deload)'**
+  String get programSetsDeload;
+
+  /// No description provided for @programKg.
+  ///
+  /// In en, this message translates to:
+  /// **'{weight} kg'**
+  String programKg(String weight);
+
+  /// No description provided for @programStrengthNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest 3 minutes between sets. Add weight only when all sets are technically clean, otherwise stay at the same weight. The goal is about 90% of 1RM and the weight does not go above it.'**
+  String get programStrengthNote;
+
+  /// No description provided for @programEmomTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'EMOM'**
+  String get programEmomTitle;
+
+  /// No description provided for @programEmomTargets.
+  ///
+  /// In en, this message translates to:
+  /// **'Repetitions a minute'**
+  String get programEmomTargets;
+
+  /// No description provided for @programEmomTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'{exercise}: {repetitions}'**
+  String programEmomTarget(String exercise, int repetitions);
+
+  /// No description provided for @programEmomTargetByFeel.
+  ///
+  /// In en, this message translates to:
+  /// **'{exercise}: by performance'**
+  String programEmomTargetByFeel(String exercise);
+
+  /// No description provided for @programEmomBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Block per exercise'**
+  String get programEmomBlock;
+
+  /// No description provided for @programEmomTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get programEmomTotal;
+
+  /// No description provided for @programMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String programMinutes(int minutes);
+
+  /// No description provided for @programEmomChange.
+  ///
+  /// In en, this message translates to:
+  /// **'What changed'**
+  String get programEmomChange;
+
+  /// No description provided for @programEmomStartWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get programEmomStartWeek;
+
+  /// No description provided for @programEmomLongerBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Block 1 min longer, same repetitions'**
+  String get programEmomLongerBlock;
+
+  /// No description provided for @programEmomMoreRepetitions.
+  ///
+  /// In en, this message translates to:
+  /// **'More repetitions, same block'**
+  String get programEmomMoreRepetitions;
+
+  /// No description provided for @programEmomAddedExercise.
+  ///
+  /// In en, this message translates to:
+  /// **'{change}; one more exercise'**
+  String programEmomAddedExercise(String change);
+
+  /// No description provided for @programEmomNote.
+  ///
+  /// In en, this message translates to:
+  /// **'EMOM uses the same exercises as the simulation every week. Go to your maximum in the last minute of each block. Only one thing grows in a week: the block or the repetitions. When you cannot raise something, keep the numbers of the previous week.'**
+  String get programEmomNote;
+
+  /// No description provided for @programExercise.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise'**
+  String get programExercise;
+
+  /// No description provided for @programLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Load'**
+  String get programLoad;
+
+  /// No description provided for @programLastMinute.
+  ///
+  /// In en, this message translates to:
+  /// **'Last minute of the block'**
+  String get programLastMinute;
+
+  /// No description provided for @programLoadBodyWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'own body weight'**
+  String get programLoadBodyWeight;
+
+  /// No description provided for @programLoadPlate.
+  ///
+  /// In en, this message translates to:
+  /// **'{weight} kg plate'**
+  String programLoadPlate(int weight);
+
+  /// No description provided for @programLoadKettlebell.
+  ///
+  /// In en, this message translates to:
+  /// **'{weight} kg kettlebell'**
+  String programLoadKettlebell(int weight);
+
+  /// No description provided for @programLoadBarbell.
+  ///
+  /// In en, this message translates to:
+  /// **'{weight} kg barbell'**
+  String programLoadBarbell(int weight);
+
+  /// No description provided for @programLoadLevelRules.
+  ///
+  /// In en, this message translates to:
+  /// **'by the level rules'**
+  String get programLoadLevelRules;
+
+  /// No description provided for @programLastMinuteMaximum.
+  ///
+  /// In en, this message translates to:
+  /// **'maximum'**
+  String get programLastMinuteMaximum;
+
+  /// No description provided for @programLastMinuteDip.
+  ///
+  /// In en, this message translates to:
+  /// **'add 5–10 or more'**
+  String get programLastMinuteDip;
+
+  /// No description provided for @programLastMinuteLegRaise.
+  ///
+  /// In en, this message translates to:
+  /// **'add 5–10'**
+  String get programLastMinuteLegRaise;
+
+  /// No description provided for @programLastMinuteSquat.
+  ///
+  /// In en, this message translates to:
+  /// **'30 seconds at maximum'**
+  String get programLastMinuteSquat;
+
+  /// No description provided for @programLastMinuteLunge.
+  ///
+  /// In en, this message translates to:
+  /// **'add 4–6'**
+  String get programLastMinuteLunge;
+
+  /// No description provided for @programSimulationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulation'**
+  String get programSimulationTitle;
+
+  /// No description provided for @programExerciseCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercises'**
+  String get programExerciseCount;
+
+  /// No description provided for @programExercises.
+  ///
+  /// In en, this message translates to:
+  /// **'Order'**
+  String get programExercises;
+
+  /// No description provided for @programWorkAndRest.
+  ///
+  /// In en, this message translates to:
+  /// **'Work and rest'**
+  String get programWorkAndRest;
+
+  /// No description provided for @programSimulationNote.
+  ///
+  /// In en, this message translates to:
+  /// **'When you cannot manage the next step in time or exercises, repeat the previous week and keep it.'**
+  String get programSimulationNote;
+
+  /// No description provided for @programSimulationLevelNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Silver and Bronze use different exercises and weights than Gold. The exact conditions are in the official IFBB rules (appendix B).'**
+  String get programSimulationLevelNote;
+
+  /// No description provided for @programSpeedFitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'SpeedFIT'**
+  String get programSpeedFitTitle;
+
+  /// No description provided for @programSpeedFitAttempt.
+  ///
+  /// In en, this message translates to:
+  /// **'Attempt {number}'**
+  String programSpeedFitAttempt(int number);
+
+  /// No description provided for @programSpeedFitNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Three attempts with 3–5 minutes of rest. The number is the repetitions at each of the three stops (burpees, pull-ups, lunges). When you cannot manage more, keep the number of the previous week.'**
+  String get programSpeedFitNote;
+
+  /// No description provided for @programSprintTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sprint intervals (15 minutes after strength)'**
+  String get programSprintTitle;
+
+  /// No description provided for @programSprintNote.
+  ///
+  /// In en, this message translates to:
+  /// **'When you cannot manage a shorter window, stay at the one you can and keep it.'**
+  String get programSprintNote;
+
+  /// No description provided for @programTempoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium intervals (30 minutes after EMOM)'**
+  String get programTempoTitle;
+
+  /// No description provided for @programTempoNote.
+  ///
+  /// In en, this message translates to:
+  /// **'When you cannot manage longer work or a shorter window, keep the previous week.'**
+  String get programTempoNote;
+
+  /// No description provided for @programWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Window'**
+  String get programWindow;
+
+  /// No description provided for @programWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Work'**
+  String get programWork;
+
+  /// No description provided for @programSprintWork.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} s at maximum'**
+  String programSprintWork(int seconds);
+
+  /// No description provided for @programTempoWork.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} s at 70–80%'**
+  String programTempoWork(int seconds);
+
+  /// No description provided for @programRest.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest'**
+  String get programRest;
+
+  /// No description provided for @programCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Count'**
+  String get programCount;
 }
 
 class _AppLocalizationsDelegate

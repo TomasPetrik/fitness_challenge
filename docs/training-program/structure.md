@@ -179,7 +179,7 @@ Zachované `id` modulov a formulára, nie sú kapitoly: `sila`, `emom`, `kardio`
 
 - **id:** `personalizovany-plan`
 - **Účel:** Byť praktickým jadrom programu: ako vznikne osobný plán, ako sa týždeň skladá, ako rastie záťaž a ako prejde do súťažnej prípravy.
-- **Očakávaný obsah:** Charakteristika, tvorba, frekvencia, šesťdňový a štvordňový cyklus, moduly, fázy 1 až 4 a viac mesiacov, formulár maxím, použitie v aplikácii, simulácia 1:00 / 1:00 až 2:00 / 2:00 a súťažný režim.
+- **Očakávaný obsah:** Charakteristika, tvorba, frekvencia, sedemdňový týždeň silovej fázy (dva varianty), komplexnej fázy a posledného mesiaca, moduly, fázy 1 až 4 a viac mesiacov, formulár maxím, použitie v aplikácii, simulácia 1:00 / 1:00 až 2:00 / 2:00 a súťažný režim.
 - **Hranice:** Metodika piliera ostáva v kapitole 7. Technika je kapitola 5. Regenerácia ako princíp je kapitola 9. Formulár `#personalizovany-plan` ostáva v tejto kapitole, lebo naň počúva stránka.
 - **Pravidlá zaraďovania:** Text o tom, kedy sa práca v týždni robí, ako sa čísla posúvajú a ako vyzerá súťažné obdobie. Nové tréningové parametre sa nevymýšľajú.
 - **Súvisiace:** 6, 7, 8, 9

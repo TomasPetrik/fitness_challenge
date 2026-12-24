@@ -2,6 +2,7 @@ import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/training_session/domain/cardio_plan.dart';
 import 'package:fitness_challenge/features/training_session/domain/emom_plan.dart';
 import 'package:fitness_challenge/features/training_session/domain/interval_plan.dart';
+import 'package:fitness_challenge/features/training_session/domain/speed_fit_plan.dart';
 import 'package:fitness_challenge/features/training_session/domain/strength_plan.dart';
 
 /// The last setup of each training, as stored for one device.
@@ -10,6 +11,7 @@ final class TrainingPlans {
     this.emom,
     this.strength,
     this.cardio,
+    this.speedFit,
     this.intervals = const <TrainingKind, IntervalPlan>{},
   });
 
@@ -19,11 +21,18 @@ final class TrainingPlans {
   /// Sprint, 30-minute intervals, and zone 2. Each type keeps its own setup.
   final CardioSetup? cardio;
 
+  /// Set only from the training program.
+  final SpeedFitPlan? speedFit;
+
   /// Gold, Silver, and Bronze. Each keeps its own intervals.
   final Map<TrainingKind, IntervalPlan> intervals;
 
   bool get isEmpty =>
-      emom == null && strength == null && cardio == null && intervals.isEmpty;
+      emom == null &&
+      strength == null &&
+      cardio == null &&
+      speedFit == null &&
+      intervals.isEmpty;
 
   bool has(TrainingKind kind) {
     return switch (kind) {
@@ -33,7 +42,8 @@ final class TrainingPlans {
       TrainingKind.gold ||
       TrainingKind.silver ||
       TrainingKind.bronze => intervals.containsKey(kind),
-      TrainingKind.speedFit || TrainingKind.lightCardio => false,
+      TrainingKind.speedFit => speedFit != null,
+      TrainingKind.lightCardio => false,
     };
   }
 
@@ -42,6 +52,7 @@ final class TrainingPlans {
       if (emom != null) 'emom': emom!.toJson(),
       if (strength != null) 'strength': strength!.toJson(),
       if (cardio != null) 'cardio': cardio!.toJson(),
+      if (speedFit != null) 'speedFit': speedFit!.toJson(),
       for (final MapEntry<TrainingKind, IntervalPlan> entry
           in intervals.entries)
         if (entry.key != TrainingKind.cardio)
@@ -57,6 +68,7 @@ final class TrainingPlans {
     EmomPlan? emom;
     StrengthPlan? strength;
     CardioSetup? cardio;
+    SpeedFitPlan? speedFit;
     final Map<TrainingKind, IntervalPlan> intervals =
         <TrainingKind, IntervalPlan>{};
     for (final MapEntry<Object?, Object?> entry in raw.entries) {
@@ -71,6 +83,8 @@ final class TrainingPlans {
           strength = StrengthPlan.tryParse(entry.value);
         case 'cardio':
           cardio = CardioSetup.tryParse(entry.value);
+        case 'speedFit':
+          speedFit = SpeedFitPlan.tryParse(entry.value);
         case 'gold' || 'silver' || 'bronze':
           final IntervalPlan? plan = IntervalPlan.tryParse(entry.value);
           if (plan != null) {
@@ -82,6 +96,7 @@ final class TrainingPlans {
       emom: emom,
       strength: strength,
       cardio: cardio,
+      speedFit: speedFit,
       intervals: intervals,
     );
   }
@@ -97,6 +112,7 @@ TrainingPlans plansToApply({
     emom: local.emom == null ? remote.emom : null,
     strength: local.strength == null ? remote.strength : null,
     cardio: local.cardio == null ? remote.cardio : null,
+    speedFit: local.speedFit == null ? remote.speedFit : null,
     intervals: <TrainingKind, IntervalPlan>{
       for (final MapEntry<TrainingKind, IntervalPlan> entry
           in remote.intervals.entries)
