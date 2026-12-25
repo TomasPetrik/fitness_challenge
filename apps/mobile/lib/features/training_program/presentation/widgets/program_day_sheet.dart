@@ -2,8 +2,7 @@ import 'package:fitness_challenge/app/theme/app_palette.dart';
 import 'package:fitness_challenge/features/training_program/domain/program_calendar.dart';
 import 'package:fitness_challenge/features/training_program/domain/program_progress.dart';
 import 'package:fitness_challenge/features/training_program/domain/program_schedule.dart';
-import 'package:fitness_challenge/features/training_program/presentation/program_day_text.dart';
-import 'package:fitness_challenge/features/training_program/presentation/widgets/program_day_parts.dart';
+import 'package:fitness_challenge/features/training_program/presentation/widgets/program_day_card.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
@@ -52,52 +51,58 @@ class _DaySheet extends StatelessWidget {
         layout.swapped(day.position, target.position).hasLessRecovery(phase);
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
-        20,
+        16,
         0,
-        20,
+        16,
         24 + MediaQuery.paddingOf(context).bottom,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Text(
-            programLongDate(context, day.date).toUpperCase(),
-            style: text.labelMedium?.copyWith(color: palette.gold),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            programDayTitle(l10n, <ProgramPart>[
-              for (final ProgramPartProgress part in day.parts) part.part,
-            ]),
-            style: text.headlineMedium,
-          ),
-          const SizedBox(height: 12),
-          ProgramDayParts(
+          ProgramDayCard(
             day: day,
+            isToday: day.date == progress.today,
             schedule: schedule,
             level: calendar.inputs.level,
           ),
-          const Divider(height: 32),
-          Text(l10n.homePlanMove, style: text.titleLarge),
-          const SizedBox(height: 4),
-          Text(
-            targets.isEmpty ? l10n.homePlanMoveNone : l10n.homePlanMoveHint,
-            style: text.bodySmall,
-          ),
-          const SizedBox(height: 8),
+          if (day.canMove) ...<Widget>[
+            const SizedBox(height: 24),
+            Text(l10n.homePlanMove, style: text.titleLarge),
+            const SizedBox(height: 4),
+            Text(
+              targets.isEmpty ? l10n.homePlanMoveNone : l10n.homePlanMoveHint,
+              style: text.bodySmall,
+            ),
+            const SizedBox(height: 12),
+          ],
           for (final ProgramDayProgress target in targets)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.swap_vert),
-              title: Text(
-                '${programWeekday(context, target.date)} ${target.date.day} – '
-                '${programDayTitle(l10n, <ProgramPart>[for (final ProgramPartProgress part in target.parts) part.part])}',
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: ProgramDayRow(
+                day: target,
+                isToday: target.date == progress.today,
+                schedule: schedule,
+                level: calendar.inputs.level,
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 8,
+                  children: <Widget>[
+                    if (harms(target))
+                      Icon(
+                        Icons.warning_amber_rounded,
+                        size: 20,
+                        color: palette.gold,
+                      ),
+                    Icon(
+                      Icons.swap_vert,
+                      size: 20,
+                      color: palette.onSurfaceVariant,
+                    ),
+                  ],
+                ),
+                onTap: () => Navigator.of(context).pop(target.position),
               ),
-              trailing: harms(target)
-                  ? Icon(Icons.warning_amber_rounded, color: palette.gold)
-                  : null,
-              onTap: () => Navigator.of(context).pop(target.position),
             ),
           if (targets.any(harms)) ...<Widget>[
             const SizedBox(height: 8),

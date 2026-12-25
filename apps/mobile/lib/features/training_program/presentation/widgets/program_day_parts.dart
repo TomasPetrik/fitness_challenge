@@ -1,24 +1,18 @@
 import 'package:fitness_challenge/app/theme/app_palette.dart';
-import 'package:fitness_challenge/features/standards/domain/standard_exercise.dart';
 import 'package:fitness_challenge/features/training_program/domain/program_calendar.dart';
 import 'package:fitness_challenge/features/training_program/domain/program_progress.dart';
-import 'package:fitness_challenge/features/training_program/domain/program_schedule.dart';
 import 'package:fitness_challenge/features/training_program/presentation/program_day_text.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 /// Trainings of one day in the order they are done.
 class ProgramDayParts extends StatelessWidget {
-  const ProgramDayParts({
-    required this.day,
-    required this.schedule,
-    required this.level,
-    super.key,
-  });
+  const ProgramDayParts({required this.day, required this.details, super.key});
 
   final ProgramDayProgress day;
-  final ProgramSchedule schedule;
-  final StandardLevel level;
+
+  /// One for each part of [day], in the same order.
+  final List<ProgramPartDetail> details;
 
   @override
   Widget build(BuildContext context) {
@@ -26,16 +20,11 @@ class ProgramDayParts extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 12,
       children: <Widget>[
-        for (final ProgramPartProgress progress in day.parts)
+        for (final (int index, ProgramPartProgress progress)
+            in day.parts.indexed)
           _Part(
             progress: progress,
-            detail: ProgramPartDetail.of(
-              context.l10n,
-              part: progress.part,
-              week: day.week,
-              schedule: schedule,
-              level: level,
-            ),
+            detail: details[index],
             // The only training is already named in the title of the day.
             showTitle: day.parts.length > 1,
           ),
@@ -69,11 +58,12 @@ class _Part extends StatelessWidget {
         if (showTitle)
           Text(programPartTitle(l10n, part), style: text.titleSmall),
         Text(detail.summary, style: text.bodySmall),
-        if (detail.exercises.isNotEmpty) _Exercises(names: detail.exercises),
+        if (detail.exercises.isNotEmpty)
+          _Exercises(exercises: detail.exercises),
         if (hint != null) Text(hint, style: text.bodySmall),
       ],
     );
-    if (!showTitle && part.attempts == 1) {
+    if (!showTitle) {
       return body;
     }
     return Row(
@@ -86,49 +76,45 @@ class _Part extends StatelessWidget {
           color: progress.isDone ? palette.live : palette.outline,
         ),
         Expanded(child: body),
-        if (part.attempts > 1)
-          Text(
-            l10n.homePlanPartsDone(progress.done, part.attempts),
-            style: text.labelMedium?.copyWith(color: palette.onSurfaceVariant),
-          ),
       ],
     );
   }
 }
 
-/// Exercise names in two columns, or in one when two would break words.
+/// Exercises under each other with the weight or repetitions at the end.
 class _Exercises extends StatelessWidget {
-  const _Exercises({required this.names});
+  const _Exercises({required this.exercises});
 
-  final List<String> names;
+  final List<ProgramExerciseDetail> exercises;
 
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
-    final double twoColumns = MediaQuery.textScalerOf(context).scale(240);
-    return LayoutBuilder(
-      builder: (BuildContext context, BoxConstraints constraints) {
-        final int columns = constraints.maxWidth < twoColumns ? 1 : 2;
-        return Wrap(
-          runSpacing: 4,
-          children: <Widget>[
-            for (final String name in names)
-              SizedBox(
-                width: constraints.maxWidth / columns,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8, right: 8),
-                      child: Icon(Icons.circle, size: 5, color: palette.gold),
-                    ),
-                    Expanded(child: Text(name)),
-                  ],
-                ),
+    final TextTheme text = Theme.of(context).textTheme;
+    return Column(
+      spacing: 4,
+      children: <Widget>[
+        for (final ProgramExerciseDetail exercise in exercises)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 8,
+            children: <Widget>[
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Icon(Icons.circle, size: 5, color: palette.gold),
               ),
-          ],
-        );
-      },
+              Expanded(child: Text(exercise.name)),
+              if (exercise.value case final String value)
+                Text(
+                  value,
+                  style: text.bodyMedium?.copyWith(
+                    color: palette.gold,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+            ],
+          ),
+      ],
     );
   }
 }

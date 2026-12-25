@@ -32,6 +32,7 @@ class DashboardPage extends ConsumerWidget {
       appBar: GlassAppBar.tabs(
         darkSubtitle: l10n.appBarHome,
         lightTitle: l10n.appBarHome,
+        actions: const <Widget>[HomeProgramCalendarButton()],
       ),
       body: ListView(
         padding: glassContentPadding(

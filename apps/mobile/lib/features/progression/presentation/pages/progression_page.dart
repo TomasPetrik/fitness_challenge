@@ -5,6 +5,7 @@ import 'package:fitness_challenge/app/theme/glass_bar.dart';
 import 'package:fitness_challenge/app/theme/protocol_mark.dart';
 import 'package:fitness_challenge/app/units/measurement_system.dart';
 import 'package:fitness_challenge/app/units/measurement_system_controller.dart';
+import 'package:fitness_challenge/app/widgets/refreshable_message.dart';
 import 'package:fitness_challenge/features/account/account_providers.dart';
 import 'package:fitness_challenge/features/backend/backend_providers.dart';
 import 'package:fitness_challenge/features/entry/data/entry_store.dart';
@@ -99,7 +100,7 @@ class _ProgressionPageState extends ConsumerState<ProgressionPage> {
     return history.when(
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (Object error, StackTrace stackTrace) {
-        return _Message(onRefresh: _sync, message: l10n.historyLoadFailed);
+        return RefreshableMessage(onRefresh: _sync, message: l10n.historyLoadFailed);
       },
       data: (List<SavedTraining> trainings) =>
           _progressionList(context, l10n, trainings),
@@ -138,7 +139,7 @@ class ProgressionBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (progress.isEmpty) {
-      return _Message(
+      return RefreshableMessage(
         onRefresh: onRefresh,
         message: context.l10n.progressionEmpty,
       );
@@ -162,44 +163,6 @@ class ProgressionBody extends StatelessWidget {
             ),
           );
         },
-      ),
-    );
-  }
-}
-
-class _Message extends StatelessWidget {
-  const _Message({required this.onRefresh, required this.message});
-
-  final Future<void> Function() onRefresh;
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    return RefreshIndicator(
-      onRefresh: onRefresh,
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: glassContentPadding(
-          context,
-          const EdgeInsets.symmetric(horizontal: 32),
-        ),
-        children: <Widget>[
-          SizedBox(
-            height: MediaQuery.sizeOf(context).height * 0.55,
-            child: Center(
-              child: Text(
-                message,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontFamily: AppFonts.body,
-                  fontSize: 15,
-                  height: 22 / 15,
-                  color: AppPalette.of(context).onSurfaceVariant,
-                ),
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

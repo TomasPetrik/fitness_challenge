@@ -97,7 +97,7 @@ class _StrengthTable extends StatelessWidget {
                   ? l10n.programPhaseStrength
                   : l10n.programPhaseComplex,
             for (final double load in week.loadsKg.values)
-              l10n.programKg(programWeight(context, load)),
+              l10n.programKg(programWeight(l10n.localeName, load)),
             week.isDeload ? l10n.programSetsDeload : l10n.programSetsRegular,
           ],
       ],

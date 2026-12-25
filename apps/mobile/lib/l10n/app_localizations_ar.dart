@@ -2267,9 +2267,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homePlanDone => 'Done';
 
   @override
-  String get homePlanPlanned => 'Planned';
-
-  @override
   String get homePlanMissed => 'Missed';
 
   @override
@@ -2314,6 +2311,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get homePlanMenu => 'Plan options';
+
+  @override
+  String get homePlanCalendar => 'Show training calendar';
 
   @override
   String get homePlanEditDays => 'Change training days';

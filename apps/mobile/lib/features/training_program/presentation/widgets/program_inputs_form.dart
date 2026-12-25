@@ -216,7 +216,9 @@ class _LiftFields extends StatelessWidget {
       emptyValue: 0,
       helperText: estimated == null
           ? null
-          : l10n.programEstimatedOneRepMax(programWeight(context, estimated)),
+          : l10n.programEstimatedOneRepMax(
+              programWeight(l10n.localeName, estimated),
+            ),
       onChanged: (num load) => _edit(
         (LiftResult current) => current.copyWith(loadKg: load.toDouble()),
       ),

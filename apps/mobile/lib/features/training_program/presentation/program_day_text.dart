@@ -124,6 +124,9 @@ String programDate(BuildContext context, DateTime date) {
   return DateFormat.MMMMd(_localeOf(context)).format(date);
 }
 
+/// An exercise with its planned weight or repetitions a minute.
+typedef ProgramExerciseDetail = ({String name, String? value});
+
 /// Exercises, numbers, and length of one part in one week.
 final class ProgramPartDetail {
   const ProgramPartDetail._({
@@ -149,14 +152,16 @@ final class ProgramPartDetail {
       current: const TrainingPlans(),
       now: DateTime(0),
     );
-    List<String> names(Iterable<StandardMove> moves) => <String>[
-      for (final StandardMove move in moves) standardMoveTitle(l10n, move),
-    ];
+    ProgramExerciseDetail exercise(StandardMove move, [String? value]) =>
+        (name: standardMoveTitle(l10n, move), value: value);
     switch (part.kindFor(level)) {
       case TrainingKind.strength:
         final StrengthPlan plan = plans.strength!;
         return ProgramPartDetail._(
-          exercises: names(plan.moves),
+          exercises: <ProgramExerciseDetail>[
+            for (final StandardMove move in plan.moves)
+              exercise(move, _load(l10n, plan.program?.loadsKg[move])),
+          ],
           summary: l10n.programSetsCount(plan.sets),
           length: plan.length,
           hint: _accessory(
@@ -172,20 +177,19 @@ final class ProgramPartDetail {
           (int sum, int count) => sum + count,
         );
         return ProgramPartDetail._(
-          exercises: <String>[
+          exercises: <ProgramExerciseDetail>[
             for (final EmomSlot slot in plan.slots)
-              switch (slot.repetitions) {
-                null => standardMoveTitle(l10n, slot.move),
-                final int count =>
-                  '${standardMoveTitle(l10n, slot.move)}: $count',
-              },
+              exercise(slot.move, switch (slot.repetitions) {
+                null => null,
+                final int count => '$count×',
+              }),
           ],
           summary: l10n.cardioMinutes(minutes),
           length: Duration(minutes: minutes),
         );
       case TrainingKind.speedFit:
         return ProgramPartDetail._(
-          exercises: const <String>[],
+          exercises: const <ProgramExerciseDetail>[],
           summary: l10n.programSpeedFitDetail(
             plans.speedFit!.repetitions.join(' / '),
           ),
@@ -195,7 +199,7 @@ final class ProgramPartDetail {
         final CardioSetup setup = plans.cardio!;
         final IntervalPlan? intervals = setup.interval;
         return ProgramPartDetail._(
-          exercises: const <String>[],
+          exercises: const <ProgramExerciseDetail>[],
           summary: part == ProgramPart.mobilityCardio
               ? l10n.programZoneDetail(setup.zone.minutes)
               : intervals == null
@@ -213,7 +217,9 @@ final class ProgramPartDetail {
       case TrainingKind.gold || TrainingKind.silver || TrainingKind.bronze:
         final IntervalPlan plan = plans.intervals[level.kind]!;
         return ProgramPartDetail._(
-          exercises: names(plan.moves),
+          exercises: <ProgramExerciseDetail>[
+            for (final StandardMove move in plan.moves) exercise(move),
+          ],
           summary: l10n.programSimulationDetail(
             programClock(plan.work),
             programClock(plan.rest),
@@ -231,10 +237,17 @@ final class ProgramPartDetail {
   /// Three attempts with three to five minutes of rest between them.
   static const Duration _speedFitLength = Duration(minutes: 15);
 
-  final List<String> exercises;
+  final List<ProgramExerciseDetail> exercises;
   final String summary;
   final Duration length;
   final String? hint;
+
+  /// Zero is a pull-up or a dip without added weight.
+  static String? _load(AppLocalizations l10n, double? kg) => switch (kg) {
+    null => null,
+    0 => l10n.programLoadBodyWeight,
+    _ => l10n.programKg(programWeight(l10n.localeName, kg)),
+  };
 
   /// Variant 2 of the strength phase. The app only names these exercises.
   static String? _accessory(

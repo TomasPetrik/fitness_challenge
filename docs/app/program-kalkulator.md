@@ -178,8 +178,11 @@ Tlačidlo je v kalkulačke pod vstupmi. Otvorí dialóg s dĺžkou prípravy (1,
 
 - Deň je hotový, až keď sú hotové všetky jeho časti. Časť sa počíta z histórie: tréning toho istého druhu v ten deň, nech bol spustený odkiaľkoľvek. SpeedFIT má tri pokusy.
 - Tlačidlo na dnešnej karte otvorí prvú nedokončenú časť.
+- Karta dňa ukazuje cviky pod sebou, pri sile s plánovanou váhou a pri EMOM s opakovaniami. Rovnaká karta je na Domove pre dnešok aj v detaile každého iného dňa, aj hotového. Váhy sú z plánu; ak človek v tom týždni zdvihol inú, obrazovka tréningu ponúkne tú.
+- Ostatné dni a ponuka na výmenu dňa používajú ten istý riadok: deň, názov tréningu, pod ním dĺžka alebo stav.
 - Presunutie na iný deň vymení dva dni a platí len v danom týždni.
-- Z ponuky pri názve plánu sa dajú upraviť dni alebo plán ukončiť. História ostane.
+- Kalendár celého plánu otvorí ikona vedľa profilu, ktorá je tam len počas nastaveného plánu, a tiež ponuka pri názve plánu.
+- Z ponuky pri názve plánu sa dajú upraviť aj dni alebo plán ukončiť. História ostane.
 
 **Uloženie:** v telefóne `training_program_calendar.json`, v účte kľúč `calendar` v `training-plans`. Ukladajú sa vstupy, dátum začiatku, rozloženie dní a presuny. Rozvrh sa z nich vypočíta, takže zmena vzorcov zmení aj bežiaci plán. Neskoršia úprava formulára kalkulačky bežiaci plán nemení. **Backend musí byť nasadený skôr ako appka**, starší server neznámy kľúč odmietne aj s ostatnými nastaveniami. Ukončený plán sa nemaže, len označí, aby ho druhý telefón nevrátil.
 

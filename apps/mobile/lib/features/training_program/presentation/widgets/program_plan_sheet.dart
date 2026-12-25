@@ -25,8 +25,12 @@ Future<void> showProgramPlanSheet(
     backgroundColor: AppPalette.of(context).surfaceLow,
     // The same height for every day, so the month does not jump.
     builder: (BuildContext context) => FractionallySizedBox(
-      heightFactor: 0.9,
-      child: _PlanSheet(calendar: calendar, today: addDays(now, 0)),
+      heightFactor: 0.95,
+      // The trainings end above the home indicator, not only when scrolled.
+      child: SafeArea(
+        top: false,
+        child: _PlanSheet(calendar: calendar, today: addDays(now, 0)),
+      ),
     ),
   );
 }
@@ -74,12 +78,7 @@ class _PlanSheetState extends State<_PlanSheet> {
     final VoidCallback? next = _open(_month(1));
     final bool isRtl = Directionality.of(context) == TextDirection.rtl;
     return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(
-        16,
-        0,
-        16,
-        24 + MediaQuery.paddingOf(context).bottom,
-      ),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
@@ -124,7 +123,7 @@ class _PlanSheetState extends State<_PlanSheet> {
               onSelect: (DateTime date) => setState(() => _selected = date),
             ),
           ),
-          const Divider(height: 32),
+          const Divider(height: 24),
           _DayDetail(calendar: _calendar, date: _selected),
         ],
       ),
@@ -178,6 +177,7 @@ class _MonthGrid extends StatelessWidget {
         ),
         for (var week = 0; week < weeks; week++)
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             spacing: _gap,
             children: <Widget>[
               for (var day = 0; day < DateTime.daysPerWeek; day++)
@@ -232,7 +232,7 @@ class _DayCell extends StatelessWidget {
   final bool isSelected;
   final VoidCallback onTap;
 
-  static const double _height = 60;
+  static const double _height = 56;
 
   @override
   Widget build(BuildContext context) {
@@ -241,18 +241,14 @@ class _DayCell extends StatelessWidget {
     final TextTheme text = Theme.of(context).textTheme;
     final List<ProgramPart>? parts = this.parts;
     if (parts == null) {
-      return SizedBox(
-        height: _height,
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: Text(
-              '${date.day}',
-              textScaler: TextScaler.noScaling,
-              style: text.titleSmall?.copyWith(color: palette.outline),
-            ),
-          ),
+      // Only as high as the date, so a week outside of the plan takes less.
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Text(
+          '${date.day}',
+          textAlign: TextAlign.center,
+          textScaler: TextScaler.noScaling,
+          style: text.titleSmall?.copyWith(color: palette.outline),
         ),
       );
     }
@@ -427,7 +423,15 @@ class _PartDetail extends StatelessWidget {
         Text(title, style: text.titleSmall),
         Text(detail.summary, style: text.bodySmall),
         if (detail.exercises.isNotEmpty)
-          Text(detail.exercises.join(' · '), style: text.bodySmall),
+          Text(
+            detail.exercises
+                .map(
+                  (ProgramExerciseDetail exercise) =>
+                      <String>[exercise.name, ?exercise.value].join(' '),
+                )
+                .join(' · '),
+            style: text.bodySmall,
+          ),
         if (hint != null) Text(hint, style: text.bodySmall),
       ],
     );

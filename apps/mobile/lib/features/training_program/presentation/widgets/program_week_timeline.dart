@@ -6,7 +6,7 @@ import 'package:fitness_challenge/features/training_program/domain/program_calen
 import 'package:fitness_challenge/features/training_program/domain/program_progress.dart';
 import 'package:fitness_challenge/features/training_program/domain/program_schedule.dart';
 import 'package:fitness_challenge/features/training_program/presentation/program_day_text.dart';
-import 'package:fitness_challenge/features/training_program/presentation/widgets/program_day_parts.dart';
+import 'package:fitness_challenge/features/training_program/presentation/widgets/program_day_card.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
@@ -50,13 +50,12 @@ class ProgramWeekTimeline extends StatelessWidget {
                     onStart: onStart,
                     onMove: day.canMove ? () => onOpenDay(day) : null,
                   )
-                : _DayRow(
+                : ProgramDayRow(
                     day: day,
                     isToday: day.date == today,
+                    schedule: schedule,
                     level: level,
-                    onTap:
-                        day.status == ProgramDayStatus.rest ||
-                            day.status == ProgramDayStatus.done
+                    onTap: day.status == ProgramDayStatus.rest
                         ? null
                         : () => onOpenDay(day),
                   ),
@@ -65,10 +64,6 @@ class ProgramWeekTimeline extends StatelessWidget {
     );
   }
 }
-
-List<ProgramPart> _partsOf(ProgramDayProgress day) => <ProgramPart>[
-  for (final ProgramPartProgress part in day.parts) part.part,
-];
 
 class _TimelineEntry extends StatelessWidget {
   const _TimelineEntry({
@@ -87,7 +82,7 @@ class _TimelineEntry extends StatelessWidget {
   final bool isLast;
   final Widget child;
 
-  static const double _markTop = 10;
+  static const double _markTop = 16;
   static const double _markSize = 28;
   static const double _gap = 10;
 
@@ -177,108 +172,6 @@ class _Mark extends StatelessWidget {
   }
 }
 
-class _DayRow extends StatelessWidget {
-  const _DayRow({
-    required this.day,
-    required this.isToday,
-    required this.level,
-    required this.onTap,
-  });
-
-  final ProgramDayProgress day;
-  final bool isToday;
-  final StandardLevel level;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppLocalizations l10n = context.l10n;
-    final AppPalette palette = AppPalette.of(context);
-    final TextTheme text = Theme.of(context).textTheme;
-    final Color? dot = programDayColor(_partsOf(day), level, palette);
-    final String? status = switch (day.status) {
-      ProgramDayStatus.done => l10n.homePlanDone,
-      ProgramDayStatus.missed when day.isStarted => l10n.homePlanPartsDone(
-        day.doneParts,
-        day.parts.length,
-      ),
-      ProgramDayStatus.missed => l10n.homePlanMissed,
-      ProgramDayStatus.planned => l10n.homePlanPlanned,
-      ProgramDayStatus.rest => null,
-    };
-    // Large text on a small phone leaves no room for both on one line.
-    final bool isNarrow =
-        MediaQuery.sizeOf(context).width <
-        MediaQuery.textScalerOf(context).scale(320);
-    final Widget title = Text(
-      '${programWeekday(context, day.date)} ${day.date.day} – '
-      '${day.isCompetition ? l10n.programCompetitionDay : programDayTitle(l10n, _partsOf(day))}',
-      style: dot == null && !day.isCompetition
-          ? text.bodyMedium?.copyWith(color: palette.onSurfaceVariant)
-          : text.bodyMedium,
-    );
-    final Widget mark = status == null
-        ? Icon(
-            day.isCompetition
-                ? Icons.emoji_events_outlined
-                : Icons.self_improvement,
-            size: 18,
-            color: day.isCompetition ? palette.gold : palette.onSurfaceVariant,
-          )
-        : Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: 8,
-            children: <Widget>[
-              if (day.status == ProgramDayStatus.done)
-                Icon(Icons.check_circle_outline, size: 16, color: palette.live),
-              Text(
-                status.toUpperCase(),
-                style: text.labelSmall?.copyWith(
-                  color: day.status == ProgramDayStatus.done
-                      ? palette.live
-                      : null,
-                ),
-              ),
-            ],
-          );
-    return Material(
-      color: palette.surfaceLow,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(
-          color: isToday ? palette.gold : palette.outlineVariant,
-        ),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            child: Row(
-              spacing: 8,
-              children: <Widget>[
-                if (dot != null) Icon(Icons.circle, size: 9, color: dot),
-                Expanded(
-                  child: isNarrow
-                      ? Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          spacing: 2,
-                          children: <Widget>[title, mark],
-                        )
-                      : title,
-                ),
-                if (!isNarrow) mark,
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _TodayCard extends StatelessWidget {
   const _TodayCard({
     required this.day,
@@ -299,114 +192,34 @@ class _TodayCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
-    final AppPalette palette = AppPalette.of(context);
-    final TextTheme text = Theme.of(context).textTheme;
-    final List<ProgramPart> parts = _partsOf(day);
-    final List<ProgramPartDetail> details = <ProgramPartDetail>[
-      for (final ProgramPart part in parts)
-        ProgramPartDetail.of(
-          l10n,
-          part: part,
-          week: day.week,
-          schedule: schedule,
-          level: level,
-        ),
-    ];
-    final int exercises = details.first.exercises.length;
-    final String size = parts.length > 1
-        ? l10n.homePlanParts(parts.length)
-        : exercises > 0
-        ? l10n.homePlanExercises(exercises)
-        : '';
-    final String length = l10n.cardioMinutes(programDayMinutes(details));
     final ProgramPart? next = day.nextPart;
     final VoidCallback? onMove = this.onMove;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: palette.surfaceHigh,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: palette.gold),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              spacing: 12,
-              children: <Widget>[
-                Text(
-                  l10n
-                      .homePlanToday(programLongDate(context, day.date))
-                      .toUpperCase(),
-                  style: text.labelMedium?.copyWith(color: palette.gold),
-                ),
-                Text(
-                  size.isEmpty ? length : '$size · $length',
-                  style: text.labelMedium?.copyWith(
-                    color: palette.onSurfaceVariant,
-                  ),
-                ),
-              ],
+    return ProgramDayCard(
+      day: day,
+      isToday: true,
+      schedule: schedule,
+      level: level,
+      actions: <Widget>[
+        if (next != null)
+          PrimaryCtaButton.icon(
+            icon: Icons.play_arrow_outlined,
+            label: day.parts.length > 1
+                ? '${l10n.start}: ${programPartTitle(l10n, next)}'
+                : l10n.homePlanStartTraining,
+            onPressed: () => onStart(next),
+          ),
+        if (onMove != null) ...<Widget>[
+          const SizedBox(height: 4),
+          TextButton.icon(
+            onPressed: onMove,
+            style: TextButton.styleFrom(
+              foregroundColor: AppPalette.of(context).onSurfaceVariant,
             ),
-            const SizedBox(height: 6),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(top: 9, end: 8),
-                  child: Icon(
-                    Icons.circle,
-                    size: 11,
-                    color: programDayColor(parts, level, palette),
-                  ),
-                ),
-                Expanded(
-                  child: Text(
-                    programDayTitle(l10n, parts).toUpperCase(),
-                    style: text.headlineMedium,
-                  ),
-                ),
-              ],
-            ),
-            const Divider(height: 20),
-            ProgramDayParts(day: day, schedule: schedule, level: level),
-            const SizedBox(height: 14),
-            if (next == null)
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                spacing: 6,
-                children: <Widget>[
-                  Icon(Icons.check_circle_outline, color: palette.live),
-                  Text(
-                    l10n.homePlanDone.toUpperCase(),
-                    style: text.labelLarge?.copyWith(color: palette.live),
-                  ),
-                ],
-              )
-            else
-              PrimaryCtaButton.icon(
-                icon: Icons.play_arrow_outlined,
-                label: parts.length > 1
-                    ? '${l10n.start}: ${programPartTitle(l10n, next)}'
-                    : l10n.homePlanStartTraining,
-                onPressed: () => onStart(next),
-              ),
-            if (onMove != null) ...<Widget>[
-              const SizedBox(height: 4),
-              TextButton.icon(
-                onPressed: onMove,
-                style: TextButton.styleFrom(
-                  foregroundColor: palette.onSurfaceVariant,
-                ),
-                icon: const Icon(Icons.event_outlined),
-                label: Text(l10n.homePlanMove),
-              ),
-            ],
-          ],
-        ),
-      ),
+            icon: const Icon(Icons.event_outlined),
+            label: Text(l10n.homePlanMove),
+          ),
+        ],
+      ],
     );
   }
 }

@@ -12,11 +12,37 @@ import 'package:fitness_challenge/features/training_program/presentation/pages/p
 import 'package:fitness_challenge/features/training_program/presentation/program_day_text.dart';
 import 'package:fitness_challenge/features/training_program/presentation/state/program_calendar_actions.dart';
 import 'package:fitness_challenge/features/training_program/presentation/widgets/program_day_sheet.dart';
+import 'package:fitness_challenge/features/training_program/presentation/widgets/program_plan_sheet.dart';
 import 'package:fitness_challenge/features/training_program/presentation/widgets/program_week_timeline.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
+/// Opens the calendar of the whole plan from the app bar. Empty without a
+/// plan.
+class HomeProgramCalendarButton extends ConsumerWidget {
+  const HomeProgramCalendarButton({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ProgramCalendar? calendar = ref.watch(programCalendarProvider).value;
+    if (calendar == null) {
+      return const SizedBox.shrink();
+    }
+    return IconButton(
+      tooltip: context.l10n.homePlanCalendar,
+      onPressed: () => unawaited(
+        showProgramPlanSheet(
+          context,
+          calendar: calendar,
+          now: ref.read(programClockProvider)(),
+        ),
+      ),
+      icon: const Icon(Icons.calendar_month_outlined),
+    );
+  }
+}
 
 /// Current week of the training plan at the top of Home. Empty without a plan.
 class HomeProgramSection extends ConsumerStatefulWidget {
@@ -201,6 +227,13 @@ class _HomeProgramSectionState extends ConsumerState<HomeProgramSection> {
                           : ProgramDaysReason.newPhase,
                     ),
                   ),
+            onCalendar: () => unawaited(
+              showProgramPlanSheet(
+                context,
+                calendar: progress.calendar,
+                now: ref.read(programClockProvider)(),
+              ),
+            ),
             onEnd: () => unawaited(_end()),
           ),
           const Divider(height: 24),
@@ -250,12 +283,15 @@ class _Header extends StatelessWidget {
   const _Header({
     required this.progress,
     required this.week,
+    required this.onCalendar,
     required this.onEdit,
     required this.onEnd,
   });
 
   final ProgramProgress progress;
   final List<ProgramDayProgress> week;
+
+  final VoidCallback onCalendar;
 
   /// Null when the days of the phase cannot change any more.
   final VoidCallback? onEdit;
@@ -318,6 +354,10 @@ class _Header extends StatelessWidget {
           tooltip: l10n.homePlanMenu,
           onSelected: (VoidCallback action) => action(),
           itemBuilder: (BuildContext context) => <PopupMenuEntry<VoidCallback>>[
+            PopupMenuItem<VoidCallback>(
+              value: onCalendar,
+              child: Text(l10n.homePlanCalendar),
+            ),
             if (onEdit case final VoidCallback edit)
               PopupMenuItem<VoidCallback>(
                 value: edit,

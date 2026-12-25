@@ -1273,7 +1273,6 @@
     }
   },
   "homePlanDone": "Done",
-  "homePlanPlanned": "Planned",
   "homePlanMissed": "Missed",
   "homePlanPartsDone": "{done} of {total}",
   "@homePlanPartsDone": {
@@ -1307,6 +1306,7 @@
   "homePlanMoveHint": "The two days change places, in this week only.",
   "homePlanMoveNone": "There is no free day left in this week.",
   "homePlanMenu": "Plan options",
+  "homePlanCalendar": "Show training calendar",
   "homePlanEditDays": "Change training days",
   "homePlanEnd": "End the plan",
   "homePlanEndBody": "The plan disappears from Home. The trainings you have done stay in your history.",

@@ -2280,9 +2280,6 @@ class AppLocalizationsSk extends AppLocalizations {
   String get homePlanDone => 'Hotové';
 
   @override
-  String get homePlanPlanned => 'Naplánované';
-
-  @override
   String get homePlanMissed => 'Vynechané';
 
   @override
@@ -2330,6 +2327,9 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get homePlanMenu => 'Možnosti plánu';
+
+  @override
+  String get homePlanCalendar => 'Zobraziť tréningový kalendár';
 
   @override
   String get homePlanEditDays => 'Upraviť tréningové dni';

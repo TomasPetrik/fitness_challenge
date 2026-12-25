@@ -17,11 +17,13 @@ void main() {
     await tester.pumpWidget(_host(const <SavedTraining>[]));
     await tester.pumpAndSettle();
 
+    final Finder message = find.text(
+      'Start a training. Progress data starts to show after you finish at least two trainings.',
+    );
+    expect(message, findsOneWidget);
     expect(
-      find.text(
-        'Start a training. Progress data starts to show after you finish at least two trainings.',
-      ),
-      findsOneWidget,
+      tester.getCenter(message),
+      tester.getCenter(find.byType(ProgressionBody)),
     );
   });
 

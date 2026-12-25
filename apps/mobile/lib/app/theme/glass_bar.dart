@@ -175,7 +175,6 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
       titleSpacing: 12,
       title: title,
       actions: <Widget>[
-        ...?actions,
         if (AppConfig.current.environment != AppEnvironment.prod)
           _DevApiLogBarButton(),
         if (paywallCrown)
@@ -183,6 +182,7 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
             padding: const EdgeInsets.only(right: 4),
             child: Center(child: paywallCrownHeaderButton(context, ref)),
           ),
+        ...?actions,
         if (showProfile)
           Padding(
             padding: const EdgeInsets.only(right: 12),

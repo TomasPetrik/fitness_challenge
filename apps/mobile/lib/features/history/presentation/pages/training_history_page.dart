@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fitness_challenge/app/theme/glass_bar.dart';
+import 'package:fitness_challenge/app/widgets/refreshable_message.dart';
 import 'package:fitness_challenge/features/account/account_providers.dart';
 import 'package:fitness_challenge/features/backend/backend_providers.dart';
 import 'package:fitness_challenge/features/entry/data/entry_store.dart';
@@ -99,7 +100,7 @@ class _TrainingHistoryPageState extends ConsumerState<TrainingHistoryPage> {
       return _historyList(context, l10n, cached, cardExtras);
     }
     if (summaries.hasError || extras.hasError) {
-      return _RefreshableMessage(
+      return RefreshableMessage(
         onRefresh: _sync,
         message: l10n.historyLoadFailed,
       );
@@ -114,7 +115,7 @@ class _TrainingHistoryPageState extends ConsumerState<TrainingHistoryPage> {
     Map<String, TrainingCardExtras> extras,
   ) {
     if (summaries.isEmpty) {
-      return _RefreshableMessage(onRefresh: _sync, message: l10n.historyEmpty);
+      return RefreshableMessage(onRefresh: _sync, message: l10n.historyEmpty);
     }
     return RefreshIndicator(
       onRefresh: _sync,
@@ -141,29 +142,6 @@ class _TrainingHistoryPageState extends ConsumerState<TrainingHistoryPage> {
             onTap: () => context.push('/history/${summary.id}'),
           );
         },
-      ),
-    );
-  }
-}
-
-class _RefreshableMessage extends StatelessWidget {
-  const _RefreshableMessage({required this.onRefresh, required this.message});
-
-  final Future<void> Function() onRefresh;
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    return RefreshIndicator(
-      onRefresh: onRefresh,
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        children: <Widget>[
-          SizedBox(
-            height: MediaQuery.sizeOf(context).height * 0.6,
-            child: Center(child: Text(message)),
-          ),
-        ],
       ),
     );
   }

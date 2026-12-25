@@ -12,6 +12,7 @@ import 'package:fitness_challenge/features/training_program/domain/program_input
 import 'package:fitness_challenge/features/training_program/presentation/pages/program_days_page.dart';
 import 'package:fitness_challenge/features/training_program/presentation/state/program_calendar_actions.dart';
 import 'package:fitness_challenge/features/training_program/presentation/widgets/home_program_section.dart';
+import 'package:fitness_challenge/features/training_program/presentation/widgets/program_day_card.dart';
 import 'package:fitness_challenge/features/training_program/presentation/widgets/program_days_wheel.dart';
 import 'package:fitness_challenge/features/training_session/data/cardio_plan_store.dart';
 import 'package:fitness_challenge/features/training_session/data/emom_plan_store.dart';
@@ -67,6 +68,7 @@ Future<ProviderContainer> _open(
       GoRoute(
         path: '/',
         builder: (_, _) => Scaffold(
+          appBar: AppBar(actions: const <Widget>[HomeProgramCalendarButton()]),
           body: ListView(
             padding: const EdgeInsets.all(16),
             children: const <Widget>[HomeProgramSection(), Text('LIST')],
@@ -140,6 +142,15 @@ Future<ProgramCalendar?> _saved(ProviderContainer container) {
   return container.read(programCalendarStoreProvider).load();
 }
 
+/// A day of the week in one row with [text] in it.
+Finder _row(int dayOfMonth, String text) => find.descendant(
+  of: find.ancestor(
+    of: find.text('$dayOfMonth'),
+    matching: find.byType(ProgramDayRow),
+  ),
+  matching: find.text(text),
+);
+
 void main() {
   testWidgets('without a plan only the trainings are shown', (
     WidgetTester tester,
@@ -147,6 +158,7 @@ void main() {
     await _open(tester, now: DateTime(2027, 1, 7));
     expect(find.text('LIST'), findsOneWidget);
     expect(find.text('Všetky tréningy'), findsNothing);
+    expect(find.byTooltip('Zobraziť tréningový kalendár'), findsNothing);
   });
 
   testWidgets('the week shows done, missed, today, and planned days', (
@@ -166,11 +178,11 @@ void main() {
     );
     expect(find.text('TÝŽDEŇ 1 Z 12'), findsOneWidget);
     expect(find.text('1/6 hotových'), findsOneWidget);
-    expect(find.text('Po 4 – Sila + SpeedFIT + Šprinty'), findsOneWidget);
-    expect(find.text('VYNECHANÉ'), findsOneWidget);
-    expect(find.text('HOTOVÉ'), findsOneWidget);
+    expect(_row(4, 'Sila + SpeedFIT + Šprinty'), findsOneWidget);
+    expect(_row(4, 'Vynechané'), findsOneWidget);
+    expect(_row(5, 'Hotové'), findsOneWidget);
     expect(find.text('DNES, STREDA 6. JANUÁRA'), findsOneWidget);
-    expect(find.text('Ne 10 – Voľno'), findsOneWidget);
+    expect(_row(10, 'Voľno'), findsOneWidget);
 
     // The setups of Wednesday are already in the trainings.
     expect((await _saved(container))?.applied, (week: 1, day: 2));
@@ -201,6 +213,101 @@ void main() {
     expect(find.text('SESSION cardio'), findsOneWidget);
   });
 
+  testWidgets('strength shows the planned weights, today and in the detail', (
+    WidgetTester tester,
+  ) async {
+    await _open(
+      tester,
+      calendar: _calendar(),
+      now: DateTime(2027, 1, 5, 9),
+      history: <SavedTraining>[
+        _training(TrainingKind.strength, DateTime(2027, 1, 4, 9)),
+      ],
+    );
+    expect(find.text('16,25 kg'), findsNothing);
+
+    // A past day opens in the card of today, without the move when trained.
+    await tester.tap(_row(4, 'Vynechané · 1 z 3'));
+    await tester.pumpAndSettle();
+    final Finder card = find.byType(ProgramDayCard).last;
+    Finder shown(String text) =>
+        find.descendant(of: card, matching: find.text(text));
+    expect(shown('PONDELOK 4. JANUÁRA'), findsOneWidget);
+    expect(shown('16,25 kg'), findsOneWidget);
+    expect(shown('145 kg'), findsOneWidget);
+    expect(shown('VYNECHANÉ'), findsOneWidget);
+    expect(
+      find.text('Dva dni si vymenia miesto, len v tomto týždni.'),
+      findsNothing,
+    );
+    await tester.tapAt(const Offset(200, 20));
+    await tester.pumpAndSettle();
+
+    // A coming one can be moved.
+    await tester.tap(_row(9, 'Kratšia sila + Kratší EMOM'));
+    await tester.pumpAndSettle();
+    expect(shown('SOBOTA 9. JANUÁRA'), findsOneWidget);
+    expect(shown('16,25 kg'), findsOneWidget);
+    expect(
+      find.text('Dva dni si vymenia miesto, len v tomto týždni.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('today with strength has the weights on Home', (
+    WidgetTester tester,
+  ) async {
+    await _open(tester, calendar: _calendar(), now: DateTime(2027, 1, 4, 9));
+    expect(find.text('DNES, PONDELOK 4. JANUÁRA'), findsOneWidget);
+    expect(find.text('16,25 kg'), findsOneWidget);
+    expect(find.text('145 kg'), findsOneWidget);
+  });
+
+  testWidgets('the calendar opens from the app bar and from the menu', (
+    WidgetTester tester,
+  ) async {
+    await _open(tester, calendar: _calendar(), now: DateTime(2027, 1, 6, 9));
+    final Finder today = find.byKey(
+      const ValueKey<String>('plan-day-2027-01-06'),
+    );
+    expect(today, findsNothing);
+    await tester.tap(find.byTooltip('Zobraziť tréningový kalendár'));
+    await tester.pumpAndSettle();
+    expect(today, findsOneWidget);
+    await tester.tapAt(const Offset(200, 20));
+    await tester.pumpAndSettle();
+    expect(today, findsNothing);
+
+    await tester.tap(find.byTooltip('Možnosti plánu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Zobraziť tréningový kalendár'));
+    await tester.pumpAndSettle();
+    expect(today, findsOneWidget);
+  });
+
+  testWidgets('the calendar ends above the home indicator of an iPhone', (
+    WidgetTester tester,
+  ) async {
+    await _open(tester, calendar: _calendar(), now: DateTime(2027, 1, 4, 9));
+    tester.view.physicalSize = const Size(393, 852);
+    tester.view.padding = const FakeViewPadding(top: 59, bottom: 34);
+    tester.view.viewPadding = const FakeViewPadding(top: 59, bottom: 34);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Zobraziť tréningový kalendár'));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .getBottomLeft(
+            find.descendant(
+              of: find.byType(BottomSheet),
+              matching: find.byType(SingleChildScrollView),
+            ),
+          )
+          .dy,
+      852 - 34,
+    );
+  });
+
   testWidgets('today changes places with another day of the week', (
     WidgetTester tester,
   ) async {
@@ -211,13 +318,13 @@ void main() {
     );
     await tester.tap(find.text('Presunúť na iný deň'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Št 7 – Ľahké kardio').last);
+    await tester.tap(_row(7, 'Ľahké kardio').last);
     await tester.pumpAndSettle();
 
     expect((await _saved(container))?.moves, <int, List<int>>{
       1: <int>[0, 1, 3, 2, 4, 5, 6],
     });
-    expect(find.text('Št 7 – EMOM + Tempo 70–80 %'), findsOneWidget);
+    expect(_row(7, 'EMOM + Tempo 70–80 %'), findsOneWidget);
     expect(find.text('ĽAHKÉ KARDIO'), findsOneWidget);
     // The cardio screen follows the new content of the day.
     expect(
@@ -280,6 +387,7 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Ukončiť plán'));
     await tester.pumpAndSettle();
     expect(find.text('Všetky tréningy'), findsNothing);
+    expect(find.byTooltip('Zobraziť tréningový kalendár'), findsNothing);
     expect((await _saved(container))?.isEnded, isTrue);
     expect(
       (await container.read(strengthPlanStoreProvider).load())?.program,
@@ -553,15 +661,15 @@ void main() {
       now: DateTime(2027, 3, 18, 9),
     );
     expect(find.text('TÝŽDEŇ 11 Z 11'), findsOneWidget);
-    expect(find.text('St 17 – Kratšia sila + Šprinty'), findsOneWidget);
+    expect(_row(17, 'Kratšia sila + Šprinty'), findsOneWidget);
     // The test is today. Its day is fixed.
     expect(find.text('TEST FITNESS CHALLENGE'), findsOneWidget);
     expect(find.textContaining('22 min'), findsOneWidget);
     expect(find.text('Choď na 90 %, nie na maximum.'), findsOneWidget);
     expect(find.text('Presunúť na iný deň'), findsNothing);
-    expect(find.text('Pi 19 – Mobilita + Ľahké kardio'), findsOneWidget);
-    expect(find.text('So 20 – Deň súťaže'), findsOneWidget);
-    expect(find.textContaining('Ne 21'), findsNothing);
+    expect(_row(19, 'Mobilita + Ľahké kardio'), findsOneWidget);
+    expect(_row(20, 'Deň súťaže'), findsOneWidget);
+    expect(find.text('21'), findsNothing);
   });
 
   testWidgets('the tutorial plays once and again from the info icon', (

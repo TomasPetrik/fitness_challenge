@@ -4128,12 +4128,6 @@ abstract class AppLocalizations {
   /// **'Done'**
   String get homePlanDone;
 
-  /// No description provided for @homePlanPlanned.
-  ///
-  /// In en, this message translates to:
-  /// **'Planned'**
-  String get homePlanPlanned;
-
   /// No description provided for @homePlanMissed.
   ///
   /// In en, this message translates to:
@@ -4187,6 +4181,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Plan options'**
   String get homePlanMenu;
+
+  /// No description provided for @homePlanCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Show training calendar'**
+  String get homePlanCalendar;
 
   /// No description provided for @homePlanEditDays.
   ///
