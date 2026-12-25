@@ -93,6 +93,8 @@ class _TrainingWorkEditorState extends ConsumerState<TrainingWorkEditor> {
     return Align(
       alignment: AlignmentDirectional.centerStart,
       child: TextButton(
+        // The label starts where the exercise names above it do.
+        style: TextButton.styleFrom(padding: EdgeInsets.zero),
         onPressed: () => setState(() => _editing = true),
         child: Text(label),
       ),

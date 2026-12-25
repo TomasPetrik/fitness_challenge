@@ -2388,12 +2388,6 @@ abstract class AppLocalizations {
   /// **'Max HR'**
   String get detailMaxHeart;
 
-  /// No description provided for @detailTotal.
-  ///
-  /// In en, this message translates to:
-  /// **'Total'**
-  String get detailTotal;
-
   /// No description provided for @detailZoneRange.
   ///
   /// In en, this message translates to:

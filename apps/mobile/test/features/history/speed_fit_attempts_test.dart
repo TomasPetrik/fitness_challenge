@@ -196,8 +196,8 @@ void main() {
     expect(find.text('ATTEMPT 1/3'), findsOneWidget);
     expect(find.text('00:42.0'), findsOneWidget);
     expect(_value('120'), findsNWidgets(2));
-    expect(find.text('00:00:42'), findsOneWidget);
-    final double zoneOfFirst = tester.getCenter(find.text('00:00:42')).dy;
+    expect(find.text('0:00:42'), findsOneWidget);
+    final double zoneOfFirst = tester.getCenter(find.text('0:00:42')).dy;
 
     await tester.fling(
       find.byType(SpeedFitAttemptPager),
@@ -209,7 +209,7 @@ void main() {
     expect(find.text('00:41.0'), findsOneWidget);
     expect(_value('160'), findsNWidgets(2));
     expect(_value('120'), findsNothing);
-    expect(tester.getCenter(find.text('00:00:41')).dy, lessThan(zoneOfFirst));
+    expect(tester.getCenter(find.text('0:00:41')).dy, lessThan(zoneOfFirst));
 
     // An attempt without a strap still has its page and time.
     await tester.fling(

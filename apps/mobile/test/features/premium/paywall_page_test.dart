@@ -371,7 +371,7 @@ void main() {
     expect(find.text('PREDPLATNÉ'), findsOneWidget);
     expect(find.text('ZAČIATOČNÍK'), findsOneWidget);
     expect(find.text('POKROČILÝ'), findsOneWidget);
-    expect(find.text('PROFÍK'), findsOneWidget);
+    expect(find.text('PRO'), findsOneWidget);
     expect(
       find.textContaining('Ešte bez prvého čistého opakovania'),
       findsOneWidget,

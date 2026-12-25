@@ -23,10 +23,55 @@ Color previousCurveColor(AppPalette palette) {
   return palette.onSurface.withValues(alpha: 0.4);
 }
 
-/// A chart with its title, full-screen button, and legend.
+/// A block of a page under a line and a large title, without a card.
 ///
-/// The line above the title reaches both edges of the screen, so the parent
-/// gives no side padding. The rest keeps the margins of the page.
+/// The line reaches both edges of the screen, so the parent gives no side
+/// padding. The rest keeps the margins of the page.
+class TitledSection extends StatelessWidget {
+  const TitledSection({
+    required this.title,
+    required this.child,
+    this.hint,
+    this.actions = const <Widget>[],
+    this.gap = 12,
+    super.key,
+  });
+
+  final String title;
+  final Widget child;
+
+  /// One line below the title.
+  final String? hint;
+
+  /// Sit at the end of the title row.
+  final List<Widget> actions;
+
+  /// Space between the title and [child].
+  final double gap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        border: Border(
+          top: BorderSide(color: AppPalette.of(context).outlineVariant),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          _SectionHeader(title: title, hint: hint, actions: actions),
+          SizedBox(height: gap),
+          child,
+        ],
+      ),
+    );
+  }
+}
+
+/// A chart with its title, full-screen button, and legend.
 class ChartSection extends StatelessWidget {
   const ChartSection({
     required this.title,
@@ -73,37 +118,26 @@ class ChartSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
-    return Container(
-      margin: const EdgeInsets.only(top: 12),
-      padding: const EdgeInsets.symmetric(vertical: 16),
-      decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: palette.outlineVariant)),
-      ),
+    return TitledSection(
+      title: title,
+      hint: hint,
+      gap: plotGap,
+      actions: <Widget>[
+        ?trailing,
+        if (opensFullScreen)
+          IconButton(
+            tooltip: context.l10n.chartFullScreen,
+            onPressed: () => _openFullScreen(context),
+            padding: EdgeInsets.zero,
+            alignment: AlignmentDirectional.centerEnd,
+            constraints: const BoxConstraints.tightFor(width: 40, height: 40),
+            icon: Icon(Icons.fullscreen, color: palette.onSurface),
+          ),
+      ],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          _ChartHeader(
-            chart: this,
-            hint: hint,
-            button: opensFullScreen
-                ? IconButton(
-                    tooltip: context.l10n.chartFullScreen,
-                    onPressed: () => _openFullScreen(context),
-                    padding: EdgeInsets.zero,
-                    alignment: AlignmentDirectional.centerEnd,
-                    constraints: const BoxConstraints.tightFor(
-                      width: 40,
-                      height: 40,
-                    ),
-                    icon: Icon(Icons.fullscreen, color: palette.onSurface),
-                  )
-                : null,
-          ),
-          SizedBox(height: plotGap),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: plot(context, expanded: false),
-          ),
+          plot(context, expanded: false),
           if (legend.isNotEmpty) _ChartLegend(entries: legend),
         ],
       ),
@@ -111,61 +145,57 @@ class ChartSection extends StatelessWidget {
   }
 }
 
-class _ChartHeader extends StatelessWidget {
-  const _ChartHeader({required this.chart, required this.button, this.hint});
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({required this.title, required this.actions, this.hint});
 
-  final ChartSection chart;
+  final String title;
   final String? hint;
-  final Widget? button;
+  final List<Widget> actions;
 
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
     final String? hint = this.hint;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 40),
-            child: Row(
-              children: <Widget>[
-                Expanded(
-                  child: Semantics(
-                    header: true,
-                    child: Text(
-                      chart.title.toUpperCase(),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontFamily: AppFonts.display,
-                        fontSize: 24,
-                        height: 1.2,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 0.3,
-                        color: palette.onSurface,
-                      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 40),
+          child: Row(
+            children: <Widget>[
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    title.toUpperCase(),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: AppFonts.display,
+                      fontSize: 24,
+                      height: 1.2,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0.3,
+                      color: palette.onSurface,
                     ),
                   ),
                 ),
-                ?chart.trailing,
-                ?button,
-              ],
+              ),
+              ...actions,
+            ],
+          ),
+        ),
+        if (hint != null)
+          Text(
+            hint,
+            style: TextStyle(
+              fontFamily: AppFonts.body,
+              fontSize: 13,
+              height: 18 / 13,
+              color: palette.onSurfaceVariant,
             ),
           ),
-          if (hint != null)
-            Text(
-              hint,
-              style: TextStyle(
-                fontFamily: AppFonts.body,
-                fontSize: 13,
-                height: 18 / 13,
-                color: palette.onSurfaceVariant,
-              ),
-            ),
-        ],
-      ),
+      ],
     );
   }
 }
@@ -179,7 +209,7 @@ class _ChartLegend extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      padding: const EdgeInsets.only(top: 8),
       child: Wrap(
         spacing: 14,
         runSpacing: 4,
@@ -252,26 +282,24 @@ class _FullScreenChartState extends State<_FullScreenChart> {
       backgroundColor: palette.canvas,
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.only(top: 4, bottom: 12),
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              _ChartHeader(
-                chart: chart,
-                button: IconButton(
-                  tooltip: context.l10n.chartClose,
-                  onPressed: _leave,
-                  padding: EdgeInsets.zero,
-                  alignment: AlignmentDirectional.centerEnd,
-                  icon: Icon(Icons.close, color: palette.onSurface),
-                ),
+              _SectionHeader(
+                title: chart.title,
+                actions: <Widget>[
+                  ?chart.trailing,
+                  IconButton(
+                    tooltip: context.l10n.chartClose,
+                    onPressed: _leave,
+                    padding: EdgeInsets.zero,
+                    alignment: AlignmentDirectional.centerEnd,
+                    icon: Icon(Icons.close, color: palette.onSurface),
+                  ),
+                ],
               ),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: chart.plot(context, expanded: true),
-                ),
-              ),
+              Expanded(child: chart.plot(context, expanded: true)),
               if (chart.legend.isNotEmpty) _ChartLegend(entries: chart.legend),
             ],
           ),

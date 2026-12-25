@@ -1298,9 +1298,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detailMaxHeart => 'Max HR';
 
   @override
-  String get detailTotal => 'Total';
-
-  @override
   String detailZoneRange(int zone, int low, int high) {
     return 'Z$zone ($low–$high)';
   }

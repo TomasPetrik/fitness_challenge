@@ -65,8 +65,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('CHIN-UPS'), findsOneWidget);
-    expect(find.text('DIPS'), findsOneWidget);
+    expect(find.text('Chin-ups'), findsOneWidget);
+    expect(find.text('Dips'), findsOneWidget);
     expect(find.text('REPETITIONS'), findsOneWidget);
   });
 
@@ -143,7 +143,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('TIME IN ZONES'), findsOneWidget);
-    expect(find.text('00:25:00'), findsNWidgets(2));
+    expect(find.text('0:25:00'), findsNWidgets(2));
     expect(find.byType(TrainingSummaryChart), findsOneWidget);
     expect(find.text('HEART RATE'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -174,8 +174,8 @@ void main() {
     expect(find.text('50'), findsOneWidget);
     expect(find.text('80'), findsOneWidget);
     expect(find.text('50 · Chin-ups'), findsNothing);
-    expect(find.text('CHIN-UPS'), findsOneWidget);
-    expect(find.text('DIPS'), findsOneWidget);
+    expect(find.text('Chin-ups'), findsOneWidget);
+    expect(find.text('Dips'), findsOneWidget);
     expect(find.text('This training'), findsNothing);
     expect(find.text('Previous training'), findsNothing);
     expect(tester.takeException(), isNull);
@@ -206,7 +206,7 @@ void main() {
     expect(find.text('10'), findsNWidgets(2));
     expect(find.text('8'), findsOneWidget);
     expect(find.text('Chin-ups'), findsOneWidget);
-    expect(find.text('CHIN-UPS'), findsOneWidget);
+    expect(find.text('Chin-ups'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

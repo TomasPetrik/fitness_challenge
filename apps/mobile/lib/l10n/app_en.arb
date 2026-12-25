@@ -714,7 +714,6 @@
   "detailStrengthVolumeHint": "Weight × repetitions",
   "detailDuration": "Duration",
   "detailMaxHeart": "Max HR",
-  "detailTotal": "Total",
   "detailZoneRange": "Z{zone} ({low}–{high})",
   "pagesSection": "Pages",
   "paywallPage": "Paywall",

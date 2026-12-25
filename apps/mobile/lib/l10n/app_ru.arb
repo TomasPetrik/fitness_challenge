@@ -381,7 +381,6 @@
   "detailStrengthVolumeHint": "Вес × повторения",
   "detailDuration": "Длительность",
   "detailMaxHeart": "Макс. пульс",
-  "detailTotal": "Всего",
   "detailZoneRange": "З{zone} ({low}–{high})",
   "pagesSection": "Pages",
   "paywallPage": "Paywall",

@@ -97,7 +97,7 @@ void main() {
     expect(find.text('PROGRAM'), findsNothing);
 
     await show('my_plans');
-    expect(find.text('PROFESSIONAL'), findsOneWidget);
+    expect(find.text('PRO'), findsOneWidget);
     expect(find.text('Otvoriť program'), findsOneWidget);
     expect(find.text('Získať program'), findsNWidgets(2));
     expect(find.text('€49.00'), findsNothing);
@@ -105,7 +105,7 @@ void main() {
     expect(find.text('€39.00'), findsOneWidget);
 
     await show('my_plans_free');
-    expect(find.text('PROFESSIONAL'), findsOneWidget);
+    expect(find.text('PRO'), findsOneWidget);
     expect(find.text('Získať program'), findsNWidgets(3));
     expect(find.text('€49.00'), findsOneWidget);
   });

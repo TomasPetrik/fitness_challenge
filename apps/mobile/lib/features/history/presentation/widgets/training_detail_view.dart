@@ -1,6 +1,6 @@
 import 'package:fitness_challenge/app/theme/app_theme.dart';
 import 'package:fitness_challenge/app/theme/glass_bar.dart';
-import 'package:fitness_challenge/app/theme/protocol_mark.dart';
+import 'package:fitness_challenge/app/widgets/chart_section.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_zones.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_profile.dart';
 import 'package:fitness_challenge/features/history/domain/cardio_style.dart';
@@ -97,7 +97,7 @@ class TrainingDetailView extends ConsumerWidget {
         context,
         const EdgeInsets.only(top: 8, bottom: 24),
       ),
-      // The charts bring their own margins, below a line across the screen.
+      // The charts and the sections below them bring their own margins, below a line across the screen.
       children: <Widget>[
         _Margins(
           child: _MetricGrid(training: training, calories: calories),
@@ -132,24 +132,15 @@ class TrainingDetailView extends ConsumerWidget {
             previousStartedAt: previous?.startedAt,
             previousEndedAt: previous?.endedAt,
           ),
-        if (shares != null) ...<Widget>[
-          const SizedBox(height: 12),
-          _Margins(
-            child: _ZoneCard(training: training, shares: shares),
-          ),
-        ],
+        if (shares != null) _ZoneSection(training: training, shares: shares),
         if (_workRows(
               context,
               training,
               emomPlan: plan,
               strengthPlan: strengthPlan,
             )
-            case final List<_WorkRow> rows when rows.isNotEmpty) ...<Widget>[
-          const SizedBox(height: 12),
-          _Margins(
-            child: _WorkCard(kind: training.kind, rows: rows),
-          ),
-        ],
+            case final List<_WorkRow> rows when rows.isNotEmpty)
+          _WorkSection(rows: rows),
         if (footer != null) ...<Widget>[
           const SizedBox(height: 12),
           _Margins(child: footer!),
@@ -277,8 +268,8 @@ class _Tile extends StatelessWidget {
   }
 }
 
-class _ZoneCard extends StatelessWidget {
-  const _ZoneCard({required this.training, required this.shares});
+class _ZoneSection extends StatelessWidget {
+  const _ZoneSection({required this.training, required this.shares});
 
   final SavedTraining training;
   final List<double> shares;
@@ -293,7 +284,7 @@ class _ZoneCard extends StatelessWidget {
         peak = share;
       }
     }
-    return _Section(
+    return TitledSection(
       title: l10n.detailZones,
       child: Column(
         children: <Widget>[
@@ -352,62 +343,37 @@ class _ZoneLine extends StatelessWidget {
           child: SizedBox(
             width: 28,
             height: 28,
-            child: Center(child: Text('$number', style: _headline(ink, 14))),
+            child: Center(child: Text('$number', style: _headline(ink, 15))),
           ),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: 10),
         Expanded(
-          child: LayoutBuilder(
-            builder: (BuildContext context, BoxConstraints constraints) {
-              final width = constraints.maxWidth * fraction;
-              return SizedBox(
-                height: 14,
-                child: Stack(
-                  children: <Widget>[
-                    Positioned.fill(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: palette.surfaceHigh,
-                          borderRadius: const BorderRadius.all(
-                            Radius.circular(4),
-                          ),
-                        ),
-                      ),
-                    ),
-                    if (width > 0)
-                      Positioned(
-                        left: 0,
-                        top: 0,
-                        bottom: 0,
-                        width: width,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: color,
-                            borderRadius: const BorderRadius.all(
-                              Radius.circular(4),
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
+          child: Container(
+            height: 14,
+            alignment: AlignmentDirectional.centerStart,
+            decoration: BoxDecoration(
+              color: palette.surfaceHigh,
+              borderRadius: const BorderRadius.all(Radius.circular(4)),
+            ),
+            child: FractionallySizedBox(
+              widthFactor: fraction,
+              heightFactor: 1,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: color,
+                  borderRadius: const BorderRadius.all(Radius.circular(4)),
                 ),
-              );
-            },
+              ),
+            ),
           ),
         ),
-        const SizedBox(width: 8),
-        SizedBox(
-          width: 72,
+        const SizedBox(width: 10),
+        ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 60),
           child: Text(
             time,
             textAlign: TextAlign.end,
-            style: TextStyle(
-              fontFamily: AppFonts.body,
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
-              color: palette.onSurface,
-            ),
+            style: _figure(palette.onSurface),
           ),
         ),
       ],
@@ -415,95 +381,26 @@ class _ZoneLine extends StatelessWidget {
   }
 }
 
-class _WorkCard extends StatelessWidget {
-  const _WorkCard({required this.kind, required this.rows});
+class _WorkSection extends StatelessWidget {
+  const _WorkSection({required this.rows});
 
-  final TrainingKind kind;
   final List<_WorkRow> rows;
 
   @override
   Widget build(BuildContext context) {
-    final mark = protocolMarkColor(kind, AppPalette.of(context));
-    return _Section(
-      title: context.l10n.detailReps,
-      child: kind == TrainingKind.emom
-          ? Column(
-              children: <Widget>[
-                for (var index = 0; index < rows.length; index++) ...<Widget>[
-                  if (index > 0)
-                    Divider(
-                      height: 1,
-                      color: AppPalette.of(
-                        context,
-                      ).outline.withValues(alpha: 0.35),
-                    ),
-                  _EmomRepRow(mark: mark, row: rows[index]),
-                ],
-              ],
-            )
-          : Column(
-              children: <Widget>[
-                for (var index = 0; index < rows.length; index++) ...<Widget>[
-                  if (index > 0) const SizedBox(height: 8),
-                  _WorkTile(mark: mark, index: index + 1, row: rows[index]),
-                ],
-              ],
-            ),
-    );
-  }
-}
-
-class _EmomRepRow extends StatelessWidget {
-  const _EmomRepRow({required this.mark, required this.row});
-
-  final Color mark;
-  final _WorkRow row;
-
-  @override
-  Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
-    final bool night = palette.brightness == Brightness.dark;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+    return TitledSection(
+      title: context.l10n.detailReps,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: Text(
-                  row.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: _headline(palette.onSurface, 14),
-                ),
+          for (var index = 0; index < rows.length; index++) ...<Widget>[
+            if (index > 0)
+              Divider(
+                height: 29,
+                thickness: 1,
+                color: palette.onSurface.withValues(alpha: 0.12),
               ),
-              const SizedBox(width: 12),
-              Text(row.total, style: _headline(mark, 16)),
-            ],
-          ),
-          if (row.marks.isNotEmpty) ...<Widget>[
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: <Widget>[
-                for (final String markValue in row.marks)
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: night ? palette.surfaceHigh : palette.canvas,
-                      borderRadius: const BorderRadius.all(Radius.circular(4)),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      child: Text(markValue, style: _label(palette.onSurface)),
-                    ),
-                  ),
-              ],
-            ),
+            _WorkLine(row: rows[index]),
           ],
         ],
       ),
@@ -511,92 +408,54 @@ class _EmomRepRow extends StatelessWidget {
   }
 }
 
-class _WorkTile extends StatelessWidget {
-  const _WorkTile({required this.mark, required this.index, required this.row});
+/// One exercise: its name, the result, and the repetitions of every set.
+class _WorkLine extends StatelessWidget {
+  const _WorkLine({required this.row});
 
-  final Color mark;
-  final int index;
   final _WorkRow row;
 
   @override
   Widget build(BuildContext context) {
-    final palette = AppPalette.of(context);
-    final night = palette.brightness == Brightness.dark;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: night ? palette.surfaceLow : palette.surface,
-        borderRadius: const BorderRadius.all(Radius.circular(8)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    final AppPalette palette = AppPalette.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Row(
           children: <Widget>[
-            Row(
-              children: <Widget>[
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: mark.withValues(alpha: 0.18),
-                    borderRadius: const BorderRadius.all(Radius.circular(4)),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 2,
-                    ),
-                    child: Text('$index', style: _headline(mark, 16)),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    row.title.toUpperCase(),
-                    style: _headline(palette.onSurface, 16),
-                  ),
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: <Widget>[
-                    Text(row.total, style: _headline(mark, 18)),
-                    Text(
-                      context.l10n.detailTotal.toUpperCase(),
-                      style: _label(palette.outline),
-                    ),
-                  ],
-                ),
-              ],
+            Expanded(
+              child: Text(row.title, style: _headline(palette.onSurface, 18)),
             ),
-            if (row.marks.isNotEmpty) ...<Widget>[
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: <Widget>[
-                  for (final markValue in row.marks)
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: night ? palette.surfaceHigh : palette.canvas,
-                        borderRadius: const BorderRadius.all(
-                          Radius.circular(4),
-                        ),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        child: Text(
-                          markValue,
-                          style: _label(palette.onSurface),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ],
+            const SizedBox(width: 12),
+            Text(row.total, style: _headline(palette.onSurface, 20)),
           ],
         ),
-      ),
+        if (row.marks.isNotEmpty) ...<Widget>[
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: <Widget>[
+              for (final String reps in row.marks)
+                Container(
+                  constraints: const BoxConstraints(minWidth: 36),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: palette.surfaceHigh,
+                    borderRadius: const BorderRadius.all(Radius.circular(6)),
+                  ),
+                  child: Text(
+                    reps,
+                    textAlign: TextAlign.center,
+                    style: _figure(palette.onSurface),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ],
     );
   }
 }
@@ -609,50 +468,12 @@ class _WorkRow {
   });
 
   final String title;
+
+  /// All repetitions, or the weight of a strength lift.
   final String total;
+
+  /// Repetitions of every set or minute.
   final List<String> marks;
-}
-
-class _Section extends StatelessWidget {
-  const _Section({required this.title, required this.child});
-
-  final String title;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = AppPalette.of(context);
-    return _Card(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(title.toUpperCase(), style: _headline(palette.onSurface, 16)),
-          const SizedBox(height: 12),
-          child,
-        ],
-      ),
-    );
-  }
-}
-
-class _Card extends StatelessWidget {
-  const _Card({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette palette = AppPalette.of(context);
-    final bool night = palette.brightness == Brightness.dark;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: night ? palette.surface : palette.surfaceLow,
-        borderRadius: const BorderRadius.all(Radius.circular(12)),
-        border: night ? null : Border.all(color: palette.outlineVariant),
-      ),
-      child: Padding(padding: const EdgeInsets.all(16), child: child),
-    );
-  }
 }
 
 List<_WorkRow> _workRows(
@@ -760,10 +581,20 @@ List<double>? _zoneShares(SavedTraining training, HeartRateZoneScale zones) {
 }
 
 String _clock(Duration duration) {
-  final hours = duration.inHours.toString().padLeft(2, '0');
   final minutes = duration.inMinutes.remainder(60).toString().padLeft(2, '0');
   final seconds = duration.inSeconds.remainder(60).toString().padLeft(2, '0');
-  return '$hours:$minutes:$seconds';
+  return '${duration.inHours}:$minutes:$seconds';
+}
+
+TextStyle _figure(Color color) {
+  return TextStyle(
+    fontFamily: AppFonts.body,
+    fontSize: 15,
+    height: 20 / 15,
+    fontWeight: FontWeight.w600,
+    fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+    color: color,
+  );
 }
 
 TextStyle _headline(Color color, double size) {
@@ -777,7 +608,7 @@ TextStyle _headline(Color color, double size) {
   );
 }
 
-TextStyle _label(Color color, [double size = 10]) {
+TextStyle _label(Color color, double size) {
   return TextStyle(
     fontFamily: AppFonts.body,
     fontSize: size,

@@ -261,77 +261,81 @@ void _stripes(Canvas canvas, Size size, List<Color> colors) {
 }
 
 void _slovakia(Canvas canvas, Size size) {
+  const Color white = Color(0xFFFFFFFF);
   const Color blue = Color(0xFF0B4EA2);
   const Color red = Color(0xFFEE1C25);
-  _stripes(canvas, size, const <Color>[Color(0xFFFFFFFF), blue, red]);
-  final double left = size.width * 0.08;
-  final double top = size.height * 0.06;
-  final double shieldW = size.width * 0.30;
-  final double shieldH = size.height * 0.86;
-  final Path shield = Path()
-    ..moveTo(left, top)
-    ..lineTo(left + shieldW, top)
-    ..lineTo(left + shieldW, top + shieldH * 0.68)
-    ..lineTo(left + shieldW / 2, top + shieldH)
-    ..lineTo(left, top + shieldH * 0.68)
-    ..close();
-  canvas.save();
-  canvas.clipPath(shield);
-  canvas.drawPath(shield, Paint()..color = red);
-  final Path hills = Path()
-    ..moveTo(left, top + shieldH * 0.78)
-    ..quadraticBezierTo(
-      left + shieldW * 0.18,
-      top + shieldH * 0.52,
-      left + shieldW * 0.34,
-      top + shieldH * 0.72,
-    )
-    ..quadraticBezierTo(
-      left + shieldW * 0.55,
-      top + shieldH * 0.92,
-      left + shieldW * 0.66,
-      top + shieldH * 0.62,
-    )
-    ..quadraticBezierTo(
-      left + shieldW * 0.82,
-      top + shieldH * 0.4,
-      left + shieldW,
-      top + shieldH * 0.7,
-    )
-    ..lineTo(left + shieldW, top + shieldH)
-    ..lineTo(left, top + shieldH)
-    ..close();
-  canvas.drawPath(hills, Paint()..color = blue);
-  final double cx = left + shieldW / 2;
-  final Paint cross = Paint()
-    ..color = const Color(0xFFFFFFFF)
-    ..strokeWidth = shieldW * 0.12
-    ..strokeCap = StrokeCap.square;
-  final double crossTop = top + shieldH * 0.1;
-  canvas.drawLine(
-    Offset(cx, crossTop),
-    Offset(cx, top + shieldH * 0.56),
-    cross,
-  );
-  canvas.drawLine(
-    Offset(cx - shieldW * 0.22, crossTop + shieldH * 0.08),
-    Offset(cx + shieldW * 0.22, crossTop + shieldH * 0.08),
-    cross,
-  );
-  canvas.drawLine(
-    Offset(cx - shieldW * 0.3, crossTop + shieldH * 0.22),
-    Offset(cx + shieldW * 0.3, crossTop + shieldH * 0.22),
-    cross,
-  );
-  canvas.restore();
-  canvas.drawPath(
-    shield,
-    Paint()
-      ..color = const Color(0xFFFFFFFF)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.7,
-  );
+  _stripes(canvas, size, const <Color>[white, blue, red]);
+  canvas
+    ..save()
+    ..scale(size.height / _slovakFlagHeight)
+    ..drawPath(_slovakShieldEdge, Paint()..color = white)
+    ..drawPath(_slovakShield, Paint()..color = red)
+    ..drawPath(_slovakCross, Paint()..color = white)
+    ..drawPath(_slovakHills, Paint()..color = blue)
+    ..restore();
 }
+
+/// The coat of arms in its official shape, for a flag of this height. Without
+/// it the flag would be the Russian one.
+const double _slovakFlagHeight = 480;
+
+final Path _slovakShieldEdge = Path()
+  ..moveTo(233, 370.8)
+  ..cubicTo(190, 350.1, 128.4, 308.9, 128.4, 227.6)
+  ..cubicTo(128.4, 146.2, 132.4, 109.2, 132.4, 109.2)
+  ..lineTo(333.6, 109.2)
+  ..cubicTo(333.6, 109.2, 337.6, 146.2, 337.6, 227.6)
+  ..cubicTo(337.6, 309, 276, 350.1, 233, 370.8)
+  ..close();
+
+final Path _slovakShield = Path()
+  ..moveTo(233, 360)
+  ..cubicTo(193.5, 341, 137, 303.2, 137, 228.6)
+  ..cubicTo(137, 154, 140.6, 120, 140.6, 120)
+  ..lineTo(325.4, 120)
+  ..cubicTo(325.4, 120, 329, 154, 329, 228.6)
+  ..cubicTo(329, 303.2, 272.5, 341, 233, 360)
+  ..close();
+
+final Path _slovakHills = Path()
+  ..moveTo(233, 263.3)
+  ..cubicTo(213.1, 263.3, 202.5, 290.8, 202.5, 290.8)
+  ..cubicTo(202.5, 290.8, 196.5, 277.8, 180.3, 277.8)
+  ..cubicTo(169.3, 277.8, 161.3, 287.5, 156.1, 296.6)
+  ..cubicTo(176.1, 328.3, 208, 347.9, 233, 360)
+  ..cubicTo(258, 347.9, 290, 328.3, 309.9, 296.6)
+  ..cubicTo(304.7, 287.5, 296.7, 277.8, 285.7, 277.8)
+  ..cubicTo(269.5, 277.8, 263.5, 290.8, 263.5, 290.8)
+  ..cubicTo(263.5, 290.8, 252.9, 263.3, 233, 263.3)
+  ..close();
+
+final Path _slovakCross = Path()
+  ..moveTo(241.4, 209)
+  ..cubicTo(252.1, 209.2, 273, 209.6, 291.5, 203.4)
+  ..cubicTo(291.5, 203.4, 291, 210.1, 291, 217.8)
+  ..cubicTo(291, 225.5, 291.5, 232.2, 291.5, 232.2)
+  ..cubicTo(274.5, 226.5, 253.5, 226.4, 241.4, 226.5)
+  ..lineTo(241.4, 267.7)
+  ..lineTo(224.6, 267.7)
+  ..lineTo(224.6, 226.5)
+  ..cubicTo(212.5, 226.4, 191.5, 226.5, 174.5, 232.2)
+  ..cubicTo(174.5, 232.2, 175, 225.5, 175, 217.8)
+  ..cubicTo(175, 210.1, 174.5, 203.4, 174.5, 203.4)
+  ..cubicTo(193, 209.6, 213.9, 209.2, 224.6, 209)
+  ..lineTo(224.6, 183.1)
+  ..cubicTo(214.9, 183, 200.9, 183.5, 185, 188.8)
+  ..cubicTo(185, 188.8, 185.5, 182.2, 185.5, 174.4)
+  ..cubicTo(185.5, 166.7, 185, 160, 185, 160)
+  ..cubicTo(200.9, 165.3, 214.9, 165.8, 224.6, 165.7)
+  ..cubicTo(224.1, 149.3, 219.3, 128.7, 219.3, 128.7)
+  ..cubicTo(219.3, 128.7, 229.2, 129.4, 233, 129.4)
+  ..cubicTo(236.8, 129.4, 246.7, 128.7, 246.7, 128.7)
+  ..cubicTo(246.7, 128.7, 241.9, 149.3, 241.4, 165.7)
+  ..cubicTo(251.1, 165.8, 265.1, 165.3, 281, 160)
+  ..cubicTo(281, 160, 280.5, 166.7, 280.5, 174.4)
+  ..cubicTo(280.5, 182.1, 281, 188.8, 281, 188.8)
+  ..cubicTo(265.1, 183.5, 251.1, 183, 241.4, 183.1)
+  ..close();
 
 void _russia(Canvas canvas, Size size) {
   _stripes(canvas, size, const <Color>[

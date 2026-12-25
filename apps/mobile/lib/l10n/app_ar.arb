@@ -381,7 +381,6 @@
   "detailStrengthVolumeHint": "الوزن × التكرارات",
   "detailDuration": "المدة",
   "detailMaxHeart": "أقصى نبض",
-  "detailTotal": "المجموع",
   "detailZoneRange": "Z{zone} ({low}–{high})",
   "pagesSection": "Pages",
   "paywallPage": "Paywall",

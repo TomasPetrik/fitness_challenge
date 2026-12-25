@@ -1296,9 +1296,6 @@ class AppLocalizationsSk extends AppLocalizations {
   String get detailMaxHeart => 'Max. tep';
 
   @override
-  String get detailTotal => 'Spolu';
-
-  @override
   String detailZoneRange(int zone, int low, int high) {
     return 'Z$zone ($low–$high)';
   }
@@ -1363,7 +1360,7 @@ class AppLocalizationsSk extends AppLocalizations {
       'Už dávaš prvé opakovania. Program ťa posunie k dlhšej sérii.';
 
   @override
-  String get paywallPlanPro => 'Profík';
+  String get paywallPlanPro => 'Pro';
 
   @override
   String get paywallPlanProDescription =>

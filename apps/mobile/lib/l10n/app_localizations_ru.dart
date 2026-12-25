@@ -1295,9 +1295,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get detailMaxHeart => 'Макс. пульс';
 
   @override
-  String get detailTotal => 'Всего';
-
-  @override
   String detailZoneRange(int zone, int low, int high) {
     return 'З$zone ($low–$high)';
   }
