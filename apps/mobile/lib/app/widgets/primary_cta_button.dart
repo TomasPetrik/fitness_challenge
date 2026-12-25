@@ -59,7 +59,7 @@ class PrimaryCtaButton extends StatelessWidget {
                     backgroundColor: progressColor.withValues(alpha: 0.22),
                   ),
                 )
-              : Text(visibleLabel),
+              : Text(visibleLabel, textAlign: TextAlign.center),
         )
       : FilledButton.icon(
           onPressed: effectiveOnPressed,

@@ -11,12 +11,17 @@ import 'package:fitness_challenge/features/history/domain/cardio_style.dart';
 import 'package:fitness_challenge/features/history/domain/effort_span.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
+import 'package:fitness_challenge/features/history/domain/training_summary.dart';
 import 'package:fitness_challenge/features/history/history_providers.dart';
 import 'package:fitness_challenge/features/standards/domain/standard_exercise.dart';
 import 'package:fitness_challenge/features/timer/data/training_runtime.dart';
 import 'package:fitness_challenge/features/timer/domain/advanced_timer.dart';
 import 'package:fitness_challenge/features/timer/presentation/state/advanced_timer_controller.dart';
 import 'package:fitness_challenge/features/timer/presentation/widgets/wall_clock.dart';
+import 'package:fitness_challenge/features/training_program/domain/program_calendar.dart';
+import 'package:fitness_challenge/features/training_program/domain/program_progress.dart';
+import 'package:fitness_challenge/features/training_program/presentation/state/program_calendar_actions.dart';
+import 'package:fitness_challenge/features/training_program/presentation/widgets/program_next_training.dart';
 import 'package:fitness_challenge/features/training_session/data/cardio_plan_store.dart';
 import 'package:fitness_challenge/features/training_session/data/emom_plan_store.dart';
 import 'package:fitness_challenge/features/training_session/data/interval_plan_store.dart';
@@ -68,7 +73,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
   /// Exercises of a standard shortened by the training program.
   List<StandardMove> _intervalMoves = const <StandardMove>[];
 
-  /// Repetitions of a Speed Fit attempt set from the training program.
+  /// Repetitions of each Speed Fit attempt set from the training program.
   List<int> _speedFitRepetitions = const <int>[];
 
   /// Beats recorded before this screen opened belong to the previous session.
@@ -80,6 +85,10 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
   /// This visit moved the session from recording to finished.
   /// A summary left by the previous training must not fill this screen.
   var _ownsFinish = false;
+
+  /// Keeps the summary on screen while the next training of the day opens
+  /// over it and clears the session.
+  TrainingSessionFinished? _continuedFrom;
   var _workLogDone = false;
   var _workLogPrompting = false;
   var _visit = 0;
@@ -180,9 +189,9 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     final timer = ref.watch(advancedTimerProvider);
     final session = ref.watch(trainingSessionProvider);
     final heart = ref.watch(heartRateMonitorProvider);
-    final finished = _ownsFinish && session is TrainingSessionFinished
-        ? session
-        : null;
+    final TrainingSessionFinished? finished =
+        _continuedFrom ??
+        (_ownsFinish && session is TrainingSessionFinished ? session : null);
     ref.listen(advancedTimerProvider, (
       AdvancedTimer? previous,
       AdvancedTimer next,
@@ -286,6 +295,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
         inProgress: inProgress,
         child: TrainingEndScreen(
           training: finished.toSaved(),
+          bottomBar: _nextTraining(finished),
           onBack: () => unawaited(_confirmLeave()),
           onDelete: _deleteFinished,
         ),
@@ -355,6 +365,10 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     }
     final l10n = context.l10n;
     final zones = ref.watch(heartRateZonesProvider);
+    final String? attempt = _speedFitAttempt(
+      l10n,
+      day: ref.watch(programClockProvider)(),
+    );
     return _guardLeave(
       inProgress: inProgress,
       child: Scaffold(
@@ -405,6 +419,10 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
                 );
               },
             ),
+            if (attempt != null) ...<Widget>[
+              const SizedBox(height: 12),
+              _AttemptBanner(attempt: attempt),
+            ],
             const SizedBox(height: 24),
             _SprintStage(
               readout: SessionHeartReadout(
@@ -412,12 +430,6 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
                 zones: zones,
                 chartFrom: _openedAt,
               ),
-              repetitions: _speedFitRepetitions.isEmpty
-                  ? null
-                  : SessionCornerMark(
-                      label: l10n.repetitions,
-                      value: _speedFitRepetitions.join('/'),
-                    ),
               button: _SprintButton(
                 label: timer.running || timer.elapsed > Duration.zero
                     ? l10n.stop
@@ -437,6 +449,118 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
           ],
         ),
       ),
+    );
+  }
+
+  /// Offers the next training when this one belongs to the plan of today. It
+  /// does not matter where it was opened from.
+  Widget? _nextTraining(TrainingSessionFinished finished) {
+    final ProgramProgress? progress = ref.watch(programProgressProvider);
+    final parts = progress?.continuationAfter(
+      kind: finished.kind,
+      cardioMode: finished.cardioMode,
+      startedAt: finished.startedAt,
+    );
+    if (progress == null || parts == null) {
+      return null;
+    }
+    final ProgramPart? next = parts.next;
+    final String? attempt = finished.kind == TrainingKind.speedFit
+        ? _speedFitAttempt(
+            context.l10n,
+            day: finished.startedAt,
+            finishedId: finished.toSaved().id,
+          )
+        : null;
+    if (next == null && attempt == null) {
+      return null;
+    }
+    return ProgramNextTraining(
+      finished: parts.finished,
+      next: next,
+      onContinue: () {
+        if (next != null) {
+          unawaited(_continueWith(next, progress, finished));
+        }
+      },
+      attempt: attempt,
+      onAttempt: () =>
+          unawaited(_continueWith(ProgramPart.speedFit, progress, finished)),
+      onHome: () => unawaited(_confirmLeave()),
+    );
+  }
+
+  /// Name of the Speed Fit attempt that comes next on [day].
+  String? _speedFitAttempt(
+    AppLocalizations l10n, {
+    required DateTime day,
+    String? finishedId,
+  }) {
+    final attempt = _nextSpeedFitAttempt(
+      ref.watch(trainingHistorySummariesProvider).value,
+      day: day,
+      finishedId: finishedId,
+    );
+    return attempt == null
+        ? null
+        : l10n.programSpeedFitAttemptRepetitions(
+            attempt.number,
+            attempt.repetitions,
+          );
+  }
+
+  /// Number and repetitions of the Speed Fit attempt that comes next on [day].
+  /// Null after the last one, or without repetitions from the program.
+  ///
+  /// [finishedId] is an attempt that just ended. The history may not have it
+  /// yet.
+  ({int number, int repetitions})? _nextSpeedFitAttempt(
+    List<TrainingSummary>? trainings, {
+    required DateTime day,
+    String? finishedId,
+  }) {
+    if (trainings == null) {
+      return null;
+    }
+    final Set<String> done = <String>{
+      ?finishedId,
+      for (final TrainingSummary training in trainings)
+        if (training.kind == TrainingKind.speedFit &&
+            DateUtils.isSameDay(training.startedAt.toLocal(), day.toLocal()))
+          training.id,
+    };
+    if (done.length >= _speedFitRepetitions.length) {
+      return null;
+    }
+    return (
+      number: done.length + 1,
+      repetitions: _speedFitRepetitions[done.length],
+    );
+  }
+
+  Future<void> _continueWith(
+    ProgramPart next,
+    ProgramProgress progress,
+    TrainingSessionFinished finished,
+  ) async {
+    if (_continuedFrom != null) {
+      return;
+    }
+    if (!DateUtils.isSameDay(
+      ref.read(programClockProvider)(),
+      progress.today,
+    )) {
+      // Midnight passed with the summary open. Home shows the new day.
+      await _confirmLeave();
+      return;
+    }
+    setState(() => _continuedFrom = finished);
+    await ref.read(programCalendarActionsProvider).prepare(next);
+    if (!mounted) {
+      return;
+    }
+    context.pushReplacement(
+      next.kindFor(progress.calendar.inputs.level).sessionPath,
     );
   }
 
@@ -923,6 +1047,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
 
   void _resetVisitLocalState() {
     _ownsFinish = false;
+    _continuedFrom = null;
     _workLogDone = false;
     _workLogPrompting = false;
     _shortChoice = null;
@@ -1148,9 +1273,17 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     }
     notifier.start(immediate: true, countIn: false);
     if (ref.read(trainingSessionProvider) is! TrainingSessionRecording) {
+      final attempt = _nextSpeedFitAttempt(
+        ref.read(trainingHistorySummariesProvider).value,
+        day: ref.read(programClockProvider)(),
+      );
       ref
           .read(trainingSessionProvider.notifier)
-          .start(kind: _savedKind, cardioMode: _savedCardioMode);
+          .start(
+            kind: _savedKind,
+            cardioMode: _savedCardioMode,
+            minimumLength: minimumSpeedFitAttempt(attempt?.repetitions),
+          );
     }
   }
 
@@ -1169,7 +1302,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     }
   }
 
-  /// Clears the sprint. A result under two minutes is kept only after a choice.
+  /// Clears the sprint. A result under its minimum is kept only after a choice.
   /// Returns false when that question is dismissed.
   Future<bool> _finishSprintForReset() async {
     final session = ref.read(trainingSessionProvider);
@@ -1192,9 +1325,15 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
   }
 
   Future<void> _applyShortChoice() async {
+    final session = ref.read(trainingSessionProvider);
+    final Duration? minimum = session is TrainingSessionFinished
+        ? session.minimumLength
+        : null;
     final decision = _shortChoice ??= showShortTrainingSaveDialog(
       context,
-      speedFit: widget.kind == TrainingKind.speedFit,
+      speedFitMinimum: widget.kind == TrainingKind.speedFit
+          ? minimum ?? minimumSavedSpeedFit
+          : null,
     );
     final save = await decision;
     if (!mounted || _shortChoiceApplied) {
@@ -1496,18 +1635,42 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
   }
 }
 
+/// The attempt that comes next and its repetitions, readable from a distance.
+class _AttemptBanner extends StatelessWidget {
+  const _AttemptBanner({required this.attempt});
+
+  final String attempt;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = AppPalette.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: palette.gold.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: palette.gold, width: 1.5),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            attempt.toUpperCase(),
+            style: Theme.of(
+              context,
+            ).textTheme.displaySmall?.copyWith(color: palette.gold),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Start circle with the heart readout in the same corner as on EMOM.
 class _SprintStage extends StatelessWidget {
-  const _SprintStage({
-    required this.readout,
-    required this.button,
-    this.repetitions,
-  });
+  const _SprintStage({required this.readout, required this.button});
 
   final Widget readout;
-
-  /// One number for each attempt, bottom right of the circle.
-  final Widget? repetitions;
   final Widget button;
 
   @override
@@ -1533,8 +1696,6 @@ class _SprintStage extends StatelessWidget {
                   width: side,
                   child: Align(alignment: Alignment.topRight, child: readout),
                 ),
-              if (repetitions != null)
-                Positioned(right: 0, bottom: 4, child: repetitions!),
             ],
           ),
         );

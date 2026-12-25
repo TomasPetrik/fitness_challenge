@@ -183,8 +183,6 @@ void main() {
           cardioMode: 'sprint',
         ),
         _training(TrainingKind.strength, monday.add(const Duration(hours: 7))),
-        for (final int hour in <int>[8, 9])
-          _training(TrainingKind.speedFit, monday.add(Duration(hours: hour))),
       ];
       ProgramDayProgress day = _progress(calendar, monday, trainings).day(1, 0);
       expect(day.status, ProgramDayStatus.planned);
@@ -200,6 +198,43 @@ void main() {
       expect(day.nextPart, isNull);
       // The last day is the competition.
       expect(progress.total, (done: 1, total: 8 * 6 + 4 * 7 - 1));
+    });
+
+    test('a finished training of today leads to the first one left', () {
+      final List<TrainingSummary> trainings = <TrainingSummary>[];
+      ProgramPart? next(
+        TrainingKind kind, {
+        String? cardioMode,
+        DateTime? startedAt,
+      }) {
+        final DateTime at = startedAt ?? monday.add(const Duration(hours: 9));
+        trainings.add(_training(kind, at, cardioMode: cardioMode));
+        return _progress(calendar, monday, trainings)
+            .continuationAfter(
+              kind: kind,
+              cardioMode: cardioMode,
+              startedAt: at,
+            )
+            ?.next;
+      }
+
+      // Not in the plan of the day.
+      expect(next(TrainingKind.emom), isNull);
+      expect(next(TrainingKind.cardio, cardioMode: 'steady'), isNull);
+      // Done yesterday, saved after midnight.
+      expect(
+        next(
+          TrainingKind.strength,
+          startedAt: monday.subtract(const Duration(hours: 1)),
+        ),
+        isNull,
+      );
+      expect(
+        next(TrainingKind.cardio, cardioMode: 'sprint'),
+        ProgramPart.strength,
+      );
+      expect(next(TrainingKind.strength), ProgramPart.speedFit);
+      expect(next(TrainingKind.speedFit), isNull);
     });
 
     test('another type of cardio or another day does not count', () {

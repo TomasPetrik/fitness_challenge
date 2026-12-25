@@ -40,6 +40,7 @@ class TrainingSessionController extends Notifier<TrainingSessionState> {
     DateTime? startedAt,
     TrainingKind kind = TrainingKind.gold,
     String? cardioMode,
+    Duration? minimumLength,
   }) {
     if (state is! TrainingSessionIdle) {
       discard();
@@ -50,6 +51,7 @@ class TrainingSessionController extends Notifier<TrainingSessionState> {
       samples: const <HeartRateMeasurement>[],
       kind: kind,
       cardioMode: cardioMode,
+      minimumLength: minimumLength,
     );
     _activeReady = false;
     _liveWorkKey = '';
@@ -196,6 +198,7 @@ class TrainingSessionController extends Notifier<TrainingSessionState> {
         trainingNeedsSaveChoice(
           endedAt.difference(current.startedAt),
           kind: savedKind,
+          minimum: current.minimumLength,
         );
     state = TrainingSessionFinished(
       startedAt: current.startedAt,
@@ -211,6 +214,7 @@ class TrainingSessionController extends Notifier<TrainingSessionState> {
       kind: savedKind,
       cardioMode: savedMode,
       awaitingSaveChoice: ask,
+      minimumLength: current.minimumLength,
     );
     if (persist && !ask) {
       await persistFinished();
@@ -219,7 +223,7 @@ class TrainingSessionController extends Notifier<TrainingSessionState> {
 
   /// Writes the finished session.
   ///
-  /// A training shorter than two minutes stays unsaved until the athlete
+  /// A training shorter than its minimum stays unsaved until the athlete
   /// chooses to keep it, and this is called only after that choice.
   Future<void> persistFinished() async {
     final current = state;
@@ -280,6 +284,7 @@ class TrainingSessionController extends Notifier<TrainingSessionState> {
       ]),
       kind: current.kind,
       cardioMode: current.cardioMode,
+      minimumLength: current.minimumLength,
     );
   }
 

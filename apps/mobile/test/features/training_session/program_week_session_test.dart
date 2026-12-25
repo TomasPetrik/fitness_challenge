@@ -189,7 +189,7 @@ void main() {
     await _close(tester, container);
   });
 
-  testWidgets('Speed Fit shows the repetitions of its attempts', (
+  testWidgets('Speed Fit names the attempt with its repetitions', (
     WidgetTester tester,
   ) async {
     final ProviderContainer container = await _open(
@@ -197,7 +197,7 @@ void main() {
       TrainingKind.speedFit,
     );
 
-    expect(find.text('7/5/4'), findsOneWidget);
+    expect(find.text('POKUS 1: 7 OPAKOVANÍ'), findsOneWidget);
     await _close(tester, container);
   });
 

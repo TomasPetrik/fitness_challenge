@@ -65,210 +65,274 @@ class _StrengthSetupDialogState extends State<_StrengthSetupDialog> {
         .work;
   }
 
+  int _changedSets(int direction) {
+    return const AdvancedTimer().changeRounds(_sets + direction).rounds;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final palette = AppPalette.of(context);
-    final plan = _plan();
-    final accent = protocolMarkColor(TrainingKind.strength, palette);
-    final height = MediaQuery.sizeOf(context).height;
+    final AppLocalizations l10n = context.l10n;
+    final AppPalette palette = AppPalette.of(context);
+    final StrengthPlan plan = _plan();
+    final double height = MediaQuery.sizeOf(context).height;
     return Dialog(
       backgroundColor: palette.surfaceLow,
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(12)),
+        borderRadius: BorderRadius.all(Radius.circular(16)),
       ),
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: 420, maxHeight: height * 0.86),
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Expanded(
-                      child: Text(
-                        l10n.strengthSetupTitle.toUpperCase(),
-                        style: _titleStyle(palette.onSurface),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Text(
-                      timerClock(plan.length),
-                      textAlign: TextAlign.end,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 16,
+            children: <Widget>[
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 12,
+                children: <Widget>[
+                  Expanded(
+                    child: Text(
+                      l10n.strengthSetupTitle.toUpperCase(),
                       style: _titleStyle(palette.onSurface),
                     ),
-                  ],
+                  ),
+                  Text(
+                    timerClock(plan.length),
+                    style: _titleStyle(palette.gold),
+                  ),
+                ],
+              ),
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 12,
+                    children: <Widget>[
+                      _Panel(children: _lifts(l10n)),
+                      _Panel(children: _steps(l10n)),
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 16),
-                _LiftLine(
-                  title: standardMoveTitle(l10n, StandardMove.strengthChin),
-                  reps: l10n.strengthReps,
-                ),
-                _LiftLine(
-                  title: standardMoveTitle(l10n, StandardMove.strengthDip),
-                  reps: l10n.strengthReps,
-                ),
-                for (final move in const <StandardMove>[
-                  StandardMove.strengthDeadlift,
-                  StandardMove.strengthSquat,
-                ])
-                  _LiftLine(
-                    title: standardMoveTitle(l10n, move),
-                    reps: l10n.strengthReps,
-                    move: move,
-                    selected: move == _third,
-                    color: accent,
+              ),
+              Row(
+                spacing: 12,
+                children: <Widget>[
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      child: Text(l10n.cancel.toUpperCase()),
+                    ),
+                  ),
+                  Expanded(
+                    child: FilledButton(
+                      onPressed: () => Navigator.of(context).pop(plan),
+                      child: Text(l10n.emomSet.toUpperCase()),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _lifts(AppLocalizations l10n) {
+    final String volume = '$_sets × ${l10n.strengthReps}';
+    return <Widget>[
+      _LiftRow(move: StandardMove.strengthChin, volume: volume),
+      _LiftRow(move: StandardMove.strengthDip, volume: volume),
+      _LiftRow(move: _third, volume: volume),
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 8,
+            children: <Widget>[
+              for (final StandardMove move in const <StandardMove>[
+                StandardMove.strengthDeadlift,
+                StandardMove.strengthSquat,
+              ])
+                Expanded(
+                  child: _LiftChoice(
+                    label: standardMoveTitle(l10n, move),
+                    isSelected: move == _third,
                     onTap: () => setState(() => _third = move),
                   ),
-                _StepRow(
-                  label: '${l10n.strengthSets} $_sets',
-                  onDecrease: _sets > AdvancedTimer.minimumRounds
-                      ? () => setState(
-                          () => _sets = const AdvancedTimer()
-                              .changeRounds(_sets - 1)
-                              .rounds,
-                        )
-                      : null,
-                  onIncrease: _sets < AdvancedTimer.maximumRounds
-                      ? () => setState(
-                          () => _sets = const AdvancedTimer()
-                              .changeRounds(_sets + 1)
-                              .rounds,
-                        )
-                      : null,
                 ),
-                _StepRow(
-                  label: '${l10n.restBetweenSets} ${timerClock(_setRest)}',
-                  onDecrease: _setRest > AdvancedTimer.minimumSpan
-                      ? () => setState(() => _setRest = _step(_setRest, -1))
-                      : null,
-                  onIncrease: _setRest < AdvancedTimer.maximumSpan
-                      ? () => setState(() => _setRest = _step(_setRest, 1))
-                      : null,
-                ),
-                _StepRow(
-                  label:
-                      '${l10n.breakBetweenExercises} ${timerClock(_exerciseRest)}',
-                  onDecrease: _exerciseRest > AdvancedTimer.minimumSpan
-                      ? () => setState(
-                          () => _exerciseRest = _step(_exerciseRest, -1),
-                        )
-                      : null,
-                  onIncrease: _exerciseRest < AdvancedTimer.maximumSpan
-                      ? () => setState(
-                          () => _exerciseRest = _step(_exerciseRest, 1),
-                        )
-                      : null,
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: () => Navigator.of(context).pop(),
-                        child: Text(l10n.cancel.toUpperCase()),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: FilledButton(
-                        onPressed: () => Navigator.of(context).pop(plan),
-                        child: Text(l10n.emomSet.toUpperCase()),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+            ],
           ),
+        ),
+      ),
+    ];
+  }
+
+  List<Widget> _steps(AppLocalizations l10n) {
+    return <Widget>[
+      _StepRow(
+        label: l10n.strengthSets,
+        value: '$_sets',
+        onDecrease: _sets > AdvancedTimer.minimumRounds
+            ? () => setState(() => _sets = _changedSets(-1))
+            : null,
+        onIncrease: _sets < AdvancedTimer.maximumRounds
+            ? () => setState(() => _sets = _changedSets(1))
+            : null,
+      ),
+      _StepRow(
+        label: l10n.restBetweenSets,
+        value: timerClock(_setRest),
+        onDecrease: _setRest > AdvancedTimer.minimumSpan
+            ? () => setState(() => _setRest = _step(_setRest, -1))
+            : null,
+        onIncrease: _setRest < AdvancedTimer.maximumSpan
+            ? () => setState(() => _setRest = _step(_setRest, 1))
+            : null,
+      ),
+      _StepRow(
+        label: l10n.breakBetweenExercises,
+        value: timerClock(_exerciseRest),
+        onDecrease: _exerciseRest > AdvancedTimer.minimumSpan
+            ? () => setState(() => _exerciseRest = _step(_exerciseRest, -1))
+            : null,
+        onIncrease: _exerciseRest < AdvancedTimer.maximumSpan
+            ? () => setState(() => _exerciseRest = _step(_exerciseRest, 1))
+            : null,
+      ),
+    ];
+  }
+}
+
+/// Rows that belong together, with a line between them.
+class _Panel extends StatelessWidget {
+  const _Panel({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = AppPalette.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: palette.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: palette.outlineVariant),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            for (final (int index, Widget child) in children.indexed) ...[
+              if (index > 0) Divider(height: 1, color: palette.outlineVariant),
+              child,
+            ],
+          ],
         ),
       ),
     );
   }
 }
 
-class _LiftLine extends StatelessWidget {
-  const _LiftLine({
-    required this.title,
-    required this.reps,
-    this.move,
-    this.selected = false,
-    this.color,
-    this.onTap,
-  });
+class _LiftRow extends StatelessWidget {
+  const _LiftRow({required this.move, required this.volume});
 
-  final String title;
-  final String reps;
-  final StandardMove? move;
-  final bool selected;
-  final Color? color;
-  final VoidCallback? onTap;
+  final StandardMove move;
+
+  /// Sets and repetitions, the same for every lift.
+  final String volume;
 
   @override
   Widget build(BuildContext context) {
-    final palette = AppPalette.of(context);
-    final choice = onTap != null;
-    final mark = color ?? palette.onSurface;
+    final AppPalette palette = AppPalette.of(context);
+    final TextTheme text = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        spacing: 12,
+        children: <Widget>[
+          ExerciseFigure(
+            // A figure loads its clip once, so another lift needs a new one.
+            key: ValueKey<StandardMove>(move),
+            color: protocolMarkColor(TrainingKind.strength, palette),
+            moves: <StandardMove>[move],
+            width: 56,
+            height: 72,
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 2,
+              children: <Widget>[
+                Text(
+                  standardMoveTitle(context.l10n, move),
+                  style: text.titleMedium,
+                ),
+                Text(
+                  volume,
+                  style: text.bodySmall?.copyWith(
+                    color: palette.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LiftChoice extends StatelessWidget {
+  const _LiftChoice({
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = AppPalette.of(context);
+    final Color mark = protocolMarkColor(TrainingKind.strength, palette);
+    return Semantics(
+      button: true,
+      selected: isSelected,
       child: Material(
-        color: palette.surface,
-        borderRadius: BorderRadius.circular(8),
+        color: isSelected ? mark.withValues(alpha: 0.16) : Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+          side: BorderSide(
+            color: isSelected ? mark : palette.outlineVariant,
+            width: isSelected ? 1.5 : 1,
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(8),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: selected ? mark : palette.outlineVariant,
-                width: selected ? 1.5 : 1,
-              ),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              child: Row(
-                children: <Widget>[
-                  if (choice) ...<Widget>[
-                    Icon(
-                      selected
-                          ? Icons.radio_button_checked
-                          : Icons.radio_button_off,
-                      size: 20,
-                      color: selected ? mark : palette.onSurfaceVariant,
-                    ),
-                    const SizedBox(width: 8),
-                    ExerciseFigure(
-                      color: selected ? mark : palette.onSurfaceVariant,
-                      moves: <StandardMove>[move!],
-                      width: 44,
-                      height: 48,
-                    ),
-                    const SizedBox(width: 8),
-                  ],
-                  Expanded(
-                    child: Text(
-                      title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44),
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    color: isSelected
+                        ? palette.onSurface
+                        : palette.onSurfaceVariant,
                   ),
-                  const SizedBox(width: 8),
-                  Text(
-                    reps.toUpperCase(),
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.4,
-                      color: palette.onSurfaceVariant,
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
@@ -281,22 +345,65 @@ class _LiftLine extends StatelessWidget {
 class _StepRow extends StatelessWidget {
   const _StepRow({
     required this.label,
+    required this.value,
     required this.onDecrease,
     required this.onIncrease,
   });
 
   final String label;
+  final String value;
   final VoidCallback? onDecrease;
   final VoidCallback? onIncrease;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: <Widget>[
-        Expanded(child: Text(label)),
-        IconButton(onPressed: onDecrease, icon: const Icon(Icons.remove)),
-        IconButton(onPressed: onIncrease, icon: const Icon(Icons.add)),
-      ],
+    final TextTheme text = Theme.of(context).textTheme;
+    final TextScaler scaler = MediaQuery.textScalerOf(context);
+    final double valueWidth = scaler.scale(48);
+    final Widget name = Text(label, style: text.bodyMedium);
+    final List<Widget> stepper = <Widget>[
+      IconButton(onPressed: onDecrease, icon: const Icon(Icons.remove)),
+      SizedBox(
+        width: valueWidth,
+        child: Text(
+          value,
+          textAlign: TextAlign.center,
+          maxLines: 1,
+          softWrap: false,
+          style: text.titleMedium?.copyWith(
+            fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+          ),
+        ),
+      ),
+      IconButton(onPressed: onIncrease, icon: const Icon(Icons.add)),
+    ];
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints constraints) {
+          // Large text on a narrow phone would break the name inside a word.
+          final double nameWidth =
+              constraints.maxWidth - 2 * kMinInteractiveDimension - valueWidth;
+          if (nameWidth >= scaler.scale(84)) {
+            return Row(
+              children: <Widget>[
+                Expanded(child: name),
+                ...stepper,
+              ],
+            );
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Padding(padding: const EdgeInsets.only(top: 8), child: name),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: stepper,
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 }

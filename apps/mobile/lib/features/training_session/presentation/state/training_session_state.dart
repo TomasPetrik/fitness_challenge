@@ -17,12 +17,16 @@ final class TrainingSessionRecording extends TrainingSessionState {
     required this.samples,
     this.kind = TrainingKind.gold,
     this.cardioMode,
+    this.minimumLength,
   });
 
   final DateTime startedAt;
   final List<HeartRateMeasurement> samples;
   final TrainingKind kind;
   final String? cardioMode;
+
+  /// Shortest length kept without a question. Null uses the one of [kind].
+  final Duration? minimumLength;
 }
 
 final class TrainingSessionFinished extends TrainingSessionState {
@@ -40,6 +44,7 @@ final class TrainingSessionFinished extends TrainingSessionState {
     this.kind = TrainingKind.gold,
     this.cardioMode,
     this.awaitingSaveChoice = false,
+    this.minimumLength,
   });
 
   final DateTime startedAt;
@@ -69,8 +74,11 @@ final class TrainingSessionFinished extends TrainingSessionState {
   final TrainingKind kind;
   final String? cardioMode;
 
-  /// The session is shorter than two minutes and is not in history yet.
+  /// The session is shorter than its minimum and is not in history yet.
   final bool awaitingSaveChoice;
+
+  /// Shortest length kept without a question. Null uses the one of [kind].
+  final Duration? minimumLength;
 
   Duration get duration => endedAt.difference(startedAt);
 
@@ -94,6 +102,7 @@ final class TrainingSessionFinished extends TrainingSessionState {
       kind: kind,
       cardioMode: cardioMode,
       awaitingSaveChoice: awaitingSaveChoice ?? this.awaitingSaveChoice,
+      minimumLength: minimumLength,
     );
   }
 

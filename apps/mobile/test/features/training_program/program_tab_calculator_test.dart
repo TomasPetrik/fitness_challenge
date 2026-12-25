@@ -229,7 +229,7 @@ Future<void> _choose(WidgetTester tester, String current, String next) async {
 }
 
 Future<void> _openSetPlan(WidgetTester tester) async {
-  final Finder button = find.widgetWithText(FilledButton, 'Nastaviť plán');
+  final Finder button = find.widgetWithText(FilledButton, 'NASTAVIŤ PLÁN');
   await tester.ensureVisible(button);
   await tester.tap(button);
   await tester.pumpAndSettle();
@@ -266,6 +266,21 @@ void main() {
     // First week of the default two months.
     expect(find.text('16,25 kg'), findsOneWidget);
     expect(find.text('145 kg'), findsOneWidget);
+  });
+
+  testWidgets('a request from Home returns the reader to the calculator', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer container = await _open(tester);
+    await tester.ensureVisible(find.widgetWithText(OutlinedButton, 'Úvod'));
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Úvod'));
+    await tester.pumpAndSettle();
+    expect(find.text('2 / 3'), findsOneWidget);
+
+    container.read(programCalculatorRequestProvider.notifier).open();
+    await tester.pumpAndSettle();
+    expect(find.text('1 / 3'), findsOneWidget);
+    expect(find.byType(ProgramCalculator), findsOneWidget);
   });
 
   testWidgets('other plans open without the calculator', (
@@ -314,7 +329,7 @@ void main() {
     expect(find.text('40 ÷ 4, max. 5'), findsOneWidget);
   });
 
-  testWidgets('the pencil lowers the calculated start and undo returns it', (
+  testWidgets('the pencil changes the calculated start and undo returns it', (
     WidgetTester tester,
   ) async {
     await _open(tester);
@@ -326,7 +341,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    await tester.tap(find.byTooltip('Znížiť vypočítaný počet').first);
+    await tester.tap(find.byTooltip('Zmeniť vypočítaný počet').first);
     await tester.pumpAndSettle();
     final TextField focused = tester.widget<TextField>(start);
     expect(focused.focusNode!.hasFocus, isTrue);
@@ -347,10 +362,30 @@ void main() {
     expect(find.byTooltip('Vrátiť vypočítaný počet'), findsNothing);
     expect(find.textContaining('Zhyby nadhmatom: 10'), findsWidgets);
 
-    for (final String text in <String>['14', '']) {
-      await tester.enterText(start, text);
-      await leave();
-      expect(startText(), '10');
+    // A higher count stays as well, and an empty field is the calculated one.
+    await tester.enterText(start, '14');
+    await leave();
+    expect(startText(), '14');
+    expect(find.text('30 ÷ 3 → 10'), findsOneWidget);
+    expect(find.textContaining('Zhyby nadhmatom: 14'), findsWidgets);
+    await tester.enterText(start, '');
+    await leave();
+    expect(startText(), '10');
+  });
+
+  testWidgets('every EMOM start keeps a higher typed count', (
+    WidgetTester tester,
+  ) async {
+    await _open(tester);
+    final int count = tester.widgetList(_field('Štart EMOM')).length;
+    expect(count, 6);
+    for (var index = 0; index < count; index++) {
+      final Finder start = _field('Štart EMOM').at(index);
+      await tester.ensureVisible(start);
+      await tester.enterText(start, '12');
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpAndSettle();
+      expect(tester.widget<TextField>(start).controller!.text, '12');
     }
   });
 

@@ -89,7 +89,7 @@ ProgramInputs _inputs(Map<String, Object?> raw) {
   final List<int> tests = (raw['enduranceTests']! as List<Object?>).cast<int>();
   final List<int?> verified = (raw['verifiedStarts']! as List<Object?>)
       .cast<int?>();
-  return ProgramInputs(
+  final ProgramInputs inputs = ProgramInputs(
     length: PreparationLength.values[months < 4 ? months - 1 : 3],
     longPreparationMonths: months < 4 ? 4 : months,
     endDate: length == months
@@ -112,9 +112,14 @@ ProgramInputs _inputs(Map<String, Object?> raw) {
       for (var index = 0; index < _emomFields.length; index++)
         _emomFields[index]: tests[index],
     },
+  );
+  // The HTML ignores a verified count that is not lower. The app takes any.
+  return inputs.copyWith(
     verifiedStarts: <ProgramExercise, int>{
-      for (var index = 0; index < _emomFields.length; index++)
-        _emomFields[index]: ?verified[index],
+      for (final (int index, ProgramExercise exercise) in _emomFields.indexed)
+        if (verified[index] case final int count
+            when count < inputs.calculatedStart(exercise))
+          exercise: count,
     },
   );
 }

@@ -34,12 +34,6 @@ enum ProgramPart {
   mobilityCardio,
   lightCardio;
 
-  /// Each attempt is a training of its own.
-  static const int speedFitAttempts = 3;
-
-  /// Trainings needed before this part is done.
-  int get attempts => this == speedFit ? speedFitAttempts : 1;
-
   bool get isStrength => switch (this) {
     strengthA || strengthB || strengthC || strength || halfStrength => true,
     _ => false,

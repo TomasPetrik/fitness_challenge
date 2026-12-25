@@ -28,6 +28,23 @@ void main() {
     );
   });
 
+  test('a Speed Fit attempt needs three seconds for each repetition', () {
+    expect(
+      <int?, int>{
+        for (final int? count in <int?>[4, 5, 6, 7, 8, 9, 10, null])
+          count: minimumSpeedFitAttempt(count).inSeconds,
+      },
+      <int?, int>{4: 12, 5: 15, 6: 18, 7: 21, 8: 24, 9: 27, 10: 30, null: 30},
+    );
+    bool asks(int seconds) => trainingNeedsSaveChoice(
+      Duration(seconds: seconds),
+      kind: TrainingKind.speedFit,
+      minimum: minimumSpeedFitAttempt(5),
+    );
+    expect(asks(14), isTrue);
+    expect(asks(15), isFalse);
+  });
+
   testWidgets('save and delete are the two choices', (
     WidgetTester tester,
   ) async {

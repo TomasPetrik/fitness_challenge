@@ -476,8 +476,16 @@ class AppLocalizationsSk extends AppLocalizations {
       'Tento tréning trval kratšie ako 2 minúty.';
 
   @override
-  String get shortTrainingSaveBodySpeedFit =>
-      'Tento tréning trval kratšie ako 30 sekúnd.';
+  String shortTrainingSaveBodySpeedFit(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: '$seconds sekúnd',
+      few: '$seconds sekundy',
+      one: '1 sekundu',
+    );
+    return 'Tento tréning trval kratšie ako $_temp0.';
+  }
 
   @override
   String get shortTrainingSave => 'Uložiť';
@@ -1996,7 +2004,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get programEnduranceTestsNote =>
-      'Z výsledku testu sa vypočíta štart EMOM, teda opakovania za minútu. Ak ho v overovacom EMOM neudržíš 5 minút, zníž ho ceruzkou.';
+      'Z výsledku testu sa vypočíta štart EMOM, teda opakovania za minútu. Ceruzkou ho môžeš zmeniť. Ak ho v overovacom EMOM neudržíš 5 minút, zníž ho.';
 
   @override
   String get programTestOneSet => 'Max. v jednej sérii';
@@ -2014,7 +2022,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get programStartRestore => 'Vrátiť vypočítaný počet';
 
   @override
-  String get programStartEdit => 'Znížiť vypočítaný počet';
+  String get programStartEdit => 'Zmeniť vypočítaný počet';
 
   @override
   String programEmomFormulaCapped(int test, int divisor, int maximum) {
@@ -2212,6 +2220,18 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
+  String programSpeedFitAttemptRepetitions(int number, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count opakovaní',
+      few: '$count opakovania',
+      one: '1 opakovanie',
+    );
+    return 'Pokus $number: $_temp0';
+  }
+
+  @override
   String get programSpeedFitNote =>
       'Tri pokusy s oddychom 3–5 minút. Číslo je počet opakovaní na každom z troch stanovíšť (angličáky, zhyby, výpady). Ak nezvládaš vyšší počet opakovaní, drž číslo predošlého týždňa a udržiavaj.';
 
@@ -2354,6 +2374,29 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get homePlanChooseDays => 'Vybrať tréningové dni';
+
+  @override
+  String get homePlanCreate => 'Vytvor si tréningový plán';
+
+  @override
+  String get homePlanCreateBody =>
+      'Zadaj výsledky testov a appka ti naplánuje tréningy aj váhy na každý týždeň.';
+
+  @override
+  String get homePlanCreateAction => 'Vytvoriť plán';
+
+  @override
+  String homePlanPartDone(String training) {
+    return 'Hotovo: $training';
+  }
+
+  @override
+  String homePlanNextToday(String training) {
+    return 'Ďalej v dnešnom pláne: $training';
+  }
+
+  @override
+  String get homePlanBackHome => 'Späť na Domov';
 
   @override
   String get homePlanAllTrainings => 'Všetky tréningy';

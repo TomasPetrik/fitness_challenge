@@ -34,7 +34,7 @@ class SetProgramPlan extends ConsumerWidget {
       children: <Widget>[
         FilledButton(
           onPressed: () => unawaited(_setPlan(context, ref)),
-          child: Text(l10n.programSetPlan),
+          child: Text(l10n.programSetPlan.toUpperCase()),
         ),
         if (calendar != null)
           Text(

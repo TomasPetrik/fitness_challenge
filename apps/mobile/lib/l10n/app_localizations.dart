@@ -981,8 +981,8 @@ abstract class AppLocalizations {
   /// No description provided for @shortTrainingSaveBodySpeedFit.
   ///
   /// In en, this message translates to:
-  /// **'This training lasted less than 30 seconds.'**
-  String get shortTrainingSaveBodySpeedFit;
+  /// **'This training lasted less than {seconds, plural, =1{1 second} other{{seconds} seconds}}.'**
+  String shortTrainingSaveBodySpeedFit(int seconds);
 
   /// No description provided for @shortTrainingSave.
   ///
@@ -3669,7 +3669,7 @@ abstract class AppLocalizations {
   /// No description provided for @programEnduranceTestsNote.
   ///
   /// In en, this message translates to:
-  /// **'The test result gives your EMOM start, repetitions a minute. If you cannot hold it for 5 minutes in the check EMOM, lower it with the pencil.'**
+  /// **'The test result gives your EMOM start, repetitions a minute. You can change it with the pencil. If you cannot hold it for 5 minutes in the check EMOM, lower it.'**
   String get programEnduranceTestsNote;
 
   /// No description provided for @programTestOneSet.
@@ -3705,7 +3705,7 @@ abstract class AppLocalizations {
   /// No description provided for @programStartEdit.
   ///
   /// In en, this message translates to:
-  /// **'Lower the calculated count'**
+  /// **'Change the calculated count'**
   String get programStartEdit;
 
   /// No description provided for @programEmomFormulaCapped.
@@ -4026,6 +4026,12 @@ abstract class AppLocalizations {
   /// **'Attempt {number}'**
   String programSpeedFitAttempt(int number);
 
+  /// No description provided for @programSpeedFitAttemptRepetitions.
+  ///
+  /// In en, this message translates to:
+  /// **'Attempt {number}: {count, plural, =1{1 repetition} other{{count} repetitions}}'**
+  String programSpeedFitAttemptRepetitions(int number, int count);
+
   /// No description provided for @programSpeedFitNote.
   ///
   /// In en, this message translates to:
@@ -4229,6 +4235,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose training days'**
   String get homePlanChooseDays;
+
+  /// No description provided for @homePlanCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your training plan'**
+  String get homePlanCreate;
+
+  /// No description provided for @homePlanCreateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your test results and the app plans your trainings and weights week by week.'**
+  String get homePlanCreateBody;
+
+  /// No description provided for @homePlanCreateAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Create plan'**
+  String get homePlanCreateAction;
+
+  /// No description provided for @homePlanPartDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done: {training}'**
+  String homePlanPartDone(String training);
+
+  /// No description provided for @homePlanNextToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Next in today\'s plan: {training}'**
+  String homePlanNextToday(String training);
+
+  /// No description provided for @homePlanBackHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Home'**
+  String get homePlanBackHome;
 
   /// No description provided for @homePlanAllTrainings.
   ///

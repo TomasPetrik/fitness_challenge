@@ -146,7 +146,7 @@
   "speedFitCourseClose": "فهمت",
   "shortTrainingSaveTitle": "حفظ هذا التدريب؟",
   "shortTrainingSaveBody": "استمر هذا التدريب أقل من دقيقتين.",
-  "shortTrainingSaveBodySpeedFit": "استمر هذا التدريب أقل من 30 ثانية.",
+  "shortTrainingSaveBodySpeedFit": "استمر هذا التدريب أقل من {seconds, plural, few{{seconds} ثوانٍ} other{{seconds} ثانية}}.",
   "shortTrainingSave": "حفظ",
   "interruptedTrainingTitle": "تدريب متقطع",
   "interruptedTrainingBody": "تم حفظ التدريب في السجل تلقائيًا.",

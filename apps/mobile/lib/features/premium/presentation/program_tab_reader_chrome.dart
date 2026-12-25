@@ -24,6 +24,20 @@ class ProgramTabBottomBarVisible extends Notifier<bool> {
   }
 }
 
+/// Requests to show the plan calculator. Each one puts the reader back on its
+/// first page, where the calculator is.
+final programCalculatorRequestProvider =
+    NotifierProvider<ProgramCalculatorRequest, int>(
+      ProgramCalculatorRequest.new,
+    );
+
+class ProgramCalculatorRequest extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void open() => state++;
+}
+
 /// Aggregates scroll deltas so chrome toggles once per gesture, not per frame.
 final class ProgramTabReaderScrollChrome {
   static const double _threshold = 36;

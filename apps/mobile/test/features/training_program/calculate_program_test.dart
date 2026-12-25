@@ -128,7 +128,7 @@ void main() {
     expect(last[ProgramExercise.lunge], 20);
   });
 
-  test('a verified count only lowers the EMOM start', () {
+  test('a typed count replaces the EMOM start', () {
     const ProgramInputs inputs = ProgramInputs(
       enduranceTests: <ProgramExercise, int>{ProgramExercise.pullUp: 30},
     );
@@ -137,12 +137,26 @@ void main() {
         .startRepetitions(ProgramExercise.pullUp);
 
     expect(start(8), 8);
-    expect(start(14), 10);
+    expect(start(14), 14);
+    expect(start(0), 10);
     expect(
-      inputs.withVerifiedStart(ProgramExercise.pullUp, 14).verifiedStarts,
+      inputs.withVerifiedStart(ProgramExercise.pullUp, 10).verifiedStarts,
       isEmpty,
     );
     expect(start(null), 10);
+  });
+
+  test('burpees typed above five hold their count', () {
+    final ProgramSchedule schedule = calculateProgram(
+      const ProgramInputs().withVerifiedStart(ProgramExercise.burpee, 7),
+    );
+    final Set<int?> repetitions = <int?>{
+      for (final ComplexWeek week in schedule.complexWeeks)
+        for (final EmomTarget target in week.emom.targets)
+          if (target.exercise == ProgramExercise.burpee) target.repetitions,
+    };
+
+    expect(repetitions, <int>{7});
   });
 
   test('squats grow from the start and burpees stop at five', () {

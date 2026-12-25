@@ -193,7 +193,14 @@
   "speedFitCourseClose": "Got it",
   "shortTrainingSaveTitle": "Save this training?",
   "shortTrainingSaveBody": "This training lasted less than 2 minutes.",
-  "shortTrainingSaveBodySpeedFit": "This training lasted less than 30 seconds.",
+  "shortTrainingSaveBodySpeedFit": "This training lasted less than {seconds, plural, =1{1 second} other{{seconds} seconds}}.",
+  "@shortTrainingSaveBodySpeedFit": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "shortTrainingSave": "Save",
   "interruptedTrainingTitle": "Interrupted training",
   "interruptedTrainingBody": "The training was saved to history automatically.",
@@ -1039,13 +1046,13 @@
     }
   },
   "programEnduranceTests": "Strength endurance tests (repetitions)",
-  "programEnduranceTestsNote": "The test result gives your EMOM start, repetitions a minute. If you cannot hold it for 5 minutes in the check EMOM, lower it with the pencil.",
+  "programEnduranceTestsNote": "The test result gives your EMOM start, repetitions a minute. You can change it with the pencil. If you cannot hold it for 5 minutes in the check EMOM, lower it.",
   "programTestOneSet": "Max in one set",
   "programTestOneSetMinute": "Max in one set, up to 1 min",
   "programTestOneMinute": "Max in 1 minute",
   "programEmomStart": "EMOM start",
   "programStartRestore": "Back to the calculated count",
-  "programStartEdit": "Lower the calculated count",
+  "programStartEdit": "Change the calculated count",
   "programEmomFormulaCapped": "{test} ÷ {divisor}, max. {maximum}",
   "@programEmomFormulaCapped": {
     "placeholders": {
@@ -1198,6 +1205,17 @@
       }
     }
   },
+  "programSpeedFitAttemptRepetitions": "Attempt {number}: {count, plural, =1{1 repetition} other{{count} repetitions}}",
+  "@programSpeedFitAttemptRepetitions": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "programSpeedFitNote": "Three attempts with 3–5 minutes of rest. The number is the repetitions at each of the three stops (burpees, pull-ups, lunges). When you cannot manage more, keep the number of the previous week.",
   "programSprintTitle": "Sprint intervals (15 minutes after strength)",
   "programSprintNote": "When you cannot manage a shorter window, stay at the one you can and keep it.",
@@ -1324,6 +1342,26 @@
   },
   "homePlanNewPhase": "New format of the plan",
   "homePlanChooseDays": "Choose training days",
+  "homePlanCreate": "Create your training plan",
+  "homePlanCreateBody": "Enter your test results and the app plans your trainings and weights week by week.",
+  "homePlanCreateAction": "Create plan",
+  "homePlanPartDone": "Done: {training}",
+  "@homePlanPartDone": {
+    "placeholders": {
+      "training": {
+        "type": "String"
+      }
+    }
+  },
+  "homePlanNextToday": "Next in today's plan: {training}",
+  "@homePlanNextToday": {
+    "placeholders": {
+      "training": {
+        "type": "String"
+      }
+    }
+  },
+  "homePlanBackHome": "Back to Home",
   "homePlanAllTrainings": "All trainings",
   "programPhaseTitleStrength": "Strength phase",
   "programPhaseTitleComplex": "Complex phase",

@@ -470,8 +470,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get shortTrainingSaveBody => 'استمر هذا التدريب أقل من دقيقتين.';
 
   @override
-  String get shortTrainingSaveBodySpeedFit =>
-      'استمر هذا التدريب أقل من 30 ثانية.';
+  String shortTrainingSaveBodySpeedFit(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: '$seconds ثانية',
+      few: '$seconds ثوانٍ',
+    );
+    return 'استمر هذا التدريب أقل من $_temp0.';
+  }
 
   @override
   String get shortTrainingSave => 'حفظ';
@@ -1983,7 +1990,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get programEnduranceTestsNote =>
-      'The test result gives your EMOM start, repetitions a minute. If you cannot hold it for 5 minutes in the check EMOM, lower it with the pencil.';
+      'The test result gives your EMOM start, repetitions a minute. You can change it with the pencil. If you cannot hold it for 5 minutes in the check EMOM, lower it.';
 
   @override
   String get programTestOneSet => 'Max in one set';
@@ -2001,7 +2008,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get programStartRestore => 'Back to the calculated count';
 
   @override
-  String get programStartEdit => 'Lower the calculated count';
+  String get programStartEdit => 'Change the calculated count';
 
   @override
   String programEmomFormulaCapped(int test, int divisor, int maximum) {
@@ -2198,6 +2205,17 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String programSpeedFitAttemptRepetitions(int number, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count repetitions',
+      one: '1 repetition',
+    );
+    return 'Attempt $number: $_temp0';
+  }
+
+  @override
   String get programSpeedFitNote =>
       'Three attempts with 3–5 minutes of rest. The number is the repetitions at each of the three stops (burpees, pull-ups, lunges). When you cannot manage more, keep the number of the previous week.';
 
@@ -2338,6 +2356,29 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get homePlanChooseDays => 'Choose training days';
+
+  @override
+  String get homePlanCreate => 'Create your training plan';
+
+  @override
+  String get homePlanCreateBody =>
+      'Enter your test results and the app plans your trainings and weights week by week.';
+
+  @override
+  String get homePlanCreateAction => 'Create plan';
+
+  @override
+  String homePlanPartDone(String training) {
+    return 'Done: $training';
+  }
+
+  @override
+  String homePlanNextToday(String training) {
+    return 'Next in today\'s plan: $training';
+  }
+
+  @override
+  String get homePlanBackHome => 'Back to Home';
 
   @override
   String get homePlanAllTrainings => 'All trainings';

@@ -151,6 +151,7 @@ class _ProgramTabPageState extends ConsumerState<ProgramTabPage> {
                 ],
               )
             : TrainingPlanReader(
+                key: ValueKey<int>(ref.watch(programCalculatorRequestProvider)),
                 document: hasCalculator
                     ? linkCalculatorChapter(
                         document,

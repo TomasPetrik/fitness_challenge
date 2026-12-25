@@ -330,7 +330,8 @@ int? _emomRepetitions(
   final int start = inputs.startRepetitions(exercise);
   final int end = exercise == ProgramExercise.lunge
       ? math.max(start, math.min(16, start * 2))
-      : exercise.capEmom(start + weekCount ~/ 2);
+      // A typed start above the cap is held.
+      : math.max(start, exercise.capEmom(start + weekCount ~/ 2));
   return _interpolate(start, end, step, stepCount);
 }
 

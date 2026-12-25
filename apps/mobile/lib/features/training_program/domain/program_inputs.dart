@@ -57,7 +57,7 @@ enum ProgramExercise {
   /// Example result from the same chapter.
   final int exampleTestResult;
 
-  /// Most repetitions a minute the plan ever asks for.
+  /// Most repetitions a minute the plan asks for on its own.
   final int? maximumEmom;
 
   int capEmom(int repetitions) {
@@ -178,7 +178,7 @@ final class ProgramInputs {
   /// example result.
   final Map<ProgramExercise, int> enduranceTests;
 
-  /// Repetitions a minute held in the five-minute check EMOM. Optional.
+  /// Repetitions a minute the athlete typed over the calculated count.
   final Map<ProgramExercise, int> verifiedStarts;
 
   int get totalMonths => switch (length) {
@@ -223,16 +223,15 @@ final class ProgramInputs {
     );
   }
 
-  /// Repetitions a minute in the first EMOM week: the calculated count, or the
-  /// verified one when it is lower.
+  /// Repetitions a minute in the first EMOM week: the typed count, or the
+  /// calculated one.
   int startRepetitions(ProgramExercise exercise) {
-    final int calculated = calculatedStart(exercise);
-    return math.min(calculated, verifiedStarts[exercise] ?? calculated);
+    return verifiedStarts[exercise] ?? calculatedStart(exercise);
   }
 
-  /// The verified count replaces the calculated one.
-  bool isStartLowered(ProgramExercise exercise) {
-    return startRepetitions(exercise) < calculatedStart(exercise);
+  /// The typed count replaces a different calculated one.
+  bool isStartOverwritten(ProgramExercise exercise) {
+    return startRepetitions(exercise) != calculatedStart(exercise);
   }
 
   /// The length in months replaces a chosen last day. The first day stays.
@@ -370,15 +369,13 @@ final class ProgramInputs {
     );
   }
 
-  /// Null, or a count that would not lower the start, returns to the
-  /// calculated one.
+  /// Null, zero, or the calculated count itself returns to the calculated one.
   ProgramInputs withVerifiedStart(ProgramExercise exercise, int? repetitions) {
-    final bool lowers =
-        repetitions != null && repetitions < calculatedStart(exercise);
+    final bool overwrites = repetitions != calculatedStart(exercise);
     return copyWith(
       verifiedStarts: <ProgramExercise, int>{
         ...verifiedStarts,
-        exercise: lowers ? repetitions : 0,
+        exercise: overwrites ? repetitions ?? 0 : 0,
       },
     ).normalized();
   }

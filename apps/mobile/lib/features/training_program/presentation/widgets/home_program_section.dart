@@ -2,8 +2,12 @@ import 'dart:async';
 
 import 'package:fitness_challenge/app/theme/app_theme.dart';
 import 'package:fitness_challenge/app/widgets/primary_cta_button.dart';
+import 'package:fitness_challenge/features/account/domain/account_state.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
+import 'package:fitness_challenge/features/premium/active_program_provider.dart';
 import 'package:fitness_challenge/features/premium/domain/catalog_paywall_copy.dart';
+import 'package:fitness_challenge/features/premium/owned_program_tab.dart';
+import 'package:fitness_challenge/features/premium/presentation/program_tab_reader_chrome.dart';
 import 'package:fitness_challenge/features/training_program/data/program_calendar_store.dart';
 import 'package:fitness_challenge/features/training_program/domain/program_calendar.dart';
 import 'package:fitness_challenge/features/training_program/domain/program_progress.dart';
@@ -44,7 +48,8 @@ class HomeProgramCalendarButton extends ConsumerWidget {
   }
 }
 
-/// Current week of the training plan at the top of Home. Empty without a plan.
+/// Current week of the training plan at the top of Home. Without a plan it
+/// offers to create one, or is empty when the program with it is not owned.
 class HomeProgramSection extends ConsumerStatefulWidget {
   const HomeProgramSection({super.key});
 
@@ -198,6 +203,12 @@ class _HomeProgramSectionState extends ConsumerState<HomeProgramSection> {
     final ProgramSchedule? schedule = ref.watch(
       programCalendarScheduleProvider,
     );
+    final AsyncValue<ProgramCalendar?> saved = ref.watch(
+      programCalendarProvider,
+    );
+    if (!saved.isLoading && saved.hasValue && saved.value == null) {
+      return const _CreatePlanCard();
+    }
     if (progress == null || schedule == null) {
       return const SizedBox.shrink();
     }
@@ -274,6 +285,49 @@ class _HomeProgramSectionState extends ConsumerState<HomeProgramSection> {
             style: Theme.of(context).textTheme.headlineMedium,
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Leads the owner of the PROFESIONÁL program to its calculator.
+class _CreatePlanCard extends ConsumerWidget {
+  const _CreatePlanCard();
+
+  Future<void> _openCalculator(BuildContext context, WidgetRef ref) async {
+    ref.read(programCalculatorRequestProvider.notifier).open();
+    ref.read(programTabBottomBarVisibleProvider.notifier).show();
+    // The saved choice wins once it is read, so it is read first.
+    await ref.read(activeProgramIdProvider.future);
+    if (ref.read(ownedProgramTabIdProvider) != kProfessionalProgramId) {
+      // The tab shows one program and only this one has the calculator.
+      await ref
+          .read(activeProgramIdProvider.notifier)
+          .setActive(kProfessionalProgramId);
+    }
+    if (context.mounted) {
+      context.go('/standards');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final bool isOwned = ref
+        .watch(ownedProgramsForTabProvider)
+        .any(
+          (PurchasedProgram program) => program.id == kProfessionalProgramId,
+        );
+    if (!isOwned) {
+      return const SizedBox.shrink();
+    }
+    final AppLocalizations l10n = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 24),
+      child: _MessageCard(
+        title: l10n.homePlanCreate,
+        body: l10n.homePlanCreateBody,
+        action: l10n.homePlanCreateAction,
+        onAction: () => unawaited(_openCalculator(context, ref)),
       ),
     );
   }

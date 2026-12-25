@@ -18,6 +18,7 @@ class TrainingEndScreen extends StatefulWidget {
   const TrainingEndScreen({
     required this.training,
     this.footer,
+    this.bottomBar,
     this.onBack,
     this.onDelete,
     super.key,
@@ -25,6 +26,9 @@ class TrainingEndScreen extends StatefulWidget {
 
   final SavedTraining training;
   final Widget? footer;
+
+  /// Stays below the scrolling summary.
+  final Widget? bottomBar;
   final VoidCallback? onBack;
 
   /// Runs after the athlete confirms that this training should be deleted.
@@ -67,6 +71,7 @@ class _TrainingEndScreenState extends State<TrainingEndScreen> {
         training: widget.training,
         footer: widget.footer,
       ),
+      bottomNavigationBar: widget.bottomBar,
     );
   }
 

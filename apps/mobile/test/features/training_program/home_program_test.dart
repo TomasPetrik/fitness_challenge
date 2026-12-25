@@ -1,9 +1,13 @@
 import 'package:fitness_challenge/app/theme/app_theme.dart';
+import 'package:fitness_challenge/features/account/account_providers.dart';
+import 'package:fitness_challenge/features/account/domain/account_state.dart';
 import 'package:fitness_challenge/features/backend/data/training_plan_sync.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/history/history_providers.dart';
+import 'package:fitness_challenge/features/premium/active_program_provider.dart';
 import 'package:fitness_challenge/features/premium/owned_program_tab.dart';
+import 'package:fitness_challenge/features/premium/presentation/program_tab_reader_chrome.dart';
 import 'package:fitness_challenge/features/standards/domain/standard_exercise.dart';
 import 'package:fitness_challenge/features/training_program/data/program_calendar_store.dart';
 import 'package:fitness_challenge/features/training_program/data/program_tutorial_store.dart';
@@ -55,11 +59,43 @@ SavedTraining _training(TrainingKind kind, DateTime at, {String? cardioMode}) {
   );
 }
 
+class _Account extends AccountController {
+  _Account(this._programIds);
+
+  final List<String> _programIds;
+
+  @override
+  AccountSession? build() => AccountSession(
+    email: 'a@b.c',
+    premium: true,
+    programs: <PurchasedProgram>[
+      for (final String id in _programIds) PurchasedProgram(id: id, name: id),
+    ],
+  );
+}
+
+/// The program chosen for the tab, without the disk.
+class _ActiveProgram extends ActiveProgramController {
+  _ActiveProgram(this._initial);
+
+  final String? _initial;
+
+  @override
+  Future<String?> build() async => _initial;
+
+  @override
+  Future<void> setActive(String productId) async {
+    state = AsyncData<String?>(productId);
+  }
+}
+
 Future<ProviderContainer> _open(
   WidgetTester tester, {
   required DateTime now,
   ProgramCalendar? calendar,
   List<SavedTraining> history = const <SavedTraining>[],
+  List<String> ownedPrograms = const <String>[kProfessionalProgramId],
+  String? activeProgram,
 }) async {
   tester.view.physicalSize = const Size(390, 1400);
   tester.view.devicePixelRatio = 1;
@@ -83,6 +119,7 @@ Future<ProviderContainer> _open(
           ),
         ],
       ),
+      GoRoute(path: '/standards', builder: (_, _) => const Text('PROGRAM')),
     ],
   );
   addTearDown(router.dispose);
@@ -90,6 +127,10 @@ Future<ProviderContainer> _open(
     ProviderScope(
       overrides: [
         programClockProvider.overrideWithValue(() => now),
+        accountControllerProvider.overrideWith(() => _Account(ownedPrograms)),
+        activeProgramIdProvider.overrideWith(
+          () => _ActiveProgram(activeProgram),
+        ),
         trainingHistoryRepositoryProvider.overrideWithValue(
           MemoryTrainingHistoryRepository(history),
         ),
@@ -153,10 +194,49 @@ Finder _row(int dayOfMonth, String text) => find.descendant(
 );
 
 void main() {
-  testWidgets('without a plan only the trainings are shown', (
+  testWidgets('without a plan the owner is led to the calculator', (
     WidgetTester tester,
   ) async {
-    await _open(tester, now: DateTime(2027, 1, 7));
+    final ProviderContainer container = await _open(
+      tester,
+      now: DateTime(2027, 1, 7),
+      ownedPrograms: <String>[kAdvancedProgramId, kProfessionalProgramId],
+      activeProgram: kAdvancedProgramId,
+    );
+    expect(find.text('Vytvor si tréningový plán'), findsOneWidget);
+    expect(find.text('LIST'), findsOneWidget);
+
+    await tester.tap(find.text('VYTVORIŤ PLÁN'));
+    await tester.pumpAndSettle();
+    expect(find.text('PROGRAM'), findsOneWidget);
+    expect(container.read(ownedProgramTabIdProvider), kProfessionalProgramId);
+    expect(container.read(programCalculatorRequestProvider), 1);
+  });
+
+  testWidgets('a running plan hides the card and ending it brings it back', (
+    WidgetTester tester,
+  ) async {
+    await _open(tester, calendar: _calendar(), now: DateTime(2027, 1, 7));
+    expect(find.text('Vytvor si tréningový plán'), findsNothing);
+
+    await tester.tap(find.byTooltip('Možnosti plánu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ukončiť plán'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Ukončiť plán'));
+    await tester.pumpAndSettle();
+    expect(find.text('Vytvor si tréningový plán'), findsOneWidget);
+  });
+
+  testWidgets('without the program only the trainings are shown', (
+    WidgetTester tester,
+  ) async {
+    await _open(
+      tester,
+      now: DateTime(2027, 1, 7),
+      ownedPrograms: <String>[kAdvancedProgramId],
+    );
+    expect(find.text('Vytvor si tréningový plán'), findsNothing);
     expect(find.text('LIST'), findsOneWidget);
     expect(find.text('Všetky tréningy'), findsNothing);
     expect(find.byTooltip('Zobraziť tréningový kalendár'), findsNothing);

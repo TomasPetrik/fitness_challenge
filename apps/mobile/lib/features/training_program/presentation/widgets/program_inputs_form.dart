@@ -289,7 +289,7 @@ class _EnduranceTestField extends StatelessWidget {
           (ProgramInputs current) =>
               current.withVerifiedStart(exercise, repetitions.toInt()),
         ),
-        onRestore: inputs.isStartLowered(exercise)
+        onRestore: inputs.isStartOverwritten(exercise)
             ? () => onEdit(
                 (ProgramInputs current) =>
                     current.withVerifiedStart(exercise, null),
@@ -299,7 +299,7 @@ class _EnduranceTestField extends StatelessWidget {
     );
   }
 
-  /// "30 ÷ 3", with the result when the athlete lowered it.
+  /// "30 ÷ 3", with the result when the athlete overwrote it.
   String _formula(AppLocalizations l10n) {
     final int test = inputs.testResult(exercise);
     final int divisor = exercise.testDivisor;
@@ -307,7 +307,7 @@ class _EnduranceTestField extends StatelessWidget {
     final String division = test ~/ divisor > calculated
         ? l10n.programEmomFormulaCapped(test, divisor, calculated)
         : '$test ÷ $divisor';
-    return inputs.isStartLowered(exercise)
+    return inputs.isStartOverwritten(exercise)
         ? '$division → $calculated'
         : division;
   }

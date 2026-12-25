@@ -146,7 +146,7 @@
   "speedFitCourseClose": "Понятно",
   "shortTrainingSaveTitle": "Сохранить эту тренировку?",
   "shortTrainingSaveBody": "Эта тренировка длилась меньше 2 минут.",
-  "shortTrainingSaveBodySpeedFit": "Эта тренировка длилась меньше 30 секунд.",
+  "shortTrainingSaveBodySpeedFit": "Эта тренировка длилась меньше {seconds, plural, one{{seconds} секунды} other{{seconds} секунд}}.",
   "shortTrainingSave": "Сохранить",
   "interruptedTrainingTitle": "Прерванная тренировка",
   "interruptedTrainingBody": "Тренировка была автоматически сохранена в историю.",

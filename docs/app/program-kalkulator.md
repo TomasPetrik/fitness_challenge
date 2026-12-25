@@ -54,7 +54,7 @@ Predvolené hodnoty sú príklad z HTML. Pohlavie, hmotnosť a disciplína sa pr
 | Test drepu s príťahom: maximum za 1 minútu | 1–99 | 30 |
 | Test zdvihov nôh k hrazde: maximum za 1 minútu | 1–99 | 20 |
 | Test výpadov: maximum za 1 minútu | 1–99 | 24 |
-| Štart EMOM, pri každom cviku (vypočítaný, ceruzkou sa dá znížiť) | 1 až vypočítaný počet | vypočítaný počet |
+| Štart EMOM, pri každom cviku (vypočítaný, ceruzkou sa dá zmeniť) | 1 až 99 | vypočítaný počet |
 
 Prijíma sa desatinná čiarka aj bodka. Kým je pole rozpísané alebo prázdne, tabuľky počítajú s predvolenou hodnotou (pri maximách s 0) ako v HTML a text v poli sa neprepisuje. Hranice „Mesiacov spolu“ a hmotnosti HTML v skripte nevynucuje, Dart ich vynúti.
 
@@ -70,8 +70,8 @@ Vzorce sa prenášajú 1 : 1. Presná definícia je JavaScript v HTML; tu je sú
 - **Sila:** štart 80 %, strop 90 % z (telo + 1RM), mínus telo, najmenej 0. Zaokrúhlenie: zhyby a dipy 1,25 kg, mŕtvy ťah a drep 2,5 kg; presná polovica ide nadol. Týždenný prírastok: zhyby 1,25, dipy 2,5, mŕtvy ťah a drep 2,5 kg. Drep je v tabuľke len pri 4+ mesiacoch. V silovej fáze je každý 4. týždeň odľahčenie: 2 série a váha predošlého týždňa.
 - **Simulácia:** práca = oddych. 4 týždne: 1:00, 1:15, 1:30, 2:00. Dlhšia príprava ide plynulo z 1:00 na 2:00 po 5 s a posledné 2 týždne drží 2:00, pri 5–7 týždňoch len posledný. Cvikov je 3 až 6, posledné 2 týždne všetkých 6. Výber strieda cviky; pri 3–5 cvikoch je len jedna noha (drep alebo výpady).
 - **EMOM:** tie isté cviky ako simulácia, poradie zhyby, angličáky, dipy, zdvihy nôh, drep, výpady. Blok začína na 5 min. V jednom týždni rastie dĺžka bloku alebo opakovania, nikdy oboje.
-- **Štart EMOM:** výsledok testu ÷ 3 (zhyby, drep s príťahom, dipy, výpady) alebo ÷ 4 (zdvihy nôh, angličáky), nadol, najmenej 1, angličáky najviac 5. Platí tabuľka 2.2.2 B v HTML. Ak je vyplnený overený počet a je nižší, platí ten. Príklad: 30 zhybov → 10 za minútu. Pri Silver a Bronze ide šiesty cvik podľa výkonu.
-- **Cieľ EMOM na konci:** štart + polovica počtu týždňov. Angličáky najviac 5. Výpady dvojnásobok štartu, najviac 16; ak je štart vyšší, drží sa štart. Je to návrh, skutočný rast riadi spätná väzba po tréningu (časť 6).
+- **Štart EMOM:** výsledok testu ÷ 3 (zhyby, drep s príťahom, dipy, výpady) alebo ÷ 4 (zdvihy nôh, angličáky), nadol, najmenej 1, angličáky najviac 5. Platí tabuľka 2.2.2 B v HTML. Ak používateľ počet prepíše, platí jeho číslo, nižšie aj vyššie. HTML kalkulačka berie len nižší overený počet. Príklad: 30 zhybov → 10 za minútu. Pri Silver a Bronze ide šiesty cvik podľa výkonu.
+- **Cieľ EMOM na konci:** štart + polovica počtu týždňov. Angličáky najviac 5; ručne zadaný vyšší štart sa drží. Výpady dvojnásobok štartu, najviac 16; ak je štart vyšší, drží sa štart. Je to návrh, skutočný rast riadi spätná väzba po tréningu (časť 6).
 - **SpeedFIT:** tri pokusy, opakovania na stanovište rastú 6→10, 5→8, 4→5.
 - **Šprint:** 10 s, okno 3:00→2:00, blok 15 min.
 - **Stredné intervaly:** práca 15→30 s, okno 3:00→2:00, blok 30 min.
@@ -123,12 +123,13 @@ Tlačidlo je v kalkulačke pod vstupmi. Otvorí dialóg s dĺžkou prípravy (1,
 | Sila | zhyby, dipy, mŕtvy ťah, 5 sérií (odľahčenie 2), oddych 3 min a pracovné váhy, z ktorých rozcvička vypočíta rozcvičovacie série |
 | EMOM | disciplína, cviky týždňa, minúty na cvik a počet opakovaní za minútu. V nastavení je v zátvorke za názvom cviku, počas tréningu vpravo dole vedľa prstenca |
 | Simulácia zvolenej disciplíny | práca, oddych, počet kôl a cviky týždňa, aj v histórii |
-| SpeedFIT | počet opakovaní pre každý z troch pokusov, vpravo dole vedľa tlačidla Štart (napr. 7/5/4) |
+| SpeedFIT | počet opakovaní pre každý z troch pokusov, pod časom je vždy len ten, ktorý je na rade (napr. „Pokus 1: 7 opakovaní“) |
 | Šprinty a stredné intervaly | práca, okno, počet |
 
 - Nemení sa aktivita v kardiu, dĺžka ľahkého kardia ani prestávka v EMOM. V silovej fáze sa nastaví len sila.
 - SpeedFIT sa ukladá ako `speedFit` v `training-plans`. **Backend musí byť nasadený skôr ako appka**, starší server celé odoslanie nastavení odmietne. Nastavenie dovtedy ostane v telefóne a odošle sa po nasadení.
-- Každý pokus SpeedFIT je v appke samostatný tréning. Appka ukáže všetky tri počty, poradie pokusu nesleduje.
+- Každý pokus SpeedFIT je v appke samostatný tréning. Poradie pokusu je počet SpeedFIT tréningov uložených v ten deň + 1, po treťom sa už neukazuje. Do plánu stačí jeden.
+- Pokus SpeedFIT kratší ako 3 sekundy na opakovanie (5 opakovaní 15 s, 10 opakovaní 30 s) sa uloží až po potvrdení. Bez opakovaní z programu platí 30 s.
 - **Váha do rozcvičky:** ručná zmena v tréningu, potom silový tréning zapísaný po nastavení plánu, potom plán, potom staršia história.
 - **Týždeň aj deň sa nastavia samé** pri otvorení Domova a pri návrate do appky. Ručná zmena tréningu platí, kým plán ten istý tréning nenastaví nanovo.
 - Zmena nastavenia bez internetu sa označí a pri ďalšom štarte sa odošle skôr, než sa stiahne kópia z účtu. Platí to pre každú zmenu nastavenia, nielen z plánu.
@@ -176,8 +177,10 @@ Tlačidlo je v kalkulačke pod vstupmi. Otvorí dialóg s dĺžkou prípravy (1,
 
 **Domov** (predtým karta Tréning) má hore aktuálny týždeň plánu a pod ním všetky tréningy ako doteraz.
 
-- Deň je hotový, až keď sú hotové všetky jeho časti. Časť sa počíta z histórie: tréning toho istého druhu v ten deň, nech bol spustený odkiaľkoľvek. SpeedFIT má tri pokusy.
+- Kto má kúpený PROFESIONÁL a nemá nastavený plán, vidí namiesto týždňa kartu **Vytvor si tréningový plán**. Tlačidlo otvorí kalkulačku v tabe Program, aj keď tam bol rozčítaný text alebo iný program. Po ukončení plánu sa karta vráti.
+- Deň je hotový, až keď sú hotové všetky jeho časti. Časť sa počíta z histórie: tréning toho istého druhu v ten deň, nech bol spustený odkiaľkoľvek. SpeedFIT je hotový po prvom uloženom pokuse.
 - Tlačidlo na dnešnej karte otvorí prvú nedokončenú časť.
+- **Pokračovanie po tréningu:** ak dokončený tréning patrí do dnešného dňa a ešte niečo ostáva, súhrn má dole panel s tým, čo je hotové, a s tlačidlom na prvú nedokončenú časť. Pri sile sa najprv vyplnia váhy. „Späť na Domov“ sa vráti na kartu dňa. Platí to pre každý deň s viacerými časťami, aj keď bol tréning otvorený zo zoznamu. Po SpeedFIT je v paneli aj ďalší pokus, kým neboli všetky tri.
 - Karta dňa ukazuje cviky pod sebou, pri sile s plánovanou váhou a pri EMOM s opakovaniami. Rovnaká karta je na Domove pre dnešok aj v detaile každého iného dňa, aj hotového. Váhy sú z plánu; ak človek v tom týždni zdvihol inú, obrazovka tréningu ponúkne tú.
 - Dĺžka dňa so silou počíta aj rozcvičku 30 minút a po 5 minút rozcvičovacích sérií pred druhým a tretím cvikom, bez záverečného upokojenia. Päť sérií tak vyjde na 90 minút, rovnako ako karta Silový tréning. Rozpis sa v appke nezobrazuje a časovač tréningu sa nemení.
 - Ostatné dni a ponuka na výmenu dňa používajú ten istý riadok: deň, názov tréningu, pod ním dĺžka alebo stav.
@@ -280,7 +283,7 @@ Simulácia dostane rovnaký princíp neskôr podľa udržaného času. Presné h
 | Simulácia | `IntervalPlan` pre gold/silver/bronze: práca, oddych, počet kôl = počet cvikov | **Zoznam cvikov.** Históriu appka popisuje podľa poradia všetkých šiestich, takže pri skrátenej simulácii by cviky pomenovala zle. |
 | Šprint a stredné intervaly | `CardioSetup`: práca, okno, počet; aktivita ostane posledná zvolená | Nič |
 | Ľahké kardio | `CardioSetup.zone`, 30–60 min | Nič; plán presnú hodnotu neurčuje, necháva sa súčasná |
-| SpeedFIT | `SpeedFitPlan`: opakovania pre každý pokus | Sledovanie, ktorý pokus práve ide. |
+| SpeedFIT | `SpeedFitPlan`: opakovania pre každý pokus | Nič, obrazovka ukáže pokus, ktorý je na rade |
 
 V silovej fáze (4+ mesiacov) sa zapisuje len sila; EMOM, simulácia, SpeedFIT a intervaly sa nastavia až v prvom komplexnom týždni.
 
@@ -371,3 +374,4 @@ Kým nepadne rozhodnutie, platí návrh.
 | 2026-12-25 | Voľba mesiacov ukáže dnešný a koncový dátum. Začína sa dnes, nie v najbližší pondelok. Nahrádza skoršie zápisy o začiatku. |
 | 2026-12-25 | Pred súťažou sa menia len posledné štyri dni: ľahké kardio, polovičná sila + šprinty, test na 90 %, mobilita + ľahké kardio v 2. zóne. Nahrádza odľahčenie posledných 10 dní, upravené aj v HTML 3.9.3. Do databázy ho dáva migrácia 0046. |
 | 2026-12-25 | Začiatok a počet mesiacov sa dajú nastaviť spolu, výber mesiacov odznačí len iný koniec. Deň súťaže je predvolene zapnutý. Zmenené obdobie sa dá obnoviť na 2 mesiace od dneška. |
+| 2026-12-25 | Štart EMOM sa dá ceruzkou zmeniť na nižší aj vyšší počet, platí zadané číslo aj pri angličákoch. Nahrádza zápisy z 24. decembra, že štart sa len znižuje. |

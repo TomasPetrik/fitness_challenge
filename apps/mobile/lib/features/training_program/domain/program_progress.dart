@@ -1,24 +1,18 @@
-import 'dart:math' as math;
-
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/history/domain/training_summary.dart';
-import 'package:fitness_challenge/features/standards/domain/standard_exercise.dart';
 import 'package:fitness_challenge/features/training_program/domain/program_calendar.dart';
 import 'package:fitness_challenge/features/training_program/domain/program_competition.dart';
 import 'package:fitness_challenge/features/training_session/domain/cardio_plan.dart';
 
 enum ProgramDayStatus { rest, planned, missed, done }
 
-/// A part of a day and how many of its trainings are done.
+/// A part of a day and whether it was trained. One attempt of Speed Fit is
+/// enough.
 final class ProgramPartProgress {
-  const ProgramPartProgress({required this.part, required this.done});
+  const ProgramPartProgress({required this.part, required this.isDone});
 
   final ProgramPart part;
-
-  /// Never more than the part asks for.
-  final int done;
-
-  bool get isDone => done >= part.attempts;
+  final bool isDone;
 }
 
 final class ProgramDayProgress {
@@ -48,7 +42,7 @@ final class ProgramDayProgress {
   int get doneParts =>
       parts.where((ProgramPartProgress part) => part.isDone).length;
 
-  bool get isStarted => parts.any((ProgramPartProgress part) => part.done > 0);
+  bool get isStarted => doneParts > 0;
 
   /// A trained day and the last days before a competition stay in place.
   bool get canMove => !isStarted && !_isFixed;
@@ -115,7 +109,7 @@ final class ProgramProgress {
     final DateTime date = calendar.dateOf(week, position);
     final List<ProgramPartProgress> parts = <ProgramPartProgress>[
       for (final ProgramPart part in calendar.partsOf(week, position))
-        ProgramPartProgress(part: part, done: _done(part, date)),
+        ProgramPartProgress(part: part, isDone: _isDone(part, date)),
     ];
     return ProgramDayProgress(
       week: week,
@@ -167,30 +161,53 @@ final class ProgramProgress {
     ];
   }
 
-  int _done(ProgramPart part, DateTime date) {
-    final int count = (_trainings[date] ?? const <TrainingSummary>[])
-        .where(
-          (TrainingSummary training) =>
-              _matches(part, training, calendar.inputs.level),
-        )
-        .length;
-    return math.min(count, part.attempts);
+  /// The part of today that a training started at [startedAt] finished, and
+  /// the one that follows, if any is left. Null when the training is not in
+  /// the plan of today.
+  ({ProgramPart finished, ProgramPart? next})? continuationAfter({
+    required TrainingKind kind,
+    required String? cardioMode,
+    required DateTime startedAt,
+  }) {
+    if (!hasStarted ||
+        isFinished ||
+        needsTrainingDays ||
+        _dateOf(startedAt) != today) {
+      return null;
+    }
+    final ProgramDayProgress day = this.day(
+      currentWeek,
+      calendar.positionAt(today),
+    );
+    for (final ProgramPartProgress progress in day.parts) {
+      if (progress.isDone && _matches(progress.part, kind, cardioMode)) {
+        return (finished: progress.part, next: day.nextPart);
+      }
+    }
+    return null;
   }
 
-  static bool _matches(
-    ProgramPart part,
-    TrainingSummary training,
-    StandardLevel level,
-  ) {
+  bool _isDone(ProgramPart part, DateTime date) {
+    return (_trainings[date] ?? const <TrainingSummary>[]).any(
+      (TrainingSummary training) =>
+          _matches(part, training.kind, training.cardioMode),
+    );
+  }
+
+  bool _matches(ProgramPart part, TrainingKind kind, String? cardioMode) {
     final CardioMode? mode = part.cardioMode;
     if (mode == null) {
-      return training.kind == part.kindFor(level);
+      return kind == part.kindFor(calendar.inputs.level);
     }
-    if (training.kind == TrainingKind.lightCardio) {
+    if (kind == TrainingKind.lightCardio) {
       return mode == CardioMode.zone2;
     }
-    return training.kind == TrainingKind.cardio &&
-        training.cardioMode == mode.name;
+    return kind == TrainingKind.cardio && cardioMode == mode.name;
+  }
+
+  static DateTime _dateOf(DateTime time) {
+    final DateTime local = time.toLocal();
+    return DateTime(local.year, local.month, local.day);
   }
 
   static Map<DateTime, List<TrainingSummary>> _byDate(
@@ -199,12 +216,8 @@ final class ProgramProgress {
     final Map<DateTime, List<TrainingSummary>> days =
         <DateTime, List<TrainingSummary>>{};
     for (final TrainingSummary training in trainings) {
-      final DateTime at = training.startedAt.toLocal();
       days
-          .putIfAbsent(
-            DateTime(at.year, at.month, at.day),
-            () => <TrainingSummary>[],
-          )
+          .putIfAbsent(_dateOf(training.startedAt), () => <TrainingSummary>[])
           .add(training);
     }
     return days;
