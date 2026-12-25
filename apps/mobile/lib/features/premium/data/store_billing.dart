@@ -13,19 +13,34 @@ class StoreBilling {
 
   Future<bool> isAvailable() => _iap.isAvailable();
 
-  Future<ProductDetails> requireDetails(String storeProductId) async {
+  /// Store products by store id, in one query. Unknown ids are left out.
+  ///
+  /// Google Play lists a subscription once per offer. The first one wins, so
+  /// the price on the paywall and the purchase always use the same offer.
+  Future<Map<String, ProductDetails>> queryDetails(
+    Set<String> storeProductIds,
+  ) async {
     final ProductDetailsResponse response = await _iap.queryProductDetails(
-      <String>{storeProductId},
+      storeProductIds,
     );
-    if (response.error != null) {
+    final Map<String, ProductDetails> found = <String, ProductDetails>{};
+    for (final ProductDetails details in response.productDetails) {
+      found.putIfAbsent(details.id, () => details);
+    }
+    if (found.isEmpty && response.error != null) {
       throw response.error!;
     }
-    for (final ProductDetails details in response.productDetails) {
-      if (details.id == storeProductId) {
-        return details;
-      }
+    return found;
+  }
+
+  Future<ProductDetails> requireDetails(String storeProductId) async {
+    final ProductDetails? details = (await queryDetails(<String>{
+      storeProductId,
+    }))[storeProductId];
+    if (details == null) {
+      throw StateError('product $storeProductId not found in store');
     }
-    throw StateError('product $storeProductId not found in store');
+    return details;
   }
 
   Future<void> buy(ProductDetails details, {String? applicationUserName}) {

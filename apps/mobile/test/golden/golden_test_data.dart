@@ -17,6 +17,7 @@ import 'package:fitness_challenge/features/premium/domain/catalog_product.dart';
 import 'package:fitness_challenge/features/profile/domain/athlete_profile.dart';
 import 'package:fitness_challenge/core/debug/api_call_log.dart';
 import 'package:fitness_challenge/features/standards/domain/standard_exercise.dart';
+import 'package:in_app_purchase/in_app_purchase.dart';
 
 /// Local, deterministic fixtures for screenshot export.
 ///
@@ -203,6 +204,21 @@ abstract final class GoldenTestData {
       appleProductId: 'com.petrixon.fch.premium.yearly',
     ),
   ];
+
+  /// The export does not ask a store, so the snapshot prices stand in for it.
+  static final Map<String, ProductDetails> storePrices =
+      <String, ProductDetails>{
+        for (final CatalogProduct product in catalog)
+          product.id: ProductDetails(
+            id: product.id,
+            title: product.name,
+            description: '',
+            price: product.priceLabel,
+            rawPrice: double.parse(product.priceLabel.substring(1)),
+            currencyCode: 'EUR',
+            currencySymbol: '€',
+          ),
+      };
 
   static final TrainingPlanDocument planDocument = TrainingPlanDocument(
     title: 'PROFESSIONAL',

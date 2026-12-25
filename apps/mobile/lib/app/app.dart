@@ -15,6 +15,7 @@ import 'package:fitness_challenge/features/device/device_providers.dart';
 import 'package:fitness_challenge/features/entry/domain/entry_gate.dart';
 import 'package:fitness_challenge/features/entry/entry_flow.dart';
 import 'package:fitness_challenge/features/premium/data/store_purchase_service.dart';
+import 'package:fitness_challenge/features/premium/store_prices_provider.dart';
 import 'package:fitness_challenge/features/premium/domain/feature_policy.dart';
 import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';
 import 'package:fitness_challenge/features/timer/data/training_runtime.dart';
@@ -96,6 +97,8 @@ class _FitnessChallengeAppState extends ConsumerState<FitnessChallengeApp>
     }
     ref.watch(installationIdProvider);
     ref.watch(storePurchaseServiceProvider);
+    // Loads store prices ahead of the paywall.
+    ref.listen(storePricesProvider, (_, _) {});
     final runtime = TrainingRuntime.instance;
     runtime.bind();
     runtime.onPause = () {

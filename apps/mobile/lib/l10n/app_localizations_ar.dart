@@ -1318,15 +1318,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get paywallLifetime => 'Lifetime';
 
   @override
-  String get paywallPriceMonthly => '€7.99';
-
-  @override
-  String get paywallPriceYearly => '€39.99';
-
-  @override
-  String get paywallPriceLifetime => '€99.00';
-
-  @override
   String get paywallPerMonth => 'في الشهر';
 
   @override
@@ -1367,6 +1358,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get paywallSubscriptionYearly => 'Premium yearly';
+
+  @override
+  String get paywallPriceUnavailable => 'غير متاح';
+
+  @override
+  String paywallYearlyUpsell(String difference) {
+    return 'مقابل $difference إضافية تحصل على خطة Beginner وبريميوم مدى الحياة.';
+  }
 
   @override
   String get paywallPriceSuffixOnce => '/ one-time';

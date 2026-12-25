@@ -2460,24 +2460,6 @@ abstract class AppLocalizations {
   /// **'Lifetime'**
   String get paywallLifetime;
 
-  /// No description provided for @paywallPriceMonthly.
-  ///
-  /// In en, this message translates to:
-  /// **'€7.99'**
-  String get paywallPriceMonthly;
-
-  /// No description provided for @paywallPriceYearly.
-  ///
-  /// In en, this message translates to:
-  /// **'€39.99'**
-  String get paywallPriceYearly;
-
-  /// No description provided for @paywallPriceLifetime.
-  ///
-  /// In en, this message translates to:
-  /// **'€99.00'**
-  String get paywallPriceLifetime;
-
   /// No description provided for @paywallPerMonth.
   ///
   /// In en, this message translates to:
@@ -2555,6 +2537,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Premium yearly'**
   String get paywallSubscriptionYearly;
+
+  /// No description provided for @paywallPriceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable'**
+  String get paywallPriceUnavailable;
+
+  /// No description provided for @paywallYearlyUpsell.
+  ///
+  /// In en, this message translates to:
+  /// **'For {difference} more, you get the Beginner plan and Premium for life.'**
+  String paywallYearlyUpsell(String difference);
 
   /// No description provided for @paywallPriceSuffixOnce.
   ///

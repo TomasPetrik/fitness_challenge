@@ -719,9 +719,6 @@
   "paywallMonthly": "Monthly",
   "paywallYearly": "Yearly",
   "paywallLifetime": "Lifetime",
-  "paywallPriceMonthly": "€7.99",
-  "paywallPriceYearly": "€39.99",
-  "paywallPriceLifetime": "€99.00",
   "paywallPerMonth": "per month",
   "paywallPerYear": "per year",
   "paywallOnce": "one-time",
@@ -735,6 +732,15 @@
   "paywallPlanProDescription": "You can hold a set. Volume, fatigue, and peak performance.",
   "paywallSubscriptionMonthly": "Premium monthly",
   "paywallSubscriptionYearly": "Premium yearly",
+  "paywallPriceUnavailable": "Unavailable",
+  "paywallYearlyUpsell": "For {difference} more, you get the Beginner plan and Premium for life.",
+  "@paywallYearlyUpsell": {
+    "placeholders": {
+      "difference": {
+        "type": "String"
+      }
+    }
+  },
   "paywallPriceSuffixOnce": "/ one-time",
   "paywallPriceSuffixMonth": "/ month",
   "paywallPriceSuffixYear": "/ year",

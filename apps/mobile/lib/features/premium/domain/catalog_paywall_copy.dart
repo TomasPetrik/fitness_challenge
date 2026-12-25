@@ -94,6 +94,24 @@ String catalogPaywallPeriodSuffix(
   };
 }
 
+/// The Začiatočník plan, found the same way as its paywall title.
+CatalogProduct? catalogBeginnerPlan(List<CatalogProduct> products) {
+  final List<CatalogProduct> plans = products
+      .where((CatalogProduct p) => p.productKind == CatalogProduct.kindPlan)
+      .toList();
+  for (final CatalogProduct plan in plans) {
+    if (plan.id == kBeginnerProgramId) {
+      return plan;
+    }
+  }
+  for (final CatalogProduct plan in plans) {
+    if (_isBeginnerPlan(plan.name.toLowerCase())) {
+      return plan;
+    }
+  }
+  return null;
+}
+
 bool _isBeginnerPlan(String key) {
   return key.contains('zač') || key.contains('zac') || key.contains('begin');
 }

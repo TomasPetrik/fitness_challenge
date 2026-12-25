@@ -62,7 +62,7 @@ Nové (minimálne):
 | --- | --- |
 | Web checkout | Aktívne `plan` / `upgrade`, `price_minor` z DB |
 | `GET /api/v1/products` | Aktívne položky pre paywall: metadata z DB; **nie** nutne webovú cenu pre app (viď nižšie) |
-| App paywall | Zoznam z API + ceny: ak má produkt oba store ID → klient načíta localized price zo store; ak nie → fallback `price_minor` z API (dev / mock) |
+| App paywall | Zoznam z API + ceny: ak má produkt oba store ID → klient načíta localized price zo store; ak nie → „Nedostupné“ a nákup je vypnutý (bez fallbacku na `price_minor`) |
 
 Rozšírenie JSON (návrh):
 
@@ -154,7 +154,7 @@ Bez živého IAP; ceny predplatného z API (7,99 / 39,99) alebo l10n fallback zh
 - [x] `in_app_purchase` (Android) — nákup podľa `google_product_id` z API; paywall Continue + Restore.
 - [x] `POST /api/v1/purchases/google/verify` — Play Subscriptions v2 / Products + zápis `entitlements` (`source=google`).
 - [ ] **Prod:** `GOOGLE_PLAY_SERVICE_ACCOUNT_FILE` na serveri + oprávnenie API k `com.petrixon.fch` (bez toho verify vráti 503).
-- [ ] Paywall zobrazuje **localized price zo store** (`StorePriceSource`); zatiaľ ceny z API.
+- [x] Paywall zobrazuje **localized price zo store** (`storePricesProvider`); bez ceny je položka nedostupná.
 - [x] Apple IAP v kóde: iOS `in_app_purchase`, `POST /api/v1/purchases/apple/verify` a `/sync`, JWS + App Store Server API. Živý beh čaká na credentials a SKU — pozri todo v [08](../08-accounts-and-payments.md#todo-otvorené-riziká-apple-iap).
 - [x] App Store Server Notifications V2: `POST /api/v1/webhooks/apple`. Google RTDN ešte nie.
 - [ ] Notifikácie Google Play (RTDN).

@@ -31,6 +31,7 @@ import 'package:fitness_challenge/features/history/history_providers.dart';
 import 'package:fitness_challenge/features/premium/data/store_purchase_service.dart';
 import 'package:fitness_challenge/features/premium/domain/catalog_product.dart';
 import 'package:fitness_challenge/features/premium/presentation/state/catalog_products_controller.dart';
+import 'package:fitness_challenge/features/premium/store_prices_provider.dart';
 import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';
 import 'package:fitness_challenge/features/standards/domain/standard_exercise.dart';
 import 'package:fitness_challenge/features/timer/data/timer_cue_preference_store.dart';
@@ -239,6 +240,9 @@ Widget goldenTestApp({required GoldenShot shot, required Directory sandbox}) {
       entryRecordProvider.overrideWith(() => GoldenEntryRecord(entryStore)),
       syncPreviewProvider.overrideWith(GoldenSyncPreview.new),
       apiCallLogProvider.overrideWith(GoldenApiLog.new),
+      storePricesProvider.overrideWith(
+        (Ref ref) async => GoldenTestData.storePrices,
+      ),
       storePurchaseServiceProvider.overrideWith(
         (Ref ref) => StorePurchaseService(ref),
       ),

@@ -8,5 +8,5 @@ final installationIdProvider = FutureProvider<String>((Ref ref) {
 
 final appVersionProvider = FutureProvider<String>((Ref ref) async {
   final info = await PackageInfo.fromPlatform();
-  return '${info.version} (${info.buildNumber})';
+  return info.version;
 });

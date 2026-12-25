@@ -1326,15 +1326,6 @@ class AppLocalizationsSk extends AppLocalizations {
   String get paywallLifetime => 'Lifetime';
 
   @override
-  String get paywallPriceMonthly => '€7.99';
-
-  @override
-  String get paywallPriceYearly => '€39.99';
-
-  @override
-  String get paywallPriceLifetime => '€99.00';
-
-  @override
   String get paywallPerMonth => 'za mesiac';
 
   @override
@@ -1375,6 +1366,14 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get paywallSubscriptionYearly => 'Premium ročne';
+
+  @override
+  String get paywallPriceUnavailable => 'Nedostupné';
+
+  @override
+  String paywallYearlyUpsell(String difference) {
+    return 'Za $difference navyše máš plán Začiatočník a Premium natrvalo.';
+  }
 
   @override
   String get paywallPriceSuffixOnce => '/ jednorazovo';

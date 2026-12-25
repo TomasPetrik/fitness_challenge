@@ -1,18 +1,24 @@
+import 'dart:async';
+
 import 'package:fitness_challenge/app/theme/app_theme.dart';
+import 'package:fitness_challenge/features/account/account_providers.dart';
+import 'package:fitness_challenge/features/account/domain/account_state.dart';
 import 'package:fitness_challenge/features/premium/domain/catalog_product.dart';
 import 'package:fitness_challenge/features/premium/presentation/pages/paywall_page.dart';
 import 'package:fitness_challenge/features/premium/premium_providers.dart';
+import 'package:fitness_challenge/features/premium/store_prices_provider.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:in_app_purchase/in_app_purchase.dart';
 
 final List<CatalogProduct> _sampleCatalog = <CatalogProduct>[
   const CatalogProduct(
     id: 'plan-1',
     name: 'Začiatočník',
     productKind: CatalogProduct.kindPlan,
-    priceLabel: '€29.00',
+    priceLabel: '€1.11',
     includesPremium: true,
     subtitle: 'First reps',
     priceSuffix: '/ one-time',
@@ -21,15 +27,16 @@ final List<CatalogProduct> _sampleCatalog = <CatalogProduct>[
     id: 'plan-2',
     name: 'Pokročilý',
     productKind: CatalogProduct.kindPlan,
-    priceLabel: '€49.00',
+    priceLabel: '€1.11',
     includesPremium: true,
     priceSuffix: '/ one-time',
+    featured: true,
   ),
   const CatalogProduct(
     id: 'plan-3',
     name: 'Profesionál',
     productKind: CatalogProduct.kindPlan,
-    priceLabel: '€79.00',
+    priceLabel: '€1.11',
     includesPremium: true,
     priceSuffix: '/ one-time',
   ),
@@ -37,7 +44,7 @@ final List<CatalogProduct> _sampleCatalog = <CatalogProduct>[
     id: 'sub-month',
     name: 'Premium mesačne',
     productKind: CatalogProduct.kindSubscription,
-    priceLabel: '€7.99',
+    priceLabel: '€1.11',
     includesPremium: true,
     subscriptionPeriod: 'month',
     priceSuffix: '/ month',
@@ -46,13 +53,45 @@ final List<CatalogProduct> _sampleCatalog = <CatalogProduct>[
     id: 'sub-year',
     name: 'Premium ročne',
     productKind: CatalogProduct.kindSubscription,
-    priceLabel: '€39.99',
+    priceLabel: '€1.11',
     includesPremium: true,
     subscriptionPeriod: 'year',
     priceSuffix: '/ year',
     featured: true,
   ),
 ];
+
+ProductDetails _store(String price, double rawPrice, {String code = 'EUR'}) {
+  return ProductDetails(
+    id: price,
+    title: '',
+    description: '',
+    price: price,
+    rawPrice: rawPrice,
+    currencyCode: code,
+    currencySymbol: '€',
+  );
+}
+
+final Map<String, ProductDetails> _samplePrices = <String, ProductDetails>{
+  'plan-1': _store('€44.00', 44),
+  'plan-2': _store('€49.99', 49.99),
+  'plan-3': _store('€69.99', 69.99),
+  'sub-month': _store('€7.99', 7.99),
+  'sub-year': _store('€39.99', 39.99),
+};
+
+const String _upsell =
+    'For €4.01 more, you get the Beginner plan and Premium for life.';
+
+class _FakeAccount extends AccountController {
+  _FakeAccount(this._session);
+
+  final AccountSession? _session;
+
+  @override
+  Future<AccountSession?> build() async => _session;
+}
 
 class _FakeCatalog extends CatalogProductsController {
   _FakeCatalog(this.products);
@@ -63,16 +102,39 @@ class _FakeCatalog extends CatalogProductsController {
   Future<List<CatalogProduct>> build() async => products;
 }
 
+/// First start: nothing cached yet and the network answer is on its way.
+class _SlowCatalog extends CatalogProductsController {
+  _SlowCatalog(this.response);
+
+  final Future<List<CatalogProduct>> response;
+
+  @override
+  Future<List<CatalogProduct>> build() async => <CatalogProduct>[];
+
+  @override
+  Future<void> refreshForStorefront() async {
+    state = AsyncData<List<CatalogProduct>>(await response);
+  }
+}
+
 Widget _paywallHost({
   required Locale locale,
   required Widget child,
   List<CatalogProduct>? catalog,
+  Map<String, ProductDetails>? prices,
+  AccountSession? session,
+  CatalogProductsController Function()? controller,
+  Future<Map<String, ProductDetails>>? pendingPrices,
 }) {
   return ProviderScope(
     overrides: [
       catalogProductsProvider.overrideWith(
-        () => _FakeCatalog(catalog ?? _sampleCatalog),
+        controller ?? () => _FakeCatalog(catalog ?? _sampleCatalog),
       ),
+      storePricesProvider.overrideWith(
+        (Ref ref) => pendingPrices ?? Future.value(prices ?? _samplePrices),
+      ),
+      accountControllerProvider.overrideWith(() => _FakeAccount(session)),
     ],
     child: MaterialApp(
       locale: locale,
@@ -99,7 +161,10 @@ void main() {
 
     expect(find.byType(Scrollable), findsNothing);
     expect(find.text('No ads'), findsNothing);
-    expect(find.text('€99.00'), findsNothing);
+    expect(find.text('€1.11'), findsNothing);
+    _expectOnScreen(tester, '€44.00');
+    _expectOnScreen(tester, '€49.99');
+    _expectOnScreen(tester, '€69.99');
     _expectOnScreen(tester, 'BEGINNER');
     _expectOnScreen(tester, 'ADVANCED');
     _expectOnScreen(tester, 'PRO');
@@ -321,7 +386,334 @@ void main() {
     expect(find.text('CONTINUE'), findsNothing);
     expect(find.text('TRAINING PLANS'), findsNothing);
     expect(find.text('BEGINNER'), findsNothing);
+
+    await tester.tap(find.text('ROČNE'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Za €4.01 navyše máš plán Začiatočník a Premium natrvalo.'),
+      findsOneWidget,
+    );
   });
+
+  testWidgets('an offer without a store price is unavailable and not sold', (
+    WidgetTester tester,
+  ) async {
+    await _pumpTall(
+      tester,
+      prices: <String, ProductDetails>{..._samplePrices}..remove('plan-1'),
+    );
+
+    expect(find.text('Unavailable'), findsOneWidget);
+    expect(find.text('€1.11'), findsNothing);
+    expect(_continueEnabled(tester), isFalse, reason: 'plan-1 is selected');
+
+    await tester.tap(find.text('ADVANCED'));
+    await tester.pumpAndSettle();
+    expect(_continueEnabled(tester), isTrue);
+
+    await tester.tap(find.text('BEGINNER'));
+    await tester.pumpAndSettle();
+    expect(_continueEnabled(tester), isFalse);
+  });
+
+  testWidgets('nothing can be bought when the store returns no prices', (
+    WidgetTester tester,
+  ) async {
+    await _pumpTall(tester, prices: const <String, ProductDetails>{});
+
+    expect(find.text('Unavailable'), findsNWidgets(5));
+    for (final String title in <String>['BEGINNER', 'MONTHLY', 'YEARLY']) {
+      await tester.tap(find.text(title));
+      await tester.pumpAndSettle();
+      expect(_continueEnabled(tester), isFalse);
+      expect(find.textContaining('Premium for life').hitTestable(), findsNothing);
+    }
+  });
+
+  testWidgets('yearly upsell shows the difference and only selects the plan', (
+    WidgetTester tester,
+  ) async {
+    await _pumpTall(tester);
+    expect(find.text(_upsell).hitTestable(), findsNothing);
+
+    await tester.tap(find.text('MONTHLY'));
+    await tester.pumpAndSettle();
+    expect(find.text(_upsell).hitTestable(), findsNothing);
+
+    await tester.tap(find.text('YEARLY'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getRect(find.text(_upsell)).top,
+      greaterThan(tester.getRect(find.text('€39.99')).bottom),
+    );
+    expect(_selectedTitles(tester), <String>['YEARLY']);
+
+    await tester.tap(find.text(_upsell));
+    await tester.pumpAndSettle();
+    expect(_selectedTitles(tester), <String>['BEGINNER']);
+    expect(find.text(_upsell).hitTestable(), findsNothing);
+    expect(
+      find.byType(SnackBar),
+      findsNothing,
+      reason: 'starting a purchase here would report a missing store',
+    );
+  });
+
+  testWidgets('yearly upsell is hidden when it does not apply', (
+    WidgetTester tester,
+  ) async {
+    Future<void> expectHidden({
+      ProductDetails? plan,
+      AccountSession? session,
+    }) async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await _pumpTall(
+        tester,
+        session: session,
+        prices: <String, ProductDetails>{
+          ..._samplePrices,
+          'plan-1': ?plan,
+        },
+      );
+      await tester.tap(find.text('YEARLY'));
+      await tester.pumpAndSettle();
+      expect(_selectedTitles(tester), <String>['YEARLY']);
+      expect(find.textContaining('Premium for life').hitTestable(), findsNothing);
+    }
+
+    await expectHidden(plan: _store('€39.99', 39.99));
+    await expectHidden(plan: _store('€29.00', 29));
+    await expectHidden(plan: _store(r'$44.00', 44, code: 'USD'));
+    await expectHidden(
+      session: _beginnerOwner,
+    );
+  });
+
+  testWidgets('selecting a plan colors its name, a subscription never does', (
+    WidgetTester tester,
+  ) async {
+    await _pumpTall(tester);
+    // plan-2 and sub-year are featured in the catalog; neither is preselected.
+    expect(_selectedTitles(tester), <String>['BEGINNER']);
+    expect(_highlightedTitles(tester), <String>['BEGINNER']);
+    for (final String title in <String>['ADVANCED', 'PRO', 'BEGINNER']) {
+      await tester.tap(find.text(title));
+      await tester.pumpAndSettle();
+      expect(_selectedTitles(tester), <String>[title]);
+      expect(_highlightedTitles(tester), <String>[title]);
+    }
+    await tester.tap(find.text('YEARLY'));
+    await tester.pumpAndSettle();
+    expect(_selectedTitles(tester), <String>['YEARLY']);
+    expect(_highlightedTitles(tester), isEmpty);
+  });
+
+  testWidgets('an owned Beginner plan is not preselected', (
+    WidgetTester tester,
+  ) async {
+    await _pumpTall(tester, session: _beginnerOwner);
+    expect(_selectedTitles(tester), <String>['ADVANCED']);
+  });
+
+  testWidgets('selecting yearly does not move the offers', (
+    WidgetTester tester,
+  ) async {
+    await _pumpTall(tester);
+    final List<Rect> before = _offerRects(tester);
+    for (final String title in <String>['YEARLY', 'MONTHLY', 'YEARLY', 'PRO']) {
+      await tester.tap(find.text(title));
+      await tester.pumpAndSettle();
+      expect(_offerRects(tester), before, reason: title);
+    }
+  });
+
+  testWidgets('prices load behind skeletons without moving the offers', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final Completer<Map<String, ProductDetails>> prices =
+        Completer<Map<String, ProductDetails>>();
+    await tester.pumpWidget(
+      _paywallHost(
+        locale: const Locale('en'),
+        pendingPrices: prices.future,
+        child: const PaywallPage(),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(_skeletons, findsNWidgets(5));
+    expect(find.text('Unavailable'), findsNothing);
+    expect(_continueEnabled(tester), isFalse);
+    final List<Rect> before = _offerRects(tester);
+
+    prices.complete(_samplePrices);
+    await tester.pumpAndSettle();
+    expect(_skeletons, findsNothing);
+    expect(find.text('€44.00'), findsOneWidget);
+    expect(_continueEnabled(tester), isTrue);
+    expect(_offerRects(tester), before);
+  });
+
+  testWidgets('products load behind a skeleton in the same layout', (
+    WidgetTester tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    for (final Size size in const <Size>[Size(800, 1400), Size(360, 900)]) {
+      tester.view.physicalSize = size;
+      final Completer<List<CatalogProduct>> products =
+          Completer<List<CatalogProduct>>();
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpWidget(
+        _paywallHost(
+          locale: const Locale('en'),
+          controller: () => _SlowCatalog(products.future),
+          child: const PaywallPage(),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(_skeletons, findsNWidgets(5));
+      expect(find.text('Could not load offers. Tap to retry.'), findsNothing);
+      final double headerTop = tester
+          .getRect(find.text('TRAINING PLANS'))
+          .top;
+
+      products.complete(_sampleCatalog);
+      await tester.pumpAndSettle();
+      expect(_skeletons, findsNothing);
+      expect(find.text('BEGINNER'), findsOneWidget);
+      expect(
+        tester.getRect(find.text('TRAINING PLANS')).top,
+        closeTo(headerTop, 1),
+      );
+    }
+  });
+
+  testWidgets('an empty catalog offers a retry after loading', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      _paywallHost(
+        locale: const Locale('en'),
+        controller: () =>
+            _SlowCatalog(Future<List<CatalogProduct>>.value(<CatalogProduct>[])),
+        child: const PaywallPage(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Could not load offers. Tap to retry.'), findsOneWidget);
+    expect(_skeletons, findsNothing);
+  });
+
+  testWidgets('short phone fits the yearly upsell', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    tester.view.padding = const FakeViewPadding(top: 20);
+    tester.view.viewPadding = const FakeViewPadding(top: 20);
+    addTearDown(tester.view.reset);
+    for (final Locale locale in AppLocalizations.supportedLocales) {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpWidget(
+        _paywallHost(locale: locale, child: const PaywallPage()),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('€39.99'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: '$locale');
+      expect(find.textContaining('€4.01').hitTestable(), findsOneWidget);
+      expect(
+        tester.getRect(find.textContaining('€4.01')).bottom,
+        lessThan(tester.getRect(find.byType(FilledButton)).top),
+      );
+      expect(tester.getRect(find.text('€44.00')).top, greaterThan(0));
+    }
+  });
+}
+
+const AccountSession _beginnerOwner = AccountSession(
+  email: 'a@example.com',
+  premium: true,
+  programs: <PurchasedProgram>[
+    PurchasedProgram(id: 'plan-1', name: 'Začiatočník'),
+  ],
+);
+
+final Finder _skeletons = find.byWidgetPredicate(
+  (Widget widget) => widget.runtimeType.toString() == '_SkeletonPulse',
+);
+
+List<Rect> _offerRects(WidgetTester tester) {
+  return <Rect>[
+    for (final String title in _titles) tester.getRect(find.text(title)),
+  ];
+}
+
+Future<void> _pumpTall(
+  WidgetTester tester, {
+  Map<String, ProductDetails>? prices,
+  AccountSession? session,
+}) async {
+  tester.view.physicalSize = const Size(800, 1400);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    _paywallHost(
+      locale: const Locale('en'),
+      prices: prices,
+      session: session,
+      child: const PaywallPage(),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+bool _continueEnabled(WidgetTester tester) {
+  return tester.widget<FilledButton>(find.byType(FilledButton)).onPressed !=
+      null;
+}
+
+const List<String> _titles = <String>[
+  'BEGINNER',
+  'ADVANCED',
+  'PRO',
+  'MONTHLY',
+  'YEARLY',
+];
+
+/// Offers whose card has the amber border.
+List<String> _selectedTitles(WidgetTester tester) {
+  return _titles.where((String title) {
+    final Material card = tester.widget<Material>(
+      find.ancestor(of: find.text(title), matching: find.byType(Material)).first,
+    );
+    return (card.shape! as RoundedRectangleBorder).side.color ==
+        AppPalette.dark.amber;
+  }).toList();
+}
+
+/// Offers whose name is gold and whose card glows.
+List<String> _highlightedTitles(WidgetTester tester) {
+  return _titles.where((String title) {
+    final DecoratedBox box = tester.widget<DecoratedBox>(
+      find
+          .ancestor(of: find.text(title), matching: find.byType(DecoratedBox))
+          .first,
+    );
+    final bool glows = (box.decoration as BoxDecoration).boxShadow!.length == 2;
+    final bool gold =
+        tester.widget<Text>(find.text(title)).style!.color ==
+        AppPalette.dark.gold;
+    expect(gold, glows, reason: title);
+    return gold;
+  }).toList();
 }
 
 void _expectOnScreen(WidgetTester tester, String text) {
