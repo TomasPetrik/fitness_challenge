@@ -56,6 +56,19 @@ func TestDecodeAcceptsTheCalendarOfAPlan(t *testing.T) {
 	}
 }
 
+func TestDecodeKeepsTheCalculatorInputs(t *testing.T) {
+	raw := []byte(`{"programInputs":{"level":"gold","bodyWeightKg":82.5,
+		"lifts":{"pullUp":{"loadKg":45,"repetitions":3}},"enduranceTests":{"legRaise":35},
+		"verifiedStarts":{"legRaise":10}}}`)
+	plans, err := DecodePlans(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Contains(plans["programInputs"], []byte(`"legRaise":10`)) {
+		t.Fatalf("programInputs = %s", plans["programInputs"])
+	}
+}
+
 func TestMergeReplacesOnlyTheSentPlan(t *testing.T) {
 	current := map[string]json.RawMessage{
 		"emom": json.RawMessage(`{"level":"gold","breakSeconds":0,"slots":[{"move":"goldChin","emoms":10}]}`),
@@ -103,6 +116,8 @@ func TestDecodeRejectsAPlanTheAppCannotRestore(t *testing.T) {
 		`{"speedFit":{"workSeconds":45,"restSeconds":15,"rounds":8}}`,
 		`{"speedFit":{"repetitions":[]}}`,
 		`{"calendar":{}}`,
+		`{"programInputs":{}}`,
+		`{"programInputs":{"level":"gold","lifts":[1]}}`,
 		`{"calendar":{"productId":"p","startDate":"4.1.2027","inputs":{"level":"gold"},"layouts":{},"moves":{}}}`,
 		`{"calendar":{"productId":"p","startDate":"2027-01-04","inputs":{"level":"gold"},"layouts":{"1":{"order":[0,0,1,2,3,4,5]}},"moves":{}}}`,
 		`{"calendar":{"productId":"p","startDate":"2027-01-04","inputs":{"level":"gold"},"layouts":{},"moves":{"49":[0,1,2,3,4,5,6]}}}`,

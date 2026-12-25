@@ -15,6 +15,7 @@ import 'package:fitness_challenge/features/history/history_providers.dart';
 import 'package:fitness_challenge/features/standards/domain/standard_exercise.dart';
 import 'package:fitness_challenge/features/timer/data/timer_cue_preference_store.dart';
 import 'package:fitness_challenge/features/timer/presentation/state/advanced_timer_controller.dart';
+import 'package:fitness_challenge/features/training_program/data/program_inputs_store.dart';
 import 'package:fitness_challenge/features/training_program/domain/calculate_program.dart';
 import 'package:fitness_challenge/features/training_program/domain/program_inputs.dart';
 import 'package:fitness_challenge/features/training_program/domain/program_week_plans.dart';
@@ -83,6 +84,7 @@ Future<ProviderContainer> _open(WidgetTester tester, TrainingKind kind) async {
         TimerCuePreferenceStore(() async => directory),
       ),
       trainingPlanSyncProvider.overrideWith(TrainingPlanSync.offline),
+      programInputsStoreProvider.overrideWithValue(ProgramInputsStore.memory()),
       strengthPlanStoreProvider.overrideWithValue(
         StrengthPlanStore.memory(plans.strength!),
       ),

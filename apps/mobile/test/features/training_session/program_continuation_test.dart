@@ -20,6 +20,7 @@ import 'package:fitness_challenge/features/standards/domain/standard_exercise.da
 import 'package:fitness_challenge/features/timer/data/timer_cue_preference_store.dart';
 import 'package:fitness_challenge/features/timer/presentation/state/advanced_timer_controller.dart';
 import 'package:fitness_challenge/features/training_program/data/program_calendar_store.dart';
+import 'package:fitness_challenge/features/training_program/data/program_inputs_store.dart';
 import 'package:fitness_challenge/features/training_program/domain/calculate_program.dart';
 import 'package:fitness_challenge/features/training_program/domain/program_calendar.dart';
 import 'package:fitness_challenge/features/training_program/domain/program_inputs.dart';
@@ -104,6 +105,7 @@ Future<ProviderContainer> _open(WidgetTester tester) async {
           ).withLayout(1, const ProgramWeekLayout()),
         ),
       ),
+      programInputsStoreProvider.overrideWithValue(ProgramInputsStore.memory()),
       strengthPlanStoreProvider.overrideWithValue(
         StrengthPlanStore.memory(plans.strength!),
       ),

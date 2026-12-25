@@ -1756,6 +1756,13 @@ class AppLocalizationsSk extends AppLocalizations {
   String get signOut => 'Odhlásiť sa';
 
   @override
+  String get signOutUnsavedTitle => 'Zmeny nie sú na účte';
+
+  @override
+  String get signOutUnsavedBody =>
+      'Tréningový plán alebo jeho hodnoty sa nepodarilo odoslať. Skontroluj pripojenie na internet. Ak sa odhlásiš teraz, tieto zmeny sa stratia.';
+
+  @override
   String get legalSection => 'Právne';
 
   @override

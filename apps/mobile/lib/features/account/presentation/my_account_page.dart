@@ -611,7 +611,7 @@ List<Widget> _accountSection(
     _AccountInfoRow(
       icon: Icons.logout,
       label: l10n.signOut,
-      onTap: () => unawaited(ref.read(entryFlowProvider).leave()),
+      onTap: () => unawaited(_signOut(context, ref)),
     ),
     Padding(
       padding: const EdgeInsets.only(top: 12),
@@ -643,4 +643,37 @@ List<Widget> _accountSection(
       ),
     ),
   ];
+}
+
+/// Signing out removes the training plan from the phone, so changes the
+/// account does not have need a decision first.
+Future<void> _signOut(BuildContext context, WidgetRef ref) async {
+  final EntryFlow flow = ref.read(entryFlowProvider);
+  if (!await flow.savePlansToAccount()) {
+    if (!context.mounted) {
+      return;
+    }
+    final AppLocalizations l10n = context.l10n;
+    final bool? leaves = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext context) => AlertDialog(
+        title: Text(l10n.signOutUnsavedTitle),
+        content: Text(l10n.signOutUnsavedBody),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.signOut),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.cancel),
+          ),
+        ],
+      ),
+    );
+    if (leaves != true) {
+      return;
+    }
+  }
+  await flow.leave();
 }

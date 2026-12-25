@@ -540,6 +540,8 @@
   "revokeSession": "خروج",
   "signOutEverywhere": "خروج من كل الأجهزة",
   "signOut": "تسجيل الخروج",
+  "signOutUnsavedTitle": "التغييرات غير محفوظة في حسابك",
+  "signOutUnsavedBody": "تعذّر إرسال خطة التدريب أو قيمها. تحقق من اتصالك بالإنترنت. إذا سجّلت الخروج الآن فستفقد هذه التغييرات.",
   "legalSection": "قانوني",
   "privacyPolicy": "سياسة الخصوصية",
   "termsOfUse": "شروط الاستخدام",

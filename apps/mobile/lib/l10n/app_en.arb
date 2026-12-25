@@ -887,6 +887,8 @@
   "revokeSession": "Sign out",
   "signOutEverywhere": "Sign out everywhere",
   "signOut": "Sign out",
+  "signOutUnsavedTitle": "Changes are not on your account",
+  "signOutUnsavedBody": "Your training plan or its values could not be sent. Check your internet connection. If you sign out now, these changes will be lost.",
   "legalSection": "Legal",
   "privacyPolicy": "Privacy policy",
   "termsOfUse": "Terms of use",

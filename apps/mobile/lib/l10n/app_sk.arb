@@ -540,6 +540,8 @@
   "revokeSession": "Odhlásiť",
   "signOutEverywhere": "Odhlásiť všade",
   "signOut": "Odhlásiť sa",
+  "signOutUnsavedTitle": "Zmeny nie sú na účte",
+  "signOutUnsavedBody": "Tréningový plán alebo jeho hodnoty sa nepodarilo odoslať. Skontroluj pripojenie na internet. Ak sa odhlásiš teraz, tieto zmeny sa stratia.",
   "legalSection": "Právne",
   "privacyPolicy": "Ochrana údajov",
   "termsOfUse": "Obchodné podmienky",

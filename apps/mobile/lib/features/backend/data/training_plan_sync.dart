@@ -9,6 +9,7 @@ import 'package:fitness_challenge/features/backend/data/pending_plan_upload.dart
 import 'package:fitness_challenge/features/backend/data/training_plans.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/training_program/data/program_calendar_store.dart';
+import 'package:fitness_challenge/features/training_program/data/program_inputs_store.dart';
 import 'package:fitness_challenge/features/training_session/data/cardio_plan_store.dart';
 import 'package:fitness_challenge/features/training_session/data/emom_plan_store.dart';
 import 'package:fitness_challenge/features/training_session/data/interval_plan_store.dart';
@@ -37,6 +38,10 @@ final class TrainingPlanSync {
   PendingPlanUpload get _pending => _ref.read(pendingPlanUploadProvider);
   final bool _offline;
   Future<void> _tail = Future<void>.value();
+
+  /// An upload that waits for its turn. It reads the plans when it starts, so
+  /// more changes made meanwhile need no upload of their own.
+  Future<void>? _waitingPush;
 
   /// True after a reconcile asked the server. A training that is still
   /// missing was never saved, so the next open does not wait again.
@@ -102,7 +107,27 @@ final class TrainingPlanSync {
       return Future<void>.value();
     }
     _dirty = true;
-    return _enqueue(_push);
+    return _waitingPush ??= _enqueue(() {
+      _waitingPush = null;
+      return _push();
+    });
+  }
+
+  /// Finishes the uploads before a sign-out removes the plans from this phone.
+  /// False when a change could not reach the account.
+  Future<bool> flush({Duration limit = const Duration(seconds: 10)}) async {
+    if (_offline) {
+      return true;
+    }
+    Future<bool> send() async {
+      await _tail;
+      if (await _pending.isSet()) {
+        await _enqueue(_push);
+      }
+      return !await _pending.isSet();
+    }
+
+    return send().timeout(limit, onTimeout: () => false);
   }
 
   Future<void> _enqueue(Future<void> Function() body) {
@@ -173,7 +198,8 @@ final class TrainingPlanSync {
           try {
             await api.uploadTrainingPlans(local);
           } on Object {
-            // The files stay. The next start tries again.
+            // The files stay marked. The next start tries again.
+            await _pending.set();
           }
         }
         _reconciled = true;
@@ -248,6 +274,10 @@ final class TrainingPlanSync {
       return const TrainingPlans();
     }
     final calendar = await _ref.read(programCalendarStoreProvider).load();
+    if (!_ref.mounted) {
+      return const TrainingPlans();
+    }
+    final programInputs = await _ref.read(programInputsStoreProvider).load();
     return TrainingPlans(
       emom: emom,
       strength: strength,
@@ -255,6 +285,7 @@ final class TrainingPlanSync {
       speedFit: speedFit,
       intervals: intervals,
       calendar: calendar,
+      programInputs: programInputs,
     );
   }
 
@@ -283,6 +314,11 @@ final class TrainingPlanSync {
     for (final MapEntry<TrainingKind, IntervalPlan> entry
         in remote.intervals.entries) {
       await intervals.save(entry.key, entry.value);
+    }
+    final programInputs = remote.programInputs;
+    if (programInputs != null) {
+      await _ref.read(programInputsStoreProvider).save(programInputs);
+      _ref.invalidate(storedProgramInputsProvider);
     }
     // Last, so whoever follows the calendar finds the setups in place.
     final calendar = remote.calendar;

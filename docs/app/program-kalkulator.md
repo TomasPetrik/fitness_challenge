@@ -133,6 +133,7 @@ Tlačidlo je v kalkulačke pod vstupmi. Otvorí dialóg s dĺžkou prípravy (1,
 - **Váha do rozcvičky:** ručná zmena v tréningu, potom silový tréning zapísaný po nastavení plánu, potom plán, potom staršia história.
 - **Týždeň aj deň sa nastavia samé** pri otvorení Domova a pri návrate do appky. Ručná zmena tréningu platí, kým plán ten istý tréning nenastaví nanovo.
 - Zmena nastavenia bez internetu sa označí a pri ďalšom štarte sa odošle skôr, než sa stiahne kópia z účtu. Platí to pre každú zmenu nastavenia, nielen z plánu.
+- **Odhlásenie** najprv odošle neuložené zmeny na účet, až potom zmaže plán a vstupy z telefónu. Keď sa to nepodarí, appka upozorní, že sa stratia, a dá na výber. Po prihlásení sa plán aj vstupy stiahnu z účtu. Plán vytvorený pred prihlásením sa odošle, ak účet žiadny nemá.
 - Skrátené tréningy v deň 6 (polovičná sila a polovičný EMOM) sa nastavia v ten deň, v appke sú to dva tréningy za sebou.
 
 #### TODO: silová fáza (4+ mesiacov)
@@ -310,7 +311,7 @@ Po fáze 2 sa funkcia vyskúša na telefóne a pripomienky sa zapíšu sem. Tla�
 | --- | --- |
 | Výpočet | `domain/calculate_program.dart`, vstupy `program_inputs.dart`, výsledok `program_schedule.dart` |
 | Fixture | `tools/program-calculator/gen-fixture.mjs` spustí pôvodný skript z HTML a zapíše `apps/mobile/test/fixtures/program_calculator.json` (220 prípadov vrátane 5, 6, 7, 9, 10 a 11 týždňov). S `--check` len overí, či je aktuálna. |
-| Uloženie vstupov | `data/program_inputs_store.dart`, súbor `training_program_inputs.json`. Pri odhlásení sa zmaže spolu s profilom. |
+| Uloženie vstupov | `data/program_inputs_store.dart`, súbor `training_program_inputs.json`, v účte kľúč `programInputs` v `training-plans`. Odosiela sa pri každej zmene, aj bez nastaveného plánu. Pri odhlásení sa z telefónu zmaže a po prihlásení sa vráti z účtu. **Backend musí byť nasadený skôr ako appka.** |
 | Formulár a tabuľky | `presentation/program_calculator.dart` a `presentation/widgets/` |
 | Vloženie do plánu | `TrainingPlanReader.leadingPage` v `fch_plan_reader`, vkladá ho `ProgramTabPage` len pre PROFESIONÁL |
 | Kapitola 3.1 | `presentation/calculator_chapter.dart` nahradí obsah medzi nadpismi 3.1 a 3.2 tlačidlom na kalkulačku, aj keď je na viacerých stranách |
@@ -368,6 +369,7 @@ Kým nepadne rozhodnutie, platí návrh.
 | 2026-12-25 | Deň je hotový až po všetkých častiach. Na voľno sa dá zmeniť len ľahké kardio, hlavné tréningy sa len presúvajú. |
 | 2026-12-25 | Silová fáza ide podľa variantu 2 bez doplnkových cvikov, tie sú pri dni len ako text. |
 | 2026-12-25 | Plán sa ukladá v telefóne aj v účte. Ukladajú sa vstupy, nie celý rozvrh. |
+| 2026-12-25 | Aj rozpísané vstupy kalkulačky (váhy, opakovania, prepísané štarty EMOM) sa ukladajú v účte. |
 | 2026-12-25 | Koniec plánu sa dá zadať dátumom v kalkulačke aj na obrazovke Tréningové dni. Posledný týždeň sa skráti, začiatok ostáva. Pri 13–15 týždňoch je krátka silová fáza. |
 | 2026-12-25 | Či je koniec deň súťaže, vyberá používateľ prepínačom. Len vtedy sú posledné dni ľahšie. |
 | 2026-12-25 | Koniec sa dá zmeniť aj počas plánu. Hotové týždne ostanú, zvyšok sa prepočíta. |

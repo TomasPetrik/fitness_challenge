@@ -1750,6 +1750,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get signOut => 'Выйти';
 
   @override
+  String get signOutUnsavedTitle => 'Изменения не сохранены в аккаунте';
+
+  @override
+  String get signOutUnsavedBody =>
+      'Не удалось отправить тренировочный план или его значения. Проверь подключение к интернету. Если выйти сейчас, эти изменения будут потеряны.';
+
+  @override
   String get legalSection => 'Правовое';
 
   @override

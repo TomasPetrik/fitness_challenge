@@ -10,10 +10,19 @@ import 'package:fitness_challenge/features/backend/data/training_plan_sync.dart'
 import 'package:fitness_challenge/features/backend/data/training_plans.dart';
 import 'package:fitness_challenge/features/entry/data/entry_store.dart';
 import 'package:fitness_challenge/features/entry/domain/entry_gate.dart';
+import 'package:fitness_challenge/features/entry/entry_flow.dart';
+import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_zones.dart';
+import 'package:fitness_challenge/features/history/domain/saved_training.dart';
+import 'package:fitness_challenge/features/history/domain/training_kind.dart';
+import 'package:fitness_challenge/features/history/history_providers.dart';
+import 'package:fitness_challenge/features/profile/domain/athlete_profile.dart';
+import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';
 import 'package:fitness_challenge/features/standards/domain/standard_exercise.dart';
 import 'package:fitness_challenge/features/training_program/data/program_calendar_store.dart';
+import 'package:fitness_challenge/features/training_program/data/program_inputs_store.dart';
 import 'package:fitness_challenge/features/training_program/domain/program_calendar.dart';
 import 'package:fitness_challenge/features/training_program/domain/program_inputs.dart';
+import 'package:fitness_challenge/features/training_program/presentation/state/program_calculator_controller.dart';
 import 'package:fitness_challenge/features/training_program/presentation/state/program_calendar_actions.dart';
 import 'package:fitness_challenge/features/training_session/data/cardio_plan_store.dart';
 import 'package:fitness_challenge/features/training_session/data/emom_plan_store.dart';
@@ -23,6 +32,8 @@ import 'package:fitness_challenge/features/training_session/data/strength_plan_s
 import 'package:fitness_challenge/features/training_session/domain/strength_plan.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../history/memory_local_history.dart';
 
 class _Api implements FitnessApi {
   var online = true;
@@ -51,16 +62,50 @@ class _Api implements FitnessApi {
   }
 
   @override
+  Future<RemoteProfile> downloadProfileReport() async =>
+      const RemoteProfile(source: 'user', profile: _profile);
+
+  @override
+  Future<List<SavedTraining>> download() async => <SavedTraining>[];
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+const AthleteProfile _profile = AthleteProfile(
+  sex: Sex.female,
+  ageYears: 30,
+  weightKg: 61,
+  standards: <TrainingStandard>[TrainingStandard.gold],
+);
+
+const AccountSession _session = AccountSession(
+  email: 'a@b.c',
+  premium: true,
+  programs: <PurchasedProgram>[],
+);
+
 class _SignedIn extends AccountController {
   @override
-  AccountSession? build() => const AccountSession(
-    email: 'a@b.c',
-    premium: true,
-    programs: <PurchasedProgram>[],
-  );
+  AccountSession? build() => _session;
+
+  @override
+  Future<void> signOut() async =>
+      state = const AsyncData<AccountSession?>(null);
+
+  void signIn() => state = const AsyncData<AccountSession?>(_session);
+}
+
+class _Profile extends AthleteProfileController {
+  @override
+  AthleteProfileState build() => const AthleteProfileReady(_profile);
+
+  @override
+  Future<void> clear() async => state = const AthleteProfileNeeded();
+
+  @override
+  Future<void> adopt(AthleteProfile profile) async =>
+      state = AthleteProfileReady(profile);
 }
 
 StrengthPlan _plan(int sets) => StrengthPlan(
@@ -102,6 +147,11 @@ void main() {
         intervalPlanStoreProvider.overrideWithValue(IntervalPlanStore(open)),
         programCalendarStoreProvider.overrideWithValue(
           ProgramCalendarStore(open),
+        ),
+        programInputsStoreProvider.overrideWithValue(ProgramInputsStore(open)),
+        athleteProfileProvider.overrideWith(_Profile.new),
+        localTrainingHistoryRepositoryProvider.overrideWithValue(
+          MemoryLocalTrainingHistoryRepository(),
         ),
         programClockProvider.overrideWithValue(() => now),
       ],
@@ -184,6 +234,92 @@ void main() {
         (await second.read(programCalendarProvider.future))?.startDate,
         plan.startDate,
       );
+    });
+
+    ProgramInputs typed(ProgramInputs current) => current
+        .withLift(
+          StrengthLift.pullUp,
+          const LiftResult(loadKg: 47.5, repetitions: 3),
+        )
+        .withTestResult(ProgramExercise.legRaise, 35)
+        .withVerifiedStart(ProgramExercise.legRaise, 10);
+
+    test('comes back with its inputs after signing out and in', () async {
+      api.account = const TrainingPlans();
+      final ProviderContainer container = start();
+      // The calculator stays open the whole time.
+      container.listen(programInputsProvider, (_, _) {});
+      container.listen(programCalendarProvider, (_, _) {});
+      final ProgramInputs before = await container.read(
+        programInputsProvider.future,
+      );
+      container.read(programInputsProvider.notifier).edit(typed);
+      final ProgramInputs edited = container
+          .read(programInputsProvider)
+          .requireValue;
+      expect(edited, isNot(before));
+      await container.read(programCalendarActionsProvider).start(plan);
+
+      final EntryFlow flow = container.read(entryFlowProvider);
+      expect(await flow.savePlansToAccount(), isTrue);
+      await flow.leave();
+      expect(await container.read(programCalendarProvider.future), isNull);
+      expect(await container.read(programInputsProvider.future), isNot(edited));
+
+      await flow.holdForSignIn();
+      (container.read(accountControllerProvider.notifier) as _SignedIn)
+          .signIn();
+      await flow.reconcile();
+      expect(await container.read(programInputsProvider.future), edited);
+      expect(
+        (await container.read(programCalendarProvider.future))?.startDate,
+        plan.startDate,
+      );
+      // The profile of the account came later and must not refill the form.
+      await pumpEventQueue();
+      expect(container.read(programInputsProvider).requireValue, edited);
+      expect(await flow.savePlansToAccount(), isTrue);
+    });
+
+    test('typed inputs reach the account without setting a plan', () async {
+      final ProviderContainer container = start();
+      await container.read(programInputsProvider.future);
+      container.read(programInputsProvider.notifier).edit(typed);
+      expect(await container.read(trainingPlanSyncProvider).flush(), isTrue);
+      expect(
+        api.account.programInputs?.startRepetitions(ProgramExercise.legRaise),
+        10,
+      );
+      expect(api.account.programInputs?.lift(StrengthLift.pullUp).loadKg, 47.5);
+    });
+
+    test('a sign-out learns that the account misses the last change', () async {
+      final ProviderContainer container = start();
+      api.online = false;
+      await container.read(programCalendarActionsProvider).start(plan);
+      final EntryFlow flow = container.read(entryFlowProvider);
+      expect(await flow.savePlansToAccount(), isFalse);
+      api.online = true;
+      expect(await flow.savePlansToAccount(), isTrue);
+      expect(api.account.calendar?.startDate, plan.startDate);
+    });
+
+    test('a plan set before signing in reaches a new account', () async {
+      api.account = const TrainingPlans();
+      final ProviderContainer container = start();
+      final EntryFlow flow = container.read(entryFlowProvider);
+      await flow.leave();
+      await flow.chooseGuest();
+      await container.read(programCalendarActionsProvider).start(plan);
+      await pumpEventQueue();
+      expect(api.account.isEmpty, isTrue);
+
+      await flow.holdForSignIn();
+      (container.read(accountControllerProvider.notifier) as _SignedIn)
+          .signIn();
+      await flow.reconcile();
+      await flow.savePlansToAccount();
+      expect(api.account.calendar?.startDate, plan.startDate);
     });
 
     test('the setups of a new day do not overwrite the account', () async {

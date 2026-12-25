@@ -76,6 +76,8 @@ func validatePlan(kind string, raw json.RawMessage) error {
 		return validateSpeedFit(body)
 	case "calendar":
 		return validateCalendar(body)
+	case "programInputs":
+		return validateProgramInputs(body)
 	default:
 		if !intervalKinds[kind] {
 			return ErrInvalid
@@ -192,7 +194,7 @@ func validateCalendar(body map[string]any) error {
 	if _, err := time.Parse(time.DateOnly, start); err != nil {
 		return ErrInvalid
 	}
-	if inputs, ok := body["inputs"].(map[string]any); !ok || len(inputs) == 0 {
+	if inputs, ok := body["inputs"].(map[string]any); !ok || validateProgramInputs(inputs) != nil {
 		return ErrInvalid
 	}
 	layouts, ok := body["layouts"].(map[string]any)
@@ -211,6 +213,24 @@ func validateCalendar(body map[string]any) error {
 	}
 	for week, order := range moves {
 		if !validCalendarWeek(week) || !validDayOrder(order) {
+			return ErrInvalid
+		}
+	}
+	return nil
+}
+
+// validateProgramInputs checks what was typed into the plan calculator. The
+// app falls back to a default for a single bad value, so only the shape counts.
+func validateProgramInputs(inputs map[string]any) error {
+	if len(inputs) == 0 {
+		return ErrInvalid
+	}
+	for _, key := range []string{"lifts", "enduranceTests", "verifiedStarts"} {
+		value, exists := inputs[key]
+		if !exists {
+			continue
+		}
+		if _, ok := value.(map[string]any); !ok {
 			return ErrInvalid
 		}
 	}

@@ -1758,6 +1758,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signOut => 'Sign out';
 
   @override
+  String get signOutUnsavedTitle => 'Changes are not on your account';
+
+  @override
+  String get signOutUnsavedBody =>
+      'Your training plan or its values could not be sent. Check your internet connection. If you sign out now, these changes will be lost.';
+
+  @override
   String get legalSection => 'Legal';
 
   @override

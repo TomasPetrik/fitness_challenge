@@ -9,6 +9,11 @@ final programInputsStoreProvider = Provider<ProgramInputsStore>((Ref ref) {
   return ProgramInputsStore(getApplicationDocumentsDirectory);
 });
 
+/// The saved inputs, or null when nothing was typed yet.
+final storedProgramInputsProvider = FutureProvider<ProgramInputs?>((Ref ref) {
+  return ref.watch(programInputsStoreProvider).load();
+});
+
 /// Remembers what was typed into the plan calculator.
 final class ProgramInputsStore {
   ProgramInputsStore(Future<Directory> Function() directory)
@@ -31,6 +36,8 @@ final class ProgramInputsStore {
     if (directory == null) {
       return _held;
     }
+    // A value typed just now belongs to the answer.
+    await _pending;
     try {
       final File file = await _file(directory);
       if (!file.existsSync()) {

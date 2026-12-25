@@ -1742,6 +1742,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get signOut => 'تسجيل الخروج';
 
   @override
+  String get signOutUnsavedTitle => 'التغييرات غير محفوظة في حسابك';
+
+  @override
+  String get signOutUnsavedBody =>
+      'تعذّر إرسال خطة التدريب أو قيمها. تحقق من اتصالك بالإنترنت. إذا سجّلت الخروج الآن فستفقد هذه التغييرات.';
+
+  @override
   String get legalSection => 'قانوني';
 
   @override

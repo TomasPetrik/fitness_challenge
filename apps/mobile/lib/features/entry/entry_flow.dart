@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fitness_challenge/features/backend/data/pending_plan_upload.dart';
 import 'package:fitness_challenge/features/account/account_providers.dart';
 import 'package:fitness_challenge/features/account/domain/account_state.dart';
@@ -16,7 +18,6 @@ import 'package:fitness_challenge/features/profile/domain/athlete_profile.dart';
 import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';
 import 'package:fitness_challenge/features/training_program/data/program_calendar_store.dart';
 import 'package:fitness_challenge/features/training_program/data/program_inputs_store.dart';
-import 'package:fitness_challenge/features/training_program/presentation/state/program_calculator_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final entryRecordProvider =
@@ -238,6 +239,9 @@ class EntryFlow {
           guest: false,
         ),
       );
+      if (!askHistory) {
+        _sendPhonePlans();
+      }
     } on Object catch (error, stack) {
       final String detail = formatEntrySyncFailure(error, stack);
       assert(() {
@@ -351,6 +355,7 @@ class EntryFlow {
             ?.email,
       ),
     );
+    _sendPhonePlans();
     final SyncPreview? after = preview;
     if (after != null) {
       await _publishPhoneProfileIfNeeded(
@@ -361,6 +366,17 @@ class EntryFlow {
     _ref.invalidate(trainingHistoryProvider);
     _ref.invalidate(trainingHistorySummariesProvider);
     _ref.invalidate(trainingHistoryCardExtrasProvider);
+  }
+
+  /// A plan set before the sign-in goes to an account that has none.
+  void _sendPhonePlans() {
+    unawaited(_ref.read(trainingPlanSyncProvider).sync(force: true));
+  }
+
+  /// Sends the last changes of the training plan. False when the account does
+  /// not have them, so [leave] would lose them.
+  Future<bool> savePlansToAccount() {
+    return _ref.read(trainingPlanSyncProvider).flush();
   }
 
   /// Signs out and removes this phone's copy of the account.
@@ -383,7 +399,7 @@ class EntryFlow {
     await _files()?.erase();
     // The calculator keeps sex, body weight, and lifts of the same person.
     await _ref.read(programInputsStoreProvider).delete();
-    _ref.invalidate(programInputsProvider);
+    _ref.invalidate(storedProgramInputsProvider);
     await _ref.read(programCalendarStoreProvider).delete();
     _ref.invalidate(programCalendarProvider);
     await _ref.read(pendingPlanUploadProvider).clear();

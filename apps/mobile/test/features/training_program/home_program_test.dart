@@ -10,6 +10,7 @@ import 'package:fitness_challenge/features/premium/owned_program_tab.dart';
 import 'package:fitness_challenge/features/premium/presentation/program_tab_reader_chrome.dart';
 import 'package:fitness_challenge/features/standards/domain/standard_exercise.dart';
 import 'package:fitness_challenge/features/training_program/data/program_calendar_store.dart';
+import 'package:fitness_challenge/features/training_program/data/program_inputs_store.dart';
 import 'package:fitness_challenge/features/training_program/data/program_tutorial_store.dart';
 import 'package:fitness_challenge/features/training_program/domain/program_calendar.dart';
 import 'package:fitness_challenge/features/training_program/domain/program_inputs.dart';
@@ -135,6 +136,9 @@ Future<ProviderContainer> _open(
           MemoryTrainingHistoryRepository(history),
         ),
         trainingPlanSyncProvider.overrideWith(TrainingPlanSync.offline),
+        programInputsStoreProvider.overrideWithValue(
+          ProgramInputsStore.memory(),
+        ),
         strengthPlanStoreProvider.overrideWithValue(
           StrengthPlanStore.memory(StrengthPlan.standard()),
         ),

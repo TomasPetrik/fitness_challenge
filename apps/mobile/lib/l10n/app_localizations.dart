@@ -3222,6 +3222,18 @@ abstract class AppLocalizations {
   /// **'Sign out'**
   String get signOut;
 
+  /// No description provided for @signOutUnsavedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes are not on your account'**
+  String get signOutUnsavedTitle;
+
+  /// No description provided for @signOutUnsavedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your training plan or its values could not be sent. Check your internet connection. If you sign out now, these changes will be lost.'**
+  String get signOutUnsavedBody;
+
   /// No description provided for @legalSection.
   ///
   /// In en, this message translates to:

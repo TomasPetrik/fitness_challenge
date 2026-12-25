@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fitness_challenge/features/backend/data/training_plan_sync.dart';
 import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';
 import 'package:fitness_challenge/features/training_program/data/program_inputs_store.dart';
 import 'package:fitness_challenge/features/training_program/domain/calculate_program.dart';
@@ -45,9 +46,10 @@ class ProgramInputsController extends AsyncNotifier<ProgramInputs> {
         );
       }
     });
-    final ProgramInputs? stored = await ref
-        .read(programInputsStoreProvider)
-        .load();
+    // The account can bring other values after a sign-in.
+    final ProgramInputs? stored = await ref.watch(
+      storedProgramInputsProvider.future,
+    );
     if (stored != null) {
       _isOwned = true;
       return stored;
@@ -58,8 +60,8 @@ class ProgramInputsController extends AsyncNotifier<ProgramInputs> {
     };
   }
 
-  /// Applies [change] to the newest inputs and saves them. The profile is
-  /// left alone.
+  /// Applies [change] to the newest inputs and saves them on the phone and
+  /// the account. The profile is left alone.
   void edit(ProgramInputs Function(ProgramInputs current) change) {
     final ProgramInputs? current = state.value;
     if (current == null) {
@@ -72,5 +74,6 @@ class ProgramInputsController extends AsyncNotifier<ProgramInputs> {
     _isOwned = true;
     state = AsyncData<ProgramInputs>(next);
     unawaited(ref.read(programInputsStoreProvider).save(next));
+    unawaited(ref.read(trainingPlanSyncProvider).push());
   }
 }
