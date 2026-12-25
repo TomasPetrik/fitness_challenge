@@ -940,7 +940,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get myAccountTitle => 'Мой аккаунт';
 
   @override
-  String get membershipSection => 'Подписка и планы тренировок';
+  String get membershipSection => 'Подписка и тренировочные программы';
 
   @override
   String get trainingPreferencesSection => 'Настройки тренировки';
@@ -953,11 +953,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get membershipNoProgramBody =>
-      'У вас пока нет купленного плана тренировок. Откройте каталог, чтобы начать.';
+      'У вас пока нет купленной тренировочной программы. Откройте каталог, чтобы начать.';
 
   @override
   String get membershipGuestBody =>
-      'Планы и покупки привязаны к аккаунту после входа.';
+      'Программы и покупки привязаны к аккаунту после входа.';
 
   @override
   String get exploreTrainingPrograms => 'Смотреть программы тренировок';
@@ -1379,7 +1379,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String paywallYearlyUpsell(String difference) {
-    return 'За $difference сверху — план Beginner и Premium навсегда.';
+    return 'За $difference сверху — программа Beginner и Premium навсегда.';
   }
 
   @override
@@ -1603,7 +1603,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get deleteAccountPurchase =>
-      'Купленный план тренировок остаётся. В любой момент можно войти с той же почтой и снова включить Premium.';
+      'Купленная тренировочная программа остаётся. В любой момент можно войти с той же почтой и снова включить Premium.';
 
   @override
   String get deleteAccountConfirm => 'Удалить аккаунт';
@@ -1628,14 +1628,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get createAccount => 'Создать аккаунт';
 
   @override
-  String get alreadyPurchased => 'У меня уже есть тренировочный план';
+  String get alreadyPurchased => 'У меня уже есть тренировочная программа';
 
   @override
-  String get unlockPurchase => 'У меня уже есть план тренировок';
+  String get unlockPurchase => 'У меня уже есть тренировочная программа';
 
   @override
   String get unlockPurchaseBody =>
-      'Уже владеешь купленным планом тренировок? Подтверди email, которым платил, и откроется Premium.';
+      'Уже владеешь купленной тренировочной программой? Подтверди email, которым платил, и откроется Premium.';
 
   @override
   String get email => 'Эл. почта';
@@ -1702,16 +1702,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get premiumBuy => 'Купить Premium';
 
   @override
-  String get noPrograms => 'Купленных тренировочных планов пока нет';
+  String get noPrograms => 'Купленных тренировочных программ пока нет';
 
   @override
-  String get myPrograms => 'Мои тренировочные планы';
+  String get myPrograms => 'Мои тренировочные программы';
 
   @override
-  String get purchasedPlans => 'Твои планы';
+  String get purchasedPlans => 'Твои программы';
 
   @override
-  String get choosePlan => 'Выбрать план';
+  String get choosePlan => 'Выбрать программу';
 
   @override
   String get myPlansActivate => 'Активировать';
@@ -1720,19 +1720,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get myPlansActive => 'Активный';
 
   @override
-  String get myPlansGetPlan => 'Получить план';
+  String get myPlansGetPlan => 'Получить программу';
 
   @override
-  String get myPlansOpenPlan => 'Открыть план';
+  String get myPlansOpenPlan => 'Открыть программу';
 
   @override
-  String get myPlansBrowseHint => 'Каталог планов и активация купленных';
+  String get myPlansBrowseHint => 'Каталог программ и активация купленных';
 
   @override
-  String get myPlansActivated => 'Этот план теперь ваш активный график.';
+  String get myPlansActivated => 'Эта программа теперь активна.';
 
   @override
-  String get downloadFailed => 'Не удалось загрузить тренировочный план.';
+  String get downloadFailed => 'Не удалось загрузить тренировочную программу.';
 
   @override
   String get sessions => 'Сессии';
@@ -1816,6 +1816,18 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get progressionDrop => 'Падение';
+
+  @override
+  String get chartExercise => 'Упражнение';
+
+  @override
+  String get chartDifference => 'Разница';
+
+  @override
+  String get chartOfMaximum => 'От максимума';
+
+  @override
+  String get chartZone => 'Зона';
 
   @override
   String get progressionPulseDrop => 'Падение пульса';
@@ -1929,14 +1941,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get progressionBeforeMinute => 'Перед минутой';
 
   @override
-  String get programCalculatorTitle => 'Plan calculator';
+  String get personalizedPlanTitle => 'Персональный план';
 
   @override
-  String get programCalculatorLink => 'Open the calculator';
-
-  @override
-  String get programCalculatorIntro =>
-      'Enter your test results and the tables below recalculate at once. The numbers in the fields are an example.';
+  String get personalizedPlanIntro =>
+      'Enter your test results and the tables below are recalculated at once. The numbers in the fields are an example.';
 
   @override
   String get programSetPlan => 'Set the plan';
@@ -2287,6 +2296,12 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get homePlanWhole => 'Whole plan';
+
+  @override
+  String get homePlanThisWeek => 'this week';
+
+  @override
   String homePlanStarts(String date) {
     return 'Starts $date';
   }
@@ -2301,6 +2316,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get homePlanMissed => 'Missed';
+
+  @override
+  String get homePlanPartly => 'Partly done';
 
   @override
   String homePlanPartsDone(int done, int total) {
@@ -2373,14 +2391,17 @@ class AppLocalizationsRu extends AppLocalizations {
   String get homePlanChooseDays => 'Choose training days';
 
   @override
-  String get homePlanCreate => 'Create your training plan';
+  String get homePlanCreate => 'Create your personalized plan';
 
   @override
   String get homePlanCreateBody =>
-      'Enter your test results and the app plans your trainings and weights week by week.';
+      'Enter your test results and the app plans your trainings and weights week by week. The training program explains why the plan is built this way.';
 
   @override
   String get homePlanCreateAction => 'Create plan';
+
+  @override
+  String get homePlanRead => 'Read the training program';
 
   @override
   String homePlanPartDone(String training) {
@@ -2649,4 +2670,42 @@ class AppLocalizationsRu extends AppLocalizations {
   String programActive(String date) {
     return 'Your plan runs from $date. You will find it on Home.';
   }
+
+  @override
+  String homePlanGoTo(String training) {
+    return 'Перейти: $training';
+  }
+
+  @override
+  String get programPartCardioSprints => 'Кардио-спринты';
+
+  @override
+  String speedFitAttemptOf(int number, int total) {
+    return 'Попытка $number/$total';
+  }
+
+  @override
+  String get speedFitNoPulse => 'В этой попытке пульс не записан.';
+
+  @override
+  String speedFitFaster(String amount) {
+    return 'На $amount быстрее предыдущей попытки';
+  }
+
+  @override
+  String speedFitSlower(String amount) {
+    return 'На $amount медленнее предыдущей попытки';
+  }
+
+  @override
+  String get speedFitSameTime => 'То же время, что и в предыдущей попытке';
+
+  @override
+  String speedFitDeleteAttempt(int number, int total) {
+    return 'Удалить попытку $number/$total';
+  }
+
+  @override
+  String get speedFitDeleteAttemptBody =>
+      'Удалить с телефона только эту попытку? Остальные останутся. На сервере она останется и будет отмечена как удалённая на устройстве.';
 }

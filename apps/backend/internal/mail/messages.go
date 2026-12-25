@@ -49,17 +49,26 @@ func verificationHTML(code string, minutes int) string {
 	)
 }
 
-func PurchaseReady(name, orderID, link string) Message {
+// PurchaseReady confirms a purchase. programURL is the buyer's personal link to
+// the program, empty when the product has none.
+func PurchaseReady(name, orderID, link, programURL string) Message {
 	play := "https://play.google.com/store/apps/details?id=com.petrixon.fch"
-	text := "Hello,\n\nYour PETRIK FITNESS CHALLENGE purchase is ready.\n\nTraining plan: " + name + "\nOrder: " + orderID + "\n\nThis purchase includes the training plan and a premium account in the app. Sign in with this email address.\n\nContinue: " + link + "\nGoogle Play: " + play + "\n\nThe iPhone app is not in the App Store yet.\n\nPETRIK FITNESS CHALLENGE\n"
+	read, buttons := "", letterButton(link, "Open the app")
+	lead := "Sign in with this email address to unlock the training program and the premium account."
+	if programURL != "" {
+		read = "Read the program in your browser: " + programURL + "\nThis link is personal and the program carries your name.\n\n"
+		buttons = letterButton(programURL, "Read the program") + buttons
+		lead = "Read the program in your browser. Sign in to the app with this email address to create your personalized plan and use the premium account. The link is personal and the program carries your name."
+	}
+	text := "Hello,\n\nYour PETRIK FITNESS CHALLENGE purchase is ready.\n\nTraining program: " + name + "\nOrder: " + orderID + "\n\n" + read + "This purchase includes the training program and a premium account in the app. Sign in with this email address.\n\nContinue: " + link + "\nGoogle Play: " + play + "\n\nThe iPhone app is not in the App Store yet.\n\nPETRIK FITNESS CHALLENGE\n"
 	page := letterHTML(
-		"Your training plan is ready",
-		"Your training plan and premium account are in the app.",
-		"Sign in with this email address to unlock the training plan and the premium account.",
-		letterFacts([][2]string{{"Training plan", name}, {"Order", orderID}})+letterButton(link, "Open the app"),
+		"Your training program is ready",
+		"Your training program and premium account are ready.",
+		lead,
+		letterFacts([][2]string{{"Training program", name}, {"Order", orderID}})+buttons,
 		"On Android the button opens the app or Google Play. The iPhone app is not available yet. "+play,
 	)
-	return Message{Kind: KindPurchase, Subject: "Your PETRIK FITNESS CHALLENGE training plan is ready", Text: text, HTML: page}
+	return Message{Kind: KindPurchase, Subject: "Your PETRIK FITNESS CHALLENGE training program is ready", Text: text, HTML: page}
 }
 
 func Manual(subject, text string) Message {

@@ -2,8 +2,6 @@ package catalog
 
 import (
 	"errors"
-	"os"
-	"path/filepath"
 	"regexp"
 	"strings"
 )
@@ -40,23 +38,4 @@ func validatePlanHTML(html string) error {
 
 func ValidatePlanHTMLForForm(html string) error {
 	return validatePlanHTML(html)
-}
-
-func (s *Service) syncPlanToWeb(slug, html string) error {
-	if s.WebRoot == "" || slug == "" || strings.TrimSpace(html) == "" {
-		return nil
-	}
-	dest := filepath.Join(s.WebRoot, slug+".html")
-	tmp := dest + ".tmp"
-	if err := os.MkdirAll(filepath.Dir(dest), 0o750); err != nil {
-		return err
-	}
-	if err := os.WriteFile(tmp, []byte(html), 0o644); err != nil {
-		return err
-	}
-	if err := os.Chmod(tmp, 0o644); err != nil {
-		_ = os.Remove(tmp)
-		return err
-	}
-	return os.Rename(tmp, dest)
 }

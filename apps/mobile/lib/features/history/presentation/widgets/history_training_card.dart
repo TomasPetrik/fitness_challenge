@@ -1,10 +1,13 @@
 import 'package:fitness_challenge/app/theme/app_theme.dart';
 import 'package:fitness_challenge/app/theme/hud_card.dart';
 import 'package:fitness_challenge/app/theme/protocol_mark.dart';
+import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_measurement.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_zones.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_profile.dart';
 import 'package:fitness_challenge/features/history/domain/cardio_style.dart';
+import 'package:fitness_challenge/features/history/domain/heart_rate_summary.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
+import 'package:fitness_challenge/features/history/domain/speed_fit_attempts.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/history/presentation/training_started_label.dart';
 import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';
@@ -18,10 +21,15 @@ class HistoryTrainingCard extends ConsumerWidget {
   const HistoryTrainingCard({
     required this.training,
     required this.onTap,
+    this.attempts = const <SavedTraining>[],
     super.key,
   });
 
   final SavedTraining training;
+
+  /// Speed Fit attempts on this card, with [training] first. The numbers are
+  /// for all of them together.
+  final List<SavedTraining> attempts;
   final VoidCallback onTap;
 
   @override
@@ -31,18 +39,32 @@ class HistoryTrainingCard extends ConsumerWidget {
     final night = palette.brightness == Brightness.dark;
     final accent = protocolMarkColor(training.kind, palette);
     final zones = ref.watch(heartRateZonesProvider);
-    final shares = _zoneShares(training, zones);
+    final List<SavedTraining> parts = attempts.isEmpty
+        ? <SavedTraining>[training]
+        : attempts;
+    final samples = <HeartRateMeasurement>[
+      for (final SavedTraining part in parts) ...part.samples,
+    ];
+    final HeartRateSummary heart = heartRateSummary(samples);
+    final shares = _zoneShares(samples, zones);
     final high = shares == null ? 0 : ((shares[3] + shares[4]) * 100).round();
-    final calories = caloriesForAthlete(
-      switch (ref.watch(athleteProfileProvider)) {
-        AthleteProfileReady(:final profile) => profile,
-        _ => null,
-      },
-      kind: training.kind,
-      samples: training.samples,
-      startedAt: training.startedAt,
-      endedAt: training.endedAt,
-    );
+    final athlete = switch (ref.watch(athleteProfileProvider)) {
+      AthleteProfileReady(:final profile) => profile,
+      _ => null,
+    };
+    int? calories;
+    for (final SavedTraining part in parts) {
+      final int? burned = caloriesForAthlete(
+        athlete,
+        kind: part.kind,
+        samples: part.samples,
+        startedAt: part.startedAt,
+        endedAt: part.endedAt,
+      );
+      if (burned != null) {
+        calories = (calories ?? 0) + burned;
+      }
+    }
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       child: Material(
@@ -67,9 +89,15 @@ class HistoryTrainingCard extends ConsumerWidget {
                         children: <Widget>[
                           _ProtocolChip(
                             kind: training.kind,
-                            label: trainingDisplayName(training),
+                            label: trainingDisplayName(training).toUpperCase(),
                             night: night,
                           ),
+                          if (attempts.isNotEmpty)
+                            _ProtocolChip(
+                              kind: training.kind,
+                              label: '${attempts.length}x',
+                              night: night,
+                            ),
                           Text(
                             trainingStartedLabel(context, training.startedAt),
                             maxLines: 1,
@@ -90,9 +118,9 @@ class HistoryTrainingCard extends ConsumerWidget {
                 ),
                 const SizedBox(height: 8),
                 _TelemetryTray(
-                  time: _duration(training),
-                  average: training.averageBpm,
-                  max: training.maxBpm,
+                  time: _duration(training.kind, parts),
+                  average: heart.averageBpm,
+                  max: heart.maxBpm,
                   calories: calories,
                   night: night,
                 ),
@@ -151,7 +179,7 @@ class _ProtocolChip extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         child: Text(
-          label.toUpperCase(),
+          label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: _chipLabel(color),
@@ -424,13 +452,13 @@ TextStyle _telemetryUnit(Color color) {
   );
 }
 
-String _duration(SavedTraining training) {
-  final duration = training.duration;
-  if (training.kind == TrainingKind.speedFit) {
-    final minutes = duration.inMinutes.remainder(60).toString().padLeft(2, '0');
-    final seconds = duration.inSeconds.remainder(60).toString().padLeft(2, '0');
-    final tenths = duration.inMilliseconds.remainder(1000) ~/ 100;
-    return '$minutes:$seconds.$tenths';
+String _duration(TrainingKind kind, List<SavedTraining> parts) {
+  final Duration duration = parts.fold(
+    Duration.zero,
+    (Duration sum, SavedTraining part) => sum + part.duration,
+  );
+  if (kind == TrainingKind.speedFit) {
+    return speedFitClock(duration);
   }
   final hours = duration.inHours;
   final minutes = duration.inMinutes.remainder(60).toString().padLeft(2, '0');
@@ -442,13 +470,16 @@ String _duration(SavedTraining training) {
 }
 
 /// Share of samples in zones 1–5, or null when none fall in a zone.
-List<double>? _zoneShares(SavedTraining training, HeartRateZoneScale zones) {
-  if (training.samples.isEmpty) {
+List<double>? _zoneShares(
+  List<HeartRateMeasurement> samples,
+  HeartRateZoneScale zones,
+) {
+  if (samples.isEmpty) {
     return null;
   }
   final counts = List<int>.filled(5, 0);
   var total = 0;
-  for (final sample in training.samples) {
+  for (final sample in samples) {
     final zone = zones.zoneFor(sample.bpm);
     if (zone == null) {
       continue;

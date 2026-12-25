@@ -137,7 +137,7 @@
       {{else if eq .View "preview"}}
       <div class="mail-templates">
         <a class="{{if eq .Template "otp"}}active{{end}}" href="/admin/mail?view=preview&amp;template=otp">OTP</a>
-        <a class="{{if eq .Template "purchase"}}active{{end}}" href="/admin/mail?view=preview&amp;template=purchase">Training plan</a>
+        <a class="{{if eq .Template "purchase"}}active{{end}}" href="/admin/mail?view=preview&amp;template=purchase">Training program</a>
         <a class="{{if eq .Template "plain"}}active{{end}}" href="/admin/mail?view=preview&amp;template=plain">Plain text</a>
       </div>
       <div class="meta">{{.PreviewSubject}}</div>

@@ -20,6 +20,7 @@ const (
 	EventConfirmationEmailDelivered = "CONFIRMATION_EMAIL_DELIVERED"
 	EventAccountFirstLogin         = "ACCOUNT_FIRST_LOGIN"
 	EventPlanAccessedInApp         = "PLAN_ACCESSED_IN_APP"
+	EventPlanOpenedOnWeb           = "PLAN_OPENED_ON_WEB"
 	EventRefundOrRevocation        = "REFUND_OR_REVOCATION"
 )
 
@@ -266,6 +267,26 @@ func (s *Service) RecordPlanAccessed(ctx context.Context, userID, productCode, i
 		}
 	}
 	return rows.Err()
+}
+
+// RecordPlanOpenedOnWeb keeps one event a day for the personal web link.
+func (s *Service) RecordPlanOpenedOnWeb(ctx context.Context, orderID, productCode, ip, userAgent string) error {
+	if s == nil || s.DB == nil || orderID == "" {
+		return nil
+	}
+	proofID, err := s.proofIDByOrder(ctx, orderID)
+	if err != nil {
+		return err
+	}
+	now := s.now()
+	key := fmt.Sprintf("plan_web:%s:%s", productCode, now.Format("2006-01-02"))
+	err = s.appendEvent(ctx, proofID, EventPlanOpenedOnWeb, key, now, ip, userAgent, strings.TrimSpace(userAgent), map[string]any{
+		"product_code": productCode,
+	})
+	if isDuplicate(err) {
+		return nil
+	}
+	return err
 }
 
 func (s *Service) RecordRefundOrRevocation(ctx context.Context, orderID, reason string, amountMinor int, currency string) error {

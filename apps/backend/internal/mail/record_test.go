@@ -90,7 +90,7 @@ func TestManualEscapesHTML(t *testing.T) {
 func TestLettersShareTheVerificationShell(t *testing.T) {
 	msgs := []Message{
 		VerificationCode(PreviewCode, 5),
-		PurchaseReady(`Gold <plan>`, `ord&1`, `https://fitness.petrixon.com/continue?src=mail&sig=2`),
+		PurchaseReady(`Gold <plan>`, `ord&1`, `https://fitness.petrixon.com/continue?src=mail&sig=2`, `https://fitness.petrixon.com/program?sig=3&lang=ru`),
 		Manual("Hello", "See you"),
 	}
 	for _, msg := range msgs {
@@ -101,6 +101,12 @@ func TestLettersShareTheVerificationShell(t *testing.T) {
 		}
 	}
 	purchase := msgs[1]
+	if !strings.Contains(purchase.HTML, "Read the program") || !strings.Contains(purchase.HTML, "sig=3&amp;lang=ru") || !strings.Contains(purchase.Text, "sig=3&lang=ru") {
+		t.Fatal("the purchase letter must link the program")
+	}
+	if plain := PurchaseReady("Gold", "ord", "https://fitness.petrixon.com/continue", ""); strings.Contains(plain.HTML+plain.Text, "Read the program") {
+		t.Fatal("a product without a program must not promise one")
+	}
 	if strings.Contains(purchase.HTML, "<plan>") || strings.Contains(purchase.HTML, "&sig=2") {
 		t.Fatal(purchase.HTML)
 	}

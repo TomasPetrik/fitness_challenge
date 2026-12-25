@@ -4,6 +4,15 @@ Pojmy pre agenta. Text pre čitateľa patrí do prílohy E (`priloha-slovnik`), 
 
 Nový pojem bez riadku tu → WARNING v CONTEXT CONTROL. Definíciu navrhni, celý program kvôli jednej terme neprepisuj.
 
+## Program a plán
+
+| Pojem | Čo to je |
+| --- | --- |
+| Tréningový program (Training Program, Тренировочная программа) | Kúpený text: metodika, testy, cviky, pravidlá. Pre všetkých rovnaký, bez dátumov. Číta sa. |
+| Plán, plán na mieru (Personalized Plan, Персональный план) | Rozpis tréningov jedného človeka s váhami a dátumami. Vznikne v appke z testov. Cvičí sa podľa neho. |
+
+Na webe, v cenníku a v e-mailoch sa predáva program. Kapitola 3 programu vysvetľuje, ako sa skladá plán.
+
 ## Schopnosť, metóda, modul, výkon
 
 | Pojem | Čo to je | Kde |
@@ -32,5 +41,5 @@ Nový pojem bez riadku tu → WARNING v CONTEXT CONTROL. Definíciu navrhni, cel
 | --- | --- |
 | Gold / Silver / Bronze | `docs/03-treningovy-system.md`, plán |
 | Fitness Challenge, šesť referenčných cvikov | `docs/02-discipliny.md`, kapitoly 2 a 3 |
-| Plán v appke a na webe | `docs/05-web-a-treningove-plany.md` |
+| Program v appke a na webe | `docs/05-web-a-treningove-plany.md` |
 | „Agličáky“, Santa Susanna | `docs/README.md` |

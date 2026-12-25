@@ -1,15 +1,15 @@
 {{define "entitlement-grant-fields"}}
 <label>Type
   <select name="type" required data-entitlement-type>
-    <option value="purchased_program">Purchased training plan</option>
+    <option value="purchased_program">Purchased training program</option>
     <option value="premium">Premium</option>
     <option value="subscription">Subscription</option>
   </select>
 </label>
 <label data-entitlement-plan-field hidden>
-  Training plan
+  Training program
   <select name="product_id" data-entitlement-plan disabled>
-    <option value="">Choose a plan</option>
+    <option value="">Choose a program</option>
     {{range .Products}}<option value="{{.ID}}">{{.Name}}</option>{{end}}
   </select>
 </label>
@@ -17,9 +17,9 @@
   <input name="valid_until" type="datetime-local">
 </label>
 <p class="card-lead" data-entitlement-hint-program hidden>
-  A purchased training plan must be picked from the catalog. Leave the end empty for access that does not expire. Times are Europe/Bratislava.
+  A purchased training program must be picked from the catalog. Leave the end empty for access that does not expire. Times are Europe/Bratislava.
 </p>
 <p class="card-lead" data-entitlement-hint-access>
-  Premium and Subscription unlock the app only; no training plan is stored. Leave the end empty for lifetime access. Times are Europe/Bratislava.
+  Premium and Subscription unlock the app only; no training program is stored. Leave the end empty for lifetime access. Times are Europe/Bratislava.
 </p>
 {{end}}

@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:fitness_challenge/app/theme/app_theme.dart';
 import 'package:fitness_challenge/app/widgets/primary_cta_button.dart';
-import 'package:fitness_challenge/features/account/domain/account_state.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/premium/active_program_provider.dart';
 import 'package:fitness_challenge/features/premium/domain/catalog_paywall_copy.dart';
@@ -12,11 +11,13 @@ import 'package:fitness_challenge/features/training_program/data/program_calenda
 import 'package:fitness_challenge/features/training_program/domain/program_calendar.dart';
 import 'package:fitness_challenge/features/training_program/domain/program_progress.dart';
 import 'package:fitness_challenge/features/training_program/domain/program_schedule.dart';
+import 'package:fitness_challenge/features/training_program/presentation/pages/personalized_plan_page.dart';
 import 'package:fitness_challenge/features/training_program/presentation/pages/program_days_page.dart';
 import 'package:fitness_challenge/features/training_program/presentation/program_day_text.dart';
 import 'package:fitness_challenge/features/training_program/presentation/state/program_calendar_actions.dart';
 import 'package:fitness_challenge/features/training_program/presentation/widgets/program_day_sheet.dart';
 import 'package:fitness_challenge/features/training_program/presentation/widgets/program_plan_sheet.dart';
+import 'package:fitness_challenge/features/training_program/presentation/widgets/program_week_progress.dart';
 import 'package:fitness_challenge/features/training_program/presentation/widgets/program_week_timeline.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -245,9 +246,12 @@ class _HomeProgramSectionState extends ConsumerState<HomeProgramSection> {
                 now: ref.read(programClockProvider)(),
               ),
             ),
+            onPersonalizedPlan: ref.watch(ownsPersonalizedPlanProvider)
+                ? () => unawaited(context.push(PersonalizedPlanPage.path))
+                : null,
             onEnd: () => unawaited(_end()),
           ),
-          const Divider(height: 24),
+          const SizedBox(height: 16),
           if (progress.isFinished)
             _MessageCard(
               title: l10n.homePlanFinished,
@@ -290,17 +294,17 @@ class _HomeProgramSectionState extends ConsumerState<HomeProgramSection> {
   }
 }
 
-/// Leads the owner of the PROFESIONÁL program to its calculator.
+/// Leads the owner of the PROFESIONÁL program to the personalized plan, and to the text
+/// of the program as the less important choice.
 class _CreatePlanCard extends ConsumerWidget {
   const _CreatePlanCard();
 
-  Future<void> _openCalculator(BuildContext context, WidgetRef ref) async {
-    ref.read(programCalculatorRequestProvider.notifier).open();
+  Future<void> _readProgram(BuildContext context, WidgetRef ref) async {
     ref.read(programTabBottomBarVisibleProvider.notifier).show();
     // The saved choice wins once it is read, so it is read first.
     await ref.read(activeProgramIdProvider.future);
     if (ref.read(ownedProgramTabIdProvider) != kProfessionalProgramId) {
-      // The tab shows one program and only this one has the calculator.
+      // The tab shows one program at a time.
       await ref
           .read(activeProgramIdProvider.notifier)
           .setActive(kProfessionalProgramId);
@@ -312,12 +316,7 @@ class _CreatePlanCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final bool isOwned = ref
-        .watch(ownedProgramsForTabProvider)
-        .any(
-          (PurchasedProgram program) => program.id == kProfessionalProgramId,
-        );
-    if (!isOwned) {
+    if (!ref.watch(ownsPersonalizedPlanProvider)) {
       return const SizedBox.shrink();
     }
     final AppLocalizations l10n = context.l10n;
@@ -327,7 +326,9 @@ class _CreatePlanCard extends ConsumerWidget {
         title: l10n.homePlanCreate,
         body: l10n.homePlanCreateBody,
         action: l10n.homePlanCreateAction,
-        onAction: () => unawaited(_openCalculator(context, ref)),
+        onAction: () => unawaited(context.push(PersonalizedPlanPage.path)),
+        secondaryAction: l10n.homePlanRead,
+        onSecondaryAction: () => unawaited(_readProgram(context, ref)),
       ),
     );
   }
@@ -339,6 +340,7 @@ class _Header extends StatelessWidget {
     required this.week,
     required this.onCalendar,
     required this.onEdit,
+    required this.onPersonalizedPlan,
     required this.onEnd,
   });
 
@@ -349,6 +351,9 @@ class _Header extends StatelessWidget {
 
   /// Null when the days of the phase cannot change any more.
   final VoidCallback? onEdit;
+
+  /// Null when the program is no longer owned.
+  final VoidCallback? onPersonalizedPlan;
   final VoidCallback onEnd;
 
   @override
@@ -357,73 +362,149 @@ class _Header extends StatelessWidget {
     final AppPalette palette = AppPalette.of(context);
     final TextTheme text = Theme.of(context).textTheme;
     final ProgramCalendar calendar = progress.calendar;
-    final int trainingDays = week
-        .where((ProgramDayProgress day) => day.status != ProgramDayStatus.rest)
+    final List<ProgramDayProgress> trainingDays = <ProgramDayProgress>[
+      for (final ProgramDayProgress day in week)
+        if (day.status != ProgramDayStatus.rest) day,
+    ];
+    final int doneDays = trainingDays
+        .where((ProgramDayProgress day) => day.countsAsDone)
         .length;
-    final int doneDays = week
-        .where((ProgramDayProgress day) => day.status == ProgramDayStatus.done)
-        .length;
-    return Row(
+    return Stack(
       children: <Widget>[
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              _Ends(
-                start: Text(
-                  localizedProgramTitle(
-                    l10n,
-                    productId: calendar.productId,
-                    fallbackName: l10n.tabProgram,
-                  ).toUpperCase(),
-                  style: text.labelMedium?.copyWith(color: palette.gold),
-                ),
-                end: Text(
-                  l10n
-                      .homePlanTotal(progress.total.done, progress.total.total)
-                      .toUpperCase(),
-                  style: text.labelSmall,
-                ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 48),
+              child: Text(
+                localizedProgramTitle(
+                  l10n,
+                  productId: calendar.productId,
+                  fallbackName: l10n.tabProgram,
+                ).toUpperCase(),
+                style: text.labelMedium?.copyWith(color: palette.gold),
               ),
-              _Ends(
-                start: Text(
-                  l10n
-                      .homePlanWeek(progress.shownWeek, calendar.weekCount)
-                      .toUpperCase(),
-                  style: text.headlineMedium?.copyWith(fontSize: 26),
-                ),
-                end: Text(
-                  progress.hasStarted
-                      ? l10n.homePlanWeekDone(doneDays, trainingDays)
-                      : l10n.homePlanStarts(
-                          programDate(context, calendar.startDate),
-                        ),
-                  style: text.labelMedium?.copyWith(color: palette.gold),
-                ),
-              ),
-            ],
-          ),
-        ),
-        PopupMenuButton<VoidCallback>(
-          tooltip: l10n.homePlanMenu,
-          onSelected: (VoidCallback action) => action(),
-          itemBuilder: (BuildContext context) => <PopupMenuEntry<VoidCallback>>[
-            PopupMenuItem<VoidCallback>(
-              value: onCalendar,
-              child: Text(l10n.homePlanCalendar),
             ),
-            if (onEdit case final VoidCallback edit)
-              PopupMenuItem<VoidCallback>(
-                value: edit,
-                child: Text(l10n.homePlanEditDays),
+            const SizedBox(height: 4),
+            _Ends(
+              start: Text(
+                l10n
+                    .homePlanWeek(progress.shownWeek, calendar.weekCount)
+                    .toUpperCase(),
+                style: text.headlineMedium?.copyWith(fontSize: 28),
               ),
-            PopupMenuItem<VoidCallback>(
-              value: onEnd,
-              child: Text(l10n.homePlanEnd),
+              end: progress.hasStarted
+                  ? _WeekCount(done: doneDays, total: trainingDays.length)
+                  : Text(
+                      l10n.homePlanStarts(
+                        programDate(context, calendar.startDate),
+                      ),
+                      style: text.labelLarge?.copyWith(color: palette.gold),
+                    ),
+            ),
+            const SizedBox(height: 10),
+            ExcludeSemantics(
+              child: ProgramWeekProgress(
+                days: trainingDays,
+                today: progress.today,
+              ),
+            ),
+            const SizedBox(height: 10),
+            _Ends(
+              start: Text(
+                l10n.homePlanWhole,
+                style: text.bodyMedium?.copyWith(
+                  color: palette.onSurfaceVariant,
+                ),
+              ),
+              end: Text(
+                l10n.homePlanTotal(progress.total.done, progress.total.total),
+                style: text.bodyMedium?.copyWith(
+                  color: palette.onSurface,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ),
           ],
         ),
+        // The icon sits in the corner, the tap area reaches below it.
+        PositionedDirectional(
+          top: 0,
+          end: 0,
+          child: PopupMenuButton<VoidCallback>(
+            padding: const EdgeInsetsDirectional.only(start: 24, bottom: 24),
+            tooltip: l10n.homePlanMenu,
+            onSelected: (VoidCallback action) => action(),
+            itemBuilder: (BuildContext context) =>
+                <PopupMenuEntry<VoidCallback>>[
+                  PopupMenuItem<VoidCallback>(
+                    value: onCalendar,
+                    child: Text(l10n.homePlanCalendar),
+                  ),
+                  if (onEdit case final VoidCallback edit)
+                    PopupMenuItem<VoidCallback>(
+                      value: edit,
+                      child: Text(l10n.homePlanEditDays),
+                    ),
+                  if (onPersonalizedPlan case final VoidCallback open)
+                    PopupMenuItem<VoidCallback>(
+                      value: open,
+                      child: Text(l10n.personalizedPlanTitle),
+                    ),
+                  PopupMenuItem<VoidCallback>(
+                    value: onEnd,
+                    child: Text(l10n.homePlanEnd),
+                  ),
+                ],
+          ),
+        ),
       ],
+    );
+  }
+}
+
+/// How many days of the week are done, as the main number of the plan.
+class _WeekCount extends StatelessWidget {
+  const _WeekCount({required this.done, required this.total});
+
+  final int done;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = AppPalette.of(context);
+    final TextTheme text = Theme.of(context).textTheme;
+    return Semantics(
+      container: true,
+      label: context.l10n.homePlanWeekDone(done, total),
+      excludeSemantics: true,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        spacing: 7,
+        children: <Widget>[
+          Text.rich(
+            TextSpan(
+              text: '$done',
+              children: <InlineSpan>[
+                TextSpan(
+                  text: '/$total',
+                  style: TextStyle(
+                    fontSize: 20,
+                    color: palette.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+            style: text.headlineMedium?.copyWith(fontSize: 32),
+          ),
+          Text(
+            context.l10n.homePlanThisWeek,
+            style: text.bodyMedium?.copyWith(color: palette.onSurface),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -452,12 +533,16 @@ class _MessageCard extends StatelessWidget {
     required this.body,
     required this.action,
     required this.onAction,
+    this.secondaryAction,
+    this.onSecondaryAction,
   });
 
   final String title;
   final String body;
   final String action;
   final VoidCallback onAction;
+  final String? secondaryAction;
+  final VoidCallback? onSecondaryAction;
 
   @override
   Widget build(BuildContext context) {
@@ -477,6 +562,17 @@ class _MessageCard extends StatelessWidget {
             Text(title, style: Theme.of(context).textTheme.headlineMedium),
             Text(body),
             PrimaryCtaButton(label: action, onPressed: onAction),
+            if (secondaryAction case final String label)
+              OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(48),
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: BorderRadius.all(Radius.circular(8)),
+                  ),
+                ),
+                onPressed: onSecondaryAction,
+                child: Text(label),
+              ),
           ],
         ),
       ),

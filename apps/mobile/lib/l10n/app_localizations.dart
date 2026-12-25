@@ -1761,7 +1761,7 @@ abstract class AppLocalizations {
   /// No description provided for @membershipSection.
   ///
   /// In en, this message translates to:
-  /// **'Membership & training plans'**
+  /// **'Membership & training programs'**
   String get membershipSection;
 
   /// No description provided for @trainingPreferencesSection.
@@ -1791,7 +1791,7 @@ abstract class AppLocalizations {
   /// No description provided for @membershipGuestBody.
   ///
   /// In en, this message translates to:
-  /// **'Training plans and purchases are tied to your account when you sign in.'**
+  /// **'Training programs and purchases are tied to your account when you sign in.'**
   String get membershipGuestBody;
 
   /// No description provided for @exploreTrainingPrograms.
@@ -2499,7 +2499,7 @@ abstract class AppLocalizations {
   /// No description provided for @paywallPlanBeginnerDescription.
   ///
   /// In en, this message translates to:
-  /// **'Before your first clean rep. The plan builds your first pull-up and dip.'**
+  /// **'Before your first clean rep. The program builds your first pull-up and dip.'**
   String get paywallPlanBeginnerDescription;
 
   /// No description provided for @paywallPlanAdvanced.
@@ -2511,7 +2511,7 @@ abstract class AppLocalizations {
   /// No description provided for @paywallPlanAdvancedDescription.
   ///
   /// In en, this message translates to:
-  /// **'You already have first reps. The plan grows your working sets.'**
+  /// **'You already have first reps. The program grows your working sets.'**
   String get paywallPlanAdvancedDescription;
 
   /// No description provided for @paywallPlanPro.
@@ -2547,7 +2547,7 @@ abstract class AppLocalizations {
   /// No description provided for @paywallYearlyUpsell.
   ///
   /// In en, this message translates to:
-  /// **'For {difference} more, you get the Beginner plan and Premium for life.'**
+  /// **'For {difference} more, you get the Beginner program and Premium for life.'**
   String paywallYearlyUpsell(String difference);
 
   /// No description provided for @paywallPriceSuffixOnce.
@@ -2595,7 +2595,7 @@ abstract class AppLocalizations {
   /// No description provided for @paywallSectionPlans.
   ///
   /// In en, this message translates to:
-  /// **'Training plans'**
+  /// **'Training programs'**
   String get paywallSectionPlans;
 
   /// No description provided for @paywallSectionUpgrades.
@@ -2637,7 +2637,7 @@ abstract class AppLocalizations {
   /// No description provided for @paywallSelectProduct.
   ///
   /// In en, this message translates to:
-  /// **'Choose a plan or subscription first.'**
+  /// **'Choose a program or subscription first.'**
   String get paywallSelectProduct;
 
   /// No description provided for @paywallStoreUnavailable.
@@ -2943,7 +2943,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAccountPurchase.
   ///
   /// In en, this message translates to:
-  /// **'The purchased training plan stays. You can sign in with the same email at any time and turn the app back to Premium.'**
+  /// **'The purchased training program stays. You can sign in with the same email at any time and turn the app back to Premium.'**
   String get deleteAccountPurchase;
 
   /// No description provided for @deleteAccountConfirm.
@@ -2991,19 +2991,19 @@ abstract class AppLocalizations {
   /// No description provided for @alreadyPurchased.
   ///
   /// In en, this message translates to:
-  /// **'I already purchased a training plan'**
+  /// **'I already purchased a training program'**
   String get alreadyPurchased;
 
   /// No description provided for @unlockPurchase.
   ///
   /// In en, this message translates to:
-  /// **'I already have a training plan'**
+  /// **'I already have a training program'**
   String get unlockPurchase;
 
   /// No description provided for @unlockPurchaseBody.
   ///
   /// In en, this message translates to:
-  /// **'Already own a purchased training plan? Verify the email you paid with and Premium unlocks.'**
+  /// **'Already own a purchased training program? Verify the email you paid with and Premium unlocks.'**
   String get unlockPurchaseBody;
 
   /// No description provided for @email.
@@ -3129,25 +3129,25 @@ abstract class AppLocalizations {
   /// No description provided for @noPrograms.
   ///
   /// In en, this message translates to:
-  /// **'No purchased training plans yet'**
+  /// **'No purchased training programs yet'**
   String get noPrograms;
 
   /// No description provided for @myPrograms.
   ///
   /// In en, this message translates to:
-  /// **'My training plans'**
+  /// **'My training programs'**
   String get myPrograms;
 
   /// No description provided for @purchasedPlans.
   ///
   /// In en, this message translates to:
-  /// **'Your plans'**
+  /// **'Your programs'**
   String get purchasedPlans;
 
   /// No description provided for @choosePlan.
   ///
   /// In en, this message translates to:
-  /// **'Choose plan'**
+  /// **'Choose program'**
   String get choosePlan;
 
   /// No description provided for @myPlansActivate.
@@ -3165,31 +3165,31 @@ abstract class AppLocalizations {
   /// No description provided for @myPlansGetPlan.
   ///
   /// In en, this message translates to:
-  /// **'Get plan'**
+  /// **'Get program'**
   String get myPlansGetPlan;
 
   /// No description provided for @myPlansOpenPlan.
   ///
   /// In en, this message translates to:
-  /// **'Open plan'**
+  /// **'Open program'**
   String get myPlansOpenPlan;
 
   /// No description provided for @myPlansBrowseHint.
   ///
   /// In en, this message translates to:
-  /// **'Browse plans you own or can buy'**
+  /// **'Browse programs you own or can buy'**
   String get myPlansBrowseHint;
 
   /// No description provided for @myPlansActivated.
   ///
   /// In en, this message translates to:
-  /// **'This plan is now your active schedule.'**
+  /// **'This program is now active.'**
   String get myPlansActivated;
 
   /// No description provided for @downloadFailed.
   ///
   /// In en, this message translates to:
-  /// **'This training plan could not be loaded.'**
+  /// **'This training program could not be loaded.'**
   String get downloadFailed;
 
   /// No description provided for @sessions.
@@ -3333,7 +3333,7 @@ abstract class AppLocalizations {
   /// No description provided for @progressionPerformanceHint.
   ///
   /// In en, this message translates to:
-  /// **'Peak heart rate, and how far it falls before the next effort.'**
+  /// **'Peak heart rate and the drop before the next effort.'**
   String get progressionPerformanceHint;
 
   /// No description provided for @progressionPeak.
@@ -3347,6 +3347,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Drop'**
   String get progressionDrop;
+
+  /// No description provided for @chartExercise.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise'**
+  String get chartExercise;
+
+  /// No description provided for @chartDifference.
+  ///
+  /// In en, this message translates to:
+  /// **'Difference'**
+  String get chartDifference;
+
+  /// No description provided for @chartOfMaximum.
+  ///
+  /// In en, this message translates to:
+  /// **'Of maximum'**
+  String get chartOfMaximum;
+
+  /// No description provided for @chartZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Zone'**
+  String get chartZone;
 
   /// No description provided for @progressionPulseDrop.
   ///
@@ -3540,23 +3564,17 @@ abstract class AppLocalizations {
   /// **'Before the minute'**
   String get progressionBeforeMinute;
 
-  /// No description provided for @programCalculatorTitle.
+  /// No description provided for @personalizedPlanTitle.
   ///
   /// In en, this message translates to:
-  /// **'Plan calculator'**
-  String get programCalculatorTitle;
+  /// **'Personalized Plan'**
+  String get personalizedPlanTitle;
 
-  /// No description provided for @programCalculatorLink.
+  /// No description provided for @personalizedPlanIntro.
   ///
   /// In en, this message translates to:
-  /// **'Open the calculator'**
-  String get programCalculatorLink;
-
-  /// No description provided for @programCalculatorIntro.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter your test results and the tables below recalculate at once. The numbers in the fields are an example.'**
-  String get programCalculatorIntro;
+  /// **'Enter your test results and the tables below are recalculated at once. The numbers in the fields are an example.'**
+  String get personalizedPlanIntro;
 
   /// No description provided for @programSetPlan.
   ///
@@ -4128,6 +4146,18 @@ abstract class AppLocalizations {
   /// **'{done} of {total} done'**
   String homePlanWeekDone(int done, int total);
 
+  /// No description provided for @homePlanWhole.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole plan'**
+  String get homePlanWhole;
+
+  /// No description provided for @homePlanThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'this week'**
+  String get homePlanThisWeek;
+
   /// No description provided for @homePlanStarts.
   ///
   /// In en, this message translates to:
@@ -4151,6 +4181,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Missed'**
   String get homePlanMissed;
+
+  /// No description provided for @homePlanPartly.
+  ///
+  /// In en, this message translates to:
+  /// **'Partly done'**
+  String get homePlanPartly;
 
   /// No description provided for @homePlanPartsDone.
   ///
@@ -4251,13 +4287,13 @@ abstract class AppLocalizations {
   /// No description provided for @homePlanCreate.
   ///
   /// In en, this message translates to:
-  /// **'Create your training plan'**
+  /// **'Create your personalized plan'**
   String get homePlanCreate;
 
   /// No description provided for @homePlanCreateBody.
   ///
   /// In en, this message translates to:
-  /// **'Enter your test results and the app plans your trainings and weights week by week.'**
+  /// **'Enter your test results and the app plans your trainings and weights week by week. The training program explains why the plan is built this way.'**
   String get homePlanCreateBody;
 
   /// No description provided for @homePlanCreateAction.
@@ -4265,6 +4301,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Create plan'**
   String get homePlanCreateAction;
+
+  /// No description provided for @homePlanRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the training program'**
+  String get homePlanRead;
 
   /// No description provided for @homePlanPartDone.
   ///
@@ -4679,6 +4721,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your plan runs from {date}. You will find it on Home.'**
   String programActive(String date);
+
+  /// No description provided for @homePlanGoTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to: {training}'**
+  String homePlanGoTo(String training);
+
+  /// No description provided for @programPartCardioSprints.
+  ///
+  /// In en, this message translates to:
+  /// **'Cardio sprints'**
+  String get programPartCardioSprints;
+
+  /// No description provided for @speedFitAttemptOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Attempt {number}/{total}'**
+  String speedFitAttemptOf(int number, int total);
+
+  /// No description provided for @speedFitNoPulse.
+  ///
+  /// In en, this message translates to:
+  /// **'No heart rate was recorded in this attempt.'**
+  String get speedFitNoPulse;
+
+  /// No description provided for @speedFitFaster.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} faster than the previous attempt'**
+  String speedFitFaster(String amount);
+
+  /// No description provided for @speedFitSlower.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} slower than the previous attempt'**
+  String speedFitSlower(String amount);
+
+  /// No description provided for @speedFitSameTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Same time as the previous attempt'**
+  String get speedFitSameTime;
+
+  /// No description provided for @speedFitDeleteAttempt.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete attempt {number}/{total}'**
+  String speedFitDeleteAttempt(int number, int total);
+
+  /// No description provided for @speedFitDeleteAttemptBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove only this attempt from the phone? The other attempts stay. It stays on the server, marked as deleted on the device.'**
+  String get speedFitDeleteAttemptBody;
 }
 
 class _AppLocalizationsDelegate

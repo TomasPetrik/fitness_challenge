@@ -36,6 +36,7 @@ import 'package:fitness_challenge/features/training_session/data/strength_plan_s
 import 'package:fitness_challenge/features/training_session/domain/cardio_plan.dart';
 import 'package:fitness_challenge/features/training_session/presentation/pages/training_session_page.dart';
 import 'package:fitness_challenge/features/training_session/presentation/state/training_session_controller.dart';
+import 'package:fitness_challenge/features/training_session/presentation/widgets/speed_fit_difference_toast.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/training_end_screen.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -237,12 +238,12 @@ void main() {
     expect(find.text('Hotovo: Sila'), findsOneWidget);
     expect(find.text('Ďalej v dnešnom pláne: SpeedFIT'), findsOneWidget);
 
-    await _tap(tester, find.text('POKRAČOVAŤ: SPEEDFIT'));
+    await _tap(tester, find.text('PREJSŤ NA: SPEEDFIT'));
     expect(find.byType(TrainingEndScreen), findsNothing);
     expect(find.text('POKUS 1: 6 OPAKOVANÍ'), findsOneWidget);
     await _finish(tester, container, TrainingKind.speedFit);
     expect(find.text('Hotovo: SpeedFIT'), findsOneWidget);
-    expect(find.text('POKRAČOVAŤ: ŠPRINTY'), findsOneWidget);
+    expect(find.text('PREJSŤ NA: KARDIO ŠPRINTY'), findsOneWidget);
     expect(
       find.descendant(
         of: find.byType(ProgramNextTraining),
@@ -258,9 +259,10 @@ void main() {
     await _tap(tester, find.text('POKUS 3: 4 OPAKOVANIA'));
     expect(find.text('POKUS 3: 4 OPAKOVANIA'), findsOneWidget);
     await _finish(tester, container, TrainingKind.speedFit);
-    expect(find.textContaining('POKUS'), findsNothing);
+    expect(find.text('POKUS 3/3'), findsOneWidget);
+    expect(find.textContaining('POKUS 4'), findsNothing);
 
-    await _tap(tester, find.text('POKRAČOVAŤ: ŠPRINTY'));
+    await _tap(tester, find.text('PREJSŤ NA: KARDIO ŠPRINTY'));
     final CardioSetup? cardio = await container
         .read(cardioPlanStoreProvider)
         .load();
@@ -380,7 +382,100 @@ void main() {
     await _tap(tester, find.text('ŠTART: SPEEDFIT'));
     await _finish(tester, container, TrainingKind.speedFit);
     expect(find.text('POKUS 2: 5 OPAKOVANÍ'), findsOneWidget);
-    expect(find.textContaining('POKRAČOVAŤ'), findsNothing);
+    expect(find.textContaining('PREJSŤ NA'), findsNothing);
+    await _close(tester, container);
+  });
+
+  testWidgets('a further attempt says how its time differs', (
+    WidgetTester tester,
+  ) async {
+    // The finished attempt takes five minutes.
+    for (final (Duration previous, String text, Color color, bool smile)
+        in <(Duration, String, Color, bool)>[
+          (
+            const Duration(minutes: 5, seconds: 30),
+            '−',
+            AppPalette.dark.live,
+            true,
+          ),
+          (
+            const Duration(minutes: 4, seconds: 30),
+            '+',
+            AppPalette.dark.rest,
+            false,
+          ),
+        ]) {
+      final ProviderContainer container = await _open(tester);
+      final DateTime started = DateTime.now().subtract(
+        const Duration(minutes: 11),
+      );
+      await container
+          .read(trainingHistoryRepositoryProvider)
+          .save(
+            SavedTraining(
+              id: 'first',
+              startedAt: started,
+              endedAt: started.add(previous),
+              samples: const [],
+              kind: TrainingKind.speedFit,
+            ),
+          );
+      container.invalidate(trainingHistorySummariesProvider);
+      await _settle(tester);
+      unawaited(
+        tester
+            .element(find.byType(HomeProgramSection))
+            .push(TrainingKind.speedFit.sessionPath),
+      );
+      await _settle(tester);
+      await _finish(tester, container, TrainingKind.speedFit);
+
+      final Finder toast = find.byType(SpeedFitDifferenceToast);
+      expect(toast, findsOneWidget);
+      expect(
+        find.descendant(of: toast, matching: find.textContaining(text)),
+        findsOneWidget,
+      );
+      expect(
+        tester
+            .widget<Material>(
+              find.descendant(of: toast, matching: find.byType(Material)),
+            )
+            .color,
+        color,
+      );
+      expect(
+        find.descendant(
+          of: toast,
+          matching: find.byWidgetPredicate(
+            (Widget widget) =>
+                widget is CustomPaint && widget.size == const Size.square(96),
+          ),
+        ),
+        smile ? findsOneWidget : findsNothing,
+      );
+      // Both attempts can be turned below it.
+      expect(find.text('POKUS 2/2'), findsOneWidget);
+
+      await tester.pump(SpeedFitDifferenceToast.shownFor);
+      await tester.pump();
+      expect(toast, findsNothing);
+      await _close(tester, container);
+    }
+  });
+
+  testWidgets('the first attempt of a day has nothing to compare', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer container = await _open(tester);
+    await _tap(tester, find.text('ŠTART: SILA'));
+    await _confirmSetup(tester);
+    await _finish(tester, container, TrainingKind.strength);
+    await _tap(tester, find.text('Uložiť váhy'));
+    await _tap(tester, find.text('PREJSŤ NA: SPEEDFIT'));
+    await _finish(tester, container, TrainingKind.speedFit);
+    expect(find.byType(TrainingEndScreen), findsOneWidget);
+    expect(find.byType(SpeedFitDifferenceToast), findsNothing);
     await _close(tester, container);
   });
 }

@@ -103,7 +103,7 @@ void main() {
 
     expect(find.text('FITNESS CHALLENGE GOLD'), findsOneWidget);
     expect(find.text('SILVER'), findsOneWidget);
-    expect(find.text('Get plan'), findsNWidgets(2));
+    expect(find.text('Get program'), findsNWidgets(2));
   });
 
   testWidgets('owned plan shows open plan only', (WidgetTester tester) async {
@@ -119,8 +119,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Get plan'), findsOneWidget);
-    expect(find.text('Open plan'), findsOneWidget);
+    expect(find.text('Get program'), findsOneWidget);
+    expect(find.text('Open program'), findsOneWidget);
     expect(find.text('Activate'), findsNothing);
   });
 
@@ -138,7 +138,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Open plan'));
+    await tester.tap(find.text('Open program'));
     await tester.pump();
 
     expect(store.value, 'gold');

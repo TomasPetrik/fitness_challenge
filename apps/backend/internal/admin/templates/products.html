@@ -70,7 +70,7 @@
 <div class="split">
   <aside class="column">
     <h1>Products</h1>
-    <p class="page-intro">Plans and upgrades appear on the website (GoPay). Subscriptions are app-only. Map Apple and Google product IDs here; prices in the app will come from the stores once IAP is live.</p>
+    <p class="page-intro">Programs and upgrades appear on the website (GoPay). Subscriptions are app-only. Map Apple and Google product IDs here; prices in the app will come from the stores once IAP is live.</p>
     <div class="stack tight">
       <a class="record{{if not .Selected}} active{{end}}" href="/admin/products">
         <div class="name">New product</div>
@@ -79,7 +79,7 @@
       <a class="record{{if and $.Selected (eq $.Selected.ID .ID)}} active{{end}}" href="/admin/products/{{.ID}}">
         <div class="eyebrow">{{if .Active}}Published{{else}}Hidden{{end}}</div>
         <div class="name">{{.Name}}<span class="channel-badges" aria-hidden="true"><span class="{{if .Active}}on{{end}}">Web</span><span class="{{if .GoogleProductID}}on{{end}}">Play</span><span class="{{if .AppleProductID}}on{{end}}">App Store</span></span></div>
-        <div class="meta">{{.Kind}}{{if .SubscriptionPeriod}} · {{.SubscriptionPeriod}}{{end}} · {{.Currency}} {{.PriceLabel}}{{if .PDFPath}} · PDF{{end}}{{if .PlanSlug}} · page{{end}}</div>
+        <div class="meta">{{.Kind}}{{if .SubscriptionPeriod}} · {{.SubscriptionPeriod}}{{end}} · {{.Currency}} {{.PriceLabel}}{{if .PDFPath}} · PDF{{end}}{{if .PlanSlug}} · program{{end}}</div>
       </a>
       {{else}}
       <div class="card"><div class="empty-detail"><strong>No products yet</strong><span>Create a catalog row on the web, then map Play and App Store SKUs.</span></div></div>
@@ -93,7 +93,7 @@
         <div class="channel-head"><span>Web</span><span class="channel-pill {{if .Selected.Active}}ok{{else}}miss{{end}}">{{if .Selected.Active}}Live{{else}}Hidden{{end}}</span></div>
         <div class="channel-title">GoPay · catalog</div>
         <div class="channel-id" title="{{.Selected.ID}}">{{.Selected.ID}}</div>
-        <div class="channel-meta">{{.Currency}} {{.Price}}{{if .Selected.PlanSlug}} · <a href="https://fitness.petrixon.com/{{.Selected.PlanSlug}}.html" target="_blank" rel="noopener">/{{.Selected.PlanSlug}}.html</a>{{else}} · no public page slug{{end}}</div>
+        <div class="channel-meta">{{.Currency}} {{.Price}}{{if .Selected.PlanHTML}} · program for buyers{{else}} · no program text{{end}}</div>
       </div>
       <div class="channel-card{{if .Selected.GoogleProductID}} linked{{end}}" id="channel-google">
         <div class="channel-head"><span>Google Play</span><span class="channel-pill {{if .Selected.GoogleProductID}}ok{{else}}miss{{end}}">{{if .Selected.GoogleProductID}}Linked{{else}}Not linked{{end}}</span></div>
@@ -144,7 +144,7 @@
           {{if .PreviewHTML}}
           <iframe class="plan-preview" title="Web plan preview" sandbox="allow-same-origin" srcdoc="{{.PreviewHTML}}"></iframe>
           {{else}}
-          <div class="empty-detail"><strong>No plan HTML</strong><span>Add HTML in Content and save for the bundled web page.</span></div>
+          <div class="empty-detail"><strong>No program HTML</strong><span>Add HTML in Content and save for the bundled web page.</span></div>
           {{end}}
         </div>
       </div>
@@ -262,7 +262,7 @@
         <h3 style="margin:0 0 .5rem;font-family:var(--font-display);text-transform:uppercase">Type &amp; stores</h3>
         <label>Product kind
           <select name="product_kind" id="product-kind">
-            <option value="plan" {{if eq .Selected.Kind "plan"}}selected{{end}}>Plan (one-time)</option>
+            <option value="plan" {{if eq .Selected.Kind "plan"}}selected{{end}}>Program (one-time)</option>
             <option value="upgrade" {{if eq .Selected.Kind "upgrade"}}selected{{end}}>Upgrade</option>
             <option value="subscription" {{if eq .Selected.Kind "subscription"}}selected{{end}}>Subscription (app only)</option>
           </select>
@@ -274,7 +274,7 @@
             <option value="year" {{if eq .Selected.SubscriptionPeriod "year"}}selected{{end}}>Yearly</option>
           </select>
         </label>
-        <label id="field-upgrade-requires">Upgrade requires plan
+        <label id="field-upgrade-requires">Upgrade requires program
           <select name="upgrade_requires_product_id">
             <option value="">—</option>
             {{range .PlanChoices}}
@@ -289,21 +289,21 @@
           <input name="google_product_id" id="input-google_product_id" maxlength="128" placeholder="premium_monthly" value="{{.Selected.GoogleProductID}}">
         </label>
         <p class="card-lead">Use the channel row above to load SKUs from each store, or type IDs here. Save the form to persist links.</p>
-        <p class="card-lead">Website cards use plan and upgrade rows only. Subscriptions use mock prices in the app until store prices replace them.</p>
+        <p class="card-lead">Website cards use program and upgrade rows only. Subscriptions use mock prices in the app until store prices replace them.</p>
         <label class="check"><input type="checkbox" name="includes_premium" value="1" {{if .Selected.IncludesPremium}}checked{{end}}> Purchase includes Premium in the app</label>
         <label class="check"><input type="checkbox" name="is_featured" value="1" {{if .Selected.Featured}}checked{{end}}> Highlight this card</label>
         <label class="check"><input type="checkbox" name="is_active" value="1" {{if .Selected.Active}}checked{{end}}> Published</label>
-        <label>PDF plan
+        <label>PDF program
           <input name="pdf" type="file" accept="application/pdf,.pdf">
         </label>
         {{if .Selected.PDFPath}}<p class="card-lead">A PDF is stored. It is not on the public website.</p>{{end}}
         <hr style="margin:1.25rem 0;border:0;border-top:1px solid var(--outline-variant)">
-        <h3 style="margin:0 0 .5rem;font-family:var(--font-display);text-transform:uppercase">Plan page (web &amp; app)</h3>
-        <p class="card-lead">Paste the plan HTML with <code>/styles.css</code> and <code>/logo-v1.png</code> as on the public site. Save inlines them into one file; Google Fonts still load from the network.</p>
+        <h3 style="margin:0 0 .5rem;font-family:var(--font-display);text-transform:uppercase">Program text (app &amp; buyer link)</h3>
+        <p class="card-lead">Paste the program HTML with <code>/styles.css</code> and <code>/logo-v1.png</code> as on the public site. Save inlines them into one file; Google Fonts still load from the network.</p>
         <label>URL slug
           <input name="plan_slug" maxlength="80" placeholder="plan-profesional" value="{{.Selected.PlanSlug}}">
         </label>
-        <p class="card-lead">Published at <code>/{{if .Selected.PlanSlug}}{{.Selected.PlanSlug}}{{else}}your-slug{{end}}.html</code> when saved (requires <code>WEB_ROOT</code> on the server).</p>
+        <p class="card-lead">The text is not public. Buyers read it in the app and through the personal link in the purchase email.</p>
         <label>HTML
           <textarea class="plan-html" id="plan-html-input" name="plan_html" spellcheck="false">{{.Selected.PlanHTML}}</textarea>
         </label>
@@ -364,7 +364,7 @@
         <h3 style="margin:0 0 .5rem;font-family:var(--font-display);text-transform:uppercase">Type &amp; stores</h3>
         <label>Product kind
           <select name="product_kind" id="product-kind">
-            <option value="plan" selected>Plan (one-time)</option>
+            <option value="plan" selected>Program (one-time)</option>
             <option value="upgrade">Upgrade</option>
             <option value="subscription">Subscription (app only)</option>
           </select>
@@ -376,7 +376,7 @@
             <option value="year">Yearly</option>
           </select>
         </label>
-        <label id="field-upgrade-requires">Upgrade requires plan
+        <label id="field-upgrade-requires">Upgrade requires program
           <select name="upgrade_requires_product_id">
             <option value="">—</option>
             {{range .PlanChoices}}
@@ -390,15 +390,15 @@
         <label>Google Play product ID
           <input name="google_product_id" maxlength="128" placeholder="premium_monthly" value="">
         </label>
-        <p class="card-lead">Plans and upgrades can be sold on the web. Subscriptions are purchased in the app.</p>
+        <p class="card-lead">Programs and upgrades can be sold on the web. Subscriptions are purchased in the app.</p>
         <label class="check"><input type="checkbox" name="includes_premium" value="1" checked> Purchase includes Premium in the app</label>
         <label class="check"><input type="checkbox" name="is_featured" value="1"> Highlight this card</label>
         <label class="check"><input type="checkbox" name="is_active" value="1"> Published</label>
-        <label>PDF plan
+        <label>PDF program
           <input name="pdf" type="file" accept="application/pdf,.pdf">
         </label>
         <hr style="margin:1.25rem 0;border:0;border-top:1px solid var(--outline-variant)">
-        <h3 style="margin:0 0 .5rem;font-family:var(--font-display);text-transform:uppercase">Plan page (web &amp; app)</h3>
+        <h3 style="margin:0 0 .5rem;font-family:var(--font-display);text-transform:uppercase">Program text (app &amp; buyer link)</h3>
         <label>URL slug
           <input name="plan_slug" maxlength="80" placeholder="plan-profesional" value="">
         </label>

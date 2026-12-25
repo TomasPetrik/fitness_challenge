@@ -714,7 +714,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appBarStandards => 'التمارين';
 
   @override
-  String get appBarProgram => 'خطة التدريب';
+  String get appBarProgram => 'برنامج التدريب';
 
   @override
   String get stdGoldChinTitle => 'عقلة بقبضة علوية';
@@ -933,7 +933,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get myAccountTitle => 'حسابي';
 
   @override
-  String get membershipSection => 'العضوية وخطط التدريب';
+  String get membershipSection => 'العضوية وبرامج التدريب';
 
   @override
   String get trainingPreferencesSection => 'تفضيلات التدريب';
@@ -946,11 +946,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get membershipNoProgramBody =>
-      'لا تملك خطة تدريب بعد. تصفّح الكتالوج للبدء.';
+      'لا تملك برنامج تدريب بعد. تصفّح الكتالوج للبدء.';
 
   @override
   String get membershipGuestBody =>
-      'الخطط والمشتريات مرتبطة بحسابك بعد تسجيل الدخول.';
+      'البرامج والمشتريات مرتبطة بحسابك بعد تسجيل الدخول.';
 
   @override
   String get exploreTrainingPrograms => 'استكشف برامج التدريب';
@@ -1371,7 +1371,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String paywallYearlyUpsell(String difference) {
-    return 'مقابل $difference إضافية تحصل على خطة Beginner وبريميوم مدى الحياة.';
+    return 'مقابل $difference إضافية تحصل على برنامج Beginner وبريميوم مدى الحياة.';
   }
 
   @override
@@ -1594,7 +1594,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get deleteAccountPurchase =>
-      'خطة التدريب المشتراة تبقى. يمكنك تسجيل الدخول بالبريد نفسه في أي وقت وإعادة التطبيق إلى Premium.';
+      'برنامج التدريب المشترى يبقى. يمكنك تسجيل الدخول بالبريد نفسه في أي وقت وإعادة التطبيق إلى Premium.';
 
   @override
   String get deleteAccountConfirm => 'حذف الحساب';
@@ -1619,14 +1619,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get createAccount => 'إنشاء حساب';
 
   @override
-  String get alreadyPurchased => 'لدي خطة تدريب مشتراة';
+  String get alreadyPurchased => 'لدي برنامج تدريب مشترى';
 
   @override
-  String get unlockPurchase => 'لدي خطة تدريب بالفعل';
+  String get unlockPurchase => 'لدي برنامج تدريب بالفعل';
 
   @override
   String get unlockPurchaseBody =>
-      'هل تمتلك خطة تدريب مشتراة؟ أكّد البريد الذي دفعت به وسيُفتح بريميوم.';
+      'هل تمتلك برنامج تدريب مشترى؟ أكّد البريد الذي دفعت به وسيُفتح بريميوم.';
 
   @override
   String get email => 'البريد';
@@ -1694,16 +1694,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get premiumBuy => 'شراء بريميوم';
 
   @override
-  String get noPrograms => 'لا توجد خطط تدريب مشتراة بعد';
+  String get noPrograms => 'لا توجد برامج تدريب مشتراة بعد';
 
   @override
-  String get myPrograms => 'خطط التدريب';
+  String get myPrograms => 'برامج التدريب';
 
   @override
-  String get purchasedPlans => 'خططك';
+  String get purchasedPlans => 'برامجك';
 
   @override
-  String get choosePlan => 'اختر الخطة';
+  String get choosePlan => 'اختر البرنامج';
 
   @override
   String get myPlansActivate => 'تفعيل';
@@ -1712,19 +1712,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get myPlansActive => 'نشط';
 
   @override
-  String get myPlansGetPlan => 'احصل على الخطة';
+  String get myPlansGetPlan => 'احصل على البرنامج';
 
   @override
-  String get myPlansOpenPlan => 'فتح الخطة';
+  String get myPlansOpenPlan => 'فتح البرنامج';
 
   @override
-  String get myPlansBrowseHint => 'تصفّح الخطط وفعّل ما تملكه';
+  String get myPlansBrowseHint => 'تصفّح البرامج وفعّل ما تملكه';
 
   @override
-  String get myPlansActivated => 'هذه الخطة هي جدولك النشط الآن.';
+  String get myPlansActivated => 'هذا البرنامج نشط الآن.';
 
   @override
-  String get downloadFailed => 'تعذر تحميل خطة التدريب.';
+  String get downloadFailed => 'تعذر تحميل برنامج التدريب.';
 
   @override
   String get sessions => 'الجلسات';
@@ -1808,6 +1808,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get progressionDrop => 'الانخفاض';
+
+  @override
+  String get chartExercise => 'التمرين';
+
+  @override
+  String get chartDifference => 'الفرق';
+
+  @override
+  String get chartOfMaximum => 'من الحد الأقصى';
+
+  @override
+  String get chartZone => 'المنطقة';
 
   @override
   String get progressionPulseDrop => 'انخفاض النبض';
@@ -1921,14 +1933,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get progressionBeforeMinute => 'قبل الدقيقة';
 
   @override
-  String get programCalculatorTitle => 'Plan calculator';
+  String get personalizedPlanTitle => 'خطة مخصّصة';
 
   @override
-  String get programCalculatorLink => 'Open the calculator';
-
-  @override
-  String get programCalculatorIntro =>
-      'Enter your test results and the tables below recalculate at once. The numbers in the fields are an example.';
+  String get personalizedPlanIntro =>
+      'Enter your test results and the tables below are recalculated at once. The numbers in the fields are an example.';
 
   @override
   String get programSetPlan => 'Set the plan';
@@ -2279,6 +2288,12 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get homePlanWhole => 'Whole plan';
+
+  @override
+  String get homePlanThisWeek => 'this week';
+
+  @override
   String homePlanStarts(String date) {
     return 'Starts $date';
   }
@@ -2293,6 +2308,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get homePlanMissed => 'Missed';
+
+  @override
+  String get homePlanPartly => 'Partly done';
 
   @override
   String homePlanPartsDone(int done, int total) {
@@ -2365,14 +2383,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homePlanChooseDays => 'Choose training days';
 
   @override
-  String get homePlanCreate => 'Create your training plan';
+  String get homePlanCreate => 'Create your personalized plan';
 
   @override
   String get homePlanCreateBody =>
-      'Enter your test results and the app plans your trainings and weights week by week.';
+      'Enter your test results and the app plans your trainings and weights week by week. The training program explains why the plan is built this way.';
 
   @override
   String get homePlanCreateAction => 'Create plan';
+
+  @override
+  String get homePlanRead => 'Read the training program';
 
   @override
   String homePlanPartDone(String training) {
@@ -2641,4 +2662,42 @@ class AppLocalizationsAr extends AppLocalizations {
   String programActive(String date) {
     return 'Your plan runs from $date. You will find it on Home.';
   }
+
+  @override
+  String homePlanGoTo(String training) {
+    return 'انتقل إلى: $training';
+  }
+
+  @override
+  String get programPartCardioSprints => 'سباقات كارديو سريعة';
+
+  @override
+  String speedFitAttemptOf(int number, int total) {
+    return 'المحاولة $number/$total';
+  }
+
+  @override
+  String get speedFitNoPulse => 'لم يُسجَّل النبض في هذه المحاولة.';
+
+  @override
+  String speedFitFaster(String amount) {
+    return 'أسرع بمقدار $amount من المحاولة السابقة';
+  }
+
+  @override
+  String speedFitSlower(String amount) {
+    return 'أبطأ بمقدار $amount من المحاولة السابقة';
+  }
+
+  @override
+  String get speedFitSameTime => 'نفس زمن المحاولة السابقة';
+
+  @override
+  String speedFitDeleteAttempt(int number, int total) {
+    return 'حذف المحاولة $number/$total';
+  }
+
+  @override
+  String get speedFitDeleteAttemptBody =>
+      'إزالة هذه المحاولة فقط من الهاتف؟ تبقى المحاولات الأخرى. تبقى على الخادم وتُعلَّم كمحذوفة على الجهاز.';
 }

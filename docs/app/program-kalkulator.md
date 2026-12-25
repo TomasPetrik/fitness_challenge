@@ -1,12 +1,14 @@
-# Kalkulačka plánu v tabe Program
+# Plán na mieru
 
-Zdroj pravdy pre prenos kalkulačky z `apps/marketing/plan-profesional-2.html` do Flutter appky a pre tlačidlo **Nastaviť plán**. Ak sa pri vývoji rozhodne niečo inak, najprv sa zmení tento súbor, potom kód.
+Plán na mieru (anglicky Personalized Plan, rusky Персональный план) je kalkulačka, ktorá z výsledkov testov zostaví osobný plán. Funguje len v appke a má vlastnú obrazovku. Tréningový program (HTML, neskôr PDF, a čítačka v tabe Program) je bez nej, je to teória. V tomto dokumente „kalkulačka“ znamená túto obrazovku.
+
+Zdroj pravdy pre obrazovku Plán na mieru a pre tlačidlo **Nastaviť plán**. Vzorce sú v `tools/program-calculator/calculator.html`. Kde sa nižšie píše o kalkulačke alebo skripte „v HTML“, je to tento súbor; do 25. decembra 2026 bola kalkulačka v `apps/marketing/plan-profesional-2.html`. Ak sa pri vývoji rozhodne niečo inak, najprv sa zmení tento súbor, potom kód.
 
 Stav k 25. decembru 2026: hotová je kalkulačka (fázy 1 a 2), tlačidlo **Nastaviť plán** a kalendár plánu na karte Domov (fáza 3). Pokryté testami, zatiaľ necommitnuté a neskúšané na telefóne. Podrobnosti sú v častiach 6 a 7.
 
 ## 1. Cieľ
 
-1. Kalkulačka je natívna (Flutter widgety, nie WebView) a je na začiatku plánu PROFESIONÁL v tabe Program.
+1. Kalkulačka je natívna (Flutter widgety, nie WebView) a má vlastnú obrazovku `/peak-builder`. Otvorí ju vlastník plánu PROFESIONÁL z Domova.
 2. Používateľ zadá výsledky vstupného testovania a hneď vidí tréningové tabuľky.
 3. Podľa dĺžky prípravy (1, 2, 3, 4 a viac mesiacov) sa zobrazia príslušné tabuľky.
 4. Každá zmena vstupu tabuľky okamžite prepočíta.
@@ -105,12 +107,10 @@ Nová časť `apps/mobile/lib/features/training_program/`:
 
 - Cviky v simulácii a EMOM sú cviky appky pre zvolenú disciplínu (`StandardLevel.moves`), nie názvy z HTML. Poradie v oboch zoznamoch je rovnaké: zhyby, drep, dipy, výpady, zdvihy nôh, angličáky zodpovedajú 1. až 6. cviku úrovne. Rovnako sa pomenujú aj vstupné polia pre EMOM. Fixture preto porovnáva čísla a poradie cvikov, nie názvy.
 - Doména vracia čísla a identifikátory cvikov. Texty tvorí UI cez l10n. Slovenčina a ruština sa preberú z HTML, angličtina a arabčina sa doplnia pred vydaním.
-- `TrainingPlanReader` dostane voliteľný widget úvodnej strany. Balík `fch_plan_reader` o kalkulačke nič nevie; vkladá ju `ProgramTabPage` a len pre `kProfessionalProgramId`. Admin náhľad ostane bez zmeny.
-- S úvodnou stranou sa posunie počítadlo strán a bočná lišta kapitol, treba ich ošetriť.
-- Vnorené rolovanie, klávesnica a ťuknutie do poľa nesmú prepnúť stranu ani spodnú lištu.
-- Mŕtva kapitola 3.1 zo servera sa v appke nahradí odkazom na kalkulačku. HTML na webe sa nemení.
+- `PersonalizedPlanPage` je samostatná obrazovka nad spodnou lištou, bez väzby na čítačku plánu. Balík `fch_plan_reader` o kalkulačke nič nevie.
+- Klávesnica nesmie zakryť pole, do ktorého sa píše.
 
-**Zhoda s HTML:** vzorce budú dočasne na dvoch miestach. Pomocný skript spustí JS z HTML pre sadu vstupov a uloží výsledky ako JSON fixture; Dart test s ňou porovná `calculateProgram`. Pri zmene vzorca v HTML sa fixture vygeneruje znova.
+**Zhoda so vzorcami:** vzorce sú na dvoch miestach, v appke a v referenčnom `calculator.html`. Pomocný skript spustí JS z HTML pre sadu vstupov a uloží výsledky ako JSON fixture; Dart test s ňou porovná `calculateProgram`. Pri zmene vzorca v HTML sa fixture vygeneruje znova.
 
 ## 6. Nastaviť plán a kalendár
 
@@ -128,7 +128,9 @@ Tlačidlo je v kalkulačke pod vstupmi. Otvorí dialóg s dĺžkou prípravy (1,
 
 - Nemení sa aktivita v kardiu, dĺžka ľahkého kardia ani prestávka v EMOM. V silovej fáze sa nastaví len sila.
 - SpeedFIT sa ukladá ako `speedFit` v `training-plans`. **Backend musí byť nasadený skôr ako appka**, starší server celé odoslanie nastavení odmietne. Nastavenie dovtedy ostane v telefóne a odošle sa po nasadení.
-- Každý pokus SpeedFIT je v appke samostatný tréning. Poradie pokusu je počet SpeedFIT tréningov uložených v ten deň + 1, po treťom sa už neukazuje. Do plánu stačí jeden.
+- Každý pokus SpeedFIT sa ukladá ako samostatný tréning. História ich zobrazuje spolu: SpeedFIT pokusy z jedného dňa majú jednu kartu s počtom (napr. „3x“) a so súčtom časov. V detaile aj v súhrne po tréningu sa medzi pokusmi listuje potiahnutím grafu, čísla nad ním a zóny pod ním patria zobrazenému pokusu. Zmazať a exportovať sa dá len zobrazený pokus.
+- Po druhom a ďalšom pokuse dňa appka na 3 sekundy ukáže rozdiel času oproti predošlému: rýchlejší zeleno so smajlíkom, pomalší červeno. Porovnáva sa čistý čas bez ohľadu na to, že pokusy majú v pláne rôzny počet opakovaní.
+- Poradie pokusu je počet SpeedFIT tréningov uložených v ten deň + 1, po treťom sa už neukazuje. Do plánu stačí jeden.
 - Pokus SpeedFIT kratší ako 3 sekundy na opakovanie (5 opakovaní 15 s, 10 opakovaní 30 s) sa uloží až po potvrdení. Bez opakovaní z programu platí 30 s.
 - **Váha do rozcvičky:** ručná zmena v tréningu, potom silový tréning zapísaný po nastavení plánu, potom plán, potom staršia história.
 - **Týždeň aj deň sa nastavia samé** pri otvorení Domova a pri návrate do appky. Ručná zmena tréningu platí, kým plán ten istý tréning nenastaví nanovo.
@@ -160,7 +162,7 @@ Tlačidlo je v kalkulačke pod vstupmi. Otvorí dialóg s dĺžkou prípravy (1,
 - Ručne zvolený koniec ostáva aj po zmene začiatku, kalendár preto ponúkne len začiatky s dosť dlhou prípravou.
 - Začiatok, ktorý už prešiel, sa berie ako dnes. Ak je potom koniec príliš blízko, platia mesiace.
 - V kalkulačke a v dialógu sa po zmene obdobia ukáže vpravo od nadpisu ikona **Obnoviť predvolené**. Vráti 2 mesiace od dneška, prepínač súťaže nechá.
-- Prepínač **Je to deň súťaže** nezávisí od toho, či je obdobie z mesiacov alebo z dátumov. Zmení len posledné štyri dni podľa HTML, časť 3.9.3, a tie sa nedajú presúvať:
+- Prepínač **Je to deň súťaže** nezávisí od toho, či je obdobie z mesiacov alebo z dátumov. Zmení len posledné štyri dni podľa HTML, časť 3.8.3, a tie sa nedajú presúvať:
 
 | Dní pred súťažou | Tréning |
 | --- | --- |
@@ -178,8 +180,10 @@ Tlačidlo je v kalkulačke pod vstupmi. Otvorí dialóg s dĺžkou prípravy (1,
 
 **Domov** (predtým karta Tréning) má hore aktuálny týždeň plánu a pod ním všetky tréningy ako doteraz.
 
-- Kto má kúpený PROFESIONÁL a nemá nastavený plán, vidí namiesto týždňa kartu **Vytvor si tréningový plán**. Tlačidlo otvorí kalkulačku v tabe Program, aj keď tam bol rozčítaný text alebo iný program. Po ukončení plánu sa karta vráti.
-- Deň je hotový, až keď sú hotové všetky jeho časti. Časť sa počíta z histórie: tréning toho istého druhu v ten deň, nech bol spustený odkiaľkoľvek. SpeedFIT je hotový po prvom uloženom pokuse.
+- Kto má kúpený PROFESIONÁL a nemá nastavený plán, vidí namiesto týždňa kartu **Vytvor si plán na mieru**. Hlavné tlačidlo **Vytvoriť plán** otvorí obrazovku Plán na mieru. Vedľajšie tlačidlo pod ním **Prečítať tréningový program** otvorí text programu v tabe Program, aj keď tam bol vybraný iný program. Po ukončení plánu sa karta vráti.
+- Kým plán beží, je Plán na mieru v ponuke pri týždni (tri bodky) a text programu v tabe Program.
+- Nad dňami je číslo týždňa, veľký počet hotových dní v týždni (napríklad 1/6) a pásik s dielikom na každý tréningový deň: zelená je odcvičená časť dňa, oranžový je dnešný, sivý ešte príde, prázdny s obrysom je vynechaný. Dielik je zelený presne podľa hotových častí: pri 2 z 3 na dve tretiny, aj keď sa deň už ráta ako hotový. Celý plán má vlastný riadok pod pásikom.
+- Deň sa ráta ako hotový, keď je hotová aspoň polovica jeho častí (2 z 3, 1 z 2), aj v počte za týždeň a za celý plán. Ak niečo chýba, je pri ňom počet: „Hotové · 2 z 3“. Dnešný deň sa po polovici už ráta, ale karta ďalej ponúka zvyšné časti. Minulý deň pod polovicou je **Čiastočne** („Čiastočne · 1 z 3“) a do počtu sa neráta. **Vynechané** je len deň, z ktorého nie je hotové nič. Časť sa počíta z histórie: tréning toho istého druhu v ten deň, nech bol spustený odkiaľkoľvek. SpeedFIT je hotový po prvom uloženom pokuse.
 - Tlačidlo na dnešnej karte otvorí prvú nedokončenú časť.
 - **Pokračovanie po tréningu:** ak dokončený tréning patrí do dnešného dňa a ešte niečo ostáva, súhrn má dole panel s tým, čo je hotové, a s tlačidlom na prvú nedokončenú časť. Pri sile sa najprv vyplnia váhy. „Späť na Domov“ sa vráti na kartu dňa. Platí to pre každý deň s viacerými časťami, aj keď bol tréning otvorený zo zoznamu. Po SpeedFIT je v paneli aj ďalší pokus, kým neboli všetky tri.
 - Karta dňa ukazuje cviky pod sebou, pri sile s plánovanou váhou a pri EMOM s opakovaniami. Rovnaká karta je na Domove pre dnešok aj v detaile každého iného dňa, aj hotového. Váhy sú z plánu; ak človek v tom týždni zdvihol inú, obrazovka tréningu ponúkne tú.
@@ -195,7 +199,7 @@ Denné nastavenia sa zapisujú len do telefónu (`installHere`), každý telefó
 
 ### Týždeň a rozvrh
 
-Rozvrh dní určuje `plan-profesional-2.html`, časť 3.5; pravidlo o vynechanom dni časť 3.8. Tu je len to, čo z toho plynie pre appku.
+Rozvrh dní určuje `plan-profesional-2.html`, časť 3.4; pravidlo o vynechanom dni časť 3.7. Tu je len to, čo z toho plynie pre appku.
 
 Všetky fázy majú 7 dní, takže týždeň programu = týždeň rozvrhu.
 
@@ -295,7 +299,7 @@ V silovej fáze (4+ mesiacov) sa zapisuje len sila; EMOM, simulácia, SpeedFIT a
 | Fáza | Výsledok | Hotové, keď |
 | --- | --- | --- |
 | **1. Výpočet** | Doména v Darte, fixture z HTML | Testy sedia s HTML pre všetky dĺžky, disciplíny, oba spôsoby zadania a krajné hodnoty |
-| **2. Interaktívna kalkulačka** | Formulár a tabuľky na začiatku tabu Program, vstupy sa pamätajú | Na telefóne sa dá zmeniť každý vstup, tabuľky sa hneď prepočítajú a po reštarte vstupy ostanú |
+| **2. Interaktívna kalkulačka** | Formulár a tabuľky na vlastnej obrazovke, vstupy sa pamätajú | Na telefóne sa dá zmeniť každý vstup, tabuľky sa hneď prepočítajú a po reštarte vstupy ostanú |
 | **3a. Nastaviť plán** (hotové) | Zápis zvoleného týždňa do tréningov vrátane váh, opakovaní v EMOM a cvikov simulácie | Každý nastavený tréning sa otvorí s hodnotami týždňa |
 | **3b. Kalendár plánu** (hotové) | Uloženie programu a zápis do existujúcich polí | Sila, EMOM, simulácia a cardio sa otvoria s nastavením aktuálneho týždňa, aj po prechode na ďalší týždeň a po štarte offline |
 | **TODO: silová fáza** (otvorené) | Doplnkové cviky po hlavných, pozri časť 6 | Tréning v silovej fáze ukáže hlavné aj doplnkové cviky |
@@ -310,11 +314,10 @@ Po fáze 2 sa funkcia vyskúša na telefóne a pripomienky sa zapíšu sem. Tla�
 | Časť | Kde |
 | --- | --- |
 | Výpočet | `domain/calculate_program.dart`, vstupy `program_inputs.dart`, výsledok `program_schedule.dart` |
-| Fixture | `tools/program-calculator/gen-fixture.mjs` spustí pôvodný skript z HTML a zapíše `apps/mobile/test/fixtures/program_calculator.json` (220 prípadov vrátane 5, 6, 7, 9, 10 a 11 týždňov). S `--check` len overí, či je aktuálna. |
+| Fixture | `tools/program-calculator/gen-fixture.mjs` spustí skript z `tools/program-calculator/calculator.html` a zapíše `apps/mobile/test/fixtures/program_calculator.json` (220 prípadov vrátane 5, 6, 7, 9, 10 a 11 týždňov). S `--check` len overí, či je aktuálna. |
 | Uloženie vstupov | `data/program_inputs_store.dart`, súbor `training_program_inputs.json`, v účte kľúč `programInputs` v `training-plans`. Odosiela sa pri každej zmene, aj bez nastaveného plánu. Pri odhlásení sa z telefónu zmaže a po prihlásení sa vráti z účtu. **Backend musí byť nasadený skôr ako appka.** |
 | Formulár a tabuľky | `presentation/program_calculator.dart` a `presentation/widgets/` |
-| Vloženie do plánu | `TrainingPlanReader.leadingPage` v `fch_plan_reader`, vkladá ho `ProgramTabPage` len pre PROFESIONÁL |
-| Kapitola 3.1 | `presentation/calculator_chapter.dart` nahradí obsah medzi nadpismi 3.1 a 3.2 tlačidlom na kalkulačku, aj keď je na viacerých stranách |
+| Obrazovka | `presentation/pages/peak_builder_page.dart`, trasa `/peak-builder`; kto program nevlastní, skončí na Domove |
 
 Po zmene vzorca v HTML: spusti generátor, uprav `calculate_program.dart` a spusti testy v `apps/mobile/test/features/training_program`.
 
@@ -323,7 +326,6 @@ Správanie, ktoré treba poznať:
 - Hodnota mimo rozsahu sa počíta ako najbližšia povolená. Text v poli sa upraví až po opustení poľa.
 - „82,“ sa počíta ako 82, nie ako rozpísaná hodnota.
 - Tabuľky komplexnej fázy majú pri 4+ mesiacoch vlastné číslovanie týždňov 1–12, rovnako ako v HTML.
-- Na ďalšiu stranu plánu sa z kalkulačky prechádza bočnou lištou, rovnako ako pri iných dlhých stranách.
 - Texty kalkulačky sú po slovensky a anglicky. Ruština a arabčina zatiaľ ukážu angličtinu (fáza 6).
 
 Ostáva overiť na telefóne: klávesnicu, rolovanie širokých tabuliek a zapamätanie vstupov po reštarte.
@@ -377,3 +379,8 @@ Kým nepadne rozhodnutie, platí návrh.
 | 2026-12-25 | Pred súťažou sa menia len posledné štyri dni: ľahké kardio, polovičná sila + šprinty, test na 90 %, mobilita + ľahké kardio v 2. zóne. Nahrádza odľahčenie posledných 10 dní, upravené aj v HTML 3.9.3. Do databázy ho dáva migrácia 0046. |
 | 2026-12-25 | Začiatok a počet mesiacov sa dajú nastaviť spolu, výber mesiacov odznačí len iný koniec. Deň súťaže je predvolene zapnutý. Zmenené obdobie sa dá obnoviť na 2 mesiace od dneška. |
 | 2026-12-25 | Štart EMOM sa dá ceruzkou zmeniť na nižší aj vyšší počet, platí zadané číslo aj pri angličákoch. Nahrádza zápisy z 24. decembra, že štart sa len znižuje. |
+| 2026-12-25 | Kalkulačka sa volá **Peak Builder** (v každom jazyku rovnako) a má vlastnú obrazovku. V texte programu už nie je, ani v HTML. Program je teória a číta sa v tabe Plán. Nahrádza zápisy z 24. decembra o začiatku plánu v tabe Program a o odkaze v kapitole 3.1. |
+| 2026-12-25 | Kapitola 3 programu je „Ako sa skladá tréningový plán“, časti 3.2–3.9 sú teraz 3.1–3.8. Vzorce sú v `tools/program-calculator/calculator.html`. Text do databázy dáva migrácia 0047. Appka vydaná pred Peak Builderom nahradí novú časť 3.1 odkazom na kalkulačku, kým sa neaktualizuje. |
+| 2026-12-25 | Peak Builder sa volá **Plán na mieru** a názov sa prekladá. Slovo program je kúpený text, plán je rozpis s dátumami. Tab Plán je preto Program. Text do databázy dáva migrácia 0048. |
+| 2026-12-26 | Hlavička týždňa na Domove má veľký počet hotových dní, pásik po dňoch a samostatný riadok pre celý plán. Dve malé čísla vedľa seba boli neprehľadné. |
+| 2026-12-26 | Deň s aspoň polovicou hotových častí sa ráta ako hotový, aj v počtoch. Pod polovicou je Čiastočne, Vynechaný je len deň, z ktorého sa neodcvičilo nič. |

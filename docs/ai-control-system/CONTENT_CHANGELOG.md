@@ -18,6 +18,24 @@ Formát záznamu:
 
 ## Záznamy
 
+## 2026-12-25 — celý program — edit
+
+- **Miesto:** názov programu, úvod, 1.4, 2.2.1, 2.3, kapitola 3, 4.2, 7.1.4, 7.3.6, 7.4.5, 7.6, kapitola 9, 9.11.5, príloha E; slovenská aj ruská verzia
+- **Typ:** edit
+- **Popis:** Peak Builder sa volá Plán na mieru (Персональный план). Názov „Plán pre profesionálov“ je „Program PROFESIONÁL“. Slovo program znamená text, plán znamená rozpis. Vety „pravidlá sú v pláne“ odkazujú na kapitolu 3. Odborný obsah sa nemení.
+- **Príkaz:** premenovať Peak Builder a zjednotiť slová program a plán všade
+- **Moduly:** MASTER PASS, CONTENT MAPPING MULTIPLE, PLANNING PASS, STRUCTURE PASS (kapitoly a `id` bez zmeny), CONTEXT PASS, SOURCE PASS (bez nových odborných tvrdení), CHANGE PASS
+- **ai-change:** áno, na prepísaných častiach viet okrem názvu a navigácie. Predchádzajúca zeleň je zložená.
+
+## 2026-12-25 — `personalizovany-plan`, `uvod-filozofia` a odkazy — remove, relocate, edit
+
+- **Miesto:** kapitola 3 (nový názov „Ako sa skladá tréningový plán“, 3.1–3.8), úvod, 1.4, 2.2.1, 2.3, 4.2, 7.1.4, 7.3.6, 7.4.5, 7.6, 9.11.5; slovenská aj ruská verzia
+- **Typ:** remove, relocate, edit
+- **Popis:** Kalkulačka (3.1 a 3.1.1–3.1.5) odišla z programu do appky ako Peak Builder. Podkapitoly 3.2–3.9 sú 3.1–3.8 a odkazy v texte sedia s novými číslami. Vysvetlenia tréningov z 3.1.1–3.1.5 sú v 3.5. Vzorce ostali v `tools/program-calculator/calculator.html`.
+- **Príkaz:** program má byť teória na čítanie bez kalkulačky, kapitoly preusporiadať s minimálnou zmenou
+- **Moduly:** MASTER PASS, CONTENT MAPPING RELOCATE, PLANNING PASS (štruktúru vybral používateľ), STRUCTURE PASS, CONTEXT WARNING (ruská verzia má naďalej staršie rozloženie týždňa a dní pred súťažou), SOURCE PASS (bez nových odborných tvrdení), CHANGE PASS
+- **ai-change:** áno, na novom texte. Presunutý text je bez označenia, predchádzajúca zeleň je zložená.
+
 ## 2026-12-25 — `sutazny-rezim-03`, `periodizacia-07` — edit, add
 
 - **Miesto:** 3.9.3 Úprava tréningu pred súťažou; 3.5, veta o posledných dňoch pred súťažou

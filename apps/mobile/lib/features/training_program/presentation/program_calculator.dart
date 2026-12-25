@@ -9,9 +9,9 @@ import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// First page of the PROFESIONÁL plan: test results in, training tables out.
+/// Content of the personalized plan screen: test results in, training tables out.
 ///
-/// The plan reader around it does the scrolling.
+/// The page around it does the scrolling.
 class ProgramCalculator extends ConsumerWidget {
   const ProgramCalculator({super.key});
 
@@ -30,7 +30,7 @@ class ProgramCalculator extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 16,
       children: <Widget>[
-        Text(l10n.programCalculatorIntro),
+        Text(l10n.personalizedPlanIntro),
         ProgramInputsForm(
           inputs: inputs,
           schedule: schedule,

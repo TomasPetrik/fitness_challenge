@@ -1,4 +1,5 @@
 import 'package:fitness_challenge/app/theme/app_theme.dart';
+import 'package:fitness_challenge/app/widgets/chart_section.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_measurement.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_zones.dart';
 import 'package:fitness_challenge/features/history/domain/effort_span.dart';
@@ -39,6 +40,13 @@ void main() {
       start.add(const Duration(seconds: 5)),
     );
     expect(workClockStart(start, <BoutPulse>[immediate]), start);
+  });
+
+  test('an hour-long performance chart uses the heart-rate time marks', () {
+    expect(
+      pulseLevelAxisClocks(const Duration(hours: 1, minutes: 5, seconds: 14)),
+      <String>['0:00:00', '0:16:18', '0:32:37', '0:48:55', '1:05:14'],
+    );
   });
 
   testWidgets('a gold detail names its standard moves', (
@@ -287,11 +295,27 @@ void main() {
     expect(find.text('VOLUME'), findsOneWidget);
     expect(find.text('Previous training'), findsOneWidget);
     expect(find.text('This training'), findsOneWidget);
-    expect(find.text('438.75 → 700 · Weighted pull-ups'), findsNothing);
     expect(find.text('700'), findsOneWidget);
     expect(find.text('1500'), findsOneWidget);
     expect(find.text('2720'), findsOneWidget);
     expect(find.text('DEADLIFT'), findsWidgets);
+
+    // The bubble replaces the number above the point.
+    final Offset volume = tester.getCenter(find.text('700'));
+    await tester.tapAt(volume);
+    await tester.pump();
+    expect(find.text('700 kg · +261.25'), findsOneWidget);
+    expect(find.text('700'), findsNothing);
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.text('700 kg · +261.25'), findsNothing);
+    expect(find.text('700'), findsOneWidget);
+
+    // Full screen starts at the highest volume and compares it.
+    await tester.tap(find.byIcon(Icons.fullscreen));
+    await tester.pumpAndSettle();
+    expect(find.text('2720 kg').hitTestable(), findsOneWidget);
+    expect(find.text('+987.5').hitTestable(), findsOneWidget);
+    expect(find.text('1732.5 kg').hitTestable(), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -345,9 +369,73 @@ void main() {
 
     expect(find.text('PERFORMANCE'), findsOneWidget);
     expect(find.text('Chin-ups'), findsOneWidget);
-    expect(find.textContaining('00:00 · Peak'), findsNothing);
     expect(find.text('This training'), findsNothing);
     expect(find.text('Previous training'), findsNothing);
+
+    final Rect chart = tester.getRect(find.byType(ChartScrubber).first);
+    expect(find.textContaining('BPM ·'), findsNothing);
+    final TestGesture finger = await tester.startGesture(chart.center);
+    await finger.moveTo(Offset(chart.left, chart.center.dy));
+    await tester.pump();
+    expect(find.text('Chin-ups · 00:00'), findsOneWidget);
+    expect(find.text('175 → 150 BPM · −25'), findsOneWidget);
+
+    // The last minute has no drop, because nothing follows it.
+    await finger.moveTo(Offset(chart.right, chart.center.dy));
+    await tester.pump();
+    expect(find.text('Chin-ups · 01:00'), findsOneWidget);
+    expect(find.text('188 BPM'), findsOneWidget);
+    await finger.up();
+    await tester.pump();
+    expect(find.textContaining('Chin-ups · '), findsNothing);
+  });
+
+  testWidgets('full screen compares an effort with the same earlier round', (
+    WidgetTester tester,
+  ) async {
+    BoutPulse pulse(DateTime at, int round, int peak, int? drop) => BoutPulse(
+      exercise: 0,
+      round: round,
+      startedAt: at.add(Duration(minutes: round)),
+      peak: peak,
+      drop: drop,
+    );
+    final DateTime earlier = started.subtract(const Duration(days: 7));
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('en'),
+        theme: AppTheme.dark,
+        home: Scaffold(
+          body: PulseLevelChart(
+            pulses: <BoutPulse>[
+              pulse(started, 0, 150, 40),
+              pulse(started, 1, 170, 50),
+              pulse(started, 2, 160, null),
+            ],
+            startedAt: started,
+            endedAt: started.add(const Duration(minutes: 3)),
+            // The first round is missing.
+            previous: <BoutPulse>[pulse(earlier, 1, 165, 30)],
+            previousStartedAt: earlier,
+            exerciseNames: const <String>['Dips'],
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byIcon(Icons.fullscreen));
+    await tester.pumpAndSettle();
+    expect(find.text('170 BPM').hitTestable(), findsOneWidget);
+    expect(find.text('−50').hitTestable(), findsOneWidget);
+    expect(find.text('165 → 135').hitTestable(), findsOneWidget);
+
+    final Rect chart = tester.getRect(find.byType(ChartScrubber));
+    await tester.tapAt(chart.centerRight - const Offset(4, 0));
+    await tester.pump(const Duration(seconds: 5));
+    expect(find.text('160 BPM').hitTestable(), findsOneWidget);
+    // Neither a drop nor the same earlier round.
+    expect(find.text('--').hitTestable(), findsNWidgets(2));
   });
 
   testWidgets('cardio compares only the heart-rate graph with the same type', (

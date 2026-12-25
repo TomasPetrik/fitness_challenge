@@ -89,24 +89,24 @@ void main() {
     }
 
     await show('dashboard');
-    expect(find.text('PLÁN'), findsWidgets);
+    expect(find.text('PROGRAM'), findsWidgets);
     expect(find.text('CVIKY'), findsNothing);
 
     await show('dashboard_free');
     expect(find.text('CVIKY'), findsWidgets);
-    expect(find.text('PLÁN'), findsNothing);
+    expect(find.text('PROGRAM'), findsNothing);
 
     await show('my_plans');
     expect(find.text('PROFESSIONAL'), findsOneWidget);
-    expect(find.text('Otvoriť plán'), findsOneWidget);
-    expect(find.text('Získať plán'), findsNWidgets(2));
+    expect(find.text('Otvoriť program'), findsOneWidget);
+    expect(find.text('Získať program'), findsNWidgets(2));
     expect(find.text('€49.00'), findsNothing);
     expect(find.text('€29.00'), findsOneWidget);
     expect(find.text('€39.00'), findsOneWidget);
 
     await show('my_plans_free');
     expect(find.text('PROFESSIONAL'), findsOneWidget);
-    expect(find.text('Získať plán'), findsNWidgets(3));
+    expect(find.text('Získať program'), findsNWidgets(3));
     expect(find.text('€49.00'), findsOneWidget);
   });
 

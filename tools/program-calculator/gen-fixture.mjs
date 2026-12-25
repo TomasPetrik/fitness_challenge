@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Runs the calculator script from plan-profesional-2.html against a set of
-// inputs and stores its tables as numbers. The Dart test compares
-// calculateProgram with this file. Run again after a formula changes in HTML.
+// Runs the reference script in calculator.html against a set of inputs and
+// stores its tables as numbers. The Dart test compares calculateProgram with
+// this file. Run again after a formula changes in calculator.html.
 //
 //   node tools/program-calculator/gen-fixture.mjs           write the fixture
 //   node tools/program-calculator/gen-fixture.mjs --check   fail when stale
@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
 const root = new URL('../../', import.meta.url);
-const htmlPath = new URL('apps/marketing/plan-profesional-2.html', root);
+const htmlPath = new URL('calculator.html', import.meta.url);
 const fixturePath = new URL(
   'apps/mobile/test/fixtures/program_calculator.json',
   root,
@@ -346,7 +346,7 @@ const lines = buildCases().map((item) =>
   }),
 );
 const output = `{
-"source": "apps/marketing/plan-profesional-2.html",
+"source": "tools/program-calculator/calculator.html",
 "generator": "tools/program-calculator/gen-fixture.mjs",
 "defaults": ${JSON.stringify(namedInputs({ totalMonths: defaultMonths, values: defaults }))},
 "enduranceTestLimits": ${JSON.stringify(EMOM.map(limits))},

@@ -10,6 +10,7 @@ import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/history/history_providers.dart';
 import 'package:fitness_challenge/features/history/presentation/widgets/emom_output_chart.dart';
 import 'package:fitness_challenge/features/history/presentation/widgets/performance_chart.dart';
+import 'package:fitness_challenge/features/history/presentation/widgets/speed_fit_attempt_pager.dart';
 import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';
 import 'package:fitness_challenge/features/training_session/data/emom_plan_store.dart';
 import 'package:fitness_challenge/features/training_session/data/strength_plan_store.dart';
@@ -24,9 +25,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Finished-training detail. The name sits in the app bar.
 /// The work block follows the kind: a named standard, recorded reps, or lifts.
 class TrainingDetailView extends ConsumerWidget {
-  const TrainingDetailView({required this.training, this.footer, super.key});
+  const TrainingDetailView({
+    required this.training,
+    this.attempts = const <SavedTraining>[],
+    this.onAttempt,
+    this.footer,
+    super.key,
+  });
 
   final SavedTraining training;
+
+  /// Speed Fit attempts of the same day, oldest first, with [training] among
+  /// them. More than one makes the heart-rate chart turn between them.
+  final List<SavedTraining> attempts;
+
+  /// The chart turned to this attempt. The caller passes it as [training].
+  final ValueChanged<SavedTraining>? onAttempt;
 
   /// Extra block under the shared summary, such as the rep entry form.
   final Widget? footer;
@@ -74,35 +88,42 @@ class TrainingDetailView extends ConsumerWidget {
           const <SavedTraining>[],
       training,
     );
+    final int attempt = attempts.length < 2
+        ? -1
+        : attempts.indexWhere((SavedTraining other) => other.id == training.id);
     return ListView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: glassContentPadding(
         context,
-        const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        const EdgeInsets.only(top: 8, bottom: 24),
       ),
+      // The charts bring their own margins, below a line across the screen.
       children: <Widget>[
-        _MetricGrid(training: training, calories: calories),
+        _Margins(
+          child: _MetricGrid(training: training, calories: calories),
+        ),
         PerformanceCharts(training: training),
-        if (output.isNotEmpty) ...<Widget>[
-          const SizedBox(height: 16),
+        if (output.isNotEmpty)
           EmomOutputChart(training: training, bars: output, plan: plan),
-        ],
-        if (strengthOutput.isNotEmpty) ...<Widget>[
-          const SizedBox(height: 16),
+        if (strengthOutput.isNotEmpty)
           StrengthVolumeChart(
             training: training,
             bars: strengthOutput,
             plan: strengthPlan,
           ),
-        ],
-        if (training.samples.isNotEmpty) ...<Widget>[
-          const SizedBox(height: 16),
-          Text(
-            l10n.detailHeartCourse.toUpperCase(),
-            style: _headline(AppPalette.of(context).onSurface, 16),
-          ),
-          const SizedBox(height: 12),
-          TrainingSummaryChart(
+        if (attempt >= 0)
+          SpeedFitAttemptPager(
+            // Another set of attempts starts on the page of [training].
+            key: ValueKey<String>(
+              attempts.map((SavedTraining other) => other.id).join(','),
+            ),
+            attempts: attempts,
+            selected: attempt,
+            zones: zones,
+            onSelected: (SavedTraining other) => onAttempt?.call(other),
+          )
+        else if (training.samples.isNotEmpty)
+          HeartRateChart(
             samples: training.samples,
             zones: zones,
             startedAt: training.startedAt,
@@ -111,10 +132,11 @@ class TrainingDetailView extends ConsumerWidget {
             previousStartedAt: previous?.startedAt,
             previousEndedAt: previous?.endedAt,
           ),
-        ],
         if (shares != null) ...<Widget>[
           const SizedBox(height: 12),
-          _ZoneCard(training: training, shares: shares),
+          _Margins(
+            child: _ZoneCard(training: training, shares: shares),
+          ),
         ],
         if (_workRows(
               context,
@@ -124,10 +146,29 @@ class TrainingDetailView extends ConsumerWidget {
             )
             case final List<_WorkRow> rows when rows.isNotEmpty) ...<Widget>[
           const SizedBox(height: 12),
-          _WorkCard(kind: training.kind, rows: rows),
+          _Margins(
+            child: _WorkCard(kind: training.kind, rows: rows),
+          ),
         ],
-        if (footer != null) ...<Widget>[const SizedBox(height: 12), footer!],
+        if (footer != null) ...<Widget>[
+          const SizedBox(height: 12),
+          _Margins(child: footer!),
+        ],
       ],
+    );
+  }
+}
+
+class _Margins extends StatelessWidget {
+  const _Margins({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: child,
     );
   }
 }
@@ -190,7 +231,7 @@ class _Tile extends StatelessWidget {
     final palette = AppPalette.of(context);
     final night = palette.brightness == Brightness.dark;
     return SizedBox(
-      height: 88,
+      height: 104,
       width: double.infinity,
       child: DecoratedBox(
         decoration: BoxDecoration(
@@ -199,7 +240,7 @@ class _Tile extends StatelessWidget {
           border: night ? null : Border.all(color: palette.outlineVariant),
         ),
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
@@ -207,20 +248,26 @@ class _Tile extends StatelessWidget {
                 label.toUpperCase(),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: _label(palette.outline),
+                style: _label(palette.outline, 12),
               ),
               const Spacer(),
-              Text.rich(
-                TextSpan(
-                  text: value,
-                  style: _headline(valueColor ?? palette.onSurface, 22),
-                  children: <InlineSpan>[
-                    if (unit != null)
-                      TextSpan(text: ' $unit', style: _label(palette.outline)),
-                  ],
+              // Four digits on a narrow phone shrink instead of being cut.
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text.rich(
+                  TextSpan(
+                    text: value,
+                    style: _headline(valueColor ?? palette.onSurface, 36),
+                    children: <InlineSpan>[
+                      if (unit != null)
+                        TextSpan(
+                          text: ' $unit',
+                          style: _label(palette.outline, 12),
+                        ),
+                    ],
+                  ),
+                  maxLines: 1,
                 ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
               ),
             ],
           ),
@@ -595,8 +642,8 @@ class _Card extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = AppPalette.of(context);
-    final night = palette.brightness == Brightness.dark;
+    final AppPalette palette = AppPalette.of(context);
+    final bool night = palette.brightness == Brightness.dark;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: night ? palette.surface : palette.surfaceLow,
@@ -730,11 +777,11 @@ TextStyle _headline(Color color, double size) {
   );
 }
 
-TextStyle _label(Color color) {
+TextStyle _label(Color color, [double size = 10]) {
   return TextStyle(
     fontFamily: AppFonts.body,
-    fontSize: 10,
-    height: 14 / 10,
+    fontSize: size,
+    height: 1.4,
     fontWeight: FontWeight.w700,
     letterSpacing: 0.6,
     color: color,

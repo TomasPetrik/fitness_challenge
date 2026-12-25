@@ -8,7 +8,7 @@ Dokument je zadanie pre vývojára. Popisuje, ako predávať tréningové plány
 
 ## 1. Princíp riešenia
 
-1. **Tréningový plán je dostupný iba v aplikácii.** Nepredáva sa PDF, predáva sa **členstvo v aplikácii s tréningovým plánom**.
+1. **Tréningový program sa po zaplatení číta v appke a cez osobný odkaz z e-mailu aj v prehliadači.** PDF príde neskôr. **Plán na mieru** vzniká **len v appke**.
 2. Plán sa v appke zobrazuje **natívnym čítačom** (JSON zo servera po overení oprávnenia; HTML je zdroj v admine), bez možnosti stiahnutia.
 3. Na **každej strane plánu** je v hlavičke a v pätičke **meno a priezvisko kupujúceho** (a e-mail).
 4. Na Androide je pri prezeraní plánu **zakázaný screenshot**, na iOS sa obsah pri nahrávaní obrazovky **skryje**.
@@ -104,8 +104,9 @@ sequenceDiagram
 ### Krok 5 – E-mail
 
 - Transakčná e-mailová služba (napr. Resend, Postmark), doména s nastaveným SPF, DKIM a DMARC.
-- Obsah: poďakovanie, názov plánu, **jednorazový odkaz na nastavenie hesla** (platný napr. 72 h), odkazy na App Store a Google Play, veta „Plán je licencovaný len pre teba a je označený tvojím menom.“
-- **Žiadne PDF, žiadne prílohy.**
+- Obsah: poďakovanie, názov plánu, **osobný odkaz na program v prehliadači** (ak má produkt text programu), **jednorazový odkaz na nastavenie hesla** (platný napr. 72 h), odkazy na App Store a Google Play, veta „Plán je licencovaný len pre teba a je označený tvojím menom.“
+- **Žiadne prílohy.** PDF príde neskôr rovnakým odkazom.
+- **Osobný odkaz** `/api/v1/orders/{id}/program` je podpísaný, bez dátumu konca. Platí, kým je objednávka zaplatená a oprávnenie aktívne, po vrátení platby sa zavrie. Na stránke je meno a e-mail kupujúceho, vyhľadávače ju neindexujú. Nákupy v appke odkaz nedostanú.
 
 ---
 
@@ -237,7 +238,8 @@ Pravidlá:
 
 ## 8. Zobrazenie plánu a ochrana obsahu
 
-- Plán sa zobrazuje **len v appke** ako natívny Flutter reader (JSON zo servera po overení oprávnenia; HTML ostáva zdroj v admine a na webe). **Bez PDF a bez stiahnutia.**
+- V appke sa program zobrazuje ako natívny Flutter reader (JSON zo servera po overení oprávnenia; zdrojom je HTML v admine). Po nákupe na webe sa dá čítať aj cez osobný odkaz (kap. 3, krok 5). Prehliadač nevie zabrániť uloženiu stránky, ochranou je meno kupujúceho na nej.
+- **Verejná stránka programu** ukazuje len obsah a prvú kapitolu. Generuje ju `tools/marketing/build-plan-preview.mjs` pri nasadení webu.
 - Webview nemá tlačidlá na zdieľanie, tlač ani kopírovanie textu.
 - **Hlavička (sticky):** názov aktuálnej kapitoly plánu. **Pätička:** `Licencované pre Meno Priezvisko, email` (ak meno chýba, len e-mail; bez ID účtu).
 - Voliteľne jemný polopriehľadný vodoznak s e-mailom cez obsah.
@@ -302,7 +304,7 @@ Pravidlá:
 ## 13. Právna stránka (VOP a GDPR)
 
 - Tréningový plán je **neprenosná licencia pre jednu osobu**, zakázané je kopírovanie, zdieľanie a ďalší predaj.
-- Kúpou (na webe aj v appke) získava zákazník **prístup v mobilnej aplikácii pod svojím účtom**; prístup je viazaný na jeden účet a obmedzený počet zariadení.
+- Kúpou (na webe aj v appke) získava zákazník **prístup v mobilnej aplikácii pod svojím účtom**, pri nákupe na webe aj osobný odkaz na čítanie v prehliadači; prístup je viazaný na jeden účet a obmedzený počet zariadení.
 - Kúpou vyššieho plánu získava aj nižšie plány.
 - Predplatné: predáva sa iba v appke, obsah predplatného (bez rozpisu plánu), automatické obnovenie a zrušenie cez App Store / Google Play.
 - Pri refundácii sa prístup zruší. Pri porušení licencie možnosť zrušiť prístup bez náhrady.
@@ -323,7 +325,7 @@ Pravidlá:
 7. Prepínanie plánov – progres sa zachová pre každý plán.
 8. Hlavička a pätička s menom na každej strane plánu.
 9. Android: screenshot je zablokovaný. iOS: obsah sa pri nahrávaní obrazovky skryje.
-10. Plán sa nedá stiahnuť, zdieľať ani skopírovať.
+10. Program sa v appke nedá stiahnuť, zdieľať ani skopírovať. Osobný odkaz z e-mailu sa otvorí s menom kupujúceho a po vrátení platby prestane fungovať.
 11. Limit zariadení.
 12. E-maily nepadajú do spamu (Gmail, Seznam, Outlook).
 13. Až potom produkčné prostredie GoPay a odoslanie appky na schválenie.
@@ -382,6 +384,7 @@ Pravidlá:
 ## 16. Rozhodnutia
 
 - Predplatné sa predáva iba v appke (rozhodnuté 10. 12. 2026).
+- Program sa po nákupe na webe číta aj v prehliadači cez osobný odkaz, PDF neskôr. Plán na mieru je len v appke. Verejná je iba ukážka (rozhodnuté 25. 12. 2026).
 
 ## 17. Otvorené otázky
 

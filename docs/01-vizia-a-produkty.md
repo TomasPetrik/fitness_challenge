@@ -13,7 +13,7 @@ Páry a tímy sa v produkte neriešia. Všetko v appke je individuálne. Vlastn�
 
 ## Dva produkty
 
-Web predáva prístup k tréningovému plánu jednorazovou platbou (GoPay). Appka predáva plány, upgrady a predplatné (Apple / Google). **Obsah plánu je len v appke** — nie PDF na stiahnutie. Rozdelenie úloh webu a appky je v [05-web-a-treningove-plany.md](05-web-a-treningove-plany.md).
+Web predáva prístup k tréningovému programu jednorazovou platbou (GoPay). Appka predáva programy, upgrady a predplatné (Apple / Google). **Program sa po zaplatení číta v appke a cez osobný odkaz z e-mailu aj v prehliadači** (neskôr ako PDF). Plán na mieru vzniká len v appke. Rozdelenie úloh webu a appky je v [05-web-a-treningove-plany.md](05-web-a-treningove-plany.md).
 
 Appka je miesto, kde sa plán číta, podľa neho cvičí a meria, na telefóne aj na hodinkách. Správanie je v [04-aplikacia.md](04-aplikacia.md).
 

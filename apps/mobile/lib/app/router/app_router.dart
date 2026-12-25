@@ -23,6 +23,8 @@ import 'package:fitness_challenge/features/profile/presentation/state/athlete_pr
 import 'package:fitness_challenge/features/progression/presentation/pages/progression_page.dart';
 import 'package:fitness_challenge/features/premium/presentation/pages/exercises_tab_page.dart';
 import 'package:fitness_challenge/features/standards/presentation/pages/standards_reference_page.dart';
+import 'package:fitness_challenge/features/premium/owned_program_tab.dart';
+import 'package:fitness_challenge/features/training_program/presentation/pages/personalized_plan_page.dart';
 import 'package:fitness_challenge/features/training_session/presentation/pages/training_session_page.dart';
 import 'package:fitness_challenge/features/premium/pending_store_purchase.dart';
 import 'package:flutter/material.dart';
@@ -83,6 +85,15 @@ String? _paywallCheckoutRedirect(BuildContext context, String location) {
   } on Object {
     return null;
   }
+}
+
+/// Only the owner of the PROFESIONÁL program can create a personalized plan.
+String? _personalizedPlanRedirect(BuildContext context, GoRouterState state) {
+  final ProviderContainer container = ProviderScope.containerOf(
+    context,
+    listen: false,
+  );
+  return container.read(ownsPersonalizedPlanProvider) ? null : '/';
 }
 
 final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>(
@@ -336,6 +347,14 @@ GoRouter createAppRouter({
                     parentNavigatorKey: rootNavigatorKey,
                     builder: (BuildContext context, GoRouterState state) {
                       return const DeviceScanPage();
+                    },
+                  ),
+                  GoRoute(
+                    path: 'personalized-plan',
+                    parentNavigatorKey: rootNavigatorKey,
+                    redirect: _personalizedPlanRedirect,
+                    builder: (BuildContext context, GoRouterState state) {
+                      return const PersonalizedPlanPage();
                     },
                   ),
                   GoRoute(

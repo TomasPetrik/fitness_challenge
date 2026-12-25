@@ -1,17 +1,14 @@
-import 'package:fitness_challenge/app/shell/app_tabs.dart';
+import 'dart:async';
+
 import 'package:fitness_challenge/app/theme/app_theme.dart';
 import 'package:fitness_challenge/features/account/account_providers.dart';
 import 'package:fitness_challenge/features/account/domain/account_state.dart';
-import 'package:fitness_challenge/features/account/domain/training_plan.dart';
-import 'package:fitness_challenge/features/account/training_plan_providers.dart';
 import 'package:fitness_challenge/features/backend/data/training_plan_sync.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_zones.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/history/history_providers.dart';
 import 'package:fitness_challenge/features/premium/owned_program_tab.dart';
-import 'package:fitness_challenge/features/premium/presentation/pages/program_tab_page.dart';
-import 'package:fitness_challenge/features/premium/presentation/program_tab_reader_chrome.dart';
 import 'package:fitness_challenge/features/profile/domain/athlete_profile.dart';
 import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';
 import 'package:fitness_challenge/features/standards/domain/standard_exercise.dart';
@@ -21,8 +18,8 @@ import 'package:fitness_challenge/features/training_program/data/program_tutoria
 import 'package:fitness_challenge/features/training_program/domain/program_calendar.dart';
 import 'package:fitness_challenge/features/training_program/domain/program_inputs.dart';
 import 'package:fitness_challenge/features/training_program/domain/program_period.dart';
+import 'package:fitness_challenge/features/training_program/presentation/pages/personalized_plan_page.dart';
 import 'package:fitness_challenge/features/training_program/presentation/pages/program_days_page.dart';
-import 'package:fitness_challenge/features/training_program/presentation/program_calculator.dart';
 import 'package:fitness_challenge/features/training_program/presentation/state/program_calculator_controller.dart';
 import 'package:fitness_challenge/features/training_session/data/cardio_plan_store.dart';
 import 'package:fitness_challenge/features/training_session/data/emom_plan_store.dart';
@@ -42,76 +39,15 @@ import 'package:go_router/go_router.dart';
 
 import '../../golden/golden_test_data.dart';
 
-const String _calculatorTitle = 'Kalkulačka plánu';
-
-TrainingPlanBlock _heading(String text) {
-  return TrainingPlanBlock(type: 'heading', level: 3, text: text);
-}
-
-/// Chapter 3.1 the way the server sends it, without the form and tables.
-final TrainingPlanDocument _plan = TrainingPlanDocument(
-  title: 'Plán',
-  license: '',
-  chapters: const <TrainingPlanChapter>[
-    TrainingPlanChapter(
-      id: 'intro',
-      title: 'Úvod',
-      group: 0,
-      startPage: 0,
-      pageCount: 1,
-    ),
-    TrainingPlanChapter(
-      id: 'plan',
-      title: 'Tréningový plán',
-      group: 3,
-      startPage: 1,
-      pageCount: 1,
-    ),
-  ],
-  pages: <TrainingPlanPage>[
-    const TrainingPlanPage(
-      blocks: <TrainingPlanBlock>[
-        TrainingPlanBlock(type: 'paragraph', text: 'Úvodný text'),
-      ],
-    ),
-    TrainingPlanPage(
-      blocks: <TrainingPlanBlock>[
-        _heading('3.1 Zostav si tréningový plán'),
-        const TrainingPlanBlock(
-          type: 'paragraph',
-          text: 'Tu si vygeneruješ plán.',
-        ),
-        _heading('3.1.1 Silový tréning'),
-        _heading('3.2 Charakteristika plánu'),
-      ],
-    ),
-  ],
-);
-
 class _Account extends AccountController {
-  _Account(this._productId);
-
-  final String _productId;
-
   @override
-  AccountSession? build() => AccountSession(
+  AccountSession? build() => const AccountSession(
     email: 'a@b.c',
     premium: true,
     programs: <PurchasedProgram>[
-      PurchasedProgram(id: _productId, name: 'PLÁN'),
+      PurchasedProgram(id: kProfessionalProgramId, name: 'PLÁN'),
     ],
   );
-
-  @override
-  Future<TrainingPlanDocument> programPlan(String productId) async => _plan;
-}
-
-class _PlanCache extends TrainingPlanMemoryCache {
-  @override
-  Map<String, TrainingPlanDocument> build() => <String, TrainingPlanDocument>{
-    kProfessionalProgramId: _plan,
-    kAdvancedProgramId: _plan,
-  };
 }
 
 class _Athlete extends AthleteProfileController {
@@ -139,7 +75,6 @@ const AthleteProfile _profile = AthleteProfile(
 
 Future<ProviderContainer> _open(
   WidgetTester tester, {
-  String productId = kProfessionalProgramId,
   ProgramInputsStore? store,
   ProgramCalendar? calendar,
   List<SavedTraining> history = const <SavedTraining>[],
@@ -149,15 +84,16 @@ Future<ProviderContainer> _open(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final GoRouter router = GoRouter(
-    initialLocation: '/standards',
     routes: <RouteBase>[
-      GoRoute(path: '/', builder: (_, _) => const Text('HOME')),
       GoRoute(
-        path: '/standards',
-        builder: (_, _) => AppTabs.frame(
-          index: AppTabs.exercisesIndex,
-          child: ProgramTabPage(productId: productId),
-        ),
+        path: '/',
+        builder: (_, _) => const Text('HOME'),
+        routes: <RouteBase>[
+          GoRoute(
+            path: 'personalized-plan',
+            builder: (_, _) => const PersonalizedPlanPage(),
+          ),
+        ],
       ),
     ],
   );
@@ -165,8 +101,7 @@ Future<ProviderContainer> _open(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        accountControllerProvider.overrideWith(() => _Account(productId)),
-        trainingPlanCacheProvider.overrideWith(_PlanCache.new),
+        accountControllerProvider.overrideWith(_Account.new),
         athleteProfileProvider.overrideWith(() => _Athlete(profile)),
         trainingHistoryRepositoryProvider.overrideWithValue(
           MemoryTrainingHistoryRepository(history),
@@ -205,7 +140,11 @@ Future<ProviderContainer> _open(
     ),
   );
   await tester.pumpAndSettle();
-  return ProviderScope.containerOf(tester.element(find.byType(ProgramTabPage)));
+  unawaited(router.push(PersonalizedPlanPage.path));
+  await tester.pumpAndSettle();
+  return ProviderScope.containerOf(
+    tester.element(find.byType(PersonalizedPlanPage)),
+  );
 }
 
 Finder _field(String label) => find.widgetWithText(TextField, label);
@@ -255,42 +194,20 @@ PreparationLength _dialogLength(WidgetTester tester) {
 }
 
 void main() {
-  testWidgets('the calculator is page one of the professional plan', (
+  testWidgets('the personalized plan is a screen of its own', (
     WidgetTester tester,
   ) async {
     await _open(tester);
 
-    expect(find.byType(ProgramCalculator), findsOneWidget);
-    expect(find.text(_calculatorTitle), findsOneWidget);
-    expect(find.text('1 / 3'), findsOneWidget);
+    expect(find.text('PLÁN NA MIERU'), findsOneWidget);
     // First week of the default two months.
     expect(find.text('16,25 kg'), findsOneWidget);
     expect(find.text('145 kg'), findsOneWidget);
-  });
 
-  testWidgets('a request from Home returns the reader to the calculator', (
-    WidgetTester tester,
-  ) async {
-    final ProviderContainer container = await _open(tester);
-    await tester.ensureVisible(find.widgetWithText(OutlinedButton, 'Úvod'));
-    await tester.tap(find.widgetWithText(OutlinedButton, 'Úvod'));
+    await tester.tap(find.byTooltip('Späť'));
     await tester.pumpAndSettle();
-    expect(find.text('2 / 3'), findsOneWidget);
-
-    container.read(programCalculatorRequestProvider.notifier).open();
-    await tester.pumpAndSettle();
-    expect(find.text('1 / 3'), findsOneWidget);
-    expect(find.byType(ProgramCalculator), findsOneWidget);
-  });
-
-  testWidgets('other plans open without the calculator', (
-    WidgetTester tester,
-  ) async {
-    await _open(tester, productId: kAdvancedProgramId);
-
-    expect(find.byType(ProgramCalculator), findsNothing);
-    expect(find.text('1 / 2'), findsOneWidget);
-    expect(find.text('Úvodný text'), findsOneWidget);
+    expect(find.text('HOME'), findsOneWidget);
+    expect(find.byType(PersonalizedPlanPage), findsNothing);
   });
 
   testWidgets('a typed maximum recalculates the table at once', (
@@ -723,75 +640,18 @@ void main() {
     expect(_textIn(tester, 'Hmotnosť (kg)'), '91,5');
   });
 
-  testWidgets('typing and side scrolling keep the page and the tab bar', (
+  testWidgets('the keyboard does not cover the edited field', (
     WidgetTester tester,
   ) async {
-    final ProviderContainer container = await _open(tester);
-    bool barVisible() => container.read(programTabBottomBarVisibleProvider);
-
-    // The right edge of a field lies next to the rail.
-    final Rect field = tester.getRect(_field('Hmotnosť (kg)'));
-    await tester.tapAt(field.centerRight - const Offset(2, 0));
+    await _open(tester);
     tester.view.viewInsets = const FakeViewPadding(bottom: 336);
     addTearDown(tester.view.resetViewInsets);
     await tester.pumpAndSettle();
-    expect(find.text('1 / 3'), findsOneWidget);
-    expect(barVisible(), isTrue);
 
     await _type(tester, 'Výpady v chôdzi', '9');
-    expect(find.text('1 / 3'), findsOneWidget);
-    expect(barVisible(), isTrue);
     expect(
       tester.getRect(_field('Výpady v chôdzi')).bottom,
       lessThanOrEqualTo(844 - 336),
     );
-
-    tester.view.resetViewInsets();
-    await tester.ensureVisible(find.text('Čo sa zmenilo'));
-    await tester.pumpAndSettle();
-    final Finder table = find.ancestor(
-      of: find.text('Dĺžka bloku na cvik'),
-      matching: find.byType(DataTable),
-    );
-    await tester.dragFrom(
-      tester.getTopLeft(table) + const Offset(150, 20),
-      const Offset(-120, 0),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('1 / 3'), findsOneWidget);
-    expect(barVisible(), isTrue);
-  });
-
-  testWidgets('a tap in the calculator does not bring the hidden bar back', (
-    WidgetTester tester,
-  ) async {
-    final ProviderContainer container = await _open(tester);
-    await tester.dragFrom(const Offset(8, 500), const Offset(0, -360));
-    await tester.pumpAndSettle();
-    expect(container.read(programTabBottomBarVisibleProvider), isFalse);
-
-    await tester.tap(_field('Zhyby, závažie (kg)'));
-    await tester.pumpAndSettle();
-    expect(container.read(programTabBottomBarVisibleProvider), isFalse);
-    expect(find.text('1 / 3'), findsOneWidget);
-  });
-
-  testWidgets('chapter 3.1 links back to the calculator', (
-    WidgetTester tester,
-  ) async {
-    await _open(tester);
-    // The rail: last of three pages.
-    await tester.tapAt(const Offset(385, 800 - 90));
-    await tester.pumpAndSettle();
-    expect(find.text('3 / 3'), findsOneWidget);
-    expect(find.text('Tréningový plán'), findsOneWidget);
-    expect(find.text('Tu si vygeneruješ plán.'), findsNothing);
-    expect(find.text('3.1.1 Silový tréning'), findsNothing);
-    expect(find.text('3.2 Charakteristika plánu'), findsOneWidget);
-
-    await tester.tap(find.text('Otvoriť kalkulačku'));
-    await tester.pumpAndSettle();
-    expect(find.text('1 / 3'), findsOneWidget);
-    expect(find.byType(ProgramCalculator), findsOneWidget);
   });
 }

@@ -1,7 +1,5 @@
-import 'dart:async';
-
-import 'package:fitness_challenge/app/app_orientation.dart';
 import 'package:fitness_challenge/app/theme/app_theme.dart';
+import 'package:fitness_challenge/app/widgets/chart_section.dart';
 import 'package:fitness_challenge/features/history/domain/emom_reps.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
@@ -197,7 +195,7 @@ StandardMove? _moveNamed(String name) {
 /// Line of EMOM volume, one point per exercise.
 ///
 /// From the second EMOM onward the previous session lies under the current
-/// one: orange, then light green. Curves only, with no fill between them.
+/// one: gray, then light green. Curves only, with no fill between them.
 class EmomOutputChart extends ConsumerWidget {
   const EmomOutputChart({
     required this.training,
@@ -212,7 +210,6 @@ class EmomOutputChart extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final palette = AppPalette.of(context);
     final l10n = context.l10n;
     final List<SavedTraining> history =
         ref.watch(trainingHistoryProvider).asData?.value ??
@@ -226,7 +223,6 @@ class EmomOutputChart extends ConsumerWidget {
         ? const <EmomOutputBar>[]
         : emomOutputBars(previous, l10n, plan: plan);
     return _VolumeCurves(
-      palette: palette,
       hint: l10n.detailOutputHint,
       bars: bars,
       previous: _aligned(bars, previousBars),
@@ -249,7 +245,6 @@ class StrengthVolumeChart extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final AppPalette palette = AppPalette.of(context);
     final AppLocalizations l10n = context.l10n;
     final List<SavedTraining> history =
         ref.watch(trainingHistoryProvider).asData?.value ??
@@ -263,324 +258,229 @@ class StrengthVolumeChart extends ConsumerWidget {
         ? const <EmomOutputBar>[]
         : strengthVolumeBars(previous, l10n, plan: plan);
     return _VolumeCurves(
-      palette: palette,
       hint: l10n.detailStrengthVolumeHint,
+      unit: l10n.weightUnit,
       bars: bars,
       previous: _aligned(bars, previousBars),
     );
   }
 }
 
-class _VolumeCurves extends StatefulWidget {
+class _VolumeCurves extends StatelessWidget {
   const _VolumeCurves({
-    required this.palette,
     required this.hint,
     required this.bars,
     required this.previous,
-    this.expanded = false,
-    this.initialIndex,
+    this.unit,
   });
 
-  final AppPalette palette;
   final String hint;
   final List<EmomOutputBar> bars;
   final List<double?> previous;
-  final bool expanded;
-  final int? initialIndex;
 
-  static const double _plotHeight = 148;
+  /// Unit of the volume. Repetitions have none.
+  final String? unit;
 
-  @override
-  State<_VolumeCurves> createState() => _VolumeCurvesState();
-}
+  static const double _height = 172;
 
-class _VolumeCurvesState extends State<_VolumeCurves> {
-  int? _index;
-
-  @override
-  void initState() {
-    super.initState();
-    _index = widget.initialIndex;
+  String _withUnit(double value) {
+    return <String>[_volumeText(value), ?unit].join(' ');
   }
 
-  void _seek(Offset local, Size size) {
-    final int count = widget.bars.length;
-    if (count == 0 || size.width <= 0) {
-      return;
-    }
-    var best = 0;
-    var bestDistance = double.infinity;
-    for (var index = 0; index < count; index++) {
-      final double x = (index + 0.5) / count * size.width;
-      final double distance = (local.dx - x).abs();
-      if (distance < bestDistance) {
-        best = index;
-        bestDistance = distance;
-      }
-    }
-    setState(() => _index = best);
-  }
-
-  InlineSpan _volumeReadout(EmomOutputBar bar, int index, TextStyle base) {
-    final String current = _volumeText(bar.value);
-    final double? earlier = index < widget.previous.length
-        ? widget.previous[index]
-        : null;
-    return TextSpan(
-      style: base,
-      children: <InlineSpan>[
-        if (earlier == null)
-          TextSpan(text: current)
-        else ...<InlineSpan>[
-          TextSpan(
-            text: _volumeText(earlier),
-            style: const TextStyle(color: PulseLevelChart.previousColor),
-          ),
-          const TextSpan(text: ' → '),
-          TextSpan(
-            text: current,
-            style: const TextStyle(color: PulseLevelChart.currentColor),
-          ),
-        ],
-        TextSpan(text: ' · ${bar.label}'),
-      ],
+  ChartReadout _readout(int index) {
+    final double current = bars[index].value;
+    final double? earlier = index < previous.length ? previous[index] : null;
+    return ChartReadout(
+      label: bars[index].label,
+      value: <String>[
+        _withUnit(current),
+        if (earlier != null) _volumeChange(current - earlier),
+      ].join(' · '),
     );
   }
 
-  void _openFullScreen() {
-    final int? index = _index;
-    unawaited(
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          fullscreenDialog: true,
-          builder: (BuildContext context) {
-            return _FullScreenVolume(
-              palette: widget.palette,
-              hint: widget.hint,
-              bars: widget.bars,
-              previous: widget.previous,
-              initialIndex: index,
-            );
-          },
+  ChartFigures _figures(AppLocalizations l10n) {
+    var highest = 0;
+    for (final (int index, EmomOutputBar bar) in bars.indexed) {
+      if (bar.value > bars[highest].value) {
+        highest = index;
+      }
+    }
+    final List<double?> earlier = <double?>[
+      for (var index = 0; index < bars.length; index++)
+        index < previous.length ? previous[index] : null,
+    ];
+    final List<String> changes = <String>[
+      for (final (int index, double? value) in earlier.indexed)
+        value == null ? '--' : _volumeChange(bars[index].value - value),
+    ];
+    final List<String> before = <String>[
+      for (final double? value in earlier)
+        value == null ? '--' : _withUnit(value),
+    ];
+    final List<String> names = <String>[
+      for (final EmomOutputBar bar in bars) bar.label,
+    ];
+    final List<String> volumes = <String>[
+      for (final EmomOutputBar bar in bars) _withUnit(bar.value),
+    ];
+    final bool compared = earlier.any((double? value) => value != null);
+    return ChartFigures(
+      initialIndex: highest,
+      of: (int index) => <ChartFigure>[
+        ChartFigure(
+          label: l10n.chartExercise,
+          value: names[index],
+          widest: names,
         ),
-      ),
+        ChartFigure(
+          label: l10n.detailOutput,
+          value: volumes[index],
+          widest: volumes,
+        ),
+        if (compared) ...<ChartFigure>[
+          ChartFigure(
+            label: l10n.chartDifference,
+            value: changes[index],
+            widest: changes,
+          ),
+          ChartFigure(
+            label: l10n.performancePrevious,
+            value: before[index],
+            widest: before,
+            isPrevious: true,
+          ),
+        ],
+      ],
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
-    final AppPalette palette = widget.palette;
-    final bool showPrevious = widget.previous.any(
-      (double? value) => value != null,
-    );
-    final int? selected = _index == null || widget.bars.isEmpty
-        ? null
-        : _index!.clamp(0, widget.bars.length - 1);
-    final Widget plot = LayoutBuilder(
-      builder: (BuildContext context, BoxConstraints constraints) {
-        final Size size = Size(constraints.maxWidth, constraints.maxHeight);
-        return GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTapDown: (TapDownDetails details) {
-            _seek(details.localPosition, size);
-          },
-          onHorizontalDragStart: (DragStartDetails details) {
-            _seek(details.localPosition, size);
-          },
-          onHorizontalDragUpdate: (DragUpdateDetails details) {
-            _seek(details.localPosition, size);
-          },
-          child: CustomPaint(
-            painter: _OutputLinePainter(
-              values: <double>[
-                for (final EmomOutputBar bar in widget.bars) bar.value,
-              ],
-              previous: widget.previous,
-              baseline: palette.outline.withValues(alpha: 0.45),
-              selected: widget.bars.isEmpty ? null : selected,
-              cursor: PulseLevelChart.currentColor,
-              guide: palette.onSurface,
-            ),
-            child: const SizedBox.expand(),
+    final bool showPrevious = previous.any((double? value) => value != null);
+    return ChartSection(
+      title: l10n.detailOutput,
+      hint: hint,
+      legend: <ChartLegendEntry>[
+        if (showPrevious) ...<ChartLegendEntry>[
+          ChartLegendEntry(
+            color: PulseLevelChart.currentColor,
+            label: l10n.performanceCurrent,
           ),
+          ChartLegendEntry.previous(context),
+        ],
+      ],
+      plot: (BuildContext context, {required bool expanded}) {
+        final AppPalette palette = AppPalette.of(context);
+        final Widget plot = ChartScrubber(
+          count: bars.length,
+          xOf: (int index, Size size) =>
+              _VolumePlot.x(index, bars.length, size.width),
+          readoutOf: _readout,
+          figures: expanded ? _figures(context.l10n) : null,
+          builder: (BuildContext context, int? selected) =>
+              _curves(palette, selected, bubble: !expanded),
+        );
+        return Column(
+          children: <Widget>[
+            if (expanded)
+              Expanded(child: plot)
+            else
+              SizedBox(height: _height, child: plot),
+            Row(
+              // The curve runs from the left in every language.
+              textDirection: TextDirection.ltr,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                for (final EmomOutputBar bar in bars)
+                  Expanded(
+                    child: Text(
+                      bar.label.toUpperCase(),
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: _label(palette),
+                    ),
+                  ),
+              ],
+            ),
+          ],
         );
       },
     );
-    return Column(
-      mainAxisSize: widget.expanded ? MainAxisSize.max : MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Text(l10n.detailOutput.toUpperCase(), style: _headline(palette)),
-        const SizedBox(height: 2),
-        Text(widget.hint, style: _hint(palette)),
-        const SizedBox(height: 12),
-        _VolumeLegend(showPrevious: showPrevious),
-        const SizedBox(height: 8),
-        SizedBox(
-          height: 40,
-          child: Row(
-            children: <Widget>[
-              Expanded(
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: selected == null
-                      ? const SizedBox(height: 24)
-                      : DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: palette.surfaceHigh,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 4,
-                            ),
-                            child: Text.rich(
-                              _volumeReadout(
-                                widget.bars[selected],
-                                selected,
-                                TextStyle(
-                                  fontFamily: AppFonts.body,
-                                  color: palette.onSurface,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                  fontFeatures: const <FontFeature>[
-                                    FontFeature.tabularFigures(),
-                                  ],
-                                ),
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ),
-                ),
+  }
+
+  /// The curves, with the volume written above every point but the one the
+  /// bubble already names.
+  Widget _curves(AppPalette palette, int? selected, {required bool bubble}) {
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final Size size = constraints.biggest;
+        final List<double> values = <double>[
+          for (final EmomOutputBar bar in bars) bar.value,
+        ];
+        final double peak = _VolumePlot.peak(values, previous);
+        final double column = size.width / bars.length;
+        return Stack(
+          fit: StackFit.expand,
+          children: <Widget>[
+            CustomPaint(
+              painter: _OutputLinePainter(
+                values: values,
+                previous: previous,
+                baseline: palette.outline.withValues(alpha: 0.45),
+                selected: selected,
+                guideToBubble: bubble,
+                previousColor: previousCurveColor(palette),
+                guide: palette.onSurface,
               ),
-              if (!widget.expanded)
-                IconButton(
-                  tooltip: l10n.chartFullScreen,
-                  onPressed: _openFullScreen,
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints.tightFor(
-                    width: 40,
-                    height: 40,
+            ),
+            for (final (int index, double value) in values.indexed)
+              if (!bubble || index != selected)
+                Positioned(
+                  left:
+                      _VolumePlot.x(index, bars.length, size.width) -
+                      column / 2,
+                  width: column,
+                  bottom:
+                      size.height - _VolumePlot.y(value, peak, size.height) + 6,
+                  child: Text(
+                    _volumeText(value),
+                    textAlign: TextAlign.center,
+                    style: _value(palette.onSurface),
                   ),
-                  icon: Icon(Icons.fullscreen, color: palette.onSurface),
                 ),
-            ],
-          ),
-        ),
-        Row(
-          children: <Widget>[
-            for (final EmomOutputBar bar in widget.bars)
-              Expanded(
-                child: Text(
-                  _volumeText(bar.value),
-                  textAlign: TextAlign.center,
-                  style: _value(PulseLevelChart.currentColor),
-                ),
-              ),
           ],
-        ),
-        if (widget.expanded)
-          Expanded(child: plot)
-        else
-          SizedBox(
-            height: _VolumeCurves._plotHeight,
-            width: double.infinity,
-            child: plot,
-          ),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            for (final EmomOutputBar bar in widget.bars)
-              Expanded(
-                child: Text(
-                  bar.label.toUpperCase(),
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: _label(palette),
-                ),
-              ),
-          ],
-        ),
-      ],
+        );
+      },
     );
   }
 }
 
-class _FullScreenVolume extends StatefulWidget {
-  const _FullScreenVolume({
-    required this.palette,
-    required this.hint,
-    required this.bars,
-    required this.previous,
-    required this.initialIndex,
-  });
+/// Where the points of the volume chart lie.
+abstract final class _VolumePlot {
+  /// Room for the bubble and for the number above the highest point.
+  static const double top = 40;
+  static const double bottom = 10;
 
-  final AppPalette palette;
-  final String hint;
-  final List<EmomOutputBar> bars;
-  final List<double?> previous;
-  final int? initialIndex;
-
-  @override
-  State<_FullScreenVolume> createState() => _FullScreenVolumeState();
-}
-
-class _FullScreenVolumeState extends State<_FullScreenVolume> {
-  @override
-  void initState() {
-    super.initState();
-    unawaited(AppOrientation.enterChart());
+  static double x(int index, int count, double width) {
+    return (index + 0.5) / count * width;
   }
 
-  @override
-  void dispose() {
-    unawaited(AppOrientation.leaveChart());
-    super.dispose();
+  static double y(double value, double peak, double height) {
+    final double fraction = peak <= 0 ? 0 : value / peak;
+    return top + (1 - fraction) * (height - top - bottom);
   }
 
-  void _leave() {
-    unawaited(AppOrientation.leaveChart());
-    Navigator.of(context).pop();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette palette = AppPalette.of(context);
-    return Scaffold(
-      backgroundColor: palette.canvas,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 4, 4, 12),
-          child: Column(
-            children: <Widget>[
-              Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: IconButton(
-                  tooltip: context.l10n.chartClose,
-                  onPressed: _leave,
-                  icon: Icon(Icons.close, color: palette.onSurface),
-                ),
-              ),
-              Expanded(
-                child: _VolumeCurves(
-                  palette: widget.palette,
-                  hint: widget.hint,
-                  bars: widget.bars,
-                  previous: widget.previous,
-                  expanded: true,
-                  initialIndex: widget.initialIndex,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
+  static double peak(List<double> values, List<double?> previous) {
+    var peak = 0.0;
+    for (final double? value in <double?>[...values, ...previous]) {
+      if (value != null && value > peak) {
+        peak = value;
+      }
+    }
+    return peak;
   }
 }
 
@@ -620,51 +520,39 @@ class _OutputLinePainter extends CustomPainter {
     required this.previous,
     required this.baseline,
     required this.selected,
-    required this.cursor,
+    required this.previousColor,
     required this.guide,
+    required this.guideToBubble,
   });
 
   final List<double> values;
   final List<double?> previous;
   final Color baseline;
   final int? selected;
-  final Color cursor;
+  final Color previousColor;
   final Color guide;
+
+  /// The line of the cursor goes on above the point, up to the bubble.
+  final bool guideToBubble;
 
   @override
   void paint(Canvas canvas, Size size) {
     if (values.isEmpty || size.width <= 0 || size.height <= 0) {
       return;
     }
-    const top = 16.0;
-    const bottom = 10.0;
-    final plotHeight = size.height - top - bottom;
-    if (plotHeight <= 0) {
+    if (size.height <= _VolumePlot.top + _VolumePlot.bottom) {
       return;
     }
-    var peak = 0.0;
-    for (final double value in values) {
-      if (value > peak) {
-        peak = value;
-      }
-    }
-    for (final double? value in previous) {
-      if (value != null && value > peak) {
-        peak = value;
-      }
-    }
-    final count = values.length;
-    double yOf(double value) {
-      final double fraction = peak <= 0 ? 0.0 : value / peak;
-      return top + (1 - fraction) * plotHeight;
-    }
-
+    final double peak = _VolumePlot.peak(values, previous);
+    final int count = values.length;
     Offset point(int index, double value) {
-      final double x = (index + 0.5) / count * size.width;
-      return Offset(x, yOf(value));
+      return Offset(
+        _VolumePlot.x(index, count, size.width),
+        _VolumePlot.y(value, peak, size.height),
+      );
     }
 
-    final floor = top + plotHeight;
+    final double floor = size.height - _VolumePlot.bottom;
     canvas.drawLine(
       Offset(0, floor),
       Offset(size.width, floor),
@@ -677,24 +565,25 @@ class _OutputLinePainter extends CustomPainter {
         index < previous.length && previous[index] != null
             ? point(index, previous[index]!)
             : null,
-    ], PulseLevelChart.previousColor.withValues(alpha: 0.72));
+    ], previousColor);
     _curve(canvas, <Offset?>[
       for (var index = 0; index < count; index++) point(index, values[index]),
-    ], PulseLevelChart.currentColor.withValues(alpha: 0.72));
+    ], PulseLevelChart.currentColor);
     final int? chosen = selected;
     if (chosen != null && chosen >= 0 && chosen < count) {
       final Offset current = point(chosen, values[chosen]);
       canvas.drawLine(
-        Offset(current.dx, top),
+        Offset(current.dx, guideToBubble ? _VolumePlot.top - 16 : current.dy),
         Offset(current.dx, floor),
         Paint()
           ..color = guide
           ..strokeWidth = 1.5,
       );
+      canvas.drawCircle(current, 6, Paint()..color = guide);
       canvas.drawCircle(
         current,
         4,
-        Paint()..color = cursor.withValues(alpha: 0.9),
+        Paint()..color = PulseLevelChart.currentColor,
       );
     }
   }
@@ -706,26 +595,27 @@ class _OutputLinePainter extends CustomPainter {
       ..strokeWidth = 2.8
       ..strokeJoin = StrokeJoin.round
       ..strokeCap = StrokeCap.round;
+    // One path, so a see-through color does not add up where parts meet.
+    final Path path = Path();
     for (var index = 0; index < points.length - 1; index++) {
       final Offset? from = points[index];
       final Offset? to = points[index + 1];
       if (from == null || to == null) {
         continue;
       }
+      if (index == 0 || points[index - 1] == null) {
+        path.moveTo(from.dx, from.dy);
+      }
       final double controlX = (from.dx + to.dx) / 2;
-      canvas.drawPath(
-        Path()
-          ..moveTo(from.dx, from.dy)
-          ..cubicTo(controlX, from.dy, controlX, to.dy, to.dx, to.dy),
-        paint,
-      );
+      path.cubicTo(controlX, from.dy, controlX, to.dy, to.dx, to.dy);
     }
+    canvas.drawPath(path, paint);
   }
 
   @override
   bool shouldRepaint(covariant _OutputLinePainter oldDelegate) {
     if (oldDelegate.baseline != baseline ||
-        oldDelegate.cursor != cursor ||
+        oldDelegate.previousColor != previousColor ||
         oldDelegate.guide != guide ||
         oldDelegate.selected != selected ||
         oldDelegate.values.length != values.length ||
@@ -746,76 +636,6 @@ class _OutputLinePainter extends CustomPainter {
   }
 }
 
-class _VolumeLegend extends StatelessWidget {
-  const _VolumeLegend({required this.showPrevious});
-
-  final bool showPrevious;
-
-  @override
-  Widget build(BuildContext context) {
-    if (!showPrevious) {
-      return const SizedBox.shrink();
-    }
-    final AppPalette palette = AppPalette.of(context);
-    final AppLocalizations l10n = context.l10n;
-    return Wrap(
-      spacing: 12,
-      runSpacing: 4,
-      children: <Widget>[
-        if (showPrevious)
-          _Swatch(
-            color: PulseLevelChart.previousColor,
-            label: l10n.performancePrevious,
-            textColor: palette.onSurface,
-          ),
-        _Swatch(
-          color: PulseLevelChart.currentColor,
-          label: l10n.performanceCurrent,
-          textColor: palette.onSurface,
-        ),
-      ],
-    );
-  }
-}
-
-class _Swatch extends StatelessWidget {
-  const _Swatch({
-    required this.color,
-    required this.label,
-    required this.textColor,
-  });
-
-  final Color color;
-  final String label;
-  final Color textColor;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        DecoratedBox(
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.85),
-            shape: BoxShape.circle,
-          ),
-          child: const SizedBox.square(dimension: 8),
-        ),
-        const SizedBox(width: 6),
-        Text(
-          label,
-          style: TextStyle(
-            fontFamily: AppFonts.body,
-            fontSize: 13,
-            height: 18 / 13,
-            color: textColor,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
 String _volumeText(double value) {
   if ((value - value.roundToDouble()).abs() < 0.001) {
     return value.round().toString();
@@ -826,24 +646,13 @@ String _volumeText(double value) {
       .replaceFirst(RegExp(r'\.$'), '');
 }
 
-TextStyle _headline(AppPalette palette) {
-  return TextStyle(
-    fontFamily: AppFonts.display,
-    fontSize: 16,
-    height: 1.2,
-    fontWeight: FontWeight.w600,
-    letterSpacing: 0.3,
-    color: palette.onSurface,
-  );
-}
-
-TextStyle _hint(AppPalette palette) {
-  return TextStyle(
-    fontFamily: AppFonts.body,
-    fontSize: 12,
-    height: 16 / 12,
-    color: palette.onSurfaceVariant,
-  );
+/// A signed difference, with a real minus.
+String _volumeChange(double value) {
+  final String size = _volumeText(value.abs());
+  if (size == '0') {
+    return size;
+  }
+  return value < 0 ? '−$size' : '+$size';
 }
 
 TextStyle _value(Color color) {

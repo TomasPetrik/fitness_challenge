@@ -444,12 +444,73 @@ func fmtEvent(payment gopay.Payment) string {
 	return strconv.FormatInt(payment.ID, 10) + ":" + payment.State
 }
 
+const programForOrderSQL = `
+		SELECT e.product_id, COALESCE(p.plan_html, ''), COALESCE(p.plan_html_ru, ''),
+			COALESCE(dp.buyer_first_name, ''), COALESCE(dp.buyer_last_name, ''),
+			COALESCE(NULLIF(dp.buyer_email, ''), o.email)
+		FROM orders o
+		JOIN entitlements e ON e.order_id = o.id AND e.entitlement_type = 'purchased_program'
+		JOIN products p ON p.id = e.product_id
+		LEFT JOIN delivery_proofs dp ON dp.order_id = o.id
+		WHERE o.id = ? AND o.payment_status = 'paid'
+		  AND e.status = 'active' AND (e.valid_until IS NULL OR e.valid_until > ?)
+		  AND p.plan_html IS NOT NULL
+		LIMIT 1`
+
+// Program is the web copy of the bought program.
+type Program struct {
+	HTML      string
+	ProductID string
+}
+
+// ProgramForOrder opens the program from the personal link in the email.
+func (s *Service) ProgramForOrder(ctx context.Context, orderID, sig, lang string) (Program, error) {
+	if !ValidProgram(s.LinkSecret, orderID, sig) {
+		return Program{}, errors.New("invalid link")
+	}
+	var out Program
+	var russian string
+	var lic catalog.PlanLicensee
+	err := s.DB.QueryRowContext(ctx, programForOrderSQL, orderID, s.now()).Scan(
+		&out.ProductID, &out.HTML, &russian, &lic.FirstName, &lic.LastName, &lic.Email)
+	if err != nil {
+		return Program{}, err
+	}
+	var links []catalog.PlanWebLink
+	if russian != "" {
+		if lang == "ru" {
+			out.HTML = russian
+			links = append(links, catalog.PlanWebLink{Label: "SK", URL: programLink(s.LinkSecret, orderID, "")})
+		} else {
+			links = append(links, catalog.PlanWebLink{Label: "RU", URL: programLink(s.LinkSecret, orderID, "ru")})
+		}
+	}
+	out.HTML = catalog.PersonalizePlanForWeb(out.HTML, lic, links...)
+	return out, nil
+}
+
+func (s *Service) RecordProgramOpened(ctx context.Context, orderID, productID, ip, userAgent string) {
+	if s.Proof == nil {
+		return
+	}
+	_ = s.Proof.RecordPlanOpenedOnWeb(ctx, orderID, productID, ip, userAgent)
+}
+
+// programURL is empty when the bought product has no program to read.
+func (s *Service) programURL(ctx context.Context, orderID string) string {
+	sig := SignProgram(s.LinkSecret, orderID)
+	if _, err := s.ProgramForOrder(ctx, orderID, sig, ""); err != nil {
+		return ""
+	}
+	return strings.TrimRight(s.PublicBaseURL, "/") + programLink(s.LinkSecret, orderID, "")
+}
+
 func (s *Service) sendReady(ctx context.Context, email, name, orderID string) {
 	if s.Mail == nil {
 		return
 	}
 	link := strings.TrimRight(s.PublicBaseURL, "/") + "/continue"
-	msg := mail.PurchaseReady(name, orderID, link)
+	msg := mail.PurchaseReady(name, orderID, link, s.programURL(ctx, orderID))
 	msg.To = email
 	var providerID string
 	if withID, ok := s.Mail.(mail.ReturningID); ok {

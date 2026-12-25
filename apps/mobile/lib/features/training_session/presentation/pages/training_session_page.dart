@@ -10,6 +10,7 @@ import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state
 import 'package:fitness_challenge/features/history/domain/cardio_style.dart';
 import 'package:fitness_challenge/features/history/domain/effort_span.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
+import 'package:fitness_challenge/features/history/domain/speed_fit_attempts.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/history/domain/training_summary.dart';
 import 'package:fitness_challenge/features/history/history_providers.dart';
@@ -43,6 +44,7 @@ import 'package:fitness_challenge/features/training_session/presentation/widgets
 import 'package:fitness_challenge/features/training_session/presentation/widgets/interval_setup_dialog.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/short_training_save_dialog.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/speed_fit_course_dialog.dart';
+import 'package:fitness_challenge/features/training_session/presentation/widgets/speed_fit_difference_toast.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/strength_setup_dialog.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/training_end_screen.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/training_work_dialog.dart';
@@ -92,6 +94,10 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
   var _workLogDone = false;
   var _workLogPrompting = false;
   var _visit = 0;
+
+  /// Time of the finished Speed Fit attempt against the one before it. Set
+  /// only while its message is on screen.
+  Duration? _attemptDifference;
 
   final Set<int> _strengthWarmupDone = <int>{};
   final Map<int, double> _strengthPlannedKg = <int, double>{};
@@ -255,6 +261,13 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
       if (next is TrainingSessionFinished &&
           (previous is TrainingSessionRecording || keptShort) &&
           _ownsFinish &&
+          !next.awaitingSaveChoice) {
+        // This page watches the session, so the message appears with it.
+        _attemptDifference = _differenceFromPrevious(next);
+      }
+      if (next is TrainingSessionFinished &&
+          (previous is TrainingSessionRecording || keptShort) &&
+          _ownsFinish &&
           !next.awaitingSaveChoice &&
           !_workLogDone &&
           !_workLogPrompting &&
@@ -293,11 +306,23 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
       }
       return _guardLeave(
         inProgress: inProgress,
-        child: TrainingEndScreen(
-          training: finished.toSaved(),
-          bottomBar: _nextTraining(finished),
-          onBack: () => unawaited(_confirmLeave()),
-          onDelete: _deleteFinished,
+        child: Stack(
+          fit: StackFit.expand,
+          children: <Widget>[
+            TrainingEndScreen(
+              training: finished.toSaved(),
+              earlierAttempts: _earlierAttempts(finished),
+              bottomBar: _nextTraining(finished),
+              onBack: () => unawaited(_confirmLeave()),
+              onDelete: _deleteFinished,
+              onDeleteEarlier: _deleteEarlierAttempt,
+            ),
+            if (_attemptDifference case final Duration difference)
+              SpeedFitDifferenceToast(
+                difference: difference,
+                onGone: () => setState(() => _attemptDifference = null),
+              ),
+          ],
         ),
       );
     }
@@ -413,7 +438,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
               active: timer.followsWallClock,
               builder: (BuildContext context, DateTime now) {
                 return Text(
-                  _sprintClock(timer.shown(now)),
+                  speedFitClock(timer.shown(now)),
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.displayLarge,
                 );
@@ -450,6 +475,46 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
         ),
       ),
     );
+  }
+
+  /// Null for other trainings and for the first Speed Fit attempt of a day.
+  Duration? _differenceFromPrevious(TrainingSessionFinished finished) {
+    if (finished.kind != TrainingKind.speedFit) {
+      return null;
+    }
+    final TrainingSummary? previous = previousSpeedFitAttempt(
+      ref.read(trainingHistorySummariesProvider).value ??
+          const <TrainingSummary>[],
+      finished.startedAt,
+    );
+    return previous == null
+        ? null
+        : speedFitDifference(finished.toSaved().duration, previous.duration);
+  }
+
+  /// Speed Fit attempts of the same day before [finished], oldest first.
+  List<SavedTraining> _earlierAttempts(TrainingSessionFinished finished) {
+    if (finished.kind != TrainingKind.speedFit) {
+      return const <SavedTraining>[];
+    }
+    final List<SavedTraining>? stored = ref
+        .watch(speedFitAttemptsProvider(trainingDay(finished.startedAt)))
+        .value;
+    return <SavedTraining>[
+      for (final SavedTraining attempt in stored ?? const <SavedTraining>[])
+        if (attempt.startedAt.isBefore(finished.startedAt)) attempt,
+    ];
+  }
+
+  Future<void> _deleteEarlierAttempt(SavedTraining attempt) async {
+    await ref.read(trainingHistoryRepositoryProvider).delete(attempt.id);
+    if (!mounted) {
+      return;
+    }
+    ref.invalidate(trainingHistoryProvider);
+    ref.invalidate(trainingHistorySummariesProvider);
+    ref.invalidate(trainingHistoryCardExtrasProvider);
+    ref.invalidate(savedTrainingProvider(attempt.id));
   }
 
   /// Offers the next training when this one belongs to the plan of today. It
@@ -1047,6 +1112,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
 
   void _resetVisitLocalState() {
     _ownsFinish = false;
+    _attemptDifference = null;
     _continuedFrom = null;
     _workLogDone = false;
     _workLogPrompting = false;
@@ -1746,11 +1812,4 @@ class _SprintButton extends StatelessWidget {
       ),
     );
   }
-}
-
-String _sprintClock(Duration duration) {
-  final minutes = duration.inMinutes.remainder(60).toString().padLeft(2, '0');
-  final seconds = duration.inSeconds.remainder(60).toString().padLeft(2, '0');
-  final tenths = duration.inMilliseconds.remainder(1000) ~/ 100;
-  return '$minutes:$seconds.$tenths';
 }

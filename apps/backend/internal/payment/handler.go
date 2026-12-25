@@ -123,6 +123,23 @@ func (h *Handler) Download(w http.ResponseWriter, r *http.Request) {
 	_, _ = io.Copy(w, file)
 }
 
+// Program shows the bought program to anyone with the personal link.
+func (h *Handler) Program(w http.ResponseWriter, r *http.Request) {
+	header := w.Header()
+	header.Set("Cache-Control", "private, no-store")
+	header.Set("Referrer-Policy", "no-referrer")
+	header.Set("X-Robots-Tag", "noindex, nofollow")
+	orderID := r.PathValue("id")
+	program, err := h.Service.ProgramForOrder(r.Context(), orderID, r.URL.Query().Get("sig"), r.URL.Query().Get("lang"))
+	if err != nil {
+		httpapi.WriteError(w, http.StatusForbidden, "unavailable", "program is not available")
+		return
+	}
+	h.Service.RecordProgramOpened(r.Context(), orderID, program.ProductID, httpapi.ClientIP(r), r.UserAgent())
+	header.Set("Content-Type", "text/html; charset=utf-8")
+	_, _ = io.WriteString(w, program.HTML)
+}
+
 func (h *Handler) ProgramPDF(w http.ResponseWriter, r *http.Request, userID string) {
 	productID := r.PathValue("productID")
 	h.Service.RecordPlanAccess(r.Context(), userID, productID, httpapi.ClientIP(r), r.UserAgent())

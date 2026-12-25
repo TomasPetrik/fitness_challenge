@@ -237,6 +237,45 @@ void main() {
       expect(next(TrainingKind.speedFit), isNull);
     });
 
+    test('a past day is done after half of its parts', () {
+      final DateTime tuesday = calendar.dateOf(1, 1);
+      final DateTime wednesday = calendar.dateOf(1, 2);
+      final DateTime thursday = calendar.dateOf(1, 3);
+      final TrainingSummary strength = _training(TrainingKind.strength, monday);
+      final TrainingSummary speedFit = _training(TrainingKind.speedFit, monday);
+
+      ProgramProgress progress = _progress(
+        calendar,
+        tuesday,
+        <TrainingSummary>[],
+      );
+      expect(progress.day(1, 0).status, ProgramDayStatus.missed);
+
+      // One part of three.
+      progress = _progress(calendar, tuesday, <TrainingSummary>[strength]);
+      expect(progress.day(1, 0).status, ProgramDayStatus.partial);
+      expect(progress.total.done, 0);
+
+      // Two parts of three.
+      final List<TrainingSummary> two = <TrainingSummary>[strength, speedFit];
+      progress = _progress(calendar, tuesday, two);
+      expect(progress.day(1, 0).status, ProgramDayStatus.done);
+      expect(progress.day(1, 0).isComplete, isFalse);
+      expect(progress.total.done, 1);
+
+      // The day itself counts too, and the rest can still be trained.
+      progress = _progress(calendar, monday, two);
+      expect(progress.day(1, 0).status, ProgramDayStatus.planned);
+      expect(progress.total.done, 1);
+
+      // One part of two is exactly half.
+      progress = _progress(calendar, thursday, <TrainingSummary>[
+        _training(TrainingKind.emom, wednesday),
+      ]);
+      expect(progress.day(1, 2).parts, hasLength(2));
+      expect(progress.day(1, 2).status, ProgramDayStatus.done);
+    });
+
     test('another type of cardio or another day does not count', () {
       final DateTime tuesday = calendar.dateOf(1, 1);
       final ProgramProgress progress =

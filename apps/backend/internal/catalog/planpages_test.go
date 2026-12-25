@@ -130,7 +130,7 @@ func TestProfessionalPlanIsComplete(t *testing.T) {
 			}
 		}
 	}
-	for kind, want := range map[string]int{"table": 22, "list": 35, "image": 18} {
+	for kind, want := range map[string]int{"table": 22, "list": 36, "image": 18} {
 		if count[kind] != want {
 			t.Errorf("%s: %d, want %d", kind, count[kind], want)
 		}

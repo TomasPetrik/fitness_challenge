@@ -490,12 +490,12 @@
     }
   },
   "myAccountTitle": "My account",
-  "membershipSection": "Membership & training plans",
+  "membershipSection": "Membership & training programs",
   "trainingPreferencesSection": "Training preferences",
   "preferencesSection": "Preferences",
   "aboutTheAppSection": "About the app",
   "membershipNoProgramBody": "You do not own a training program yet. Browse the catalog to get started.",
-  "membershipGuestBody": "Training plans and purchases are tied to your account when you sign in.",
+  "membershipGuestBody": "Training programs and purchases are tied to your account when you sign in.",
   "exploreTrainingPrograms": "Explore training programs",
   "activeProgramAccess": "Active access",
   "deviceIdCopied": "Device ID copied",
@@ -732,15 +732,15 @@
   "paywallOrDivider": "— OR —",
   "paywallTopChoice": "Top choice",
   "paywallPlanBeginner": "Beginner",
-  "paywallPlanBeginnerDescription": "Before your first clean rep. The plan builds your first pull-up and dip.",
+  "paywallPlanBeginnerDescription": "Before your first clean rep. The program builds your first pull-up and dip.",
   "paywallPlanAdvanced": "Advanced",
-  "paywallPlanAdvancedDescription": "You already have first reps. The plan grows your working sets.",
+  "paywallPlanAdvancedDescription": "You already have first reps. The program grows your working sets.",
   "paywallPlanPro": "Pro",
   "paywallPlanProDescription": "You can hold a set. Volume, fatigue, and peak performance.",
   "paywallSubscriptionMonthly": "Premium monthly",
   "paywallSubscriptionYearly": "Premium yearly",
   "paywallPriceUnavailable": "Unavailable",
-  "paywallYearlyUpsell": "For {difference} more, you get the Beginner plan and Premium for life.",
+  "paywallYearlyUpsell": "For {difference} more, you get the Beginner program and Premium for life.",
   "@paywallYearlyUpsell": {
     "placeholders": {
       "difference": {
@@ -755,14 +755,14 @@
   "paywallSkip": "Skip",
   "paywallClose": "Close",
   "paywallBenefitLibrary": "Training library with your own parameters",
-  "paywallSectionPlans": "Training plans",
+  "paywallSectionPlans": "Training programs",
   "paywallSectionUpgrades": "Upgrades",
   "paywallSectionSubscription": "Subscription",
   "paywallWebPurchaseTitle": "Already purchased on the web?",
   "paywallRestorePurchases": "Restore purchases",
   "paywallRestorePurchasesHint": "Restores App Store and Google Play purchases once in-app billing is connected.",
   "paywallPurchaseSoon": "In-app purchase is coming soon.",
-  "paywallSelectProduct": "Choose a plan or subscription first.",
+  "paywallSelectProduct": "Choose a program or subscription first.",
   "paywallStoreUnavailable": "In-app billing is not available on this device.",
   "paywallPurchaseSuccess": "Purchase verified. Premium is unlocked.",
   "paywallPurchaseFailed": "Purchase could not be completed.",
@@ -833,7 +833,7 @@
   "deleteAccount": "Delete account",
   "deleteAccountTitle": "Delete this account?",
   "deleteAccountBody": "This phone is signed out. You lose the training history, the onboarding (age, sex, weight, resting heart rate and standards) and the training settings saved with the account.",
-  "deleteAccountPurchase": "The purchased training plan stays. You can sign in with the same email at any time and turn the app back to Premium.",
+  "deleteAccountPurchase": "The purchased training program stays. You can sign in with the same email at any time and turn the app back to Premium.",
   "deleteAccountConfirm": "Delete account",
   "couldNotSyncTitle": "Could not sync",
   "couldNotSyncBody": "This phone still has its trainings and settings. Try again when you are online.",
@@ -841,9 +841,9 @@
   "signIn": "Sign in",
   "signingInProgress": "Signing in and syncing your data…",
   "createAccount": "Create account",
-  "alreadyPurchased": "I already purchased a training plan",
-  "unlockPurchase": "I already have a training plan",
-  "unlockPurchaseBody": "Already own a purchased training plan? Verify the email you paid with and Premium unlocks.",
+  "alreadyPurchased": "I already purchased a training program",
+  "unlockPurchase": "I already have a training program",
+  "unlockPurchaseBody": "Already own a purchased training program? Verify the email you paid with and Premium unlocks.",
   "email": "Email",
   "verificationCode": "Verification code",
   "pasteCode": "Paste code",
@@ -871,17 +871,17 @@
   "premiumMissingBody": "This email has no purchase that unlocks Premium. The account stays signed in.",
   "premiumTryAnotherEmail": "Use a different email",
   "premiumBuy": "Buy Premium",
-  "noPrograms": "No purchased training plans yet",
-  "myPrograms": "My training plans",
-  "purchasedPlans": "Your plans",
-  "choosePlan": "Choose plan",
+  "noPrograms": "No purchased training programs yet",
+  "myPrograms": "My training programs",
+  "purchasedPlans": "Your programs",
+  "choosePlan": "Choose program",
   "myPlansActivate": "Activate",
   "myPlansActive": "Active",
-  "myPlansGetPlan": "Get plan",
-  "myPlansOpenPlan": "Open plan",
-  "myPlansBrowseHint": "Browse plans you own or can buy",
-  "myPlansActivated": "This plan is now your active schedule.",
-  "downloadFailed": "This training plan could not be loaded.",
+  "myPlansGetPlan": "Get program",
+  "myPlansOpenPlan": "Open program",
+  "myPlansBrowseHint": "Browse programs you own or can buy",
+  "myPlansActivated": "This program is now active.",
+  "downloadFailed": "This training program could not be loaded.",
   "sessions": "Sessions",
   "thisPhone": "This phone",
   "revokeSession": "Sign out",
@@ -912,9 +912,13 @@
   "performancePrevious": "Previous training",
   "performanceCurrent": "This training",
   "progressionPerformance": "Performance",
-  "progressionPerformanceHint": "Peak heart rate, and how far it falls before the next effort.",
+  "progressionPerformanceHint": "Peak heart rate and the drop before the next effort.",
   "progressionPeak": "Peak",
   "progressionDrop": "Drop",
+  "chartExercise": "Exercise",
+  "chartDifference": "Difference",
+  "chartOfMaximum": "Of maximum",
+  "chartZone": "Zone",
   "progressionPulseDrop": "Pulse drop",
   "progressionInterval": "Work and rest",
   "progressionSessionTiming": "Duration, work and rest",
@@ -1018,9 +1022,8 @@
   "progressionAfterMinute": "After 1 min",
   "progressionAfterRest": "After rest",
   "progressionBeforeMinute": "Before the minute",
-  "programCalculatorTitle": "Plan calculator",
-  "programCalculatorLink": "Open the calculator",
-  "programCalculatorIntro": "Enter your test results and the tables below recalculate at once. The numbers in the fields are an example.",
+  "personalizedPlanTitle": "Personalized Plan",
+  "personalizedPlanIntro": "Enter your test results and the tables below are recalculated at once. The numbers in the fields are an example.",
   "programSetPlan": "Set the plan",
   "programSetConfirm": "Confirm",
   "programSetEndsPrevious": "Your previous plan will be ended. The trainings you have done stay in your history.",
@@ -1276,6 +1279,8 @@
       }
     }
   },
+  "homePlanWhole": "Whole plan",
+  "homePlanThisWeek": "this week",
   "homePlanStarts": "Starts {date}",
   "@homePlanStarts": {
     "placeholders": {
@@ -1294,6 +1299,7 @@
   },
   "homePlanDone": "Done",
   "homePlanMissed": "Missed",
+  "homePlanPartly": "Partly done",
   "homePlanPartsDone": "{done} of {total}",
   "@homePlanPartsDone": {
     "placeholders": {
@@ -1344,9 +1350,10 @@
   },
   "homePlanNewPhase": "New format of the plan",
   "homePlanChooseDays": "Choose training days",
-  "homePlanCreate": "Create your training plan",
-  "homePlanCreateBody": "Enter your test results and the app plans your trainings and weights week by week.",
+  "homePlanCreate": "Create your personalized plan",
+  "homePlanCreateBody": "Enter your test results and the app plans your trainings and weights week by week. The training program explains why the plan is built this way.",
   "homePlanCreateAction": "Create plan",
+  "homePlanRead": "Read the training program",
   "homePlanPartDone": "Done: {training}",
   "@homePlanPartDone": {
     "placeholders": {
@@ -1514,5 +1521,55 @@
         "type": "String"
       }
     }
-  }
+  },
+  "homePlanGoTo": "Go to: {training}",
+  "@homePlanGoTo": {
+    "placeholders": {
+      "training": {
+        "type": "String"
+      }
+    }
+  },
+  "programPartCardioSprints": "Cardio sprints",
+  "speedFitAttemptOf": "Attempt {number}/{total}",
+  "@speedFitAttemptOf": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "speedFitNoPulse": "No heart rate was recorded in this attempt.",
+  "speedFitFaster": "{amount} faster than the previous attempt",
+  "@speedFitFaster": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "speedFitSlower": "{amount} slower than the previous attempt",
+  "@speedFitSlower": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "speedFitSameTime": "Same time as the previous attempt",
+  "speedFitDeleteAttempt": "Delete attempt {number}/{total}",
+  "@speedFitDeleteAttempt": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "speedFitDeleteAttemptBody": "Remove only this attempt from the phone? The other attempts stay. It stays on the server, marked as deleted on the device."
 }

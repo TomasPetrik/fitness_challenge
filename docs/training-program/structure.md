@@ -11,6 +11,7 @@ Odvodený HTML index: [`apps/marketing/plan-profesional-2.structure.md`](../../a
 **Verzia štruktúry:** 4.4 (2026-12-20) — vstupné testovanie je kapitola 2, personalizovaný plán kapitola 3, disciplína kapitola 4, cviky kapitola 5, základy kapitola 6, piliere kapitola 7, štruktúra jednotky kapitola 8. Kapitoly 1 a 9 ostali. Predošlá verzia 4.3 (2026-12-18).
 **Doplnok 2026-12-20:** pribudla podkapitola 2.2.3 (`vstupna-diagnostika-13`) a výstupné tabuľky 3.1.1–3.1.5 na výslovný pokyn.
 **Doplnok 2026-12-20:** pribudla podkapitola 3.7.3 (`periodizacia-12`) na výslovný pokyn.
+**Doplnok 2026-12-25:** na výslovný pokyn je kalkulačka mimo programu, v appke na obrazovke Plán na mieru. Zrušené sú 3.1 (`periodizacia-09`) a 3.1.1–3.1.5 (`personalizovany-plan-sila` až `-cardio`). Kapitola 3 sa volá „Ako sa skladá tréningový plán“ a podkapitoly 3.2–3.9 sú 3.1–3.8. Poradie kapitol sa nemení.
 **Schválenie:** 9 hlavných kapitol a prílohy A–F (nahrádza verziu 3.0 s 11 kapitolami; tá zasa verziu 2.0 s 18 kapitolami)
 
 Stav obsahu: `EXISTING` | `PARTIAL` | `NEEDS_CONTENT` | `NEEDS_REVIEW`.
@@ -25,7 +26,7 @@ Reštrukturalizácia 2026-12-16 neoznačuje presunutý ani novo zosúladený tex
 | ---: | --- | --- |
 | 1 | `uvod-filozofia` | Úvod a filozofia tréningového programu |
 | 2 | `vstupna-diagnostika` | Vstupné testovanie a stanovenie tréningovej úrovne |
-| 3 | `personalizovany-plan` | Personalizovaný tréningový plán PROFESIONÁL |
+| 3 | `personalizovany-plan` | Ako sa skladá tréningový plán |
 | 4 | `system-preverovania-vykonnosti-sportovca` | Fitness Challenge – športová disciplína |
 | 5 | `referencne-cviky` | Referenčné cviky a technika ich prevedenia |
 | 6 | `zaklady-pripravy` | Základy športového tréningu a riadenie záťaže |
@@ -39,9 +40,9 @@ Reštrukturalizácia 2026-12-16 neoznačuje presunutý ani novo zosúladený tex
 | E | `priloha-slovnik` | Príloha E – Odborný slovník |
 | F | `priloha-zaznamy` | Príloha F – Tréningové záznamy a pomocné tabuľky |
 
-Kotva formulára je samotná sekcia `personalizovany-plan`. Štruktúra tréningovej jednotky je kapitola 8 (`podporna-priprava`). Regenerácia (`regeneracia-unava`) je v kapitole 9 spolu so sledovaním progresu, nie ako samostatná hlavná kapitola. Výživa nie je hlavná kapitola; obsah je príloha D (`sportova-vyziva-*` kotvy v HTML). Staršie `id`, ktoré už nie sú nadpismi, ostávajú v HTML ako prázdne kotvy, aby sa nerozbili odkazy: `uvod-filozofia-02`, `uvod-filozofia-05`, `system-preverovania-vykonnosti-sportovca-04`, `system-preverovania-vykonnosti-sportovca-05`, `system-preverovania-vykonnosti-sportovca-07`, `system-preverovania-vykonnosti-sportovca-08`, `system-preverovania-vykonnosti-sportovca-10`, `vstupna-diagnostika-02`, `psychicka-priprava-01`, `zaklady-pripravy-03`, `zaklady-pripravy-06`, `zaklady-pripravy-07`, `silova-vytrvalost-02`, `mobilita-prevencia`, `regeneracia-unava-06`, `sportova-vyziva-05`, `sportova-vyziva-08`, `periodizacia`, `psychicka-priprava`, `zaverecne-testovanie`.
+Kalkulačka nie je súčasť programu. Je to obrazovka Plán na mieru v appke (`docs/app/program-kalkulator.md`). Štruktúra tréningovej jednotky je kapitola 8 (`podporna-priprava`). Regenerácia (`regeneracia-unava`) je v kapitole 9 spolu so sledovaním progresu, nie ako samostatná hlavná kapitola. Výživa nie je hlavná kapitola; obsah je príloha D (`sportova-vyziva-*` kotvy v HTML). Staršie `id`, ktoré už nie sú nadpismi, ostávajú v HTML ako prázdne kotvy, aby sa nerozbili odkazy: `uvod-filozofia-02`, `uvod-filozofia-05`, `system-preverovania-vykonnosti-sportovca-04`, `system-preverovania-vykonnosti-sportovca-05`, `system-preverovania-vykonnosti-sportovca-07`, `system-preverovania-vykonnosti-sportovca-08`, `system-preverovania-vykonnosti-sportovca-10`, `vstupna-diagnostika-02`, `psychicka-priprava-01`, `zaklady-pripravy-03`, `zaklady-pripravy-06`, `zaklady-pripravy-07`, `silova-vytrvalost-02`, `mobilita-prevencia`, `regeneracia-unava-06`, `sportova-vyziva-05`, `sportova-vyziva-08`, `periodizacia`, `psychicka-priprava`, `zaverecne-testovanie`.
 
-Zachované `id` modulov a formulára, nie sú kapitoly: `sila`, `emom`, `kardio`, `speedfit`, `simulacia`, `plan-strength`, `plan-emom`, `plan-speed`, `plan-sim`, `plan-sprint`, `plan-tempo`.
+Zachované `id` modulov, nie sú kapitoly: `sila`, `emom`, `kardio`, `speedfit`, `simulacia`.
 
 ---
 
@@ -110,7 +111,7 @@ Zachované `id` modulov a formulára, nie sú kapitoly: `sila`, `emom`, `kardio`
 - **id:** `vstupna-diagnostika`
 - **Účel:** Získať vstupné údaje o výkonnosti, stanoviť východiskové hodnoty a nastaviť záťaž pre plán v kapitole 3.
 - **Očakávaný obsah:** Účel a anamnéza, silové 3–5RM a silová vytrvalosť (Gold cviky, EMOM), vyhodnotenie a záťaž pre kapitolu 3. Rozšírené protokoly sú príloha A.
-- **Hranice:** Časový formát súťaže je kapitola 4.4. Priebežné sledovanie a záver programu sú kapitola 9. Konkrétne maximá, ktoré menia tabuľky, sa zadávajú v 3.1.
+- **Hranice:** Časový formát súťaže je kapitola 4.4. Priebežné sledovanie a záver programu sú kapitola 9. Konkrétne maximá, ktoré menia tabuľky, sa zadávajú v appke na obrazovke Plán na mieru.
 - **Pravidlá zaraďovania:** Text o vstupnom stave konkrétneho človeka. Opakovaný test v príprave nie je táto kapitola.
 - **Súvisiace:** 4.4, 3, 9, A
 - **Stav:** PARTIAL
@@ -120,7 +121,7 @@ Zachované `id` modulov a formulára, nie sú kapitoly: `sila`, `emom`, `kardio`
 - **id:** `vstupna-diagnostika-01`
 - **Účel:** Vysvetliť účel vstupného testovania a aké údaje sa získavajú pred programom PROFESIONÁL.
 - **Očakávaný obsah:** Účel testovania, zoznam vstupných údajov o športovcovi, využitie pri príprave a záťaži.
-- **Hranice:** Časový formát súťaže je kapitola 4.4. Priebežné sledovanie a záver programu sú kapitola 9. Konkrétne maximá, ktoré menia tabuľky, sa zadávajú v 3.1.
+- **Hranice:** Časový formát súťaže je kapitola 4.4. Priebežné sledovanie a záver programu sú kapitola 9. Konkrétne maximá, ktoré menia tabuľky, sa zadávajú v appke na obrazovke Plán na mieru.
 - **Pravidlá zaraďovania:** Text, ktorého hlavný význam je „Účel vstupného testovania“. Ak učí inú oficiálnu podkapitolu, ide tam a tu ostane odkaz.
 - **Súvisiace:** 2, 3
 - **Stav:** PASS
@@ -130,7 +131,7 @@ Zachované `id` modulov a formulára, nie sú kapitoly: `sila`, `emom`, `kardio`
 - **id:** `vstupna-diagnostika-03`
 - **Účel:** Opísať, čo sa testuje pred programom a aké typy vstupných výkonnostných hodnôt sa zaznamenávajú.
 - **Očakávaný obsah:** Dve časti (3–5RM s odhadom 1RM a 80 %; silová vytrvalosť s delením podľa programu a samostatný overovací EMOM na cvik). Jednotné podmienky testu.
-- **Hranice:** Časový formát súťaže je kapitola 4.4. Priebežné sledovanie a záver programu sú kapitola 9. Konkrétne maximá, ktoré menia tabuľky, sa zadávajú v 3.1.
+- **Hranice:** Časový formát súťaže je kapitola 4.4. Priebežné sledovanie a záver programu sú kapitola 9. Konkrétne maximá, ktoré menia tabuľky, sa zadávajú v appke na obrazovke Plán na mieru.
 - **Pravidlá zaraďovania:** Text, ktorého hlavný význam je „Testovanie výkonnosti a stanovenie vstupných hodnôt“. Ak učí inú oficiálnu podkapitolu, ide tam a tu ostane odkaz.
 - **Súvisiace:** 2, 5, 7, 3, A
 - **Stav:** PASS
@@ -140,7 +141,7 @@ Zachované `id` modulov a formulára, nie sú kapitoly: `sila`, `emom`, `kardio`
 - **id:** `vstupna-diagnostika-11`
 - **Účel:** Protokol 3–5RM, odhad 1RM, 80 % záťaž a príklad pre zhyby, dipy, mŕtvy ťah a drep.
 - **Očakávaný obsah:** Cviky, referenčná tabuľka percent 1RM, výpočty, príkladová tabuľka.
-- **Hranice:** Časový formát súťaže je kapitola 4.4. Priebežné sledovanie a záver programu sú kapitola 9. Konkrétne maximá, ktoré menia tabuľky, sa zadávajú v 3.1.
+- **Hranice:** Časový formát súťaže je kapitola 4.4. Priebežné sledovanie a záver programu sú kapitola 9. Konkrétne maximá, ktoré menia tabuľky, sa zadávajú v appke na obrazovke Plán na mieru.
 - **Pravidlá zaraďovania:** Text o silovom vstupnom teste pod 2.2.
 - **Súvisiace:** 8.2, 2.1
 - **Stav:** PASS
@@ -170,311 +171,249 @@ Zachované `id` modulov a formulára, nie sú kapitoly: `sila`, `emom`, `kardio`
 - **id:** `vstupna-diagnostika-09`
 - **Účel:** Prepojiť výsledky testu s úrovňou záťaže a zadaním do plánu v kapitole 3.
 - **Očakávaný obsah:** Zhrnutie výsledkov, odrážky vyhodnotenia, nastavenie blokov, odkaz na kapitolu 3.
-- **Hranice:** Časový formát súťaže je kapitola 4.4. Priebežné sledovanie a záver programu sú kapitola 9. Konkrétne maximá, ktoré menia tabuľky, sa zadávajú v 3.1.
+- **Hranice:** Časový formát súťaže je kapitola 4.4. Priebežné sledovanie a záver programu sú kapitola 9. Konkrétne maximá, ktoré menia tabuľky, sa zadávajú v appke na obrazovke Plán na mieru.
 - **Pravidlá zaraďovania:** Text, ktorého hlavný význam je „Vyhodnotenie výsledkov a nastavenie tréningovej záťaže“. Ak učí inú oficiálnu podkapitolu, ide tam a tu ostane odkaz.
 - **Súvisiace:** 2, 3
 - **Stav:** PASS
 
-## 3. PERSONALIZOVANÝ TRÉNINGOVÝ PLÁN PROFESIONÁL
+## 3. Ako sa skladá tréningový plán
 
 - **id:** `personalizovany-plan`
-- **Účel:** Byť praktickým jadrom programu: ako vznikne osobný plán, ako sa týždeň skladá, ako rastie záťaž a ako prejde do súťažnej prípravy.
-- **Očakávaný obsah:** Charakteristika, tvorba, frekvencia, sedemdňový týždeň silovej fázy (dva varianty), komplexnej fázy a posledného mesiaca, moduly, fázy 1 až 4 a viac mesiacov, formulár maxím, použitie v aplikácii, simulácia 1:00 / 1:00 až 2:00 / 2:00 a súťažný režim.
-- **Hranice:** Metodika piliera ostáva v kapitole 7. Technika je kapitola 5. Regenerácia ako princíp je kapitola 9. Formulár `#personalizovany-plan` ostáva v tejto kapitole, lebo naň počúva stránka.
+- **Účel:** Vysvetliť, ako a prečo sa plán skladá: ako sa týždeň skladá, ako rastie záťaž a ako prejde do súťažnej prípravy. Plán na mieru počíta appka.
+- **Očakávaný obsah:** Charakteristika, tvorba, frekvencia, sedemdňový týždeň silovej fázy (dva varianty), komplexnej fázy a posledného mesiaca, moduly, fázy 1 až 4 a viac mesiacov, použitie v aplikácii, simulácia 1:00 / 1:00 až 2:00 / 2:00 a súťažný režim.
+- **Hranice:** Metodika piliera ostáva v kapitole 7. Technika je kapitola 5. Regenerácia ako princíp je kapitola 9. Formulár ani vypočítané čísla sem nepatria, sú na obrazovke Plán na mieru.
 - **Pravidlá zaraďovania:** Text o tom, kedy sa práca v týždni robí, ako sa čísla posúvajú a ako vyzerá súťažné obdobie. Nové tréningové parametre sa nevymýšľajú.
 - **Súvisiace:** 6, 7, 8, 9
 - **Stav:** PARTIAL
 
-### 3.1 Zostav si tréningový plán
-
-- **id:** `periodizacia-09`
-- **Účel:** Rozvinúť túto časť v rámci kapitoly 3: Prispôsobovanie plánu individuálnej výkonnosti.
-- **Očakávaný obsah:** Obsah, ktorý pri reštrukturalizácii 2026-12-16 ostal pri tomto `id`, vrátane pôvodných čísel, tabuliek a placeholderov CONTENT_NEEDED.
-- **Hranice:** Metodika piliera ostáva v kapitole 7. Technika je kapitola 5. Regenerácia ako princíp je kapitola 9. Formulár `#personalizovany-plan` ostáva v tejto kapitole, lebo naň počúva stránka.
-- **Pravidlá zaraďovania:** Text, ktorého hlavný význam je „Prispôsobovanie plánu individuálnej výkonnosti“. Ak učí inú oficiálnu podkapitolu, ide tam a tu ostane odkaz.
-- **Súvisiace:** 3
-- **Stav:** NEEDS_CONTENT
-
-
-#### 3.1.1 Silový tréning
-
-- **id:** `personalizovany-plan-sila`
-- **Účel:** Ukázať výstup kalkulačky pre silový tréning.
-- **Očakávaný obsah:** Štart 80 % 1RM, týždenný rast, strop 90 %, odľahčenie každý štvrtý týždeň silovej fázy. Maximá idú ako 1RM alebo ako test 3–5RM.
-- **Hranice:** Metodika sily je kapitola 7. Technika je kapitola 5.
-- **Pravidlá zaraďovania:** Tabuľka silového výstupu pod 3.1.
-- **Súvisiace:** 3.1, 7.1
-- **Stav:** EXISTING
-
-#### 3.1.2 EMOM
-
-- **id:** `personalizovany-plan-emom`
-- **Účel:** Ukázať výstup kalkulačky pre EMOM.
-- **Očakávaný obsah:** Týždenné cviky a opakovania v poradí EMOM, dĺžka bloku a záťaž. Cviky pribúdajú ako v simulácii.
-- **Hranice:** Metodika EMOM je 7.2.4.
-- **Pravidlá zaraďovania:** Tabuľka EMOM výstupu pod 3.1.
-- **Súvisiace:** 3.1, 7.2.4
-- **Stav:** EXISTING
-
-#### 3.1.3 Simulácia Gold
-
-- **id:** `personalizovany-plan-sim`
-- **Účel:** Ukázať týždennú simuláciu z kalkulačky.
-- **Očakávaný obsah:** Počet cvikov 3 až 6, čas 1:00 / 1:00 až 2:00 / 2:00, pravidlá poradia.
-- **Hranice:** Súťažný formát je kapitola 4. Pravidlá výberu cvikov sú aj v 3.9.1.
-- **Pravidlá zaraďovania:** Tabuľka simulácie pod 3.1.
-- **Súvisiace:** 3.1, 3.9.1
-- **Stav:** EXISTING
-
-#### 3.1.4 SpeedFIT
-
-- **id:** `personalizovany-plan-speed`
-- **Účel:** Ukázať týždenné počty SpeedFIT z kalkulačky.
-- **Očakávaný obsah:** Devil Press / zhyby / výpady od 6/5/4 do 10/8/5.
-- **Hranice:** Súťažný SpeedFIT je kapitola 4. Metodika je 7.3.
-- **Pravidlá zaraďovania:** Tabuľka SpeedFIT výstupu pod 3.1.
-- **Súvisiace:** 3.1, 7.3.6
-- **Stav:** EXISTING
-
-#### 3.1.5 Cardio
-
-- **id:** `personalizovany-plan-cardio`
-- **Účel:** Ukázať týždenné šprinty a tempo z kalkulačky.
-- **Očakávaný obsah:** Šprintové okno 3:00 až 2:00 a tempo 15 až 30 s. Ľahké kardio v druhej zóne tabuľku nemá.
-- **Hranice:** Metodika kondície je 7.4.
-- **Pravidlá zaraďovania:** Tabuľky intervalov pod 3.1.
-- **Súvisiace:** 3.1, 7.4.4
-- **Stav:** EXISTING
-
-
-### 3.2 Charakteristika individuálneho plánu a zodpovednosť športovca
+### 3.1 Charakteristika individuálneho plánu a zodpovednosť športovca
 
 - **id:** `periodizacia-01`
 - **Účel:** Rozvinúť túto časť v rámci kapitoly 3: Charakteristika personalizovaného tréningového plánu.
 - **Očakávaný obsah:** Obsah, ktorý pri reštrukturalizácii 2026-12-16 ostal pri tomto `id`, vrátane pôvodných čísel, tabuliek a placeholderov CONTENT_NEEDED.
-- **Hranice:** Metodika piliera ostáva v kapitole 7. Technika je kapitola 5. Regenerácia ako princíp je kapitola 9. Formulár `#personalizovany-plan` ostáva v tejto kapitole, lebo naň počúva stránka.
+- **Hranice:** Metodika piliera ostáva v kapitole 7. Technika je kapitola 5. Regenerácia ako princíp je kapitola 9. Formulár ani vypočítané čísla sem nepatria, sú na obrazovke Plán na mieru.
 - **Pravidlá zaraďovania:** Text, ktorého hlavný význam je „Charakteristika personalizovaného tréningového plánu“. Ak učí inú oficiálnu podkapitolu, ide tam a tu ostane odkaz.
 - **Súvisiace:** 3
 - **Stav:** PARTIAL
 
-#### 3.2.1 Disciplína a návyky pri dodržaní plánu
+#### 3.1.1 Disciplína a návyky pri dodržaní plánu
 
 - **id:** `psychicka-priprava-02`
 - **Účel:** Rozvinúť túto časť v rámci kapitoly 3: Disciplína a návyky pri dodržaní plánu.
 - **Očakávaný obsah:** Obsah, ktorý pri reštrukturalizácii 2026-12-16 ostal pri tomto `id`, vrátane pôvodných čísel, tabuliek a placeholderov CONTENT_NEEDED.
-- **Hranice:** Metodika piliera ostáva v kapitole 7. Technika je kapitola 5. Regenerácia ako princíp je kapitola 9. Formulár `#personalizovany-plan` ostáva v tejto kapitole, lebo naň počúva stránka.
+- **Hranice:** Metodika piliera ostáva v kapitole 7. Technika je kapitola 5. Regenerácia ako princíp je kapitola 9. Formulár ani vypočítané čísla sem nepatria, sú na obrazovke Plán na mieru.
 - **Pravidlá zaraďovania:** Text, ktorého hlavný význam je „Disciplína a návyky pri dodržaní plánu“. Ak učí inú oficiálnu podkapitolu, ide tam a tu ostane odkaz.
-- **Súvisiace:** 3.2
+- **Súvisiace:** 3.1
 - **Stav:** NEEDS_CONTENT
 
-### 3.3 Tvorba individuálneho tréningového plánu
+### 3.2 Tvorba individuálneho tréningového plánu
 
 - **id:** `periodizacia-06`
 - **Účel:** Rozvinúť túto časť v rámci kapitoly 3: Tvorba individuálneho tréningového plánu.
 - **Očakávaný obsah:** Obsah, ktorý pri reštrukturalizácii 2026-12-16 ostal pri tomto `id`, vrátane pôvodných čísel, tabuliek a placeholderov CONTENT_NEEDED.
-- **Hranice:** Metodika piliera ostáva v kapitole 7. Technika je kapitola 5. Regenerácia ako princíp je kapitola 9. Formulár `#personalizovany-plan` ostáva v tejto kapitole, lebo naň počúva stránka.
+- **Hranice:** Metodika piliera ostáva v kapitole 7. Technika je kapitola 5. Regenerácia ako princíp je kapitola 9. Formulár ani vypočítané čísla sem nepatria, sú na obrazovke Plán na mieru.
 - **Pravidlá zaraďovania:** Text, ktorého hlavný význam je „Tvorba individuálneho tréningového plánu“. Ak učí inú oficiálnu podkapitolu, ide tam a tu ostane odkaz.
 - **Súvisiace:** 3
 - **Stav:** EXISTING
 
-### 3.4 Tréningový rozvrh a frekvencia
+### 3.3 Tréningový rozvrh a frekvencia
 
 - **id:** `periodizacia-05`
 - **Účel:** Rozvinúť túto časť v rámci kapitoly 3: Tréningový rozvrh a frekvencia.
 - **Očakávaný obsah:** Obsah, ktorý pri reštrukturalizácii 2026-12-16 ostal pri tomto `id`, vrátane pôvodných čísel, tabuliek a placeholderov CONTENT_NEEDED.
-- **Hranice:** Metodika piliera ostáva v kapitole 7. Technika je kapitola 5. Regenerácia ako princíp je kapitola 9. Formulár `#personalizovany-plan` ostáva v tejto kapitole, lebo naň počúva stránka.
+- **Hranice:** Metodika piliera ostáva v kapitole 7. Technika je kapitola 5. Regenerácia ako princíp je kapitola 9. Formulár ani vypočítané čísla sem nepatria, sú na obrazovke Plán na mieru.
 - **Pravidlá zaraďovania:** Text, ktorého hlavný význam je „Tréningový rozvrh a frekvencia“. Ak učí inú oficiálnu podkapitolu, ide tam a tu ostane odkaz.
 - **Súvisiace:** 3
 - **Stav:** EXISTING
 
-### 3.5 Štruktúra tréningového týždňa
+### 3.4 Štruktúra tréningového týždňa
 
 - **id:** `periodizacia-07`
 - **Účel:** Rozvinúť túto časť v rámci kapitoly 3: Štruktúra tréningového týždňa.
 - **Očakávaný obsah:** Obsah, ktorý pri reštrukturalizácii 2026-12-16 ostal pri tomto `id`, vrátane pôvodných čísel, tabuliek a placeholderov CONTENT_NEEDED.
-- **Hranice:** Metodika piliera ostáva v kapitole 7. Technika je kapitola 5. Regenerácia ako princíp je kapitola 9. Formulár `#personalizovany-plan` ostáva v tejto kapitole, lebo naň počúva stránka.
+- **Hranice:** Metodika piliera ostáva v kapitole 7. Technika je kapitola 5. Regenerácia ako princíp je kapitola 9. Formulár ani vypočítané čísla sem nepatria, sú na obrazovke Plán na mieru.
 - **Pravidlá zaraďovania:** Text, ktorého hlavný význam je „Štruktúra tréningového týždňa“. Ak učí inú oficiálnu podkapitolu, ide tam a tu ostane odkaz.
 - **Súvisiace:** 3
 - **Stav:** NEEDS_CONTENT
 
-### 3.6 Zaradenie tréningových modulov
+### 3.5 Zaradenie tréningových modulov
 
 - **id:** `periodizacia-10`
 - **Účel:** Rozvinúť túto časť v rámci kapitoly 3: Tréningové moduly a ich zaradenie.
 - **Očakávaný obsah:** Obsah, ktorý pri reštrukturalizácii 2026-12-16 ostal pri tomto `id`, vrátane pôvodných čísel, tabuliek a placeholderov CONTENT_NEEDED.
-- **Hranice:** Metodika piliera ostáva v kapitole 7. Technika je kapitola 5. Regenerácia ako princíp je kapitola 9. Formulár `#personalizovany-plan` ostáva v tejto kapitole, lebo naň počúva stránka.
+- **Hranice:** Metodika piliera ostáva v kapitole 7. Technika je kapitola 5. Regenerácia ako princíp je kapitola 9. Formulár ani vypočítané čísla sem nepatria, sú na obrazovke Plán na mieru.
 - **Pravidlá zaraďovania:** Text, ktorého hlavný význam je „Tréningové moduly a ich zaradenie“. Ak učí inú oficiálnu podkapitolu, ide tam a tu ostane odkaz.
 - **Súvisiace:** 3
 - **Stav:** EXISTING
 
-### 3.7 Progresia a periodizácia tréningového plánu
+### 3.6 Progresia a periodizácia tréningového plánu
 
 - **id:** `periodizacia-03`
 - **Účel:** Rozvinúť túto časť v rámci kapitoly 3: Progresia tréningovej záťaže.
 - **Očakávaný obsah:** Obsah, ktorý pri reštrukturalizácii 2026-12-16 ostal pri tomto `id`, vrátane pôvodných čísel, tabuliek a placeholderov CONTENT_NEEDED.
-- **Hranice:** Metodika piliera ostáva v kapitole 7. Technika je kapitola 5. Regenerácia ako princíp je kapitola 9. Formulár `#personalizovany-plan` ostáva v tejto kapitole, lebo naň počúva stránka.
+- **Hranice:** Metodika piliera ostáva v kapitole 7. Technika je kapitola 5. Regenerácia ako princíp je kapitola 9. Formulár ani vypočítané čísla sem nepatria, sú na obrazovke Plán na mieru.
 - **Pravidlá zaraďovania:** Text, ktorého hlavný význam je „Progresia tréningovej záťaže“. Ak učí inú oficiálnu podkapitolu, ide tam a tu ostane odkaz.
 - **Súvisiace:** 3
 - **Stav:** EXISTING
 
-#### 3.7.1 Tréningové fázy
+#### 3.6.1 Tréningové fázy
 
 - **id:** `periodizacia-02`
 - **Účel:** Rozvinúť túto časť v rámci kapitoly 3: Tréningové fázy.
 - **Očakávaný obsah:** Obsah, ktorý pri reštrukturalizácii 2026-12-16 ostal pri tomto `id`, vrátane pôvodných čísel, tabuliek a placeholderov CONTENT_NEEDED.
-- **Hranice:** Metodika piliera ostáva v kapitole 7. Technika je kapitola 5. Regenerácia ako princíp je kapitola 9. Formulár `#personalizovany-plan` ostáva v tejto kapitole, lebo naň počúva stránka.
+- **Hranice:** Metodika piliera ostáva v kapitole 7. Technika je kapitola 5. Regenerácia ako princíp je kapitola 9. Formulár ani vypočítané čísla sem nepatria, sú na obrazovke Plán na mieru.
 - **Pravidlá zaraďovania:** Text, ktorého hlavný význam je „Tréningové fázy“. Ak učí inú oficiálnu podkapitolu, ide tam a tu ostane odkaz.
-- **Súvisiace:** 3.7
+- **Súvisiace:** 3.6
 - **Stav:** EXISTING
 
-#### 3.7.2 Regulačné a odľahčovacie obdobia
+#### 3.6.2 Regulačné a odľahčovacie obdobia
 
 - **id:** `periodizacia-04`
 - **Účel:** Rozvinúť túto časť v rámci kapitoly 3: Regulačné a odľahčovacie obdobia.
 - **Očakávaný obsah:** Obsah, ktorý pri reštrukturalizácii 2026-12-16 ostal pri tomto `id`, vrátane pôvodných čísel, tabuliek a placeholderov CONTENT_NEEDED.
-- **Hranice:** Metodika piliera ostáva v kapitole 7. Technika je kapitola 5. Regenerácia ako princíp je kapitola 9. Formulár `#personalizovany-plan` ostáva v tejto kapitole, lebo naň počúva stránka.
+- **Hranice:** Metodika piliera ostáva v kapitole 7. Technika je kapitola 5. Regenerácia ako princíp je kapitola 9. Formulár ani vypočítané čísla sem nepatria, sú na obrazovke Plán na mieru.
 - **Pravidlá zaraďovania:** Text, ktorého hlavný význam je „Regulačné a odľahčovacie obdobia“. Ak učí inú oficiálnu podkapitolu, ide tam a tu ostane odkaz.
-- **Súvisiace:** 3.7
+- **Súvisiace:** 3.6
 - **Stav:** NEEDS_CONTENT
 
-#### 3.7.3 Orientačný progres: kedy záťaž len udržiavaš
+#### 3.6.3 Orientačný progres: kedy záťaž len udržiavaš
 
 - **id:** `periodizacia-12`
 - **Účel:** Povedať, že týždenné čísla sú orientačné a kedy záťaž len udržiavaš namiesto ďalšieho zvyšovania.
 - **Očakávaný obsah:** Orientačný charakter tabuliek, spomalenie prírastkov, opakovanie predchádzajúceho týždňa, udržiavanie a zníženie na predošlú úroveň, prednosť intenzity pred objemom pri udržiavaní, súťažné čísla ako cieľ.
-- **Hranice:** Odľahčovací týždeň ostáva v 3.7.2. Fázy prípravy ostávajú v 3.7.1. Týždenné tabuľky ostávajú v 3.1. Regenerácia ako princíp je kapitola 9.
-- **Pravidlá zaraďovania:** Text o tom, kedy už záťaž nezvyšuješ a len ju držíš. Odľahčenie ako plánovaný týždeň patrí do 3.7.2.
-- **Súvisiace:** 3.1, 3.7, 3.7.2
+- **Hranice:** Odľahčovací týždeň ostáva v 3.6.2. Fázy prípravy ostávajú v 3.6.1. Týždenné čísla sú v pláne na mieru v appke. Regenerácia ako princíp je kapitola 9.
+- **Pravidlá zaraďovania:** Text o tom, kedy už záťaž nezvyšuješ a len ju držíš. Odľahčenie ako plánovaný týždeň patrí do 3.6.2.
+- **Súvisiace:** 3.6, 3.6.2
 - **Stav:** EXISTING
 
-### 3.8 Používanie plánu v mobilnej aplikácii
+### 3.7 Používanie plánu v mobilnej aplikácii
 
 - **id:** `periodizacia-08`
 - **Účel:** Rozvinúť túto časť v rámci kapitoly 3: Praktické používanie plánu v mobilnej aplikácii.
 - **Očakávaný obsah:** Obsah, ktorý pri reštrukturalizácii 2026-12-16 ostal pri tomto `id`, vrátane pôvodných čísel, tabuliek a placeholderov CONTENT_NEEDED.
-- **Hranice:** Metodika piliera ostáva v kapitole 7. Technika je kapitola 5. Regenerácia ako princíp je kapitola 9. Formulár `#personalizovany-plan` ostáva v tejto kapitole, lebo naň počúva stránka.
+- **Hranice:** Metodika piliera ostáva v kapitole 7. Technika je kapitola 5. Regenerácia ako princíp je kapitola 9. Formulár ani vypočítané čísla sem nepatria, sú na obrazovke Plán na mieru.
 - **Pravidlá zaraďovania:** Text, ktorého hlavný význam je „Praktické používanie plánu v mobilnej aplikácii“. Ak učí inú oficiálnu podkapitolu, ide tam a tu ostane odkaz.
 - **Súvisiace:** 3
 - **Stav:** PARTIAL
 
-### 3.9 Súťažná príprava a súťažný režim
+### 3.8 Súťažná príprava a súťažný režim
 
 - **id:** `sutazny-rezim`
 - **Účel:** Rozvinúť túto časť v rámci kapitoly 3: Súťažná príprava a súťažný režim.
 - **Očakávaný obsah:** Obsah, ktorý pri reštrukturalizácii 2026-12-16 ostal pri tomto `id`, vrátane pôvodných čísel, tabuliek a placeholderov CONTENT_NEEDED.
-- **Hranice:** Metodika piliera ostáva v kapitole 7. Technika je kapitola 5. Regenerácia ako princíp je kapitola 9. Formulár `#personalizovany-plan` ostáva v tejto kapitole, lebo naň počúva stránka.
+- **Hranice:** Metodika piliera ostáva v kapitole 7. Technika je kapitola 5. Regenerácia ako princíp je kapitola 9. Formulár ani vypočítané čísla sem nepatria, sú na obrazovke Plán na mieru.
 - **Pravidlá zaraďovania:** Text, ktorého hlavný význam je „Súťažná príprava a súťažný režim“. Ak učí inú oficiálnu podkapitolu, ide tam a tu ostane odkaz.
 - **Súvisiace:** 3
 - **Stav:** EXISTING
 
-#### 3.9.1 Simulácia Fitness Challenge
+#### 3.8.1 Simulácia Fitness Challenge
 
 - **id:** `periodizacia-11`
 - **Účel:** Rozvinúť túto časť v rámci kapitoly 3: Postup simulácie Fitness Challenge.
 - **Očakávaný obsah:** Obsah, ktorý pri reštrukturalizácii 2026-12-16 ostal pri tomto `id`, vrátane pôvodných čísel, tabuliek a placeholderov CONTENT_NEEDED.
-- **Hranice:** Metodika piliera ostáva v kapitole 7. Technika je kapitola 5. Regenerácia ako princíp je kapitola 9. Formulár `#personalizovany-plan` ostáva v tejto kapitole, lebo naň počúva stránka.
+- **Hranice:** Metodika piliera ostáva v kapitole 7. Technika je kapitola 5. Regenerácia ako princíp je kapitola 9. Formulár ani vypočítané čísla sem nepatria, sú na obrazovke Plán na mieru.
 - **Pravidlá zaraďovania:** Text, ktorého hlavný význam je „Postup simulácie Fitness Challenge“. Ak učí inú oficiálnu podkapitolu, ide tam a tu ostane odkaz.
-- **Súvisiace:** 3.9
+- **Súvisiace:** 3.8
 - **Stav:** EXISTING
 
-#### 3.9.2 Špecifická príprava na súťaž
+#### 3.8.2 Špecifická príprava na súťaž
 
 - **id:** `sutazny-rezim-02`
 - **Účel:** Rozvinúť túto časť v rámci kapitoly 3: Špecifická príprava na Fitness Challenge.
 - **Očakávaný obsah:** Obsah, ktorý pri reštrukturalizácii 2026-12-16 ostal pri tomto `id`, vrátane pôvodných čísel, tabuliek a placeholderov CONTENT_NEEDED.
-- **Hranice:** Metodika piliera ostáva v kapitole 7. Technika je kapitola 5. Regenerácia ako princíp je kapitola 9. Formulár `#personalizovany-plan` ostáva v tejto kapitole, lebo naň počúva stránka.
+- **Hranice:** Metodika piliera ostáva v kapitole 7. Technika je kapitola 5. Regenerácia ako princíp je kapitola 9. Formulár ani vypočítané čísla sem nepatria, sú na obrazovke Plán na mieru.
 - **Pravidlá zaraďovania:** Text, ktorého hlavný význam je „Špecifická príprava na Fitness Challenge“. Ak učí inú oficiálnu podkapitolu, ide tam a tu ostane odkaz.
-- **Súvisiace:** 3.9
+- **Súvisiace:** 3.8
 - **Stav:** EXISTING
 
-##### 3.9.2.1 Charakter súťažného obdobia
+##### 3.8.2.1 Charakter súťažného obdobia
 
 - **id:** `sutazny-rezim-01`
 - **Účel:** Rozvinúť túto časť v rámci kapitoly 3: Charakter súťažného obdobia.
 - **Očakávaný obsah:** Obsah, ktorý pri reštrukturalizácii 2026-12-16 ostal pri tomto `id`, vrátane pôvodných čísel, tabuliek a placeholderov CONTENT_NEEDED.
-- **Hranice:** Metodika piliera ostáva v kapitole 7. Technika je kapitola 5. Regenerácia ako princíp je kapitola 9. Formulár `#personalizovany-plan` ostáva v tejto kapitole, lebo naň počúva stránka.
+- **Hranice:** Metodika piliera ostáva v kapitole 7. Technika je kapitola 5. Regenerácia ako princíp je kapitola 9. Formulár ani vypočítané čísla sem nepatria, sú na obrazovke Plán na mieru.
 - **Pravidlá zaraďovania:** Text, ktorého hlavný význam je „Charakter súťažného obdobia“. Ak učí inú oficiálnu podkapitolu, ide tam a tu ostane odkaz.
-- **Súvisiace:** 3.9
+- **Súvisiace:** 3.8
 - **Stav:** NEEDS_CONTENT
 
-##### 3.9.2.2 Nácvik súťažných štandardov
+##### 3.8.2.2 Nácvik súťažných štandardov
 
 - **id:** `sutazny-rezim-04`
 - **Účel:** Rozvinúť túto časť v rámci kapitoly 3: Nácvik súťažných štandardov.
 - **Očakávaný obsah:** Obsah, ktorý pri reštrukturalizácii 2026-12-16 ostal pri tomto `id`, vrátane pôvodných čísel, tabuliek a placeholderov CONTENT_NEEDED.
-- **Hranice:** Metodika piliera ostáva v kapitole 7. Technika je kapitola 5. Regenerácia ako princíp je kapitola 9. Formulár `#personalizovany-plan` ostáva v tejto kapitole, lebo naň počúva stránka.
+- **Hranice:** Metodika piliera ostáva v kapitole 7. Technika je kapitola 5. Regenerácia ako princíp je kapitola 9. Formulár ani vypočítané čísla sem nepatria, sú na obrazovke Plán na mieru.
 - **Pravidlá zaraďovania:** Text, ktorého hlavný význam je „Nácvik súťažných štandardov“. Ak učí inú oficiálnu podkapitolu, ide tam a tu ostane odkaz.
-- **Súvisiace:** 3.9
+- **Súvisiace:** 3.8
 - **Stav:** EXISTING
 
-#### 3.9.3 Úprava tréningu pred súťažou
+#### 3.8.3 Úprava tréningu pred súťažou
 
 - **id:** `sutazny-rezim-03`
 - **Účel:** Rozvinúť túto časť v rámci kapitoly 3: Úprava tréningu pred súťažou.
 - **Očakávaný obsah:** Obsah, ktorý pri reštrukturalizácii 2026-12-16 ostal pri tomto `id`, vrátane pôvodných čísel, tabuliek a placeholderov CONTENT_NEEDED.
-- **Hranice:** Metodika piliera ostáva v kapitole 7. Technika je kapitola 5. Regenerácia ako princíp je kapitola 9. Formulár `#personalizovany-plan` ostáva v tejto kapitole, lebo naň počúva stránka.
+- **Hranice:** Metodika piliera ostáva v kapitole 7. Technika je kapitola 5. Regenerácia ako princíp je kapitola 9. Formulár ani vypočítané čísla sem nepatria, sú na obrazovke Plán na mieru.
 - **Pravidlá zaraďovania:** Text, ktorého hlavný význam je „Úprava tréningu pred súťažou“. Ak učí inú oficiálnu podkapitolu, ide tam a tu ostane odkaz.
-- **Súvisiace:** 3.9
+- **Súvisiace:** 3.8
 - **Stav:** EXISTING
 
-#### 3.9.4 Súťažné tempo a rozloženie výkonu
+#### 3.8.4 Súťažné tempo a rozloženie výkonu
 
 - **id:** `sutazny-rezim-05`
 - **Účel:** Rozvinúť túto časť v rámci kapitoly 3: Súťažné tempo a rozloženie výkonu.
 - **Očakávaný obsah:** Obsah, ktorý pri reštrukturalizácii 2026-12-16 ostal pri tomto `id`, vrátane pôvodných čísel, tabuliek a placeholderov CONTENT_NEEDED.
-- **Hranice:** Metodika piliera ostáva v kapitole 7. Technika je kapitola 5. Regenerácia ako princíp je kapitola 9. Formulár `#personalizovany-plan` ostáva v tejto kapitole, lebo naň počúva stránka.
+- **Hranice:** Metodika piliera ostáva v kapitole 7. Technika je kapitola 5. Regenerácia ako princíp je kapitola 9. Formulár ani vypočítané čísla sem nepatria, sú na obrazovke Plán na mieru.
 - **Pravidlá zaraďovania:** Text, ktorého hlavný význam je „Súťažné tempo a rozloženie výkonu“. Ak učí inú oficiálnu podkapitolu, ide tam a tu ostane odkaz.
-- **Súvisiace:** 3.9
+- **Súvisiace:** 3.8
 - **Stav:** NEEDS_CONTENT
 
-#### 3.9.5 Mentálna príprava, koncentrácia a zvládanie tlaku
+#### 3.8.5 Mentálna príprava, koncentrácia a zvládanie tlaku
 
 - **id:** `psychicka-priprava-03`
 - **Účel:** Rozvinúť túto časť v rámci kapitoly 3: Koncentrácia a mentálna príprava.
 - **Očakávaný obsah:** Obsah, ktorý pri reštrukturalizácii 2026-12-16 ostal pri tomto `id`, vrátane pôvodných čísel, tabuliek a placeholderov CONTENT_NEEDED.
-- **Hranice:** Metodika piliera ostáva v kapitole 7. Technika je kapitola 5. Regenerácia ako princíp je kapitola 9. Formulár `#personalizovany-plan` ostáva v tejto kapitole, lebo naň počúva stránka.
+- **Hranice:** Metodika piliera ostáva v kapitole 7. Technika je kapitola 5. Regenerácia ako princíp je kapitola 9. Formulár ani vypočítané čísla sem nepatria, sú na obrazovke Plán na mieru.
 - **Pravidlá zaraďovania:** Text, ktorého hlavný význam je „Koncentrácia a mentálna príprava“. Ak učí inú oficiálnu podkapitolu, ide tam a tu ostane odkaz.
-- **Súvisiace:** 3.9
+- **Súvisiace:** 3.8
 - **Stav:** NEEDS_CONTENT
 
-##### 3.9.5.1 Stres a zvládanie tlaku
+##### 3.8.5.1 Stres a zvládanie tlaku
 
 - **id:** `psychicka-priprava-04`
 - **Účel:** Rozvinúť túto časť v rámci kapitoly 3: Stres a zvládanie tlaku.
 - **Očakávaný obsah:** Obsah, ktorý pri reštrukturalizácii 2026-12-16 ostal pri tomto `id`, vrátane pôvodných čísel, tabuliek a placeholderov CONTENT_NEEDED.
-- **Hranice:** Metodika piliera ostáva v kapitole 7. Technika je kapitola 5. Regenerácia ako princíp je kapitola 9. Formulár `#personalizovany-plan` ostáva v tejto kapitole, lebo naň počúva stránka.
+- **Hranice:** Metodika piliera ostáva v kapitole 7. Technika je kapitola 5. Regenerácia ako princíp je kapitola 9. Formulár ani vypočítané čísla sem nepatria, sú na obrazovke Plán na mieru.
 - **Pravidlá zaraďovania:** Text, ktorého hlavný význam je „Stres a zvládanie tlaku“. Ak učí inú oficiálnu podkapitolu, ide tam a tu ostane odkaz.
-- **Súvisiace:** 3.9
+- **Súvisiace:** 3.8
 - **Stav:** NEEDS_CONTENT
 
-##### 3.9.5.2 Psychická odolnosť pri vysokointenzívnom výkone
+##### 3.8.5.2 Psychická odolnosť pri vysokointenzívnom výkone
 
 - **id:** `psychicka-priprava-05`
 - **Účel:** Rozvinúť túto časť v rámci kapitoly 3: Psychická odolnosť pri vysokointenzívnom výkone.
 - **Očakávaný obsah:** Obsah, ktorý pri reštrukturalizácii 2026-12-16 ostal pri tomto `id`, vrátane pôvodných čísel, tabuliek a placeholderov CONTENT_NEEDED.
-- **Hranice:** Metodika piliera ostáva v kapitole 7. Technika je kapitola 5. Regenerácia ako princíp je kapitola 9. Formulár `#personalizovany-plan` ostáva v tejto kapitole, lebo naň počúva stránka.
+- **Hranice:** Metodika piliera ostáva v kapitole 7. Technika je kapitola 5. Regenerácia ako princíp je kapitola 9. Formulár ani vypočítané čísla sem nepatria, sú na obrazovke Plán na mieru.
 - **Pravidlá zaraďovania:** Text, ktorého hlavný význam je „Psychická odolnosť pri vysokointenzívnom výkone“. Ak učí inú oficiálnu podkapitolu, ide tam a tu ostane odkaz.
-- **Súvisiace:** 3.9
+- **Súvisiace:** 3.8
 - **Stav:** NEEDS_CONTENT
 
-#### 3.9.6 Príprava medzi disciplínami
+#### 3.8.6 Príprava medzi disciplínami
 
 - **id:** `sutazny-rezim-06`
 - **Účel:** Rozvinúť túto časť v rámci kapitoly 3: Príprava medzi disciplínami.
 - **Očakávaný obsah:** Obsah, ktorý pri reštrukturalizácii 2026-12-16 ostal pri tomto `id`, vrátane pôvodných čísel, tabuliek a placeholderov CONTENT_NEEDED.
-- **Hranice:** Metodika piliera ostáva v kapitole 7. Technika je kapitola 5. Regenerácia ako princíp je kapitola 9. Formulár `#personalizovany-plan` ostáva v tejto kapitole, lebo naň počúva stránka.
+- **Hranice:** Metodika piliera ostáva v kapitole 7. Technika je kapitola 5. Regenerácia ako princíp je kapitola 9. Formulár ani vypočítané čísla sem nepatria, sú na obrazovke Plán na mieru.
 - **Pravidlá zaraďovania:** Text, ktorého hlavný význam je „Príprava medzi disciplínami“. Ak učí inú oficiálnu podkapitolu, ide tam a tu ostane odkaz.
-- **Súvisiace:** 3.9
+- **Súvisiace:** 3.8
 - **Stav:** EXISTING
 
-#### 3.9.7 Záverečná príprava a súťažný režim
+#### 3.8.7 Záverečná príprava a súťažný režim
 
 - **id:** `sutazny-rezim-07`
 - **Účel:** Rozvinúť túto časť v rámci kapitoly 3: Záverečná príprava a súťažný režim.
 - **Očakávaný obsah:** Obsah, ktorý pri reštrukturalizácii 2026-12-16 ostal pri tomto `id`, vrátane pôvodných čísel, tabuliek a placeholderov CONTENT_NEEDED.
-- **Hranice:** Metodika piliera ostáva v kapitole 7. Technika je kapitola 5. Regenerácia ako princíp je kapitola 9. Formulár `#personalizovany-plan` ostáva v tejto kapitole, lebo naň počúva stránka.
+- **Hranice:** Metodika piliera ostáva v kapitole 7. Technika je kapitola 5. Regenerácia ako princíp je kapitola 9. Formulár ani vypočítané čísla sem nepatria, sú na obrazovke Plán na mieru.
 - **Pravidlá zaraďovania:** Text, ktorého hlavný význam je „Záverečná príprava a súťažný režim“. Ak učí inú oficiálnu podkapitolu, ide tam a tu ostane odkaz.
-- **Súvisiace:** 3.9
+- **Súvisiace:** 3.8
 - **Stav:** EXISTING
 
 ## 4. Fitness Challenge – ŠPORTOVÁ DISCIPLÍNA
@@ -482,7 +421,7 @@ Zachované `id` modulov a formulára, nie sú kapitoly: `sila`, `emom`, `kardio`
 - **id:** `system-preverovania-vykonnosti-sportovca`
 - **Účel:** Opísať Fitness Challenge Gold a SpeedFIT ako súťažné disciplíny a odlíšiť ich od tréningového režimu.
 - **Očakávaný obsah:** Charakteristika, Gold, SpeedFIT, súťažné poradie, časové limity 2:00 / 2:00 a približne 22 minút, tréningový postup 1:00 / 1:00 až 2:00 / 2:00.
-- **Hranice:** Technika platného opakovania je kapitola 5 a príloha B. Týždenná simulácia je kapitola 3.9. Tréningový modul Speed Fit v aplikácii môže mať iné počty pokusov než súťažných desať.
+- **Hranice:** Technika platného opakovania je kapitola 5 a príloha B. Týždenná simulácia je kapitola 3.8. Tréningový modul Speed Fit v aplikácii môže mať iné počty pokusov než súťažných desať.
 - **Pravidlá zaraďovania:** Text o formáte disciplíny a o rozdiele súťaže a tréningu. Prevedenie jedného cviku ide do kapitoly 5.
 - **Súvisiace:** 5, 4.2, B
 - **Stav:** PARTIAL
@@ -492,7 +431,7 @@ Zachované `id` modulov a formulára, nie sú kapitoly: `sila`, `emom`, `kardio`
 - **id:** `system-preverovania-vykonnosti-sportovca-01`
 - **Účel:** Rozvinúť túto časť v rámci kapitoly 4: Charakteristika športovej disciplíny.
 - **Očakávaný obsah:** Obsah, ktorý pri reštrukturalizácii 2026-12-16 ostal pri tomto `id`, vrátane pôvodných čísel, tabuliek a placeholderov CONTENT_NEEDED.
-- **Hranice:** Technika platného opakovania je kapitola 5 a príloha B. Týždenná simulácia je kapitola 3.9. Tréningový modul Speed Fit v aplikácii môže mať iné počty pokusov než súťažných desať.
+- **Hranice:** Technika platného opakovania je kapitola 5 a príloha B. Týždenná simulácia je kapitola 3.8. Tréningový modul Speed Fit v aplikácii môže mať iné počty pokusov než súťažných desať.
 - **Pravidlá zaraďovania:** Text, ktorého hlavný význam je „Charakteristika športovej disciplíny“. Ak učí inú oficiálnu podkapitolu, ide tam a tu ostane odkaz.
 - **Súvisiace:** 4
 - **Stav:** EXISTING
@@ -502,7 +441,7 @@ Zachované `id` modulov a formulára, nie sú kapitoly: `sila`, `emom`, `kardio`
 - **id:** `system-preverovania-vykonnosti-sportovca-02`
 - **Účel:** Rozvinúť túto časť v rámci kapitoly 4: Fitness Challenge Gold – silovo-vytrvalostná disciplína.
 - **Očakávaný obsah:** Obsah, ktorý pri reštrukturalizácii 2026-12-16 ostal pri tomto `id`, vrátane pôvodných čísel, tabuliek a placeholderov CONTENT_NEEDED.
-- **Hranice:** Technika platného opakovania je kapitola 5 a príloha B. Týždenná simulácia je kapitola 3.9. Tréningový modul Speed Fit v aplikácii môže mať iné počty pokusov než súťažných desať.
+- **Hranice:** Technika platného opakovania je kapitola 5 a príloha B. Týždenná simulácia je kapitola 3.8. Tréningový modul Speed Fit v aplikácii môže mať iné počty pokusov než súťažných desať.
 - **Pravidlá zaraďovania:** Text, ktorého hlavný význam je „Fitness Challenge Gold – silovo-vytrvalostná disciplína“. Ak učí inú oficiálnu podkapitolu, ide tam a tu ostane odkaz.
 - **Súvisiace:** 4
 - **Stav:** EXISTING
@@ -512,7 +451,7 @@ Zachované `id` modulov a formulára, nie sú kapitoly: `sila`, `emom`, `kardio`
 - **id:** `system-preverovania-vykonnosti-sportovca-03`
 - **Účel:** Rozvinúť túto časť v rámci kapitoly 4: SpeedFIT – rýchlostná disciplína.
 - **Očakávaný obsah:** Obsah, ktorý pri reštrukturalizácii 2026-12-16 ostal pri tomto `id`, vrátane pôvodných čísel, tabuliek a placeholderov CONTENT_NEEDED.
-- **Hranice:** Technika platného opakovania je kapitola 5 a príloha B. Týždenná simulácia je kapitola 3.9. Tréningový modul Speed Fit v aplikácii môže mať iné počty pokusov než súťažných desať.
+- **Hranice:** Technika platného opakovania je kapitola 5 a príloha B. Týždenná simulácia je kapitola 3.8. Tréningový modul Speed Fit v aplikácii môže mať iné počty pokusov než súťažných desať.
 - **Pravidlá zaraďovania:** Text, ktorého hlavný význam je „SpeedFIT – rýchlostná disciplína“. Ak učí inú oficiálnu podkapitolu, ide tam a tu ostane odkaz.
 - **Súvisiace:** 4
 - **Stav:** EXISTING
@@ -522,7 +461,7 @@ Zachované `id` modulov a formulára, nie sú kapitoly: `sila`, `emom`, `kardio`
 - **id:** `system-preverovania-vykonnosti-sportovca-06`
 - **Účel:** Rozvinúť túto časť v rámci kapitoly 4: Súťažný systém, poradie stanovíšť a časové limity.
 - **Očakávaný obsah:** Obsah, ktorý pri reštrukturalizácii 2026-12-16 ostal pri tomto `id`, vrátane pôvodných čísel, tabuliek a placeholderov CONTENT_NEEDED.
-- **Hranice:** Technika platného opakovania je kapitola 5 a príloha B. Týždenná simulácia je kapitola 3.9. Tréningový modul Speed Fit v aplikácii môže mať iné počty pokusov než súťažných desať.
+- **Hranice:** Technika platného opakovania je kapitola 5 a príloha B. Týždenná simulácia je kapitola 3.8. Tréningový modul Speed Fit v aplikácii môže mať iné počty pokusov než súťažných desať.
 - **Pravidlá zaraďovania:** Text, ktorého hlavný význam je „Súťažný systém, poradie stanovíšť a časové limity“. Ak učí inú oficiálnu podkapitolu, ide tam a tu ostane odkaz.
 - **Súvisiace:** 4
 - **Stav:** EXISTING
@@ -532,7 +471,7 @@ Zachované `id` modulov a formulára, nie sú kapitoly: `sila`, `emom`, `kardio`
 - **id:** `system-preverovania-vykonnosti-sportovca-09`
 - **Účel:** Rozvinúť túto časť v rámci kapitoly 4: Súťažné pravidlá a formát disciplín.
 - **Očakávaný obsah:** Obsah, ktorý pri reštrukturalizácii 2026-12-16 ostal pri tomto `id`, vrátane pôvodných čísel, tabuliek a placeholderov CONTENT_NEEDED.
-- **Hranice:** Technika platného opakovania je kapitola 5 a príloha B. Týždenná simulácia a rozdiel tréningového a súťažného režimu sú kapitola 3.9. Tréningový modul Speed Fit v aplikácii môže mať iné počty pokusov než súťažných desať.
+- **Hranice:** Technika platného opakovania je kapitola 5 a príloha B. Týždenná simulácia a rozdiel tréningového a súťažného režimu sú kapitola 3.8. Tréningový modul Speed Fit v aplikácii môže mať iné počty pokusov než súťažných desať.
 - **Pravidlá zaraďovania:** Text, ktorého hlavný význam je „Súťažné pravidlá a formát disciplín“. Ak učí inú oficiálnu podkapitolu, ide tam a tu ostane odkaz.
 - **Súvisiace:** 4
 - **Stav:** EXISTING
@@ -1384,7 +1323,7 @@ Zachované `id` modulov a formulára, nie sú kapitoly: `sila`, `emom`, `kardio`
 - **Účel:** Podržať rozsiahle testovacie protokoly mimo krátkej kapitoly 2.
 - **Očakávaný obsah:** Referenčné hodnoty a hodnotenie štyroch schopností. Zatiaľ placeholdery.
 - **Hranice:** Krátky vstupný postup je kapitola 2. Záverečné porovnanie je príloha D.
-- **Pravidlá zaraďovania:** Normy a dlhé protokoly. Osobné maximum človeka je 2.2.1 alebo 3.1.
+- **Pravidlá zaraďovania:** Normy a dlhé protokoly. Osobné maximum človeka je 2.2.1 a v appke Plán na mieru.
 - **Súvisiace:** 6, 9
 - **Stav:** NEEDS_CONTENT
 

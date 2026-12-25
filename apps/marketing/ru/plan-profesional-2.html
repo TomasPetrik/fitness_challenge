@@ -5,7 +5,7 @@
   <link rel="icon" href="/favicon.ico?v=9">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=9">
   <meta charset="utf-8">
-  <title>План для профессионалов</title>
+  <title>Программа PROFESIONÁL</title>
   <meta content="width=device-width, initial-scale=1.0" name="viewport">
   <link href="https://fonts.googleapis.com" rel="preconnect">
   <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
@@ -68,10 +68,6 @@
         letter-spacing: .1em;
         text-transform: uppercase;
         color: #ffc174
-      }
-
-      .plan-form {
-        grid-template-columns: 1fr
       }
     }
 
@@ -315,81 +311,8 @@
     html.has-plan-sticky-bar h3[id] {
       scroll-margin-top: 4.25rem
     }
-
-    .plan-form {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 1rem
-    }
-
-    .plan-form label,
-    .plan-field {
-      display: flex;
-      flex-direction: column;
-      gap: .35rem;
-      font-size: 14px;
-      line-height: 20px
-    }
-
-    .plan-field[hidden] {
-      display: none
-    }
-
-    #plan-emom td:last-child {
-      min-width: 16rem;
-      white-space: normal;
-      line-height: 1.45
-    }
-
-    #plan-emom h4 {
-      margin-top: .25rem
-    }
-
-
-    .rm-only[hidden] { display: none }
-    .rm-only { display: flex; gap: .5rem; align-items: center; margin-top: .35rem }
-    .rm-only input { width: 5rem }
-    .rm-out { display: block; margin-top: .25rem; opacity: .8 }
-
-    .plan-form input,
-    .plan-form select {
-      background: #12151c;
-      color: #e8e4dc;
-      border: 1px solid rgba(83, 68, 52, .8);
-      border-radius: .4rem;
-      padding: .55rem .7rem
-    }
-
-    .plan-choice {
-      display: flex;
-      flex-wrap: wrap;
-      gap: .5rem
-    }
-
-    .plan-choice button {
-      font-family: Oswald, sans-serif;
-      letter-spacing: .08em;
-      text-transform: uppercase;
-      background: #1c212b;
-      color: #ffc174;
-      border: 1px solid rgba(245, 158, 11, .45);
-      border-radius: 999px;
-      padding: .45rem .9rem;
-      cursor: pointer
-    }
-
-    .plan-choice button[aria-pressed="true"] {
-      background: #f59e0b;
-      color: #0a0e17
-    }
-
-    .plan-note {
-      border: 1px dashed rgba(245, 158, 11, .55);
-      border-radius: .4rem;
-      padding: .85rem 1rem
-    }
   </style>
-  <link rel="stylesheet" href="/styles.css?v=13">
+  <link rel="stylesheet" href="/styles.css?v=14">
   <style>
     .source {
       position: relative;
@@ -616,7 +539,7 @@
   <main id="plan-top" class="w-full bg-surface min-h-screen">
     <div id="plan-sticky-bar" class="plan-sticky-bar" hidden>
       <div class="plan-sticky-bar__inner w-full max-w-7xl mx-auto px-space-lg lg:px-margin">
-        <a class="plan-sticky-bar__title" href="#plan-top">План для профессионалов</a>
+        <a class="plan-sticky-bar__title" href="#plan-top">Программа PROFESIONÁL</a>
         <a class="font-label-caps text-label-caps uppercase tracking-widest text-on-surface-variant hover:text-on-surface" href="/plan-profesional-2.html" hreflang="sk">SK</a>
         <label class="plan-sticky-bar__toggle" for="plan-hide-ai-change">
           <input type="checkbox" id="plan-hide-ai-change" checked>
@@ -628,16 +551,16 @@
 
       <header class="flex flex-col gap-space-md max-w-4xl">
         <p class="font-label-caps text-label-caps text-primary tracking-widest uppercase">Professional · уровень 3</p>
-        <h1 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg uppercase text-on-surface">План для профессионалов</h1>
-        <p class="font-body-lg text-body-lg text-on-surface-variant">Проверь себя, выбери дисциплину и длительность подготовки (1–4 месяца и больше), и программа сгенерирует тебе план. План идёт циклом: шесть дней, в последнем месяце четыре. После каждой тренировки запишешь результат, а на вкладке Прогресс увидишь графики. Документ графики не рисует.</p>
-        <nav class="toc toc-draft" aria-label="Содержание плана">
+        <h1 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg uppercase text-on-surface">Программа PROFESIONÁL</h1>
+        <p class="font-body-lg text-body-lg text-on-surface-variant">Программа научит тебя, как себя проверить, как тренироваться и почему. <span class="ai-change">Твой персональный план с весами и датами по результатам тестов соберёт приложение.</span> План идёт циклом: шесть дней, в последнем месяце четыре. После каждой тренировки запишешь результат, а на вкладке Прогресс увидишь графики. Документ графики не рисует.</p>
+        <nav class="toc toc-draft" aria-label="Содержание программы">
           <p class="toc-controls">
             <label class="toc-depth-toggle" for="toc-show-depth-3">
               <input type="checkbox" id="toc-show-depth-3" checked>
-              <span>Показывать заголовки третьего уровня в содержании <span class="text-on-surface-variant">(напр.&nbsp;5.2.1, 7.1.1, 3.9.1)</span></span>
+              <span>Показывать заголовки третьего уровня в содержании <span class="text-on-surface-variant">(напр.&nbsp;5.2.1, 7.1.1, 3.8.1)</span></span>
             </label>
           </p>
-          <p class="toc-legend">Зелёная часть уже с текстом. Красная пустая. Когда план будет готов, цвета скроются.
+          <p class="toc-legend">Зелёная часть уже с текстом. Красная пустая. Когда программа будет готова, цвета скроются.
           </p>
         </nav>
       </header>
@@ -647,8 +570,8 @@
 
       <section id="uvod-filozofia" class="scroll-mt-24 flex flex-col gap-space-md max-w-4xl">
         <h2 class="font-headline-sm text-headline-sm uppercase text-on-surface">1. Введение и философия тренировочной программы</h2>
-        <p><strong>Начни здесь.</strong> Проверка твоей текущей формы и старт тренировочного плана в этом документе специально стоят в самом начале. На то три причины: простота (можешь начать тренироваться как можно раньше, без долгого чтения), конкретика (сначала цифры из твоего собственного теста, и только потом теория) и любопытство (сразу увидишь, где ты и какой план тебе выйдет).</p>
-        <p>Порядок короткий: <a href="#vstupna-diagnostika">глава 2</a> покажет, как себя проверить. Результаты тестов введёшь как вход в <a href="#personalizovany-plan">главу 3</a>, которая из них соберёт твой план на 1–4 месяца и больше. Перед этим прочитай хотя бы <a href="#uvod-filozofia-07">главу 1.5</a>, потому что медосмотр — условие. Если хочешь, прочитай ещё 1.1–1.4. Дисциплины, упражнения и методику найдёшь уже после глав 2 и 3 и читаешь их по необходимости.</p>
+        <p><strong>Начни здесь.</strong> Проверка твоей текущей формы и объяснение того, как строится тренировочный план, в этом документе специально стоят в самом начале. На то три причины: простота (можешь начать тренироваться как можно раньше, без долгого чтения), конкретика (сначала цифры из твоего собственного теста, и только потом теория) и любопытство (сразу увидишь, где ты и какой план тебе выйдет).</p>
+        <p>Порядок короткий: <a href="#vstupna-diagnostika">глава 2</a> покажет, как себя проверить. <span class="ai-change">Результаты тестов введёшь в приложении на экране «Персональный план», и оно соберёт из них твой план</span> на 1–4 месяца и больше. <a href="#personalizovany-plan">Глава 3</a> объясняет, как строится такой план и почему. Перед тестированием прочитай хотя бы <a href="#uvod-filozofia-07">главу 1.5</a>, потому что медосмотр — условие. Если хочешь, прочитай ещё 1.1–1.4. Дисциплины, упражнения и методику найдёшь уже после глав 2 и 3 и читаешь их по необходимости.</p>
 <h3 id="uvod-filozofia-01" class="font-headline-sm text-headline-sm uppercase">1.1 Представление тренировочной программы PROFESIONÁL</h3>
         <p>Тренировочная программа PROFESIONÁL соединяет профессиональные и научные знания из области спортивной тренировки с моим многолетним опытом упражнений и спортивной подготовки. Она опирается и на более чем 10-летнюю практику личного ведения людей на силовых тренировках и тренировках с собственным весом.</p>
         <p>Основа программы — тренировочные методы, которые я использовал при собственной подготовке к чемпионату мира IFBB Fitness Challenge. В 2026 году мне удалось завоевать три титула чемпиона мира и установить три мировых рекорда. Этот опыт мотивировал меня создать тренировочную систему, которой я хочу передать свои знания и методы и другим людям. <span class="source"><button type="button" class="source-label" aria-expanded="false" aria-controls="source-uvod-11">источник</button><span class="source-pop" id="source-uvod-11" hidden><a href="https://ifbb.com/wp-content/uploads/2026/01/ifbb-fitness-challenge-world-championships-2026-results.pdf#page=1" target="_blank" rel="noopener noreferrer">1-е место – Fitness Challenge Gold – Individual.</a><a href="https://ifbb.com/wp-content/uploads/2026/01/Results_World-Championships-Fitness_Challenge_november_2026.pdf#page=5" target="_blank" rel="noopener noreferrer">1-е место – Fitness Challenge SpeedFIT – Individual.</a><a href="https://ifbb.com/wp-content/uploads/2026/01/Results_World-Championships-Fitness_Challenge_november_2026.pdf#page=14" target="_blank" rel="noopener noreferrer">1-е место – Fitness Challenge Gold – Mixed Couples.</a><a href="https://www.facebook.com/SAFKSTOFFICIAL/posts/svetov%C3%A9-rekordy-a-zlato-ifbb-fitness-challenge-majstrovstv%C3%A1-sveta-2026-fitness-c/1447839687474761/" target="_blank" rel="noopener noreferrer">SAFKST – мировые рекорды и золото ЧМ 2026.</a><a href="https://sita.sk/slovaci-sa-z-ms-v-santa-susanne-vracaju-s-21-medailami-a-tromi-svetovymi-rekordmi/" target="_blank" rel="noopener noreferrer">SITA – три мировых рекорда с ЧМ.</a><a href="https://imginn.com/p/DfLaoyMDOj8/" target="_blank" rel="noopener noreferrer">Instagram – запись с ЧМ.</a></span></span></p>
@@ -671,8 +594,8 @@
 <p>Именно на их связь направлена дисциплина <strong>Fitness Challenge</strong>, в которой ты можешь на практике проверить свою физическую готовность через шесть разных упражнений. Речь не только о том, сколько у тебя силы или сколько повторений ты сделаешь, но и о том, как ты умеешь держать результат и справляться с усталостью на протяжении всего теста. <span class="source"><button type="button" class="source-label" aria-expanded="false" aria-controls="source-uvod-12">источник</button><span class="source-pop" id="source-uvod-12" hidden><a href="https://www.acsm.org/wp-content/uploads/2025/03/GETP12_excerpt.pdf#page=4" target="_blank" rel="noopener noreferrer">ACSM – Guidelines for Exercise Testing and Prescription. Профессиональное определение составляющих физической формы.</a><a href="https://www.cdc.gov/physical-activity/media/pdfs/Physical_Activity_Guidelines_2nd_edition.pdf#page=107" target="_blank" rel="noopener noreferrer">Physical Activity Guidelines for Americans. Определение физической формы и её составляющих.</a><a href="https://www.cdc.gov/physical-activity/media/pdfs/Physical_Activity_Guidelines_2nd_edition.pdf#page=30" target="_blank" rel="noopener noreferrer">Physical Activity Guidelines for Americans, 2nd edition (2018), страница 30.</a><a href="https://ifbbfitnesschallenge.com/about-fitness-challenge" target="_blank" rel="noopener noreferrer">IFBB – About Fitness Challenge. Характеристика дисциплины.</a></span></span></p>
 <p>Если тебе нужно ориентировочное сравнение акцента с другими соревновательными форматами, оно в приложении F. Это не лабораторное измерение и не официальная классификация федераций.</p>
 <h3 id="uvod-filozofia-06" class="font-headline-sm text-headline-sm uppercase">1.4 Как пользоваться документом и приложением</h3>
-<p>Документ и приложение — одна система. Документ объясняет методику и правила. Приложение из них соберёт твой план, запускает тренировки и следит за прогрессом.</p>
-<p>Порядок документа специально практичный: сначала диагностика (2) и составление плана (3). Потом идёт объяснение, почему план выглядит так, как выглядит: дисциплины (4), упражнения и техника (5), основы тренировки (6), четыре столпа (7) и разминка с профилактикой (8). За ними восстановление и прогресс (9) и приложения A–F.</p>
+<p>Документ и приложение — одна система. Документ объясняет методику и правила. <span class="ai-change">Приложение соберёт из них и из твоих тестов персональный план,</span> запускает тренировки и следит за прогрессом.</p>
+<p>Порядок документа специально практичный: сначала диагностика (2) и построение плана (3). Потом идёт объяснение, почему план выглядит так, как выглядит: дисциплины (4), упражнения и техника (5), основы тренировки (6), четыре столпа (7) и разминка с профилактикой (8). За ними восстановление и прогресс (9) и приложения A–F.</p>
 <p>Жёлтые метки запускают в приложении данный тип тренировки: <span class="app-chip"><span class="material-symbols-outlined" aria-hidden="true">play_arrow</span>Силовая тренировка</span> <span class="app-chip"><span class="material-symbols-outlined" aria-hidden="true">play_arrow</span>EMOM</span> <span class="app-chip"><span class="material-symbols-outlined" aria-hidden="true">play_arrow</span>Gold</span> <span class="app-chip"><span class="material-symbols-outlined" aria-hidden="true">play_arrow</span>SpeedFIT</span> <span class="app-chip"><span class="material-symbols-outlined" aria-hidden="true">play_arrow</span>Спринтовые интервалы</span> <span class="app-chip"><span class="material-symbols-outlined" aria-hidden="true">play_arrow</span>Темп 70–80 %</span> <span class="app-chip"><span class="material-symbols-outlined" aria-hidden="true">play_arrow</span>Лёгкое кардио</span>.</p>
 <h3 id="uvod-filozofia-07" class="font-headline-sm text-headline-sm uppercase">1.5 Ожидания, ответственность и безопасность</h3>
         <p><strong>На чём стоит программа.</strong> Программа PROFESIONÁL опирается на мой собственный опыт многолетних тренировок, на более чем 10 лет работы с людьми и на подготовку к чемпионату мира. Я опираюсь и на профессиональные источники, указанные при отдельных главах. Это тренировочное руководство, а не медицинская услуга.</p>
@@ -744,7 +667,7 @@
  <p>Порядок: разумная разминка, постепенное увеличение веса, запись самого большого веса в диапазоне 3–5 повторений, конец при потере техники.</p>
  <p>Тестируют подтягивания с весом, отжимания на брусьях с весом и становую тягу или присед в зависимости от направленности программы. В конкретном плане из упражнений на ноги выбирают одно. Если таблица ниже указывает оба, это иллюстрация расчёта, а не указание тестировать оба сразу.</p>
  <p>Из 3–5RM оценивают 1RM. Это ориентировочная оценка, а не измеренный максимум. Точность зависит от упражнения и спортсмена. Исходная рабочая нагрузка — 80&nbsp;% этой оценки.</p>
- <p>Расчётный 1RM и массу тела вводишь в калькулятор, а не рабочую нагрузку. Приложение досчитает 80 %.</p>
+ <p>Расчётный 1RM и массу тела <span class="ai-change">вводишь в приложении на экране «Персональный план»</span>, а не рабочую нагрузку. Приложение досчитает 80 %.</p>
  <p><strong>Ориентировочная связь с 1RM:</strong></p>
  <div class="plan-wrap bg-surface-container-low rounded-lg">
  <table class="plan-table">
@@ -939,106 +862,14 @@
  </section>
 
  <section id="personalizovany-plan" class="scroll-mt-24 flex flex-col gap-space-md">
- <h2 class="font-headline-sm text-headline-sm uppercase text-on-surface">3. Персональный тренировочный план PROFESIONÁL</h2>
+ <h2 class="font-headline-sm text-headline-sm uppercase text-on-surface">3. Как строится тренировочный план</h2>
+<p>Эта глава объясняет, как строится план и почему. <span class="ai-change">Твой персональный план с конкретными весами, повторениями и датами ты создашь в приложении на экране <strong>«Персональный план»</strong>:</span> введи результаты тестов из <a href="#vstupna-diagnostika">главы 2</a>, выбери дисциплину и длительность подготовки и настрой тренировочные дни.</p>
 <span id="periodizacia"></span>
 
 <span id="psychicka-priprava"></span>
 
 
-<h3 id="periodizacia-09" class="font-headline-sm text-headline-sm uppercase">3.1 Собери себе тренировочный план</h3>
-          <div class="flex flex-col gap-space-md max-w-5xl">
-            <h3 class="font-headline-sm text-headline-sm uppercase">Твой старт</h3>
-            <p>Здесь ты сгенерируешь план. Выбери дисциплину (Gold, Silver или Bronze) и длительность подготовки (1, 2, 3 или 4 месяца и больше), введи пол, массу тела и результаты тестов из твоего тестирования. После каждого изменения ниже автоматически пересчитаются таблицы всех тренировок: сила, EMOM, симуляция Gold, SpeedFIT и кардио. Максимумы введёшь либо как расчётный 1RM, либо как результат теста 3–5RM (вес и число повторений), из которого 1RM пересчитают. При подтягиваниях и отжиманиях на брусьях вводишь дополнительный вес. Числа в полях — пример.</p>
-            <div class="plan-choice" id="plan-months" role="group" aria-label="Длительность подготовки">
-              <button type="button" data-months="1" aria-pressed="false">1 месяц</button>
-              <button type="button" data-months="2" aria-pressed="true">2 месяца</button>
-              <button type="button" data-months="3" aria-pressed="false">3 месяца</button>
-              <button type="button" data-months="4" aria-pressed="false">4 и больше</button>
-            </div>
-            <div class="plan-form">
-              <label class="plan-field" id="plan-extra-wrap" hidden>Месяцев всего
-                <input id="plan-extra" type="number" min="4" max="12" value="4">
-              </label>
-              <label><span>Дисциплина</span>
-                <select id="plan-disc">
-                  <option value="g" selected>Gold</option>
-                  <option value="s">Silver</option>
-                  <option value="b">Bronze</option>
-                </select>
-              </label>
-              <label><span>Пол (определяет веса)</span>
-                <select id="plan-sex">
-                  <option value="m">Мужчина</option>
-                  <option value="f">Женщина</option>
-                </select>
-              </label>
-              <label>Масса тела (кг)
-                <input id="plan-bw" type="number" min="30" step="0.5" value="80">
-              </label>
-              <label>Ввожу максимумы как
-                <select id="plan-mode">
-                  <option value="1rm" selected>1RM (оценка)</option>
-                  <option value="rm">Тест 3–5RM (пересчитаю на 1RM)</option>
-                </select>
-              </label>
-              <label><span class="lbl-max">Расчётный 1RM подтягиваний, дополнительный вес (кг)</span>
-                <input id="plan-max-pull" type="number" min="0" step="0.5" value="40">
-                <span class="rm-only" hidden><input id="plan-reps-pull" type="number" min="1" max="10" step="1" value="5" aria-label="Повторения подтягивания"> повторений</span>
-                <small class="rm-out" id="plan-out-pull"></small>
-              </label>
-              <label><span class="lbl-max">Расчётный 1RM отжиманий на брусьях, дополнительный вес (кг)</span>
-                <input id="plan-max-dip" type="number" min="0" step="0.5" value="80">
-                <span class="rm-only" hidden><input id="plan-reps-dip" type="number" min="1" max="10" step="1" value="5" aria-label="Повторения отжимания на брусьях"> повторений</span>
-                <small class="rm-out" id="plan-out-dip"></small>
-              </label>
-              <label><span class="lbl-max">Расчётный 1RM становой тяги (кг)</span>
-                <input id="plan-max-dl" type="number" min="0" step="0.5" value="180">
-                <span class="rm-only" hidden><input id="plan-reps-dl" type="number" min="1" max="10" step="1" value="5" aria-label="Повторения становая тяга"> повторений</span>
-                <small class="rm-out" id="plan-out-dl"></small>
-              </label>
-              <label>Подтягивания в EMOM, старт при RPE 5
-                <input id="plan-pull-reps" type="number" min="1" max="40" value="5">
-              </label>
-              <label>Отжимания на брусьях в EMOM, старт
-                <input id="plan-dip-reps" type="number" min="1" max="40" value="5">
-              </label>
-              <label><span>Бёрпи и жим за минуту, старт</span>
-                <input id="plan-dp" type="number" min="1" max="5" value="3">
-              </label>
-              <label><span>Присед и тяга за минуту, старт</span>
-                <input id="plan-sq" type="number" min="1" max="40" value="7">
-              </label>
-              <label>Носки к перекладине за минуту, старт
-                <input id="plan-ttb" type="number" min="1" max="40" value="5">
-              </label>
-              <label>Выпады за минуту, старт (макс. 16)
-                <input id="plan-lunge" type="number" min="1" max="16" value="6">
-              </label>
-            </div>
-            <p id="plan-phase" class="plan-note" hidden></p>
-          </div>
-
-          <p class="plan-note" id="plan-orient"><strong>Таблицы ориентировочные.</strong> Прогрессировать бесконечно нельзя. Если в какую-то неделю нагрузку (силовую или кондиционную) ты уже не можешь повысить, нормально с той недели её только держать. Можешь даже снизить её до прежнего уровня и держать его. При удержании держи интенсивность (вес, темп, время в окне), даже если подходов или повторений меньше.</p>
-          <h3 id="personalizovany-plan-sila" class="font-headline-sm text-headline-sm uppercase">3.1.1 Силовая тренировка</h3>
-          <p>Силовая тренировка — первая тренировка в цикле: три упражнения, 3–5 подходов по 3–5 повторений. Вес растёт раз в неделю. В силовой фазе каждая четвёртая неделя — разгрузка.</p>
-          <div id="plan-strength" class="plan-wrap bg-surface-container-low rounded-lg"></div>
-          <h3 id="personalizovany-plan-emom" class="font-headline-sm text-headline-sm uppercase">3.1.2 EMOM</h3>
-          <p>EMOM — вторая тренировка в цикле. В начале каждой минуты сделаешь фиксированное число повторений, а остаток минуты отдыхаешь. Упражнения прибавляются так же, как в симуляции.</p>
-          <div id="plan-emom" class="plan-wrap bg-surface-container-low rounded-lg"></div>
-          <h3 id="personalizovany-plan-sim" class="font-headline-sm text-headline-sm uppercase">3.1.3 Симуляция Gold</h3>
-          <p>Симуляция — четвёртый день цикла. Растут две вещи сразу: число упражнений (3–6) и время работы и отдыха (1:00–2:00). Последние две недели в симуляции все шесть упражнений в соревновательном порядке.</p>
-          <div id="plan-sim" class="plan-wrap bg-surface-container-low rounded-lg"></div>
-          <h3 id="personalizovany-plan-speed" class="font-headline-sm text-headline-sm uppercase">3.1.4 SpeedFIT</h3>
-          <p>SpeedFIT идёт в день 1 сразу после силы. Три попытки с отдыхом 3–5 минут. Число — это количество повторений на каждой из трёх станций (бёрпи и жим, подтягивания, выпады).</p>
-          <div id="plan-speed" class="plan-wrap bg-surface-container-low rounded-lg"></div>
-          <h3 id="personalizovany-plan-cardio" class="font-headline-sm text-headline-sm uppercase">3.1.5 Кардио</h3>
-          <p>Спринтовые интервалы идут после силы, а среднетяжёлые интервалы после EMOM. Лёгкое кардио во второй зоне (30–60 минут) таблицы не имеет.</p>
-          <p><strong>Спринтовые интервалы (15 минут после силы)</strong></p>
-          <div id="plan-sprint" class="plan-wrap bg-surface-container-low rounded-lg"></div>
-          <p><strong>Среднетяжёлые интервалы (30 минут после EMOM)</strong></p>
-          <div id="plan-tempo" class="plan-wrap bg-surface-container-low rounded-lg"></div>
-
-<h3 id="periodizacia-01" class="font-headline-sm text-headline-sm uppercase">3.2 Характеристика индивидуального плана и ответственность спортсмена</h3>
+<h3 id="periodizacia-01" class="font-headline-sm text-headline-sm uppercase">3.1 Характеристика индивидуального плана и ответственность спортсмена</h3>
 
 <p>Персональный тренировочный план — продукт программы PROFESIONÁL. Он появляется из входных данных и теста, собирает четыре столпа из и в приложении из него станет расписание, которое ты можешь сдвинуть только так, чтобы осталась последовательность. Соревновательная подготовка — продолжение того же плана, а не вторая система.</p>
 
@@ -1048,9 +879,9 @@
  <li><strong>Комплексная фаза</strong> (последние 3 месяца или вся подготовка при более короткой длительности). Все шесть дней цикла, симуляция растёт с 1:00 / 1:00 до 2:00 / 2:00.</li>
  <li><strong>Последний месяц.</strong> Четырёхдневный цикл, симуляция чаще.</li>
  </ul>
- <p>Разгрузочная неделя — это неделя со сниженной нагрузкой, которая помогает справиться с усталостью. Подробности в 3.7.2.</p>
+ <p>Разгрузочная неделя — это неделя со сниженной нагрузкой, которая помогает справиться с усталостью. Подробности в 3.6.2.</p>
  
-<h3 id="psychicka-priprava-02" class="font-headline-sm text-headline-sm uppercase">3.2.1 Дисциплина и привычки при соблюдении плана</h3>
+<h3 id="psychicka-priprava-02" class="font-headline-sm text-headline-sm uppercase">3.1.1 Дисциплина и привычки при соблюдении плана</h3>
  <ul class="flex flex-col gap-space-sm list-disc pl-space-lg font-body-lg text-body-lg">
  <li>Заранее выбери фиксированное время тренировки и запиши его в календарь.</li>
  <li>Если полная тренировка не получается, сделай укороченную версию: лучше короткая тренировка, чем никакой.</li>
@@ -1060,14 +891,14 @@
  <li>Не пропускай выходной и восстановление, они часть плана.</li>
  </ul>
  
-<h3 id="periodizacia-06" class="font-headline-sm text-headline-sm uppercase">3.3 Составление индивидуального тренировочного плана</h3>
+<h3 id="periodizacia-06" class="font-headline-sm text-headline-sm uppercase">3.2 Составление индивидуального тренировочного плана</h3>
  <p class="max-w-4xl">В начале подготовки повторяются шесть дней. В последний месяц перед соревнованием повторяются четыре дня. Симуляция будет чаще. Выходного и необязательного шестого дня в этом цикле нет.</p>
  
-<h3 id="periodizacia-05" class="font-headline-sm text-headline-sm uppercase">3.4 Тренировочное расписание и частота</h3>
+<h3 id="periodizacia-05" class="font-headline-sm text-headline-sm uppercase">3.3 Тренировочное расписание и частота</h3>
  <p>Шестидневный и четырёхдневный циклы — в таблицах ниже. Симуляция Gold всегда на четвёртый день цикла. В шестидневном цикле ты делаешь её примерно раз в неделю, а в последний месяц каждые четыре дня. Отдельный тест сверху не нужен. Входной тест в начале документа, итоговый — в конце.</p>
  
  
-<h3 id="periodizacia-07" class="font-headline-sm text-headline-sm uppercase">3.5 Структура тренировочной недели</h3>
+<h3 id="periodizacia-07" class="font-headline-sm text-headline-sm uppercase">3.4 Структура тренировочной недели</h3>
  <h3 class="font-headline-sm text-headline-sm uppercase">Шестидневный цикл</h3>
  <div class="plan-wrap bg-surface-container-low rounded-lg">
  <table class="plan-table">
@@ -1173,15 +1004,24 @@
  </div>
  <p>Вес в силе растёт неделю за неделей, и каждая четвёртая неделя — разгрузка.</p>
  
-<h3 id="periodizacia-10" class="font-headline-sm text-headline-sm uppercase">3.6 Включение тренировочных модулей</h3>
+<h3 id="periodizacia-10" class="font-headline-sm text-headline-sm uppercase">3.5 Включение тренировочных модулей</h3>
  <p>День 1 соединяет силу, SpeedFIT и спринт. День 2 соединяет EMOM и темп. Обе связки есть в таблицах недели.</p>
+ <p>Как растут отдельные тренировки:</p>
+ <ul class="flex flex-col gap-space-sm list-disc pl-space-lg font-body-lg text-body-lg">
+ <li><strong>Силовая тренировка:</strong> три упражнения, 3–5 подходов по 3–5 повторений. Вес растёт раз в неделю. В силовой фазе каждая четвёртая неделя — разгрузка.</li>
+ <li><strong>EMOM:</strong> в начале каждой минуты сделаешь фиксированное число повторений, а остаток минуты отдыхаешь. Упражнения прибавляются так же, как в симуляции.</li>
+ <li><strong>Симуляция Gold:</strong> растут две вещи сразу: число упражнений (3–6) и время работы и отдыха (1:00–2:00).</li>
+ <li><strong>SpeedFIT:</strong> идёт в день 1 сразу после силы. Три попытки с отдыхом 3–5 минут.</li>
+ <li><strong>Кардио:</strong> спринтовые интервалы (15 минут) идут после силы, а среднетяжёлые интервалы (30 минут) после EMOM. Лёгкое кардио во второй зоне длится 30–60 минут.</li>
+ </ul>
+ <p><span class="ai-change">Цифры на каждую неделю есть в твоём персональном плане.</span></p>
  
-<h3 id="periodizacia-03" class="font-headline-sm text-headline-sm uppercase">3.7 Прогрессия и периодизация тренировочного плана</h3>
+<h3 id="periodizacia-03" class="font-headline-sm text-headline-sm uppercase">3.6 Прогрессия и периодизация тренировочного плана</h3>
 
 
  <p class="max-w-4xl">Вес в силе и шаг симуляции меняются раз в неделю. Когда последний месяц принесёт ту же единицу дважды за одну неделю, второе повторение держит цифры этой недели.</p>
  
-<h3 id="periodizacia-02" class="font-headline-sm text-headline-sm uppercase">3.7.1 Тренировочные фазы</h3>
+<h3 id="periodizacia-02" class="font-headline-sm text-headline-sm uppercase">3.6.1 Тренировочные фазы</h3>
  <p class="max-w-4xl">Симуляция начинается с 1:00 / 1:00 и заканчивается на 2:00 / 2:00. Идеальный шаг — 5 секунд в неделю. При более короткой подготовке шаг больше, и время делится равномерно. Полный формат 2:00 / 2:00 ты держишь 1–4 недели, оптимально 2. Дольше нет большого смысла, короче недели мало для адаптации.</p>
  <div class="plan-wrap bg-surface-container-low rounded-lg">
  <table class="plan-table">
@@ -1213,27 +1053,27 @@
  </div>
  <p>При подготовке на 4 и больше месяцев в начальной силовой фазе дополнительные упражнения нормальны. В комплексном плане остаётся работа над соревновательными упражнениями.</p>
 
-<h3 id="periodizacia-04" class="font-headline-sm text-headline-sm uppercase">3.7.2 Регулирующие и разгрузочные периоды</h3>
+<h3 id="periodizacia-04" class="font-headline-sm text-headline-sm uppercase">3.6.2 Регулирующие и разгрузочные периоды</h3>
  <ul class="flex flex-col gap-space-sm list-disc pl-space-lg font-body-lg text-body-lg">
  <li><strong>Силовая фаза (4+ месяцев):</strong> каждую четвёртую неделю разгрузка, примерно половинный объём (меньше подходов), тот же вес или ниже.</li>
  <li><strong>Комплексная фаза:</strong> разгрузочная неделя не добавляется, потому что симуляция растёт неделю за неделей. Если усталость копится, удержи цифры этой недели.</li>
- <li><strong>Перед соревнованием:</strong> в последние дни снижай объём, интенсивность держи. Точное распределение в 3.9.3.</li>
+ <li><strong>Перед соревнованием:</strong> в последние дни снижай объём, интенсивность держи. Точное распределение в 3.8.3.</li>
  </ul>
 
-<h3 id="periodizacia-12" class="font-headline-sm text-headline-sm uppercase ai-change">3.7.3 Ориентировочный прогресс: когда нагрузку только удерживаешь</h3>
- <p class="ai-change">Недельные цифры в таблицах (и в калькуляторе) ориентировочные. Прогрессировать бесконечно нельзя. Тело адаптируется, и прирост постепенно замедляется. Поэтому возможно, что с какой-то недели нагрузку (силовую или кондиционную) уже не получится поднимать. <span class="source ai-change"><button type="button" class="source-label" aria-expanded="false" aria-controls="source-progres-01">источник</button><span class="source-pop" id="source-progres-01" hidden><a href="https://sfu.ca/~ryand/kin343/ACSMresistance.pdf" target="_blank" rel="noopener noreferrer">Ratamess et al. (2009). Progression Models in Resistance Training for Healthy Adults. Medicine &amp; Science in Sports &amp; Exercise (ACSM Position Stand).</a><a href="https://pubmed.ncbi.nlm.nih.gov/33629972" target="_blank" rel="noopener noreferrer">Spiering et al. (2021). Maintaining physical performance: the minimal dose of exercise needed to preserve endurance and strength over time. Journal of Strength and Conditioning Research, 35(5), 1449–1458.</a></span></span></p>
- <ul class="flex flex-col gap-space-sm list-disc pl-space-lg font-body-lg text-body-lg ai-change">
+<h3 id="periodizacia-12" class="font-headline-sm text-headline-sm uppercase">3.6.3 Ориентировочный прогресс: когда нагрузку только удерживаешь</h3>
+ <p><span class="ai-change">Недельные цифры из персонального плана</span> ориентировочные. Прогрессировать бесконечно нельзя. Тело адаптируется, и прирост постепенно замедляется. Поэтому возможно, что с какой-то недели нагрузку (силовую или кондиционную) уже не получится поднимать. <span class="source"><button type="button" class="source-label" aria-expanded="false" aria-controls="source-progres-01">источник</button><span class="source-pop" id="source-progres-01" hidden><a href="https://sfu.ca/~ryand/kin343/ACSMresistance.pdf" target="_blank" rel="noopener noreferrer">Ratamess et al. (2009). Progression Models in Resistance Training for Healthy Adults. Medicine &amp; Science in Sports &amp; Exercise (ACSM Position Stand).</a><a href="https://pubmed.ncbi.nlm.nih.gov/33629972" target="_blank" rel="noopener noreferrer">Spiering et al. (2021). Maintaining physical performance: the minimal dose of exercise needed to preserve endurance and strength over time. Journal of Strength and Conditioning Research, 35(5), 1449–1458.</a></span></span></p>
+ <ul class="flex flex-col gap-space-sm list-disc pl-space-lg font-body-lg text-body-lg">
  <li><strong>Не справляешься с цифрами недели:</strong> повтори цифры предыдущей недели. Если и они не идут технически чисто, вернись на уровень последней недели, которую ты хорошо осилил.</li>
  <li><strong>С какой-то недели ты уже только удерживаешь:</strong> это нормально. Оставь нагрузку на уровне, который ты тянешь, и дальше её не повышай.</li>
  <li><strong>При усталости или застое</strong> снизь нагрузку до предыдущего уровня тренировки и удерживай его. Цифры потом снова повышай, только если чувствуешь себя хорошо.</li>
  <li><strong>При удержании держи интенсивность</strong> (вес, темп, время в окне), даже если снизишь число подходов или повторений. Интенсивность при удержании важнее объёма.</li>
  </ul>
- <p class="ai-change">Это особенно верно при более длинной подготовке (3 месяца и больше) и в силовой фазе, где уже близко к 90 % твоего 1RM нет смысла добавлять дальше. Соревновательные цифры (симуляция 2:00 / 2:00 с шестью упражнениями) — цель, а не обязанность, которую ты должен выполнить каждую неделю. Если ты к цифрам не готов, важнее прийти на соревнование свежим и технически чистым.</p>
+ <p>Это особенно верно при более длинной подготовке (3 месяца и больше) и в силовой фазе, где уже близко к 90 % твоего 1RM нет смысла добавлять дальше. Соревновательные цифры (симуляция 2:00 / 2:00 с шестью упражнениями) — цель, а не обязанность, которую ты должен выполнить каждую неделю. Если ты к цифрам не готов, важнее прийти на соревнование свежим и технически чистым.</p>
  
-<h3 id="periodizacia-08" class="font-headline-sm text-headline-sm uppercase">3.8 Использование плана в мобильном приложении</h3>
+<h3 id="periodizacia-08" class="font-headline-sm text-headline-sm uppercase">3.7 Использование плана в мобильном приложении</h3>
 
 <p><strong>Персонализированный тренировочный план</strong></p>
-<p>Программа PROFESIONÁL подстраивается под твою текущую физическую готовность, возможности и цели. После заполнения входных параметров в приложении создаётся индивидуальный план с содержанием отдельных тренировок.</p>
+<p>Программа PROFESIONÁL подстраивается под твою текущую физическую готовность, возможности и цели. После заполнения входных параметров <span class="ai-change">на экране «Персональный план»</span> создаётся индивидуальный план с содержанием отдельных тренировок.</p>
 <p><strong>Тренировочное расписание</strong></p>
 <p>Приложение составит рекомендуемое расписание тренировок и восстановления. Ты можешь его подправить под своё время, но советуем сохранить предложенный порядок и расклад тренировок, чтобы держалась их связка и было достаточно места на восстановление.</p>
 <p><strong>Отслеживание прогресса</strong></p>
@@ -1242,10 +1082,10 @@
  <p>Приложение покажет календарь с запланированными тренировками. Тренировку можно перенести, но порядок дней в цикле остаётся. Если пропустишь день, сдвинь весь цикл. Две тренировки в один день не догоняешь. Если пропустишь 3 и больше дней, повтори цифры последней недели. <span>В шестидневном цикле проще всего переносить выходной день (5) и необязательный (6).</span></p>
  
 
-<h3 id="sutazny-rezim" class="font-headline-sm text-headline-sm uppercase">3.9 Соревновательная подготовка и соревновательный режим</h3>
+<h3 id="sutazny-rezim" class="font-headline-sm text-headline-sm uppercase">3.8 Соревновательная подготовка и соревновательный режим</h3>
 
 <p>Обычный период заканчивается переходом к соревновательной подготовке. Времена симуляции, четырёхдневный цикл последнего месяца и запись в приложении — здесь. Восстановление между днями остаётся отдельным. Фаза отдыха между станциями — часть соревновательного формата.</p>
-<h3 id="periodizacia-11" class="font-headline-sm text-headline-sm uppercase">3.9.1 Симуляция Fitness Challenge</h3>
+<h3 id="periodizacia-11" class="font-headline-sm text-headline-sm uppercase">3.8.1 Симуляция Fitness Challenge</h3>
  <p>Соревновательный формат Gold — шесть станций по 2 минуты работы и 2 минуты отдыха. К этому формату ты приходишь постепенно, и сразу растут две вещи: время и число упражнений.</p>
  <p>Время работы и отдыха растёт с 1:00 / 1:00 до 2:00 / 2:00. В режиме 1:00 / 1:00 симуляция шести упражнений длится примерно 11 минут, в режиме 2:00 / 2:00 примерно 22 минуты.</p>
  <p>Число упражнений растёт с 3 до 6. Последние две недели подготовки в симуляции уже все шесть упражнений в соревновательном порядке.</p>
@@ -1256,25 +1096,25 @@
  <li>5 упражнений: подтягивания, ноги, отжимания на брусьях и оставшиеся два (подъёмы ног и бёрпи).</li>
  <li>6 упражнений: соревновательный порядок.</li>
  </ul>
- <p>При 3–5 упражнениях всегда только одна нога. Выпады и присед с тягой чередуются, и калькулятор раскладывает упражнения так, чтобы постепенно сменились все. При подготовке на 3 месяца ты начинаешь, например: подтягивания, присед с тягой, отжимания на брусьях; подтягивания, выпады, подъёмы ног; подтягивания, отжимания на брусьях, бёрпи; подтягивания, выпады, отжимания на брусьях, бёрпи.</p>
+ <p>При 3–5 упражнениях всегда только одна нога. Выпады и присед с тягой чередуются, и <span class="ai-change">приложение</span> раскладывает упражнения так, чтобы постепенно сменились все. При подготовке на 3 месяца ты начинаешь, например: подтягивания, присед с тягой, отжимания на брусьях; подтягивания, выпады, подъёмы ног; подтягивания, отжимания на брусьях, бёрпи; подтягивания, выпады, отжимания на брусьях, бёрпи.</p>
 
-<h3 id="sutazny-rezim-02" class="font-headline-sm text-headline-sm uppercase">3.9.2 Специальная подготовка к соревнованию</h3>
+<h3 id="sutazny-rezim-02" class="font-headline-sm text-headline-sm uppercase">3.8.2 Специальная подготовка к соревнованию</h3>
  <article id="simulacia" class="scroll-mt-24 flex flex-col gap-space-md max-w-4xl">
  <div class="flex flex-wrap items-center gap-space-sm">
  <span class="app-chip"><span class="material-symbols-outlined" aria-hidden="true">play_arrow</span>Gold</span>
  </div>
  <p>Во время симуляции приложение держит тебя в одной тренировке: таймер, текущее упражнение, пауза и сразу запись повторений. Запись — не отдельный экран после тренировки.</p>
  <p>Комплекс растёт от трёх до шести упражнений, и одновременно растёт время с 1:00 / 1:00 до 2:00 / 2:00. Последние 2 недели в симуляции все шесть упражнений в соревновательном порядке. Полное время 2:00 / 2:00 ты держишь 1–4 недели, оптимально 2. Тест не задаёт повторения. Ты запишешь, сколько успел за данное время.</p>
- <p>Правила выбора упражнений на тренировке — в 3.9.1.</p>
+ <p>Правила выбора упражнений на тренировке — в 3.8.1.</p>
  </article>
 
-<h3 id="sutazny-rezim-01" class="font-headline-sm text-headline-sm uppercase">3.9.2.1 Характер соревновательного периода</h3>
+<h3 id="sutazny-rezim-01" class="font-headline-sm text-headline-sm uppercase">3.8.2.1 Характер соревновательного периода</h3>
  <p>Последняя неделя перед стартом — про готовность, а не про дальнейшее наращивание. Тренируешься короче, но хорошо. Важны сон, еда, проверка инвентаря и план дня соревнования. Никаких новых упражнений и никаких экспериментов.</p>
  
-<h3 id="sutazny-rezim-04" class="font-headline-sm text-headline-sm uppercase">3.9.2.2 Отработка соревновательных стандартов</h3>
+<h3 id="sutazny-rezim-04" class="font-headline-sm text-headline-sm uppercase">3.8.2.2 Отработка соревновательных стандартов</h3>
  <p>Перед соревнованием отработай технику точно по соревновательным стандартам: тот же диапазон, те же остановки, тот же инвентарь. Повторение, которое судья бы не засчитал, не считается и на тренировке.</p>
 
-<h3 id="sutazny-rezim-03" class="font-headline-sm text-headline-sm uppercase">3.9.3 Корректировка тренировки перед соревнованием</h3>
+<h3 id="sutazny-rezim-03" class="font-headline-sm text-headline-sm uppercase">3.8.3 Корректировка тренировки перед соревнованием</h3>
  <p>Последний месяц идёт четырёхдневный цикл. В последние 7–10 дней перед соревнованием упрости план:</p>
  <ul class="flex flex-col gap-space-sm list-disc pl-space-lg font-body-lg text-body-lg">
  <li>Последняя полная симуляция 2:00 / 2:00 примерно за 7–10 дней до соревнования.</li>
@@ -1284,7 +1124,7 @@
  <li>За день до соревнования выходной или 20 минут ходьбы. Инвентарь и план дня держи готовыми.</li>
  </ul>
 
-<h3 id="sutazny-rezim-05" class="font-headline-sm text-headline-sm uppercase">3.9.4 Соревновательный темп и раскладка усилия</h3>
+<h3 id="sutazny-rezim-05" class="font-headline-sm text-headline-sm uppercase">3.8.4 Соревновательный темп и раскладка усилия</h3>
  <ul class="flex flex-col gap-space-sm list-disc pl-space-lg font-body-lg text-body-lg">
  <li>Самая частая ошибка — слишком быстрый старт. Начни темпом, который можешь держать, и в конце добавь.</li>
  <li>Используй работу без остановки, но и паузы, когда нужно. В Gold ты можешь отдохнуть в пределах 2 минут, но время идёт.</li>
@@ -1295,10 +1135,10 @@
  <li><strong>SpeedFIT:</strong> 3 станции по 10 повторений. Реши заранее, как разложишь подтягивания (один или два подхода).</li>
  </ul>
  
-<h3 id="psychicka-priprava-03" class="font-headline-sm text-headline-sm uppercase">3.9.5 Ментальная подготовка, концентрация и работа с давлением</h3>
+<h3 id="psychicka-priprava-03" class="font-headline-sm text-headline-sm uppercase">3.8.5 Ментальная подготовка, концентрация и работа с давлением</h3>
  <p>Соревнование проверяет голову так же, как тело. Ментальную подготовку тренируют так же, как силу: регулярно и маленькими дозами. Базовые инструменты: цель на сегодняшнюю тренировку, короткая рутина перед стартом, саморазговор, представление (визуализация) результата, дыхание и фокус внимания на том, на что ты можешь повлиять.</p>
  
-<h3 id="psychicka-priprava-04" class="font-headline-sm text-headline-sm uppercase">3.9.5.1 Стресс и работа с давлением</h3>
+<h3 id="psychicka-priprava-04" class="font-headline-sm text-headline-sm uppercase">3.8.5.1 Стресс и работа с давлением</h3>
  <p>Нервозность перед стартом нормальна. Тело готовится к работе. Помогает:</p>
  <ul class="flex flex-col gap-space-sm list-disc pl-space-lg font-body-lg text-body-lg">
  <li>медленный длинный выдох (например, вдох на 4, выдох на 6),</li>
@@ -1307,7 +1147,7 @@
  <li>фокус на задаче, а не на результате.</li>
  </ul>
  
-<h3 id="psychicka-priprava-05" class="font-headline-sm text-headline-sm uppercase">3.9.5.2 Психическая устойчивость при высокоинтенсивной работе</h3>
+<h3 id="psychicka-priprava-05" class="font-headline-sm text-headline-sm uppercase">3.8.5.2 Психическая устойчивость при высокоинтенсивной работе</h3>
  <p>Научиться справляться с дискомфортом — значит отличить его от тревожного сигнала. Усталость, жжение и тяжёлое дыхание относятся к работе. Острая боль, головокружение или тошнота — нет, тогда остановись (1.5). Помогает:</p>
  <ul class="flex flex-col gap-space-sm list-disc pl-space-lg font-body-lg text-body-lg">
  <li>делить работу на маленькие куски (следующее повторение, следующие 10 секунд),</li>
@@ -1315,10 +1155,10 @@
  <li>тренироваться на тяжёлых отрезках симуляции.</li>
  </ul>
  
-<h3 id="sutazny-rezim-06" class="font-headline-sm text-headline-sm uppercase">3.9.6 Подготовка между дисциплинами</h3>
+<h3 id="sutazny-rezim-06" class="font-headline-sm text-headline-sm uppercase">3.8.6 Подготовка между дисциплинами</h3>
  <p>Фаза отдыха между станциями — часть соревновательного формата. Это не восстановление между тренировочными днями.</p>
  
-<h3 id="sutazny-rezim-07" class="font-headline-sm text-headline-sm uppercase">3.9.7 Заключительная подготовка и соревновательный режим</h3>
+<h3 id="sutazny-rezim-07" class="font-headline-sm text-headline-sm uppercase">3.8.7 Заключительная подготовка и соревновательный режим</h3>
  <p>В последнюю неделю ты уже только закрепляешь форму: соревновательный порядок, темп и рутину. Таймер в приложении ведёт тебя через всю симуляцию до итоговой записи.</p>
 
 </section>
@@ -1333,7 +1173,7 @@
  <p><strong>Fitness Challenge Gold</strong> это <strong>силово-выносливостная дисциплина</strong>, в которой решает число засчитанных повторений на шести станциях в заданный лимит времени.
  <strong>SpeedFIT</strong> это <strong>скоростная дисциплина</strong>, в которой цель — как можно быстрее пройти три станции с заданным числом технически правильных повторений.</p>
  <p>Обе дисциплины дополняют друг друга и вместе дают комплексный способ проверки физической готовности спортсмена. Более подробные характеристики отдельных дисциплин — в следующих подразделах.</p>
- <p>У Fitness Challenge есть уровни Gold, Silver и Bronze. План объяснён на дисциплине Gold, но его можно использовать и для Silver и Bronze: дисциплину выбираешь в калькуляторе. Упражнения и веса на этих уровнях отличаются, точные условия — в официальных правилах IFBB (приложение B).</p>
+ <p>У Fitness Challenge есть уровни Gold, Silver и Bronze. <span class="ai-change">Программа объяснена на дисциплине Gold, но её</span> можно использовать и для Silver и Bronze: <span class="ai-change">дисциплину выбираешь на экране «Персональный план»</span>. Упражнения и веса на этих уровнях отличаются, точные условия — в официальных правилах IFBB (приложение B).</p>
 
  
 <h3 id="system-preverovania-vykonnosti-sportovca-02" class="font-headline-sm text-headline-sm uppercase">4.2 Fitness Challenge Gold – силовая выносливостная дисциплина</h3>
@@ -1612,7 +1452,7 @@
  <p>Порядок упражнений в тренировочной подготовке не обязан совпадать с официальным соревновательным порядком Fitness Challenge Gold. Его смена преследует три главные цели:</p>
  <ul class="flex flex-col gap-space-sm list-disc pl-space-lg font-body-lg text-body-lg">
  <li><strong>Улучшение результата в заключительных упражнениях:</strong> Перенося упражнения с конца на начало тренировки, мы создаём место, чтобы проработать их качественнее, без сильного влияния предыдущей усталости.</li>
- <li><strong>Распределение нагрузки на ноги:</strong> Присед с тягой и Выпады тяжёлые для ног и расхода кислорода. При 3–5 упражнениях поэтому всегда ставим только одно из них. При 4 и 5 упражнениях это второе упражнение по порядку, и они чередуются (см. 3.9.1). При шести упражнениях оба идут в соревновательном порядке.</li>
+ <li><strong>Распределение нагрузки на ноги:</strong> Присед с тягой и Выпады тяжёлые для ног и расхода кислорода. При 3–5 упражнениях поэтому всегда ставим только одно из них. При 4 и 5 упражнениях это второе упражнение по порядку, и они чередуются (см. 3.8.1). При шести упражнениях оба идут в соревновательном порядке.</li>
  <li><strong>Сохранение соревновательной готовности:</strong> Смена тренировочного порядка не значит смену соревновательного порядка. Цель — развивать отдельные упражнения в более качественных условиях и потом справиться с ними и в официальном соревновательном порядке.</li>
  </ul>
  
@@ -1707,7 +1547,7 @@
  <p>80 % — это старт. Первые недели легче, чтобы ты отработал технику. Вес растёт, пока ты не выйдешь в зону 3–5RM (примерно 87–93 % 1RM).</p>
 
 <h3 id="silova-priprava-04" class="font-headline-sm text-headline-sm uppercase">7.1.4 Тренировочные параметры и дозировка</h3>
- <p>Три упражнения, 3–5 подходов, 3–5 повторений, отдых 3 минуты. Стартовый вес — 80 % оценочного 1RM. Подтягивания и отжимания на брусьях округляют до 1,25 kg, становую тягу до 2,5 kg. Оценочные максимумы и массу тела ты вводишь в калькулятор.</p>
+ <p>Три упражнения, 3–5 подходов, 3–5 повторений, отдых 3 минуты. Стартовый вес — 80 % оценочного 1RM. Подтягивания и отжимания на брусьях округляют до 1,25 kg, становую тягу до 2,5 kg. Оценочные максимумы и массу тела ты вводишь <span class="ai-change">на экране «Персональный план»</span>.</p>
  
 <h3 id="silova-priprava-06" class="font-headline-sm text-headline-sm uppercase">7.1.5 Выбор и цель дополнительных силовых упражнений</h3>
  <p>В силовой тренировке три упражнения: подтягивания с нагрузкой, отжимания на брусьях с нагрузкой и становая тяга. Вместо становой тяги может идти присед, по направленности программы. Оба идут шагом 2,5 kg. Дополнительные упражнения (приложение C) ты используешь только в силовой фазе при подготовке на 4 и больше месяцев.</p>
@@ -1783,7 +1623,7 @@
  </ul>
  
 <h3 id="dynamika-vybuchnost-06" class="font-headline-sm text-headline-sm uppercase">7.3.6 Прогрессия скорости и динамики</h3>
- <p>Число в таблице — это число повторений на каждой из трёх станций (Devil Press, подтягивания, выпады) в данной попытке. Одно и то же число идёт на всех трёх. Между попытками отдых 3–5 минут. В начале подготовки числа в попытках 1 / 2 / 3 равны 6 / 5 / 4. В конце подготовки они 10 / 8 / 5. Промежуточные недели — в таблице ниже.</p>
+ <p>Число в таблице — это число повторений на каждой из трёх станций (Devil Press, подтягивания, выпады) в данной попытке. Одно и то же число идёт на всех трёх. Между попытками отдых 3–5 минут. В начале подготовки числа в попытках 1 / 2 / 3 равны 6 / 5 / 4. В конце подготовки они 10 / 8 / 5. <span class="ai-change">Числа на промежуточные недели покажет твой персональный план.</span></p>
  
 <h3 id="kondicna-priprava" class="font-headline-sm text-headline-sm uppercase">7.4 Кондиционная выносливость – методика и тренировочное применение</h3>
 
@@ -1804,7 +1644,7 @@
  <p>После EMOM идут 30 минут среднетяжёлых интервалов: 15–30 секунд на 70–80 % твоего максимального усилия (ориентир RPE 7–8), не спринт до отказа. Сначала ты удлиняешь работу, потом сокращаешь окно. <span class="app-chip"><span class="material-symbols-outlined" aria-hidden="true">play_arrow</span>Темп 70–80 %</span></p>
 
 <h3 id="kondicna-priprava-05" class="font-headline-sm text-headline-sm uppercase">7.4.5 Управление кондиционной нагрузкой</h3>
- <p>После силы сокращается отдых. После EMOM сначала удлиняют работу, потом сокращают окно. У лёгкого кардио прогресса нет. Цифры — в таблицах плана.</p>
+ <p>После силы сокращается отдых. После EMOM сначала удлиняют работу, потом сокращают окно. У лёгкого кардио прогресса нет. <span class="ai-change">Цифры на каждую неделю покажет твой персональный план.</span></p>
  
 <h3 id="kondicna-priprava-06" class="font-headline-sm text-headline-sm uppercase">7.4.6 Отдых между повторными отрезками работы</h3>
  <p>Отдых между отрезками — остаток окна: на спринте почти всё окно, на темпе окно минус работа. С прогрессом окно сокращается, а с ним и отдых. Лёгкое кардио отдыхом не управляют.</p>
@@ -1852,7 +1692,7 @@
  </details>
 <h3 id="styri-piliere-06" class="font-headline-sm text-headline-sm uppercase">7.6 Тренировочные модули приложения</h3>
 
-<p>Четыре столпа — это физические способности. Тренировочные модули СИЛА, EMOM, SpeedFIT и Cardio — практические формы в приложении. Неверно, что один модуль принадлежит ровно одному столпу. Дозировка EMOM — в 7.2.4, SpeedFIT — в 7.3.6 и 7.6.3, кондиционные интервалы и лёгкое кардио — в 7.4. Силовой модуль заполняет таблицу из заданных максимумов.</p>
+<p>Четыре столпа — это физические способности. Тренировочные модули СИЛА, EMOM, SpeedFIT и Cardio — практические формы в приложении. Неверно, что один модуль принадлежит ровно одному столпу. Дозировка EMOM — в 7.2.4, SpeedFIT — в 7.3.6 и 7.6.3, кондиционные интервалы и лёгкое кардио — в 7.4. <span class="ai-change">Веса для силового модуля приложение считает</span> из заданных максимумов.</p>
 <h3 id="silova-priprava-08" class="font-headline-sm text-headline-sm uppercase">7.6.1 СИЛА</h3>
  <article id="sila" class="scroll-mt-24 flex flex-col gap-space-md max-w-4xl">
  <div class="flex flex-wrap items-center gap-space-sm">
@@ -1868,7 +1708,7 @@
  <div class="flex flex-wrap items-center gap-space-sm">
  <span class="app-chip"><span class="material-symbols-outlined" aria-hidden="true">play_arrow</span>SpeedFIT</span>
  </div>
- <p>Три попытки, между ними отдых 3–5 минут. На каждой станции (Devil Press, подтягивания, выпады) числа в попытках 1 / 2 / 3 в начале подготовки 6 / 5 / 4. В конце подготовки они 10 / 8 / 5. Промежуточные недели — в таблице плана.</p>
+ <p>Три попытки, между ними отдых 3–5 минут. На каждой станции (Devil Press, подтягивания, выпады) числа в попытках 1 / 2 / 3 в начале подготовки 6 / 5 / 4. В конце подготовки они 10 / 8 / 5. <span class="ai-change">Числа на промежуточные недели покажет твой персональный план.</span></p>
  </article>
  
 <h3 id="kondicna-priprava-07" class="font-headline-sm text-headline-sm uppercase">7.6.4 Cardio</h3>
@@ -2007,7 +1847,7 @@
  <section id="progres-vyhodnotenie" class="scroll-mt-24 flex flex-col gap-space-md max-w-4xl">
  <h2 class="font-headline-sm text-headline-sm uppercase text-on-surface">9. Восстановление и отслеживание прогресса</h2>
 <span id="regeneracia-unava"></span>
-<p>Восстановление и отслеживание прогресса в одной главе, потому что оба относятся к тому, что идёт после тренировки. Как менять план — в самом плане. Здесь смотришь, нужна ли правка и по каким результатам.</p>
+<p>Восстановление и отслеживание прогресса в одной главе, потому что оба относятся к тому, что идёт после тренировки. Как менять план — <span class="ai-change">в главе 3.</span> Здесь смотришь, нужна ли правка и по каким результатам.</p>
 <h3 id="regeneracia-unava-01" class="font-headline-sm text-headline-sm uppercase">9.1 Основы восстановления</h3>
  <p>Тренировка — это стимул. Тело становится лучше, когда есть время восстановиться. Восстановление идёт между подходами, между тренировками и между фазами. Самое важное — сон, еда, вода, адекватная нагрузка и низкий стресс. Средства восстановления (массаж, лёгкое кардио) помогают, но сон не заменят.</p>
  
@@ -2033,7 +1873,7 @@
  <p>Лёгкое кардио во второй зоне служит восстановлению и в график прогресса не идёт. В шестидневном цикле оно в день 3 и как необязательный день 6 (вместе с активным движением, или вместо него массаж). В последнем месяце массаж в день 3, и хватит каждого второго цикла.</p>
 
 <h3 id="progres-vyhodnotenie-01" class="font-headline-sm text-headline-sm uppercase">9.6 Текущее отслеживание тренировок в приложении</h3>
- <p>Результат каждой тренировки записывается сразу после неё. Симуляция Gold (день 4) — это ещё и регулярный тест: делается в каждом цикле, то есть примерно раз в неделю, а в последнем месяце каждые четыре дня (см. 3.4). Входной тест — в начале документа, итоговый ниже. Отдельный тест сверху не нужен.</p>
+ <p>Результат каждой тренировки записывается сразу после неё. Симуляция Gold (день 4) — это ещё и регулярный тест: делается в каждом цикле, то есть примерно раз в неделю, а в последнем месяце каждые четыре дня (см. 3.3). Входной тест — в начале документа, итоговый ниже. Отдельный тест сверху не нужен.</p>
  <p>Из законченной тренировки берут результат. Когда тот же тип повторяется, значения идут в график на вкладке Прогресс. Сила показывает объём (вес умножить на сумму повторений). EMOM показывает объём повторений каждого упражнения. Gold показывает длительность работы и записанные повторения. SpeedFIT показывает время. Кардио-интервалы показывают длительность и средний пульс, если он есть в записи. Лёгкое кардио во второй зоне в график прогресса не идёт. Рядом с объёмом — среднее падение пульса между отрезками: пик отрезка минус пульс в момент, когда начинается следующий. У последнего отрезка падения нет.</p>
  
 <h3 id="progres-vyhodnotenie-04" class="font-headline-sm text-headline-sm uppercase">9.7 Оценка тренировочной нагрузки и выполнения плана</h3>
@@ -2117,7 +1957,7 @@
  </ul>
  
 <h3 id="progres-vyhodnotenie-07" class="font-headline-sm text-headline-sm uppercase">9.11.5 Когда результаты говорят о правке плана</h3>
- <p>Здесь по графикам, тестам и усталости решаешь, нужна ли правка плана. Сами правила, как план меняется, — в плане.</p>
+ <p>Здесь по графикам, тестам и усталости решаешь, нужна ли правка плана. Сами правила, как план меняется, — <span class="ai-change">в главе 3.</span></p>
  <p>План правь, когда:</p>
  <ul class="flex flex-col gap-space-sm list-disc pl-space-lg font-body-lg text-body-lg">
  <li>результат падает две недели или больше,</li>
@@ -2125,7 +1965,7 @@
  <li>тест покажет, что входные числа были слишком высокими или низкими,</li>
  <li>техника под нагрузкой разваливается.</li>
  </ul>
- <p>Как это делается — в 3.1. Решение на каждую неделю — в 9.7.1.</p>
+ <p>Когда держать или снижать цифры — в 3.6.3. <span class="ai-change">Новые результаты тестов введёшь в приложении на экране «Персональный план».</span> Решение на каждую неделю — в 9.7.1.</p>
  
  </section>
 
@@ -2380,7 +2220,7 @@
  </tr>
  <tr>
  <td>Gold / Silver / Bronze</td>
- <td>уровни Fitness Challenge. План объяснён на Gold и его можно использовать и для Silver и Bronze</td>
+ <td>уровни Fitness Challenge. <span class="ai-change">Программа объяснена на Gold, и её</span> можно использовать и для Silver и Bronze</td>
  </tr>
  <tr>
  <td>Симуляция</td>
@@ -2485,7 +2325,7 @@
 <p>Официальные правила описывают дисциплины, их упражнения, лимиты времени и способ оценки. Деление на высокий, средний и более низкий акцент — моё экспертное сравнение по характеру нагрузки, не официальная классификация отдельных организаций. <span class="source"><button type="button" class="source-label" aria-expanded="false" aria-controls="source-uvod-15-tabulka">источник</button><span class="source-pop" id="source-uvod-15-tabulka" hidden><a href="https://hyrox.com/wp-content/uploads/2025/06/25_26-Singles-Rulebook_en_R1.pdf" target="_blank" rel="noopener noreferrer">HYROX – Singles Rulebook 2025/26.</a><a href="https://www.crossfit.com/essentials/what-is-fitness-lecture-10-physical-skills" target="_blank" rel="noopener noreferrer">CrossFit – 10 Physical Skills.</a><a href="https://www.powerlifting.sport/rules/codes/info/technical-rules" target="_blank" rel="noopener noreferrer">IPF – Technical Rules 2026.</a><a href="https://iwf.sport/weightlifting_/the-two-lifts/" target="_blank" rel="noopener noreferrer">IWF – The Two Lifts.</a><a href="https://ifbbfitnesschallenge.com/wp-content/uploads/2026/03/TECHNICAL-REGULATION-IN-2026-REDUCIDO.pdf" target="_blank" rel="noopener noreferrer">IFBB – Fitness Challenge Rules 2026.</a></span></span></p>
 <h3 id="priloha-zaznamy-02" class="font-headline-sm text-headline-sm uppercase">F.2 Тренировочные записи</h3>
 
-<p>Текущую запись тренировки, объём и графики делает приложение. Это приложение к плану их не повторяет. Вспомогательная таблица сюда относится только тогда, когда дополняет то, что приложение не запишет.</p>
+<p>Текущую запись тренировки, объём и графики делает приложение. Это <span class="ai-change">приложение к программе</span> их не повторяет. Вспомогательная таблица сюда относится только тогда, когда дополняет то, что приложение не запишет.</p>
 <div class="plan-wrap bg-surface-container-low rounded-lg">
  <table class="plan-table">
  <thead>
@@ -2529,277 +2369,6 @@
 
   <script>
     (function () {
-      var months = 2;
-      var buttons = document.querySelectorAll("#plan-months button");
-      var extraWrap = document.getElementById("plan-extra-wrap");
-      function num(id) { return Number(document.getElementById(id).value); }
-      function clampN(id, lo, hi, def) {
-        var v = Number(document.getElementById(id).value);
-        if (!isFinite(v) || document.getElementById(id).value === "") v = def;
-        return Math.min(hi, Math.max(lo, Math.round(v)));
-      }
-      function max1rm(idW, idR, idOut, body, bw) {
-        var w = Math.max(0, num(idW) || 0);
-        var rmMode = document.getElementById("plan-mode").value === "rm";
-        if (!rmMode) { document.getElementById(idOut).textContent = ""; return w; }
-        var r = clampN(idR, 1, 10, 5);
-        var b = body ? bw : 0;
-        var one = (b + w) * (1 + r / 30) - b;
-        one = Math.round(one * 2) / 2;
-        document.getElementById(idOut).textContent = "→ 1RM ≈ " + one + " кг";
-        return one;
-      }
-      function roundPlate(kg, step) {
-        var q = kg / step;
-        var lower = Math.floor(q + 1e-9) * step;
-        var mid = lower + step / 2;
-        if (Math.abs(kg - mid) < 1e-6) return lower;
-        return Math.round(q) * step;
-      }
-      function clock(sec) {
-        var m = Math.floor(sec / 60);
-        var s = sec % 60;
-        return m + ":" + (s < 10 ? "0" : "") + s;
-      }
-      function lerp(start, end, i, n) {
-        if (n <= 1) return end;
-        return Math.round(start + (end - start) * i / (n - 1));
-      }
-      function complexWeeks() {
-        if (months >= 4) return 12;
-        return months * 4;
-      }
-      function simTimes(weeks) {
-        if (weeks === 4) return [60, 75, 90, 120];
-        var hold = weeks >= 8 ? 2 : 1;
-        var intervals = weeks - hold;
-        var times = [];
-        for (var i = 0; i < weeks; i++) {
-          if (i >= weeks - hold) times.push(120);
-          else times.push(Math.round((60 + (60 / intervals) * i) / 5) * 5);
-        }
-        for (var j = 1; j < times.length; j++) {
-          if (times[j] < times[j - 1]) times[j] = times[j - 1];
-        }
-        for (var k = weeks - hold; k < weeks; k++) times[k] = 120;
-        return times;
-      }
-      var ORDER = ["pu", "sq", "dip", "lun", "ttb", "dp"];
-      var LEG = { sq: true, lun: true };
-      var NAMES = {
-        g: { pu: "Подтягивания", sq: "Присед с тягой", dip: "Отжимания на брусьях", lun: "Выпады", ttb: "Подъёмы ног к перекладине", dp: "Devil Press с гантелями" },
-        s: { pu: "Подтягивания", sq: "Присед с тягой", dip: "Отжимания на брусьях", lun: "Выпады", ttb: "Подъёмы ног к перекладине", dp: "Kettlebell Snatches" },
-        b: { pu: "Подтягивания", sq: "Присед с тягой", dip: "Отжимания на брусьях", lun: "Выпады", ttb: "Подъёмы ног к перекладине", dp: "Kettlebell Swings" }
-      };
-      function countSchedule(weeks) {
-        var full = 2;
-        var counts = [];
-        var ramp = weeks - full;
-        for (var i = 0; i < ramp; i++) {
-          counts.push(ramp === 1 ? 3 : Math.round(3 + 2 * i / (ramp - 1)));
-        }
-        for (var j = 0; j < Math.min(full, weeks); j++) counts.push(6);
-        return counts;
-      }
-      function choosePair(cands, used, last, k, oneLeg) {
-        var sorted = cands.slice().sort(function (a, b) {
-          if (used[a] !== used[b]) return used[a] - used[b];
-          var la = last[a] === undefined ? -1 : last[a];
-          var lb = last[b] === undefined ? -1 : last[b];
-          if (la !== lb) return la - lb;
-          return ORDER.indexOf(a) - ORDER.indexOf(b);
-        });
-        var picked = [];
-        var hasLeg = false;
-        for (var i = 0; i < sorted.length && picked.length < k; i++) {
-          var id = sorted[i];
-          if (oneLeg && LEG[id] && hasLeg) continue;
-          if (LEG[id]) hasLeg = true;
-          picked.push(id);
-        }
-        return picked.sort(function (a, b) { return ORDER.indexOf(a) - ORDER.indexOf(b); });
-      }
-      function planExercises(weeks) {
-        var counts = countSchedule(weeks);
-        var used = { pu: 0, sq: 0, dip: 0, lun: 0, ttb: 0, dp: 0 };
-        var last = {};
-        var opening3 = [["sq", "dip"], ["lun", "ttb"], ["dip", "dp"]];
-        var n3 = 0;
-        var first4 = true;
-        var lastLeg = null;
-        var plan = [];
-        for (var w = 0; w < weeks; w++) {
-          var n = counts[w];
-          var list;
-          if (n >= 6) {
-            list = ORDER.slice();
-          } else if (n === 3) {
-            var rest = n3 < opening3.length ? opening3[n3] : choosePair(["sq", "dip", "lun", "ttb", "dp"], used, last, 2, true);
-            n3++;
-            list = ["pu"].concat(rest);
-          } else {
-            var leg = (n === 4 && first4) ? "lun" : (lastLeg === "lun" ? "sq" : (lastLeg === "sq" ? "lun" : "sq"));
-            if (n === 4) {
-              var others = first4 ? ["dip", "dp"] : choosePair(["dip", "ttb", "dp"], used, last, 2, false);
-              first4 = false;
-              list = ["pu", leg].concat(others);
-            } else {
-              list = ["pu", leg, "dip", "ttb", "dp"];
-            }
-          }
-          list.forEach(function (id) {
-            used[id]++;
-            last[id] = w;
-            if (LEG[id]) lastLeg = id;
-          });
-          plan.push(list);
-        }
-        return plan;
-      }
-      function table(headers, rows) {
-        var html = "<table class=\"plan-table\"><thead><tr>";
-        headers.forEach(function (h) { html += "<th>" + h + "</th>"; });
-        html += "</tr></thead><tbody>";
-        rows.forEach(function (row) {
-          html += "<tr>";
-          row.forEach(function (cell, index) {
-            html += "<td data-label=\"" + headers[index] + "\">" + cell + "</td>";
-          });
-          html += "</tr>";
-        });
-        return html + "</tbody></table>";
-      }
-      var EM_ORDER = ["pu", "dp", "dip", "ttb", "sq", "lun"];
-      function render() {
-        var weeks = complexWeeks();
-        var total = weeks;
-        var strengthWeeks = 0;
-        var phase = document.getElementById("plan-phase");
-        if (months >= 4) {
-          var totalM = Math.max(4, num("plan-extra") || 4);
-          var sm = totalM - 3;
-          total = totalM * 4;
-          strengthWeeks = total - weeks;
-          var word = sm === 1 ? "месяц" : (sm < 5 ? "месяца" : "месяцев");
-          phase.hidden = false;
-          phase.textContent = "При " + totalM + " месяцах сначала идёт " + sm + " " + word + " силовая фаза и лёгкое кардио (дополнительные упражнения в ней допустимы). Потом идут 3 месяца комплексного плана. Таблица силы действует на всю подготовку, остальные таблицы — на последние 12 недель.";
-        } else {
-          phase.hidden = true;
-        }
-        var bw = num("plan-bw") || 80;
-        var rmOn = document.getElementById("plan-mode").value === "rm";
-        document.querySelectorAll(".rm-only").forEach(function (el) { el.hidden = !rmOn; });
-        var lbl = document.querySelectorAll(".lbl-max");
-        var base = ["подтягиваний, дополнительный вес (кг)", "отжиманий на брусьях, дополнительный вес (кг)", "становой тяги (кг)"];
-        lbl.forEach(function (el, k) {
-          el.textContent = (rmOn ? "Вес из теста 3–5RM " : "Оценка 1RM ") + base[k];
-        });
-        var sex = document.getElementById("plan-sex").value;
-        var disc = document.getElementById("plan-disc").value;
-        var gold = disc === "g";
-        var names = NAMES[disc];
-        var angKg = sex === "f" ? 10 : 15;
-        var kbKg = sex === "f" ? 24 : 32;
-        var barKg = sex === "f" ? 30 : 50;
-        var other = "по правилам уровня";
-
-        // 1) SILA
-        var lifts = [
-          { name: "Подтягивания (доп. вес)", max: max1rm("plan-max-pull", "plan-reps-pull", "plan-out-pull", true, bw), step: 1.25, inc: 1.25, body: true },
-          { name: "Отжимания на брусьях (доп. вес)", max: max1rm("plan-max-dip", "plan-reps-dip", "plan-out-dip", true, bw), step: 1.25, inc: 2.5, body: true },
-          { name: "Становая тяга", max: max1rm("plan-max-dl", "plan-reps-dl", "plan-out-dl", false, bw), step: 2.5, inc: 2.5, body: false }
-        ];
-        lifts.forEach(function (l) {
-          var b = l.body ? bw : 0;
-          l.start = Math.max(0, roundPlate(0.8 * (b + l.max) - b, l.step));
-          l.cap = Math.max(l.start, roundPlate(0.9 * (b + l.max) - b, l.step));
-        });
-        var prog = 0;
-        var rowsS = [];
-        for (var w = 0; w < total; w++) {
-          var deload = w < strengthWeeks && (w + 1) % 4 === 0;
-          var row = [w + 1];
-          if (strengthWeeks) row.push(w < strengthWeeks ? "Силовая" : "Комплексная");
-          var p = deload ? Math.max(prog - 1, 0) : prog;
-          lifts.forEach(function (l) { row.push(Math.min(l.start + p * l.inc, l.cap) + " кг"); });
-          row.push(deload ? "2 × 3–5 (разгрузка)" : "3–5 × 3–5");
-          rowsS.push(row);
-          if (!deload) prog++;
-        }
-        var hS = ["Неделя"];
-        if (strengthWeeks) hS.push("Фаза");
-        document.getElementById("plan-strength").innerHTML =
-          table(hS.concat(lifts.map(function (l) { return l.name; }), ["Подходы × повторения"]), rowsS) +
-          "<p class=\"plan-note\">Отдых между подходами 3 минуты. Вес добавляй, только если сделаешь все подходы технически чисто, иначе оставь тот же. Цель примерно 90 % 1RM, выше вес не растёт. Если вес добавить не получается, держи его или снизь до предыдущего и поддерживай.</p>";
-
-        // spoločné údaje pre komplexný plán
-        var pullStart = clampN("plan-pull-reps", 1, 40, 5);
-        var dipStart = clampN("plan-dip-reps", 1, 40, 5);
-        var ttb = clampN("plan-ttb", 1, 40, 5);
-        var lungeStart = clampN("plan-lunge", 1, 16, 6);
-        var dpStart = clampN("plan-dp", 1, 5, 3);
-        var sqStart = clampN("plan-sq", 1, 40, 7);
-        var half = Math.floor(weeks / 2);
-        var em0 = { pu: pullStart, dp: dpStart, dip: dipStart, ttb: ttb, sq: sqStart, lun: lungeStart };
-        var em1 = { pu: pullStart + half, dp: 5, dip: dipStart + half, ttb: ttb + half, sq: Math.max(15, sqStart), lun: Math.min(16, Math.max(lungeStart, lungeStart * 2)) };
-        var times = simTimes(weeks);
-        var exPlan = planExercises(weeks);
-        var sim = [], emom = [], speed = [], sprint = [], tempo = [];
-        var SW = [180, 165, 150, 135, 120];
-        var TW = [15, 20, 20, 25, 25, 30, 30, 30];
-        var TWIN = [180, 180, 165, 165, 150, 150, 135, 120];
-        for (var i = 0; i < weeks; i++) {
-          var week = i + 1;
-          var list = exPlan[i];
-          sim.push([week, list.length, list.map(function (id) { return names[id]; }).join(" → "), clock(times[i])]);
-          var минs = lerp(5, 10, i, weeks);
-          var ordered = EM_ORDER.filter(function (id) { return list.indexOf(id) >= 0; });
-          emom.push([week, ordered.map(function (id) {
-            return names[id] + " " + ((id === "dp" && !gold) ? "(по результату)" : lerp(em0[id], em1[id], i, weeks));
-          }).join(" · "), минs + " мин", ordered.length * минs + " мин"]);
-          speed.push([week, lerp(6, 10, i, weeks), lerp(5, 8, i, weeks), lerp(4, 5, i, weeks)]);
-          var sw = SW[lerp(0, 4, i, weeks)];
-          sprint.push([week, clock(sw), "10 с на максимум", clock(sw - 10), Math.floor(900 / sw)]);
-          var ti = lerp(0, 7, i, weeks);
-          tempo.push([week, TW[ti] + " с на 70–80 %", clock(TWIN[ti]), clock(TWIN[ti] - TW[ti]), Math.floor(1800 / TWIN[ti])]);
-        }
-        document.getElementById("plan-emom").innerHTML =
-          table(["Неделя", "Упражнения и повторения за минуту (в порядке EMOM)", "Длина блока на упражнение", "Всего"], emom) +
-          "<p class=\"plan-note\">EMOM в каждой неделе использует те же упражнения, что и симуляция. Последнюю минуту каждого блока иди на максимум. Если число повторений или длину блока увеличить не получается, держи цифры предыдущей недели.</p>" +
-          table(["Упражнение", "Нагрузка", "Последняя минута блока"], [
-            ["Подтягивания", gold ? "свой вес" : other, "максимум"],
-            [names.dp, gold ? angKg + " кг" : other, "максимум"],
-            ["Отжимания на брусьях", gold ? "свой вес" : other, "добавь 5–10 и больше"],
-            ["Подъёмы ног к перекладине", gold ? "блин 10 кг" : other, "добавь 5–10"],
-            ["Присед с тягой", gold ? "гиря " + kbKg + " кг" : other, "30 секунд на максимум"],
-            ["Выпады", gold ? "штанга " + barKg + " кг" : other, "добавь 4–6"]
-          ]);
-        document.getElementById("plan-sim").innerHTML = table(["Неделя", "Число упражнений", "Упражнения", "Время работы и отдыха"], sim) +
-          "<p class=\"plan-note\">Если следующий шаг по времени или упражнению не получается, повтори предыдущую неделю и поддерживай её.</p>" +
-          (gold ? "" : "<p class=\"plan-note\">На уровне Silver и Bronze упражнения и веса отличаются от Gold. Точные условия есть в официальных правилах IFBB (приложение B).</p>");
-        document.getElementById("plan-speed").innerHTML = table(
-          ["Неделя", "Попытка 1 (повторений на станции)", "Попытка 2 (повторений на станции)", "Попытка 3 (повторений на станции)"], speed) +
-          "<p class=\"plan-note\">Если большее число повторений не получается, держи цифру предыдущей недели и поддерживай.</p>";
-        document.getElementById("plan-sprint").innerHTML =
-          table(["Неделя", "Окно", "Спринт", "Отдых", "Спринтов за 15 мин"], sprint) +
-          "<p class=\"plan-note\">Если более короткое окно не получается, останься на том, которое держишь, и поддерживай его.</p>";
-        document.getElementById("plan-tempo").innerHTML =
-          table(["Неделя", "Работа", "Каждые", "Отдых", "Отрезков за 30 мин"], tempo) +
-          "<p class=\"plan-note\">Если более длинная работа или более короткое окно не получается, держи предыдущую неделю и поддерживай.</p>";
-      }
-      buttons.forEach(function (button) {
-        button.addEventListener("click", function () {
-          months = Number(button.getAttribute("data-months"));
-          buttons.forEach(function (b) { b.setAttribute("aria-pressed", b === button ? "true" : "false"); });
-          extraWrap.hidden = months < 4;
-          render();
-        });
-      });
-      document.querySelectorAll("#personalizovany-plan input, #personalizovany-plan select, .plan-form input, .plan-form select").forEach(function (el) {
-        el.addEventListener("input", render);
-        el.addEventListener("change", render);
-      });
-      render();
       document.querySelectorAll("table.plan-table").forEach(function (tbl) {
         var heads = Array.prototype.map.call(tbl.querySelectorAll("thead th"), function (th) {
           return th.textContent.trim();

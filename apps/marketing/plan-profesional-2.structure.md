@@ -26,6 +26,8 @@ Kotva `regeneracia-unava` je v kapitole 9, nie je samostatná sekcia.
 
 | Dátum | Zmena |
 | --- | --- |
+| 2026-12-25 | Peak Builder sa volá Plán na mieru, program má názov „Program PROFESIONÁL“. Sekcie a `id` bez zmeny. |
+| 2026-12-25 | Kalkulačka nie je v programe, je v appke ako Peak Builder. Kapitola 3 má podkapitoly 3.1–3.8. |
 | 2026-12-20 | Verzia 4.4. Poradie: diagnostika, plán, disciplína, cviky, základy, piliere, jednotka. |
 | 2026-12-18 | Verzia 4.3. Poradie sekcií: piliere, štruktúra jednotky, vstupné testovanie. |
 | 2026-12-18 | Odvodený index podľa `structure.md` 4.2. Kapitola 7 bola `podporna-priprava`. Regenerácia je v kapitole 9. |

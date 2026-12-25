@@ -19,11 +19,12 @@ type PlanView struct {
 
 // PlanChapter is a TOC segment on the vertical chapter rail.
 type PlanChapter struct {
-	ID        string `json:"id"`
-	Title     string `json:"title"`
-	Group     int    `json:"group"`
-	StartPage int    `json:"start_page"`
-	PageCount int    `json:"page_count"`
+	ID    string `json:"id"`
+	Title string `json:"title"`
+	// Group picks the rail color: 0 for the intro, then 1, 2, 3… in reading order.
+	Group     int `json:"group"`
+	StartPage int `json:"start_page"`
+	PageCount int `json:"page_count"`
 }
 
 // PlanPage is one full-screen page in the plan reader.
@@ -154,11 +155,12 @@ func buildPagesAndChapters(mainInner, planTitle string) ([]PlanPage, []PlanChapt
 	// Plans with numbered headings (1.1, A.1) are paged by them. The others
 	// keep the split by tables and articles.
 	numbered := numberedHeadingRe.MatchString(mainInner)
+	introChapters := len(chapters)
 	for _, span := range loc {
 		section := mainInner[span[0]:span[1]]
 		id := sectionID(section)
 		title := normSpace(html.UnescapeString(sectionHeading(section)))
-		group := planChapterGroup(id, section)
+		group := len(chapters) - introChapters + 1
 		if !numbered {
 			appendSheets(id, title, group, segmentSection(section))
 			continue
@@ -192,42 +194,6 @@ func sectionID(section string) string {
 		return "section"
 	}
 	return m[1]
-}
-
-// planChapterGroup picks a color ring (0–6) for the chapter rail.
-func planChapterGroup(sectionID, section string) int {
-	// 0 gray, 1 purple, 2 green, 3 yellow, 4 red, 5 brown, 6 violet
-	switch sectionID {
-	case "ucel", "piliere":
-		return 1
-	case "cviky", "rozvoj":
-		return 2
-	case "subezne", "dlzka", "pred":
-		return 3
-	case "treningy":
-		return 4
-	case "regeneracia", "vyziva", "vybavenie":
-		return 5
-	case "protokoly":
-		return 6
-	case "uvod-filozofia", "system-preverovania-vykonnosti-sportovca", "vstupna-diagnostika":
-		return 1
-	case "referencne-cviky":
-		return 2
-	case "zaklady-pripravy", "periodizacia", "personalizovany-plan":
-		return 3
-	case "silova-priprava", "silova-vytrvalost", "dynamika-vybuchnost", "kondicna-priprava", "styri-piliere":
-		return 4
-	case "mobilita-prevencia", "rozcvička-priprava", "podporna-priprava", "regeneracia-unava", "sportova-vyziva", "psychicka-priprava":
-		return 5
-	case "progres-vyhodnotenie", "sutazny-rezim", "zaverecne-testovanie", "priloha-testy", "priloha-ifbb", "priloha-cviky", "priloha-vyziva", "priloha-slovnik", "priloha-zaznamy":
-		return 6
-	default:
-		if strings.Contains(section, "plan-table") || strings.Contains(section, "plan-wrap") {
-			return 6
-		}
-		return 1
-	}
 }
 
 func extractPlanTitle(mainInner string) string {

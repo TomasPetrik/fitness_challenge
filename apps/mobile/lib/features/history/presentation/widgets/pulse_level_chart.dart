@@ -1,15 +1,13 @@
-import 'dart:async';
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
-import 'package:fitness_challenge/app/app_orientation.dart';
 import 'package:fitness_challenge/app/theme/app_theme.dart';
+import 'package:fitness_challenge/app/widgets/chart_section.dart';
 import 'package:fitness_challenge/features/progression/domain/bout_pulse.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 /// Peak and the pulse after the drop, over the same clock as the heart-rate chart.
-class PulseLevelChart extends StatefulWidget {
+class PulseLevelChart extends StatelessWidget {
   const PulseLevelChart({
     required this.pulses,
     required this.startedAt,
@@ -17,8 +15,6 @@ class PulseLevelChart extends StatefulWidget {
     this.previous = const <BoutPulse>[],
     this.previousStartedAt,
     this.exerciseNames = const <String>[],
-    this.expanded = false,
-    this.initialIndex,
     super.key,
   });
 
@@ -32,331 +28,150 @@ class PulseLevelChart extends StatefulWidget {
 
   /// Name of each exercise, in exercise order. A gap falls back to a number.
   final List<String> exerciseNames;
-  final bool expanded;
-  final int? initialIndex;
 
-  static const Color previousColor = Color(0xFFFF7A18);
   static const Color currentColor = Color(0xFF5DDE7A);
 
-  static const double height = 210;
-
-  @override
-  State<PulseLevelChart> createState() => _PulseLevelChartState();
-}
-
-class _PulseLevelChartState extends State<PulseLevelChart> {
-  int? _index;
-
-  @override
-  void initState() {
-    super.initState();
-    _index = widget.initialIndex;
-  }
-
   /// Work starts after the opening countdown, so minute marks stay whole.
-  DateTime get _origin => workClockStart(widget.startedAt, widget.pulses);
+  DateTime get _origin => workClockStart(startedAt, pulses);
 
   DateTime get _previousOrigin {
-    final DateTime? started = widget.previousStartedAt;
+    final DateTime? started = previousStartedAt;
     if (started == null) {
       return _origin;
     }
-    return workClockStart(started, widget.previous);
+    return workClockStart(started, previous);
   }
 
-  bool get _hasPrevious => widget.previous.isNotEmpty;
+  String _nameOf(AppLocalizations l10n, int exercise) {
+    return exercise < exerciseNames.length && exerciseNames[exercise].isNotEmpty
+        ? exerciseNames[exercise]
+        : l10n.exerciseNumber(exercise + 1);
+  }
 
-  void _seek(Offset local, Size size) {
-    if (widget.pulses.isEmpty) {
-      return;
-    }
-    final Rect plot = _Plot.of(size);
-    if (plot.width <= 0) {
-      return;
-    }
-    final int span = math.max(
-      1,
-      widget.endedAt.difference(_origin).inMicroseconds,
+  ChartReadout _readout(AppLocalizations l10n, BoutPulse pulse) {
+    final String time = _clock(
+      _elapsed(pulse.startedAt, _origin),
+      hours: _showsHours(_origin, endedAt),
     );
-    var best = 0;
-    var bestDistance = double.infinity;
-    for (var index = 0; index < widget.pulses.length; index++) {
-      final double fraction =
-          widget.pulses[index].startedAt.difference(_origin).inMicroseconds /
-          span;
-      final double x = plot.left + fraction.clamp(0.0, 1.0) * plot.width;
-      final double distance = (local.dx - x).abs();
-      if (distance < bestDistance) {
-        best = index;
-        bestDistance = distance;
+    final int? drop = pulse.drop;
+    return ChartReadout(
+      label: '${_nameOf(l10n, pulse.exercise)} · $time',
+      value: drop == null
+          ? '${pulse.peak} ${l10n.bpm}'
+          : '${pulse.peak} → ${pulse.peak - drop} ${l10n.bpm} · ${_change(-drop)}',
+    );
+  }
+
+  ChartFigures _figures(AppLocalizations l10n) {
+    var highest = 0;
+    for (final (int index, BoutPulse pulse) in pulses.indexed) {
+      if (pulse.peak > pulses[highest].peak) {
+        highest = index;
       }
     }
-    setState(() => _index = best);
-  }
-
-  BoutPulse? get _selected {
-    final int? index = _index;
-    if (index == null || widget.pulses.isEmpty) {
-      return null;
-    }
-    return widget.pulses[index.clamp(0, widget.pulses.length - 1)];
-  }
-
-  void _openFullScreen() {
-    final int? index = _index;
-    unawaited(
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          fullscreenDialog: true,
-          builder: (BuildContext context) {
-            return _FullScreenPulseLevel(
-              pulses: widget.pulses,
-              startedAt: widget.startedAt,
-              endedAt: widget.endedAt,
-              previous: widget.previous,
-              previousStartedAt: widget.previousStartedAt,
-              exerciseNames: widget.exerciseNames,
-              initialIndex: index,
-            );
-          },
-        ),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette palette = AppPalette.of(context);
-    final BoutPulse? selected = _selected;
-    final Widget plot = LayoutBuilder(
-      builder: (BuildContext context, BoxConstraints constraints) {
-        final Size size = Size(constraints.maxWidth, constraints.maxHeight);
-        return GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTapDown: (TapDownDetails details) {
-            _seek(details.localPosition, size);
-          },
-          onHorizontalDragStart: (DragStartDetails details) {
-            _seek(details.localPosition, size);
-          },
-          onHorizontalDragUpdate: (DragUpdateDetails details) {
-            _seek(details.localPosition, size);
-          },
-          child: CustomPaint(
-            painter: _PulseLevelPainter(
-              pulses: widget.pulses,
-              startedAt: _origin,
-              endedAt: widget.endedAt,
-              previous: widget.previous,
-              previousStartedAt: _previousOrigin,
-              palette: palette,
-              selected: selected,
-            ),
-            child: const SizedBox.expand(),
-          ),
+    return ChartFigures(
+      initialIndex: highest,
+      of: (int index) {
+        final BoutPulse pulse = pulses[index];
+        final int? drop = pulse.drop;
+        final String time = _clock(
+          _elapsed(pulse.startedAt, _origin),
+          hours: _showsHours(_origin, endedAt),
         );
+        return <ChartFigure>[
+          ChartFigure(
+            label: l10n.chartExercise,
+            value: _nameOf(l10n, pulse.exercise),
+            widest: <String>[
+              for (final int exercise in _exerciseOrder(
+                pulses,
+                const <BoutPulse>[],
+              ))
+                _nameOf(l10n, exercise),
+            ],
+          ),
+          ChartFigure(
+            label: l10n.progressionTime,
+            value: time,
+            widest: <String>[time.replaceAll(RegExp('[0-9]'), '0')],
+          ),
+          ChartFigure(
+            label: l10n.progressionPeak,
+            value: '${pulse.peak} ${l10n.bpm}',
+            widest: <String>['000 ${l10n.bpm}'],
+          ),
+          ChartFigure(
+            label: l10n.progressionDrop,
+            value: drop == null ? '--' : _change(-drop),
+            widest: const <String>['−000'],
+          ),
+          if (previous.isNotEmpty)
+            ChartFigure(
+              label: l10n.performancePrevious,
+              value: _previousOf(pulse),
+              widest: const <String>['000 → 000'],
+              isPrevious: true,
+            ),
+        ];
       },
     );
-    final Widget body = Column(
-      mainAxisSize: widget.expanded ? MainAxisSize.max : MainAxisSize.min,
-      children: <Widget>[
-        _Readout(
-          pulse: selected,
-          startedAt: _origin,
-          showHours: _showsHours(_origin, widget.endedAt),
-          expanded: widget.expanded,
-          onFullScreen: _openFullScreen,
-        ),
-        _ComparisonLegend(
-          showPrevious: _hasPrevious,
-          currentColors: <Color>[
-            for (final int exercise in _exerciseOrder(
-              widget.pulses,
-              widget.previous,
-            ))
-              exerciseCurveColor(exercise, palette.brightness),
-          ],
-        ),
-        if (widget.expanded)
-          Expanded(child: plot)
-        else
-          SizedBox(
-            height: PulseLevelChart.height,
-            width: double.infinity,
-            child: plot,
-          ),
-        _ExerciseLegend(
-          pulses: widget.pulses,
-          previous: widget.previous,
-          names: widget.exerciseNames,
-        ),
-      ],
-    );
-    return body;
   }
-}
 
-class _Readout extends StatelessWidget {
-  const _Readout({
-    required this.pulse,
-    required this.startedAt,
-    required this.showHours,
-    required this.expanded,
-    required this.onFullScreen,
-  });
-
-  final BoutPulse? pulse;
-  final DateTime startedAt;
-  final bool showHours;
-  final bool expanded;
-  final VoidCallback onFullScreen;
+  /// The same round of the same exercise in the training before this one.
+  String _previousOf(BoutPulse pulse) {
+    for (final BoutPulse other in previous) {
+      if (other.exercise == pulse.exercise && other.round == pulse.round) {
+        final int? drop = other.drop;
+        return drop == null
+            ? '${other.peak}'
+            : '${other.peak} → ${other.peak - drop}';
+      }
+    }
+    return '--';
+  }
 
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
     final AppLocalizations l10n = context.l10n;
-    final BoutPulse? shown = pulse;
-    final String label = shown == null
-        ? ''
-        : '${_clock(_elapsed(shown.startedAt, startedAt), hours: showHours)} · ${l10n.progressionPeak} ${_bpmSlot(shown.peak)} · ${l10n.progressionDrop} ${_dropSlot(shown.drop)}';
-    return SizedBox(
-      height: 40,
-      child: Row(
-        children: <Widget>[
-          Expanded(
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: shown == null
-                  ? const SizedBox(height: 24)
-                  : DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: palette.surfaceHigh,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
-                        ),
-                        child: Text(
-                          label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: palette.onSurface,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            fontFeatures: const <ui.FontFeature>[
-                              ui.FontFeature.tabularFigures(),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
+    return ChartSection(
+      title: l10n.progressionPerformance,
+      hint: l10n.progressionPerformanceHint,
+      legend: <ChartLegendEntry>[
+        for (final int exercise in _exerciseOrder(pulses, previous))
+          ChartLegendEntry(
+            color: exerciseCurveColor(exercise, palette.brightness),
+            label: _nameOf(l10n, exercise),
+          ),
+        if (previous.isNotEmpty) ChartLegendEntry.previous(context),
+      ],
+      plot: (BuildContext context, {required bool expanded}) {
+        final Widget plot = ChartScrubber(
+          count: pulses.length,
+          xOf: (int index, Size size) => TimeChart.x(
+            TimeChart.plotOf(size),
+            pulses[index].startedAt.difference(_origin),
+            TimeChart.span(_origin, endedAt),
+          ),
+          readoutOf: (int index) => _readout(context.l10n, pulses[index]),
+          figures: expanded ? _figures(context.l10n) : null,
+          builder: (BuildContext context, int? selected) => CustomPaint(
+            painter: _PulseLevelPainter(
+              pulses: pulses,
+              startedAt: _origin,
+              endedAt: endedAt,
+              previous: previous,
+              previousStartedAt: _previousOrigin,
+              palette: AppPalette.of(context),
+              selected: selected == null ? null : pulses[selected],
             ),
           ),
-          if (!expanded)
-            IconButton(
-              tooltip: l10n.chartFullScreen,
-              onPressed: onFullScreen,
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints.tightFor(width: 40, height: 40),
-              icon: Icon(Icons.fullscreen, color: palette.onSurface),
-            ),
-        ],
-      ),
+        );
+        return expanded
+            ? plot
+            : SizedBox(height: TimeChart.height, child: plot);
+      },
     );
-  }
-}
-
-class _FullScreenPulseLevel extends StatefulWidget {
-  const _FullScreenPulseLevel({
-    required this.pulses,
-    required this.startedAt,
-    required this.endedAt,
-    required this.previous,
-    required this.previousStartedAt,
-    required this.exerciseNames,
-    required this.initialIndex,
-  });
-
-  final List<BoutPulse> pulses;
-  final DateTime startedAt;
-  final DateTime endedAt;
-  final List<BoutPulse> previous;
-  final DateTime? previousStartedAt;
-  final List<String> exerciseNames;
-  final int? initialIndex;
-
-  @override
-  State<_FullScreenPulseLevel> createState() => _FullScreenPulseLevelState();
-}
-
-class _FullScreenPulseLevelState extends State<_FullScreenPulseLevel> {
-  @override
-  void initState() {
-    super.initState();
-    unawaited(AppOrientation.enterChart());
-  }
-
-  @override
-  void dispose() {
-    unawaited(AppOrientation.leaveChart());
-    super.dispose();
-  }
-
-  void _leave() {
-    unawaited(AppOrientation.leaveChart());
-    Navigator.of(context).pop();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette palette = AppPalette.of(context);
-    return Scaffold(
-      backgroundColor: palette.canvas,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 4, 4, 12),
-          child: Column(
-            children: <Widget>[
-              Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: IconButton(
-                  tooltip: context.l10n.chartClose,
-                  onPressed: _leave,
-                  icon: Icon(Icons.close, color: palette.onSurface),
-                ),
-              ),
-              Expanded(
-                child: PulseLevelChart(
-                  pulses: widget.pulses,
-                  startedAt: widget.startedAt,
-                  endedAt: widget.endedAt,
-                  previous: widget.previous,
-                  previousStartedAt: widget.previousStartedAt,
-                  exerciseNames: widget.exerciseNames,
-                  expanded: true,
-                  initialIndex: widget.initialIndex,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Plot {
-  static const double left = 36;
-  static const double right = 16;
-  static const double top = 22;
-  static const double bottom = 28;
-  static const double radius = 8;
-
-  static Rect of(Size size) {
-    return Rect.fromLTRB(left, top, size.width - right, size.height - bottom);
   }
 }
 
@@ -381,7 +196,7 @@ class _PulseLevelPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final Rect plot = _Plot.of(size);
+    final Rect plot = TimeChart.plotOf(size);
     if (plot.width <= 0 || plot.height <= 0) {
       return;
     }
@@ -394,24 +209,26 @@ class _PulseLevelPainter extends CustomPainter {
       return plot.bottom - (fraction * plot.height);
     }
 
-    final RRect rounded = RRect.fromRectAndRadius(
-      plot,
-      const Radius.circular(_Plot.radius),
-    );
     canvas.save();
-    canvas.clipRRect(rounded);
+    canvas.clipRRect(TimeChart.frameOf(plot));
     canvas.drawRect(plot, Paint()..color = palette.canvas);
     if (previous.isNotEmpty) {
       _layer(canvas, plot, yOf, previous, previousStartedAt, pale: true);
     }
     _layer(canvas, plot, yOf, pulses, startedAt, pale: false);
+    canvas.restore();
     final BoutPulse? cursor = selected;
     if (cursor != null) {
       _cursor(canvas, plot, yOf, cursor);
     }
-    canvas.restore();
-    _bpmLabels(canvas, plot, yOf, range);
-    _timeLabels(canvas, plot);
+    _bpmLabels(canvas, plot, range);
+    TimeChart.paintTimes(
+      canvas,
+      plot,
+      palette,
+      pulseLevelAxisClocks(_duration),
+      width: size.width,
+    );
   }
 
   void _layer(
@@ -438,19 +255,27 @@ class _PulseLevelPainter extends CustomPainter {
                 ),
         ),
     ];
-    final Color gray = palette.onSurface.withValues(alpha: 0.25);
+    if (pale) {
+      final Color gray = previousCurveColor(palette);
+      _stroke(
+        canvas,
+        <Offset?>[for (final mark in marks) mark.upper],
+        gray,
+        2.2,
+      );
+      _stroke(canvas, <Offset?>[for (final mark in marks) mark.lower], gray, 2);
+      return;
+    }
     for (var index = 0; index < marks.length - 1; index++) {
       final _Mark from = marks[index];
       final _Mark to = marks[index + 1];
-      final Color color = pale
-          ? gray
-          : exerciseCurveColor(
-              from.exercise,
-              palette.brightness,
-            ).withValues(alpha: 0.9);
+      final Color color = exerciseCurveColor(
+        from.exercise,
+        palette.brightness,
+      ).withValues(alpha: 0.9);
       final Offset? fromLower = from.lower;
       final Offset? toLower = to.lower;
-      if (!pale && fromLower != null && toLower != null) {
+      if (fromLower != null && toLower != null) {
         canvas.drawPath(
           _segmentBand(from.upper, to.upper, toLower, fromLower),
           Paint()
@@ -461,30 +286,37 @@ class _PulseLevelPainter extends CustomPainter {
             ..style = PaintingStyle.fill,
         );
       }
-      _stroke(canvas, <Offset>[from.upper, to.upper], color, pale ? 2.2 : 2.8);
+      _stroke(canvas, <Offset>[from.upper, to.upper], color, 2.8);
       if (fromLower != null && toLower != null) {
-        _stroke(canvas, <Offset>[fromLower, toLower], color, pale ? 2 : 2.4);
+        _stroke(canvas, <Offset>[fromLower, toLower], color, 2.4);
       }
     }
   }
 
-  void _stroke(Canvas canvas, List<Offset> points, Color color, double width) {
+  /// One path, so a see-through color does not add up where parts meet. A
+  /// missing point leaves a gap.
+  void _stroke(Canvas canvas, List<Offset?> points, Color color, double width) {
+    final Path path = Path();
     for (var index = 0; index < points.length - 1; index++) {
-      final Offset from = points[index];
-      final Offset to = points[index + 1];
-      final double controlX = (from.dx + to.dx) / 2;
-      canvas.drawPath(
-        Path()
-          ..moveTo(from.dx, from.dy)
-          ..cubicTo(controlX, from.dy, controlX, to.dy, to.dx, to.dy),
-        Paint()
-          ..color = color
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = width
-          ..strokeJoin = StrokeJoin.round
-          ..strokeCap = StrokeCap.round,
-      );
+      final Offset? from = points[index];
+      final Offset? to = points[index + 1];
+      if (from == null || to == null) {
+        continue;
+      }
+      if (index == 0 || points[index - 1] == null) {
+        path.moveTo(from.dx, from.dy);
+      }
+      _cubic(path, from, to);
     }
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = width
+        ..strokeJoin = StrokeJoin.round
+        ..strokeCap = StrokeCap.round,
+    );
   }
 
   void _cursor(
@@ -501,51 +333,36 @@ class _PulseLevelPainter extends CustomPainter {
         ..color = palette.onSurface
         ..strokeWidth = 1.5,
     );
-    canvas.drawCircle(
-      Offset(x, yOf(pulse.peak.toDouble())),
-      4,
-      Paint()
-        ..color = exerciseCurveColor(
-          pulse.exercise,
-          palette.brightness,
-        ).withValues(alpha: 0.95),
-    );
-  }
-
-  double _x(Rect plot, DateTime at, DateTime origin) {
-    final int span = math.max(1, _duration.inMicroseconds);
-    final double fraction = at.difference(origin).inMicroseconds / span;
-    return plot.left + fraction.clamp(0.0, 1.0) * plot.width;
-  }
-
-  void _bpmLabels(
-    Canvas canvas,
-    Rect plot,
-    double Function(double) yOf,
-    ({double min, double max}) range,
-  ) {
-    _text(canvas, 'bpm', const Offset(0, 2));
-    for (final int step in <int>[0, 1, 2, 3]) {
-      final double bpm = range.min + ((range.max - range.min) * step / 3);
-      _text(canvas, '${bpm.round()}', Offset(0, yOf(bpm) - 7));
+    final int? drop = pulse.drop;
+    for (final int bpm in <int>[
+      pulse.peak,
+      if (drop != null) pulse.peak - drop,
+    ]) {
+      final Offset center = Offset(x, yOf(bpm.toDouble()));
+      canvas.drawCircle(center, 6, Paint()..color = palette.onSurface);
+      canvas.drawCircle(
+        center,
+        4,
+        Paint()..color = exerciseCurveColor(pulse.exercise, palette.brightness),
+      );
     }
   }
 
-  void _timeLabels(Canvas canvas, Rect plot) {
-    final bool hours = _duration >= const Duration(hours: 1);
-    final int step = _minuteStep(_duration);
-    for (var minute = 0; minute * 60 <= _duration.inSeconds; minute += step) {
-      final Duration mark = Duration(minutes: minute);
-      final String label = _clock(mark, hours: hours);
-      final TextPainter painter = _painter(label);
-      final double fraction = _duration.inMicroseconds == 0
-          ? 0
-          : mark.inMicroseconds / _duration.inMicroseconds;
-      final double x =
-          plot.left +
-          (plot.width * fraction.clamp(0.0, 1.0)) -
-          (painter.width / 2);
-      painter.paint(canvas, Offset(x, plot.bottom + 6));
+  double _x(Rect plot, DateTime at, DateTime origin) {
+    return TimeChart.x(plot, at.difference(origin), _duration);
+  }
+
+  void _bpmLabels(Canvas canvas, Rect plot, ({double min, double max}) range) {
+    TimeChart.paintUnit(canvas, plot, palette, 'bpm');
+    for (final int step in <int>[0, 1, 2, 3]) {
+      final double bpm = range.min + (range.max - range.min) * step / 3;
+      TimeChart.paintValue(
+        canvas,
+        plot,
+        palette,
+        '${bpm.round()}',
+        y: plot.bottom - plot.height * step / 3,
+      );
     }
   }
 
@@ -570,28 +387,7 @@ class _PulseLevelPainter extends CustomPainter {
     return (min: low - pad, max: high + pad);
   }
 
-  Duration get _duration {
-    final Duration span = endedAt.difference(startedAt);
-    return span <= Duration.zero ? const Duration(seconds: 1) : span;
-  }
-
-  void _text(Canvas canvas, String value, Offset offset) {
-    _painter(value).paint(canvas, offset);
-  }
-
-  TextPainter _painter(String value) {
-    return TextPainter(
-      text: TextSpan(
-        text: value,
-        style: TextStyle(
-          fontFamily: AppFonts.body,
-          color: palette.onSurface,
-          fontSize: 11,
-        ),
-      ),
-      textDirection: ui.TextDirection.ltr,
-    )..layout();
-  }
+  Duration get _duration => TimeChart.span(startedAt, endedAt);
 
   @override
   bool shouldRepaint(covariant _PulseLevelPainter oldDelegate) {
@@ -628,36 +424,21 @@ bool _showsHours(DateTime origin, DateTime endedAt) {
   return endedAt.difference(origin) >= const Duration(hours: 1);
 }
 
-int _minuteStep(Duration duration) {
-  final int minutes = duration.inMinutes;
-  if (minutes <= 8) {
-    return 1;
-  }
-  if (minutes <= 20) {
-    return 2;
-  }
-  if (minutes <= 40) {
-    return 5;
-  }
-  return 10;
+/// Same five marks as the heart-rate chart: start, each quarter, and the end.
+List<String> pulseLevelAxisClocks(Duration duration) {
+  return <String>[
+    for (final int step in const <int>[0, 1, 2, 3, 4])
+      _clock(duration * (step / 4), hours: true),
+  ];
 }
 
-/// Three digit places, so 99 and 175 keep the same width.
-String _bpmSlot(int bpm) {
-  final String text = '$bpm';
-  if (text.length >= 3) {
-    return text;
-  }
-  return '${'\u2007' * (3 - text.length)}$text';
-}
-
-/// A sign place plus three digits, so 9, 25, and −12 stay put.
-String _dropSlot(int? drop) {
-  if (drop == null) {
-    return '\u2007---';
-  }
-  final String sign = drop < 0 ? '−' : '\u2007';
-  return '$sign${_bpmSlot(drop.abs())}';
+/// A signed difference, with a real minus.
+String _change(int value) {
+  return switch (value) {
+    < 0 => '−${-value}',
+    > 0 => '+$value',
+    _ => '0',
+  };
 }
 
 String _clock(Duration duration, {required bool hours}) {
@@ -709,135 +490,6 @@ List<int> _exerciseOrder(List<BoutPulse> pulses, List<BoutPulse> previous) {
     }
   }
   return order;
-}
-
-class _ExerciseLegend extends StatelessWidget {
-  const _ExerciseLegend({
-    required this.pulses,
-    required this.previous,
-    required this.names,
-  });
-
-  final List<BoutPulse> pulses;
-  final List<BoutPulse> previous;
-  final List<String> names;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette palette = AppPalette.of(context);
-    final AppLocalizations l10n = context.l10n;
-    final List<int> order = _exerciseOrder(pulses, previous);
-    if (order.isEmpty) {
-      return const SizedBox.shrink();
-    }
-    return Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: Wrap(
-        spacing: 12,
-        runSpacing: 4,
-        children: <Widget>[
-          for (final int exercise in order)
-            _Swatch(
-              color: exerciseCurveColor(exercise, palette.brightness),
-              label: exercise < names.length && names[exercise].isNotEmpty
-                  ? names[exercise]
-                  : l10n.exerciseNumber(exercise + 1),
-              textColor: palette.onSurface,
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ComparisonLegend extends StatelessWidget {
-  const _ComparisonLegend({
-    required this.showPrevious,
-    required this.currentColors,
-  });
-
-  final bool showPrevious;
-  final List<Color> currentColors;
-
-  @override
-  Widget build(BuildContext context) {
-    if (!showPrevious) {
-      return const SizedBox.shrink();
-    }
-    final AppPalette palette = AppPalette.of(context);
-    final AppLocalizations l10n = context.l10n;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
-      child: Align(
-        alignment: Alignment.centerLeft,
-        child: Wrap(
-          spacing: 12,
-          runSpacing: 4,
-          children: <Widget>[
-            if (showPrevious)
-              _Swatch(
-                color: palette.onSurface.withValues(alpha: 0.4),
-                label: l10n.performancePrevious,
-                textColor: palette.onSurface,
-              ),
-            _Swatch(
-              color: palette.onSurface,
-              spectrum: currentColors,
-              label: l10n.performanceCurrent,
-              textColor: palette.onSurface,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _Swatch extends StatelessWidget {
-  const _Swatch({
-    required this.color,
-    required this.label,
-    required this.textColor,
-    this.spectrum,
-  });
-
-  final Color color;
-  final List<Color>? spectrum;
-  final String label;
-  final Color textColor;
-
-  @override
-  Widget build(BuildContext context) {
-    final List<Color>? colors = spectrum;
-    final List<Color> sweep = colors == null || colors.isEmpty
-        ? const <Color>[]
-        : colors.length == 1
-        ? <Color>[colors.first, colors.first]
-        : <Color>[...colors, colors.first];
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        DecoratedBox(
-          decoration: BoxDecoration(
-            color: sweep.isEmpty ? color.withValues(alpha: 0.85) : null,
-            gradient: sweep.isEmpty ? null : SweepGradient(colors: sweep),
-            shape: BoxShape.circle,
-          ),
-          child: const SizedBox.square(dimension: 8),
-        ),
-        const SizedBox(width: 6),
-        Text(
-          label,
-          style: TextStyle(
-            fontFamily: AppFonts.body,
-            fontSize: 13,
-            height: 18 / 13,
-            color: textColor,
-          ),
-        ),
-      ],
-    );
-  }
 }
 
 Path _segmentBand(

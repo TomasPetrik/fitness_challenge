@@ -56,18 +56,90 @@ void main() {
 
     expect(find.textContaining('BPM'), findsNothing);
 
-    final box = tester.getRect(find.byType(TrainingSummaryChart));
-    await tester.tap(find.byType(TrainingSummaryChart));
+    final Finder chart = find.byType(TrainingSummaryChart);
+    final Rect box = tester.getRect(chart);
+    expect(box.left, 16);
+    expect(box.right, tester.getSize(find.byType(Scaffold)).width - 16);
+    await tester.tap(chart);
     await tester.pump();
+    expect(find.text('0:00:15'), findsOneWidget);
+    expect(find.text('151 BPM'), findsOneWidget);
+    // Nothing moves when the value appears.
+    expect(tester.getRect(chart), box);
 
-    expect(find.textContaining('151 BPM'), findsOneWidget);
-
-    final gesture = await tester.startGesture(box.center);
+    final TestGesture gesture = await tester.startGesture(box.center);
     await gesture.moveTo(Offset(box.right - 4, box.center.dy));
+    await tester.pump();
+    expect(find.text('170 BPM'), findsOneWidget);
+
     await gesture.up();
     await tester.pump();
+    expect(find.textContaining('BPM'), findsNothing);
+  });
 
-    expect(find.textContaining('170 BPM'), findsOneWidget);
+  testWidgets('a tapped value leaves on its own', (WidgetTester tester) async {
+    await tester.pumpWidget(
+      _host(
+        samples: <HeartRateMeasurement>[
+          HeartRateMeasurement(bpm: 110, timestamp: start),
+        ],
+        zones: zones,
+        startedAt: start,
+        endedAt: start.add(const Duration(seconds: 30)),
+      ),
+    );
+
+    await tester.tap(find.byType(TrainingSummaryChart));
+    await tester.pump(const Duration(milliseconds: 1400));
+    expect(find.text('110 BPM'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text('110 BPM'), findsNothing);
+  });
+
+  testWidgets('full screen keeps the last value above the chart', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(
+        samples: <HeartRateMeasurement>[
+          HeartRateMeasurement(bpm: 110, timestamp: start),
+          HeartRateMeasurement(
+            bpm: 170,
+            timestamp: start.add(const Duration(seconds: 15)),
+          ),
+          HeartRateMeasurement(
+            bpm: 90,
+            timestamp: start.add(const Duration(seconds: 30)),
+          ),
+        ],
+        zones: zones,
+        startedAt: start,
+        endedAt: start.add(const Duration(seconds: 30)),
+      ),
+    );
+    await tester.tap(find.byIcon(Icons.fullscreen));
+    await tester.pumpAndSettle();
+
+    // The highest point is selected before the first touch.
+    expect(_shown('170 BPM'), findsOneWidget);
+    expect(_shown('89 %'), findsOneWidget);
+    expect(_shown('4'), findsOneWidget);
+
+    final Rect box = tester.getRect(find.byType(TrainingSummaryChart));
+    final double time = tester.getTopLeft(_shown('0:00:15')).dx;
+    final TestGesture finger = await tester.startGesture(box.center);
+    await finger.moveTo(Offset(box.left + 40, box.center.dy));
+    await finger.up();
+    await tester.pump(const Duration(seconds: 5));
+    expect(_shown('110 BPM'), findsOneWidget);
+    expect(_shown('170 BPM'), findsNothing);
+    expect(tester.getTopLeft(_shown('0:00:00')).dx, time);
+
+    await tester.tapAt(Offset(box.right - 30, box.center.dy));
+    await tester.pump(const Duration(seconds: 5));
+    expect(_shown('90 BPM'), findsOneWidget);
+    // Below the first zone.
+    expect(_shown('--'), findsOneWidget);
   });
 
   testWidgets('full screen opens the chart sideways and closes again', (
@@ -96,6 +168,9 @@ void main() {
   });
 }
 
+/// A text on screen, without the invisible ones that hold the columns.
+Finder _shown(String text) => find.text(text).hitTestable();
+
 Widget _host({
   required List<HeartRateMeasurement> samples,
   required HeartRateZoneScale zones,
@@ -108,7 +183,7 @@ Widget _host({
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     theme: AppTheme.dark,
     home: Scaffold(
-      body: TrainingSummaryChart(
+      body: HeartRateChart(
         samples: samples,
         zones: zones,
         startedAt: startedAt,

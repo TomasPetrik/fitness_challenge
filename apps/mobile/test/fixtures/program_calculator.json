@@ -1,5 +1,5 @@
 {
-"source": "apps/marketing/plan-profesional-2.html",
+"source": "tools/program-calculator/calculator.html",
 "generator": "tools/program-calculator/gen-fixture.mjs",
 "defaults": {"totalMonths":2,"level":"gold","sex":"male","bodyWeightKg":80,"fromTest":false,"maxKg":[40,80,180,160],"testReps":[5,5,5,5],"enduranceTests":[9,15,16,30,20,24],"verifiedStarts":[null,null,null,null,null,null]},
 "enduranceTestLimits": [[1,99],[1,99],[1,99],[1,99],[1,99],[1,99]],

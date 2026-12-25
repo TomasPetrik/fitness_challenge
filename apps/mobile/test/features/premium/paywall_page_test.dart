@@ -82,7 +82,7 @@ final Map<String, ProductDetails> _samplePrices = <String, ProductDetails>{
 };
 
 const String _upsell =
-    'For €4.01 more, you get the Beginner plan and Premium for life.';
+    'For €4.01 more, you get the Beginner program and Premium for life.';
 
 class _FakeAccount extends AccountController {
   _FakeAccount(this._session);
@@ -174,7 +174,7 @@ void main() {
     expect(find.text('PREMIUM'), findsNWidgets(2));
     _expectOnScreen(tester, '€7.99');
     _expectOnScreen(tester, '€39.99');
-    expect(find.text('TRAINING PLANS'), findsOneWidget);
+    expect(find.text('TRAINING PROGRAMS'), findsOneWidget);
     expect(find.text('ONE-TIME'), findsOneWidget);
     expect(find.text('TOP CHOICE'), findsNothing);
     expect(find.text('SUBSCRIPTION'), findsOneWidget);
@@ -366,7 +366,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('ODOMKNI PRÉMIUM'), findsOneWidget);
-    expect(find.text('TRÉNINGOVÉ PLÁNY'), findsOneWidget);
+    expect(find.text('TRÉNINGOVÉ PROGRAMY'), findsOneWidget);
     expect(find.text('JEDNORAZOVO'), findsOneWidget);
     expect(find.text('PREDPLATNÉ'), findsOneWidget);
     expect(find.text('ZAČIATOČNÍK'), findsOneWidget);
@@ -384,13 +384,13 @@ void main() {
     expect(find.text('AKTIVOVAŤ PRÍSTUP'), findsOneWidget);
     expect(find.text('Obchodné podmienky'), findsOneWidget);
     expect(find.text('CONTINUE'), findsNothing);
-    expect(find.text('TRAINING PLANS'), findsNothing);
+    expect(find.text('TRAINING PROGRAMS'), findsNothing);
     expect(find.text('BEGINNER'), findsNothing);
 
     await tester.tap(find.text('ROČNE'));
     await tester.pumpAndSettle();
     expect(
-      find.text('Za €4.01 navyše máš plán Začiatočník a Premium natrvalo.'),
+      find.text('Za €4.01 navyše máš program Začiatočník a Premium natrvalo.'),
       findsOneWidget,
     );
   });
@@ -508,7 +508,7 @@ void main() {
     expect(_highlightedTitles(tester), isEmpty);
   });
 
-  testWidgets('an owned Beginner plan is not preselected', (
+  testWidgets('an owned Beginner program is not preselected', (
     WidgetTester tester,
   ) async {
     await _pumpTall(tester, session: _beginnerOwner);
@@ -581,7 +581,7 @@ void main() {
       expect(_skeletons, findsNWidgets(5));
       expect(find.text('Could not load offers. Tap to retry.'), findsNothing);
       final double headerTop = tester
-          .getRect(find.text('TRAINING PLANS'))
+          .getRect(find.text('TRAINING PROGRAMS'))
           .top;
 
       products.complete(_sampleCatalog);
@@ -589,7 +589,7 @@ void main() {
       expect(_skeletons, findsNothing);
       expect(find.text('BEGINNER'), findsOneWidget);
       expect(
-        tester.getRect(find.text('TRAINING PLANS')).top,
+        tester.getRect(find.text('TRAINING PROGRAMS')).top,
         closeTo(headerTop, 1),
       );
     }

@@ -1,4 +1,4 @@
-.PHONY: bootstrap analyze test go-test marketing-continue-test training-preview mobile-release deploy-backend deploy-backend-promote deploy-marketing
+.PHONY: bootstrap analyze test go-test marketing-continue-test marketing-preview-test training-preview mobile-release deploy-backend deploy-backend-promote deploy-marketing
 
 bootstrap:
 	fvm dart pub get
@@ -16,6 +16,9 @@ go-test:
 marketing-continue-test:
 	node --test apps/marketing/lib/continue-app-open.test.mjs
 	node tools/marketing/gen-continue-js.mjs --check
+
+marketing-preview-test:
+	node --test tools/marketing/build-plan-preview.test.mjs
 
 training-preview:
 	./tooling/build_training_preview.sh

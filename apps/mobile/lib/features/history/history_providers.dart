@@ -6,6 +6,7 @@ import 'package:fitness_challenge/features/entry/domain/entry_gate.dart';
 import 'package:fitness_challenge/features/history/data/drift_training_history_repository.dart';
 import 'package:fitness_challenge/features/history/data/history_database_provider.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
+import 'package:fitness_challenge/features/history/domain/speed_fit_attempts.dart';
 import 'package:fitness_challenge/features/history/domain/training_history_repository.dart';
 import 'package:fitness_challenge/features/history/domain/training_summary.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -60,3 +61,24 @@ final savedTrainingProvider = FutureProvider.family<SavedTraining?, String>((
 ) {
   return ref.watch(trainingHistoryRepositoryProvider).load(id);
 });
+
+/// Stored Speed Fit attempts of one local day, oldest first.
+final speedFitAttemptsProvider = FutureProvider.autoDispose
+    .family<List<SavedTraining>, DateTime>((Ref ref, DateTime day) async {
+      final TrainingHistoryRepository repository = ref.watch(
+        trainingHistoryRepositoryProvider,
+      );
+      final List<TrainingSummary> trainings = await ref.watch(
+        trainingHistorySummariesProvider.future,
+      );
+      final List<SavedTraining?> attempts = await Future.wait(
+        <Future<SavedTraining?>>[
+          for (final TrainingSummary attempt in speedFitAttemptsOn(
+            trainings,
+            day,
+          ))
+            repository.load(attempt.id),
+        ],
+      );
+      return attempts.nonNulls.toList();
+    });

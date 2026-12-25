@@ -1,4 +1,3 @@
-import 'package:fitness_challenge/app/theme/app_theme.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/history/history_providers.dart';
@@ -29,7 +28,6 @@ class PerformanceCharts extends ConsumerWidget {
     if (pulses.isEmpty) {
       return const SizedBox.shrink();
     }
-    final AppPalette palette = AppPalette.of(context);
     final AppLocalizations l10n = context.l10n;
     final List<BoutPulse> ordered = pulses.toList()
       ..sort((BoutPulse a, BoutPulse b) => a.startedAt.compareTo(b.startedAt));
@@ -53,34 +51,19 @@ class PerformanceCharts extends ConsumerWidget {
     final StrengthPlan? strengthPlan = needsStrengthPlan
         ? ref.watch(lastStrengthPlanProvider).asData?.value
         : null;
-    return Padding(
-      padding: const EdgeInsets.only(top: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(
-            l10n.progressionPerformance.toUpperCase(),
-            style: _headline(palette.onSurface),
-          ),
-          const SizedBox(height: 2),
-          Text(l10n.progressionPerformanceHint, style: _hint(palette)),
-          const SizedBox(height: 16),
-          PulseLevelChart(
-            pulses: ordered,
-            startedAt: training.startedAt,
-            endedAt: training.endedAt,
-            previous: previousPulses,
-            previousStartedAt: previous?.startedAt,
-            exerciseNames: _exerciseNames(
-              training,
-              l10n,
-              ordered,
-              previousPulses,
-              emomPlan: emomPlan,
-              strengthPlan: strengthPlan,
-            ),
-          ),
-        ],
+    return PulseLevelChart(
+      pulses: ordered,
+      startedAt: training.startedAt,
+      endedAt: training.endedAt,
+      previous: previousPulses,
+      previousStartedAt: previous?.startedAt,
+      exerciseNames: _exerciseNames(
+        training,
+        l10n,
+        ordered,
+        previousPulses,
+        emomPlan: emomPlan,
+        strengthPlan: strengthPlan,
       ),
     );
   }
@@ -200,24 +183,4 @@ SavedTraining? _previousSameKind(
     }
   }
   return best;
-}
-
-TextStyle _headline(Color color) {
-  return TextStyle(
-    fontFamily: AppFonts.display,
-    fontSize: 16,
-    height: 1.2,
-    fontWeight: FontWeight.w600,
-    letterSpacing: 0.3,
-    color: color,
-  );
-}
-
-TextStyle _hint(AppPalette palette) {
-  return TextStyle(
-    fontFamily: AppFonts.body,
-    fontSize: 12,
-    height: 16 / 12,
-    color: palette.onSurfaceVariant,
-  );
 }

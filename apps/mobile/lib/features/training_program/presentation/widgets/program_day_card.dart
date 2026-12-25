@@ -120,11 +120,16 @@ class ProgramDayCard extends StatelessWidget {
             ),
             const Divider(height: 24),
             ProgramDayParts(day: day, details: details),
-            if (day.status == ProgramDayStatus.done ||
-                day.status == ProgramDayStatus.missed) ...<Widget>[
-              const SizedBox(height: 14),
-              _Outcome(isDone: day.status == ProgramDayStatus.done),
-            ],
+            ...switch (day.status) {
+              ProgramDayStatus.done ||
+              ProgramDayStatus.partial ||
+              ProgramDayStatus.missed => <Widget>[
+                const SizedBox(height: 14),
+                _Outcome(day: day),
+              ],
+              ProgramDayStatus.planned ||
+              ProgramDayStatus.rest => const <Widget>[],
+            },
             if (actions.isNotEmpty) const SizedBox(height: 16),
             ...actions,
           ],
@@ -134,23 +139,46 @@ class ProgramDayCard extends StatelessWidget {
   }
 }
 
-class _Outcome extends StatelessWidget {
-  const _Outcome({required this.isDone});
+/// How many parts were trained is added unless it was all of them.
+String _trainedLabel(AppLocalizations l10n, ProgramDayProgress day) {
+  if (day.isComplete) {
+    return l10n.homePlanDone;
+  }
+  final String label = day.status == ProgramDayStatus.done
+      ? l10n.homePlanDone
+      : l10n.homePlanPartly;
+  return '$label · '
+      '${l10n.homePlanPartsDone(day.doneParts, day.parts.length)}';
+}
 
-  final bool isDone;
+class _Outcome extends StatelessWidget {
+  const _Outcome({required this.day});
+
+  final ProgramDayProgress day;
 
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
     final AppPalette palette = AppPalette.of(context);
-    final Color color = isDone ? palette.live : palette.onSurfaceVariant;
+    final (IconData icon, String label) = switch (day.status) {
+      ProgramDayStatus.done => (
+        Icons.check_circle_outline,
+        _trainedLabel(l10n, day),
+      ),
+      ProgramDayStatus.partial => (
+        Icons.incomplete_circle,
+        _trainedLabel(l10n, day),
+      ),
+      _ => (Icons.close, l10n.homePlanMissed),
+    };
+    final Color color = day.isStarted ? palette.live : palette.onSurfaceVariant;
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       spacing: 6,
       children: <Widget>[
-        Icon(isDone ? Icons.check_circle_outline : Icons.close, color: color),
+        Icon(icon, color: color),
         Text(
-          (isDone ? l10n.homePlanDone : l10n.homePlanMissed).toUpperCase(),
+          label.toUpperCase(),
           style: Theme.of(context).textTheme.labelLarge?.copyWith(color: color),
         ),
       ],
@@ -188,10 +216,8 @@ class ProgramDayRow extends StatelessWidget {
     final Color? dot = programDayColor(parts, level, palette);
     final bool isQuiet = dot == null && !day.isCompetition;
     final String? status = switch (day.status) {
-      ProgramDayStatus.done => l10n.homePlanDone,
-      ProgramDayStatus.missed when day.isStarted =>
-        '${l10n.homePlanMissed} · '
-            '${l10n.homePlanPartsDone(day.doneParts, day.parts.length)}',
+      ProgramDayStatus.done ||
+      ProgramDayStatus.partial => _trainedLabel(l10n, day),
       ProgramDayStatus.missed => l10n.homePlanMissed,
       ProgramDayStatus.planned => l10n.cardioMinutes(
         programDayMinutes(_detailsOf(l10n, day, schedule, level)),
@@ -276,9 +302,11 @@ class ProgramDayRow extends StatelessWidget {
                               child: Text(
                                 status,
                                 style: text.labelMedium?.copyWith(
-                                  color: day.status == ProgramDayStatus.done
-                                      ? palette.live
-                                      : palette.onSurfaceVariant,
+                                  color: switch (day.status) {
+                                    ProgramDayStatus.done ||
+                                    ProgramDayStatus.partial => palette.live,
+                                    _ => palette.onSurfaceVariant,
+                                  },
                                 ),
                               ),
                             ),

@@ -222,9 +222,6 @@ func (s *Service) Create(ctx context.Context, in SaveInput) (string, error) {
 	s.audit(ctx, in.AdminID, in.IP, "product.create", id, map[string]any{
 		"price_minor": in.PriceMinor, "is_active": in.Active, "includes_premium": in.IncludesPremium,
 	})
-	if err := s.syncPlanToWeb(in.PlanSlug, in.PlanHTML); err != nil {
-		return "", err
-	}
 	return id, nil
 }
 
@@ -279,33 +276,34 @@ func (s *Service) Update(ctx context.Context, id string, in SaveInput) error {
 	if current.PlanSlug != in.PlanSlug || current.PlanHTML != in.PlanHTML {
 		s.audit(ctx, in.AdminID, in.IP, "product.plan_page", id, map[string]any{"plan_slug": in.PlanSlug})
 	}
-	if err := s.syncPlanToWeb(in.PlanSlug, in.PlanHTML); err != nil {
-		return err
+	return nil
+}
+
+// BundleStoredPlans inlines the site CSS into plans saved without it, such as
+// those written by a migration. Plans are paid content, so nothing is
+// published to the web root.
+func (s *Service) BundleStoredPlans(ctx context.Context) error {
+	if s.WebRoot == "" {
+		return nil
+	}
+	for _, column := range []string{"plan_html", "plan_html_ru"} {
+		if err := s.bundleStored(ctx, column); err != nil {
+			return err
+		}
 	}
 	return nil
 }
 
-func (s *Service) GetByPlanSlug(ctx context.Context, slug string) (Product, error) {
-	row := s.DB.QueryRowContext(ctx, `SELECT `+productColumns+` FROM products WHERE plan_slug = ? AND is_active = 1`, slug)
-	item, err := scanProduct(row)
-	if errors.Is(err, sql.ErrNoRows) {
-		return Product{}, err
-	}
-	return item, err
-}
-
-func (s *Service) RepublishAllWebPlans(ctx context.Context) error {
-	if s.WebRoot == "" {
-		return nil
-	}
-	rows, err := s.DB.QueryContext(ctx, `SELECT id, COALESCE(plan_slug, ''), COALESCE(plan_html, '') FROM products WHERE plan_slug IS NOT NULL`)
+func (s *Service) bundleStored(ctx context.Context, column string) error {
+	rows, err := s.DB.QueryContext(ctx, `SELECT id, `+column+` FROM products WHERE `+column+` IS NOT NULL`)
 	if err != nil {
 		return err
 	}
 	defer rows.Close()
+	changed := map[string]string{}
 	for rows.Next() {
-		var id, slug, html string
-		if err := rows.Scan(&id, &slug, &html); err != nil {
+		var id, html string
+		if err := rows.Scan(&id, &html); err != nil {
 			return err
 		}
 		bundled, err := s.preparePlanHTML(html)
@@ -313,16 +311,18 @@ func (s *Service) RepublishAllWebPlans(ctx context.Context) error {
 			return err
 		}
 		if bundled != html {
-			if _, err := s.DB.ExecContext(ctx, `UPDATE products SET plan_html = ? WHERE id = ?`, nullPlanHTML(bundled), id); err != nil {
-				return err
-			}
-			html = bundled
+			changed[id] = bundled
 		}
-		if err := s.syncPlanToWeb(slug, html); err != nil {
+	}
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	for id, html := range changed {
+		if _, err := s.DB.ExecContext(ctx, `UPDATE products SET `+column+` = ? WHERE id = ?`, nullPlanHTML(html), id); err != nil {
 			return err
 		}
 	}
-	return rows.Err()
+	return nil
 }
 
 func (s *Service) PlanHTML(ctx context.Context, productID string) (string, error) {

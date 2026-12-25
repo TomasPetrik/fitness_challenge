@@ -145,8 +145,8 @@ func runServe(log *slog.Logger) error {
 	}
 	proofSvc := &deliveryproof.Service{DB: sqlDB}
 	catalogSvc := &catalog.Service{DB: sqlDB, Dir: cfg.ProgramsDir, WebRoot: cfg.WebRoot}
-	if err := catalogSvc.RepublishAllWebPlans(context.Background()); err != nil {
-		log.Warn("could not publish plan pages to web root", "err", err)
+	if err := catalogSvc.BundleStoredPlans(context.Background()); err != nil {
+		log.Warn("could not bundle stored plans", "err", err)
 	}
 	goPayRegistry := gopay.NewRegistry(gopay.Credentials{
 		GoID: cfg.GoPayProdGoID, ClientID: cfg.GoPayProdClientID, ClientSecret: cfg.GoPayProdClientSecret,
@@ -257,7 +257,6 @@ func runServe(log *slog.Logger) error {
 	}).Config)
 	catalogH := &catalog.Handler{Service: adminH.Catalog}
 	mux.HandleFunc("GET /api/v1/products", catalogH.List)
-	mux.HandleFunc("GET /plans/{slug}", catalogH.PlanPage)
 	payH := &payment.Handler{Service: &payment.Service{
 		DB:                       sqlDB,
 		GoPay:                    goPayRegistry,
@@ -278,6 +277,7 @@ func runServe(log *slog.Logger) error {
 	mux.HandleFunc("GET /api/v1/checkout/config", payH.CheckoutConfig)
 	mux.HandleFunc("POST /api/v1/webhooks/resend", proofSvc.ResendWebhook)
 	mux.HandleFunc("GET /api/v1/orders/{id}/download", payH.Download)
+	mux.HandleFunc("GET "+payment.ProgramPath, payH.Program)
 	mux.HandleFunc("GET /api/v1/me/programs/{productID}/pdf", func(w http.ResponseWriter, r *http.Request) {
 		userID, ok := authH.UserID(w, r)
 		if !ok {

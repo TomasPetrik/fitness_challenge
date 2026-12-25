@@ -16,7 +16,7 @@
 <div class="w-full max-w-7xl mx-auto px-space-lg lg:px-margin h-20 flex items-center">
 <a class="flex items-center gap-space-md" href="/ru/">
 <img alt="" class="h-12 w-12 object-contain" src="/logo-v1.png?v=7">
-<span class="font-headline-sm text-headline-sm uppercase tracking-wider text-on-surface">Тренировочные планы</span>
+<span class="font-headline-sm text-headline-sm uppercase tracking-wider text-on-surface">Тренировочные программы</span>
 </a>
 <a class="ml-auto font-label-caps text-label-caps uppercase tracking-widest text-on-surface-variant hover:text-on-surface" href="/checkout.html" hreflang="sk">SK</a>
 </div>
@@ -27,10 +27,10 @@
 <h1 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg uppercase text-on-surface">Касса</h1>
 <p id="test-mode-banner" class="hidden font-body-md text-body-md bg-primary-container text-on-primary rounded p-space-md" role="status">ТЕСТОВЫЙ РЕЖИМ – платежи не настоящие.</p>
 <p class="font-body-md text-body-md text-on-surface-variant">Цена берётся из каталога. Эта страница оплату не подтверждает и доступ не выдаёт. После отправки ты переходишь на GoPay.</p>
-<p id="catalog-status" class="font-body-md text-body-md text-on-surface-variant">Загружаю опубликованные тренировочные планы.</p>
+<p id="catalog-status" class="font-body-md text-body-md text-on-surface-variant">Загружаю опубликованные тренировочные программы.</p>
 <form id="checkout" class="hidden flex-col gap-space-lg" method="post" action="/api/v1/payments/gopay/create">
 <fieldset class="flex flex-col gap-space-sm">
-<legend class="font-label-caps text-label-caps uppercase tracking-widest text-on-surface-variant">Тренировочный план</legend>
+<legend class="font-label-caps text-label-caps uppercase tracking-widest text-on-surface-variant">Тренировочная программа</legend>
 <div id="products" class="flex flex-col gap-space-sm"></div>
 </fieldset>
 <label class="flex flex-col gap-space-xs" for="email">
@@ -39,7 +39,7 @@
 </label>
 <label class="flex items-start gap-space-sm" for="consent">
 <input id="consent" name="consent" type="checkbox" required class="mt-1">
-<span>Соглашаюсь с выдачей плана сразу после оплаты. Принимаю к сведению, что выдачей теряю право отказаться от договора.</span>
+<span>Соглашаюсь с выдачей программы сразу после оплаты. Принимаю к сведению, что выдачей теряю право отказаться от договора.</span>
 </label>
 <p class="font-body-md text-body-md text-on-surface-variant">Продавец — Petrik IT Solutions s. r. o., Ladislava Dérera 2750/4, 831 01 Bratislava – mestská časť Nové Mesto. Перед оплатой прочитай <a class="text-primary" href="/ru/terms.html">условия продажи</a>, <a class="text-primary" href="/ru/privacy.html">защиту данных</a> и <a class="text-primary" href="/ru/withdrawal.html">отказ от договора</a>.</p>
 <button type="submit" class="inline-flex items-center justify-center bg-primary-container text-on-primary font-label-caps text-label-caps uppercase px-space-xl py-space-md rounded shadow-[0_0_24px_rgba(245,158,11,0.35)] hover:bg-primary transition-all duration-300">Продолжить на GoPay</button>
@@ -50,7 +50,7 @@
 <footer class="w-full border-t border-outline-variant/30 bg-surface-container-lowest">
 <div class="w-full max-w-7xl mx-auto px-space-lg lg:px-margin py-space-xl flex flex-col gap-space-md">
 <nav class="flex flex-wrap items-center gap-x-space-lg gap-y-space-sm">
-<a class="font-label-caps text-label-caps uppercase tracking-widest text-on-surface-variant hover:text-on-surface transition-colors" href="/ru/#plany">Планы</a>
+<a class="font-label-caps text-label-caps uppercase tracking-widest text-on-surface-variant hover:text-on-surface transition-colors" href="/ru/#plany">Программы</a>
 <a class="font-label-caps text-label-caps uppercase tracking-widest text-on-surface-variant hover:text-on-surface transition-colors" href="/ru/terms.html">Условия продажи</a>
 <a class="font-label-caps text-label-caps uppercase tracking-widest text-on-surface-variant hover:text-on-surface transition-colors" href="/ru/privacy.html">Защита данных</a>
 <a class="font-label-caps text-label-caps uppercase tracking-widest text-on-surface-variant hover:text-on-surface transition-colors" href="/ru/withdrawal.html">Отказ от договора</a>
@@ -75,16 +75,16 @@ const ruMap = {
   "Ešte bez prvého opakovania": "Ещё без первого повторения",
   "Už máš prvé opakovania": "У тебя уже есть первые повторения",
   "Sériu už udržíš": "Серию уже удержишь",
-  "KÚPIŤ PLÁN": "КУПИТЬ ПЛАН",
+  "KÚPIŤ PROGRAM": "КУПИТЬ ПРОГРАММУ",
   "/ jednorazovo": "/ разово",
   "Po zaplatení dostaneš odomknutú premium appku zdarma.": "После оплаты ты получишь разблокированное premium-приложение бесплатно.",
   "Po zaplatení a overení e-mailu v appke je premium natrvalo.": "После оплаты и подтверждения e-mail в приложении premium остаётся навсегда.",
-  "Ak ešte nespravíš 1 čistý zhyb alebo 1 dip. Čistý zhyb je z vystretých rúk až po bradu nad hrazdu, dip z vystretých rúk dole aspoň po lakte. Plán ťa dostane k prvému opakovaniu.": "Если ты ещё не сделаешь 1 чистое подтягивание или 1 отжимание на брусьях. Чистое подтягивание — из выпрямленных рук до подбородка над перекладиной, отжимание на брусьях — из выпрямленных рук вниз хотя бы до локтей. План доведёт тебя до первого повторения.",
-  "Ideálne, ak ešte nespravíš 1 čistý zhyb alebo 1 dip. Čistý zhyb je z vystretých rúk až po bradu nad hrazdu, dip z vystretých rúk dole aspoň po lakte. Plán ťa dostane k prvému opakovaniu.": "Идеально, если ты ещё не сделаешь 1 чистое подтягивание или 1 отжимание на брусьях. Чистое подтягивание — из выпрямленных рук до подбородка над перекладиной, отжимание на брусьях — из выпрямленных рук вниз хотя бы до локтей. План доведёт тебя до первого повторения.",
-  "Ak dáš aspoň 1 čistý zhyb a 1 dip, ale ešte nie dlhú sériu. Bežná stredná úroveň je pri mužoch okolo 3–10 zhybov a 5–15 dipov v jednom kuse, pri ženách zhruba polovica. Plán ťa k takýmto potom dovedie.": "Если ты сделаешь хотя бы 1 чистое подтягивание и 1 отжимание на брусьях, но ещё не длинную серию. Обычный средний уровень у мужчин — около 3–10 подтягиваний и 5–15 отжиманий на брусьях подряд, у женщин примерно половина. План доведёт тебя до таких повторений.",
-  "Ideálne, ak dáš aspoň 1 čistý zhyb a 1 dip, ale ešte nie dlhú sériu. Bežná stredná úroveň je pri mužoch okolo 8–12 zhybov a 10–15 dipov v jednom kuse, pri ženách zhruba polovica. Plán ťa k tej sérii dovedie.": "Идеально, если ты сделаешь хотя бы 1 чистое подтягивание и 1 отжимание на брусьях, но ещё не длинную серию. Обычный средний уровень у мужчин — около 8–12 подтягиваний и 10–15 отжиманий на брусьях подряд, у женщин примерно половина. План доведёт тебя до этой серии.",
-  "Ak v jednom kuse dáš aspoň okolo 10 zhybov a 15 dipov. Pokročilá úroveň sa pri mužoch pohybuje okolo 15+ zhybov a 25+ dipov. Plán zvyšuje intenzitu a dĺžku cvičení, až po dvojminútový test.": "Если ты подряд сделаешь хотя бы около 10 подтягиваний и 15 отжиманий на брусьях. Продвинутый уровень у мужчин — около 15+ подтягиваний и 25+ отжиманий на брусьях. План повышает интенсивность и длительность упражнений, вплоть до двухминутного теста.",
-  "Ideálne, ak v jednom kuse dáš aspoň okolo 10 zhybov a 15 dipov. Pokročilá úroveň sa pri mužoch pohybuje okolo 15–20 zhybov a 20–25 dipov. Plán pridáva únavu a dlhšiu prácu, až po dvojminútový test.": "Идеально, если ты подряд сделаешь хотя бы около 10 подтягиваний и 15 отжиманий на брусьях. Продвинутый уровень у мужчин — около 15–20 подтягиваний и 20–25 отжиманий на брусьях. План добавляет усталость и более длинную работу, вплоть до двухминутного теста.",
+  "Ak ešte nespravíš 1 čistý zhyb alebo 1 dip. Čistý zhyb je z vystretých rúk až po bradu nad hrazdu, dip z vystretých rúk dole aspoň po lakte. Program ťa dostane k prvému opakovaniu.": "Если ты ещё не сделаешь 1 чистое подтягивание или 1 отжимание на брусьях. Чистое подтягивание — из выпрямленных рук до подбородка над перекладиной, отжимание на брусьях — из выпрямленных рук вниз хотя бы до локтей. Программа доведёт тебя до первого повторения.",
+  "Ideálne, ak ešte nespravíš 1 čistý zhyb alebo 1 dip. Čistý zhyb je z vystretých rúk až po bradu nad hrazdu, dip z vystretých rúk dole aspoň po lakte. Program ťa dostane k prvému opakovaniu.": "Идеально, если ты ещё не сделаешь 1 чистое подтягивание или 1 отжимание на брусьях. Чистое подтягивание — из выпрямленных рук до подбородка над перекладиной, отжимание на брусьях — из выпрямленных рук вниз хотя бы до локтей. Программа доведёт тебя до первого повторения.",
+  "Ak dáš aspoň 1 čistý zhyb a 1 dip, ale ešte nie dlhú sériu. Bežná stredná úroveň je pri mužoch okolo 3–10 zhybov a 5–15 dipov v jednom kuse, pri ženách zhruba polovica. Program ťa k takýmto potom dovedie.": "Если ты сделаешь хотя бы 1 чистое подтягивание и 1 отжимание на брусьях, но ещё не длинную серию. Обычный средний уровень у мужчин — около 3–10 подтягиваний и 5–15 отжиманий на брусьях подряд, у женщин примерно половина. Программа доведёт тебя до таких повторений.",
+  "Ideálne, ak dáš aspoň 1 čistý zhyb a 1 dip, ale ešte nie dlhú sériu. Bežná stredná úroveň je pri mužoch okolo 8–12 zhybov a 10–15 dipov v jednom kuse, pri ženách zhruba polovica. Program ťa k tej sérii dovedie.": "Идеально, если ты сделаешь хотя бы 1 чистое подтягивание и 1 отжимание на брусьях, но ещё не длинную серию. Обычный средний уровень у мужчин — около 8–12 подтягиваний и 10–15 отжиманий на брусьях подряд, у женщин примерно половина. Программа доведёт тебя до этой серии.",
+  "Ak v jednom kuse dáš aspoň okolo 10 zhybov a 15 dipov. Pokročilá úroveň sa pri mužoch pohybuje okolo 15+ zhybov a 25+ dipov. Program zvyšuje intenzitu a dĺžku cvičení, až po dvojminútový test.": "Если ты подряд сделаешь хотя бы около 10 подтягиваний и 15 отжиманий на брусьях. Продвинутый уровень у мужчин — около 15+ подтягиваний и 25+ отжиманий на брусьях. Программа повышает интенсивность и длительность упражнений, вплоть до двухминутного теста.",
+  "Ideálne, ak v jednom kuse dáš aspoň okolo 10 zhybov a 15 dipov. Pokročilá úroveň sa pri mužoch pohybuje okolo 15–20 zhybov a 20–25 dipov. Program pridáva únavu a dlhšiu prácu, až po dvojminútový test.": "Идеально, если ты подряд сделаешь хотя бы около 10 подтягиваний и 15 отжиманий на брусьях. Продвинутый уровень у мужчин — около 15–20 подтягиваний и 20–25 отжиманий на брусьях. Программа добавляет усталость и более длинную работу, вплоть до двухминутного теста.",
   "Základy drepu, tlaku a ťahu": "Основы приседа, жима и тяги",
   "Pripravené na 3 tréningy týždenne": "Готово к 3 тренировкам в неделю",
   "Inštruktážne videa v programe a appke": "Обучающие видео в программе и приложении",
@@ -95,8 +95,8 @@ const ruMap = {
   "Vlnová špecializácia a mikropeaking": "Волновая специализация и микропикинг",
   "Metabolická príprava pred pretekmi": "Метаболическая подготовка перед соревнованиями",
   "Metabolická optimalizácia pred pretekmi": "Метаболическая оптимизация перед соревнованиями",
-  "Dvojminútový test na konci plánu": "Двухминутный тест в конце плана",
-  "Osobná konzultácia k logike plánu": "Личная консультация по логике плана"
+  "Dvojminútový test na konci programu": "Двухминутный тест в конце программы",
+  "Osobná konzultácia k logike programu": "Личная консультация по логике программы"
 };
 function ru(text) { return (text && ruMap[text]) || text; }
 
@@ -172,13 +172,13 @@ fetch("/api/v1/products")
       return p.product_kind !== "subscription";
     });
     if (!list.length) {
-      catalogStatus.textContent = "Опубликованного тренировочного плана пока нет. Скрытый план купить нельзя.";
+      catalogStatus.textContent = "Опубликованной тренировочной программы пока нет. Скрытую программу купить нельзя.";
       return;
     }
     showProducts(list);
   })
   .catch(function () {
-    catalogStatus.textContent = "Тренировочные планы не удалось загрузить. Заказ не создан.";
+    catalogStatus.textContent = "Тренировочные программы не удалось загрузить. Заказ не создан.";
   });
 
 form.addEventListener("submit", function (event) {
@@ -218,7 +218,7 @@ form.addEventListener("submit", function (event) {
       if (result.response.status === 503) {
         payStatus.textContent = "GoPay ещё не включён. Платёж не создан, доступ не выдаётся.";
       } else if (result.response.status === 400) {
-        payStatus.textContent = "Этот тренировочный план купить нельзя или e-mail не подходит. Скрытый план касса не продаёт.";
+        payStatus.textContent = "Эту тренировочную программу купить нельзя или e-mail не подходит. Скрытую программу касса не продаёт.";
       } else {
         payStatus.textContent = "Оплату не удалось открыть. Ничего не открылось.";
       }

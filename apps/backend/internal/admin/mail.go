@@ -243,7 +243,7 @@ func previewTemplate(raw string) string {
 func previewMessage(name, code string) mail.Message {
 	switch name {
 	case "purchase":
-		return mail.PurchaseReady("POKROČILÝ", "preview", "https://fitness.petrixon.com")
+		return mail.PurchaseReady("POKROČILÝ", "preview", "https://fitness.petrixon.com", "https://fitness.petrixon.com/api/v1/orders/preview/program")
 	case "plain":
 		return mail.Manual("A note from PETRIK FITNESS CHALLENGE", "This is a plain message written in the console.")
 	default:
@@ -400,7 +400,7 @@ func mailKindLabel(kind string) string {
 	case mail.KindPasswordReset:
 		return "Password reset"
 	case mail.KindPurchase:
-		return "Training plan"
+		return "Training program"
 	case mail.KindManual:
 		return "Manual"
 	default:

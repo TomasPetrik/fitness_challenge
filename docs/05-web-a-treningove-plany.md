@@ -1,10 +1,16 @@
 # Web a tréningové plány
 
-Web predáva **prístup k tréningovému plánu**. Samotný plán — rozpis, vysvetlenia aj cvičenia — je **výhradne v aplikácii**. Žiadne PDF, žiadne stiahnutie súboru po zaplatení. Predstavenie produktov je v [01-vizia-a-produkty.md](01-vizia-a-produkty.md). Technické zadanie predaja, oprávnení a ochrany obsahu je v [postup-predaj-treningovych-planov.md](postup-predaj-treningovych-planov.md).
+Web predáva **prístup k tréningovému plánu**. Má dve oddelené časti:
+
+- **Tréningový program** je teória na čítanie. Je v appke a po nákupe na webe aj v prehliadači cez osobný odkaz z e-mailu. PDF príde neskôr.
+- **Plán na mieru** je rozpis tréningov s váhami a dátumami, ktorý appka zostaví z výsledkov testov. Je len v appke.
+- **Program a plán** nie sú to isté. Program si zákazník kúpi a číta, je pre všetkých rovnaký. Plán si z neho vytvorí a cvičí podľa neho. Na webe sa preto predáva program.
+
+Verejne je na webe iba ukážka: obsah a prvá kapitola. Predstavenie produktov je v [01-vizia-a-produkty.md](01-vizia-a-produkty.md). Technické zadanie predaja, oprávnení a ochrany obsahu je v [postup-predaj-treningovych-planov.md](postup-predaj-treningovych-planov.md).
 
 ## Nákup
 
-- **Web (GoPay):** jednorazová platba za plán alebo upgrade. Kupujúci zadá meno, priezvisko a e-mail. Po zaplatení príde e-mail s poďakovaním, odkazom na nastavenie hesla a odkazmi do obchodov s appkou. Plán sa odomkne po prihlásení v appke rovnakým e-mailom.
+- **Web (GoPay):** jednorazová platba za program alebo upgrade. Kupujúci zadá meno, priezvisko a e-mail. Po zaplatení príde e-mail s poďakovaním, osobným odkazom na program, odkazom na nastavenie hesla a odkazmi do obchodov s appkou. V appke sa program aj Plán na mieru odomknú po prihlásení rovnakým e-mailom.
 - **Appka (Apple / Google):** plány, upgrady a predplatné. **Predplatné sa na webe nepredáva.**
 - Plán nie je predplatné na súbor. Je to licencia na obsah v účte, viazaná na jednu osobu.
 

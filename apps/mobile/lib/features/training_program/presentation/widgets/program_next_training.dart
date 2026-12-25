@@ -36,9 +36,12 @@ class ProgramNextTraining extends StatelessWidget {
     final TextTheme text = Theme.of(context).textTheme;
     final ProgramPart? next = this.next;
     final String? attempt = this.attempt;
-    final String? nextTitle = next == null
-        ? null
-        : programPartTitle(l10n, next);
+    // Sprints alone do not say that they are the cardio of the day.
+    final String? nextTitle = switch (next) {
+      null => null,
+      ProgramPart.sprint => l10n.programPartCardioSprints,
+      _ => programPartTitle(l10n, next),
+    };
     return DecoratedBox(
       decoration: BoxDecoration(
         color: palette.surfaceHigh,
@@ -93,7 +96,7 @@ class ProgramNextTraining extends StatelessWidget {
                 const SizedBox(height: 8),
               if (nextTitle != null)
                 PrimaryCtaButton(
-                  label: '${l10n.continueLabel}: $nextTitle',
+                  label: l10n.homePlanGoTo(nextTitle),
                   onPressed: onContinue,
                 ),
               TextButton(

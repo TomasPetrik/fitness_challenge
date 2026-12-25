@@ -78,6 +78,13 @@ final ownedProgramsForTabProvider = Provider<List<PurchasedProgram>>((Ref ref) {
   return ownedProgramsForTab(session);
 });
 
+/// The personalized plan and the plan on Home belong to the PROFESIONÁL program.
+final ownsPersonalizedPlanProvider = Provider<bool>((Ref ref) {
+  return ref
+      .watch(ownedProgramsForTabProvider)
+      .any((PurchasedProgram program) => program.id == kProfessionalProgramId);
+});
+
 final ownedProgramTabIdProvider = Provider<String?>((Ref ref) {
   final List<PurchasedProgram> owned = ref.watch(ownedProgramsForTabProvider);
   final String? activeId = ref.watch(activeProgramIdProvider).asData?.value;

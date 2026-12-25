@@ -716,13 +716,13 @@ class AppLocalizationsSk extends AppLocalizations {
   String get tabStandards => 'Cviky';
 
   @override
-  String get tabProgram => 'Plán';
+  String get tabProgram => 'Program';
 
   @override
   String get appBarStandards => 'Cviky';
 
   @override
-  String get appBarProgram => 'Tréningový plán';
+  String get appBarProgram => 'Tréningový program';
 
   @override
   String get stdGoldChinTitle => 'Zhyby nadhmatom';
@@ -941,7 +941,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get myAccountTitle => 'Môj účet';
 
   @override
-  String get membershipSection => 'Členstvo a tréningové plány';
+  String get membershipSection => 'Členstvo a tréningové programy';
 
   @override
   String get trainingPreferencesSection => 'Predvoľby tréningu';
@@ -958,7 +958,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get membershipGuestBody =>
-      'Tréningové plány a nákupy sú viazané na účet po prihlásení.';
+      'Tréningové programy a nákupy sú viazané na účet po prihlásení.';
 
   @override
   String get exploreTrainingPrograms => 'Preskúmať tréningové programy';
@@ -1353,14 +1353,14 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get paywallPlanBeginnerDescription =>
-      'Ešte bez prvého čistého opakovania. Plán ťa dostane k prvému zhybu a dipu.';
+      'Ešte bez prvého čistého opakovania. Program ťa dostane k prvému zhybu a dipu.';
 
   @override
   String get paywallPlanAdvanced => 'Pokročilý';
 
   @override
   String get paywallPlanAdvancedDescription =>
-      'Už dávaš prvé opakovania. Plán ťa posunie k dlhšej sérii.';
+      'Už dávaš prvé opakovania. Program ťa posunie k dlhšej sérii.';
 
   @override
   String get paywallPlanPro => 'Profík';
@@ -1380,7 +1380,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String paywallYearlyUpsell(String difference) {
-    return 'Za $difference navyše máš plán Začiatočník a Premium natrvalo.';
+    return 'Za $difference navyše máš program Začiatočník a Premium natrvalo.';
   }
 
   @override
@@ -1406,7 +1406,7 @@ class AppLocalizationsSk extends AppLocalizations {
       'Knižnica tréningov s vlastnými parametrami';
 
   @override
-  String get paywallSectionPlans => 'Tréningové plány';
+  String get paywallSectionPlans => 'Tréningové programy';
 
   @override
   String get paywallSectionUpgrades => 'Upgrady';
@@ -1428,7 +1428,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get paywallPurchaseSoon => 'Nákup v appke čoskoro.';
 
   @override
-  String get paywallSelectProduct => 'Najprv vyber plán alebo predplatné.';
+  String get paywallSelectProduct => 'Najprv vyber program alebo predplatné.';
 
   @override
   String get paywallStoreUnavailable =>
@@ -1608,7 +1608,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get deleteAccountPurchase =>
-      'Zakúpený tréningový plán ostáva. Kedykoľvek sa môžeš prihlásiť rovnakým e-mailom a appku znova prepnúť do Premium.';
+      'Zakúpený tréningový program ostáva. Kedykoľvek sa môžeš prihlásiť rovnakým e-mailom a appku znova prepnúť do Premium.';
 
   @override
   String get deleteAccountConfirm => 'Vymazať účet';
@@ -1633,14 +1633,14 @@ class AppLocalizationsSk extends AppLocalizations {
   String get createAccount => 'Vytvoriť účet';
 
   @override
-  String get alreadyPurchased => 'Už mám kúpený tréningový plán';
+  String get alreadyPurchased => 'Už mám kúpený tréningový program';
 
   @override
-  String get unlockPurchase => 'Už mám tréningový plán';
+  String get unlockPurchase => 'Už mám tréningový program';
 
   @override
   String get unlockPurchaseBody =>
-      'Už vlastníš zakúpený tréningový plán? Over e-mail, ktorým si platil, a odomkne sa Premium.';
+      'Už vlastníš zakúpený tréningový program? Over e-mail, ktorým si platil, a odomkne sa Premium.';
 
   @override
   String get email => 'E-mail';
@@ -1707,16 +1707,16 @@ class AppLocalizationsSk extends AppLocalizations {
   String get premiumBuy => 'Kúpiť Premium';
 
   @override
-  String get noPrograms => 'Zatiaľ žiadny zakúpený tréningový plán';
+  String get noPrograms => 'Zatiaľ žiadny zakúpený tréningový program';
 
   @override
-  String get myPrograms => 'Moje tréningové plány';
+  String get myPrograms => 'Moje tréningové programy';
 
   @override
-  String get purchasedPlans => 'Tvoje plány';
+  String get purchasedPlans => 'Tvoje programy';
 
   @override
-  String get choosePlan => 'Vybrať plán';
+  String get choosePlan => 'Vybrať program';
 
   @override
   String get myPlansActivate => 'Aktivovať';
@@ -1725,20 +1725,20 @@ class AppLocalizationsSk extends AppLocalizations {
   String get myPlansActive => 'Aktívny';
 
   @override
-  String get myPlansGetPlan => 'Získať plán';
+  String get myPlansGetPlan => 'Získať program';
 
   @override
-  String get myPlansOpenPlan => 'Otvoriť plán';
+  String get myPlansOpenPlan => 'Otvoriť program';
 
   @override
   String get myPlansBrowseHint =>
-      'Prehľad plánov, ktoré máš alebo si môžeš kúpiť';
+      'Prehľad programov, ktoré máš alebo si môžeš kúpiť';
 
   @override
-  String get myPlansActivated => 'Tento plán je teraz váš aktívny rozvrh.';
+  String get myPlansActivated => 'Tento program je teraz aktívny.';
 
   @override
-  String get downloadFailed => 'Tréningový plán sa nepodarilo načítať.';
+  String get downloadFailed => 'Tréningový program sa nepodarilo načítať.';
 
   @override
   String get sessions => 'Relácie';
@@ -1822,6 +1822,18 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get progressionDrop => 'Pokles';
+
+  @override
+  String get chartExercise => 'Cvik';
+
+  @override
+  String get chartDifference => 'Rozdiel';
+
+  @override
+  String get chartOfMaximum => 'Z maxima';
+
+  @override
+  String get chartZone => 'Zóna';
 
   @override
   String get progressionPulseDrop => 'Pokles tepu';
@@ -1935,14 +1947,11 @@ class AppLocalizationsSk extends AppLocalizations {
   String get progressionBeforeMinute => 'Pred minútou';
 
   @override
-  String get programCalculatorTitle => 'Kalkulačka plánu';
+  String get personalizedPlanTitle => 'Plán na mieru';
 
   @override
-  String get programCalculatorLink => 'Otvoriť kalkulačku';
-
-  @override
-  String get programCalculatorIntro =>
-      'Zadaj výsledky testov, tabuľky nižšie sa hneď prepočítajú. Čísla v poliach sú príklad.';
+  String get personalizedPlanIntro =>
+      'Zadaj výsledky testov a tabuľky nižšie sa hneď prepočítajú. Čísla v poliach sú príklad.';
 
   @override
   String get programSetPlan => 'Nastaviť plán';
@@ -2294,6 +2303,12 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
+  String get homePlanWhole => 'Celý plán';
+
+  @override
+  String get homePlanThisWeek => 'tento týždeň';
+
+  @override
   String homePlanStarts(String date) {
     return 'Začína $date';
   }
@@ -2308,6 +2323,9 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get homePlanMissed => 'Vynechané';
+
+  @override
+  String get homePlanPartly => 'Čiastočne';
 
   @override
   String homePlanPartsDone(int done, int total) {
@@ -2383,14 +2401,17 @@ class AppLocalizationsSk extends AppLocalizations {
   String get homePlanChooseDays => 'Vybrať tréningové dni';
 
   @override
-  String get homePlanCreate => 'Vytvor si tréningový plán';
+  String get homePlanCreate => 'Vytvor si plán na mieru';
 
   @override
   String get homePlanCreateBody =>
-      'Zadaj výsledky testov a appka ti naplánuje tréningy aj váhy na každý týždeň.';
+      'Zadaj výsledky testov a appka ti naplánuje tréningy aj váhy na každý týždeň. Prečo je plán postavený práve takto, vysvetľuje tréningový program.';
 
   @override
   String get homePlanCreateAction => 'Vytvoriť plán';
+
+  @override
+  String get homePlanRead => 'Prečítať tréningový program';
 
   @override
   String homePlanPartDone(String training) {
@@ -2663,4 +2684,42 @@ class AppLocalizationsSk extends AppLocalizations {
   String programActive(String date) {
     return 'Tvoj plán beží od $date. Nájdeš ho na domovskej obrazovke.';
   }
+
+  @override
+  String homePlanGoTo(String training) {
+    return 'Prejsť na: $training';
+  }
+
+  @override
+  String get programPartCardioSprints => 'Kardio šprinty';
+
+  @override
+  String speedFitAttemptOf(int number, int total) {
+    return 'Pokus $number/$total';
+  }
+
+  @override
+  String get speedFitNoPulse => 'V tomto pokuse sa nezaznamenal tep.';
+
+  @override
+  String speedFitFaster(String amount) {
+    return 'O $amount rýchlejšie ako predošlý pokus';
+  }
+
+  @override
+  String speedFitSlower(String amount) {
+    return 'O $amount pomalšie ako predošlý pokus';
+  }
+
+  @override
+  String get speedFitSameTime => 'Rovnaký čas ako predošlý pokus';
+
+  @override
+  String speedFitDeleteAttempt(int number, int total) {
+    return 'Zmazať pokus $number/$total';
+  }
+
+  @override
+  String get speedFitDeleteAttemptBody =>
+      'Odstrániť z telefónu len tento pokus? Ostatné pokusy ostanú. Na serveri ostane, na zariadení bude označený ako zmazaný.';
 }

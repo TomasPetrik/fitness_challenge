@@ -143,6 +143,7 @@ class _Mark extends StatelessWidget {
     final (IconData icon, Color color) = switch (status) {
       _ when isCompetition => (Icons.flag_outlined, palette.gold),
       ProgramDayStatus.done => (Icons.check, palette.live),
+      ProgramDayStatus.partial => (Icons.incomplete_circle, palette.live),
       ProgramDayStatus.missed => (Icons.close, palette.onSurfaceVariant),
       ProgramDayStatus.rest => (
         Icons.nightlight_outlined,

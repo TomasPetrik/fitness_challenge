@@ -16,7 +16,7 @@
 <div class="w-full max-w-7xl mx-auto px-space-lg lg:px-margin h-20 flex items-center">
 <a class="flex items-center gap-space-md" href="/">
 <img alt="" class="h-12 w-12 object-contain" src="/logo-v1.png?v=7">
-<span class="font-headline-sm text-headline-sm uppercase tracking-wider text-on-surface">Tréningové plány</span>
+<span class="font-headline-sm text-headline-sm uppercase tracking-wider text-on-surface">Tréningové programy</span>
 </a>
 <a class="ml-auto font-label-caps text-label-caps uppercase tracking-widest text-on-surface-variant hover:text-on-surface" href="/ru/checkout.html" hreflang="ru">RU</a>
 </div>
@@ -27,10 +27,10 @@
 <h1 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg uppercase text-on-surface">Pokladňa</h1>
 <p id="test-mode-banner" class="hidden font-body-md text-body-md bg-primary-container text-on-primary rounded p-space-md" role="status">TESTOVACÍ REŽIM – platby nie sú skutočné.</p>
 <p class="font-body-md text-body-md text-on-surface-variant">Cena je z katalógu. Táto stránka platbu nepotvrdí a prístup neudeľuje. Po odoslaní pokračuješ na GoPay.</p>
-<p id="catalog-status" class="font-body-md text-body-md text-on-surface-variant">Načítavam zverejnené tréningové plány.</p>
+<p id="catalog-status" class="font-body-md text-body-md text-on-surface-variant">Načítavam zverejnené tréningové programy.</p>
 <form id="checkout" class="hidden flex-col gap-space-lg" method="post" action="/api/v1/payments/gopay/create">
 <fieldset class="flex flex-col gap-space-sm">
-<legend class="font-label-caps text-label-caps uppercase tracking-widest text-on-surface-variant">Tréningový plán</legend>
+<legend class="font-label-caps text-label-caps uppercase tracking-widest text-on-surface-variant">Tréningový program</legend>
 <div id="products" class="flex flex-col gap-space-sm"></div>
 </fieldset>
 <label class="flex flex-col gap-space-xs" for="email">
@@ -39,7 +39,7 @@
 </label>
 <label class="flex items-start gap-space-sm" for="consent">
 <input id="consent" name="consent" type="checkbox" required class="mt-1">
-<span>Súhlasím s dodaním plánu hneď po zaplatení. Beriem na vedomie, že dodaním strácam právo odstúpiť od zmluvy.</span>
+<span>Súhlasím s dodaním programu hneď po zaplatení. Beriem na vedomie, že dodaním strácam právo odstúpiť od zmluvy.</span>
 </label>
 <p class="font-body-md text-body-md text-on-surface-variant">Predávajúci je Petrik IT Solutions s. r. o., Ladislava Dérera 2750/4, 831 01 Bratislava – mestská časť Nové Mesto. Pred platbou si prečítaj <a class="text-primary" href="/terms.html">obchodné podmienky</a>, <a class="text-primary" href="/privacy.html">ochranu údajov</a> a <a class="text-primary" href="/withdrawal.html">odstúpenie od zmluvy</a>.</p>
 <button type="submit" class="inline-flex items-center justify-center bg-primary-container text-on-primary font-label-caps text-label-caps uppercase px-space-xl py-space-md rounded shadow-[0_0_24px_rgba(245,158,11,0.35)] hover:bg-primary transition-all duration-300">Pokračovať na GoPay</button>
@@ -50,7 +50,7 @@
 <footer class="w-full border-t border-outline-variant/30 bg-surface-container-lowest">
 <div class="w-full max-w-7xl mx-auto px-space-lg lg:px-margin py-space-xl flex flex-col gap-space-md">
 <nav class="flex flex-wrap items-center gap-x-space-lg gap-y-space-sm">
-<a class="font-label-caps text-label-caps uppercase tracking-widest text-on-surface-variant hover:text-on-surface transition-colors" href="/#plany">Plány</a>
+<a class="font-label-caps text-label-caps uppercase tracking-widest text-on-surface-variant hover:text-on-surface transition-colors" href="/#plany">Programy</a>
 <a class="font-label-caps text-label-caps uppercase tracking-widest text-on-surface-variant hover:text-on-surface transition-colors" href="/terms.html">Obchodné podmienky</a>
 <a class="font-label-caps text-label-caps uppercase tracking-widest text-on-surface-variant hover:text-on-surface transition-colors" href="/privacy.html">Ochrana údajov</a>
 <a class="font-label-caps text-label-caps uppercase tracking-widest text-on-surface-variant hover:text-on-surface transition-colors" href="/withdrawal.html">Odstúpenie od zmluvy</a>
@@ -137,13 +137,13 @@ fetch("/api/v1/products")
       return p.product_kind !== "subscription";
     });
     if (!list.length) {
-      catalogStatus.textContent = "Zverejnený tréningový plán zatiaľ nie je. Skrytý plán sa kúpiť nedá.";
+      catalogStatus.textContent = "Zverejnený tréningový program zatiaľ nie je. Skrytý program sa kúpiť nedá.";
       return;
     }
     showProducts(list);
   })
   .catch(function () {
-    catalogStatus.textContent = "Tréningové plány sa nepodarilo načítať. Objednávka nevznikla.";
+    catalogStatus.textContent = "Tréningové programy sa nepodarilo načítať. Objednávka nevznikla.";
   });
 
 form.addEventListener("submit", function (event) {
@@ -183,7 +183,7 @@ form.addEventListener("submit", function (event) {
       if (result.response.status === 503) {
         payStatus.textContent = "GoPay ešte nie je zapnutý. Platba nevznikla a prístup sa neudeľuje.";
       } else if (result.response.status === 400) {
-        payStatus.textContent = "Tento tréningový plán sa kúpiť nedá alebo e-mail nesedí. Skrytý plán pokladňa nepredá.";
+        payStatus.textContent = "Tento tréningový program sa kúpiť nedá alebo e-mail nesedí. Skrytý program pokladňa nepredá.";
       } else {
         payStatus.textContent = "Platbu sa nepodarilo otvoriť. Nič sa neodomklo.";
       }

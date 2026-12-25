@@ -10,16 +10,12 @@ class PlanPageBody extends StatelessWidget {
   const PlanPageBody({
     required this.blocks,
     required this.palette,
-    this.onLeadingPageLink,
     this.onOpenLink,
     super.key,
   });
 
   final List<TrainingPlanBlock> blocks;
   final AppPalette palette;
-
-  /// Opens the leading page. Null hides the blocks that link to it.
-  final VoidCallback? onLeadingPageLink;
 
   /// Opens a web page. Null shows links and sources as text.
   final ValueChanged<Uri>? onOpenLink;
@@ -45,7 +41,6 @@ class PlanPageBody extends StatelessWidget {
           PlanBlockWidget(
             block: blocks[i],
             palette: palette,
-            onLeadingPageLink: onLeadingPageLink,
             onOpenLink: onOpenLink,
           ),
         ],
@@ -58,29 +53,18 @@ class PlanBlockWidget extends StatelessWidget {
   const PlanBlockWidget({
     required this.block,
     required this.palette,
-    this.onLeadingPageLink,
     this.onOpenLink,
     super.key,
   });
 
   final TrainingPlanBlock block;
   final AppPalette palette;
-  final VoidCallback? onLeadingPageLink;
   final ValueChanged<Uri>? onOpenLink;
 
   @override
   Widget build(BuildContext context) {
     final TextTheme text = Theme.of(context).textTheme;
     switch (block.type) {
-      case TrainingPlanBlock.leadingPageLinkType:
-        final VoidCallback? onLink = onLeadingPageLink;
-        if (onLink == null) {
-          return const SizedBox.shrink();
-        }
-        return Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: OutlinedButton(onPressed: onLink, child: Text(block.text)),
-        );
       case 'heading':
         return Semantics(
           header: true,

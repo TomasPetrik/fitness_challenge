@@ -47,7 +47,7 @@ Hlavná téma ide na jedno miesto. Vedľajšia téma je odkaz, nie druhá kópia
 3. Ak text učí dávku jedného modulu, ide do kapitoly 7, aj keď používa referenčný cvik.
 4. Ak text definuje platné opakovanie, ide do kapitoly 5, aj keď padlo slovo súťaž alebo test. Pravidlá cvikov sa nezovšeobecňujú.
 7. Ak text hovorí, kedy sa práca v týždni robí, ide do kapitoly 3.
-5. Súťažné pravidlá a formát disciplíny idú do kapitoly 4, najmä 4.5. Praktická príprava na súťaž ide do kapitoly 3.9.
+5. Súťažné pravidlá a formát disciplíny idú do kapitoly 4, najmä 4.5. Praktická príprava na súťaž ide do kapitoly 3.8.
 6. EMOM je 7.2 a 7.6. Interval na bicykli, vesle alebo v druhej zóne je 7.4. Stručný energetický rámec je 6.5. Podrobnejší výklad aeróbnych a anaeróbnych nárokov má miesto v 7.4.3 a čaká na zdroj v registri.
 8. Vstup konkrétneho človeka je kapitola 2. Časový formát súťaže je 4.4. Frekvencia testu, priebežné sledovanie a záver programu sú kapitola 9. Úprava plánu podľa výsledkov sa predpisuje v kapitole 3. Kapitola 9 len povie, či je úprava potrebná.
 9. Rozcvičenie, mobilita, stabilita, kompenzácia a záver jednotky idú do kapitoly 8 (`podporna-priprava` a podriadené `id`).
@@ -70,9 +70,9 @@ Metadáta: `structure.md`, kapitola 1, `uvod-filozofia-01`, `uvod-filozofia-03`,
 
 Metadáta: `structure.md`, kapitola 2, `vstupna-diagnostika-01`, `-03`, `-11`, `-12`, `-13`, `-09`. Protokoly sú príloha A. Kotva `psychicka-priprava-01` je prázdna.
 
-# KAPITOLA 3 – PERSONALIZOVANÝ TRÉNINGOVÝ PLÁN (`personalizovany-plan`)
+# KAPITOLA 3 – AKO SA SKLADÁ TRÉNINGOVÝ PLÁN (`personalizovany-plan`)
 
-Metadáta: `structure.md`, kapitola 3, `periodizacia-09` (3.1) a výstupy `personalizovany-plan-sila` až `-cardio` (3.1.1–3.1.5), `periodizacia-01` až `-12` a súťažná príprava `sutazny-rezim`. Sekcia `personalizovany-plan` je kapitola, nie vnorený článok. Formulár ostáva v 3.1. Metodika pilierov sa tu neopakuje.
+Metadáta: `structure.md`, kapitola 3, `periodizacia-01` až `-08`, `-10` až `-12` a súťažná príprava `sutazny-rezim` (3.8). Sekcia `personalizovany-plan` je kapitola, nie vnorený článok. Formulár a vypočítané čísla nie sú v programe, sú v pláne na mieru v appke. Metodika pilierov sa tu neopakuje.
 
 # KAPITOLA 4 – FITNESS CHALLENGE (`system-preverovania-vykonnosti-sportovca`)
 

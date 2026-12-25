@@ -7,7 +7,6 @@ import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/history/history_providers.dart';
 import 'package:fitness_challenge/features/premium/active_program_provider.dart';
 import 'package:fitness_challenge/features/premium/owned_program_tab.dart';
-import 'package:fitness_challenge/features/premium/presentation/program_tab_reader_chrome.dart';
 import 'package:fitness_challenge/features/standards/domain/standard_exercise.dart';
 import 'package:fitness_challenge/features/training_program/data/program_calendar_store.dart';
 import 'package:fitness_challenge/features/training_program/data/program_inputs_store.dart';
@@ -20,6 +19,7 @@ import 'package:fitness_challenge/features/training_program/presentation/state/p
 import 'package:fitness_challenge/features/training_program/presentation/widgets/home_program_section.dart';
 import 'package:fitness_challenge/features/training_program/presentation/widgets/program_day_card.dart';
 import 'package:fitness_challenge/features/training_program/presentation/widgets/program_days_wheel.dart';
+import 'package:fitness_challenge/features/training_program/presentation/widgets/program_week_progress.dart';
 import 'package:fitness_challenge/features/training_session/data/cardio_plan_store.dart';
 import 'package:fitness_challenge/features/training_session/data/emom_plan_store.dart';
 import 'package:fitness_challenge/features/training_session/data/interval_plan_store.dart';
@@ -114,6 +114,10 @@ Future<ProviderContainer> _open(
         ),
         routes: <RouteBase>[
           GoRoute(
+            path: 'personalized-plan',
+            builder: (_, _) => const Text('PLÁN NA MIERU'),
+          ),
+          GoRoute(
             path: 'training/:kind',
             builder: (_, GoRouterState state) =>
                 Text('SESSION ${state.pathParameters['kind']}'),
@@ -198,7 +202,7 @@ Finder _row(int dayOfMonth, String text) => find.descendant(
 );
 
 void main() {
-  testWidgets('without a plan the owner is led to the calculator', (
+  testWidgets('without a plan the owner can create it or read the program', (
     WidgetTester tester,
   ) async {
     final ProviderContainer container = await _open(
@@ -207,21 +211,39 @@ void main() {
       ownedPrograms: <String>[kAdvancedProgramId, kProfessionalProgramId],
       activeProgram: kAdvancedProgramId,
     );
-    expect(find.text('Vytvor si tréningový plán'), findsOneWidget);
+    expect(find.text('Vytvor si plán na mieru'), findsOneWidget);
     expect(find.text('LIST'), findsOneWidget);
+    final Finder create = find.widgetWithText(FilledButton, 'VYTVORIŤ PLÁN');
+    final Finder read = find.widgetWithText(
+      OutlinedButton,
+      'Prečítať tréningový program',
+    );
+    expect(
+      tester.getTopLeft(read).dy,
+      greaterThan(tester.getBottomLeft(create).dy),
+    );
 
-    await tester.tap(find.text('VYTVORIŤ PLÁN'));
+    await tester.tap(create);
+    await tester.pumpAndSettle();
+    expect(find.text('PLÁN NA MIERU'), findsOneWidget);
+    expect(
+      await container.read(activeProgramIdProvider.future),
+      kAdvancedProgramId,
+    );
+    GoRouter.of(tester.element(find.text('PLÁN NA MIERU'))).pop();
+    await tester.pumpAndSettle();
+
+    await tester.tap(read);
     await tester.pumpAndSettle();
     expect(find.text('PROGRAM'), findsOneWidget);
     expect(container.read(ownedProgramTabIdProvider), kProfessionalProgramId);
-    expect(container.read(programCalculatorRequestProvider), 1);
   });
 
   testWidgets('a running plan hides the card and ending it brings it back', (
     WidgetTester tester,
   ) async {
     await _open(tester, calendar: _calendar(), now: DateTime(2027, 1, 7));
-    expect(find.text('Vytvor si tréningový plán'), findsNothing);
+    expect(find.text('Vytvor si plán na mieru'), findsNothing);
 
     await tester.tap(find.byTooltip('Možnosti plánu'));
     await tester.pumpAndSettle();
@@ -229,8 +251,20 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Ukončiť plán'));
     await tester.pumpAndSettle();
-    expect(find.text('Vytvor si tréningový plán'), findsOneWidget);
+    expect(find.text('Vytvor si plán na mieru'), findsOneWidget);
   });
+
+  testWidgets(
+    'a running plan opens the personalized plan screen from its menu',
+    (WidgetTester tester) async {
+      await _open(tester, calendar: _calendar(), now: DateTime(2027, 1, 7));
+      await tester.tap(find.byTooltip('Možnosti plánu'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Plán na mieru'));
+      await tester.pumpAndSettle();
+      expect(find.text('PLÁN NA MIERU'), findsOneWidget);
+    },
+  );
 
   testWidgets('without the program only the trainings are shown', (
     WidgetTester tester,
@@ -240,10 +274,88 @@ void main() {
       now: DateTime(2027, 1, 7),
       ownedPrograms: <String>[kAdvancedProgramId],
     );
-    expect(find.text('Vytvor si tréningový plán'), findsNothing);
+    expect(find.text('Vytvor si plán na mieru'), findsNothing);
     expect(find.text('LIST'), findsOneWidget);
     expect(find.text('Všetky tréningy'), findsNothing);
     expect(find.byTooltip('Zobraziť tréningový kalendár'), findsNothing);
+  });
+
+  testWidgets('a day trained in part fills a part of its piece', (
+    WidgetTester tester,
+  ) async {
+    await _open(
+      tester,
+      calendar: _calendar(),
+      now: DateTime(2027, 1, 6, 9),
+      history: <SavedTraining>[
+        // One of the three parts of Monday, and the whole Tuesday.
+        _training(TrainingKind.strength, DateTime(2027, 1, 4, 18)),
+        _training(
+          TrainingKind.lightCardio,
+          DateTime(2027, 1, 5, 18),
+          cardioMode: 'zone2',
+        ),
+      ],
+    );
+    final Finder bar = find.byType(ProgramWeekProgress);
+    expect(tester.widget<ProgramWeekProgress>(bar).days, hasLength(6));
+    expect(
+      tester
+          .widgetList<FractionallySizedBox>(
+            find.descendant(
+              of: bar,
+              matching: find.byType(FractionallySizedBox),
+            ),
+          )
+          .map((FractionallySizedBox box) => box.widthFactor),
+      <Matcher>[closeTo(1 / 3, 0.001), equals(1)],
+    );
+    // Less than half of a day is not missed, but it is not done either.
+    expect(_row(4, 'Čiastočne · 1 z 3'), findsOneWidget);
+    expect(find.text('Vynechané'), findsNothing);
+    expect(find.text('1/6'), findsOneWidget);
+  });
+
+  testWidgets('half of the parts is enough for a done day', (
+    WidgetTester tester,
+  ) async {
+    List<SavedTraining> trained(int day) => <SavedTraining>[
+      _training(TrainingKind.strength, DateTime(2027, 1, day, 17)),
+      _training(TrainingKind.speedFit, DateTime(2027, 1, day, 18)),
+    ];
+    await _open(
+      tester,
+      calendar: _calendar(),
+      now: DateTime(2027, 1, 5, 9),
+      history: trained(4),
+    );
+    expect(_row(4, 'Hotové · 2 z 3'), findsOneWidget);
+    expect(find.text('1/6'), findsOneWidget);
+    // The bar still shows that a part is missing.
+    final Finder filled = find.descendant(
+      of: find.byType(ProgramWeekProgress),
+      matching: find.byType(FractionallySizedBox),
+    );
+    expect(
+      tester.widget<FractionallySizedBox>(filled).widthFactor,
+      closeTo(2 / 3, 0.001),
+    );
+  });
+
+  testWidgets('today counts after half and still offers the rest', (
+    WidgetTester tester,
+  ) async {
+    await _open(
+      tester,
+      calendar: _calendar(),
+      now: DateTime(2027, 1, 4, 20),
+      history: <SavedTraining>[
+        _training(TrainingKind.strength, DateTime(2027, 1, 4, 17)),
+        _training(TrainingKind.speedFit, DateTime(2027, 1, 4, 18)),
+      ],
+    );
+    expect(find.text('1/6'), findsOneWidget);
+    expect(find.text('ŠTART: ŠPRINTY'), findsOneWidget);
   });
 
   testWidgets('the week shows done, missed, today, and planned days', (
@@ -262,7 +374,10 @@ void main() {
       ],
     );
     expect(find.text('TÝŽDEŇ 1 Z 12'), findsOneWidget);
-    expect(find.text('1/6 hotových'), findsOneWidget);
+    expect(find.text('1/6'), findsOneWidget);
+    expect(find.text('tento týždeň'), findsOneWidget);
+    expect(find.bySemanticsLabel('1/6 hotových'), findsOneWidget);
+    expect(find.text('Celý plán'), findsOneWidget);
     expect(_row(4, 'Sila + SpeedFIT + Šprinty'), findsOneWidget);
     expect(_row(4, 'Vynechané'), findsOneWidget);
     expect(_row(5, 'Hotové'), findsOneWidget);
@@ -312,7 +427,7 @@ void main() {
     expect(find.text('16,25 kg'), findsNothing);
 
     // A past day opens in the card of today, without the move when trained.
-    await tester.tap(_row(4, 'Vynechané · 1 z 3'));
+    await tester.tap(_row(4, 'Čiastočne · 1 z 3'));
     await tester.pumpAndSettle();
     final Finder card = find.byType(ProgramDayCard).last;
     Finder shown(String text) =>
@@ -320,7 +435,7 @@ void main() {
     expect(shown('PONDELOK 4. JANUÁRA'), findsOneWidget);
     expect(shown('16,25 kg'), findsOneWidget);
     expect(shown('145 kg'), findsOneWidget);
-    expect(shown('VYNECHANÉ'), findsOneWidget);
+    expect(shown('ČIASTOČNE · 1 Z 3'), findsOneWidget);
     expect(
       find.text('Dva dni si vymenia miesto, len v tomto týždni.'),
       findsNothing,

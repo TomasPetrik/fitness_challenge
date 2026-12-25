@@ -16,7 +16,7 @@
 <div class="w-full max-w-7xl mx-auto px-space-lg lg:px-margin h-20 flex items-center">
 <a class="flex items-center gap-space-md" href="/ru/">
 <img alt="" class="h-12 w-12 object-contain" src="/logo-v1.png?v=7">
-<span class="font-headline-sm text-headline-sm uppercase tracking-wider text-on-surface">Тренировочные планы</span>
+<span class="font-headline-sm text-headline-sm uppercase tracking-wider text-on-surface">Тренировочные программы</span>
 </a>
 <a class="ml-auto font-label-caps text-label-caps uppercase tracking-widest text-on-surface-variant hover:text-on-surface" href="/payment/failure.html" hreflang="sk">SK</a>
 </div>
@@ -25,7 +25,7 @@
 <div class="w-full max-w-3xl mx-auto px-space-lg lg:px-margin py-space-xl flex flex-col gap-space-md">
 <a class="font-label-caps text-label-caps uppercase tracking-widest text-primary" href="/ru/checkout.html">Назад в кассу</a>
 <h1 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg uppercase text-on-surface">Оплата отменена</h1>
-<p id="purchase">Оплата не была завершена, тренировочный план и премиум-аккаунт не активированы.</p>
+<p id="purchase">Оплата не была завершена, тренировочная программа и премиум-аккаунт не активированы.</p>
 <p>Если тренировочная программа тебе всё ещё нужна, покупку можно повторить.</p>
 <a class="inline-flex items-center justify-center w-fit bg-primary-container text-on-primary font-label-caps text-label-caps uppercase px-space-xl py-space-md rounded shadow-[0_0_24px_rgba(245,158,11,0.35)] hover:bg-primary transition-all duration-300" href="/ru/checkout.html">Повторить покупку</a>
 </div>
@@ -33,7 +33,7 @@
 <footer class="w-full border-t border-outline-variant/30 bg-surface-container-lowest">
 <div class="w-full max-w-7xl mx-auto px-space-lg lg:px-margin py-space-xl flex flex-col gap-space-md">
 <nav class="flex flex-wrap items-center gap-x-space-lg gap-y-space-sm">
-<a class="font-label-caps text-label-caps uppercase tracking-widest text-on-surface-variant hover:text-on-surface transition-colors" href="/ru/#plany">Планы</a>
+<a class="font-label-caps text-label-caps uppercase tracking-widest text-on-surface-variant hover:text-on-surface transition-colors" href="/ru/#plany">Программы</a>
 <a class="font-label-caps text-label-caps uppercase tracking-widest text-on-surface-variant hover:text-on-surface transition-colors" href="/ru/terms.html">Условия продажи</a>
 <a class="font-label-caps text-label-caps uppercase tracking-widest text-on-surface-variant hover:text-on-surface transition-colors" href="/ru/privacy.html">Защита данных</a>
 <a class="font-label-caps text-label-caps uppercase tracking-widest text-on-surface-variant hover:text-on-surface transition-colors" href="/ru/withdrawal.html">Отказ от договора</a>
@@ -55,7 +55,7 @@
   var plan = ruNames[rawPlan] || rawPlan;
   var email = params.get("email") || "pokupatel@example.com";
   var el = document.getElementById("purchase");
-  if (el) el.textContent = "Оплата тренировочного плана " + plan + " на " + email + " была отменена. Заказ не завершён, тренировочный план и премиум-аккаунт не активированы.";
+  if (el) el.textContent = "Оплата тренировочной программы " + plan + " на " + email + " была отменена. Заказ не завершён, тренировочная программа и премиум-аккаунт не активированы.";
 })();
 </script>
 </body>

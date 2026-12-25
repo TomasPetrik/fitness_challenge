@@ -9,9 +9,11 @@ import 'package:fitness_challenge/features/entry/domain/entry_gate.dart';
 import 'package:fitness_challenge/features/history/data/training_history_sync.dart';
 import 'package:fitness_challenge/features/history/domain/cardio_style.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
+import 'package:fitness_challenge/features/history/domain/speed_fit_attempts.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/history/domain/training_summary.dart';
 import 'package:fitness_challenge/features/history/history_providers.dart';
+import 'package:fitness_challenge/features/history/presentation/confirm_delete_training.dart';
 import 'package:fitness_challenge/features/history/presentation/training_started_label.dart';
 import 'package:fitness_challenge/features/history/presentation/widgets/history_training_card.dart';
 import 'package:fitness_challenge/features/history/presentation/widgets/training_detail_view.dart';
@@ -117,6 +119,7 @@ class _TrainingHistoryPageState extends ConsumerState<TrainingHistoryPage> {
     if (summaries.isEmpty) {
       return RefreshableMessage(onRefresh: _sync, message: l10n.historyEmpty);
     }
+    final List<List<TrainingSummary>> rows = historyRows(summaries);
     return RefreshIndicator(
       onRefresh: _sync,
       child: ListView.builder(
@@ -125,21 +128,19 @@ class _TrainingHistoryPageState extends ConsumerState<TrainingHistoryPage> {
           context,
           const EdgeInsets.fromLTRB(0, 16, 0, 96),
         ),
-        itemCount: summaries.length,
+        itemCount: rows.length,
         itemBuilder: (BuildContext context, int index) {
-          final TrainingSummary summary = summaries[index];
-          final TrainingCardExtras? card = extras[summary.id];
+          final List<SavedTraining> parts = <SavedTraining>[
+            for (final TrainingSummary summary in rows[index])
+              _cardTraining(summary, extras[summary.id]),
+          ];
+          final SavedTraining first = parts.first;
           return HistoryTrainingCard(
-            training: SavedTraining(
-              id: summary.id,
-              startedAt: summary.startedAt,
-              endedAt: summary.endedAt,
-              samples: card?.samples ?? const [],
-              effortSpans: card?.effortSpans ?? const [],
-              kind: summary.kind,
-              cardioMode: summary.cardioMode,
-            ),
-            onTap: () => context.push('/history/${summary.id}'),
+            training: first,
+            attempts: first.kind == TrainingKind.speedFit
+                ? parts
+                : const <SavedTraining>[],
+            onTap: () => context.push('/history/${first.id}'),
           );
         },
       ),
@@ -147,25 +148,68 @@ class _TrainingHistoryPageState extends ConsumerState<TrainingHistoryPage> {
   }
 }
 
-class TrainingHistoryDetailPage extends ConsumerWidget {
+SavedTraining _cardTraining(
+  TrainingSummary summary,
+  TrainingCardExtras? extras,
+) {
+  return SavedTraining(
+    id: summary.id,
+    startedAt: summary.startedAt,
+    endedAt: summary.endedAt,
+    samples: extras?.samples ?? const [],
+    effortSpans: extras?.effortSpans ?? const [],
+    kind: summary.kind,
+    cardioMode: summary.cardioMode,
+  );
+}
+
+/// One training, or the Speed Fit attempts of a day opened on [id].
+class TrainingHistoryDetailPage extends ConsumerStatefulWidget {
   const TrainingHistoryDetailPage({required this.id, super.key});
 
   final String id;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final training = ref.watch(savedTrainingProvider(id));
-    final saved = training.value;
+  ConsumerState<TrainingHistoryDetailPage> createState() =>
+      _TrainingHistoryDetailPageState();
+}
+
+class _TrainingHistoryDetailPageState
+    extends ConsumerState<TrainingHistoryDetailPage> {
+  /// The Speed Fit attempt the chart is turned to.
+  late String _shownId = widget.id;
+
+  @override
+  Widget build(BuildContext context) {
+    final AsyncValue<SavedTraining?> opened = ref.watch(
+      savedTrainingProvider(widget.id),
+    );
+    final SavedTraining? first = opened.value;
+    final AsyncValue<List<SavedTraining>>? stored =
+        first?.kind == TrainingKind.speedFit
+        ? ref.watch(speedFitAttemptsProvider(trainingDay(first!.startedAt)))
+        : null;
+    // Wait for the other attempts, so the chart does not change under a finger.
+    final bool waiting = stored != null && stored.isLoading && !stored.hasValue;
+    final List<SavedTraining> attempts =
+        stored?.value ?? const <SavedTraining>[];
+    final SavedTraining? saved = waiting
+        ? null
+        : attempts.isEmpty
+        ? first
+        : attempts.firstWhere(
+            (SavedTraining attempt) => attempt.id == _shownId,
+            orElse: () => attempts.last,
+          );
     final l10n = context.l10n;
+    final String title = saved == null
+        ? l10n.appBarDetail
+        : trainingDisplayName(saved);
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: GlassAppBar.page(
-        darkTitle: saved == null
-            ? l10n.appBarDetail
-            : trainingDisplayName(saved),
-        lightTitle: saved == null
-            ? l10n.appBarDetail
-            : trainingDisplayName(saved),
+        darkTitle: title,
+        lightTitle: title,
         subtitle: saved == null
             ? null
             : trainingStartedLabel(context, saved.startedAt),
@@ -176,68 +220,66 @@ class TrainingHistoryDetailPage extends ConsumerWidget {
             IconButton(
               tooltip: l10n.delete,
               icon: const Icon(Icons.delete_outline),
-              onPressed: () => unawaited(_deleteTraining(context, ref, saved)),
+              onPressed: () => unawaited(_delete(saved, attempts)),
             ),
             TrainingExportMenu(training: saved),
           ],
         ],
       ),
-      body: training.when(
+      body: opened.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (Object error, StackTrace stackTrace) {
           return Center(child: Text(l10n.trainingOpenFailed));
         },
-        data: (SavedTraining? saved) {
-          if (saved == null) {
+        data: (SavedTraining? training) {
+          if (training == null) {
             return Center(child: Text(l10n.trainingMissing));
+          }
+          if (saved == null) {
+            return const Center(child: CircularProgressIndicator());
           }
           final canEditWork =
               saved.kind == TrainingKind.emom ||
               saved.kind == TrainingKind.strength;
           return TrainingDetailView(
             training: saved,
+            attempts: attempts,
+            onAttempt: (SavedTraining attempt) =>
+                setState(() => _shownId = attempt.id),
             footer: canEditWork ? TrainingWorkEditor(training: saved) : null,
           );
         },
       ),
     );
   }
-}
 
-Future<void> _deleteTraining(
-  BuildContext context,
-  WidgetRef ref,
-  SavedTraining training,
-) async {
-  final confirmed = await showDialog<bool>(
-    context: context,
-    builder: (BuildContext dialogContext) {
-      final l10n = dialogContext.l10n;
-      return AlertDialog(
-        title: Text(l10n.deleteTraining),
-        content: Text(l10n.deleteTrainingBody),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(l10n.cancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(l10n.delete),
-          ),
-        ],
-      );
-    },
-  );
-  if (confirmed != true || !context.mounted) {
-    return;
-  }
-  await ref.read(trainingHistoryRepositoryProvider).delete(training.id);
-  ref.invalidate(trainingHistoryProvider);
-  ref.invalidate(trainingHistorySummariesProvider);
-  ref.invalidate(trainingHistoryCardExtrasProvider);
-  ref.invalidate(savedTrainingProvider(training.id));
-  if (context.mounted) {
+  Future<void> _delete(
+    SavedTraining training,
+    List<SavedTraining> attempts,
+  ) async {
+    final bool oneOfMore = attempts.length > 1;
+    final bool confirmed = await confirmDeleteTraining(
+      context,
+      attempt: oneOfMore
+          ? (number: attempts.indexOf(training) + 1, total: attempts.length)
+          : null,
+    );
+    if (!confirmed || !mounted) {
+      return;
+    }
+    await ref.read(trainingHistoryRepositoryProvider).delete(training.id);
+    if (!mounted) {
+      return;
+    }
+    ref.invalidate(trainingHistoryProvider);
+    ref.invalidate(trainingHistorySummariesProvider);
+    ref.invalidate(trainingHistoryCardExtrasProvider);
+    if (oneOfMore) {
+      // The other attempts stay open. The training this page was opened with
+      // still names their day, even when it is the deleted one.
+      return;
+    }
+    ref.invalidate(savedTrainingProvider(training.id));
     context.pop();
   }
 }

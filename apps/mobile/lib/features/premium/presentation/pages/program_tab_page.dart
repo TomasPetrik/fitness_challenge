@@ -13,8 +13,6 @@ import 'package:fitness_challenge/features/premium/domain/catalog_paywall_copy.d
 import 'package:fitness_challenge/features/premium/owned_program_tab.dart';
 import 'package:fitness_challenge/features/premium/presentation/program_screen_capture_scope.dart';
 import 'package:fitness_challenge/features/premium/presentation/program_tab_reader_chrome.dart';
-import 'package:fitness_challenge/features/training_program/presentation/calculator_chapter.dart';
-import 'package:fitness_challenge/features/training_program/presentation/program_calculator.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -124,7 +122,6 @@ class _ProgramTabPageState extends ConsumerState<ProgramTabPage> {
         (Map<String, TrainingPlanDocument> plans) => plans[widget.productId],
       ),
     );
-    final bool hasCalculator = widget.productId == kProfessionalProgramId;
     final bool showLoader =
         document == null && _awaitingFirstFetch && _error == null;
     final Widget? planMenu = showOwnedProgramMenu(programs)
@@ -151,15 +148,7 @@ class _ProgramTabPageState extends ConsumerState<ProgramTabPage> {
                 ],
               )
             : TrainingPlanReader(
-                key: ValueKey<int>(ref.watch(programCalculatorRequestProvider)),
-                document: hasCalculator
-                    ? linkCalculatorChapter(
-                        document,
-                        linkText: l10n.programCalculatorLink,
-                      )
-                    : document,
-                leadingPage: hasCalculator ? const ProgramCalculator() : null,
-                leadingPageTitle: l10n.programCalculatorTitle,
+                document: document,
                 titleBarLeading: IconButton(
                   tooltip: l10n.tabStandards,
                   visualDensity: VisualDensity.compact,

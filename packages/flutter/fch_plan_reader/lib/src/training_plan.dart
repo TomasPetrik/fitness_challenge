@@ -22,44 +22,6 @@ class TrainingPlanDocument {
     return chapters.isEmpty ? null : chapters.last;
   }
 
-  /// The same plan one page later, with an empty page and its own chapter in
-  /// front.
-  TrainingPlanDocument withLeadingPage({required String title}) {
-    return TrainingPlanDocument(
-      title: this.title,
-      license: license,
-      chapters: <TrainingPlanChapter>[
-        TrainingPlanChapter(
-          id: 'leading-page',
-          title: title,
-          group: 0,
-          startPage: 0,
-          pageCount: 1,
-        ),
-        if (chapters.isEmpty)
-          TrainingPlanChapter(
-            id: 'all',
-            title: this.title,
-            group: 0,
-            startPage: 1,
-            pageCount: pages.length,
-          ),
-        for (final TrainingPlanChapter chapter in chapters)
-          TrainingPlanChapter(
-            id: chapter.id,
-            title: chapter.title,
-            group: chapter.group,
-            startPage: chapter.startPage + 1,
-            pageCount: chapter.pageCount,
-          ),
-      ],
-      pages: <TrainingPlanPage>[
-        const TrainingPlanPage(blocks: <TrainingPlanBlock>[]),
-        ...pages,
-      ],
-    );
-  }
-
   static TrainingPlanDocument? fromJson(Object? body) {
     if (body is! Map) {
       return null;
@@ -180,10 +142,6 @@ class TrainingPlanBlock {
     this.images = const <TrainingPlanImage>[],
     this.highlight = false,
   });
-
-  /// Button that opens the reader's leading page. The app adds it, the server
-  /// does not send it.
-  static const String leadingPageLinkType = 'leading_page_link';
 
   final String type;
   final int level;

@@ -75,7 +75,7 @@ func TestMailPreviewUsesTypedCode(t *testing.T) {
 	}
 	for _, want := range []string{
 		"template=otp", "template=purchase", "template=plain",
-		"Training plan", "Plain text",
+		"Training program", "Plain text",
 	} {
 		if !strings.Contains(page, want) {
 			t.Fatalf("missing %q", want)
@@ -89,7 +89,7 @@ func TestPreviewMessagesCoverEveryKind(t *testing.T) {
 		t.Fatalf("otp: %s", otp.Kind)
 	}
 	purchase := previewMessage("purchase", "")
-	if purchase.Kind != mail.KindPurchase || !strings.Contains(purchase.HTML, "POKROČILÝ") || !strings.Contains(purchase.Subject, "training plan") {
+	if purchase.Kind != mail.KindPurchase || !strings.Contains(purchase.HTML, "POKROČILÝ") || !strings.Contains(purchase.Subject, "training program") {
 		t.Fatal(purchase.HTML)
 	}
 	plain := previewMessage("plain", "")

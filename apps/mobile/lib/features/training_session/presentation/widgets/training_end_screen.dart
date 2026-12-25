@@ -4,6 +4,7 @@ import 'package:fitness_challenge/app/theme/app_theme.dart';
 import 'package:fitness_challenge/app/theme/glass_bar.dart';
 import 'package:fitness_challenge/features/history/domain/cardio_style.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
+import 'package:fitness_challenge/features/history/presentation/confirm_delete_training.dart';
 import 'package:fitness_challenge/features/history/presentation/training_started_label.dart';
 import 'package:fitness_challenge/features/history/presentation/widgets/training_detail_view.dart';
 import 'package:fitness_challenge/features/history/presentation/widgets/training_export_menu.dart';
@@ -17,14 +18,19 @@ import 'package:flutter/material.dart';
 class TrainingEndScreen extends StatefulWidget {
   const TrainingEndScreen({
     required this.training,
+    this.earlierAttempts = const <SavedTraining>[],
     this.footer,
     this.bottomBar,
     this.onBack,
     this.onDelete,
+    this.onDeleteEarlier,
     super.key,
   });
 
   final SavedTraining training;
+
+  /// Speed Fit attempts of the same day before [training], oldest first.
+  final List<SavedTraining> earlierAttempts;
   final Widget? footer;
 
   /// Stays below the scrolling summary.
@@ -33,6 +39,9 @@ class TrainingEndScreen extends StatefulWidget {
 
   /// Runs after the athlete confirms that this training should be deleted.
   final Future<void> Function()? onDelete;
+
+  /// The same for one of the [earlierAttempts]. The summary stays open.
+  final Future<void> Function(SavedTraining attempt)? onDeleteEarlier;
 
   @override
   State<TrainingEndScreen> createState() => _TrainingEndScreenState();
@@ -46,15 +55,27 @@ class _TrainingEndScreenState extends State<TrainingEndScreen> {
     unawaited(TrainingRuntime.instance.stop());
   }
 
+  /// The attempt the chart is turned to. Null means the finished training.
+  String? _shownId;
+
+  List<SavedTraining> get _attempts => <SavedTraining>[
+    ...widget.earlierAttempts,
+    widget.training,
+  ];
+
   @override
   Widget build(BuildContext context) {
+    final SavedTraining shown = _attempts.firstWhere(
+      (SavedTraining attempt) => attempt.id == _shownId,
+      orElse: () => widget.training,
+    );
     return Scaffold(
       extendBodyBehindAppBar: true,
       backgroundColor: AppPalette.of(context).canvas,
       appBar: GlassAppBar.page(
-        darkTitle: trainingDisplayName(widget.training),
-        lightTitle: trainingDisplayName(widget.training),
-        subtitle: trainingStartedLabel(context, widget.training.startedAt),
+        darkTitle: trainingDisplayName(shown),
+        lightTitle: trainingDisplayName(shown),
+        subtitle: trainingStartedLabel(context, shown.startedAt),
         showCrest: false,
         showProfile: false,
         onBack: widget.onBack,
@@ -62,43 +83,37 @@ class _TrainingEndScreenState extends State<TrainingEndScreen> {
           IconButton(
             tooltip: context.l10n.delete,
             icon: const Icon(Icons.delete_outline),
-            onPressed: () => unawaited(_confirmDelete(context)),
+            onPressed: () => unawaited(_confirmDelete(shown)),
           ),
-          TrainingExportMenu(training: widget.training),
+          TrainingExportMenu(training: shown),
         ],
       ),
       body: TrainingDetailView(
-        training: widget.training,
+        training: shown,
+        attempts: _attempts,
+        onAttempt: (SavedTraining attempt) =>
+            setState(() => _shownId = attempt.id),
         footer: widget.footer,
       ),
       bottomNavigationBar: widget.bottomBar,
     );
   }
 
-  Future<void> _confirmDelete(BuildContext context) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (BuildContext dialogContext) {
-        final l10n = dialogContext.l10n;
-        return AlertDialog(
-          title: Text(l10n.deleteTraining),
-          content: Text(l10n.deleteTrainingBody),
-          actions: <Widget>[
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext, false),
-              child: Text(l10n.cancel),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext, true),
-              child: Text(l10n.delete),
-            ),
-          ],
-        );
-      },
+  Future<void> _confirmDelete(SavedTraining shown) async {
+    final List<SavedTraining> attempts = _attempts;
+    final bool confirmed = await confirmDeleteTraining(
+      context,
+      attempt: attempts.length > 1
+          ? (number: attempts.indexOf(shown) + 1, total: attempts.length)
+          : null,
     );
-    if (confirmed != true) {
+    if (!confirmed) {
       return;
     }
-    await widget.onDelete?.call();
+    if (shown.id == widget.training.id) {
+      await widget.onDelete?.call();
+    } else {
+      await widget.onDeleteEarlier?.call(shown);
+    }
   }
 }

@@ -10,13 +10,13 @@ Obhliadka je hotová. Beží Go API v `backend/`, MySQL 8.0 databáza `fch`, sta
 
 Platba na webe neprechádza cez Apple ani Google. Predplatné sa na webe nepredáva.
 
-**Web (GoPay).** Kupujúci zaplatí raz za plán alebo upgrade. Dostane e-mail s potvrdením, odkazom na nastavenie hesla a inštrukciou nainštalovať appku. Po prihlásení rovnakým e-mailom sa odomkne tréningový plán v appke a premium bez dátumu konca. Žiadne PDF, žiadna príloha.
+**Web (GoPay).** Kupujúci zaplatí raz za plán alebo upgrade. Dostane e-mail s potvrdením, odkazom na nastavenie hesla a inštrukciou nainštalovať appku. E-mail má aj osobný odkaz na čítanie programu v prehliadači. Po prihlásení rovnakým e-mailom sa odomkne tréningový plán v appke a premium bez dátumu konca. Žiadna príloha, PDF príde neskôr.
 
 **Appka (Apple / Google).** Plány, upgrady a predplatné. Nákup v obchode zapíše oprávnenie na serveri. Predplatné dá premium a knižnicu tréningov bez rozpisu plánu. Jednorazový plán v appke odomkne rozpis v appke rovnako ako nákup z webu.
 
 Telefón bez plánu alebo premium ostáva voľný: tréning je dostupný, história, analytika a progres nie. Kupujúci z webu, ktorý ten e-mail v appke ešte neoveril, ostáva pri voľných funkciách až do prihlásenia.
 
-Časť fáz 4–11 bola nasadená s doručením PDF a odkazom na stiahnutie. To je medzistav — cieľová podoba je plán len v appke (checklist v [postup-predaj-treningovych-planov.md](postup-predaj-treningovych-planov.md)).
+Časť fáz 4–11 bola nasadená s doručením PDF a odkazom na stiahnutie. To je medzistav — cieľová podoba je program v appke a cez osobný odkaz v prehliadači, Plán na mieru len v appke (checklist v [postup-predaj-treningovych-planov.md](postup-predaj-treningovych-planov.md)).
 
 ## Rozhodnutia
 
@@ -202,7 +202,7 @@ Scenáre:
 
 - [ ] Správca založí program, nastaví cenu, skryje ho a znova ho zverejní. Skrytý program verejný zoznam neukáže.
 - [ ] Zmena ceny je v audite aj s tým, kto ju urobil.
-- [ ] Obsah plánu nie je verejne stiahnuteľný mimo appky po overení oprávnenia.
+- [ ] Celý program nie je verejný, bez oprávnenia sa ukáže len obsah a prvá kapitola.
 
 Ručne, v konzole na `https://fitness.petrixon.com/admin/products`:
 

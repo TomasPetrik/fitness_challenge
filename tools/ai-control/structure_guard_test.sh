@@ -7,13 +7,13 @@ PLAN="$ROOT/apps/marketing/plan-profesional-2.html"
 
 SECTION_IDS=(
   uvod-filozofia
+  vstupna-diagnostika
+  personalizovany-plan
   system-preverovania-vykonnosti-sportovca
   referencne-cviky
   zaklady-pripravy
   styri-piliere
   podporna-priprava
-  vstupna-diagnostika
-  personalizovany-plan
   progres-vyhodnotenie
   priloha-testy
   priloha-ifbb

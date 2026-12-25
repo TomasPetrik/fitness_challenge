@@ -944,7 +944,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get myAccountTitle => 'My account';
 
   @override
-  String get membershipSection => 'Membership & training plans';
+  String get membershipSection => 'Membership & training programs';
 
   @override
   String get trainingPreferencesSection => 'Training preferences';
@@ -961,7 +961,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get membershipGuestBody =>
-      'Training plans and purchases are tied to your account when you sign in.';
+      'Training programs and purchases are tied to your account when you sign in.';
 
   @override
   String get exploreTrainingPrograms => 'Explore training programs';
@@ -1356,14 +1356,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paywallPlanBeginnerDescription =>
-      'Before your first clean rep. The plan builds your first pull-up and dip.';
+      'Before your first clean rep. The program builds your first pull-up and dip.';
 
   @override
   String get paywallPlanAdvanced => 'Advanced';
 
   @override
   String get paywallPlanAdvancedDescription =>
-      'You already have first reps. The plan grows your working sets.';
+      'You already have first reps. The program grows your working sets.';
 
   @override
   String get paywallPlanPro => 'Pro';
@@ -1383,7 +1383,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String paywallYearlyUpsell(String difference) {
-    return 'For $difference more, you get the Beginner plan and Premium for life.';
+    return 'For $difference more, you get the Beginner program and Premium for life.';
   }
 
   @override
@@ -1409,7 +1409,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Training library with your own parameters';
 
   @override
-  String get paywallSectionPlans => 'Training plans';
+  String get paywallSectionPlans => 'Training programs';
 
   @override
   String get paywallSectionUpgrades => 'Upgrades';
@@ -1431,7 +1431,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paywallPurchaseSoon => 'In-app purchase is coming soon.';
 
   @override
-  String get paywallSelectProduct => 'Choose a plan or subscription first.';
+  String get paywallSelectProduct => 'Choose a program or subscription first.';
 
   @override
   String get paywallStoreUnavailable =>
@@ -1610,7 +1610,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccountPurchase =>
-      'The purchased training plan stays. You can sign in with the same email at any time and turn the app back to Premium.';
+      'The purchased training program stays. You can sign in with the same email at any time and turn the app back to Premium.';
 
   @override
   String get deleteAccountConfirm => 'Delete account';
@@ -1635,14 +1635,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createAccount => 'Create account';
 
   @override
-  String get alreadyPurchased => 'I already purchased a training plan';
+  String get alreadyPurchased => 'I already purchased a training program';
 
   @override
-  String get unlockPurchase => 'I already have a training plan';
+  String get unlockPurchase => 'I already have a training program';
 
   @override
   String get unlockPurchaseBody =>
-      'Already own a purchased training plan? Verify the email you paid with and Premium unlocks.';
+      'Already own a purchased training program? Verify the email you paid with and Premium unlocks.';
 
   @override
   String get email => 'Email';
@@ -1710,16 +1710,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get premiumBuy => 'Buy Premium';
 
   @override
-  String get noPrograms => 'No purchased training plans yet';
+  String get noPrograms => 'No purchased training programs yet';
 
   @override
-  String get myPrograms => 'My training plans';
+  String get myPrograms => 'My training programs';
 
   @override
-  String get purchasedPlans => 'Your plans';
+  String get purchasedPlans => 'Your programs';
 
   @override
-  String get choosePlan => 'Choose plan';
+  String get choosePlan => 'Choose program';
 
   @override
   String get myPlansActivate => 'Activate';
@@ -1728,19 +1728,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get myPlansActive => 'Active';
 
   @override
-  String get myPlansGetPlan => 'Get plan';
+  String get myPlansGetPlan => 'Get program';
 
   @override
-  String get myPlansOpenPlan => 'Open plan';
+  String get myPlansOpenPlan => 'Open program';
 
   @override
-  String get myPlansBrowseHint => 'Browse plans you own or can buy';
+  String get myPlansBrowseHint => 'Browse programs you own or can buy';
 
   @override
-  String get myPlansActivated => 'This plan is now your active schedule.';
+  String get myPlansActivated => 'This program is now active.';
 
   @override
-  String get downloadFailed => 'This training plan could not be loaded.';
+  String get downloadFailed => 'This training program could not be loaded.';
 
   @override
   String get sessions => 'Sessions';
@@ -1817,13 +1817,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get progressionPerformanceHint =>
-      'Peak heart rate, and how far it falls before the next effort.';
+      'Peak heart rate and the drop before the next effort.';
 
   @override
   String get progressionPeak => 'Peak';
 
   @override
   String get progressionDrop => 'Drop';
+
+  @override
+  String get chartExercise => 'Exercise';
+
+  @override
+  String get chartDifference => 'Difference';
+
+  @override
+  String get chartOfMaximum => 'Of maximum';
+
+  @override
+  String get chartZone => 'Zone';
 
   @override
   String get progressionPulseDrop => 'Pulse drop';
@@ -1937,14 +1949,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get progressionBeforeMinute => 'Before the minute';
 
   @override
-  String get programCalculatorTitle => 'Plan calculator';
+  String get personalizedPlanTitle => 'Personalized Plan';
 
   @override
-  String get programCalculatorLink => 'Open the calculator';
-
-  @override
-  String get programCalculatorIntro =>
-      'Enter your test results and the tables below recalculate at once. The numbers in the fields are an example.';
+  String get personalizedPlanIntro =>
+      'Enter your test results and the tables below are recalculated at once. The numbers in the fields are an example.';
 
   @override
   String get programSetPlan => 'Set the plan';
@@ -2295,6 +2304,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get homePlanWhole => 'Whole plan';
+
+  @override
+  String get homePlanThisWeek => 'this week';
+
+  @override
   String homePlanStarts(String date) {
     return 'Starts $date';
   }
@@ -2309,6 +2324,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homePlanMissed => 'Missed';
+
+  @override
+  String get homePlanPartly => 'Partly done';
 
   @override
   String homePlanPartsDone(int done, int total) {
@@ -2381,14 +2399,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homePlanChooseDays => 'Choose training days';
 
   @override
-  String get homePlanCreate => 'Create your training plan';
+  String get homePlanCreate => 'Create your personalized plan';
 
   @override
   String get homePlanCreateBody =>
-      'Enter your test results and the app plans your trainings and weights week by week.';
+      'Enter your test results and the app plans your trainings and weights week by week. The training program explains why the plan is built this way.';
 
   @override
   String get homePlanCreateAction => 'Create plan';
+
+  @override
+  String get homePlanRead => 'Read the training program';
 
   @override
   String homePlanPartDone(String training) {
@@ -2657,4 +2678,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String programActive(String date) {
     return 'Your plan runs from $date. You will find it on Home.';
   }
+
+  @override
+  String homePlanGoTo(String training) {
+    return 'Go to: $training';
+  }
+
+  @override
+  String get programPartCardioSprints => 'Cardio sprints';
+
+  @override
+  String speedFitAttemptOf(int number, int total) {
+    return 'Attempt $number/$total';
+  }
+
+  @override
+  String get speedFitNoPulse => 'No heart rate was recorded in this attempt.';
+
+  @override
+  String speedFitFaster(String amount) {
+    return '$amount faster than the previous attempt';
+  }
+
+  @override
+  String speedFitSlower(String amount) {
+    return '$amount slower than the previous attempt';
+  }
+
+  @override
+  String get speedFitSameTime => 'Same time as the previous attempt';
+
+  @override
+  String speedFitDeleteAttempt(int number, int total) {
+    return 'Delete attempt $number/$total';
+  }
+
+  @override
+  String get speedFitDeleteAttemptBody =>
+      'Remove only this attempt from the phone? The other attempts stay. It stays on the server, marked as deleted on the device.';
 }

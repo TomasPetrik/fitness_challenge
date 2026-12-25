@@ -4,7 +4,10 @@ import 'package:fitness_challenge/features/training_program/domain/program_calen
 import 'package:fitness_challenge/features/training_program/domain/program_competition.dart';
 import 'package:fitness_challenge/features/training_session/domain/cardio_plan.dart';
 
-enum ProgramDayStatus { rest, planned, missed, done }
+/// A past day is [done] when at least half of its parts was trained, [partial]
+/// when fewer were, and [missed] when none was. The day of today stays
+/// [planned] until all of it is trained.
+enum ProgramDayStatus { rest, planned, missed, partial, done }
 
 /// A part of a day and whether it was trained. One attempt of Speed Fit is
 /// enough.
@@ -21,7 +24,7 @@ final class ProgramDayProgress {
     required this.position,
     required this.date,
     required this.parts,
-    required this.status,
+    required this.isPast,
     this.daysToCompetition,
   });
 
@@ -29,7 +32,7 @@ final class ProgramDayProgress {
   final int position;
   final DateTime date;
   final List<ProgramPartProgress> parts;
-  final ProgramDayStatus status;
+  final bool isPast;
 
   /// Null in a plan without a competition.
   final int? daysToCompetition;
@@ -43,6 +46,23 @@ final class ProgramDayProgress {
       parts.where((ProgramPartProgress part) => part.isDone).length;
 
   bool get isStarted => doneParts > 0;
+  bool get isComplete => parts.isNotEmpty && doneParts == parts.length;
+
+  /// Half of the parts is enough for the day to count as done, today as well.
+  bool get countsAsDone => parts.isNotEmpty && doneParts * 2 >= parts.length;
+
+  ProgramDayStatus get status {
+    if (parts.isEmpty) {
+      return ProgramDayStatus.rest;
+    }
+    if (isPast ? countsAsDone : isComplete) {
+      return ProgramDayStatus.done;
+    }
+    if (!isPast) {
+      return ProgramDayStatus.planned;
+    }
+    return isStarted ? ProgramDayStatus.partial : ProgramDayStatus.missed;
+  }
 
   /// A trained day and the last days before a competition stay in place.
   bool get canMove => !isStarted && !_isFixed;
@@ -117,13 +137,7 @@ final class ProgramProgress {
       date: date,
       daysToCompetition: calendar.daysToCompetition(week, position),
       parts: parts,
-      status: parts.isEmpty
-          ? ProgramDayStatus.rest
-          : parts.every((ProgramPartProgress part) => part.isDone)
-          ? ProgramDayStatus.done
-          : date.isBefore(today)
-          ? ProgramDayStatus.missed
-          : ProgramDayStatus.planned,
+      isPast: date.isBefore(today),
     );
   }
 
@@ -138,7 +152,7 @@ final class ProgramProgress {
         if (day.status != ProgramDayStatus.rest) {
           total++;
         }
-        if (day.status == ProgramDayStatus.done) {
+        if (day.countsAsDone) {
           done++;
         }
       }

@@ -26,8 +26,6 @@ class TrainingPlanReader extends StatefulWidget {
     this.onScrollNotification,
     this.onContentTap,
     this.onPageIndexChanged,
-    this.leadingPage,
-    this.leadingPageTitle = '',
     this.onOpenLink,
     super.key,
   });
@@ -50,13 +48,6 @@ class TrainingPlanReader extends StatefulWidget {
   /// Vertical page swipe in the paged layout.
   final void Function(int previousPage, int newPage)? onPageIndexChanged;
 
-  /// Interactive page shown before the plan in the paged layout. It scrolls
-  /// inside the reader, and taps on it do not call [onContentTap].
-  final Widget? leadingPage;
-
-  /// Chapter title of [leadingPage] in the title bar and on the rail.
-  final String leadingPageTitle;
-
   /// Opens a web page from the text. Null shows links and sources as text.
   final ValueChanged<Uri>? onOpenLink;
 
@@ -66,40 +57,12 @@ class TrainingPlanReader extends StatefulWidget {
 
 class _TrainingPlanReaderState extends State<TrainingPlanReader> {
   late final PageController _pageController;
-  late TrainingPlanDocument _document;
   var _currentPage = 0;
 
   @override
   void initState() {
     super.initState();
     _pageController = PageController();
-    _document = _shownDocument();
-  }
-
-  @override
-  void didUpdateWidget(covariant TrainingPlanReader oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.document != widget.document ||
-        oldWidget.leadingPageTitle != widget.leadingPageTitle ||
-        (oldWidget.leadingPage == null) != (widget.leadingPage == null)) {
-      _document = _shownDocument();
-    }
-  }
-
-  /// The leading page is counted as page one, so the counter and the rail
-  /// work with the same page numbers as the page view.
-  TrainingPlanDocument _shownDocument() {
-    return widget.leadingPage == null
-        ? widget.document
-        : widget.document.withLeadingPage(title: widget.leadingPageTitle);
-  }
-
-  bool _isLeadingPage(int index) => widget.leadingPage != null && index == 0;
-
-  void _handleContentTap() {
-    if (!_isLeadingPage(_currentPage)) {
-      widget.onContentTap?.call();
-    }
   }
 
   @override
@@ -130,7 +93,7 @@ class _TrainingPlanReaderState extends State<TrainingPlanReader> {
   }
 
   void _goToPage(int index) {
-    if (index < 0 || index >= _document.pages.length) {
+    if (index < 0 || index >= widget.document.pages.length) {
       return;
     }
     if (_pageController.hasClients) {
@@ -141,7 +104,7 @@ class _TrainingPlanReaderState extends State<TrainingPlanReader> {
 
   void _turnPage(int step) {
     final int next = _currentPage + step;
-    if (next < 0 || next >= _document.pages.length) {
+    if (next < 0 || next >= widget.document.pages.length) {
       return;
     }
     unawaited(
@@ -155,15 +118,15 @@ class _TrainingPlanReaderState extends State<TrainingPlanReader> {
 
   /// Button to the page after [index], named by its first heading.
   Widget? _nextPageButton(int index) {
-    if (index + 1 >= _document.pages.length) {
+    if (index + 1 >= widget.document.pages.length) {
       return null;
     }
-    final String title = _document.pages[index + 1].blocks
+    final String title = widget.document.pages[index + 1].blocks
         .firstWhere(
           (TrainingPlanBlock block) => block.type == 'heading',
           orElse: () => TrainingPlanBlock(
             type: 'heading',
-            text: _document.chapterForPage(index + 1)?.title ?? '',
+            text: widget.document.chapterForPage(index + 1)?.title ?? '',
           ),
         )
         .text;
@@ -191,13 +154,13 @@ class _TrainingPlanReaderState extends State<TrainingPlanReader> {
       );
     }
     final AppPalette palette = AppPalette.of(context);
-    final TrainingPlanDocument doc = _document;
+    final TrainingPlanDocument doc = widget.document;
     final List<TrainingPlanChapter> chapters = doc.chapters.isNotEmpty
         ? doc.chapters
         : <TrainingPlanChapter>[
             TrainingPlanChapter(
               id: 'all',
-              title: doc.title.isNotEmpty ? doc.title : 'Plán',
+              title: doc.title.isNotEmpty ? doc.title : 'Program',
               group: 0,
               startPage: 0,
               pageCount: doc.pages.length,
@@ -228,7 +191,7 @@ class _TrainingPlanReaderState extends State<TrainingPlanReader> {
           ),
           Expanded(
             child: _PlanReadingTouchLayer(
-              onTap: _handleContentTap,
+              onTap: widget.onContentTap,
               enabled: widget.onContentTap != null,
               child: Stack(
                 clipBehavior: Clip.none,
@@ -252,12 +215,6 @@ class _TrainingPlanReaderState extends State<TrainingPlanReader> {
                         setState(() => _currentPage = index);
                       },
                       itemBuilder: (BuildContext context, int index) {
-                        if (_isLeadingPage(index)) {
-                          return _LeadingPageScroll(
-                            nextPageButton: _nextPageButton(index),
-                            child: widget.leadingPage!,
-                          );
-                        }
                         final TrainingPlanChapter? pageChapter = doc
                             .chapterForPage(index);
                         final String pageChapterTitle =
@@ -275,9 +232,6 @@ class _TrainingPlanReaderState extends State<TrainingPlanReader> {
                           child: _PlanPagedPageScroll(
                             blocks: blocks,
                             palette: palette,
-                            onLeadingPageLink: widget.leadingPage == null
-                                ? null
-                                : () => _goToPage(0),
                             onOpenLink: widget.onOpenLink,
                             nextPageButton: _nextPageButton(index),
                             onTurnPage: _turnPage,
@@ -587,7 +541,6 @@ class _PlanPagedPageScroll extends StatefulWidget {
     required this.palette,
     required this.onTurnPage,
     this.nextPageButton,
-    this.onLeadingPageLink,
     this.onOpenLink,
   });
 
@@ -597,7 +550,6 @@ class _PlanPagedPageScroll extends StatefulWidget {
   /// Called with 1 for the next page and -1 for the previous one.
   final ValueChanged<int> onTurnPage;
   final Widget? nextPageButton;
-  final VoidCallback? onLeadingPageLink;
   final ValueChanged<Uri>? onOpenLink;
 
   @override
@@ -648,43 +600,11 @@ class _PlanPagedPageScrollState extends State<_PlanPagedPageScroll> {
             PlanPageBody(
               blocks: widget.blocks,
               palette: widget.palette,
-              onLeadingPageLink: widget.onLeadingPageLink,
               onOpenLink: widget.onOpenLink,
             ),
             if (next != null) ...<Widget>[const SizedBox(height: 28), next],
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// Scroll around the interactive page. Its right inset covers the whole touch
-/// width of the rail, so a tap on a field never jumps to another page.
-class _LeadingPageScroll extends StatelessWidget {
-  const _LeadingPageScroll({required this.child, this.nextPageButton});
-
-  final Widget child;
-  final Widget? nextPageButton;
-
-  @override
-  Widget build(BuildContext context) {
-    final Widget? next = nextPageButton;
-    return SingleChildScrollView(
-      key: const PageStorageKey<String>('leading-page'),
-      physics: const ClampingScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(
-        14,
-        8,
-        kPlanRailHitWidth,
-        _pageBottomSpace,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          child,
-          if (next != null) ...<Widget>[const SizedBox(height: 28), next],
-        ],
       ),
     );
   }
