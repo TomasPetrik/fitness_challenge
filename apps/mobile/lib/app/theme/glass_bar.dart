@@ -188,7 +188,6 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
             padding: const EdgeInsets.only(right: 12),
             child: Center(
               child: AppBarProfileButton(
-                soft: !night && wordmark,
                 onPressed: onProfile,
               ),
             ),
@@ -340,10 +339,7 @@ class _DevApiLogBarButton extends StatelessWidget {
 
 /// Person mark at the end of every design header. Opens My account.
 class AppBarProfileButton extends StatelessWidget {
-  const AppBarProfileButton({this.soft = false, this.onPressed, super.key});
-
-  /// Daylight dashboard uses a pale amber disc instead of a solid one.
-  final bool soft;
+  const AppBarProfileButton({this.onPressed, super.key});
 
   /// When set, the caller decides where the mark goes.
   final VoidCallback? onPressed;
@@ -361,15 +357,11 @@ class AppBarProfileButton extends StatelessWidget {
         onAccount = false;
       }
     }
-    final Color fill = soft ? const Color(0xFFFEF3C7) : palette.gold;
-    final Color icon = soft ? palette.gold : palette.onAmber;
+    // Neutral like the other actions. Gold in the bar is only for the
+    // wordmark and the Premium crown.
     return Material(
-      color: fill,
-      shape: CircleBorder(
-        side: soft
-            ? const BorderSide(color: Color(0xFFFCD34D))
-            : BorderSide.none,
-      ),
+      color: palette.surfaceHigh,
+      shape: CircleBorder(side: BorderSide(color: palette.outlineVariant)),
       child: InkWell(
         customBorder: const CircleBorder(),
         onTap:
@@ -380,7 +372,7 @@ class AppBarProfileButton extends StatelessWidget {
         child: SizedBox(
           width: 32,
           height: 32,
-          child: Icon(Icons.person, size: 18, color: icon),
+          child: Icon(Icons.person, size: 18, color: palette.onSurface),
         ),
       ),
     );
