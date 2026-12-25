@@ -10,6 +10,7 @@ import 'package:fitness_challenge/features/premium/premium_providers.dart';
 import 'package:fitness_challenge/features/app_update/presentation/update_prompt.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';
+import 'package:fitness_challenge/features/training_program/presentation/widgets/home_program_section.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -29,8 +30,8 @@ class DashboardPage extends ConsumerWidget {
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: GlassAppBar.tabs(
-        darkSubtitle: l10n.appBarTraining,
-        lightTitle: l10n.appBarTraining,
+        darkSubtitle: l10n.appBarHome,
+        lightTitle: l10n.appBarHome,
       ),
       body: ListView(
         padding: glassContentPadding(
@@ -40,6 +41,7 @@ class DashboardPage extends ConsumerWidget {
         children: <Widget>[
           const _PaywallOffer(),
           const UpdateAvailableBanner(),
+          const HomeProgramSection(),
           _ProtocolSection(
             heading: l10n.categoryStrength,
             child: _ProtocolCard(

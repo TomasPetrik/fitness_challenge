@@ -98,7 +98,11 @@ function runPage(months, values) {
     }
     return elements.get(id);
   };
-  const buttons = [1, 2, 3, 4].map((value) => ({
+  // The page offers whole months. Its formulas take any number of weeks, so
+  // 1.25 stands for a button with five weeks.
+  const lengths = [1, 2, 3, 4];
+  if (!lengths.includes(months)) lengths.push(months);
+  const buttons = lengths.map((value) => ({
     getAttribute: () => String(value),
     setAttribute() {},
     addEventListener(_, listener) {
@@ -111,7 +115,7 @@ function runPage(months, values) {
       selector === '#plan-months button' ? buttons : [],
   };
   vm.runInNewContext(script, { document });
-  buttons[months - 1].click();
+  buttons[lengths.indexOf(months)].click();
   return elements;
 }
 
@@ -266,6 +270,10 @@ function buildCases() {
   ];
   for (const totalMonths of [1, 2, 3, 4, 12]) {
     for (const edge of edges) add(totalMonths, edge);
+  }
+  // Lengths between the months, for an end date chosen in the app.
+  for (const weeks of [5, 6, 7, 9, 10, 11]) {
+    for (const disc of ['g', 's', 'b']) add(weeks / 4, { 'plan-disc': disc });
   }
   // Fixed seed, so the same HTML always gives the same file.
   let state = 20261224;

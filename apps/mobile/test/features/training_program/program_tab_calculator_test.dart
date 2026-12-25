@@ -15,8 +15,13 @@ import 'package:fitness_challenge/features/premium/presentation/program_tab_read
 import 'package:fitness_challenge/features/profile/domain/athlete_profile.dart';
 import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';
 import 'package:fitness_challenge/features/standards/domain/standard_exercise.dart';
+import 'package:fitness_challenge/features/training_program/data/program_calendar_store.dart';
 import 'package:fitness_challenge/features/training_program/data/program_inputs_store.dart';
+import 'package:fitness_challenge/features/training_program/data/program_tutorial_store.dart';
+import 'package:fitness_challenge/features/training_program/domain/program_calendar.dart';
 import 'package:fitness_challenge/features/training_program/domain/program_inputs.dart';
+import 'package:fitness_challenge/features/training_program/domain/program_period.dart';
+import 'package:fitness_challenge/features/training_program/presentation/pages/program_days_page.dart';
 import 'package:fitness_challenge/features/training_program/presentation/program_calculator.dart';
 import 'package:fitness_challenge/features/training_program/presentation/state/program_calculator_controller.dart';
 import 'package:fitness_challenge/features/training_session/data/cardio_plan_store.dart';
@@ -136,7 +141,7 @@ Future<ProviderContainer> _open(
   WidgetTester tester, {
   String productId = kProfessionalProgramId,
   ProgramInputsStore? store,
-  StrengthPlan? strength,
+  ProgramCalendar? calendar,
   List<SavedTraining> history = const <SavedTraining>[],
   AthleteProfileState profile = const AthleteProfileLoading(),
 }) async {
@@ -144,9 +149,11 @@ Future<ProviderContainer> _open(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final GoRouter router = GoRouter(
+    initialLocation: '/standards',
     routes: <RouteBase>[
+      GoRoute(path: '/', builder: (_, _) => const Text('HOME')),
       GoRoute(
-        path: '/',
+        path: '/standards',
         builder: (_, _) => AppTabs.frame(
           index: AppTabs.exercisesIndex,
           child: ProgramTabPage(productId: productId),
@@ -166,7 +173,7 @@ Future<ProviderContainer> _open(
         ),
         trainingPlanSyncProvider.overrideWith(TrainingPlanSync.offline),
         strengthPlanStoreProvider.overrideWithValue(
-          StrengthPlanStore.memory(strength ?? StrengthPlan.standard()),
+          StrengthPlanStore.memory(StrengthPlan.standard()),
         ),
         emomPlanStoreProvider.overrideWithValue(
           EmomPlanStore.memory(EmomPlan.standard(StandardLevel.gold)),
@@ -177,6 +184,12 @@ Future<ProviderContainer> _open(
         speedFitPlanStoreProvider.overrideWithValue(SpeedFitPlanStore.memory()),
         intervalPlanStoreProvider.overrideWithValue(
           IntervalPlanStore.memory(const <TrainingKind, IntervalPlan>{}),
+        ),
+        programCalendarStoreProvider.overrideWithValue(
+          ProgramCalendarStore.memory(calendar),
+        ),
+        programTutorialStoreProvider.overrideWithValue(
+          ProgramTutorialStore.memory(),
         ),
         programInputsStoreProvider.overrideWithValue(
           store ?? ProgramInputsStore.memory(),
@@ -239,22 +252,6 @@ PreparationLength _dialogLength(WidgetTester tester) {
       )
       .selected
       .single;
-}
-
-StrengthPlan _strengthAt(int week, DateTime setAt) {
-  final StrengthPlan standard = StrengthPlan.standard();
-  return StrengthPlan(
-    third: standard.third,
-    sets: standard.sets,
-    setLength: standard.setLength,
-    setRest: standard.setRest,
-    exerciseRest: standard.exerciseRest,
-    program: StrengthProgramLoads(
-      week: week,
-      setAt: setAt,
-      loadsKg: const <StandardMove, double>{},
-    ),
-  );
 }
 
 void main() {
@@ -377,19 +374,37 @@ void main() {
       PreparationLength.twoMonths,
     );
 
+    // Leaving the training days sets nothing either.
     await _openSetPlan(tester);
     await tester.tap(_inDialog('1'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Potvrdiť'));
     await tester.pumpAndSettle();
+    expect(find.byType(ProgramDaysPage), findsOneWidget);
+    await tester.tap(find.byTooltip('Späť'));
+    await tester.pumpAndSettle();
+    expect((await strength())?.program, isNull);
+    expect(await container.read(programCalendarProvider.future), isNull);
 
-    expect(find.byType(AlertDialog), findsNothing);
+    await _openSetPlan(tester);
+    await tester.tap(_inDialog('1'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Potvrdiť'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('VYTVORIŤ ROZVRH'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('HOME'), findsOneWidget);
     expect(
       container.read(programInputsProvider).requireValue.length,
       PreparationLength.oneMonth,
     );
-    expect(find.textContaining('Nastavený týždeň 1'), findsOneWidget);
-    expect(find.text('O týždeň tu nastavíš ďalší.'), findsOneWidget);
+    final ProgramCalendar? calendar = await container.read(
+      programCalendarProvider.future,
+    );
+    expect(calendar?.weekCount, 4);
+    expect(calendar?.startDate, addDays(DateTime.now(), 0));
+    expect(calendar?.confirmedLayoutOf(1), isNotNull);
     expect((await strength())?.program?.loadsKg.values, <double>[
       16.25,
       47.5,
@@ -412,6 +427,92 @@ void main() {
     expect(speedFit?.repetitions, <int>[6, 5, 4]);
   });
 
+  testWidgets('an end date replaces the months and sets the plan', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer container = await _open(tester);
+    final DateTime start = addDays(DateTime.now(), 0);
+    ProgramInputs inputs() =>
+        container.read(programInputsProvider).requireValue;
+    Set<PreparationLength> months() => tester
+        .widget<SegmentedButton<PreparationLength>>(
+          find.byType(SegmentedButton<PreparationLength>),
+        )
+        .selected;
+    expect(find.text('KONIEC PLÁNU · 8 TÝŽDŇOV'), findsOneWidget);
+    expect(months(), <PreparationLength>{PreparationLength.twoMonths});
+
+    // Ten weeks and three days: the tables have ten weeks.
+    final DateTime end = addDays(start, 10 * 7 + 2);
+    container
+        .read(programInputsProvider.notifier)
+        .edit((ProgramInputs current) => current.withEnd(end, from: start));
+    await tester.pumpAndSettle();
+    expect(find.text('KONIEC PLÁNU · 10 TÝŽDŇOV A 3 DNI'), findsOneWidget);
+    expect(months(), isEmpty);
+    expect(
+      container.read(programScheduleProvider)?.complexWeeks,
+      hasLength(10),
+    );
+
+    await _openSetPlan(tester);
+    expect(_inDialog('KONIEC PLÁNU · 10 TÝŽDŇOV A 3 DNI'), findsOneWidget);
+    await tester.tap(find.text('Potvrdiť'));
+    await tester.pumpAndSettle();
+    await tester.drag(
+      find.textContaining('tréningov týždenne'),
+      const Offset(0, -300),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('KONIEC PLÁNU · 10 TÝŽDŇOV A 3 DNI'), findsOneWidget);
+    await tester.tap(find.text('VYTVORIŤ ROZVRH'));
+    await tester.pumpAndSettle();
+    final ProgramCalendar? calendar = await container.read(
+      programCalendarProvider.future,
+    );
+    expect(calendar?.endDate, end);
+    expect(calendar?.weekCount, 11);
+    expect(inputs().endDate, end);
+    expect(inputs().endsWithCompetition, isTrue);
+  });
+
+  testWidgets('the start and the months are set together and reset', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer container = await _open(tester);
+    ProgramInputs inputs() =>
+        container.read(programInputsProvider).requireValue;
+    final DateTime today = addDays(DateTime.now(), 0);
+    final DateTime later = addDays(today, 3);
+    final Finder reset = find.byTooltip('Obnoviť predvolené').hitTestable();
+    expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
+    expect(reset, findsNothing);
+
+    container
+        .read(programInputsProvider.notifier)
+        .edit((ProgramInputs current) => current.withStart(later, from: today));
+    await tester.pumpAndSettle();
+    final Finder one = find.descendant(
+      of: find.byType(SegmentedButton<PreparationLength>),
+      matching: find.text('1'),
+    );
+    await tester.ensureVisible(one);
+    await tester.tap(one);
+    await tester.pumpAndSettle();
+    expect(inputs().startDate, later);
+    expect(inputs().length, PreparationLength.oneMonth);
+    expect(find.text('KONIEC PLÁNU · 4 TÝŽDNE'), findsOneWidget);
+    expect(container.read(programScheduleProvider)?.complexWeeks, hasLength(4));
+
+    await tester.ensureVisible(find.byTooltip('Obnoviť predvolené'));
+    await tester.pumpAndSettle();
+    await tester.tap(reset);
+    await tester.pumpAndSettle();
+    expect(inputs().hasDefaultPeriod(today), isTrue);
+    expect(find.text('KONIEC PLÁNU · 8 TÝŽDŇOV'), findsOneWidget);
+    expect(reset, findsNothing);
+  });
+
   testWidgets('four months and more ask for the exact number', (
     WidgetTester tester,
   ) async {
@@ -430,6 +531,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Potvrdiť'));
     await tester.pumpAndSettle();
+    expect(find.textContaining('Silová fáza ·'), findsOneWidget);
+    await tester.tap(find.text('VYTVORIŤ ROZVRH'));
+    await tester.pumpAndSettle();
 
     expect(container.read(programInputsProvider).requireValue.totalMonths, 6);
   });
@@ -437,9 +541,10 @@ void main() {
   testWidgets('a new plan warns only when the previous one was trained', (
     WidgetTester tester,
   ) async {
-    final DateTime setAt = DateTime.now().subtract(const Duration(days: 1));
+    final DateTime now = DateTime.now();
+    final DateTime started = now.subtract(const Duration(days: 15));
     SavedTraining training(int daysAgo) {
-      final DateTime at = DateTime.now().subtract(Duration(days: daysAgo));
+      final DateTime at = now.subtract(Duration(days: daysAgo));
       return SavedTraining(
         id: '$daysAgo',
         startedAt: at,
@@ -448,53 +553,29 @@ void main() {
       );
     }
 
-    // Week 3 set yesterday: the plan started 15 days ago.
     for (final (int daysAgo, bool warns) in <(int, bool)>[
       (20, false),
       (10, true),
     ]) {
       await tester.pumpWidget(const SizedBox.shrink());
-      final ProviderContainer container = await _open(
+      await _open(
         tester,
-        strength: _strengthAt(3, setAt),
+        calendar: ProgramCalendar(
+          productId: kProfessionalProgramId,
+          startDate: DateTime(started.year, started.month, started.day),
+          inputs: const ProgramInputs(),
+        ).withLayout(1, const ProgramWeekLayout()),
         history: <SavedTraining>[training(daysAgo)],
       );
+      expect(find.textContaining('Tvoj plán beží od'), findsOneWidget);
       await _openSetPlan(tester);
       expect(
         find.textContaining('Predošlý plán bude ukončený.'),
         warns ? findsOneWidget : findsNothing,
       );
-      await tester.tap(find.text('Potvrdiť'));
+      await tester.tap(find.text('Zrušiť'));
       await tester.pumpAndSettle();
-      final StrengthPlan? saved = await container
-          .read(strengthPlanStoreProvider)
-          .load();
-      expect(saved?.program?.week, 1);
     }
-  });
-
-  testWidgets('the next week is set without starting again', (
-    WidgetTester tester,
-  ) async {
-    final ProviderContainer container = await _open(
-      tester,
-      strength: _strengthAt(
-        4,
-        DateTime.now().subtract(const Duration(days: 8)),
-      ),
-    );
-    final Finder next = find.text('Nastaviť týždeň 5 z 8');
-    await tester.ensureVisible(next);
-    await tester.tap(next);
-    await tester.pumpAndSettle();
-
-    expect(find.byType(AlertDialog), findsNothing);
-    expect(next, findsNothing);
-    expect(find.textContaining('Nastavený týždeň 5'), findsOneWidget);
-    final StrengthPlan? saved = await container
-        .read(strengthPlanStoreProvider)
-        .load();
-    expect(saved?.program?.loadsKg.values, <double>[21.25, 57.5, 155]);
   });
 
   testWidgets('comma and point mean the same and the text stays', (
@@ -650,7 +731,7 @@ void main() {
     WidgetTester tester,
   ) async {
     final ProviderContainer container = await _open(tester);
-    await tester.dragFrom(const Offset(8, 500), const Offset(0, -120));
+    await tester.dragFrom(const Offset(8, 500), const Offset(0, -360));
     await tester.pumpAndSettle();
     expect(container.read(programTabBottomBarVisibleProvider), isFalse);
 

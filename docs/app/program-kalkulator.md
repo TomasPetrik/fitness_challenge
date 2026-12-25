@@ -1,8 +1,8 @@
 # Kalkulačka plánu v tabe Program
 
-Zdroj pravdy pre prenos kalkulačky z `apps/marketing/plan-profesional-2.html` do Flutter appky a pre tlačidlo **Začať plán**. Ak sa pri vývoji rozhodne niečo inak, najprv sa zmení tento súbor, potom kód.
+Zdroj pravdy pre prenos kalkulačky z `apps/marketing/plan-profesional-2.html` do Flutter appky a pre tlačidlo **Nastaviť plán**. Ak sa pri vývoji rozhodne niečo inak, najprv sa zmení tento súbor, potom kód.
 
-Stav k 24. decembru 2026: hotová je kalkulačka (fázy 1 a 2) a tlačidlo **Nastaviť plán**, ktoré zapíše zvolený týždeň do tréningov. Pokryté testami, zatiaľ necommitnuté a neskúšané na telefóne. Kalendár sa zatiaľ nerobí. Podrobnosti sú v časti 7.
+Stav k 25. decembru 2026: hotová je kalkulačka (fázy 1 a 2), tlačidlo **Nastaviť plán** a kalendár plánu na karte Domov (fáza 3). Pokryté testami, zatiaľ necommitnuté a neskúšané na telefóne. Podrobnosti sú v častiach 6 a 7.
 
 ## 1. Cieľ
 
@@ -10,11 +10,11 @@ Stav k 24. decembru 2026: hotová je kalkulačka (fázy 1 a 2) a tlačidlo **Nas
 2. Používateľ zadá výsledky vstupného testovania a hneď vidí tréningové tabuľky.
 3. Podľa dĺžky prípravy (1, 2, 3, 4 a viac mesiacov) sa zobrazia príslušné tabuľky.
 4. Každá zmena vstupu tabuľky okamžite prepočíta.
-5. Tlačidlo **Začať plán** prednastaví tréningy v appke podľa plánu.
+5. Tlačidlo **Nastaviť plán** prednastaví tréningy v appke podľa plánu.
 
 Dizajn sa teraz nerieši. Prvý míľnik je funkčná kalkulačka na skúšanie, so štandardnými Material widgetmi.
 
-**Mimo rozsahu:** kalendár a presúvanie tréningov (`apps/marketing/plan-scheduler.md`), plány Začiatočník a Pokročilý, zmena vzorcov alebo textu plánu.
+**Mimo rozsahu:** plány Začiatočník a Pokročilý, zmena vzorcov alebo textu plánu.
 
 ## 2. Východiskový stav
 
@@ -36,6 +36,9 @@ Predvolené hodnoty sú príklad z HTML. Pohlavie, hmotnosť a disciplína sa pr
 | --- | --- | --- |
 | Dĺžka prípravy | 1, 2, 3, 4+ mesiacov | 2 |
 | Mesiacov spolu (len pri 4+) | 4–12 | 4 |
+| Začiatok plánu | od dnes | dnes |
+| Koniec plánu | 25 dní až 48 týždňov od začiatku | podľa mesiacov |
+| Je to deň súťaže | áno, nie | áno |
 | Disciplína | Gold, Silver, Bronze | Gold |
 | Pohlavie | muž, žena | muž |
 | Telesná hmotnosť | od 30 kg, krok 0,5 | 80 |
@@ -60,9 +63,12 @@ Prijíma sa desatinná čiarka aj bodka. Kým je pole rozpísané alebo prázdne
 Vzorce sa prenášajú 1 : 1. Presná definícia je JavaScript v HTML; tu je súhrn na orientáciu.
 
 - **Týždne:** 1, 2, 3 mesiace = 4, 8, 12 týždňov. Pri 4+ je spolu `mesiace × 4` týždňov: najprv silová fáza `(mesiace − 3) × 4`, potom 12 komplexných týždňov. Tabuľka sily platí pre celú prípravu, ostatné len pre komplexnú fázu.
+- **Koniec podľa dátumu** (len v appke, web má celé mesiace): plán končí presne v zvolený deň. Rovnaké vzorce sa rozložia na skutočný počet týždňov.
+  - Do 12 týždňov je celý plán komplexný. Pri dlhšom je komplexných vždy posledných 12 týždňov a všetko predtým je silová fáza, aj keď má len 1 až 3 týždne.
+  - Ak obdobie nevychádza na celé týždne, posledný týždeň je skrátený. Zvyšok 4–6 dní je samostatný týždeň s vlastnými číslami, zvyšok 1–3 dni opakuje čísla posledného týždňa.
 - **1RM z testu:** `(telo + váha) × (1 + opakovania / 30) − telo`, zaokrúhlené na 0,5 kg. Telo sa ráta len pri zhyboch a dipoch.
 - **Sila:** štart 80 %, strop 90 % z (telo + 1RM), mínus telo, najmenej 0. Zaokrúhlenie: zhyby a dipy 1,25 kg, mŕtvy ťah a drep 2,5 kg; presná polovica ide nadol. Týždenný prírastok: zhyby 1,25, dipy 2,5, mŕtvy ťah a drep 2,5 kg. Drep je v tabuľke len pri 4+ mesiacoch. V silovej fáze je každý 4. týždeň odľahčenie: 2 série a váha predošlého týždňa.
-- **Simulácia:** práca = oddych. 4 týždne: 1:00, 1:15, 1:30, 2:00. Dlhšia príprava ide plynulo z 1:00 na 2:00 po 5 s a posledné 2 týždne drží 2:00. Cvikov je 3 až 6, posledné 2 týždne všetkých 6. Výber strieda cviky; pri 3–5 cvikoch je len jedna noha (drep alebo výpady).
+- **Simulácia:** práca = oddych. 4 týždne: 1:00, 1:15, 1:30, 2:00. Dlhšia príprava ide plynulo z 1:00 na 2:00 po 5 s a posledné 2 týždne drží 2:00, pri 5–7 týždňoch len posledný. Cvikov je 3 až 6, posledné 2 týždne všetkých 6. Výber strieda cviky; pri 3–5 cvikoch je len jedna noha (drep alebo výpady).
 - **EMOM:** tie isté cviky ako simulácia, poradie zhyby, angličáky, dipy, zdvihy nôh, drep, výpady. Blok začína na 5 min. V jednom týždni rastie dĺžka bloku alebo opakovania, nikdy oboje.
 - **Štart EMOM:** výsledok testu ÷ 3 (zhyby, drep s príťahom, dipy, výpady) alebo ÷ 4 (zdvihy nôh, angličáky), nadol, najmenej 1, angličáky najviac 5. Platí tabuľka 2.2.2 B v HTML. Ak je vyplnený overený počet a je nižší, platí ten. Príklad: 30 zhybov → 10 za minútu. Pri Silver a Bronze ide šiesty cvik podľa výkonu.
 - **Cieľ EMOM na konci:** štart + polovica počtu týždňov. Angličáky najviac 5. Výpady dvojnásobok štartu, najviac 16; ak je štart vyšší, drží sa štart. Je to návrh, skutočný rast riadi spätná väzba po tréningu (časť 6).
@@ -93,9 +99,9 @@ Nová časť `apps/mobile/lib/features/training_program/`:
 
 | Vrstva | Obsah |
 | --- | --- |
-| `domain/` | `ProgramInputs`, `ProgramSchedule` (týždne s číslami, nie hotové texty), `calculateProgram(inputs)` ako čistá funkcia bez Flutteru, `ActiveTrainingProgram` |
+| `domain/` | `ProgramInputs`, `ProgramSchedule` (týždne s číslami, nie hotové texty), `calculateProgram(inputs)` ako čistá funkcia bez Flutteru, `ProgramCalendar` |
 | `data/` | lokálny JSON store pre rozpísané vstupy a spustený program, rovnaký vzor ako `emom_plan_store.dart` |
-| `presentation/` | Riverpod controller, formulár, tabuľky, tlačidlo Začať plán |
+| `presentation/` | Riverpod controller, formulár, tabuľky, tlačidlo Nastaviť plán |
 
 - Cviky v simulácii a EMOM sú cviky appky pre zvolenú disciplínu (`StandardLevel.moves`), nie názvy z HTML. Poradie v oboch zoznamoch je rovnaké: zhyby, drep, dipy, výpady, zdvihy nôh, angličáky zodpovedajú 1. až 6. cviku úrovne. Rovnako sa pomenujú aj vstupné polia pre EMOM. Fixture preto porovnáva čísla a poradie cvikov, nie názvy.
 - Doména vracia čísla a identifikátory cvikov. Texty tvorí UI cez l10n. Slovenčina a ruština sa preberú z HTML, angličtina a arabčina sa doplnia pred vydaním.
@@ -106,11 +112,11 @@ Nová časť `apps/mobile/lib/features/training_program/`:
 
 **Zhoda s HTML:** vzorce budú dočasne na dvoch miestach. Pomocný skript spustí JS z HTML pre sadu vstupov a uloží výsledky ako JSON fixture; Dart test s ňou porovná `calculateProgram`. Pri zmene vzorca v HTML sa fixture vygeneruje znova.
 
-## 6. Nastaviť plán a Začať plán
+## 6. Nastaviť plán a kalendár
 
 ### Nastaviť plán (hotové)
 
-Tlačidlo je v kalkulačke pod vstupmi. Otvorí dialóg s dĺžkou prípravy (1, 2, 3, 4+ mesiacov, predvolená je dĺžka z formulára) a po potvrdení začne plán od 1. týždňa. Zvolená dĺžka sa zapíše aj do formulára. Ak už bol plán nastavený a odvtedy je v histórii aspoň jeden tréning, dialóg upozorní, že predošlý plán bude ukončený. Hodnoty týždňa sa zapíšu do existujúcich nastavení tréningov, takže ich ukážu dialógy pri otvorení tréningu a synchronizujú sa s účtom ako doteraz.
+Tlačidlo je v kalkulačke pod vstupmi. Otvorí dialóg s dĺžkou prípravy (1, 2, 3, 4+ mesiacov, predvolená je dĺžka z formulára) a potom obrazovku **Tréningové dni**. Plán vznikne až po potvrdení „Vytvoriť rozvrh“ a appka prejde na Domov. Zvolená dĺžka sa zapíše aj do formulára. Ak už nejaký plán beží, dialóg upozorní, že bude ukončený. Hodnoty dňa sa zapíšu do existujúcich nastavení tréningov, takže tréning otvorený z plánu aj zo zoznamu je ten istý.
 
 | Tréning | Čo sa nastaví |
 | --- | --- |
@@ -124,27 +130,60 @@ Tlačidlo je v kalkulačke pod vstupmi. Otvorí dialóg s dĺžkou prípravy (1,
 - SpeedFIT sa ukladá ako `speedFit` v `training-plans`. **Backend musí byť nasadený skôr ako appka**, starší server celé odoslanie nastavení odmietne. Nastavenie dovtedy ostane v telefóne a odošle sa po nasadení.
 - Každý pokus SpeedFIT je v appke samostatný tréning. Appka ukáže všetky tri počty, poradie pokusu nesleduje.
 - **Váha do rozcvičky:** ručná zmena v tréningu, potom silový tréning zapísaný po nastavení plánu, potom plán, potom staršia história.
-- **Ďalší týždeň sa nenastaví sám.** Po týždni sa pod tlačidlom objaví „Nastaviť týždeň X z Y“, ktoré pokračuje v pláne bez dialógu. Týždeň určí počet celých týždňov od posledného nastavenia. Začiatok plánu sa neukladá, odhaduje sa z posledného nastaveného týždňa (7 dní na týždeň). Automatický postup príde s kalendárom.
+- **Týždeň aj deň sa nastavia samé** pri otvorení Domova a pri návrate do appky. Ručná zmena tréningu platí, kým plán ten istý tréning nenastaví nanovo.
 - Zmena nastavenia bez internetu sa označí a pri ďalšom štarte sa odošle skôr, než sa stiahne kópia z účtu. Platí to pre každú zmenu nastavenia, nielen z plánu.
-- Skrátené tréningy v deň 6 (polovičná sila a polovičný EMOM) sa zatiaľ nenastavujú. Neskôr pôjdu v appke za sebou ako jeden celok.
+- Skrátené tréningy v deň 6 (polovičná sila a polovičný EMOM) sa nastavia v ten deň, v appke sú to dva tréningy za sebou.
 
 #### TODO: silová fáza (4+ mesiacov)
 
-**Otvorené, treba doriešiť.** Dnes sa nastavia len tri hlavné cviky so sériami a váhami. Chýbajú doplnkové cviky zo silovej fázy.
+**Otvorené.** Silová fáza ide podľa variantu 2, teda vždy tri hlavné cviky (v deň B drep, v deň C sa mŕtvy ťah a drep striedajú po týždňoch). Doplnkové cviky sú pri dni len ako text.
 
 - Predbežný návrh: hlavné cviky nechať tak, ako sú, a doplnkové pridať po nich. Pravdepodobne to bude stačiť.
 - Pri riešení rozhodnúť: ktoré doplnkové cviky patria k tréningom A, B a C (HTML, príloha C), koľko majú sérií a opakovaní, či sa zapisujú do histórie a čo s tréningmi s dvomi hlavnými cvikmi.
 - `StrengthPlan` má dnes pevné tri cviky a doplnkové nepozná.
 
-### Začať plán (neskôr, s kalendárom)
+### Kalendár plánu (hotové)
 
-Po stlačení appka ukáže súhrn (dĺžka, disciplína, dátum začiatku) a upozorní, že prepíše súčasné nastavenia tréningov. Po potvrdení:
+**Obrazovka Tréningové dni** ukáže predvolené rozloženie 7 dní. Zobrazí sa vždy, aj keď niet čo voliť. Názov obrazovky je v hornej lište. Pod ňou je riadok s fázou a počtom tréningov týždenne ako nadpis dní a pod dňami začiatok a koniec plánu, bez rámčekov. Pod dňami je koliesko, ktoré sa krúti do strán. Tréningy sa pri tom plynule posúvajú medzi dňami, názvy dní stoja a koliesko vždy zastaví na celom dni. Potiahnutie dňa na iný ich vymení, bez podržania. Dnešný deň v týždni má zelený rámček. Ikona „Obnoviť predvolené“ vpravo od nadpisu dní sa ukáže až po zmene a vráti poradie dní aj voľná podľa programu, dátum začiatku nechá. Ťuknutím sa dá na voľno zmeniť len deň s ľahkým kardiom. Ak ťažké tréningy idú po sebe častejšie než v pláne, appka upozorní, ale nezakáže to. Začiatok je dnes a dá sa zmeniť, kým plán nezačal.
 
-1. Uloží `ActiveTrainingProgram`: vstupy, vypočítaný rozvrh, verziu vzorcov, dátum začiatku, naposledy použitý týždeň a deň, variant silovej fázy a rozhodnutia o váhach. Rozvrh sa ukladá celý, aby ho neskoršia zmena vzorcov nezmenila uprostred prípravy.
-2. Určí aktuálny týždeň z dátumu začiatku a zapíše jeho hodnoty do existujúcich store.
-3. Odošle nastavenia cez `trainingPlanSyncProvider.push()`.
+**Tutoriál** nahrádza text o úprave dní. Pri prvom otvorení obrazovky sa spustí sám, potom ho prehrá ikona info vpravo hore. Má tri kroky: koliesko, výmena dní potiahnutím a ľahké kardio zmenené na voľno. V každom sa gesto opakuje, kým človek neťukne na „Ďalej“; „Preskočiť“ ho ukončí. Ukážka beží na kópii dní, rozvrh sa ňou nezmení. To, že už bol prehratý, si pamätá telefón, nie účet. Pri vypnutých animáciách v systéme ukáže stojaci obrázok.
 
-Store drží len jedno nastavenie, preto sa nedajú naraz zapísať všetky týždne. Pri novom dni programu appka po spustení alebo návrate do popredia zapíše jeho nastavenia. Ručná zmena platí do konca týždňa; o ďalšom týždni rozhodujú pravidlá v časti Odporúčanie a skutočnosť. Zmena vstupov po spustení program nemení, kým ju používateľ nepotvrdí; odtrénovaná história sa nemení nikdy.
+**Prezrieť celý plán** nad hlavným tlačidlom otvorí spodný panel s kalendárom po mesiacoch (`program_plan_sheet.dart`). Každý deň má názov hlavného tréningu a farebné bodky za jeho časti, deň súťaže má pohár. Ťuknutie na deň ukáže pod mesiacom všetky tréningy s číslami. Mesiace sa prepínajú šípkami alebo potiahnutím. Panel ukazuje práve zvolené, ešte neuložené rozloženie. Ďalšie fázy sú v predvolenom rozložení, lebo dni sa pri zmene fázy vyberajú znova.
+
+**Začiatok a koniec plánu** sú v kalkulačke, v dialógu Nastaviť plán aj na obrazovke Tréningové dni.
+
+- Predvolené sú 2 mesiace od dneška a zapnutý deň súťaže. Mesiac sú 4 týždne.
+- Začiatok a počet mesiacov sa nastavujú spolu. Zmena jedného nechá druhé a prepočíta koniec.
+- Výber mesiacov zruší len iný koniec, ktorý od začiatku nedáva celé mesiace. Tab sa vtedy odznačí. Ak koniec na celé mesiace vyjde, tab sa označí.
+- Ručne zvolený koniec ostáva aj po zmene začiatku, kalendár preto ponúkne len začiatky s dosť dlhou prípravou.
+- Začiatok, ktorý už prešiel, sa berie ako dnes. Ak je potom koniec príliš blízko, platia mesiace.
+- V kalkulačke a v dialógu sa po zmene obdobia ukáže vpravo od nadpisu ikona **Obnoviť predvolené**. Vráti 2 mesiace od dneška, prepínač súťaže nechá.
+- Prepínač **Je to deň súťaže** nezávisí od toho, či je obdobie z mesiacov alebo z dátumov. Zmení len posledné štyri dni podľa HTML, časť 3.9.3, a tie sa nedajú presúvať:
+
+| Dní pred súťažou | Tréning |
+| --- | --- |
+| 4 | Ľahké kardio |
+| 3 | Kratšia sila (polovica sérií, váha týždňa) + šprinty |
+| 2 | Celý test, šesť cvikov 2:00 / 2:00, 22 minút, na 90 % |
+| 1 | Mobilita (len text) + ľahké kardio v 2. zóne, 30 minút |
+
+- EMOM v týchto dňoch nie je. Všetko skôr ide podľa bežného týždňa. Tabuľky v kalkulačke tieto dni neukazujú, sú len v kalendári.
+- Sila a šprinty sú tri dni vopred, lebo únava po nich doznieva až 72 hodín (Thomas 2018). Najlepšie výsledky pri ladení formy mali asi dva týždne s menším objemom (Bosquet 2007). Program je kratší, vychádza z praxe autora.
+- Počas plánu sa dá zmeniť koniec, začiatok už nie. Nový koniec platí od aktuálneho týždňa, ak sa v ňom ešte netrénovalo, inak od ďalšieho. Hotové týždne ostanú, ostatné sa prepočítajú, takže váhy a opakovania môžu skočiť. Po tréningu v poslednom týždni sa koniec zmeniť nedá.
+- Predošlé konce sú v kalendári pod `pastEnds`, aby hotové týždne mali svoje pôvodné čísla.
+
+**Zmena fázy** (silová → komplexná → posledný mesiac) zmení 7-dňový týždeň, preto sa obrazovka otvorí znova aj s vysvetlením. Kým dni nie sú potvrdené, je na Domove namiesto týždňa výzva.
+
+**Domov** (predtým karta Tréning) má hore aktuálny týždeň plánu a pod ním všetky tréningy ako doteraz.
+
+- Deň je hotový, až keď sú hotové všetky jeho časti. Časť sa počíta z histórie: tréning toho istého druhu v ten deň, nech bol spustený odkiaľkoľvek. SpeedFIT má tri pokusy.
+- Tlačidlo na dnešnej karte otvorí prvú nedokončenú časť.
+- Presunutie na iný deň vymení dva dni a platí len v danom týždni.
+- Z ponuky pri názve plánu sa dajú upraviť dni alebo plán ukončiť. História ostane.
+
+**Uloženie:** v telefóne `training_program_calendar.json`, v účte kľúč `calendar` v `training-plans`. Ukladajú sa vstupy, dátum začiatku, rozloženie dní a presuny. Rozvrh sa z nich vypočíta, takže zmena vzorcov zmení aj bežiaci plán. Neskoršia úprava formulára kalkulačky bežiaci plán nemení. **Backend musí byť nasadený skôr ako appka**, starší server neznámy kľúč odmietne aj s ostatnými nastaveniami. Ukončený plán sa nemaže, len označí, aby ho druhý telefón nevrátil.
+
+Denné nastavenia sa zapisujú len do telefónu (`installHere`), každý telefón si ich vypočíta sám.
 
 ### Týždeň a rozvrh
 
@@ -165,9 +204,9 @@ Všetky fázy majú 7 dní, takže týždeň programu = týždeň rozvrhu.
 Pri príprave na 1 mesiac platí stĺpec posledných 4 týždňov celý čas.
 
 1. Týždeň programu určuje čísla. Ak je tréning v týždni viackrát, váhy a opakovania sú rovnaké; líšiť sa môže objem (deň 6, intervaly v deň 7).
-2. Výber variantu má len silová fáza (1: podľa zamerania, 2: vždy tri hlavné cviky), pred spustením plánu, predvolený je 1. Vyradený variant posledného mesiaca je v `docs/training-program/plan-profesional-zalohovane-varianty.md` a do appky nejde.
-3. Vynechaný deň sa berie ako voľno alebo kardio. Appka ponúkne vynechaný hlavný tréning na najbližší taký deň v týždni, v poradí simulácia, EMOM, sila. Čo sa nezmestí, sa neprenáša. V poslednom mesiaci sú na presun dni 3 a 7: tréning z dní 1 a 2 ide na deň 3, neskorší na deň 7. Ak sa nezmestia dva, prvá vypadne sila z dňa 1. Ľahšia simulácia sa nenahrádza.
-4. Po 3 a viac vynechaných dňoch sa zopakujú čísla posledného týždňa. Po prestávke dlhšej ako 7 dní appka ponúkne posunutie programu (návrh, v HTML nie je).
+2. Silová fáza má v HTML dva varianty (1: podľa zamerania, 2: vždy tri hlavné cviky). Appka používa variant 2. Vyradený variant posledného mesiaca je v `docs/training-program/plan-profesional-zalohovane-varianty.md` a do appky nejde.
+3. (Zatiaľ nie je v appke, tréning sa presúva ručne.) Vynechaný deň sa berie ako voľno alebo kardio. Appka ponúkne vynechaný hlavný tréning na najbližší taký deň v týždni, v poradí simulácia, EMOM, sila. Čo sa nezmestí, sa neprenáša. V poslednom mesiaci sú na presun dni 3 a 7: tréning z dní 1 a 2 ide na deň 3, neskorší na deň 7. Ak sa nezmestia dva, prvá vypadne sila z dňa 1. Ľahšia simulácia sa nenahrádza.
+4. (Zatiaľ nie je v appke.) Po 3 a viac vynechaných dňoch sa zopakujú čísla posledného týždňa. Po prestávke dlhšej ako 7 dní appka ponúkne posunutie programu (návrh, v HTML nie je).
 
 Dôsledky pre moduly:
 
@@ -250,20 +289,20 @@ V silovej fáze (4+ mesiacov) sa zapisuje len sila; EMOM, simulácia, SpeedFIT a
 | **1. Výpočet** | Doména v Darte, fixture z HTML | Testy sedia s HTML pre všetky dĺžky, disciplíny, oba spôsoby zadania a krajné hodnoty |
 | **2. Interaktívna kalkulačka** | Formulár a tabuľky na začiatku tabu Program, vstupy sa pamätajú | Na telefóne sa dá zmeniť každý vstup, tabuľky sa hneď prepočítajú a po reštarte vstupy ostanú |
 | **3a. Nastaviť plán** (hotové) | Zápis zvoleného týždňa do tréningov vrátane váh, opakovaní v EMOM a cvikov simulácie | Každý nastavený tréning sa otvorí s hodnotami týždňa |
-| **3b. Začať plán, kalendár** | Uloženie programu a zápis do existujúcich polí | Sila, EMOM, simulácia a cardio sa otvoria s nastavením aktuálneho týždňa, aj po prechode na ďalší týždeň a po štarte offline |
+| **3b. Kalendár plánu** (hotové) | Uloženie programu a zápis do existujúcich polí | Sila, EMOM, simulácia a cardio sa otvoria s nastavením aktuálneho týždňa, aj po prechode na ďalší týždeň a po štarte offline |
 | **TODO: silová fáza** (otvorené) | Doplnkové cviky po hlavných, pozri časť 6 | Tréning v silovej fáze ukáže hlavné aj doplnkové cviky |
 | **4. Doplnenie modulov** | Váhy v sile, opakovania v EMOM, cviky v simulácii, SpeedFIT | Každé číslo z tabuľky aktuálneho týždňa je viditeľné v príslušnom tréningu |
 | **5. Odporúčanie a skutočnosť, sila a EMOM** | Predvyplnený zápis, pri sile otázka na rezervu, návrh pridať / držať / znížiť | Testy pokrývajú každý riadok oboch tabuliek rozhodnutí a potvrdený návrh sa objaví v ďalšom týždni |
 | **6. Dizajn a preklady** | Finálny vzhľad, 4 jazyky | Schválený dizajn |
 
-Po fáze 2 sa funkcia vyskúša na telefóne a pripomienky sa zapíšu sem. Tlačidlo Začať plán sa do verejnej verzie dostane až po fáze 4, inak by sľubovalo viac, než nastaví.
+Po fáze 2 sa funkcia vyskúša na telefóne a pripomienky sa zapíšu sem. Tlačidlo Nastaviť plán sa do verejnej verzie dostane až po fáze 4, inak by sľubovalo viac, než nastaví.
 
 ### Stav fáz 1 a 2
 
 | Časť | Kde |
 | --- | --- |
 | Výpočet | `domain/calculate_program.dart`, vstupy `program_inputs.dart`, výsledok `program_schedule.dart` |
-| Fixture | `tools/program-calculator/gen-fixture.mjs` spustí pôvodný skript z HTML a zapíše `apps/mobile/test/fixtures/program_calculator.json` (202 prípadov). S `--check` len overí, či je aktuálna. |
+| Fixture | `tools/program-calculator/gen-fixture.mjs` spustí pôvodný skript z HTML a zapíše `apps/mobile/test/fixtures/program_calculator.json` (220 prípadov vrátane 5, 6, 7, 9, 10 a 11 týždňov). S `--check` len overí, či je aktuálna. |
 | Uloženie vstupov | `data/program_inputs_store.dart`, súbor `training_program_inputs.json`. Pri odhlásení sa zmaže spolu s profilom. |
 | Formulár a tabuľky | `presentation/program_calculator.dart` a `presentation/widgets/` |
 | Vloženie do plánu | `TrainingPlanReader.leadingPage` v `fch_plan_reader`, vkladá ho `ProgramTabPage` len pre PROFESIONÁL |
@@ -281,7 +320,7 @@ Správanie, ktoré treba poznať:
 
 Ostáva overiť na telefóne: klávesnicu, rolovanie širokých tabuliek a zapamätanie vstupov po reštarte.
 
-Synchronizácia samotného programu medzi telefónmi a kalendár nadviažu na `ActiveTrainingProgram` neskôr. Dovtedy je spustený program len na jednom telefóne.
+Kalendár: `domain/program_period.dart` (obdobie a počet týždňov), `domain/program_competition.dart` (posledné štyri dni pred súťažou), `domain/program_calendar.dart` (fázy, rozloženie dní), `domain/program_progress.dart` (stav podľa histórie), `data/program_calendar_store.dart`, `presentation/state/program_calendar_actions.dart`, `presentation/pages/program_days_page.dart` a `presentation/widgets/home_program_section.dart`.
 
 ## 8. Otvorené rozhodnutia
 
@@ -289,7 +328,6 @@ Kým nepadne rozhodnutie, platí návrh.
 
 | # | Otázka | Návrh |
 | --- | --- | --- |
-| 1 | Kedy sa program začína? | Používateľ vyberie dátum, predvolený je dnešok |
 | 2 | Odkedy platí návrh pre simuláciu a aké sú hranice? | Po odskúšaní sily |
 | 3 | Kto kalkulačku uvidí? | Len vlastník plánu PROFESIONÁL |
 | 4 | **TODO:** Ako doplniť doplnkové cviky v silovej fáze? | Pridať ich po hlavných cvikoch, podrobnosti v časti 6 |
@@ -319,3 +357,13 @@ Kým nepadne rozhodnutie, platí návrh.
 | 2026-12-24 | Nastaviť plán sa v dialógu pýta na dĺžku prípravy, nie na týždeň, a vždy začne od 1. týždňa. Ak sa podľa predošlého plánu už trénovalo, upozorní na jeho ukončenie. Ďalší týždeň má vlastné tlačidlo. Nahrádza skorší zápis o výbere týždňa. |
 | 2026-12-24 | Samostatné pole Overený počet v appke nie je. Vypočítaný štart EMOM je napravo od výsledku testu a dá sa znížiť ceruzkou. Vyšší počet sa vráti na vypočítaný, vzorec sa nemení. |
 | 2026-12-24 | Text plánu za kalkulačkou je `apps/marketing/plan-profesional-2.html`. Do databázy (`products.plan_html`) ho dáva migrácia 0042, ďalšia zmena textu potrebuje novú migráciu alebo vloženie v admine. Strany sa delia podľa nadpisov, tabuľky s 3 a viac stĺpcami sa posúvajú do strán. |
+| 2026-12-25 | Kalendár plánu je na karte Domov (predtým Tréning), pod ním ostávajú všetky tréningy. Začína sa najbližší pondelok, dátum sa dá zmeniť. Tlačidlo na ďalší týždeň sa ruší, plán postupuje sám. |
+| 2026-12-25 | Deň je hotový až po všetkých častiach. Na voľno sa dá zmeniť len ľahké kardio, hlavné tréningy sa len presúvajú. |
+| 2026-12-25 | Silová fáza ide podľa variantu 2 bez doplnkových cvikov, tie sú pri dni len ako text. |
+| 2026-12-25 | Plán sa ukladá v telefóne aj v účte. Ukladajú sa vstupy, nie celý rozvrh. |
+| 2026-12-25 | Koniec plánu sa dá zadať dátumom v kalkulačke aj na obrazovke Tréningové dni. Posledný týždeň sa skráti, začiatok ostáva. Pri 13–15 týždňoch je krátka silová fáza. |
+| 2026-12-25 | Či je koniec deň súťaže, vyberá používateľ prepínačom. Len vtedy sú posledné dni ľahšie. |
+| 2026-12-25 | Koniec sa dá zmeniť aj počas plánu. Hotové týždne ostanú, zvyšok sa prepočíta. |
+| 2026-12-25 | Voľba mesiacov ukáže dnešný a koncový dátum. Začína sa dnes, nie v najbližší pondelok. Nahrádza skoršie zápisy o začiatku. |
+| 2026-12-25 | Pred súťažou sa menia len posledné štyri dni: ľahké kardio, polovičná sila + šprinty, test na 90 %, mobilita + ľahké kardio v 2. zóne. Nahrádza odľahčenie posledných 10 dní, upravené aj v HTML 3.9.3. Do databázy ho dáva migrácia 0046. |
+| 2026-12-25 | Začiatok a počet mesiacov sa dajú nastaviť spolu, výber mesiacov odznačí len iný koniec. Deň súťaže je predvolene zapnutý. Zmenené obdobie sa dá obnoviť na 2 mesiace od dneška. |

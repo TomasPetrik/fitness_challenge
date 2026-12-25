@@ -8,6 +8,7 @@ import 'package:fitness_challenge/features/backend/data/fitness_api.dart';
 import 'package:fitness_challenge/features/backend/data/pending_plan_upload.dart';
 import 'package:fitness_challenge/features/backend/data/training_plans.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
+import 'package:fitness_challenge/features/training_program/data/program_calendar_store.dart';
 import 'package:fitness_challenge/features/training_session/data/cardio_plan_store.dart';
 import 'package:fitness_challenge/features/training_session/data/emom_plan_store.dart';
 import 'package:fitness_challenge/features/training_session/data/interval_plan_store.dart';
@@ -84,6 +85,14 @@ final class TrainingPlanSync {
     _localChanges++;
     await _adopt(change(await _read()));
     unawaited(push());
+  }
+
+  /// Replaces setups on this phone only. The plan writes the same setups on
+  /// every phone, so they must not overwrite newer ones on the account.
+  Future<void> installHere(
+    TrainingPlans Function(TrainingPlans current) change,
+  ) async {
+    await _adopt(change(await _read()));
   }
 
   /// Sends the plans on the phone. SET writes the file first, then calls this.
@@ -235,12 +244,17 @@ final class TrainingPlanSync {
       return const TrainingPlans();
     }
     final intervals = await _ref.read(intervalPlanStoreProvider).loadAll();
+    if (!_ref.mounted) {
+      return const TrainingPlans();
+    }
+    final calendar = await _ref.read(programCalendarStoreProvider).load();
     return TrainingPlans(
       emom: emom,
       strength: strength,
       cardio: cardio,
       speedFit: speedFit,
       intervals: intervals,
+      calendar: calendar,
     );
   }
 
@@ -269,6 +283,12 @@ final class TrainingPlanSync {
     for (final MapEntry<TrainingKind, IntervalPlan> entry
         in remote.intervals.entries) {
       await intervals.save(entry.key, entry.value);
+    }
+    // Last, so whoever follows the calendar finds the setups in place.
+    final calendar = remote.calendar;
+    if (calendar != null) {
+      await _ref.read(programCalendarStoreProvider).save(calendar);
+      _ref.invalidate(programCalendarProvider);
     }
   }
 }

@@ -5,6 +5,7 @@ import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_
 import 'package:fitness_challenge/features/standards/domain/standard_exercise.dart';
 import 'package:fitness_challenge/features/training_program/domain/calculate_program.dart';
 import 'package:fitness_challenge/features/training_program/domain/program_inputs.dart';
+import 'package:fitness_challenge/features/training_program/domain/program_period.dart';
 import 'package:fitness_challenge/features/training_program/domain/program_schedule.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -17,6 +18,8 @@ const List<ProgramExercise> _emomFields = <ProgramExercise>[
   ProgramExercise.legRaise,
   ProgramExercise.lunge,
 ];
+
+final DateTime _start = DateTime(2027, 1, 4);
 
 void main() {
   final Map<String, Object?> fixture =
@@ -31,7 +34,7 @@ void main() {
     final Set<String> covered = <String>{
       for (final Map<String, Object?> item in cases)
         if (item['inputs'] case final Map<String, Object?> inputs)
-          '${inputs['totalMonths']} ${inputs['level']} ${inputs['fromTest']}',
+          '${inputs['totalMonths']! as num} ${inputs['level']} ${inputs['fromTest']}',
     };
     for (var months = 1; months <= 12; months++) {
       for (final StandardLevel level in StandardLevel.values) {
@@ -45,7 +48,7 @@ void main() {
     for (final Map<String, Object?> item in cases) {
       final Map<String, Object?> raw = item['inputs']! as Map<String, Object?>;
       final ProgramInputs inputs = _inputs(raw);
-      final ProgramSchedule schedule = calculateProgram(inputs);
+      final ProgramSchedule schedule = calculateProgram(inputs, start: _start);
       expect(
         _encode(inputs, schedule),
         item['expected'],
@@ -79,7 +82,8 @@ void main() {
 }
 
 ProgramInputs _inputs(Map<String, Object?> raw) {
-  final int months = raw['totalMonths']! as int;
+  final num length = raw['totalMonths']! as num;
+  final int months = length.floor();
   final List<num> loads = (raw['maxKg']! as List<Object?>).cast<num>();
   final List<int> repetitions = (raw['testReps']! as List<Object?>).cast<int>();
   final List<int> tests = (raw['enduranceTests']! as List<Object?>).cast<int>();
@@ -88,6 +92,9 @@ ProgramInputs _inputs(Map<String, Object?> raw) {
   return ProgramInputs(
     length: PreparationLength.values[months < 4 ? months - 1 : 3],
     longPreparationMonths: months < 4 ? 4 : months,
+    endDate: length == months
+        ? null
+        : ProgramPeriod.weeks(_start, (length * 4).round()).end,
     level: StandardLevel.values.byName(raw['level']! as String),
     sex: Sex.values.byName(raw['sex']! as String),
     bodyWeightKg: (raw['bodyWeightKg']! as num).toDouble(),

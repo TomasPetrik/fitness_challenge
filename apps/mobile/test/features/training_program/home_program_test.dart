@@ -1,0 +1,661 @@
+import 'package:fitness_challenge/app/theme/app_theme.dart';
+import 'package:fitness_challenge/features/backend/data/training_plan_sync.dart';
+import 'package:fitness_challenge/features/history/domain/saved_training.dart';
+import 'package:fitness_challenge/features/history/domain/training_kind.dart';
+import 'package:fitness_challenge/features/history/history_providers.dart';
+import 'package:fitness_challenge/features/premium/owned_program_tab.dart';
+import 'package:fitness_challenge/features/standards/domain/standard_exercise.dart';
+import 'package:fitness_challenge/features/training_program/data/program_calendar_store.dart';
+import 'package:fitness_challenge/features/training_program/data/program_tutorial_store.dart';
+import 'package:fitness_challenge/features/training_program/domain/program_calendar.dart';
+import 'package:fitness_challenge/features/training_program/domain/program_inputs.dart';
+import 'package:fitness_challenge/features/training_program/presentation/pages/program_days_page.dart';
+import 'package:fitness_challenge/features/training_program/presentation/state/program_calendar_actions.dart';
+import 'package:fitness_challenge/features/training_program/presentation/widgets/home_program_section.dart';
+import 'package:fitness_challenge/features/training_program/presentation/widgets/program_days_wheel.dart';
+import 'package:fitness_challenge/features/training_session/data/cardio_plan_store.dart';
+import 'package:fitness_challenge/features/training_session/data/emom_plan_store.dart';
+import 'package:fitness_challenge/features/training_session/data/interval_plan_store.dart';
+import 'package:fitness_challenge/features/training_session/data/speed_fit_plan_store.dart';
+import 'package:fitness_challenge/features/training_session/data/strength_plan_store.dart';
+import 'package:fitness_challenge/features/training_session/domain/cardio_plan.dart';
+import 'package:fitness_challenge/features/training_session/domain/emom_plan.dart';
+import 'package:fitness_challenge/features/training_session/domain/interval_plan.dart';
+import 'package:fitness_challenge/features/training_session/domain/strength_plan.dart';
+import 'package:fitness_challenge/l10n/l10n.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../golden/golden_test_data.dart';
+
+/// Monday 4 January 2027.
+ProgramCalendar _calendar({
+  PreparationLength length = PreparationLength.threeMonths,
+  int longMonths = 4,
+}) {
+  return ProgramCalendar(
+    productId: kProfessionalProgramId,
+    startDate: DateTime(2027, 1, 4),
+    inputs: ProgramInputs(length: length, longPreparationMonths: longMonths),
+  ).withLayout(1, const ProgramWeekLayout());
+}
+
+SavedTraining _training(TrainingKind kind, DateTime at, {String? cardioMode}) {
+  return SavedTraining(
+    id: '$kind $at $cardioMode',
+    startedAt: at,
+    endedAt: at.add(const Duration(minutes: 30)),
+    samples: const [],
+    kind: kind,
+    cardioMode: cardioMode,
+  );
+}
+
+Future<ProviderContainer> _open(
+  WidgetTester tester, {
+  required DateTime now,
+  ProgramCalendar? calendar,
+  List<SavedTraining> history = const <SavedTraining>[],
+}) async {
+  tester.view.physicalSize = const Size(390, 1400);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final GoRouter router = GoRouter(
+    routes: <RouteBase>[
+      GoRoute(
+        path: '/',
+        builder: (_, _) => Scaffold(
+          body: ListView(
+            padding: const EdgeInsets.all(16),
+            children: const <Widget>[HomeProgramSection(), Text('LIST')],
+          ),
+        ),
+        routes: <RouteBase>[
+          GoRoute(
+            path: 'training/:kind',
+            builder: (_, GoRouterState state) =>
+                Text('SESSION ${state.pathParameters['kind']}'),
+          ),
+        ],
+      ),
+    ],
+  );
+  addTearDown(router.dispose);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        programClockProvider.overrideWithValue(() => now),
+        trainingHistoryRepositoryProvider.overrideWithValue(
+          MemoryTrainingHistoryRepository(history),
+        ),
+        trainingPlanSyncProvider.overrideWith(TrainingPlanSync.offline),
+        strengthPlanStoreProvider.overrideWithValue(
+          StrengthPlanStore.memory(StrengthPlan.standard()),
+        ),
+        emomPlanStoreProvider.overrideWithValue(
+          EmomPlanStore.memory(EmomPlan.standard(StandardLevel.gold)),
+        ),
+        cardioPlanStoreProvider.overrideWithValue(
+          CardioPlanStore.memory(CardioSetup.standard()),
+        ),
+        speedFitPlanStoreProvider.overrideWithValue(SpeedFitPlanStore.memory()),
+        intervalPlanStoreProvider.overrideWithValue(
+          IntervalPlanStore.memory(const <TrainingKind, IntervalPlan>{}),
+        ),
+        programCalendarStoreProvider.overrideWithValue(
+          ProgramCalendarStore.memory(calendar),
+        ),
+        programTutorialStoreProvider.overrideWithValue(
+          ProgramTutorialStore.memory(),
+        ),
+      ],
+      child: MaterialApp.router(
+        locale: const Locale('sk'),
+        theme: AppTheme.dark,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return ProviderScope.containerOf(tester.element(find.byType(Scaffold).first));
+}
+
+/// The tutorial plays only when it was not [wasSeen].
+Widget _withTutorial(Widget app, {bool wasSeen = true}) {
+  return ProviderScope(
+    overrides: [
+      programTutorialStoreProvider.overrideWithValue(
+        ProgramTutorialStore.memory(wasSeen: wasSeen),
+      ),
+    ],
+    child: app,
+  );
+}
+
+Future<ProgramCalendar?> _saved(ProviderContainer container) {
+  return container.read(programCalendarStoreProvider).load();
+}
+
+void main() {
+  testWidgets('without a plan only the trainings are shown', (
+    WidgetTester tester,
+  ) async {
+    await _open(tester, now: DateTime(2027, 1, 7));
+    expect(find.text('LIST'), findsOneWidget);
+    expect(find.text('Všetky tréningy'), findsNothing);
+  });
+
+  testWidgets('the week shows done, missed, today, and planned days', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer container = await _open(
+      tester,
+      calendar: _calendar(),
+      now: DateTime(2027, 1, 6, 9),
+      history: <SavedTraining>[
+        _training(
+          TrainingKind.lightCardio,
+          DateTime(2027, 1, 5, 18),
+          cardioMode: 'zone2',
+        ),
+      ],
+    );
+    expect(find.text('TÝŽDEŇ 1 Z 12'), findsOneWidget);
+    expect(find.text('1/6 hotových'), findsOneWidget);
+    expect(find.text('Po 4 – Sila + SpeedFIT + Šprinty'), findsOneWidget);
+    expect(find.text('VYNECHANÉ'), findsOneWidget);
+    expect(find.text('HOTOVÉ'), findsOneWidget);
+    expect(find.text('DNES, STREDA 6. JANUÁRA'), findsOneWidget);
+    expect(find.text('Ne 10 – Voľno'), findsOneWidget);
+
+    // The setups of Wednesday are already in the trainings.
+    expect((await _saved(container))?.applied, (week: 1, day: 2));
+    final CardioSetup? cardio = await container
+        .read(cardioPlanStoreProvider)
+        .load();
+    expect(cardio?.mode, CardioMode.steady);
+
+    await tester.tap(find.text('ŠTART: EMOM'));
+    await tester.pumpAndSettle();
+    expect(find.text('SESSION emom'), findsOneWidget);
+  });
+
+  testWidgets('a training from the list moves the plan to its next part', (
+    WidgetTester tester,
+  ) async {
+    await _open(
+      tester,
+      calendar: _calendar(),
+      now: DateTime(2027, 1, 6, 9),
+      history: <SavedTraining>[
+        _training(TrainingKind.emom, DateTime(2027, 1, 6, 8)),
+      ],
+    );
+    expect(find.text('Presunúť na iný deň'), findsNothing);
+    await tester.tap(find.text('ŠTART: TEMPO 70–80 %'));
+    await tester.pumpAndSettle();
+    expect(find.text('SESSION cardio'), findsOneWidget);
+  });
+
+  testWidgets('today changes places with another day of the week', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer container = await _open(
+      tester,
+      calendar: _calendar(),
+      now: DateTime(2027, 1, 6, 9),
+    );
+    await tester.tap(find.text('Presunúť na iný deň'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Št 7 – Ľahké kardio').last);
+    await tester.pumpAndSettle();
+
+    expect((await _saved(container))?.moves, <int, List<int>>{
+      1: <int>[0, 1, 3, 2, 4, 5, 6],
+    });
+    expect(find.text('Št 7 – EMOM + Tempo 70–80 %'), findsOneWidget);
+    expect(find.text('ĽAHKÉ KARDIO'), findsOneWidget);
+    // The cardio screen follows the new content of the day.
+    expect(
+      (await container.read(cardioPlanStoreProvider).load())?.mode,
+      CardioMode.zone2,
+    );
+  });
+
+  testWidgets('a new phase explains itself and waits for its days', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer container = await _open(
+      tester,
+      calendar: _calendar(length: PreparationLength.fourMonthsOrMore),
+      now: DateTime(2027, 2, 2, 9),
+    );
+    // Four strength weeks are over. The page opens by itself.
+    expect(find.byType(ProgramDaysPage), findsOneWidget);
+    expect(find.textContaining('Komplexná fáza ·'), findsOneWidget);
+    expect(
+      find.textContaining('Plán prechádza do ďalšej časti'),
+      findsOneWidget,
+    );
+    expect(find.text('Pondelok 1. februára'), findsOneWidget);
+    await tester.tap(find.byTooltip('Späť'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ProgramDaysPage), findsNothing);
+    expect(find.text('Nový formát plánu'), findsOneWidget);
+    expect(find.textContaining('DNES'), findsNothing);
+
+    await tester.tap(find.text('VYBRAŤ TRÉNINGOVÉ DNI'));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ProgramDaysWheel), const Offset(88, 0));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ULOŽIŤ ROZVRH'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('DNES, UTOROK 2. FEBRUÁRA'), findsOneWidget);
+    expect(find.text('ŠTART: SILA'), findsOneWidget);
+    final ProgramCalendar? saved = await _saved(container);
+    expect(saved?.layouts.keys, <int>[1, 5]);
+    expect(
+      (await container.read(strengthPlanStoreProvider).load())?.program?.week,
+      5,
+    );
+  });
+
+  testWidgets('ending the plan clears Home and keeps the setups', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer container = await _open(
+      tester,
+      calendar: _calendar(),
+      now: DateTime(2027, 1, 6, 9),
+    );
+    await tester.tap(find.byTooltip('Možnosti plánu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ukončiť plán'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Ukončiť plán'));
+    await tester.pumpAndSettle();
+    expect(find.text('Všetky tréningy'), findsNothing);
+    expect((await _saved(container))?.isEnded, isTrue);
+    expect(
+      (await container.read(strengthPlanStoreProvider).load())?.program,
+      isNotNull,
+    );
+  });
+
+  testWidgets('a finished plan says so', (WidgetTester tester) async {
+    await _open(
+      tester,
+      calendar: _calendar(length: PreparationLength.oneMonth),
+      now: DateTime(2027, 2, 1),
+    );
+    expect(find.text('Plán je dokončený'), findsOneWidget);
+  });
+
+  testWidgets('days are dragged, rotated, and changed to a day off', (
+    WidgetTester tester,
+  ) async {
+    // Short enough for the page to scroll.
+    tester.view.physicalSize = const Size(390, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    ProgramCalendar? result;
+    await tester.pumpWidget(
+      _withTutorial(
+        MaterialApp(
+          locale: const Locale('sk'),
+          theme: AppTheme.dark,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Builder(
+            builder: (BuildContext context) => TextButton(
+              onPressed: () async => result = await showProgramDays(
+                context,
+                calendar: _calendar(),
+                week: 1,
+                reason: ProgramDaysReason.newPlan,
+                now: DateTime(2027),
+              ),
+              child: const Text('OPEN'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('OPEN'));
+    await tester.pumpAndSettle();
+    expect(find.text('Komplexná fáza · 6 tréningov týždenne'), findsOneWidget);
+    expect(find.text('Pondelok 4. januára'), findsOneWidget);
+    expect(find.text('Nedeľa 28. marca'), findsOneWidget);
+
+    Finder tile(int position) =>
+        find.byKey(ValueKey<String>('program-day-$position'));
+    final Finder reset = find.byTooltip('Obnoviť predvolené').hitTestable();
+    expect(reset, findsNothing);
+    // Moved days and a day off both return.
+    await tester.tap(tile(1));
+    await tester.drag(find.byType(ProgramDaysWheel), const Offset(88, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Komplexná fáza · 5 tréningov týždenne'), findsOneWidget);
+    await tester.tap(reset);
+    await tester.pumpAndSettle();
+    expect(find.text('Komplexná fáza · 6 tréningov týždenne'), findsOneWidget);
+    expect(
+      find.descendant(of: tile(0), matching: find.text('SILA')),
+      findsOneWidget,
+    );
+    expect(reset, findsNothing);
+
+    // Dragging down moves the day, not the page, and needs no hold.
+    expect(
+      Scrollable.of(tester.element(tile(0))).position.maxScrollExtent,
+      greaterThan(0),
+    );
+    for (var time = 0; time < 2; time++) {
+      final Offset from = tester.getCenter(tile(0));
+      final TestGesture down = await tester.startGesture(from);
+      await down.moveBy(const Offset(0, 20));
+      await down.moveTo(tester.getCenter(tile(4)));
+      await tester.pump();
+      await down.up();
+      await tester.pumpAndSettle();
+      expect(tester.getCenter(tile(0)), from);
+      expect(
+        find.descendant(of: tile(4), matching: find.text('SILA')),
+        time == 0 ? findsOneWidget : findsNothing,
+      );
+      expect(reset, time == 0 ? findsOneWidget : findsNothing);
+    }
+
+    // Strength cannot be given up, light cardio can.
+    await tester.tap(tile(0));
+    await tester.tap(tile(1));
+    await tester.pumpAndSettle();
+    expect(find.text('Komplexná fáza · 5 tréningov týždenne'), findsOneWidget);
+
+    final TestGesture drag = await tester.startGesture(
+      tester.getCenter(tile(2)),
+    );
+    await drag.moveBy(const Offset(20, 0));
+    await drag.moveTo(tester.getCenter(tile(3)));
+    await tester.pump();
+    await drag.up();
+    await tester.pumpAndSettle();
+    // EMOM now touches the simulation.
+    expect(find.textContaining('Ťažké tréningy idú po sebe'), findsOneWidget);
+
+    // Between two days the training is on its way out of one and into the next.
+    Finder label(int position, String text) =>
+        find.descendant(of: tile(position), matching: find.text(text));
+    final double before = tester.getCenter(label(0, 'SILA')).dx;
+    final TestGesture turn = await tester.startGesture(
+      tester.getCenter(find.byType(ProgramDaysWheel)),
+    );
+    await turn.moveBy(const Offset(20, 0));
+    await turn.moveBy(const Offset(35, 0));
+    await tester.pump();
+    final double out = tester.getCenter(label(0, 'SILA')).dx;
+    final double into = tester.getCenter(label(1, 'SILA')).dx;
+    expect(out, greaterThan(before));
+    expect(into, greaterThan(out));
+    expect(into, lessThan(tester.getCenter(tile(1)).dx));
+    // The name of the day does not move.
+    expect(
+      tester
+          .widgetList(label(0, 'Po'))
+          .indexed
+          .map((entry) => tester.getCenter(label(0, 'Po').at(entry.$1)))
+          .toSet(),
+      hasLength(1),
+    );
+    // Released before the half, it returns.
+    await tester.pump(const Duration(seconds: 1));
+    await turn.up();
+    await tester.pumpAndSettle();
+    expect(tester.getCenter(label(0, 'SILA')).dx, before);
+    expect(label(1, 'SILA'), findsNothing);
+
+    await tester.drag(find.byType(ProgramDaysWheel), const Offset(88, 0));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('VYTVORIŤ ROZVRH'));
+    await tester.pumpAndSettle();
+    final ProgramWeekLayout? layout = result?.confirmedLayoutOf(1);
+    expect(layout?.order, <int>[6, 0, 1, 3, 2, 4, 5]);
+    expect(layout?.restDays, <int>{1});
+  });
+
+  testWidgets('the whole plan opens by months with the chosen days', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      _withTutorial(
+        MaterialApp(
+          locale: const Locale('sk'),
+          theme: AppTheme.dark,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: ProgramDaysPage(
+            calendar: ProgramCalendar(
+              productId: kProfessionalProgramId,
+              startDate: DateTime(2027, 1, 4),
+              inputs: const ProgramInputs(),
+            ),
+            week: 1,
+            reason: ProgramDaysReason.newPlan,
+            now: DateTime(2027),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    // One day later: strength from Monday goes to Tuesday.
+    await tester.drag(find.byType(ProgramDaysWheel), const Offset(88, 0));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Prezrieť celý plán'));
+    await tester.pumpAndSettle();
+
+    Finder day(String date) => find.byKey(ValueKey<String>('plan-day-$date'));
+    Finder inDay(String date, String text) =>
+        find.descendant(of: day(date), matching: find.text(text));
+    expect(find.text('Január 2027'), findsOneWidget);
+    expect(inDay('2027-01-05', 'Sila'), findsOneWidget);
+    // Before the plan there is only the date.
+    expect(
+      find.descendant(of: day('2027-01-01'), matching: find.byType(Text)),
+      findsOneWidget,
+    );
+    await tester.tap(day('2027-01-05'));
+    await tester.pumpAndSettle();
+    expect(find.text('UTOROK 5. JANUÁRA'), findsOneWidget);
+    expect(find.text('Týždeň 1 z 8 · Komplexná fáza'), findsOneWidget);
+
+    // The plan has no December, and it ends on 28 February.
+    IconButton arrow(IconData icon) =>
+        tester.widget<IconButton>(find.widgetWithIcon(IconButton, icon));
+    expect(arrow(Icons.chevron_left).onPressed, isNull);
+    await tester.tap(find.byIcon(Icons.chevron_right));
+    await tester.pumpAndSettle();
+    expect(find.text('Február 2027'), findsOneWidget);
+    expect(arrow(Icons.chevron_right).onPressed, isNull);
+    expect(inDay('2027-02-26', 'Test'), findsOneWidget);
+    await tester.tap(day('2027-02-28'));
+    await tester.pumpAndSettle();
+    expect(find.text('Deň súťaže'), findsOneWidget);
+    await tester.fling(day('2027-02-10'), const Offset(200, 0), 1000);
+    await tester.pumpAndSettle();
+    expect(find.text('Január 2027'), findsOneWidget);
+  });
+
+  testWidgets('the end of a running plan changes from this week on', (
+    WidgetTester tester,
+  ) async {
+    final ProviderContainer container = await _open(
+      tester,
+      calendar: _calendar(),
+      now: DateTime(2027, 2, 1, 9),
+    );
+    await tester.tap(find.byTooltip('Možnosti plánu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Upraviť tréningové dni'));
+    await tester.pumpAndSettle();
+    expect(find.text('KONIEC PLÁNU · 12 TÝŽDŇOV'), findsOneWidget);
+    expect(find.textContaining('prepočítajú na nový koniec'), findsNothing);
+    await tester.tap(find.byTooltip('Zmeniť koniec plánu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('20'));
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sobota 20. marca'), findsOneWidget);
+    expect(find.text('KONIEC PLÁNU · 10 TÝŽDŇOV A 6 DNÍ'), findsOneWidget);
+    expect(find.textContaining('prepočítajú na nový koniec'), findsOneWidget);
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ULOŽIŤ ROZVRH'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('TÝŽDEŇ 5 Z 11'), findsOneWidget);
+    final ProgramCalendar? saved = await _saved(container);
+    expect(saved?.endDate, DateTime(2027, 3, 20));
+    // It was on, the tap turned it off.
+    expect(saved?.inputs.endsWithCompetition, isFalse);
+    expect(saved?.pastEnds.keys, <int>[4]);
+    expect(saved?.applied, (week: 5, day: 0));
+    expect(
+      (await container.read(strengthPlanStoreProvider).load())?.program?.week,
+      5,
+    );
+  });
+
+  testWidgets('the last week ends with the competition', (
+    WidgetTester tester,
+  ) async {
+    await _open(
+      tester,
+      calendar:
+          ProgramCalendar(
+                productId: kProfessionalProgramId,
+                startDate: DateTime(2027, 1, 4),
+                inputs: const ProgramInputs().withEnd(
+                  DateTime(2027, 3, 20),
+                  from: DateTime(2027, 1, 4),
+                  isCompetition: true,
+                ),
+              )
+              .withLayout(1, const ProgramWeekLayout())
+              .withLayout(8, const ProgramWeekLayout()),
+      now: DateTime(2027, 3, 18, 9),
+    );
+    expect(find.text('TÝŽDEŇ 11 Z 11'), findsOneWidget);
+    expect(find.text('St 17 – Kratšia sila + Šprinty'), findsOneWidget);
+    // The test is today. Its day is fixed.
+    expect(find.text('TEST FITNESS CHALLENGE'), findsOneWidget);
+    expect(find.textContaining('22 min'), findsOneWidget);
+    expect(find.text('Choď na 90 %, nie na maximum.'), findsOneWidget);
+    expect(find.text('Presunúť na iný deň'), findsNothing);
+    expect(find.text('Pi 19 – Mobilita + Ľahké kardio'), findsOneWidget);
+    expect(find.text('So 20 – Deň súťaže'), findsOneWidget);
+    expect(find.textContaining('Ne 21'), findsNothing);
+  });
+
+  testWidgets('the tutorial plays once and again from the info icon', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    ProgramCalendar? result;
+    await tester.pumpWidget(
+      _withTutorial(
+        wasSeen: false,
+        MaterialApp(
+          locale: const Locale('sk'),
+          theme: AppTheme.dark,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Builder(
+            builder: (BuildContext context) => TextButton(
+              onPressed: () async => result = await showProgramDays(
+                context,
+                calendar: _calendar(),
+                week: 1,
+                reason: ProgramDaysReason.newPlan,
+                now: DateTime(2027),
+              ),
+              child: const Text('OPEN'),
+            ),
+          ),
+        ),
+      ),
+    );
+    // The gestures repeat, so nothing settles while the tutorial is open.
+    Future<void> wait([int milliseconds = 600]) async {
+      for (var passed = 0; passed < milliseconds; passed += 100) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    // The copy over the page is the last one.
+    Finder shown(int position, String text) => find.descendant(
+      of: find.byKey(ValueKey<String>('program-day-$position')).last,
+      matching: find.text(text),
+    );
+    final Finder turn = find.text('Otoč koliesko a posunieš celý týždeň');
+    final Finder swap = find.text('Potiahni deň na iný a vymenia sa');
+    final Finder rest = find.text('Ťukni na ľahké kardio a zmeníš ho na voľno');
+
+    await tester.tap(find.text('OPEN'));
+    await wait(1500);
+    expect(turn, findsOneWidget);
+    expect(
+      tester.getTopLeft(
+        find.byKey(const ValueKey<String>('program-day-0')).last,
+      ),
+      tester.getTopLeft(
+        find.byKey(const ValueKey<String>('program-day-0')).first,
+      ),
+    );
+    // The week turns by two days.
+    await wait(1800);
+    expect(shown(2, 'SILA'), findsOneWidget);
+
+    await tester.tap(find.text('Ďalej'));
+    await wait(2500);
+    expect(swap, findsOneWidget);
+    // Monday and Sunday changed places.
+    expect(shown(6, 'SILA'), findsOneWidget);
+
+    await tester.tap(find.text('Ďalej'));
+    await wait(300);
+    expect(rest, findsOneWidget);
+    expect(shown(1, 'VOĽNO'), findsNothing);
+    await wait(1200);
+    expect(shown(1, 'VOĽNO'), findsOneWidget);
+    expect(find.text('Preskočiť'), findsNothing);
+    await tester.tap(find.text('Rozumiem'));
+    await tester.pumpAndSettle();
+    expect(rest, findsNothing);
+    // Nothing of it stayed in the plan.
+    expect(find.byTooltip('Obnoviť predvolené').hitTestable(), findsNothing);
+
+    await tester.tap(find.byTooltip('Ako upraviť dni'));
+    await wait();
+    expect(turn, findsOneWidget);
+    await tester.tap(find.text('Preskočiť'));
+    await tester.pumpAndSettle();
+    expect(turn, findsNothing);
+
+    await tester.tap(find.text('VYTVORIŤ ROZVRH'));
+    await tester.pumpAndSettle();
+    expect(result?.confirmedLayoutOf(1)?.isStandard, isTrue);
+    await tester.tap(find.text('OPEN'));
+    await wait(1500);
+    expect(turn, findsNothing);
+  });
+}

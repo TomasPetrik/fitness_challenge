@@ -18,6 +18,15 @@ Formát záznamu:
 
 ## Záznamy
 
+## 2026-12-25 — `sutazny-rezim-03`, `periodizacia-07` — edit, add
+
+- **Miesto:** 3.9.3 Úprava tréningu pred súťažou; 3.5, veta o posledných dňoch pred súťažou
+- **Typ:** edit, add
+- **Popis:** Namiesto posledných 7–10 dní majú pevné poradie posledné štyri dni: ľahké kardio, polovičná sila a šprinty, celý test 22 minút na 90 %, mobilita a 30 minút ľahkého kardia v druhej zóne. EMOM v 5-minútových blokoch, voľno deň pred súťažou a simulácia 7–10 dní vopred odpadli. Pribudli dva zdroje.
+- **Príkaz:** prerobiť dni pred súťažou podľa vlastnej praxe a overiť to odbornými článkami
+- **Moduly:** MASTER PASS, CONTENT MAPPING MULTIPLE, STRUCTURE PASS, CONTEXT WARNING (ruská verzia má pôvodný text), SOURCE WARNING (doznievanie únavy a zníženie objemu majú zdroj, presné poradie dní je prax autora), CHANGE PASS
+- **ai-change:** áno, na novom texte. Predchádzajúca zeleň je zložená.
+
 ## 2026-12-24 15:58 — `periodizacia-09`, `vstupna-diagnostika-12` — add, edit
 
 - **Miesto:** 3.1 polia silovej vytrvalosti a výpočet EMOM; 2.2.2 B, riadok angličákov

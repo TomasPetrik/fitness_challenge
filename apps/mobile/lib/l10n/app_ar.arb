@@ -1,9 +1,9 @@
 {
   "@@locale": "ar",
-  "tabTraining": "التدريب",
+  "tabHome": "الرئيسية",
   "tabHistory": "السجل",
   "tabSettings": "الإعدادات",
-  "appBarTraining": "التدريب",
+  "appBarHome": "الرئيسية",
   "appBarHistory": "السجل",
   "appBarSettings": "الإعدادات",
   "appBarBleScan": "أحزمة الصدر",

@@ -14,6 +14,7 @@ import 'package:fitness_challenge/features/history/domain/training_history_repos
 import 'package:fitness_challenge/features/history/history_providers.dart';
 import 'package:fitness_challenge/features/profile/domain/athlete_profile.dart';
 import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';
+import 'package:fitness_challenge/features/training_program/data/program_calendar_store.dart';
 import 'package:fitness_challenge/features/training_program/data/program_inputs_store.dart';
 import 'package:fitness_challenge/features/training_program/presentation/state/program_calculator_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -383,6 +384,8 @@ class EntryFlow {
     // The calculator keeps sex, body weight, and lifts of the same person.
     await _ref.read(programInputsStoreProvider).delete();
     _ref.invalidate(programInputsProvider);
+    await _ref.read(programCalendarStoreProvider).delete();
+    _ref.invalidate(programCalendarProvider);
     await _ref.read(pendingPlanUploadProvider).clear();
     _ref.read(syncPreviewProvider.notifier).show(null);
     await _write(const EntryRecord());

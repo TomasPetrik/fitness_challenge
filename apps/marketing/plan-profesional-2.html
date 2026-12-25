@@ -920,7 +920,7 @@
  <tr>
  <td>Angličáky s jednoručkami</td>
  <td>Maximum za 1 minútu, stále rovnaká hmotnosť jednoručiek</td>
- <td>Výsledok ÷ 4<span class="ai-change">, najviac 5</span></td>
+ <td>Výsledok ÷ 4, najviac 5</td>
  </tr>
  </tbody>
  </table>
@@ -1008,7 +1008,7 @@
 <h3 id="periodizacia-09" class="font-headline-sm text-headline-sm uppercase">3.1 Zostav si tréningový plán</h3>
           <div class="flex flex-col gap-space-md max-w-5xl">
             <h3 class="font-headline-sm text-headline-sm uppercase">Tvoj štart</h3>
-            <p>Tu si vygeneruješ plán. Vyber disciplínu (Gold, Silver alebo Bronze) a dĺžku prípravy (1, 2, 3 alebo 4 a viac mesiacov), zadaj pohlavie, telesnú hmotnosť a výsledky testov z tvojho testovania. Po každej zmene sa nižšie automaticky prepočítajú tabuľky všetkých tréningov: sila, EMOM, simulácia Gold, SpeedFIT a cardio. Maximá zadáš buď ako odhadované 1RM, alebo ako výsledok testu 3–5RM (váha a počet opakovaní), z ktorého sa 1RM prepočíta. Pri zhyboch a dipoch zadávaš prídavné závažie. Pri šiestich cvikoch silovej vytrvalosti zadávaš výsledok testu z 2.2.2 B. Štart EMOM sa z neho vypočíta podľa tej istej tabuľky: výsledok ÷ 3, pri zdvihoch nôh a angličákoch ÷ 4, zaokrúhlené nadol, najmenej 1. <span class="ai-change">Angličáky idú najviac na 5 za minútu. Ak vypočítaný počet v overovacom EMOM neudržíš päť minút, doplň overený počet. Je nepovinný a počíta sa nižšia z oboch hodnôt.</span> Čísla v poliach sú príklad.</p>
+            <p>Tu si vygeneruješ plán. Vyber disciplínu (Gold, Silver alebo Bronze) a dĺžku prípravy (1, 2, 3 alebo 4 a viac mesiacov), zadaj pohlavie, telesnú hmotnosť a výsledky testov z tvojho testovania. Po každej zmene sa nižšie automaticky prepočítajú tabuľky všetkých tréningov: sila, EMOM, simulácia Gold, SpeedFIT a cardio. Maximá zadáš buď ako odhadované 1RM, alebo ako výsledok testu 3–5RM (váha a počet opakovaní), z ktorého sa 1RM prepočíta. Pri zhyboch a dipoch zadávaš prídavné závažie. Pri šiestich cvikoch silovej vytrvalosti zadávaš výsledok testu z 2.2.2 B. Štart EMOM sa z neho vypočíta podľa tej istej tabuľky: výsledok ÷ 3, pri zdvihoch nôh a angličákoch ÷ 4, zaokrúhlené nadol, najmenej 1. Angličáky idú najviac na 5 za minútu. Ak vypočítaný počet v overovacom EMOM neudržíš päť minút, doplň overený počet. Je nepovinný a počíta sa nižšia z oboch hodnôt. Čísla v poliach sú príklad.</p>
             <div class="plan-choice" id="plan-months" role="group" aria-label="Dĺžka prípravy">
               <button type="button" data-months="1" aria-pressed="false">1 mesiac</button>
               <button type="button" data-months="2" aria-pressed="true">2 mesiace</button>
@@ -1063,32 +1063,32 @@
               </label>
               <label><span>Zhyby, test: maximum v jednej neprerušenej sérii</span>
                 <input id="plan-pull-reps" type="number" min="1" max="99" value="9">
-                <span class="plan-ver" id="plan-ver-wrap-pu"><input id="plan-ver-pu" type="number" min="1" max="99" step="1" aria-label="Overený počet za minútu, zhyby, nepovinné"> <span class="ai-change">overený počet (nepovinné)</span></span>
+                <span class="plan-ver" id="plan-ver-wrap-pu"><input id="plan-ver-pu" type="number" min="1" max="99" step="1" aria-label="Overený počet za minútu, zhyby, nepovinné"> overený počet (nepovinné)</span>
                 <small class="rm-out" id="plan-start-pu"></small>
               </label>
               <label><span>Dipy, test: maximum v jednej sérii, najviac 1 minúta</span>
                 <input id="plan-dip-reps" type="number" min="1" max="99" value="15">
-                <span class="plan-ver" id="plan-ver-wrap-dip"><input id="plan-ver-dip" type="number" min="1" max="99" step="1" aria-label="Overený počet za minútu, dipy, nepovinné"> <span class="ai-change">overený počet (nepovinné)</span></span>
+                <span class="plan-ver" id="plan-ver-wrap-dip"><input id="plan-ver-dip" type="number" min="1" max="99" step="1" aria-label="Overený počet za minútu, dipy, nepovinné"> overený počet (nepovinné)</span>
                 <small class="rm-out" id="plan-start-dip"></small>
               </label>
               <label><span>Angličáky s jednoručkami, test: maximum za 1 minútu</span>
                 <input id="plan-dp" type="number" min="1" max="99" value="16">
-                <span class="plan-ver" id="plan-ver-wrap-dp"><input id="plan-ver-dp" type="number" min="1" max="99" step="1" aria-label="Overený počet za minútu, angličáky, nepovinné"> <span class="ai-change">overený počet (nepovinné)</span></span>
+                <span class="plan-ver" id="plan-ver-wrap-dp"><input id="plan-ver-dp" type="number" min="1" max="99" step="1" aria-label="Overený počet za minútu, angličáky, nepovinné"> overený počet (nepovinné)</span>
                 <small class="rm-out" id="plan-start-dp"></small>
               </label>
               <label><span>Drep s príťahom, test: maximum za 1 minútu</span>
                 <input id="plan-sq" type="number" min="1" max="99" value="30">
-                <span class="plan-ver" id="plan-ver-wrap-sq"><input id="plan-ver-sq" type="number" min="1" max="99" step="1" aria-label="Overený počet za minútu, drep s príťahom, nepovinné"> <span class="ai-change">overený počet (nepovinné)</span></span>
+                <span class="plan-ver" id="plan-ver-wrap-sq"><input id="plan-ver-sq" type="number" min="1" max="99" step="1" aria-label="Overený počet za minútu, drep s príťahom, nepovinné"> overený počet (nepovinné)</span>
                 <small class="rm-out" id="plan-start-sq"></small>
               </label>
               <label><span>Zdvihy nôh k hrazde, test: maximum za 1 minútu</span>
                 <input id="plan-ttb" type="number" min="1" max="99" value="20">
-                <span class="plan-ver" id="plan-ver-wrap-ttb"><input id="plan-ver-ttb" type="number" min="1" max="99" step="1" aria-label="Overený počet za minútu, zdvihy nôh, nepovinné"> <span class="ai-change">overený počet (nepovinné)</span></span>
+                <span class="plan-ver" id="plan-ver-wrap-ttb"><input id="plan-ver-ttb" type="number" min="1" max="99" step="1" aria-label="Overený počet za minútu, zdvihy nôh, nepovinné"> overený počet (nepovinné)</span>
                 <small class="rm-out" id="plan-start-ttb"></small>
               </label>
               <label><span>Výpady, test: maximum za 1 minútu</span>
                 <input id="plan-lunge" type="number" min="1" max="99" value="24">
-                <span class="plan-ver" id="plan-ver-wrap-lun"><input id="plan-ver-lun" type="number" min="1" max="99" step="1" aria-label="Overený počet za minútu, výpady, nepovinné"> <span class="ai-change">overený počet (nepovinné)</span></span>
+                <span class="plan-ver" id="plan-ver-wrap-lun"><input id="plan-ver-lun" type="number" min="1" max="99" step="1" aria-label="Overený počet za minútu, výpady, nepovinné"> overený počet (nepovinné)</span>
                 <small class="rm-out" id="plan-start-lun"></small>
               </label>
             </div>
@@ -1230,7 +1230,7 @@
  </table>
  </div>
  <p>Polovičný EMOM znamená polovicu minút na každý cvik, počet opakovaní za minútu ostáva. Namiesto 10 minút ideš 5. Nepárny počet zaokrúhli nahor, napríklad zo 7 na 4. SpeedFIT a šprinty v deň 6 nie sú. V deň 7 použi prácu a okno z tabuľky stredne ťažkých intervalov (3.1.5), len dlhšie.</p>
- <p>Posledných 7–10 dní pred súťažou sa týždeň zjednoduší podľa 3.9.3.</p>
+ <p class="ai-change">Ak plán končí súťažou, posledné štyri dni pred ňou idú podľa 3.9.3.</p>
  <h3 class="font-headline-sm text-headline-sm uppercase">Silová fáza (pre prípravu na 4 a viac mesiacov)</h3>
  <p>Sila je trikrát do týždňa a medzi silovými tréningami je vždy ľahký deň. Každý silový tréning je iný: najprv hlavné cviky, potom doplnkové.</p>
  <div class="plan-wrap bg-surface-container-low rounded-lg">
@@ -1447,14 +1447,15 @@
  <p>Pred súťažou si nacvič techniku presne podľa súťažných štandardov: rovnaký rozsah, rovnaké zastavenia, rovnaké pomôcky. Opakovanie, ktoré by rozhodca neuznal, sa nepočíta ani v tréningu.</p>
 
 <h3 id="sutazny-rezim-03" class="font-headline-sm text-headline-sm uppercase">3.9.3 Úprava tréningu pred súťažou</h3>
- <p>Posledný mesiac ide sedemdňový týždeň podľa 3.5. V posledných 7–10 dňoch pred súťažou plán zjednoduš:</p>
+ <p>Posledný mesiac ide sedemdňový týždeň podľa 3.5. <span class="ai-change">Posledné štyri dni pred súťažou majú pevné poradie:</span></p>
  <ul class="flex flex-col gap-space-sm list-disc pl-space-lg font-body-lg text-body-lg">
- <li>Posledná plná simulácia 2:00 / 2:00 je približne 7–10 dní pred súťažou.</li>
- <li>V sile ostáva váha a počet sérií klesne približne na polovicu.</li>
- <li>EMOM skráť na 5-minútové bloky a tempo po EMOM vynechaj.</li>
- <li>Dva dni pred súťažou len ľahký pohyb a pár aktivačných opakovaní.</li>
- <li>Deň pred súťažou voľno alebo 20 minút chôdze. Pomôcky a plán dňa maj pripravené.</li>
+ <li><span class="ai-change">4 dni pred súťažou: ľahké kardio 30–60 minút v druhej srdcovej zóne.</span></li>
+ <li><span class="ai-change">3 dni pred súťažou: sila a šprinty. V sile ostáva váha a počet sérií klesne na polovicu, napríklad 3 namiesto 5. SpeedFIT vynechaj.</span></li>
+ <li><span class="ai-change">2 dni pred súťažou: posledný celý test, šesť cvikov v režime 2:00 / 2:00, približne 22 minút. Choď na 90 %, nie na maximum.</span></li>
+ <li><span class="ai-change">Deň pred súťažou: ľahká mobilita a 30 minút ľahkého kardia v druhej srdcovej zóne.</span> Pomôcky a plán dňa maj pripravené.</li>
  </ul>
+ <p class="ai-change">EMOM v týchto dňoch už nie je. Únava po ťažkej sile a po šprintoch môže doznievať až 72 hodín, preto sú naposledy tri dni pred súťažou. <span class="source"><button type="button" class="source-label" aria-expanded="false" aria-controls="source-sutaz-unava">zdroj</button><a class="source-pop" id="source-sutaz-unava" href="https://pubmed.ncbi.nlm.nih.gov/30067591/" target="_blank" rel="noopener noreferrer" hidden>Thomas et al. (2018). Neuromuscular Fatigue and Recovery after Heavy Resistance, Jump, and Sprint Training. Medicine &amp; Science in Sports &amp; Exercise, 50(12), 2526–2535.</a></span></p>
+ <p class="ai-change">Pred súťažou sa znižuje objem a intenzita ostáva. <span class="source"><button type="button" class="source-label" aria-expanded="false" aria-controls="source-sutaz-objem">zdroj</button><a class="source-pop" id="source-sutaz-objem" href="https://pubmed.ncbi.nlm.nih.gov/17762369/" target="_blank" rel="noopener noreferrer" hidden>Bosquet et al. (2007). Effects of tapering on performance: a meta-analysis. Medicine &amp; Science in Sports &amp; Exercise, 39(8), 1358–1365.</a></span> Presné poradie dní vychádza z vlastnej súťažnej praxe.</p>
 
 <h3 id="sutazny-rezim-05" class="font-headline-sm text-headline-sm uppercase">3.9.4 Súťažné tempo a rozloženie výkonu</h3>
  <ul class="flex flex-col gap-space-sm list-disc pl-space-lg font-body-lg text-body-lg">

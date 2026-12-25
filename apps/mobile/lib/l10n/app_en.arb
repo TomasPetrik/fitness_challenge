@@ -1,9 +1,9 @@
 {
   "@@locale": "en",
-  "tabTraining": "Training",
+  "tabHome": "Home",
   "tabHistory": "History",
   "tabSettings": "Settings",
-  "appBarTraining": "Training",
+  "appBarHome": "Home",
   "appBarHistory": "History",
   "appBarSettings": "Settings",
   "appBarBleScan": "Chest straps",
@@ -1015,31 +1015,8 @@
   "programSetPlan": "Set the plan",
   "programSetConfirm": "Confirm",
   "programSetEndsPrevious": "Your previous plan will be ended. The trainings you have done stay in your history.",
-  "programSetNextWeek": "Set week {week} of {total}",
-  "@programSetNextWeek": {
-    "placeholders": {
-      "week": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "programSetNextHint": "In a week you can set the next one here.",
   "programSetStrengthOnly": "The plan starts with the strength phase: only strength is set, the other trainings stay as they are.",
   "programSetOverwrites": "The plan starts from week 1 and replaces the current setups of the trainings.",
-  "programSetWeekDone": "Week {week} is set ({date})",
-  "@programSetWeekDone": {
-    "placeholders": {
-      "week": {
-        "type": "int"
-      },
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "programLength": "Preparation (months)",
   "programLengthLong": "4+",
   "programTotalMonths": "Months in total",
@@ -1095,7 +1072,7 @@
       }
     }
   },
-  "programPhaseNote": "With {total} months, the first {strength, plural, =1{month is} other{{strength} months are}} a strength phase with light cardio. Three months of the complex plan follow. The strength table covers the whole preparation, the other tables the last 12 weeks.",
+  "programPhaseNote": "With {total} weeks, the preparation starts with a strength phase and light cardio: {strength, plural, =1{1 week} other{{strength} weeks}}. Then 12 weeks of the complex plan follow. The strength table covers the whole preparation, the other tables the last 12 weeks.",
   "@programPhaseNote": {
     "placeholders": {
       "total": {
@@ -1245,5 +1222,257 @@
     }
   },
   "programRest": "Rest",
-  "programCount": "Count"
+  "programCount": "Count",
+  "homePlanWeek": "Week {week} of {total}",
+  "@homePlanWeek": {
+    "placeholders": {
+      "week": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "homePlanTotal": "{done} of {total} trainings",
+  "@homePlanTotal": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "homePlanWeekDone": "{done} of {total} done",
+  "@homePlanWeekDone": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "homePlanStarts": "Starts {date}",
+  "@homePlanStarts": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "homePlanToday": "Today, {date}",
+  "@homePlanToday": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "homePlanDone": "Done",
+  "homePlanPlanned": "Planned",
+  "homePlanMissed": "Missed",
+  "homePlanPartsDone": "{done} of {total}",
+  "@homePlanPartsDone": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "homePlanParts": "{count, plural, =1{1 part} other{{count} parts}}",
+  "@homePlanParts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homePlanExercises": "{count, plural, =1{1 exercise} other{{count} exercises}}",
+  "@homePlanExercises": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homePlanStartTraining": "Start training",
+  "homePlanMove": "Move to another day",
+  "homePlanMoveHint": "The two days change places, in this week only.",
+  "homePlanMoveNone": "There is no free day left in this week.",
+  "homePlanMenu": "Plan options",
+  "homePlanEditDays": "Change training days",
+  "homePlanEnd": "End the plan",
+  "homePlanEndBody": "The plan disappears from Home. The trainings you have done stay in your history.",
+  "homePlanFinished": "Plan finished",
+  "homePlanFinishedBody": "You did {done} of {total} trainings. Finish with the final test, then set a new plan.",
+  "@homePlanFinishedBody": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "homePlanNewPhase": "New format of the plan",
+  "homePlanChooseDays": "Choose training days",
+  "homePlanAllTrainings": "All trainings",
+  "programPhaseTitleStrength": "Strength phase",
+  "programPhaseTitleComplex": "Complex phase",
+  "programPhaseTitleFinalMonth": "Final month",
+  "programPhaseStrengthStart": "Three strength trainings a week with light cardio between them.",
+  "programPhaseComplexStart": "The plan moves to its next part. Its week joins strength, EMOM, and a competition simulation, so the days are placed differently.",
+  "programPhaseFinalMonthStart": "The plan moves to its last part. The last four weeks have two simulations a week and no day off, so the days are placed differently.",
+  "programDaysTitle": "Training days",
+  "programTutorialReplay": "How to edit the days",
+  "programTutorialTurn": "Turn the wheel to move the whole week",
+  "programTutorialSwap": "Drag a day onto another to swap them",
+  "programTutorialRest": "Tap light cardio to change it to a day off",
+  "programTutorialNext": "Next",
+  "programTutorialDone": "Got it",
+  "programTutorialSkip": "Skip",
+  "programDaysPerWeek": "{count, plural, =1{1 training a week} other{{count} trainings a week}}",
+  "@programDaysPerWeek": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "programDaysRotate": "Wheel that moves the trainings",
+  "programDaysReset": "Reset to default",
+  "programDaysRecovery": "More hard days follow each other than the plan recommends. Leave a lighter day between them if you can.",
+  "programDaysOverview": "What is in the week",
+  "programDaysStart": "Start of the plan",
+  "programDaysEnd": "End of the plan",
+  "programDaysChangeEnd": "Change the end date",
+  "programPeriod": "{weeks, plural, =1{1 week} other{{weeks} weeks}}{days, plural, =0{} =1{ and 1 day} other{ and {days} days}}",
+  "@programPeriod": {
+    "placeholders": {
+      "weeks": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "programCompetition": "It is a competition day",
+  "programCompetitionHint": "The last 4 days before it: light cardio, strength + sprints, a test at 90%, and mobility + light cardio.",
+  "programCompetitionDay": "Competition day",
+  "programPartCompetitionTest": "Fitness Challenge test",
+  "programCompetitionTestHint": "Go at 90%, not all out.",
+  "programPartMobilityCardio": "Mobility + Light cardio",
+  "programZoneDetail": "{minutes} min in zone 2",
+  "@programZoneDetail": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "programPlanPreview": "View the whole plan",
+  "programMarkSimulation": "Sim.",
+  "programMarkTest": "Test",
+  "programMarkCardio": "Cardio",
+  "programDaysToday": "Today",
+  "programMobilityHint": "Start with light mobility, without fatigue.",
+  "programDaysRecalculated": "Trainings from this date on are recalculated for the new end, so loads and repetitions can jump. Finished weeks stay.",
+  "programDaysValidFrom": "Valid from",
+  "programDaysChangeStart": "Change the start date",
+  "programDaysCreate": "Create schedule",
+  "programDaysSave": "Save schedule",
+  "programDayRest": "Day off",
+  "programPartStrength": "Strength",
+  "programPartStrengthLetter": "Strength {letter}",
+  "@programPartStrengthLetter": {
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "programPartHalfStrength": "Shorter strength",
+  "programPartHalfEmom": "Shorter EMOM",
+  "programPartSprint": "Sprints",
+  "programPartTempo": "Tempo 70–80%",
+  "programPartSimulation": "Simulation",
+  "programPartEasySimulation": "Easier simulation",
+  "programPartLightCardio": "Light cardio",
+  "programShortTempo": "Tempo",
+  "programShortLight": "Light",
+  "programSpeedFitDetail": "3 attempts: {repetitions} repetitions",
+  "@programSpeedFitDetail": {
+    "placeholders": {
+      "repetitions": {
+        "type": "String"
+      }
+    }
+  },
+  "programIntervalDetail": "{count} × {work} s every {window}",
+  "@programIntervalDetail": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "work": {
+        "type": "int"
+      },
+      "window": {
+        "type": "String"
+      }
+    }
+  },
+  "programSimulationDetail": "{work} work / {rest} rest",
+  "@programSimulationDetail": {
+    "placeholders": {
+      "work": {
+        "type": "String"
+      },
+      "rest": {
+        "type": "String"
+      }
+    }
+  },
+  "programEasySimulationHint": "Go easier, with a reserve.",
+  "programLightCardioDetail": "30–60 min in zone 2, plus mobility or rehab",
+  "programSetsCount": "{count, plural, =1{1 set} other{{count} sets}}",
+  "@programSetsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "programAccessory": "Accessory exercises, {sets} × 6–10: {exercises}",
+  "@programAccessory": {
+    "placeholders": {
+      "sets": {
+        "type": "int"
+      },
+      "exercises": {
+        "type": "String"
+      }
+    }
+  },
+  "programAccessoryA": "lying pull-ups, military press, weighted sit-ups",
+  "programAccessoryB": "biceps curl, ring dips, kettlebell swing",
+  "programAccessoryC": "push-ups, dumbbell lunges, kettlebell snatch",
+  "programSetNextStep": "In the next step you place the trainings in your week.",
+  "programActive": "Your plan runs from {date}. You will find it on Home.",
+  "@programActive": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

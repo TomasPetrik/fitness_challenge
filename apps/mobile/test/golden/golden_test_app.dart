@@ -37,6 +37,9 @@ import 'package:fitness_challenge/features/standards/domain/standard_exercise.da
 import 'package:fitness_challenge/features/timer/data/timer_cue_preference_store.dart';
 import 'package:fitness_challenge/features/timer/presentation/state/advanced_timer_controller.dart';
 import 'package:fitness_challenge/features/backend/data/training_plan_sync.dart';
+import 'package:fitness_challenge/features/training_program/data/program_calendar_store.dart';
+import 'package:fitness_challenge/features/training_program/data/program_tutorial_store.dart';
+import 'package:fitness_challenge/features/training_program/presentation/state/program_calendar_actions.dart';
 import 'package:fitness_challenge/features/training_session/data/cardio_plan_store.dart';
 import 'package:fitness_challenge/features/training_session/data/emom_plan_store.dart';
 import 'package:fitness_challenge/features/training_session/data/interval_plan_store.dart';
@@ -270,6 +273,14 @@ Widget goldenTestApp({required GoldenShot shot, required Directory sandbox}) {
         }),
       ),
       speedFitPlanStoreProvider.overrideWithValue(SpeedFitPlanStore.memory()),
+      programCalendarStoreProvider.overrideWithValue(
+        ProgramCalendarStore.memory(shot.calendar),
+      ),
+      programTutorialStoreProvider.overrideWithValue(
+        ProgramTutorialStore.memory(),
+      ),
+      if (shot.now case final DateTime now)
+        programClockProvider.overrideWithValue(() => now),
       speedFitIntroStoreProvider.overrideWithValue(
         SpeedFitIntroStore(openSandbox),
       ),

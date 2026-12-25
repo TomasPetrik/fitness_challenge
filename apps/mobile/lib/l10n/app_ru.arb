@@ -1,9 +1,9 @@
 {
   "@@locale": "ru",
-  "tabTraining": "Тренировка",
+  "tabHome": "Главная",
   "tabHistory": "История",
   "tabSettings": "Настройки",
-  "appBarTraining": "Тренировка",
+  "appBarHome": "Главная",
   "appBarHistory": "История",
   "appBarSettings": "Настройки",
   "appBarBleScan": "Нагрудные датчики",

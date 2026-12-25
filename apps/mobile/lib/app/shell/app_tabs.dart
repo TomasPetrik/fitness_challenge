@@ -13,7 +13,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// Training, progress, standards, history, and settings.
+/// Home, progress, standards, history, and settings.
 class AppTabs extends ConsumerWidget {
   const AppTabs({required StatefulNavigationShell navigationShell, super.key})
     : _navigationShell = navigationShell,
@@ -46,9 +46,9 @@ class AppTabs extends ConsumerWidget {
     final l10n = context.l10n;
     final destinations = <_TabDestination>[
       _TabDestination(
-        icon: Icons.timer_outlined,
-        selectedIcon: Icons.timer,
-        label: l10n.tabTraining,
+        icon: Icons.home_outlined,
+        selectedIcon: Icons.home,
+        label: l10n.tabHome,
       ),
       _TabDestination(
         icon: Icons.trending_up,

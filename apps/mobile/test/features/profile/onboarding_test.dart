@@ -120,7 +120,7 @@ void main() {
 
     for (var attempt = 0; attempt < 40; attempt++) {
       if (sync.downloads >= 1 &&
-          find.text('TRAINING').hitTestable().evaluate().isNotEmpty) {
+          find.text('HOME').hitTestable().evaluate().isNotEmpty) {
         break;
       }
       await tester.pump(const Duration(milliseconds: 50));
@@ -128,7 +128,7 @@ void main() {
     expect(sync.downloads, 1);
     expect(store.profile, remote);
     expect(find.text('CONTINUE').hitTestable(), findsNothing);
-    expect(find.text('TRAINING').hitTestable(), findsWidgets);
+    expect(find.text('HOME').hitTestable(), findsWidgets);
     expect(find.text('EXERCISES').hitTestable(), findsWidgets);
     expect(find.text('HISTORY').hitTestable(), findsWidgets);
     expect(find.text('SETTINGS').hitTestable(), findsWidgets);

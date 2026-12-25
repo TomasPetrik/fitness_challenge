@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"errors"
 	"math"
+	"strconv"
+	"time"
 	"unicode"
 	"unicode/utf8"
 )
@@ -72,6 +74,8 @@ func validatePlan(kind string, raw json.RawMessage) error {
 		return validateCardio(body)
 	case "speedFit":
 		return validateSpeedFit(body)
+	case "calendar":
+		return validateCalendar(body)
 	default:
 		if !intervalKinds[kind] {
 			return ErrInvalid
@@ -172,6 +176,67 @@ func validateSpeedFit(body map[string]any) error {
 		}
 	}
 	return nil
+}
+
+// Longest preparation in the app: twelve months of four weeks.
+const maxCalendarWeeks = 48
+
+// validateCalendar checks the training plan the athlete follows: its start,
+// the calculator inputs, and the order of days by week.
+func validateCalendar(body map[string]any) error {
+	productID, _ := body["productId"].(string)
+	if productID == "" || len(productID) > 64 {
+		return ErrInvalid
+	}
+	start, _ := body["startDate"].(string)
+	if _, err := time.Parse(time.DateOnly, start); err != nil {
+		return ErrInvalid
+	}
+	if inputs, ok := body["inputs"].(map[string]any); !ok || len(inputs) == 0 {
+		return ErrInvalid
+	}
+	layouts, ok := body["layouts"].(map[string]any)
+	if !ok {
+		return ErrInvalid
+	}
+	for week, item := range layouts {
+		layout, ok := item.(map[string]any)
+		if !ok || !validCalendarWeek(week) || !validDayOrder(layout["order"]) {
+			return ErrInvalid
+		}
+	}
+	moves, ok := body["moves"].(map[string]any)
+	if !ok {
+		return ErrInvalid
+	}
+	for week, order := range moves {
+		if !validCalendarWeek(week) || !validDayOrder(order) {
+			return ErrInvalid
+		}
+	}
+	return nil
+}
+
+func validCalendarWeek(key string) bool {
+	week, err := strconv.Atoi(key)
+	return err == nil && week >= 1 && week <= maxCalendarWeeks
+}
+
+// validDayOrder wants each of the seven days exactly once.
+func validDayOrder(value any) bool {
+	days, ok := value.([]any)
+	if !ok || len(days) != 7 {
+		return false
+	}
+	var seen [7]bool
+	for _, item := range days {
+		day, ok := asInt(item)
+		if !ok || day < 0 || day > 6 || seen[day] {
+			return false
+		}
+		seen[day] = true
+	}
+	return true
 }
 
 func validateCardioBlock(raw any, sprint bool) error {

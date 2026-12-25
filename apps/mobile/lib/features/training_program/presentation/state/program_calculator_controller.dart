@@ -5,6 +5,7 @@ import 'package:fitness_challenge/features/training_program/data/program_inputs_
 import 'package:fitness_challenge/features/training_program/domain/calculate_program.dart';
 import 'package:fitness_challenge/features/training_program/domain/program_inputs.dart';
 import 'package:fitness_challenge/features/training_program/domain/program_schedule.dart';
+import 'package:fitness_challenge/features/training_program/presentation/state/program_calendar_actions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final programInputsProvider =
@@ -12,10 +13,22 @@ final programInputsProvider =
       ProgramInputsController.new,
     );
 
+/// Day a plan set now would begin.
+final programStartProvider = Provider.autoDispose<DateTime>((Ref ref) {
+  final DateTime now = ref.watch(programClockProvider)();
+  final ProgramInputs inputs =
+      ref.watch(programInputsProvider).value ?? const ProgramInputs();
+  return inputs.startFrom(now);
+});
+
 /// Tables for the current inputs. Null until the saved inputs are read.
-final programScheduleProvider = Provider<ProgramSchedule?>((Ref ref) {
+final programScheduleProvider = Provider.autoDispose<ProgramSchedule?>((
+  Ref ref,
+) {
   final ProgramInputs? inputs = ref.watch(programInputsProvider).value;
-  return inputs == null ? null : calculateProgram(inputs);
+  return inputs == null
+      ? null
+      : calculateProgram(inputs, start: ref.watch(programStartProvider));
 });
 
 class ProgramInputsController extends AsyncNotifier<ProgramInputs> {

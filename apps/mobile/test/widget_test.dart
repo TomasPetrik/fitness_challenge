@@ -70,7 +70,7 @@ void main() {
     expect(find.text('LIGHT CARDIO'), findsNothing);
     expect(find.text('Open'), findsNothing);
     expect(find.text('START TRAINING'), findsNothing);
-    expect(find.text('TRAINING'), findsNWidgets(2));
+    expect(find.text('HOME'), findsNWidgets(2));
     expect(find.text('HISTORY'), findsOneWidget);
     expect(find.text('SETTINGS'), findsOneWidget);
 

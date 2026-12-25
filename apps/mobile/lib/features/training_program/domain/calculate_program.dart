@@ -3,19 +3,25 @@ import 'dart:math' as math;
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_zones.dart';
 import 'package:fitness_challenge/features/standards/domain/standard_exercise.dart';
 import 'package:fitness_challenge/features/training_program/domain/program_inputs.dart';
+import 'package:fitness_challenge/features/training_program/domain/program_period.dart';
 import 'package:fitness_challenge/features/training_program/domain/program_schedule.dart';
 
 /// Same formulas as the script in `apps/marketing/plan-profesional-2.html`.
 ///
 /// `tools/program-calculator/gen-fixture.mjs` runs that script and the tests
 /// compare the numbers, so a change here needs the same change there.
-ProgramSchedule calculateProgram(ProgramInputs rawInputs) {
+///
+/// The preparation begins on [start], which matters only with an end date.
+ProgramSchedule calculateProgram(ProgramInputs rawInputs, {DateTime? start}) {
   final ProgramInputs inputs = rawInputs.normalized();
-  final int complexWeekCount = inputs.hasStrengthPhase
-      ? _maximumComplexMonths * ProgramSchedule.weeksPerMonth
-      : inputs.totalMonths * ProgramSchedule.weeksPerMonth;
-  final int strengthPhaseWeeks =
-      inputs.totalMonths * ProgramSchedule.weeksPerMonth - complexWeekCount;
+  final ProgramPeriod period = start == null
+      ? ProgramPeriod.weeks(
+          DateTime(0),
+          inputs.totalMonths * ProgramSchedule.weeksPerMonth,
+        )
+      : inputs.periodFrom(start);
+  final int complexWeekCount = period.complexWeekCount;
+  final int strengthPhaseWeeks = period.strengthWeekCount;
   final bool fromTest = inputs.maxEntryMode == MaxEntryMode.repetitionTest;
   final List<StrengthLift> lifts = <StrengthLift>[
     StrengthLift.pullUp,
@@ -50,7 +56,6 @@ ProgramSchedule calculateProgram(ProgramInputs rawInputs) {
   );
 }
 
-const int _maximumComplexMonths = 3;
 const int _deloadEveryWeeks = 4;
 
 /// The last two weeks use all six exercises.
@@ -233,12 +238,13 @@ IntervalBlock _tempo(int index, int weekCount) {
   );
 }
 
-/// Work time of the simulation: 1:00 growing to 2:00, held at the end.
+/// Work time of the simulation: 1:00 growing to 2:00, held at the end. Under
+/// eight weeks only the last week holds it.
 List<int> _simulationSeconds(int weekCount) {
   if (weekCount == 4) {
     return const <int>[60, 75, 90, 120];
   }
-  const int heldWeeks = 2;
+  final int heldWeeks = weekCount >= 8 ? 2 : 1;
   final int growingWeeks = weekCount - heldWeeks;
   return <int>[
     for (var index = 0; index < growingWeeks; index++)

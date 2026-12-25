@@ -1,4 +1,5 @@
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
+import 'package:fitness_challenge/features/training_program/domain/program_calendar.dart';
 import 'package:fitness_challenge/features/training_session/domain/cardio_plan.dart';
 import 'package:fitness_challenge/features/training_session/domain/emom_plan.dart';
 import 'package:fitness_challenge/features/training_session/domain/interval_plan.dart';
@@ -13,6 +14,7 @@ final class TrainingPlans {
     this.cardio,
     this.speedFit,
     this.intervals = const <TrainingKind, IntervalPlan>{},
+    this.calendar,
   });
 
   final EmomPlan? emom;
@@ -27,12 +29,16 @@ final class TrainingPlans {
   /// Gold, Silver, and Bronze. Each keeps its own intervals.
   final Map<TrainingKind, IntervalPlan> intervals;
 
+  /// The training plan being followed. It travels with the setups it wrote.
+  final ProgramCalendar? calendar;
+
   bool get isEmpty =>
       emom == null &&
       strength == null &&
       cardio == null &&
       speedFit == null &&
-      intervals.isEmpty;
+      intervals.isEmpty &&
+      calendar == null;
 
   bool has(TrainingKind kind) {
     return switch (kind) {
@@ -57,6 +63,7 @@ final class TrainingPlans {
           in intervals.entries)
         if (entry.key != TrainingKind.cardio)
           entry.key.name: entry.value.toJson(),
+      if (calendar != null) 'calendar': calendar!.toJson(),
     };
   }
 
@@ -69,6 +76,7 @@ final class TrainingPlans {
     StrengthPlan? strength;
     CardioSetup? cardio;
     SpeedFitPlan? speedFit;
+    ProgramCalendar? calendar;
     final Map<TrainingKind, IntervalPlan> intervals =
         <TrainingKind, IntervalPlan>{};
     for (final MapEntry<Object?, Object?> entry in raw.entries) {
@@ -85,6 +93,8 @@ final class TrainingPlans {
           cardio = CardioSetup.tryParse(entry.value);
         case 'speedFit':
           speedFit = SpeedFitPlan.tryParse(entry.value);
+        case 'calendar':
+          calendar = ProgramCalendar.tryParse(entry.value);
         case 'gold' || 'silver' || 'bronze':
           final IntervalPlan? plan = IntervalPlan.tryParse(entry.value);
           if (plan != null) {
@@ -98,6 +108,7 @@ final class TrainingPlans {
       cardio: cardio,
       speedFit: speedFit,
       intervals: intervals,
+      calendar: calendar,
     );
   }
 }
@@ -118,5 +129,6 @@ TrainingPlans plansToApply({
           in remote.intervals.entries)
         if (!local.intervals.containsKey(entry.key)) entry.key: entry.value,
     },
+    calendar: local.calendar == null ? remote.calendar : null,
   );
 }

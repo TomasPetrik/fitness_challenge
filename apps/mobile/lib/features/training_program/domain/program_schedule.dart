@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:fitness_challenge/features/training_program/domain/program_inputs.dart';
 
 /// Calculated plan: numbers and exercise ids, no texts.
@@ -28,7 +30,17 @@ final class ProgramSchedule {
   /// Null for Silver and Bronze, where the loads follow the level rules.
   final GoldEmomLoads? goldLoads;
 
-  int get strengthPhaseMonths => strengthPhaseWeeks ~/ weeksPerMonth;
+  /// Numbers of a calendar week. The few days after the last whole week
+  /// repeat it.
+  StrengthWeek strengthWeekOf(int week) =>
+      strengthWeeks[math.min(week, strengthWeeks.length) - 1];
+
+  /// Null in the strength phase, which has strength and light cardio only.
+  ComplexWeek? complexWeekOf(int week) {
+    final int index =
+        math.min(week, strengthWeeks.length) - 1 - strengthPhaseWeeks;
+    return index < 0 ? null : complexWeeks[index];
+  }
 
   /// Lifts of the strength table, in column order.
   Iterable<StrengthLift> get lifts => strengthWeeks.first.loadsKg.keys;

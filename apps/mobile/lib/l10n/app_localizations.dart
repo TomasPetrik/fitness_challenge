@@ -102,11 +102,11 @@ abstract class AppLocalizations {
     Locale('sk'),
   ];
 
-  /// No description provided for @tabTraining.
+  /// No description provided for @tabHome.
   ///
   /// In en, this message translates to:
-  /// **'Training'**
-  String get tabTraining;
+  /// **'Home'**
+  String get tabHome;
 
   /// No description provided for @tabHistory.
   ///
@@ -120,11 +120,11 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get tabSettings;
 
-  /// No description provided for @appBarTraining.
+  /// No description provided for @appBarHome.
   ///
   /// In en, this message translates to:
-  /// **'Training'**
-  String get appBarTraining;
+  /// **'Home'**
+  String get appBarHome;
 
   /// No description provided for @appBarHistory.
   ///
@@ -3564,18 +3564,6 @@ abstract class AppLocalizations {
   /// **'Your previous plan will be ended. The trainings you have done stay in your history.'**
   String get programSetEndsPrevious;
 
-  /// No description provided for @programSetNextWeek.
-  ///
-  /// In en, this message translates to:
-  /// **'Set week {week} of {total}'**
-  String programSetNextWeek(int week, int total);
-
-  /// No description provided for @programSetNextHint.
-  ///
-  /// In en, this message translates to:
-  /// **'In a week you can set the next one here.'**
-  String get programSetNextHint;
-
   /// No description provided for @programSetStrengthOnly.
   ///
   /// In en, this message translates to:
@@ -3587,12 +3575,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The plan starts from week 1 and replaces the current setups of the trainings.'**
   String get programSetOverwrites;
-
-  /// No description provided for @programSetWeekDone.
-  ///
-  /// In en, this message translates to:
-  /// **'Week {week} is set ({date})'**
-  String programSetWeekDone(int week, String date);
 
   /// No description provided for @programLength.
   ///
@@ -3747,7 +3729,7 @@ abstract class AppLocalizations {
   /// No description provided for @programPhaseNote.
   ///
   /// In en, this message translates to:
-  /// **'With {total} months, the first {strength, plural, =1{month is} other{{strength} months are}} a strength phase with light cardio. Three months of the complex plan follow. The strength table covers the whole preparation, the other tables the last 12 weeks.'**
+  /// **'With {total} weeks, the preparation starts with a strength phase and light cardio: {strength, plural, =1{1 week} other{{strength} weeks}}. Then 12 weeks of the complex plan follow. The strength table covers the whole preparation, the other tables the last 12 weeks.'**
   String programPhaseNote(int total, int strength);
 
   /// No description provided for @programTablesNote.
@@ -4109,6 +4091,540 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Count'**
   String get programCount;
+
+  /// No description provided for @homePlanWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Week {week} of {total}'**
+  String homePlanWeek(int week, int total);
+
+  /// No description provided for @homePlanTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} trainings'**
+  String homePlanTotal(int done, int total);
+
+  /// No description provided for @homePlanWeekDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} done'**
+  String homePlanWeekDone(int done, int total);
+
+  /// No description provided for @homePlanStarts.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts {date}'**
+  String homePlanStarts(String date);
+
+  /// No description provided for @homePlanToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today, {date}'**
+  String homePlanToday(String date);
+
+  /// No description provided for @homePlanDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get homePlanDone;
+
+  /// No description provided for @homePlanPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned'**
+  String get homePlanPlanned;
+
+  /// No description provided for @homePlanMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
+  String get homePlanMissed;
+
+  /// No description provided for @homePlanPartsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total}'**
+  String homePlanPartsDone(int done, int total);
+
+  /// No description provided for @homePlanParts.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 part} other{{count} parts}}'**
+  String homePlanParts(int count);
+
+  /// No description provided for @homePlanExercises.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 exercise} other{{count} exercises}}'**
+  String homePlanExercises(int count);
+
+  /// No description provided for @homePlanStartTraining.
+  ///
+  /// In en, this message translates to:
+  /// **'Start training'**
+  String get homePlanStartTraining;
+
+  /// No description provided for @homePlanMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to another day'**
+  String get homePlanMove;
+
+  /// No description provided for @homePlanMoveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The two days change places, in this week only.'**
+  String get homePlanMoveHint;
+
+  /// No description provided for @homePlanMoveNone.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no free day left in this week.'**
+  String get homePlanMoveNone;
+
+  /// No description provided for @homePlanMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan options'**
+  String get homePlanMenu;
+
+  /// No description provided for @homePlanEditDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Change training days'**
+  String get homePlanEditDays;
+
+  /// No description provided for @homePlanEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End the plan'**
+  String get homePlanEnd;
+
+  /// No description provided for @homePlanEndBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The plan disappears from Home. The trainings you have done stay in your history.'**
+  String get homePlanEndBody;
+
+  /// No description provided for @homePlanFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan finished'**
+  String get homePlanFinished;
+
+  /// No description provided for @homePlanFinishedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You did {done} of {total} trainings. Finish with the final test, then set a new plan.'**
+  String homePlanFinishedBody(int done, int total);
+
+  /// No description provided for @homePlanNewPhase.
+  ///
+  /// In en, this message translates to:
+  /// **'New format of the plan'**
+  String get homePlanNewPhase;
+
+  /// No description provided for @homePlanChooseDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose training days'**
+  String get homePlanChooseDays;
+
+  /// No description provided for @homePlanAllTrainings.
+  ///
+  /// In en, this message translates to:
+  /// **'All trainings'**
+  String get homePlanAllTrainings;
+
+  /// No description provided for @programPhaseTitleStrength.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength phase'**
+  String get programPhaseTitleStrength;
+
+  /// No description provided for @programPhaseTitleComplex.
+  ///
+  /// In en, this message translates to:
+  /// **'Complex phase'**
+  String get programPhaseTitleComplex;
+
+  /// No description provided for @programPhaseTitleFinalMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Final month'**
+  String get programPhaseTitleFinalMonth;
+
+  /// No description provided for @programPhaseStrengthStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Three strength trainings a week with light cardio between them.'**
+  String get programPhaseStrengthStart;
+
+  /// No description provided for @programPhaseComplexStart.
+  ///
+  /// In en, this message translates to:
+  /// **'The plan moves to its next part. Its week joins strength, EMOM, and a competition simulation, so the days are placed differently.'**
+  String get programPhaseComplexStart;
+
+  /// No description provided for @programPhaseFinalMonthStart.
+  ///
+  /// In en, this message translates to:
+  /// **'The plan moves to its last part. The last four weeks have two simulations a week and no day off, so the days are placed differently.'**
+  String get programPhaseFinalMonthStart;
+
+  /// No description provided for @programDaysTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Training days'**
+  String get programDaysTitle;
+
+  /// No description provided for @programTutorialReplay.
+  ///
+  /// In en, this message translates to:
+  /// **'How to edit the days'**
+  String get programTutorialReplay;
+
+  /// No description provided for @programTutorialTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn the wheel to move the whole week'**
+  String get programTutorialTurn;
+
+  /// No description provided for @programTutorialSwap.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag a day onto another to swap them'**
+  String get programTutorialSwap;
+
+  /// No description provided for @programTutorialRest.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap light cardio to change it to a day off'**
+  String get programTutorialRest;
+
+  /// No description provided for @programTutorialNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get programTutorialNext;
+
+  /// No description provided for @programTutorialDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get programTutorialDone;
+
+  /// No description provided for @programTutorialSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get programTutorialSkip;
+
+  /// No description provided for @programDaysPerWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 training a week} other{{count} trainings a week}}'**
+  String programDaysPerWeek(int count);
+
+  /// No description provided for @programDaysRotate.
+  ///
+  /// In en, this message translates to:
+  /// **'Wheel that moves the trainings'**
+  String get programDaysRotate;
+
+  /// No description provided for @programDaysReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to default'**
+  String get programDaysReset;
+
+  /// No description provided for @programDaysRecovery.
+  ///
+  /// In en, this message translates to:
+  /// **'More hard days follow each other than the plan recommends. Leave a lighter day between them if you can.'**
+  String get programDaysRecovery;
+
+  /// No description provided for @programDaysOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'What is in the week'**
+  String get programDaysOverview;
+
+  /// No description provided for @programDaysStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start of the plan'**
+  String get programDaysStart;
+
+  /// No description provided for @programDaysEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End of the plan'**
+  String get programDaysEnd;
+
+  /// No description provided for @programDaysChangeEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the end date'**
+  String get programDaysChangeEnd;
+
+  /// No description provided for @programPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'{weeks, plural, =1{1 week} other{{weeks} weeks}}{days, plural, =0{} =1{ and 1 day} other{ and {days} days}}'**
+  String programPeriod(int weeks, int days);
+
+  /// No description provided for @programCompetition.
+  ///
+  /// In en, this message translates to:
+  /// **'It is a competition day'**
+  String get programCompetition;
+
+  /// No description provided for @programCompetitionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The last 4 days before it: light cardio, strength + sprints, a test at 90%, and mobility + light cardio.'**
+  String get programCompetitionHint;
+
+  /// No description provided for @programCompetitionDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Competition day'**
+  String get programCompetitionDay;
+
+  /// No description provided for @programPartCompetitionTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Fitness Challenge test'**
+  String get programPartCompetitionTest;
+
+  /// No description provided for @programCompetitionTestHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Go at 90%, not all out.'**
+  String get programCompetitionTestHint;
+
+  /// No description provided for @programPartMobilityCardio.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobility + Light cardio'**
+  String get programPartMobilityCardio;
+
+  /// No description provided for @programZoneDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min in zone 2'**
+  String programZoneDetail(int minutes);
+
+  /// No description provided for @programPlanPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'View the whole plan'**
+  String get programPlanPreview;
+
+  /// No description provided for @programMarkSimulation.
+  ///
+  /// In en, this message translates to:
+  /// **'Sim.'**
+  String get programMarkSimulation;
+
+  /// No description provided for @programMarkTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Test'**
+  String get programMarkTest;
+
+  /// No description provided for @programMarkCardio.
+  ///
+  /// In en, this message translates to:
+  /// **'Cardio'**
+  String get programMarkCardio;
+
+  /// No description provided for @programDaysToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get programDaysToday;
+
+  /// No description provided for @programMobilityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with light mobility, without fatigue.'**
+  String get programMobilityHint;
+
+  /// No description provided for @programDaysRecalculated.
+  ///
+  /// In en, this message translates to:
+  /// **'Trainings from this date on are recalculated for the new end, so loads and repetitions can jump. Finished weeks stay.'**
+  String get programDaysRecalculated;
+
+  /// No description provided for @programDaysValidFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid from'**
+  String get programDaysValidFrom;
+
+  /// No description provided for @programDaysChangeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the start date'**
+  String get programDaysChangeStart;
+
+  /// No description provided for @programDaysCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create schedule'**
+  String get programDaysCreate;
+
+  /// No description provided for @programDaysSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save schedule'**
+  String get programDaysSave;
+
+  /// No description provided for @programDayRest.
+  ///
+  /// In en, this message translates to:
+  /// **'Day off'**
+  String get programDayRest;
+
+  /// No description provided for @programPartStrength.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength'**
+  String get programPartStrength;
+
+  /// No description provided for @programPartStrengthLetter.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength {letter}'**
+  String programPartStrengthLetter(String letter);
+
+  /// No description provided for @programPartHalfStrength.
+  ///
+  /// In en, this message translates to:
+  /// **'Shorter strength'**
+  String get programPartHalfStrength;
+
+  /// No description provided for @programPartHalfEmom.
+  ///
+  /// In en, this message translates to:
+  /// **'Shorter EMOM'**
+  String get programPartHalfEmom;
+
+  /// No description provided for @programPartSprint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sprints'**
+  String get programPartSprint;
+
+  /// No description provided for @programPartTempo.
+  ///
+  /// In en, this message translates to:
+  /// **'Tempo 70–80%'**
+  String get programPartTempo;
+
+  /// No description provided for @programPartSimulation.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulation'**
+  String get programPartSimulation;
+
+  /// No description provided for @programPartEasySimulation.
+  ///
+  /// In en, this message translates to:
+  /// **'Easier simulation'**
+  String get programPartEasySimulation;
+
+  /// No description provided for @programPartLightCardio.
+  ///
+  /// In en, this message translates to:
+  /// **'Light cardio'**
+  String get programPartLightCardio;
+
+  /// No description provided for @programShortTempo.
+  ///
+  /// In en, this message translates to:
+  /// **'Tempo'**
+  String get programShortTempo;
+
+  /// No description provided for @programShortLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get programShortLight;
+
+  /// No description provided for @programSpeedFitDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'3 attempts: {repetitions} repetitions'**
+  String programSpeedFitDetail(String repetitions);
+
+  /// No description provided for @programIntervalDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} × {work} s every {window}'**
+  String programIntervalDetail(int count, int work, String window);
+
+  /// No description provided for @programSimulationDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'{work} work / {rest} rest'**
+  String programSimulationDetail(String work, String rest);
+
+  /// No description provided for @programEasySimulationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Go easier, with a reserve.'**
+  String get programEasySimulationHint;
+
+  /// No description provided for @programLightCardioDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'30–60 min in zone 2, plus mobility or rehab'**
+  String get programLightCardioDetail;
+
+  /// No description provided for @programSetsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 set} other{{count} sets}}'**
+  String programSetsCount(int count);
+
+  /// No description provided for @programAccessory.
+  ///
+  /// In en, this message translates to:
+  /// **'Accessory exercises, {sets} × 6–10: {exercises}'**
+  String programAccessory(int sets, String exercises);
+
+  /// No description provided for @programAccessoryA.
+  ///
+  /// In en, this message translates to:
+  /// **'lying pull-ups, military press, weighted sit-ups'**
+  String get programAccessoryA;
+
+  /// No description provided for @programAccessoryB.
+  ///
+  /// In en, this message translates to:
+  /// **'biceps curl, ring dips, kettlebell swing'**
+  String get programAccessoryB;
+
+  /// No description provided for @programAccessoryC.
+  ///
+  /// In en, this message translates to:
+  /// **'push-ups, dumbbell lunges, kettlebell snatch'**
+  String get programAccessoryC;
+
+  /// No description provided for @programSetNextStep.
+  ///
+  /// In en, this message translates to:
+  /// **'In the next step you place the trainings in your week.'**
+  String get programSetNextStep;
+
+  /// No description provided for @programActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan runs from {date}. You will find it on Home.'**
+  String programActive(String date);
 }
 
 class _AppLocalizationsDelegate

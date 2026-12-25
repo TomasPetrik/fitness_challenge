@@ -9,7 +9,7 @@ class AppLocalizationsSk extends AppLocalizations {
   AppLocalizationsSk([String locale = 'sk']) : super(locale);
 
   @override
-  String get tabTraining => 'Tréning';
+  String get tabHome => 'Domov';
 
   @override
   String get tabHistory => 'História';
@@ -18,7 +18,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get tabSettings => 'Nastavenia';
 
   @override
-  String get appBarTraining => 'Tréning';
+  String get appBarHome => 'Domov';
 
   @override
   String get appBarHistory => 'História';
@@ -1940,25 +1940,12 @@ class AppLocalizationsSk extends AppLocalizations {
       'Predošlý plán bude ukončený. Odcvičené tréningy ostanú v histórii.';
 
   @override
-  String programSetNextWeek(int week, int total) {
-    return 'Nastaviť týždeň $week z $total';
-  }
-
-  @override
-  String get programSetNextHint => 'O týždeň tu nastavíš ďalší.';
-
-  @override
   String get programSetStrengthOnly =>
       'Plán začne silovou fázou: nastaví sa len sila, ostatné tréningy ostanú bez zmeny.';
 
   @override
   String get programSetOverwrites =>
       'Plán začne od 1. týždňa a prepíše súčasné nastavenia tréningov.';
-
-  @override
-  String programSetWeekDone(int week, String date) {
-    return 'Nastavený týždeň $week ($date)';
-  }
 
   @override
   String get programLength => 'Dĺžka prípravy (mesiace)';
@@ -2047,11 +2034,11 @@ class AppLocalizationsSk extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       strength,
       locale: localeName,
-      other: '$strength mesiacov',
-      few: '$strength mesiace',
-      one: '1 mesiac',
+      other: '$strength týždňov',
+      few: '$strength týždne',
+      one: '1 týždeň',
     );
-    return 'Pri $total mesiacoch ide najprv $_temp0 silová fáza a ľahké kardio (doplnkové cviky sú v nej v poriadku). Potom nasledujú 3 mesiace komplexného plánu. Tabuľka sily platí pre celú prípravu, ostatné tabuľky pre posledných 12 týždňov.';
+    return 'Pri $total týždňoch ide najprv silová fáza a ľahké kardio: $_temp0 (doplnkové cviky sú v nej v poriadku). Potom nasleduje 12 týždňov komplexného plánu. Tabuľka sily platí pre celú prípravu, ostatné tabuľky pre posledných 12 týždňov.';
   }
 
   @override
@@ -2263,4 +2250,367 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get programCount => 'Počet';
+
+  @override
+  String homePlanWeek(int week, int total) {
+    return 'Týždeň $week z $total';
+  }
+
+  @override
+  String homePlanTotal(int done, int total) {
+    return '$done z $total tréningov';
+  }
+
+  @override
+  String homePlanWeekDone(int done, int total) {
+    return '$done/$total hotových';
+  }
+
+  @override
+  String homePlanStarts(String date) {
+    return 'Začína $date';
+  }
+
+  @override
+  String homePlanToday(String date) {
+    return 'Dnes, $date';
+  }
+
+  @override
+  String get homePlanDone => 'Hotové';
+
+  @override
+  String get homePlanPlanned => 'Naplánované';
+
+  @override
+  String get homePlanMissed => 'Vynechané';
+
+  @override
+  String homePlanPartsDone(int done, int total) {
+    return '$done z $total';
+  }
+
+  @override
+  String homePlanParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count častí',
+      few: '$count časti',
+      one: '1 časť',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homePlanExercises(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cvikov',
+      few: '$count cviky',
+      one: '1 cvik',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homePlanStartTraining => 'Začať tréning';
+
+  @override
+  String get homePlanMove => 'Presunúť na iný deň';
+
+  @override
+  String get homePlanMoveHint =>
+      'Dva dni si vymenia miesto, len v tomto týždni.';
+
+  @override
+  String get homePlanMoveNone =>
+      'V tomto týždni už nie je deň, na ktorý sa dá presunúť.';
+
+  @override
+  String get homePlanMenu => 'Možnosti plánu';
+
+  @override
+  String get homePlanEditDays => 'Upraviť tréningové dni';
+
+  @override
+  String get homePlanEnd => 'Ukončiť plán';
+
+  @override
+  String get homePlanEndBody =>
+      'Plán zmizne z domovskej obrazovky. Odcvičené tréningy ostanú v histórii.';
+
+  @override
+  String get homePlanFinished => 'Plán je dokončený';
+
+  @override
+  String homePlanFinishedBody(int done, int total) {
+    return 'Máš za sebou $done z $total tréningov. Na záver urob výstupný test a potom si nastav nový plán.';
+  }
+
+  @override
+  String get homePlanNewPhase => 'Nový formát plánu';
+
+  @override
+  String get homePlanChooseDays => 'Vybrať tréningové dni';
+
+  @override
+  String get homePlanAllTrainings => 'Všetky tréningy';
+
+  @override
+  String get programPhaseTitleStrength => 'Silová fáza';
+
+  @override
+  String get programPhaseTitleComplex => 'Komplexná fáza';
+
+  @override
+  String get programPhaseTitleFinalMonth => 'Posledný mesiac';
+
+  @override
+  String get programPhaseStrengthStart =>
+      'Tri silové tréningy týždenne a medzi nimi ľahké kardio.';
+
+  @override
+  String get programPhaseComplexStart =>
+      'Plán prechádza do ďalšej časti. Týždeň v nej spája silu, EMOM a simuláciu súťaže, preto má iné rozloženie dní.';
+
+  @override
+  String get programPhaseFinalMonthStart =>
+      'Plán prechádza do poslednej časti. Posledné štyri týždne majú dve simulácie týždenne a žiadny deň voľna, preto je rozloženie dní iné.';
+
+  @override
+  String get programDaysTitle => 'Tréningové dni';
+
+  @override
+  String get programTutorialReplay => 'Ako upraviť dni';
+
+  @override
+  String get programTutorialTurn => 'Otoč koliesko a posunieš celý týždeň';
+
+  @override
+  String get programTutorialSwap => 'Potiahni deň na iný a vymenia sa';
+
+  @override
+  String get programTutorialRest =>
+      'Ťukni na ľahké kardio a zmeníš ho na voľno';
+
+  @override
+  String get programTutorialNext => 'Ďalej';
+
+  @override
+  String get programTutorialDone => 'Rozumiem';
+
+  @override
+  String get programTutorialSkip => 'Preskočiť';
+
+  @override
+  String programDaysPerWeek(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tréningov týždenne',
+      few: '$count tréningy týždenne',
+      one: '1 tréning týždenne',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get programDaysRotate => 'Koliesko na posun tréningov';
+
+  @override
+  String get programDaysReset => 'Obnoviť predvolené';
+
+  @override
+  String get programDaysRecovery =>
+      'Ťažké tréningy idú po sebe častejšie, než plán odporúča. Ak sa dá, nechaj medzi nimi ľahší deň.';
+
+  @override
+  String get programDaysOverview => 'Čo je v týždni';
+
+  @override
+  String get programDaysStart => 'Začiatok plánu';
+
+  @override
+  String get programDaysEnd => 'Koniec plánu';
+
+  @override
+  String get programDaysChangeEnd => 'Zmeniť koniec plánu';
+
+  @override
+  String programPeriod(int weeks, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      weeks,
+      locale: localeName,
+      other: '$weeks týždňov',
+      few: '$weeks týždne',
+      one: '1 týždeň',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: ' a $days dní',
+      few: ' a $days dni',
+      one: ' a 1 deň',
+      zero: '',
+    );
+    return '$_temp0$_temp1';
+  }
+
+  @override
+  String get programCompetition => 'Je to deň súťaže';
+
+  @override
+  String get programCompetitionHint =>
+      'Posledné 4 dni pred ňou: ľahké kardio, sila + šprinty, test na 90 % a mobilita + ľahké kardio.';
+
+  @override
+  String get programCompetitionDay => 'Deň súťaže';
+
+  @override
+  String get programPartCompetitionTest => 'Test Fitness Challenge';
+
+  @override
+  String get programCompetitionTestHint => 'Choď na 90 %, nie na maximum.';
+
+  @override
+  String get programPartMobilityCardio => 'Mobilita + Ľahké kardio';
+
+  @override
+  String programZoneDetail(int minutes) {
+    return '$minutes min v 2. zóne';
+  }
+
+  @override
+  String get programPlanPreview => 'Prezrieť celý plán';
+
+  @override
+  String get programMarkSimulation => 'Simul.';
+
+  @override
+  String get programMarkTest => 'Test';
+
+  @override
+  String get programMarkCardio => 'Kardio';
+
+  @override
+  String get programDaysToday => 'Dnes';
+
+  @override
+  String get programMobilityHint => 'Začni ľahkou mobilitou bez únavy.';
+
+  @override
+  String get programDaysRecalculated =>
+      'Tréningy od tohto dátumu sa prepočítajú na nový koniec, váhy a opakovania preto môžu skočiť. Hotové týždne ostanú.';
+
+  @override
+  String get programDaysValidFrom => 'Platí od';
+
+  @override
+  String get programDaysChangeStart => 'Zmeniť začiatok plánu';
+
+  @override
+  String get programDaysCreate => 'Vytvoriť rozvrh';
+
+  @override
+  String get programDaysSave => 'Uložiť rozvrh';
+
+  @override
+  String get programDayRest => 'Voľno';
+
+  @override
+  String get programPartStrength => 'Sila';
+
+  @override
+  String programPartStrengthLetter(String letter) {
+    return 'Sila $letter';
+  }
+
+  @override
+  String get programPartHalfStrength => 'Kratšia sila';
+
+  @override
+  String get programPartHalfEmom => 'Kratší EMOM';
+
+  @override
+  String get programPartSprint => 'Šprinty';
+
+  @override
+  String get programPartTempo => 'Tempo 70–80 %';
+
+  @override
+  String get programPartSimulation => 'Simulácia';
+
+  @override
+  String get programPartEasySimulation => 'Ľahšia simulácia';
+
+  @override
+  String get programPartLightCardio => 'Ľahké kardio';
+
+  @override
+  String get programShortTempo => 'Tempo';
+
+  @override
+  String get programShortLight => 'Ľahký';
+
+  @override
+  String programSpeedFitDetail(String repetitions) {
+    return '3 pokusy: $repetitions opakovaní';
+  }
+
+  @override
+  String programIntervalDetail(int count, int work, String window) {
+    return '$count × $work s každé $window';
+  }
+
+  @override
+  String programSimulationDetail(String work, String rest) {
+    return '$work práca / $rest oddych';
+  }
+
+  @override
+  String get programEasySimulationHint => 'Choď ľahšie, s rezervou.';
+
+  @override
+  String get programLightCardioDetail =>
+      '30–60 min v 2. zóne a k tomu mobilita alebo rehab';
+
+  @override
+  String programSetsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sérií',
+      few: '$count série',
+      one: '1 séria',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String programAccessory(int sets, String exercises) {
+    return 'Doplnkové cviky, $sets × 6–10: $exercises';
+  }
+
+  @override
+  String get programAccessoryA =>
+      'príťahy v ľahu, military press, sed-ľah so záťažou';
+
+  @override
+  String get programAccessoryB =>
+      'biceps curl, dipy na kruhoch, švih kettlebellom';
+
+  @override
+  String get programAccessoryC =>
+      'kliky, výpady s jednoručkami, trh kettlebellom';
+
+  @override
+  String get programSetNextStep =>
+      'V ďalšom kroku si rozložíš tréningy v týždni.';
+
+  @override
+  String programActive(String date) {
+    return 'Tvoj plán beží od $date. Nájdeš ho na domovskej obrazovke.';
+  }
 }

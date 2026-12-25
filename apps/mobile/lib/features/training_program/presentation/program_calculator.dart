@@ -1,9 +1,10 @@
 import 'package:fitness_challenge/features/training_program/domain/program_inputs.dart';
 import 'package:fitness_challenge/features/training_program/domain/program_schedule.dart';
 import 'package:fitness_challenge/features/training_program/presentation/state/program_calculator_controller.dart';
+import 'package:fitness_challenge/features/training_program/presentation/state/program_calendar_actions.dart';
 import 'package:fitness_challenge/features/training_program/presentation/widgets/program_inputs_form.dart';
 import 'package:fitness_challenge/features/training_program/presentation/widgets/program_tables.dart';
-import 'package:fitness_challenge/features/training_program/presentation/widgets/set_program_week.dart';
+import 'package:fitness_challenge/features/training_program/presentation/widgets/set_program_plan.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -33,16 +34,17 @@ class ProgramCalculator extends ConsumerWidget {
         ProgramInputsForm(
           inputs: inputs,
           schedule: schedule,
+          today: DateUtils.dateOnly(ref.watch(programClockProvider)()),
           onEdit: ref.read(programInputsProvider.notifier).edit,
         ),
-        if (inputs.hasStrengthPhase)
+        if (schedule.strengthPhaseWeeks > 0)
           Text(
             l10n.programPhaseNote(
-              inputs.totalMonths,
-              schedule.strengthPhaseMonths,
+              schedule.strengthWeeks.length,
+              schedule.strengthPhaseWeeks,
             ),
           ),
-        SetProgramWeek(inputs: inputs, schedule: schedule),
+        SetProgramPlan(inputs: inputs),
         Text(l10n.programTablesNote),
         ProgramTables(schedule: schedule, level: inputs.level),
       ],

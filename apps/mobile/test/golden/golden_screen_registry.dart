@@ -14,6 +14,7 @@ import 'package:fitness_challenge/features/entry/presentation/welcome_page.dart'
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/pages/device_scan_page.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/history/presentation/pages/training_history_page.dart';
+import 'package:fitness_challenge/features/premium/owned_program_tab.dart';
 import 'package:fitness_challenge/features/premium/presentation/pages/exercises_tab_page.dart';
 import 'package:fitness_challenge/features/premium/presentation/pages/my_plans_page.dart';
 import 'package:fitness_challenge/features/premium/presentation/pages/paywall_page.dart';
@@ -21,6 +22,9 @@ import 'package:fitness_challenge/features/profile/presentation/pages/onboarding
 import 'package:fitness_challenge/features/progression/presentation/pages/progression_page.dart';
 import 'package:fitness_challenge/features/standards/domain/standard_exercise.dart';
 import 'package:fitness_challenge/features/standards/presentation/pages/standards_reference_page.dart';
+import 'package:fitness_challenge/features/training_program/domain/program_calendar.dart';
+import 'package:fitness_challenge/features/training_program/domain/program_inputs.dart';
+import 'package:fitness_challenge/features/training_program/presentation/pages/program_days_page.dart';
 import 'package:fitness_challenge/features/training_session/presentation/pages/training_session_page.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/interrupted_training_dialog.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/short_training_save_dialog.dart';
@@ -62,6 +66,8 @@ class GoldenShot {
     this.keyboard = false,
     this.opensSetup = false,
     this.speedFitIntroSeen,
+    this.calendar,
+    this.now,
     this.prepare,
   });
 
@@ -84,10 +90,20 @@ class GoldenShot {
 
   /// When set, writes or removes the Speed Fit intro flag before the pump.
   final bool? speedFitIntroSeen;
+
+  /// Training plan being followed, and the day the plan is looked at.
+  final ProgramCalendar? calendar;
+  final DateTime? now;
   final GoldenPrepare? prepare;
 
   String get folder => group == GoldenGroup.screens ? 'screens' : 'states';
 }
+
+final ProgramCalendar _goldenCalendar = ProgramCalendar(
+  productId: kProfessionalProgramId,
+  startDate: DateTime(2027, 1, 4),
+  inputs: const ProgramInputs(length: PreparationLength.threeMonths),
+).withLayout(1, const ProgramWeekLayout());
 
 /// Every screen the export pumps. The same list is used on every device.
 List<GoldenShot> goldenScreenRegistry() {
@@ -208,6 +224,27 @@ List<GoldenShot> goldenScreenRegistry() {
       location: '/',
       scroll: true,
       page: DashboardPage.new,
+    ),
+    GoldenShot(
+      id: 'dashboard_plan',
+      title: 'Dashboard with a training plan',
+      location: '/',
+      scroll: true,
+      page: DashboardPage.new,
+      calendar: _goldenCalendar,
+      now: DateTime(2027, 1, 20, 9),
+    ),
+    GoldenShot(
+      id: 'program_days',
+      title: 'Training days',
+      location: '/program-days',
+      scroll: true,
+      page: () => ProgramDaysPage(
+        calendar: _goldenCalendar,
+        week: 1,
+        reason: ProgramDaysReason.newPlan,
+        now: DateTime(2027),
+      ),
     ),
     const GoldenShot(
       id: 'dashboard_free',

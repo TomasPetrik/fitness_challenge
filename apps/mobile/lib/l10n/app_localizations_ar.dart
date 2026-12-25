@@ -9,7 +9,7 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get tabTraining => 'التدريب';
+  String get tabHome => 'الرئيسية';
 
   @override
   String get tabHistory => 'السجل';
@@ -18,7 +18,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tabSettings => 'الإعدادات';
 
   @override
-  String get appBarTraining => 'التدريب';
+  String get appBarHome => 'الرئيسية';
 
   @override
   String get appBarHistory => 'السجل';
@@ -1927,25 +1927,12 @@ class AppLocalizationsAr extends AppLocalizations {
       'Your previous plan will be ended. The trainings you have done stay in your history.';
 
   @override
-  String programSetNextWeek(int week, int total) {
-    return 'Set week $week of $total';
-  }
-
-  @override
-  String get programSetNextHint => 'In a week you can set the next one here.';
-
-  @override
   String get programSetStrengthOnly =>
       'The plan starts with the strength phase: only strength is set, the other trainings stay as they are.';
 
   @override
   String get programSetOverwrites =>
       'The plan starts from week 1 and replaces the current setups of the trainings.';
-
-  @override
-  String programSetWeekDone(int week, String date) {
-    return 'Week $week is set ($date)';
-  }
 
   @override
   String get programLength => 'Preparation (months)';
@@ -2034,10 +2021,10 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       strength,
       locale: localeName,
-      other: '$strength months are',
-      one: 'month is',
+      other: '$strength weeks',
+      one: '1 week',
     );
-    return 'With $total months, the first $_temp0 a strength phase with light cardio. Three months of the complex plan follow. The strength table covers the whole preparation, the other tables the last 12 weeks.';
+    return 'With $total weeks, the preparation starts with a strength phase and light cardio: $_temp0. Then 12 weeks of the complex plan follow. The strength table covers the whole preparation, the other tables the last 12 weeks.';
   }
 
   @override
@@ -2250,4 +2237,360 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get programCount => 'Count';
+
+  @override
+  String homePlanWeek(int week, int total) {
+    return 'Week $week of $total';
+  }
+
+  @override
+  String homePlanTotal(int done, int total) {
+    return '$done of $total trainings';
+  }
+
+  @override
+  String homePlanWeekDone(int done, int total) {
+    return '$done of $total done';
+  }
+
+  @override
+  String homePlanStarts(String date) {
+    return 'Starts $date';
+  }
+
+  @override
+  String homePlanToday(String date) {
+    return 'Today, $date';
+  }
+
+  @override
+  String get homePlanDone => 'Done';
+
+  @override
+  String get homePlanPlanned => 'Planned';
+
+  @override
+  String get homePlanMissed => 'Missed';
+
+  @override
+  String homePlanPartsDone(int done, int total) {
+    return '$done of $total';
+  }
+
+  @override
+  String homePlanParts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count parts',
+      one: '1 part',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homePlanExercises(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count exercises',
+      one: '1 exercise',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homePlanStartTraining => 'Start training';
+
+  @override
+  String get homePlanMove => 'Move to another day';
+
+  @override
+  String get homePlanMoveHint =>
+      'The two days change places, in this week only.';
+
+  @override
+  String get homePlanMoveNone => 'There is no free day left in this week.';
+
+  @override
+  String get homePlanMenu => 'Plan options';
+
+  @override
+  String get homePlanEditDays => 'Change training days';
+
+  @override
+  String get homePlanEnd => 'End the plan';
+
+  @override
+  String get homePlanEndBody =>
+      'The plan disappears from Home. The trainings you have done stay in your history.';
+
+  @override
+  String get homePlanFinished => 'Plan finished';
+
+  @override
+  String homePlanFinishedBody(int done, int total) {
+    return 'You did $done of $total trainings. Finish with the final test, then set a new plan.';
+  }
+
+  @override
+  String get homePlanNewPhase => 'New format of the plan';
+
+  @override
+  String get homePlanChooseDays => 'Choose training days';
+
+  @override
+  String get homePlanAllTrainings => 'All trainings';
+
+  @override
+  String get programPhaseTitleStrength => 'Strength phase';
+
+  @override
+  String get programPhaseTitleComplex => 'Complex phase';
+
+  @override
+  String get programPhaseTitleFinalMonth => 'Final month';
+
+  @override
+  String get programPhaseStrengthStart =>
+      'Three strength trainings a week with light cardio between them.';
+
+  @override
+  String get programPhaseComplexStart =>
+      'The plan moves to its next part. Its week joins strength, EMOM, and a competition simulation, so the days are placed differently.';
+
+  @override
+  String get programPhaseFinalMonthStart =>
+      'The plan moves to its last part. The last four weeks have two simulations a week and no day off, so the days are placed differently.';
+
+  @override
+  String get programDaysTitle => 'Training days';
+
+  @override
+  String get programTutorialReplay => 'How to edit the days';
+
+  @override
+  String get programTutorialTurn => 'Turn the wheel to move the whole week';
+
+  @override
+  String get programTutorialSwap => 'Drag a day onto another to swap them';
+
+  @override
+  String get programTutorialRest =>
+      'Tap light cardio to change it to a day off';
+
+  @override
+  String get programTutorialNext => 'Next';
+
+  @override
+  String get programTutorialDone => 'Got it';
+
+  @override
+  String get programTutorialSkip => 'Skip';
+
+  @override
+  String programDaysPerWeek(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count trainings a week',
+      one: '1 training a week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get programDaysRotate => 'Wheel that moves the trainings';
+
+  @override
+  String get programDaysReset => 'Reset to default';
+
+  @override
+  String get programDaysRecovery =>
+      'More hard days follow each other than the plan recommends. Leave a lighter day between them if you can.';
+
+  @override
+  String get programDaysOverview => 'What is in the week';
+
+  @override
+  String get programDaysStart => 'Start of the plan';
+
+  @override
+  String get programDaysEnd => 'End of the plan';
+
+  @override
+  String get programDaysChangeEnd => 'Change the end date';
+
+  @override
+  String programPeriod(int weeks, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      weeks,
+      locale: localeName,
+      other: '$weeks weeks',
+      one: '1 week',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: ' and $days days',
+      one: ' and 1 day',
+      zero: '',
+    );
+    return '$_temp0$_temp1';
+  }
+
+  @override
+  String get programCompetition => 'It is a competition day';
+
+  @override
+  String get programCompetitionHint =>
+      'The last 4 days before it: light cardio, strength + sprints, a test at 90%, and mobility + light cardio.';
+
+  @override
+  String get programCompetitionDay => 'Competition day';
+
+  @override
+  String get programPartCompetitionTest => 'Fitness Challenge test';
+
+  @override
+  String get programCompetitionTestHint => 'Go at 90%, not all out.';
+
+  @override
+  String get programPartMobilityCardio => 'Mobility + Light cardio';
+
+  @override
+  String programZoneDetail(int minutes) {
+    return '$minutes min in zone 2';
+  }
+
+  @override
+  String get programPlanPreview => 'View the whole plan';
+
+  @override
+  String get programMarkSimulation => 'Sim.';
+
+  @override
+  String get programMarkTest => 'Test';
+
+  @override
+  String get programMarkCardio => 'Cardio';
+
+  @override
+  String get programDaysToday => 'Today';
+
+  @override
+  String get programMobilityHint =>
+      'Start with light mobility, without fatigue.';
+
+  @override
+  String get programDaysRecalculated =>
+      'Trainings from this date on are recalculated for the new end, so loads and repetitions can jump. Finished weeks stay.';
+
+  @override
+  String get programDaysValidFrom => 'Valid from';
+
+  @override
+  String get programDaysChangeStart => 'Change the start date';
+
+  @override
+  String get programDaysCreate => 'Create schedule';
+
+  @override
+  String get programDaysSave => 'Save schedule';
+
+  @override
+  String get programDayRest => 'Day off';
+
+  @override
+  String get programPartStrength => 'Strength';
+
+  @override
+  String programPartStrengthLetter(String letter) {
+    return 'Strength $letter';
+  }
+
+  @override
+  String get programPartHalfStrength => 'Shorter strength';
+
+  @override
+  String get programPartHalfEmom => 'Shorter EMOM';
+
+  @override
+  String get programPartSprint => 'Sprints';
+
+  @override
+  String get programPartTempo => 'Tempo 70–80%';
+
+  @override
+  String get programPartSimulation => 'Simulation';
+
+  @override
+  String get programPartEasySimulation => 'Easier simulation';
+
+  @override
+  String get programPartLightCardio => 'Light cardio';
+
+  @override
+  String get programShortTempo => 'Tempo';
+
+  @override
+  String get programShortLight => 'Light';
+
+  @override
+  String programSpeedFitDetail(String repetitions) {
+    return '3 attempts: $repetitions repetitions';
+  }
+
+  @override
+  String programIntervalDetail(int count, int work, String window) {
+    return '$count × $work s every $window';
+  }
+
+  @override
+  String programSimulationDetail(String work, String rest) {
+    return '$work work / $rest rest';
+  }
+
+  @override
+  String get programEasySimulationHint => 'Go easier, with a reserve.';
+
+  @override
+  String get programLightCardioDetail =>
+      '30–60 min in zone 2, plus mobility or rehab';
+
+  @override
+  String programSetsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sets',
+      one: '1 set',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String programAccessory(int sets, String exercises) {
+    return 'Accessory exercises, $sets × 6–10: $exercises';
+  }
+
+  @override
+  String get programAccessoryA =>
+      'lying pull-ups, military press, weighted sit-ups';
+
+  @override
+  String get programAccessoryB => 'biceps curl, ring dips, kettlebell swing';
+
+  @override
+  String get programAccessoryC =>
+      'push-ups, dumbbell lunges, kettlebell snatch';
+
+  @override
+  String get programSetNextStep =>
+      'In the next step you place the trainings in your week.';
+
+  @override
+  String programActive(String date) {
+    return 'Your plan runs from $date. You will find it on Home.';
+  }
 }

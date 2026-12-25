@@ -15,6 +15,7 @@ class ProgramInputsForm extends StatelessWidget {
   const ProgramInputsForm({
     required this.inputs,
     required this.schedule,
+    required this.today,
     required this.onEdit,
     super.key,
   });
@@ -31,6 +32,8 @@ class ProgramInputsForm extends StatelessWidget {
 
   final ProgramInputs inputs;
   final ProgramSchedule schedule;
+
+  final DateTime today;
   final ProgramInputsEdit onEdit;
 
   @override
@@ -41,9 +44,12 @@ class ProgramInputsForm extends StatelessWidget {
       spacing: 16,
       children: <Widget>[
         _Section(
-          title: l10n.programLength,
           children: <Widget>[
-            PreparationLengthFields(inputs: inputs, onEdit: onEdit),
+            PreparationLengthFields(
+              inputs: inputs,
+              today: today,
+              onEdit: onEdit,
+            ),
             ProgramChoiceField<StandardLevel>(
               label: l10n.programDiscipline,
               value: inputs.level,
@@ -124,15 +130,17 @@ class ProgramInputsForm extends StatelessWidget {
 
 /// Card with one group of inputs.
 class _Section extends StatelessWidget {
-  const _Section({required this.title, required this.children, this.note});
+  const _Section({required this.children, this.title, this.note});
 
-  final String title;
+  /// Null when the first of [children] has the heading.
+  final String? title;
   final String? note;
   final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
     final TextTheme text = Theme.of(context).textTheme;
+    final String? title = this.title;
     final String? note = this.note;
     return Card(
       child: Padding(
@@ -141,7 +149,7 @@ class _Section extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 16,
           children: <Widget>[
-            Text(title, style: text.titleMedium),
+            if (title != null) Text(title, style: text.titleMedium),
             if (note != null) Text(note, style: text.bodySmall),
             ...children,
           ],

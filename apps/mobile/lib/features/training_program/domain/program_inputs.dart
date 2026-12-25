@@ -4,6 +4,8 @@ import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/profile/domain/athlete_profile.dart';
 import 'package:fitness_challenge/features/standards/domain/standard_exercise.dart';
+import 'package:fitness_challenge/features/training_program/domain/program_period.dart';
+import 'package:fitness_challenge/features/training_program/domain/program_schedule.dart';
 
 /// How long the athlete prepares. Four months and more add a strength phase.
 enum PreparationLength { oneMonth, twoMonths, threeMonths, fourMonthsOrMore }
@@ -110,6 +112,9 @@ final class ProgramInputs {
   const ProgramInputs({
     this.length = PreparationLength.twoMonths,
     this.longPreparationMonths = minimumLongMonths,
+    this.startDate,
+    this.endDate,
+    this.endsWithCompetition = true,
     this.level = StandardLevel.gold,
     this.sex = Sex.male,
     this.bodyWeightKg = defaultBodyWeightKg,
@@ -152,6 +157,17 @@ final class ProgramInputs {
 
   /// Used only with [PreparationLength.fourMonthsOrMore].
   final int longPreparationMonths;
+
+  /// First day of the preparation when it was chosen by date. A running plan
+  /// has its own start.
+  final DateTime? startDate;
+
+  /// Last day of the preparation when it was chosen by date. It then decides
+  /// the length instead of the months.
+  final DateTime? endDate;
+
+  /// The last day is a competition, so the days before it are lighter.
+  final bool endsWithCompetition;
   final StandardLevel level;
   final Sex sex;
   final double bodyWeightKg;
@@ -165,14 +181,32 @@ final class ProgramInputs {
   /// Repetitions a minute held in the five-minute check EMOM. Optional.
   final Map<ProgramExercise, int> verifiedStarts;
 
-  bool get hasStrengthPhase => length == PreparationLength.fourMonthsOrMore;
-
   int get totalMonths => switch (length) {
     PreparationLength.oneMonth => 1,
     PreparationLength.twoMonths => 2,
     PreparationLength.threeMonths => 3,
     PreparationLength.fourMonthsOrMore => longPreparationMonths,
   };
+
+  /// Day a plan set [today] would begin. A chosen day that has passed is not
+  /// used.
+  DateTime startFrom(DateTime today) {
+    final DateTime? start = startDate;
+    final DateTime date = addDays(today, 0);
+    return start == null || start.isBefore(date) ? date : start;
+  }
+
+  /// The preparation when it begins on [start]. An end date that leaves too
+  /// little or too much time for the plan is not used.
+  ProgramPeriod periodFrom(DateTime start) {
+    final DateTime? end = endDate;
+    return end != null && ProgramPeriod.allows(start, end)
+        ? ProgramPeriod.until(start, end)
+        : ProgramPeriod.weeks(
+            start,
+            totalMonths * ProgramSchedule.weeksPerMonth,
+          );
+  }
 
   LiftResult lift(StrengthLift lift) {
     return lifts[lift] ?? const LiftResult(loadKg: 0);
@@ -201,9 +235,104 @@ final class ProgramInputs {
     return startRepetitions(exercise) < calculatedStart(exercise);
   }
 
+  /// The length in months replaces a chosen last day. The first day stays.
+  ProgramInputs withMonths(int months) {
+    return _copyWith(
+      length: PreparationLength
+          .values[math.min(months, PreparationLength.values.length) - 1],
+      longPreparationMonths: months < minimumLongMonths
+          ? longPreparationMonths
+          : months,
+      startDate: startDate,
+      endDate: null,
+    );
+  }
+
+  /// Another first day for a preparation that begins on [from]. A length in
+  /// months stays, and so does a chosen last day.
+  ProgramInputs withStart(DateTime date, {required DateTime from}) {
+    if (daysBetween(from, date) == 0) {
+      return this;
+    }
+    final ProgramInputs moved = _copyWith(
+      length: length,
+      longPreparationMonths: longPreparationMonths,
+      startDate: date,
+      endDate: endDate,
+    );
+    final DateTime? end = endDate;
+    return end == null ? moved : moved.withEnd(end, from: date);
+  }
+
+  /// Another last day for a preparation that begins on [from]. When the days
+  /// make whole months, it is the same as choosing the months.
+  ProgramInputs withEnd(
+    DateTime date, {
+    required DateTime from,
+    bool? isCompetition,
+  }) {
+    final int? months = ProgramPeriod.allows(from, date)
+        ? ProgramPeriod.until(from, date).wholeMonths
+        : null;
+    final ProgramInputs base = months == null ? this : withMonths(months);
+    return base._copyWith(
+      length: base.length,
+      longPreparationMonths: base.longPreparationMonths,
+      startDate: startDate,
+      endDate: months == null ? date : null,
+      endsWithCompetition: isCompetition,
+    );
+  }
+
+  /// The dates and the length the form comes with. The rest stays.
+  ProgramInputs withDefaultPeriod() {
+    const ProgramInputs defaults = ProgramInputs();
+    return _copyWith(
+      length: defaults.length,
+      longPreparationMonths: defaults.longPreparationMonths,
+      startDate: null,
+      endDate: null,
+    );
+  }
+
+  /// The form still has the dates it comes with [today].
+  bool hasDefaultPeriod(DateTime today) =>
+      endDate == null &&
+      length == const ProgramInputs().length &&
+      daysBetween(today, startFrom(today)) == 0;
+
   ProgramInputs copyWith({
-    PreparationLength? length,
-    int? longPreparationMonths,
+    bool? endsWithCompetition,
+    StandardLevel? level,
+    Sex? sex,
+    double? bodyWeightKg,
+    MaxEntryMode? maxEntryMode,
+    Map<StrengthLift, LiftResult>? lifts,
+    Map<ProgramExercise, int>? enduranceTests,
+    Map<ProgramExercise, int>? verifiedStarts,
+  }) {
+    return _copyWith(
+      length: length,
+      longPreparationMonths: longPreparationMonths,
+      startDate: startDate,
+      endDate: endDate,
+      endsWithCompetition: endsWithCompetition,
+      level: level,
+      sex: sex,
+      bodyWeightKg: bodyWeightKg,
+      maxEntryMode: maxEntryMode,
+      lifts: lifts,
+      enduranceTests: enduranceTests,
+      verifiedStarts: verifiedStarts,
+    );
+  }
+
+  ProgramInputs _copyWith({
+    required PreparationLength length,
+    required int longPreparationMonths,
+    required DateTime? startDate,
+    required DateTime? endDate,
+    bool? endsWithCompetition,
     StandardLevel? level,
     Sex? sex,
     double? bodyWeightKg,
@@ -213,9 +342,11 @@ final class ProgramInputs {
     Map<ProgramExercise, int>? verifiedStarts,
   }) {
     return ProgramInputs(
-      length: length ?? this.length,
-      longPreparationMonths:
-          longPreparationMonths ?? this.longPreparationMonths,
+      length: length,
+      longPreparationMonths: longPreparationMonths,
+      startDate: startDate,
+      endDate: endDate,
+      endsWithCompetition: endsWithCompetition ?? this.endsWithCompetition,
       level: level ?? this.level,
       sex: sex ?? this.sex,
       bodyWeightKg: bodyWeightKg ?? this.bodyWeightKg,
@@ -260,6 +391,9 @@ final class ProgramInputs {
         minimumLongMonths,
         maximumLongMonths,
       ),
+      startDate: startDate,
+      endDate: endDate,
+      endsWithCompetition: endsWithCompetition,
       level: level,
       sex: sex,
       bodyWeightKg: _bodyWeight(bodyWeightKg),
@@ -287,6 +421,9 @@ final class ProgramInputs {
     return <String, Object?>{
       'length': length.name,
       'longPreparationMonths': longPreparationMonths,
+      if (startDate case final DateTime start) 'startDate': dateToText(start),
+      if (endDate case final DateTime end) 'endDate': dateToText(end),
+      'endsWithCompetition': endsWithCompetition,
       'level': level.name,
       'sex': sex.name,
       'bodyWeightKg': bodyWeightKg,
@@ -326,6 +463,9 @@ final class ProgramInputs {
       longPreparationMonths:
           _integer(raw['longPreparationMonths']) ??
           defaults.longPreparationMonths,
+      startDate: dateFromText(raw['startDate']),
+      endDate: dateFromText(raw['endDate']),
+      endsWithCompetition: raw['endsWithCompetition'] != false,
       level: _named(StandardLevel.values, raw['level']) ?? defaults.level,
       sex: _named(Sex.values, raw['sex']) ?? defaults.sex,
       bodyWeightKg: _decimal(raw['bodyWeightKg']) ?? defaults.bodyWeightKg,
@@ -358,6 +498,9 @@ final class ProgramInputs {
     return other is ProgramInputs &&
         other.length == length &&
         other.longPreparationMonths == longPreparationMonths &&
+        other.startDate == startDate &&
+        other.endDate == endDate &&
+        other.endsWithCompetition == endsWithCompetition &&
         other.level == level &&
         other.sex == sex &&
         other.bodyWeightKg == bodyWeightKg &&
@@ -376,6 +519,9 @@ final class ProgramInputs {
   int get hashCode => Object.hash(
     length,
     longPreparationMonths,
+    startDate,
+    endDate,
+    endsWithCompetition,
     level,
     sex,
     bodyWeightKg,

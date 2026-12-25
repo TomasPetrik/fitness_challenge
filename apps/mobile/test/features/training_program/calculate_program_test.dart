@@ -31,7 +31,7 @@ void main() {
       ),
     );
 
-    expect(schedule.strengthPhaseMonths, 2);
+    expect(schedule.strengthPhaseWeeks, 8);
     expect(schedule.strengthWeeks, hasLength(20));
     expect(schedule.complexWeeks, hasLength(12));
     final StrengthWeek deload = schedule.strengthWeeks[3];

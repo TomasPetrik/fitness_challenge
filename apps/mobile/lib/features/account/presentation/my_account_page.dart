@@ -223,11 +223,14 @@ class _ProfileChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
     final ThemeData theme = Theme.of(context);
-    final TextStyle? style = highlight
-        ? theme.textTheme.labelSmall?.copyWith(color: palette.onAmber)
-        : theme.textTheme.labelMedium?.copyWith(
-            color: palette.onSurfaceVariant,
-          );
+    // One text size for every chip, so all chips in the row are equally tall.
+    final TextStyle? style = theme.textTheme.labelMedium?.copyWith(
+      color: highlight ? palette.onAmber : palette.onSurfaceVariant,
+      fontWeight: highlight ? FontWeight.w700 : null,
+      fontVariations: highlight
+          ? const <FontVariation>[FontVariation('wght', 700)]
+          : null,
+    );
     return DecoratedBox(
       decoration: BoxDecoration(
         color: highlight ? palette.amber : palette.surface,

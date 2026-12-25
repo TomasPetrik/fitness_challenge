@@ -185,3 +185,11 @@ Vymýšľané štúdie, autori, DOI, percentá „zo štúdie“ bez odkazu.
 - **Zdroj:** IFBB, Fitness Challenge Rules 2026 — https://ifbbfitnesschallenge.com/wp-content/uploads/2026/03/TECHNICAL-REGULATION-IN-2026-REDUCIDO.pdf
 - **Poznámka:** veta o opore driekovej a hrudnej chrbtice patrí v tom istom PDF k Silver Sit Ups, nie k Toes to Bar. Gold 2026 pri Toes to Bar neuvádza 10 kg kotúč ani spôsob jeho držania. Kotúč preto v 3.2.5 nie je doplnený.
 - **Stav:** VERIFIED
+
+### Posledné štyri dni pred súťažou (3.9.3)
+
+- **Tvrdenie v programe:** 3.9.3, únava po ťažkej sile a šprintoch môže doznievať až 72 hodín; pred súťažou sa znižuje objem a intenzita ostáva; poradie ľahké kardio, sila a šprinty, test na 90 %, mobilita a ľahké kardio.
+- **Zdroj:** Thomas et al. (2018), Neuromuscular Fatigue and Recovery after Heavy Resistance, Jump, and Sprint Training, Med Sci Sports Exerc 50(12):2526–2535 — https://pubmed.ncbi.nlm.nih.gov/30067591/
+- **Zdroj:** Bosquet et al. (2007), Effects of tapering on performance: a meta-analysis, Med Sci Sports Exerc 39(8):1358–1365 — https://pubmed.ncbi.nlm.nih.gov/17762369/
+- **Poznámka:** čítané boli abstrakty. Thomas meral 10 mužov po každom tréningu zvlášť. Bosquet uvádza ako najlepšie asi 2 týždne s objemom nižším o 41–60 %, program znižuje objem len v posledných dňoch. Štúdia presne tohto poradia sa nenašla, je to prax autora.
+- **Stav:** PARTIALLY VERIFIED

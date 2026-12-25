@@ -29,11 +29,11 @@ Platí hlavne pre simuláciu a pre silovo-vytrvalostný formát.
 
 ## Úvod
 
-Na úvode je posledný dokončený tréning, ďalší tréning a základné štatistiky. Presný zoznam štatistík nad toto nie je dopísaný.
+Úvod je karta Domov, v angličtine Home. Ak má človek nastavený tréningový plán, hore je jeho aktuálny týždeň s dnešným tréningom. Pod ním sú všetky tréningy. Podrobnosti sú v [app/program-kalkulator.md](app/program-kalkulator.md), časť 6.
 
 ## Karta Progres
 
-V spodnej lište je karta Progres, v angličtine Progress, hneď vedľa tréningu. Názov Progress sa zmestí na jeden riadok karty. Otvorí ju len premium. Voľný telefón po klepnutí uvidí paywall, rovnako ako pri histórii. Čo grafy ukazujú a kedy sa objavia, je v [03-treningovy-system.md](03-treningovy-system.md).
+V spodnej lište je karta Progres, v angličtine Progress, hneď vedľa Domova. Názov Progress sa zmestí na jeden riadok karty. Otvorí ju len premium. Voľný telefón po klepnutí uvidí paywall, rovnako ako pri histórii. Čo grafy ukazujú a kedy sa objavia, je v [03-treningovy-system.md](03-treningovy-system.md).
 
 ## Hodinky
 

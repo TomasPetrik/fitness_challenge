@@ -159,25 +159,6 @@ void main() {
     );
   });
 
-  test('the next week follows from the time passed', () {
-    int suggested(int days, {int week = 3}) => suggestedProgramWeek(
-      last: StrengthProgramLoads(
-        week: week,
-        setAt: _setAt,
-        loadsKg: const <StandardMove, double>{},
-      ),
-      weekCount: 8,
-      now: _setAt.add(Duration(days: days)),
-    );
-
-    expect(suggestedProgramWeek(last: null, weekCount: 8, now: _setAt), 1);
-    expect(suggested(6), 3);
-    expect(suggested(7), 4);
-    expect(suggested(300), 8);
-    expect(suggested(0, week: 40), 8);
-    expect(suggested(-30), 3);
-  });
-
   group('warm-up load', () {
     final StrengthPlan plan = _week(const ProgramInputs(), 1).strength!;
     final SavedTraining before = _strength(
