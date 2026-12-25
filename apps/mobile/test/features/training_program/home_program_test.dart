@@ -10,6 +10,7 @@ import 'package:fitness_challenge/features/training_program/data/program_tutoria
 import 'package:fitness_challenge/features/training_program/domain/program_calendar.dart';
 import 'package:fitness_challenge/features/training_program/domain/program_inputs.dart';
 import 'package:fitness_challenge/features/training_program/presentation/pages/program_days_page.dart';
+import 'package:fitness_challenge/features/training_program/presentation/program_day_text.dart';
 import 'package:fitness_challenge/features/training_program/presentation/state/program_calendar_actions.dart';
 import 'package:fitness_challenge/features/training_program/presentation/widgets/home_program_section.dart';
 import 'package:fitness_challenge/features/training_program/presentation/widgets/program_day_card.dart';
@@ -251,6 +252,47 @@ void main() {
     expect(
       find.text('Dva dni si vymenia miesto, len v tomto týždni.'),
       findsOneWidget,
+    );
+  });
+
+  test('strength counts the warm-up of 30 minutes and of each next lift', () {
+    final AppLocalizations l10n = lookupAppLocalizations(const Locale('sk'));
+    int minutes(PreparationLength length, int week, List<ProgramPart> parts) {
+      final ProgramCalendar calendar = _calendar(length: length);
+      return programDayMinutes(<ProgramPartDetail>[
+        for (final ProgramPart part in parts)
+          ProgramPartDetail.of(
+            l10n,
+            part: part,
+            week: week,
+            schedule: calendar.scheduleOf(week),
+            level: calendar.inputs.level,
+          ),
+      ]);
+    }
+
+    // The same as the strength training in the list of all trainings.
+    expect(
+      minutes(PreparationLength.fourMonthsOrMore, 1, <ProgramPart>[
+        ProgramPart.strengthA,
+      ]),
+      90,
+    );
+    expect(l10n.durationStrength, '90 min');
+    expect(
+      minutes(PreparationLength.threeMonths, 1, <ProgramPart>[
+        ProgramPart.strength,
+        ProgramPart.speedFit,
+        ProgramPart.sprint,
+      ]),
+      120,
+    );
+    expect(
+      minutes(PreparationLength.threeMonths, 1, <ProgramPart>[
+        ProgramPart.halfStrength,
+        ProgramPart.halfEmom,
+      ]),
+      80,
     );
   });
 

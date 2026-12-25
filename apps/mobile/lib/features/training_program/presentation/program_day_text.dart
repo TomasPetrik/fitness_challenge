@@ -4,6 +4,7 @@ import 'package:fitness_challenge/features/backend/data/training_plans.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/standards/domain/standard_exercise.dart';
 import 'package:fitness_challenge/features/standards/presentation/standards_text.dart';
+import 'package:fitness_challenge/features/timer/domain/advanced_timer.dart';
 import 'package:fitness_challenge/features/training_program/domain/program_calendar.dart';
 import 'package:fitness_challenge/features/training_program/domain/program_schedule.dart';
 import 'package:fitness_challenge/features/training_program/domain/program_week_plans.dart';
@@ -163,7 +164,7 @@ final class ProgramPartDetail {
               exercise(move, _load(l10n, plan.program?.loadsKg[move])),
           ],
           summary: l10n.programSetsCount(plan.sets),
-          length: plan.length,
+          length: _strengthLength(plan),
           hint: _accessory(
             l10n,
             part,
@@ -233,6 +234,18 @@ final class ProgramPartDetail {
         );
     }
   }
+
+  /// Warm-up before the first lift, and the warm-up sets of each next one.
+  static const Duration _warmup = Duration(minutes: 30);
+  static const Duration _liftWarmup = Duration(minutes: 5);
+
+  /// The whole visit with both warm-ups, 90 minutes for five sets. The timer
+  /// of the session counts only the sets, the rests, and the cooldown.
+  static Duration _strengthLength(StrengthPlan plan) =>
+      _warmup +
+      _liftWarmup * (plan.moves.length - 1) +
+      plan.length -
+      AdvancedTimer.strengthCooldownLength;
 
   /// Three attempts with three to five minutes of rest between them.
   static const Duration _speedFitLength = Duration(minutes: 15);

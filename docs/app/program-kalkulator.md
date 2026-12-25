@@ -179,6 +179,7 @@ Tlačidlo je v kalkulačke pod vstupmi. Otvorí dialóg s dĺžkou prípravy (1,
 - Deň je hotový, až keď sú hotové všetky jeho časti. Časť sa počíta z histórie: tréning toho istého druhu v ten deň, nech bol spustený odkiaľkoľvek. SpeedFIT má tri pokusy.
 - Tlačidlo na dnešnej karte otvorí prvú nedokončenú časť.
 - Karta dňa ukazuje cviky pod sebou, pri sile s plánovanou váhou a pri EMOM s opakovaniami. Rovnaká karta je na Domove pre dnešok aj v detaile každého iného dňa, aj hotového. Váhy sú z plánu; ak človek v tom týždni zdvihol inú, obrazovka tréningu ponúkne tú.
+- Dĺžka dňa so silou počíta aj rozcvičku 30 minút a po 5 minút rozcvičovacích sérií pred druhým a tretím cvikom, bez záverečného upokojenia. Päť sérií tak vyjde na 90 minút, rovnako ako karta Silový tréning. Rozpis sa v appke nezobrazuje a časovač tréningu sa nemení.
 - Ostatné dni a ponuka na výmenu dňa používajú ten istý riadok: deň, názov tréningu, pod ním dĺžka alebo stav.
 - Presunutie na iný deň vymení dva dni a platí len v danom týždni.
 - Kalendár celého plánu otvorí ikona vedľa profilu, ktorá je tam len počas nastaveného plánu, a tiež ponuka pri názve plánu.
