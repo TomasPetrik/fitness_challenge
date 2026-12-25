@@ -200,6 +200,10 @@ func runServe(log *slog.Logger) error {
 			ReviewCode:     cfg.AppleReviewCode,
 		},
 	}}
+	trainingH.UserID = authH.UserID
+	stateH.UserID = authH.UserID
+	planH.UserID = authH.UserID
+	accessSvc.LiveUserID = authH.LiveUserID
 
 	var playVerifier iap.PlayVerifier
 	if play, err := iap.NewGooglePlay(context.Background(), cfg.GooglePlayPackage, cfg.GooglePlayCreds); err != nil {
@@ -336,18 +340,19 @@ func runServe(log *slog.Logger) error {
 	mux.Handle("DELETE /api/v1/auth/sessions/{id}", http.HandlerFunc(authH.DeleteSession))
 
 	auth := device.AuthMiddleware(deviceSvc)
-	mux.Handle("GET /api/v1/trainings", auth(http.HandlerFunc(trainingH.List)))
-	mux.Handle("GET /api/v1/trainings/{clientID}", auth(http.HandlerFunc(trainingH.Get)))
-	mux.Handle("POST /api/v1/trainings", auth(http.HandlerFunc(trainingH.Save)))
-	mux.Handle("POST /api/v1/trainings/supersede", auth(http.HandlerFunc(trainingH.Supersede)))
-	mux.Handle("POST /api/v1/trainings/restore", auth(http.HandlerFunc(trainingH.Restore)))
-	mux.Handle("GET /api/v1/trainings/archive", auth(http.HandlerFunc(trainingH.Archive)))
-	mux.Handle("GET /api/v1/profile", auth(http.HandlerFunc(stateH.GetProfile)))
-	mux.Handle("PUT /api/v1/profile", auth(http.HandlerFunc(stateH.PutProfile)))
-	mux.Handle("GET /api/v1/settings", auth(http.HandlerFunc(stateH.GetSettings)))
-	mux.Handle("PUT /api/v1/settings", auth(http.HandlerFunc(stateH.PutSettings)))
-	mux.Handle("GET /api/v1/training-plans", auth(http.HandlerFunc(planH.Get)))
-	mux.Handle("PUT /api/v1/training-plans", auth(http.HandlerFunc(planH.Put)))
+	mux.Handle("POST /api/v1/devices/release-account", auth(http.HandlerFunc(authH.ReleaseGuestDevice)))
+	mux.Handle("GET /api/v1/trainings", http.HandlerFunc(trainingH.List))
+	mux.Handle("GET /api/v1/trainings/{clientID}", http.HandlerFunc(trainingH.Get))
+	mux.Handle("POST /api/v1/trainings", http.HandlerFunc(trainingH.Save))
+	mux.Handle("POST /api/v1/trainings/supersede", http.HandlerFunc(trainingH.Supersede))
+	mux.Handle("POST /api/v1/trainings/restore", http.HandlerFunc(trainingH.Restore))
+	mux.Handle("GET /api/v1/trainings/archive", http.HandlerFunc(trainingH.Archive))
+	mux.Handle("GET /api/v1/profile", http.HandlerFunc(stateH.GetProfile))
+	mux.Handle("PUT /api/v1/profile", http.HandlerFunc(stateH.PutProfile))
+	mux.Handle("GET /api/v1/settings", http.HandlerFunc(stateH.GetSettings))
+	mux.Handle("PUT /api/v1/settings", http.HandlerFunc(stateH.PutSettings))
+	mux.Handle("GET /api/v1/training-plans", http.HandlerFunc(planH.Get))
+	mux.Handle("PUT /api/v1/training-plans", http.HandlerFunc(planH.Put))
 	mux.Handle("POST /api/v1/debug/api-call-logs", auth(http.HandlerFunc(apiDebugLogH.Upload)))
 	mux.Handle("DELETE /api/v1/debug/api-call-logs", auth(http.HandlerFunc(apiDebugLogH.DeleteMine)))
 

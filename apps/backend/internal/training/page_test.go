@@ -60,16 +60,16 @@ func TestParseLimit(t *testing.T) {
 
 func TestListQueryPagesTheAccount(t *testing.T) {
 	started := time.Date(2026, 11, 30, 12, 0, 0, 0, time.UTC)
-	query, args := listQuery("device", "account", "", PageCursor{
+	query, args := listQuery("user-1", PageCursor{
 		StartedAt: started,
 		ClientID:  "id-9",
 		Valid:     true,
 	}, 20)
-	if !strings.Contains(query, "account_id = ?") || !strings.Contains(query, "LIMIT ?") {
+	if !strings.Contains(query, "user_id = ?") || !strings.Contains(query, "LIMIT ?") {
 		t.Fatalf("query = %s", query)
 	}
-	if strings.Contains(query, "device_id = ?") && !strings.Contains(query, "devices WHERE account_id") {
-		t.Fatalf("bare device_id leak = %s", query)
+	if strings.Contains(query, "device_id") || strings.Contains(query, "account_id") {
+		t.Fatalf("history must stay on the user: %s", query)
 	}
 	if !strings.Contains(query, "superseded_at IS NULL") {
 		t.Fatalf("query = %s", query)
@@ -77,20 +77,20 @@ func TestListQueryPagesTheAccount(t *testing.T) {
 	if !strings.Contains(query, "deleted_at IS NULL") {
 		t.Fatalf("query = %s", query)
 	}
-	if len(args) != 6 {
+	if len(args) != 5 {
 		t.Fatalf("args = %#v", args)
 	}
-	if args[0] != "account" || args[1] != "account" || args[4] != "id-9" || args[5] != 21 {
+	if args[0] != "user-1" || args[3] != "id-9" || args[4] != 21 {
 		t.Fatalf("args = %#v", args)
 	}
 }
 
-func TestListQueryWithoutAccountStaysOnTheDevice(t *testing.T) {
-	query, args := listQuery("device", "", "", PageCursor{}, 0)
-	if strings.Contains(query, "account_id") || strings.Contains(query, "LIMIT") {
+func TestListQueryWithoutUserReturnsNothing(t *testing.T) {
+	query, args := listQuery("", PageCursor{}, 0)
+	if !strings.Contains(query, "1 = 0") || strings.Contains(query, "device_id") {
 		t.Fatalf("query = %s", query)
 	}
-	if len(args) != 1 || args[0] != "device" {
+	if len(args) != 0 {
 		t.Fatalf("args = %#v", args)
 	}
 }

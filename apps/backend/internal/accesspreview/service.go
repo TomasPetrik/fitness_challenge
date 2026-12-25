@@ -19,6 +19,8 @@ const (
 
 type Service struct {
 	DB *sql.DB
+	// LiveUserID returns the signed-in user on this request, or empty.
+	LiveUserID func(*http.Request) string
 
 	mu   sync.RWMutex
 	mode string
@@ -119,24 +121,21 @@ func (s *Service) ForRequest(r *http.Request) string {
 }
 
 func (s *Service) DecisionFor(r *http.Request) Decision {
+	var deviceMode, userMode sql.NullString
 	bearer := strings.TrimSpace(strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer "))
-	if bearer == "" {
-		decision, _ := decide(sql.NullString{}, sql.NullString{}, s.Mode())
-		return decision
+	if bearer != "" {
+		_ = s.DB.QueryRowContext(r.Context(), `
+			SELECT access_mode FROM devices
+			WHERE token_hash = ? AND status = 'active'`, device.HashToken(bearer)).
+			Scan(&deviceMode)
 	}
-	var deviceMode, accountMode sql.NullString
-	err := s.DB.QueryRowContext(r.Context(), `
-		SELECT d.access_mode, COALESCE(u.access_mode, a.access_mode)
-		FROM devices d
-		LEFT JOIN users u ON u.id = d.user_id
-		LEFT JOIN accounts a ON a.id = d.account_id
-		WHERE d.token_hash = ? AND d.status = 'active'`, device.HashToken(bearer)).
-		Scan(&deviceMode, &accountMode)
-	if err != nil {
-		decision, _ := decide(sql.NullString{}, sql.NullString{}, s.Mode())
-		return decision
+	if s.LiveUserID != nil {
+		if userID := s.LiveUserID(r); userID != "" {
+			_ = s.DB.QueryRowContext(r.Context(), `
+				SELECT access_mode FROM users WHERE id = ?`, userID).Scan(&userMode)
+		}
 	}
-	decision, _ := decide(deviceMode, accountMode, s.Mode())
+	decision, _ := decide(deviceMode, userMode, s.Mode())
 	return decision
 }
 

@@ -22,11 +22,9 @@ type plansView struct {
 
 func (h *Handler) accountTrainingPlans(ctx context.Context, userID string) plansView {
 	rows, err := h.DB.QueryContext(ctx, `
-		SELECT p.plans
-		FROM device_training_plans p
-		JOIN devices d ON d.id = p.device_id
-		WHERE d.user_id = ?
-		ORDER BY p.updated_at ASC, p.device_id ASC`, userID)
+		SELECT plans
+		FROM user_training_plans
+		WHERE user_id = ?`, userID)
 	if err != nil {
 		return plansView{}
 	}

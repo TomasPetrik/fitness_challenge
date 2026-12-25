@@ -15,6 +15,15 @@ func parseOmitSamples(raw string) bool {
 
 type Handler struct {
 	Service *Service
+	UserID  func(http.ResponseWriter, *http.Request) (string, bool)
+}
+
+func (h *Handler) userID(w http.ResponseWriter, r *http.Request) (string, bool) {
+	if h.UserID == nil {
+		httpapi.WriteError(w, http.StatusUnauthorized, "invalid_token", "unauthorized")
+		return "", false
+	}
+	return h.UserID(w, r)
 }
 
 type sampleBody struct {
@@ -28,13 +37,13 @@ type recordBody struct {
 	EndedAt       string          `json:"ended_at"`
 	BaseUpdatedAt string          `json:"base_updated_at,omitempty"`
 	Deleted       bool            `json:"deleted"`
-	Reps       json.RawMessage `json:"exercise_reps"`
-	Weights    json.RawMessage `json:"exercise_weights"`
-	Sets       json.RawMessage `json:"exercise_set_reps"`
-	Spans      json.RawMessage `json:"effort_spans"`
-	Kind       string          `json:"kind"`
-	CardioMode string          `json:"cardio_mode"`
-	Samples    []sampleBody    `json:"samples"`
+	Reps          json.RawMessage `json:"exercise_reps"`
+	Weights       json.RawMessage `json:"exercise_weights"`
+	Sets          json.RawMessage `json:"exercise_set_reps"`
+	Spans         json.RawMessage `json:"effort_spans"`
+	Kind          string          `json:"kind"`
+	CardioMode    string          `json:"cardio_mode"`
+	Samples       []sampleBody    `json:"samples"`
 }
 
 type batchBody struct {
@@ -42,11 +51,8 @@ type batchBody struct {
 }
 
 func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
-	deviceID, _ := r.Context().Value(httpapi.CtxDeviceID).(string)
-	accountID, _ := r.Context().Value(httpapi.CtxAccountID).(string)
-	userID, _ := r.Context().Value(httpapi.CtxUserID).(string)
-	if deviceID == "" {
-		httpapi.WriteError(w, http.StatusUnauthorized, "invalid_token", "unauthorized")
+	userID, ok := h.userID(w, r)
+	if !ok {
 		return
 	}
 	limit, err := parseLimit(r.URL.Query().Get("limit"))
@@ -60,7 +66,7 @@ func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	omitSamples := parseOmitSamples(r.URL.Query().Get("omit_samples"))
-	list, next, err := h.Service.List(r.Context(), deviceID, accountID, userID, cursor, limit)
+	list, next, err := h.Service.List(r.Context(), userID, cursor, limit)
 	if err != nil {
 		slog.Error("list trainings", "err", err)
 		httpapi.WriteError(w, http.StatusInternalServerError, "internal", "could not load trainings")
@@ -91,11 +97,8 @@ func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) Get(w http.ResponseWriter, r *http.Request) {
-	deviceID, _ := r.Context().Value(httpapi.CtxDeviceID).(string)
-	accountID, _ := r.Context().Value(httpapi.CtxAccountID).(string)
-	userID, _ := r.Context().Value(httpapi.CtxUserID).(string)
-	if deviceID == "" {
-		httpapi.WriteError(w, http.StatusUnauthorized, "invalid_token", "unauthorized")
+	userID, ok := h.userID(w, r)
+	if !ok {
 		return
 	}
 	clientID := r.PathValue("clientID")
@@ -103,7 +106,7 @@ func (h *Handler) Get(w http.ResponseWriter, r *http.Request) {
 		httpapi.WriteError(w, http.StatusBadRequest, "invalid_request", "missing id")
 		return
 	}
-	item, err := h.Service.Get(r.Context(), deviceID, accountID, userID, clientID)
+	item, err := h.Service.Get(r.Context(), userID, clientID)
 	if err != nil {
 		slog.Error("get training", "client_id", clientID, "err", err)
 		httpapi.WriteError(w, http.StatusInternalServerError, "internal", "could not load training")
@@ -161,10 +164,8 @@ func jsonReps(reps []*int) any {
 }
 
 func (h *Handler) Save(w http.ResponseWriter, r *http.Request) {
-	deviceID, _ := r.Context().Value(httpapi.CtxDeviceID).(string)
-	accountID, _ := r.Context().Value(httpapi.CtxAccountID).(string)
-	if deviceID == "" {
-		httpapi.WriteError(w, http.StatusUnauthorized, "invalid_token", "unauthorized")
+	userID, ok := h.userID(w, r)
+	if !ok {
 		return
 	}
 	var body batchBody
@@ -232,8 +233,7 @@ func (h *Handler) Save(w http.ResponseWriter, r *http.Request) {
 			Samples:       samples,
 		})
 	}
-	userID, _ := r.Context().Value(httpapi.CtxUserID).(string)
-	report, err := h.Service.Save(r.Context(), deviceID, accountID, userID, records)
+	report, err := h.Service.Save(r.Context(), userID, records)
 	if err != nil {
 		switch err.Error() {
 		case "empty", "invalid_training":
@@ -261,8 +261,8 @@ func (h *Handler) Save(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) Supersede(w http.ResponseWriter, r *http.Request) {
-	deviceID, userID := trainingActor(w, r)
-	if deviceID == "" {
+	userID, ok := h.userID(w, r)
+	if !ok {
 		return
 	}
 	var body struct {
@@ -272,7 +272,7 @@ func (h *Handler) Supersede(w http.ResponseWriter, r *http.Request) {
 		httpapi.WriteError(w, http.StatusBadRequest, "invalid_request", "invalid json")
 		return
 	}
-	if err := h.Service.Supersede(r.Context(), deviceID, userID, body.Keep); err != nil {
+	if err := h.Service.Supersede(r.Context(), userID, body.Keep); err != nil {
 		writeTrainingErr(w, err)
 		return
 	}
@@ -280,11 +280,11 @@ func (h *Handler) Supersede(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) Restore(w http.ResponseWriter, r *http.Request) {
-	deviceID, userID := trainingActor(w, r)
-	if deviceID == "" {
+	userID, ok := h.userID(w, r)
+	if !ok {
 		return
 	}
-	if err := h.Service.Restore(r.Context(), deviceID, userID); err != nil {
+	if err := h.Service.Restore(r.Context(), userID); err != nil {
 		writeTrainingErr(w, err)
 		return
 	}
@@ -292,25 +292,16 @@ func (h *Handler) Restore(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) Archive(w http.ResponseWriter, r *http.Request) {
-	deviceID, userID := trainingActor(w, r)
-	if deviceID == "" {
+	userID, ok := h.userID(w, r)
+	if !ok {
 		return
 	}
-	count, err := h.Service.ArchiveCount(r.Context(), deviceID, userID)
+	count, err := h.Service.ArchiveCount(r.Context(), userID)
 	if err != nil {
 		writeTrainingErr(w, err)
 		return
 	}
 	httpapi.WriteJSON(w, http.StatusOK, map[string]int{"count": count})
-}
-
-func trainingActor(w http.ResponseWriter, r *http.Request) (string, string) {
-	deviceID, _ := r.Context().Value(httpapi.CtxDeviceID).(string)
-	userID, _ := r.Context().Value(httpapi.CtxUserID).(string)
-	if deviceID == "" {
-		httpapi.WriteError(w, http.StatusUnauthorized, "invalid_token", "unauthorized")
-	}
-	return deviceID, userID
 }
 
 func writeTrainingErr(w http.ResponseWriter, err error) {

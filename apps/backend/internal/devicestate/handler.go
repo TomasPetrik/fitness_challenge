@@ -10,6 +10,15 @@ import (
 
 type Handler struct {
 	Service *Service
+	UserID  func(http.ResponseWriter, *http.Request) (string, bool)
+}
+
+func (h *Handler) userID(w http.ResponseWriter, r *http.Request) (string, bool) {
+	if h.UserID == nil {
+		httpapi.WriteError(w, http.StatusUnauthorized, "invalid_token", "unauthorized")
+		return "", false
+	}
+	return h.UserID(w, r)
 }
 
 type profileBody struct {
@@ -30,12 +39,11 @@ type settingsRequest struct {
 }
 
 func (h *Handler) GetProfile(w http.ResponseWriter, r *http.Request) {
-	deviceID := deviceID(r)
-	if deviceID == "" {
-		httpapi.WriteError(w, http.StatusUnauthorized, "invalid_token", "unauthorized")
+	userID, ok := h.userID(w, r)
+	if !ok {
 		return
 	}
-	profile, source, err := h.Service.LoadProfileSource(r.Context(), deviceID)
+	profile, source, err := h.Service.LoadProfileSource(r.Context(), userID)
 	if err != nil {
 		slog.Error("load profile", "err", err)
 		httpapi.WriteError(w, http.StatusInternalServerError, "internal", "could not load profile")
@@ -49,9 +57,8 @@ func (h *Handler) GetProfile(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) PutProfile(w http.ResponseWriter, r *http.Request) {
-	deviceID := deviceID(r)
-	if deviceID == "" {
-		httpapi.WriteError(w, http.StatusUnauthorized, "invalid_token", "unauthorized")
+	userID, ok := h.userID(w, r)
+	if !ok {
 		return
 	}
 	var body profileRequest
@@ -59,7 +66,7 @@ func (h *Handler) PutProfile(w http.ResponseWriter, r *http.Request) {
 		httpapi.WriteError(w, http.StatusBadRequest, "invalid_request", "invalid json")
 		return
 	}
-	err := h.Service.SaveProfile(r.Context(), deviceID, Profile{
+	err := h.Service.SaveProfile(r.Context(), userID, Profile{
 		AgeYears:   body.Profile.AgeYears,
 		Sex:        body.Profile.Sex,
 		Standards:  body.Profile.Standards,
@@ -79,19 +86,18 @@ func (h *Handler) PutProfile(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) GetSettings(w http.ResponseWriter, r *http.Request) {
-	deviceID := deviceID(r)
-	if deviceID == "" {
-		httpapi.WriteError(w, http.StatusUnauthorized, "invalid_token", "unauthorized")
+	userID, ok := h.userID(w, r)
+	if !ok {
 		return
 	}
-	settings, ok, err := h.Service.LoadSettings(r.Context(), deviceID)
+	settings, found, err := h.Service.LoadSettings(r.Context(), userID)
 	if err != nil {
 		slog.Error("load settings", "err", err)
 		httpapi.WriteError(w, http.StatusInternalServerError, "internal", "could not load settings")
 		return
 	}
 	var body any
-	if ok {
+	if found {
 		if encoded := settings.JSON(); len(encoded) > 0 {
 			body = encoded
 		}
@@ -100,9 +106,8 @@ func (h *Handler) GetSettings(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) PutSettings(w http.ResponseWriter, r *http.Request) {
-	deviceID := deviceID(r)
-	if deviceID == "" {
-		httpapi.WriteError(w, http.StatusUnauthorized, "invalid_token", "unauthorized")
+	userID, ok := h.userID(w, r)
+	if !ok {
 		return
 	}
 	var body settingsRequest
@@ -115,7 +120,7 @@ func (h *Handler) PutSettings(w http.ResponseWriter, r *http.Request) {
 		httpapi.WriteError(w, http.StatusBadRequest, "invalid_settings", "invalid settings")
 		return
 	}
-	if err := h.Service.SaveSettings(r.Context(), deviceID, patch); err != nil {
+	if err := h.Service.SaveSettings(r.Context(), userID, patch); err != nil {
 		if err.Error() == "invalid_settings" {
 			httpapi.WriteError(w, http.StatusBadRequest, "invalid_settings", "invalid settings")
 			return
@@ -125,9 +130,4 @@ func (h *Handler) PutSettings(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	httpapi.WriteJSON(w, http.StatusOK, map[string]bool{"saved": true})
-}
-
-func deviceID(r *http.Request) string {
-	id, _ := r.Context().Value(httpapi.CtxDeviceID).(string)
-	return id
 }

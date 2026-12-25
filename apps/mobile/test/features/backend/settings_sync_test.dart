@@ -6,16 +6,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('a known device with no local choices loads settings', () {
+  test('a signed-in account with no local choices loads settings', () {
     expect(
-      settingsSyncPlan(deviceKnown: true, localEmpty: true),
+      settingsSyncPlan(signedIn: true, localEmpty: true),
       SettingsSyncPlan.download,
     );
   });
 
-  test('the first registration does not load settings', () {
+  test('a guest does not load account settings', () {
     expect(
-      settingsSyncPlan(deviceKnown: false, localEmpty: true),
+      settingsSyncPlan(signedIn: false, localEmpty: true),
       SettingsSyncPlan.skip,
     );
   });
@@ -39,12 +39,12 @@ void main() {
 
   test('a phone that already chose settings uploads them', () {
     expect(
-      settingsSyncPlan(deviceKnown: true, localEmpty: false),
+      settingsSyncPlan(signedIn: true, localEmpty: false),
       SettingsSyncPlan.upload,
     );
     expect(
-      settingsSyncPlan(deviceKnown: false, localEmpty: false),
-      SettingsSyncPlan.upload,
+      settingsSyncPlan(signedIn: false, localEmpty: false),
+      SettingsSyncPlan.skip,
     );
   });
 

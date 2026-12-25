@@ -48,11 +48,10 @@ type Service struct {
 	DB *sql.DB
 }
 
-// List returns trainings for this device and, when the device belongs to an
-// account, every training on that account. limit 0 returns the whole set.
+// List returns trainings owned by this user. limit 0 returns the whole set.
 // A positive limit walks newest-first and reports the cursor of the next page.
-func (s *Service) List(ctx context.Context, deviceID, accountID, userID string, cursor PageCursor, limit int) ([]Listed, string, error) {
-	query, args := listQuery(deviceID, accountID, userID, cursor, limit)
+func (s *Service) List(ctx context.Context, userID string, cursor PageCursor, limit int) ([]Listed, string, error) {
+	query, args := listQuery(userID, cursor, limit)
 	rows, err := s.DB.QueryContext(ctx, query, args...)
 	if err != nil {
 		return nil, "", err
@@ -90,9 +89,9 @@ func (s *Service) List(ctx context.Context, deviceID, accountID, userID string, 
 	return list[:limit], EncodeCursor(last.StartedAt, last.ClientID), nil
 }
 
-// Get loads one training visible to this device or account.
-func (s *Service) Get(ctx context.Context, deviceID, accountID, userID, clientID string) (*Listed, error) {
-	query, args := getQuery(deviceID, accountID, userID, clientID)
+// Get loads one training owned by this user.
+func (s *Service) Get(ctx context.Context, userID, clientID string) (*Listed, error) {
+	query, args := getQuery(userID, clientID)
 	row := s.DB.QueryRowContext(ctx, query, args...)
 	var item Listed
 	var samples, reps []byte
@@ -117,7 +116,7 @@ func (s *Service) Get(ctx context.Context, deviceID, accountID, userID, clientID
 	return &item, nil
 }
 
-func getQuery(deviceID, accountID, userID, clientID string) (string, []any) {
+func getQuery(userID, clientID string) (string, []any) {
 	args := make([]any, 0, 6)
 	args = append(args, clientID)
 	var b strings.Builder
@@ -125,7 +124,7 @@ func getQuery(deviceID, accountID, userID, clientID string) (string, []any) {
 		SELECT client_id, started_at, ended_at, updated_at, deleted_at, samples_json, reps_json, kind, cardio_mode
 		FROM trainings
 		WHERE client_id = ? AND `)
-	scope, scopeArgs := visibleScope(deviceID, accountID, userID)
+	scope, scopeArgs := visibleScope(userID)
 	b.WriteString(scope)
 	args = append(args, scopeArgs...)
 	b.WriteString(` AND superseded_at IS NULL AND deleted_at IS NULL
@@ -135,11 +134,11 @@ func getQuery(deviceID, accountID, userID, clientID string) (string, []any) {
 
 // A phone that trained before stretches were stored re-uploads the session
 // without them. Keep the stretches already saved for that session.
-func keptSpans(ctx context.Context, tx *sql.Tx, deviceID, clientID string) ([]Span, error) {
+func keptSpans(ctx context.Context, tx *sql.Tx, userID, clientID string) ([]Span, error) {
 	var raw []byte
 	err := tx.QueryRowContext(ctx, `
-		SELECT reps_json FROM trainings WHERE device_id = ? AND client_id = ?`,
-		deviceID, clientID).Scan(&raw)
+		SELECT reps_json FROM trainings WHERE user_id = ? AND client_id = ?`,
+		userID, clientID).Scan(&raw)
 	if errors.Is(err, sql.ErrNoRows) || len(raw) == 0 {
 		return nil, nil
 	}
@@ -153,7 +152,10 @@ func keptSpans(ctx context.Context, tx *sql.Tx, deviceID, clientID string) ([]Sp
 	return stored.Spans, nil
 }
 
-func (s *Service) Save(ctx context.Context, deviceID, accountID, userID string, records []Record) (SaveReport, error) {
+func (s *Service) Save(ctx context.Context, userID string, records []Record) (SaveReport, error) {
+	if userID == "" {
+		return SaveReport{}, fmt.Errorf("no_user")
+	}
 	if len(records) == 0 {
 		return SaveReport{}, fmt.Errorf("empty")
 	}
@@ -176,8 +178,8 @@ func (s *Service) Save(ctx context.Context, deviceID, accountID, userID string, 
 		if record.Deleted {
 			var existing string
 			err := tx.QueryRowContext(ctx, `
-				SELECT id FROM trainings WHERE device_id = ? AND client_id = ?`,
-				deviceID, record.ClientID).Scan(&existing)
+				SELECT id FROM trainings WHERE user_id = ? AND client_id = ?`,
+				userID, record.ClientID).Scan(&existing)
 			if errors.Is(err, sql.ErrNoRows) {
 				continue
 			}
@@ -188,8 +190,8 @@ func (s *Service) Save(ctx context.Context, deviceID, accountID, userID string, 
 		var serverUpdated time.Time
 		var existingMax sql.NullInt64
 		rowErr := tx.QueryRowContext(ctx, `
-			SELECT updated_at, max_bpm FROM trainings WHERE device_id = ? AND client_id = ?`,
-			deviceID, record.ClientID).Scan(&serverUpdated, &existingMax)
+			SELECT updated_at, max_bpm FROM trainings WHERE user_id = ? AND client_id = ?`,
+			userID, record.ClientID).Scan(&serverUpdated, &existingMax)
 		hasRow := rowErr == nil
 		if rowErr != nil && !errors.Is(rowErr, sql.ErrNoRows) {
 			return SaveReport{}, rowErr
@@ -208,20 +210,13 @@ func (s *Service) Save(ctx context.Context, deviceID, accountID, userID string, 
 		if err != nil {
 			return SaveReport{}, err
 		}
-		var account any
-		if accountID != "" {
-			account = accountID
-		}
-		var owner any
-		if userID != "" {
-			owner = userID
-		}
+		owner := userID
 		var deletedAt any
 		if record.Deleted {
 			deletedAt = time.Now().UTC()
 		}
 		if len(record.Work.Spans) == 0 {
-			kept, keepErr := keptSpans(ctx, tx, deviceID, record.ClientID)
+			kept, keepErr := keptSpans(ctx, tx, userID, record.ClientID)
 			if keepErr != nil {
 				return SaveReport{}, keepErr
 			}
@@ -247,10 +242,9 @@ func (s *Service) Save(ctx context.Context, deviceID, accountID, userID string, 
 				id, client_id, device_id, account_id, user_id, started_at, ended_at,
 				avg_bpm, max_bpm, sample_count, samples_json, deleted_at, reps_json, kind,
 				cardio_mode
-			) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) AS new
+			) VALUES (?, ?, NULL, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) AS new
 			ON DUPLICATE KEY UPDATE
-				account_id = new.account_id,
-				user_id = COALESCE(new.user_id, trainings.user_id),
+				user_id = new.user_id,
 				started_at = new.started_at,
 				ended_at = new.ended_at,
 				avg_bpm = new.avg_bpm,
@@ -261,7 +255,7 @@ func (s *Service) Save(ctx context.Context, deviceID, accountID, userID string, 
 				reps_json = COALESCE(new.reps_json, trainings.reps_json),
 				kind = IF(new.kind = 'gold' AND trainings.kind <> 'gold', trainings.kind, new.kind),
 				cardio_mode = IF(new.cardio_mode IS NULL, trainings.cardio_mode, new.cardio_mode)`,
-			uuid.Must(uuid.NewV7()).String(), record.ClientID, deviceID, account, owner,
+			uuid.Must(uuid.NewV7()).String(), record.ClientID, owner,
 			record.StartedAt.UTC(), record.EndedAt.UTC(), avg, maxBPM, len(record.Samples), payload, deletedAt, reps, normalizeKind(record.Kind), cardioMode)
 		if err != nil {
 			return SaveReport{}, err
@@ -269,8 +263,8 @@ func (s *Service) Save(ctx context.Context, deviceID, accountID, userID string, 
 		_ = res
 		var updated time.Time
 		if err := tx.QueryRowContext(ctx, `
-			SELECT updated_at FROM trainings WHERE device_id = ? AND client_id = ?`,
-			deviceID, record.ClientID).Scan(&updated); err != nil {
+			SELECT updated_at FROM trainings WHERE user_id = ? AND client_id = ?`,
+			userID, record.ClientID).Scan(&updated); err != nil {
 			return SaveReport{}, err
 		}
 		report.Saved++
@@ -307,24 +301,24 @@ func validate(record Record) error {
 	return nil
 }
 
-func (s *Service) Supersede(ctx context.Context, deviceID, userID string, keep []string) error {
+func (s *Service) Supersede(ctx context.Context, userID string, keep []string) error {
 	if userID == "" {
 		return fmt.Errorf("no_user")
 	}
 	if len(keep) == 0 || len(keep) > 5000 {
 		return fmt.Errorf("invalid_training")
 	}
-	return s.markSuperseded(ctx, deviceID, userID, keep, true)
+	return s.markSuperseded(ctx, userID, keep, true)
 }
 
-func (s *Service) Restore(ctx context.Context, deviceID, userID string) error {
+func (s *Service) Restore(ctx context.Context, userID string) error {
 	if userID == "" {
 		return fmt.Errorf("no_user")
 	}
-	return s.markSuperseded(ctx, deviceID, userID, nil, false)
+	return s.markSuperseded(ctx, userID, nil, false)
 }
 
-func (s *Service) ArchiveCount(ctx context.Context, deviceID, userID string) (int, error) {
+func (s *Service) ArchiveCount(ctx context.Context, userID string) (int, error) {
 	if userID == "" {
 		return 0, fmt.Errorf("no_user")
 	}
@@ -332,11 +326,11 @@ func (s *Service) ArchiveCount(ctx context.Context, deviceID, userID string) (in
 	err := s.DB.QueryRowContext(ctx, `
 		SELECT COUNT(*) FROM trainings
 		WHERE superseded_at IS NOT NULL AND `+accountTrainings(0),
-		scopeArgs(deviceID, userID)...).Scan(&count)
+		scopeArgs(userID)...).Scan(&count)
 	return count, err
 }
 
-func (s *Service) markSuperseded(ctx context.Context, deviceID, userID string, keep []string, archive bool) error {
+func (s *Service) markSuperseded(ctx context.Context, userID string, keep []string, archive bool) error {
 	query := `UPDATE trainings SET superseded_at = `
 	if archive {
 		query += `UTC_TIMESTAMP(6) WHERE superseded_at IS NULL AND deleted_at IS NULL AND `
@@ -344,7 +338,7 @@ func (s *Service) markSuperseded(ctx context.Context, deviceID, userID string, k
 		query += `NULL WHERE superseded_at IS NOT NULL AND `
 	}
 	query += accountTrainings(len(keep))
-	args := scopeArgs(deviceID, userID)
+	args := scopeArgs(userID)
 	for _, id := range keep {
 		args = append(args, id)
 	}
@@ -360,7 +354,7 @@ func accountTrainings(keep int) string {
 	return query + ` AND client_id NOT IN (` + marks(keep) + `)`
 }
 
-func scopeArgs(_ string, userID string) []any {
+func scopeArgs(userID string) []any {
 	return []any{userID}
 }
 

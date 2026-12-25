@@ -1,33 +1,10 @@
 package training
 
-import (
-	"strings"
-)
-
-// visibleScope is the trainings WHERE fragment for list/get. Signed-in users
-// only see rows they own. A shared physical device must not leak another
-// account's workouts through device_id alone.
-func visibleScope(deviceID, accountID, userID string) (string, []any) {
-	if accountID == "" && userID == "" {
-		return `device_id = ?`, []any{deviceID}
+// visibleScope is the trainings WHERE fragment for list/get. History belongs
+// to the signed-in user. A phone id never grants access to another account.
+func visibleScope(userID string) (string, []any) {
+	if userID == "" {
+		return `1 = 0`, nil
 	}
-	var b strings.Builder
-	args := make([]any, 0, 6)
-	b.WriteString(`(`)
-	parts := 0
-	if userID != "" {
-		b.WriteString(`user_id = ?`)
-		args = append(args, userID)
-		parts++
-	}
-	if accountID != "" {
-		if parts > 0 {
-			b.WriteString(` OR `)
-		}
-		b.WriteString(`account_id = ? OR device_id IN (SELECT id FROM devices WHERE account_id = ?)`)
-		args = append(args, accountID, accountID)
-		parts++
-	}
-	b.WriteString(`)`)
-	return b.String(), args
+	return `user_id = ?`, []any{userID}
 }

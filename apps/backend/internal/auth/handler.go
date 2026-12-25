@@ -219,12 +219,50 @@ func (h *Handler) ready(w http.ResponseWriter) bool {
 	return false
 }
 
+// ReleaseGuestDevice is called with the phone token after the app is a guest.
+func (h *Handler) ReleaseGuestDevice(w http.ResponseWriter, r *http.Request) {
+	if !h.ready(w) {
+		return
+	}
+	deviceID, _ := r.Context().Value(httpapi.CtxDeviceID).(string)
+	if strings.TrimSpace(deviceID) == "" {
+		httpapi.WriteError(w, http.StatusUnauthorized, "invalid_token", "unauthorized")
+		return
+	}
+	if err := h.Service.ReleaseGuestDevice(r.Context(), deviceID); err != nil {
+		httpapi.WriteError(w, http.StatusInternalServerError, "internal", "internal error")
+		return
+	}
+	httpapi.WriteJSON(w, http.StatusOK, map[string]string{"status": "ok"})
+}
+
 func (h *Handler) UserID(w http.ResponseWriter, r *http.Request) (string, bool) {
 	claims, ok := h.claims(w, r)
 	if !ok {
 		return "", false
 	}
 	return claims.Subject, true
+}
+
+// LiveUserID reads a user access token from X-User-Access-Token.
+// Config uses this so a phone token cannot inherit the previous account.
+func (h *Handler) LiveUserID(r *http.Request) string {
+	if h.Service == nil || !h.Service.enabled() {
+		return ""
+	}
+	raw := strings.TrimSpace(strings.TrimPrefix(r.Header.Get("X-User-Access-Token"), "Bearer "))
+	if raw == "" {
+		return ""
+	}
+	now := time.Now().UTC()
+	claims, err := h.Service.Authenticate(raw, now)
+	if err != nil {
+		return ""
+	}
+	if err := h.Service.RequireLiveSession(r.Context(), claims.Subject, claims.SessionID, now); err != nil {
+		return ""
+	}
+	return claims.Subject
 }
 
 func (h *Handler) claims(w http.ResponseWriter, r *http.Request) (accessClaims, bool) {

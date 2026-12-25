@@ -80,14 +80,14 @@ func TestDeleteAccountKeepsHistoryOffThePhone(t *testing.T) {
 		t.Fatal(err)
 	}
 	if _, err := db.ExecContext(ctx, `
-		INSERT INTO trainings (id, client_id, device_id, started_at, ended_at, samples_json)
-		VALUES (?, 'set-1', ?, UTC_TIMESTAMP(6), UTC_TIMESTAMP(6), ?)`,
-		uuid.Must(uuid.NewV7()).String(), liveID, `[]`); err != nil {
+		INSERT INTO trainings (id, client_id, device_id, user_id, started_at, ended_at, samples_json)
+		VALUES (?, 'set-1', ?, ?, UTC_TIMESTAMP(6), UTC_TIMESTAMP(6), ?)`,
+		uuid.Must(uuid.NewV7()).String(), liveID, userID, `[]`); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := db.ExecContext(ctx, `
-		INSERT INTO device_training_plans (device_id, plans) VALUES (?, ?)`,
-		liveID, `{}`); err != nil {
+		INSERT INTO user_training_plans (user_id, plans) VALUES (?, ?)`,
+		userID, `{}`); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := db.ExecContext(ctx, `
@@ -128,19 +128,14 @@ func TestDeleteAccountKeepsHistoryOffThePhone(t *testing.T) {
 	}
 	var onPhone, archived int
 	if err := db.QueryRowContext(ctx, `
-		SELECT COUNT(*) FROM trainings WHERE device_id = ?`, liveID).Scan(&onPhone); err != nil {
+		SELECT COUNT(*) FROM trainings WHERE user_id = ?`, userID).Scan(&onPhone); err != nil {
 		t.Fatal(err)
 	}
-	if err := db.QueryRowContext(ctx, `
-		SELECT COUNT(*) FROM trainings t
-		JOIN devices d ON d.id = t.device_id
-		WHERE d.user_id = ?`, userID).Scan(&archived); err != nil {
-		t.Fatal(err)
+	archived = onPhone
+	if onPhone != 1 || archived != 1 {
+		t.Fatalf("trainings kept on the deleted account: %d", onPhone)
 	}
-	if onPhone != 0 || archived != 1 {
-		t.Fatalf("trainings on phone %d, archived %d", onPhone, archived)
-	}
-	listed, _, err := (&training.Service{DB: db}).List(ctx, liveID, "", "", training.PageCursor{}, 0)
+	listed, _, err := (&training.Service{DB: db}).List(ctx, "", training.PageCursor{}, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -149,9 +144,7 @@ func TestDeleteAccountKeepsHistoryOffThePhone(t *testing.T) {
 	}
 	var plansMoved int
 	if err := db.QueryRowContext(ctx, `
-		SELECT COUNT(*) FROM device_training_plans p
-		JOIN devices d ON d.id = p.device_id
-		WHERE d.user_id = ?`, userID).Scan(&plansMoved); err != nil {
+		SELECT COUNT(*) FROM user_training_plans WHERE user_id = ?`, userID).Scan(&plansMoved); err != nil {
 		t.Fatal(err)
 	}
 	if plansMoved != 1 {
@@ -199,7 +192,7 @@ func TestDeleteAccountKeepsHistoryOffThePhone(t *testing.T) {
 	if !linked.Valid || linked.String != freshID {
 		t.Fatalf("purchase was not attached to the new account: %v", linked.String)
 	}
-	listed, _, err = (&training.Service{DB: db}).List(ctx, liveID, "", freshID, training.PageCursor{}, 0)
+	listed, _, err = (&training.Service{DB: db}).List(ctx, freshID, training.PageCursor{}, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -263,6 +256,7 @@ func createDeleteFixture(ctx context.Context, db *sql.DB) error {
 			client_id VARCHAR(64) NOT NULL,
 			device_id CHAR(36) NOT NULL,
 			account_id CHAR(36) NULL,
+			user_id CHAR(36) NULL,
 			started_at DATETIME(6) NOT NULL,
 			ended_at DATETIME(6) NOT NULL,
 			samples_json JSON NOT NULL,
@@ -270,14 +264,14 @@ func createDeleteFixture(ctx context.Context, db *sql.DB) error {
 			kind VARCHAR(32) NOT NULL DEFAULT 'emom',
 			deleted_at DATETIME(6) NULL,
 			superseded_at DATETIME(6) NULL,
-			UNIQUE KEY trainings_device_client_uq (device_id, client_id)
+			UNIQUE KEY trainings_user_client_uq (user_id, client_id)
 		)`,
-		`CREATE TABLE device_settings (
-			device_id CHAR(36) NOT NULL PRIMARY KEY,
+		`CREATE TABLE user_settings (
+			user_id CHAR(36) NOT NULL PRIMARY KEY,
 			theme VARCHAR(8) NULL
 		)`,
-		`CREATE TABLE device_training_plans (
-			device_id CHAR(36) NOT NULL PRIMARY KEY,
+		`CREATE TABLE user_training_plans (
+			user_id CHAR(36) NOT NULL PRIMARY KEY,
 			plans JSON NOT NULL
 		)`,
 		`CREATE TABLE customers (
@@ -330,7 +324,7 @@ func createDeleteFixture(ctx context.Context, db *sql.DB) error {
 func dropDeleteFixture(ctx context.Context, db *sql.DB) {
 	for _, table := range []string{
 		"user_sessions", "otp_challenges", "entitlements", "customers",
-		"device_training_plans", "device_settings",
+		"user_training_plans", "user_settings",
 		"trainings", "devices", "user_onboarding", "user_emails", "users",
 	} {
 		_, _ = db.ExecContext(ctx, `DROP TABLE IF EXISTS `+table)

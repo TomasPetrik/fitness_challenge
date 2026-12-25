@@ -11,33 +11,22 @@ type Service struct {
 	DB *sql.DB
 }
 
-// Load returns the setup shared by this account. The newest save wins
-// where two phones chose the same training. A phone without an account
-// still reads only its own row. The bool is false when nothing is stored.
-func (s *Service) Load(ctx context.Context, deviceID string) (json.RawMessage, bool, error) {
-	var userID sql.NullString
-	err := s.DB.QueryRowContext(ctx, `SELECT user_id FROM devices WHERE id = ?`, deviceID).Scan(&userID)
-	if errors.Is(err, sql.ErrNoRows) || (err == nil && !userID.Valid) {
-		own, readErr := readPlans(ctx, s.DB, deviceID)
-		if readErr != nil {
-			return nil, false, readErr
-		}
-		return encodePlans(own)
+// Load returns the setup of this account. The bool is false when nothing is stored.
+func (s *Service) Load(ctx context.Context, userID string) (json.RawMessage, bool, error) {
+	if userID == "" {
+		return nil, false, nil
 	}
+	own, err := readPlans(ctx, s.DB, userID)
 	if err != nil {
 		return nil, false, err
 	}
-	layers, err := readAccountPlans(ctx, s.DB, userID.String)
-	if err != nil {
-		return nil, false, err
-	}
-	return encodePlans(MergeLayers(layers))
+	return encodePlans(own)
 }
 
-func readPlans(ctx context.Context, db planQuery, deviceID string) (map[string]json.RawMessage, error) {
+func readPlans(ctx context.Context, db planQuery, userID string) (map[string]json.RawMessage, error) {
 	var raw []byte
 	err := db.QueryRowContext(ctx, `
-		SELECT plans FROM device_training_plans WHERE device_id = ?`, deviceID).Scan(&raw)
+		SELECT plans FROM user_training_plans WHERE user_id = ?`, userID).Scan(&raw)
 	if errors.Is(err, sql.ErrNoRows) {
 		return map[string]json.RawMessage{}, nil
 	}
@@ -87,101 +76,34 @@ type planQuery interface {
 	QueryContext(context.Context, string, ...any) (*sql.Rows, error)
 }
 
-func readAccountPlans(ctx context.Context, q planQuery, userID string) ([]map[string]json.RawMessage, error) {
-	rows, err := q.QueryContext(ctx, `
-		SELECT p.plans
-		FROM device_training_plans p
-		JOIN devices d ON d.id = p.device_id
-		WHERE d.user_id = ?
-		ORDER BY p.updated_at ASC, p.device_id ASC`, userID)
-	if err != nil {
-		return nil, err
+// Save merges the upload into the account setup.
+func (s *Service) Save(ctx context.Context, userID string, patch map[string]json.RawMessage) error {
+	if userID == "" {
+		return errors.New("no_user")
 	}
-	defer rows.Close()
-	var layers []map[string]json.RawMessage
-	for rows.Next() {
-		var raw []byte
-		if err := rows.Scan(&raw); err != nil {
-			return nil, err
-		}
-		plans, err := decodeStoredPlans(raw)
-		if err != nil {
-			return nil, err
-		}
-		layers = append(layers, plans)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return layers, nil
-}
-
-// Save merges the upload into the account setup and writes that same
-// document onto every phone of the account. A phone without an account
-// keeps the document on its own row.
-func (s *Service) Save(ctx context.Context, deviceID string, patch map[string]json.RawMessage) error {
 	tx, err := s.DB.BeginTx(ctx, nil)
 	if err != nil {
 		return err
 	}
 	defer func() { _ = tx.Rollback() }()
 
-	var userID sql.NullString
-	err = tx.QueryRowContext(ctx, `SELECT user_id FROM devices WHERE id = ?`, deviceID).Scan(&userID)
+	var locked string
+	err = tx.QueryRowContext(ctx, `SELECT user_id FROM user_training_plans WHERE user_id = ? FOR UPDATE`, userID).Scan(&locked)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return err
+	}
+	own, err := readPlans(ctx, tx, userID)
 	if err != nil {
 		return err
 	}
-
-	ids := []string{deviceID}
-	layers := []map[string]json.RawMessage{}
-	if userID.Valid {
-		rows, err := tx.QueryContext(ctx, `
-			SELECT id FROM devices WHERE user_id = ? ORDER BY id FOR UPDATE`, userID.String)
-		if err != nil {
-			return err
-		}
-		ids = nil
-		for rows.Next() {
-			var id string
-			if err := rows.Scan(&id); err != nil {
-				rows.Close()
-				return err
-			}
-			ids = append(ids, id)
-		}
-		if err := rows.Err(); err != nil {
-			rows.Close()
-			return err
-		}
-		rows.Close()
-		layers, err = readAccountPlans(ctx, tx, userID.String)
-		if err != nil {
-			return err
-		}
-	} else {
-		var locked string
-		if err := tx.QueryRowContext(ctx, `SELECT id FROM devices WHERE id = ? FOR UPDATE`, deviceID).Scan(&locked); err != nil {
-			return err
-		}
-		own, err := readPlans(ctx, tx, deviceID)
-		if err != nil {
-			return err
-		}
-		if len(own) > 0 {
-			layers = []map[string]json.RawMessage{own}
-		}
-	}
-
-	encoded, err := json.Marshal(MergePlans(MergeLayers(layers), patch))
+	encoded, err := json.Marshal(MergePlans(own, patch))
 	if err != nil {
 		return err
 	}
-	for _, id := range ids {
-		if _, err := tx.ExecContext(ctx, `
-			INSERT INTO device_training_plans (device_id, plans) VALUES (?, ?)
-			ON DUPLICATE KEY UPDATE plans = VALUES(plans)`, id, encoded); err != nil {
-			return err
-		}
+	if _, err := tx.ExecContext(ctx, `
+		INSERT INTO user_training_plans (user_id, plans) VALUES (?, ?)
+		ON DUPLICATE KEY UPDATE plans = VALUES(plans)`, userID, encoded); err != nil {
+		return err
 	}
 	return tx.Commit()
 }

@@ -1,10 +1,13 @@
+import 'package:fitness_challenge/core/storage/user_session_file_store.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class SecureStore {
-  SecureStore({FlutterSecureStorage? storage})
-    : _storage = storage ?? const FlutterSecureStorage();
+  SecureStore({FlutterSecureStorage? storage, UserSessionFileStore? session})
+    : _storage = storage ?? const FlutterSecureStorage(),
+      _session = session ?? UserSessionFileStore.production();
 
   final FlutterSecureStorage _storage;
+  final UserSessionFileStore _session;
 
   static const _installationKey = 'installation_id';
   static const _deviceTokenKey = 'device_token';
@@ -21,20 +24,30 @@ class SecureStore {
   Future<void> writeDeviceToken(String value) =>
       _storage.write(key: _deviceTokenKey, value: value);
 
-  Future<String?> readAccessToken() => _storage.read(key: _accessKey);
+  Future<String?> readAccessToken() => _session.readAccessToken();
 
-  Future<void> writeAccessToken(String value) =>
-      _storage.write(key: _accessKey, value: value);
+  Future<void> writeAccessToken(String value) async {
+    await _session.writeAccessToken(value);
+    await _storage.delete(key: _accessKey);
+  }
 
-  Future<String?> readRefreshToken() => _storage.read(key: _refreshKey);
+  Future<String?> readRefreshToken() => _session.readRefreshToken();
 
-  Future<void> writeRefreshToken(String value) =>
-      _storage.write(key: _refreshKey, value: value);
+  Future<void> writeRefreshToken(String value) async {
+    await _session.writeRefreshToken(value);
+    await _storage.delete(key: _refreshKey);
+  }
 
-  /// Drops the signed-in account. The phone token stays, so training sync
-  /// keeps working after the person is a guest again. A reinstall calls this
-  /// too: iOS Keychain would otherwise keep the refresh token.
+  /// Drops the signed-in account. The phone token stays, so device APIs
+  /// keep working after the person is a guest again.
   Future<void> clearUserSession() async {
+    await _session.clear();
+    await purgeLegacyKeychainUserTokens();
+  }
+
+  /// Older builds kept user tokens in Keychain. Those items survive uninstall,
+  /// so every launch deletes them and the sandbox file is the only session.
+  Future<void> purgeLegacyKeychainUserTokens() async {
     await _storage.delete(key: _accessKey);
     await _storage.delete(key: _refreshKey);
   }

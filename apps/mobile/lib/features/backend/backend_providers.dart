@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fitness_challenge/core/config/app_config.dart';
 import 'package:fitness_challenge/core/network/api_dio.dart';
 import 'package:fitness_challenge/core/network/fitness_rest_client.dart';
+import 'package:fitness_challenge/core/network/user_dio.dart';
 import 'package:fitness_challenge/core/storage/secure_store.dart';
 import 'package:fitness_challenge/features/access/data/access_mode_store.dart';
 import 'package:fitness_challenge/features/access/domain/access_mode.dart';
@@ -40,9 +41,21 @@ final fitnessApiProvider = Provider<FitnessApi>((Ref ref) {
       unawaited(ref.read(updatePolicyStoreProvider).write(policy));
     },
   );
+  final SessionSignals signals = ref.watch(sessionSignalsProvider);
+  final userDio = createUserDio(
+    baseUrl: AppConfig.current.apiBaseUrl,
+    secureStore: store,
+    onSessionEnded: () => signals.onEnded?.call(),
+  );
+  userDio.interceptors.insert(
+    0,
+    AppHeadersInterceptor(PackageInfo.fromPlatform),
+  );
   ref.onDispose(dio.close);
+  ref.onDispose(userDio.close);
   return FitnessApi(
     client: FitnessRestClient(dio),
+    userClient: FitnessRestClient(userDio),
     secureStore: store,
     installation: DeviceInstallation(),
     deviceInfo: DeviceInfoSource(),

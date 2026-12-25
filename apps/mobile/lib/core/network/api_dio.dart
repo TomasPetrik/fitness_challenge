@@ -26,6 +26,7 @@ Dio createApiDio({
   dio.interceptors.addAll(<Interceptor>[
     AppHeadersInterceptor(packageInfo),
     DeviceTokenInterceptor(secureStore),
+    UserAccessHeaderInterceptor(secureStore),
     ApiFailureInterceptor(onUpdateRequired),
   ]);
   attachDevApiCallLogging(dio);
@@ -63,6 +64,25 @@ class DeviceTokenInterceptor extends Interceptor {
     final String? token = await _store.readDeviceToken();
     if (token != null && token.isNotEmpty) {
       options.headers['Authorization'] = 'Bearer $token';
+    }
+    handler.next(options);
+  }
+}
+
+/// Lets app config apply the signed-in user's access force.
+class UserAccessHeaderInterceptor extends Interceptor {
+  UserAccessHeaderInterceptor(this._store);
+
+  final SecureStore _store;
+
+  @override
+  Future<void> onRequest(
+    RequestOptions options,
+    RequestInterceptorHandler handler,
+  ) async {
+    final String? token = await _store.readAccessToken();
+    if (token != null && token.isNotEmpty) {
+      options.headers['X-User-Access-Token'] = token;
     }
     handler.next(options);
   }

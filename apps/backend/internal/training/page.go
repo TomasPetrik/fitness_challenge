@@ -57,9 +57,9 @@ func parseLimit(raw string) (int, error) {
 	return n, nil
 }
 
-func listQuery(deviceID, accountID, userID string, cursor PageCursor, limit int) (string, []any) {
+func listQuery(userID string, cursor PageCursor, limit int) (string, []any) {
 	var b strings.Builder
-	scope, scopeArgs := visibleScope(deviceID, accountID, userID)
+	scope, scopeArgs := visibleScope(userID)
 	args := make([]any, 0, 8)
 	args = append(args, scopeArgs...)
 	b.WriteString(`

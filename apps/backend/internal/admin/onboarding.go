@@ -3,6 +3,7 @@ package admin
 import (
 	"bytes"
 	"context"
+	"database/sql"
 	"encoding/json"
 	"fmt"
 	"html/template"
@@ -26,7 +27,14 @@ type onboardingView struct {
 }
 
 func (h *Handler) onboarding(ctx context.Context, deviceID string) (onboardingView, error) {
-	profile, ok, err := (&devicestate.Service{DB: h.DB}).LoadProfile(ctx, deviceID)
+	var userID sql.NullString
+	if err := h.DB.QueryRowContext(ctx, `SELECT user_id FROM devices WHERE id = ?`, deviceID).Scan(&userID); err != nil {
+		return onboardingView{}, err
+	}
+	if !userID.Valid || userID.String == "" {
+		return onboardingFrom(devicestate.Profile{}, false), nil
+	}
+	profile, ok, err := (&devicestate.Service{DB: h.DB}).LoadProfile(ctx, userID.String)
 	if err != nil {
 		return onboardingView{}, err
 	}

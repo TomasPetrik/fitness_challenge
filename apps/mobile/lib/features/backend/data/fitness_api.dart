@@ -39,17 +39,20 @@ class RemoteAppConfig {
 class FitnessApi {
   FitnessApi({
     required FitnessRestClient client,
+    required FitnessRestClient userClient,
     required SecureStore secureStore,
     required DeviceInstallation installation,
     required DeviceInfoSource deviceInfo,
     required Future<PackageInfo> Function() packageInfo,
   }) : _client = client,
+       _userClient = userClient,
        _secureStore = secureStore,
        _installation = installation,
        _deviceInfo = deviceInfo,
        _packageInfo = packageInfo;
 
   final FitnessRestClient _client;
+  final FitnessRestClient _userClient;
   final SecureStore _secureStore;
   final DeviceInstallation _installation;
   final DeviceInfoSource _deviceInfo;
@@ -118,6 +121,7 @@ class FitnessApi {
     final platform = Platform.isIOS ? 'ios' : 'android';
     final build = int.tryParse(info.buildNumber) ?? 0;
     await _bearer();
+    await releaseAccountIfGuest();
     final response = await _map(
       _client.appConfig(platform: platform, build: build),
     );
@@ -145,7 +149,9 @@ class FitnessApi {
   }
 
   Future<List<SavedTraining>> download() async {
-    await _bearer();
+    if (!await _signedIn()) {
+      return const <SavedTraining>[];
+    }
     return readAllTrainingPages((String? cursor) {
       return fetchTrainingPage(cursor: cursor, omitSamples: false);
     });
@@ -155,10 +161,12 @@ class FitnessApi {
     String? cursor,
     bool omitSamples = false,
   }) async {
-    await _bearer();
+    if (!await _signedIn()) {
+      return <String, Object?>{'trainings': <Object>[]};
+    }
     final String? page = cursor != null && cursor.isNotEmpty ? cursor : null;
     return _map(
-      _client.trainings(
+      _userClient.trainings(
         limit: trainingPageSize,
         cursor: page,
         omitSamples: omitSamples ? true : null,
@@ -167,8 +175,12 @@ class FitnessApi {
   }
 
   Future<SavedTraining?> fetchTraining(String clientId) async {
-    await _bearer();
-    final Map<String, Object?> response = await _map(_client.training(clientId));
+    if (!await _signedIn()) {
+      return null;
+    }
+    final Map<String, Object?> response = await _map(
+      _userClient.training(clientId),
+    );
     final Object? raw = response['training'];
     if (raw is Map) {
       return trainingFromApi(Map<String, Object?>.from(raw));
@@ -176,18 +188,22 @@ class FitnessApi {
     return null;
   }
 
-  Future<List<TrainingUploadOutcome>> upload(List<SavedTraining> trainings) async {
+  Future<List<TrainingUploadOutcome>> upload(
+    List<SavedTraining> trainings,
+  ) async {
     if (trainings.isEmpty) {
       return const <TrainingUploadOutcome>[];
     }
-    await _bearer();
+    if (!await _signedIn()) {
+      return const <TrainingUploadOutcome>[];
+    }
     final List<TrainingUploadOutcome> outcomes = <TrainingUploadOutcome>[];
     for (var start = 0; start < trainings.length; start += 20) {
       final int end = start + 20 > trainings.length
           ? trainings.length
           : start + 20;
       final Map<String, Object?> response = await _map(
-        _client.uploadTrainings(<String, dynamic>{
+        _userClient.uploadTrainings(<String, dynamic>{
           'trainings': <Map<String, Object>>[
             for (final SavedTraining training in trainings.sublist(start, end))
               trainingPayload(training),
@@ -207,9 +223,10 @@ class FitnessApi {
   }
 
   Future<RemoteProfile> downloadProfileReport() async {
-    await register();
-    await _bearer();
-    final Map<String, Object?> response = await _map(_client.profile());
+    if (!await _signedIn()) {
+      return const RemoteProfile(profile: null, source: 'none');
+    }
+    final Map<String, Object?> response = await _map(_userClient.profile());
     final Object? source = response['source'];
     return RemoteProfile(
       profile: profileFromApi(response['profile']),
@@ -221,9 +238,11 @@ class FitnessApi {
     AthleteProfile profile, {
     bool replaceUser = false,
   }) async {
-    await _bearer();
+    if (!await _signedIn()) {
+      return;
+    }
     await _map(
-      _client.uploadProfile(<String, dynamic>{
+      _userClient.uploadProfile(<String, dynamic>{
         'profile': profileToApi(profile),
         'replace_user': replaceUser,
       }),
@@ -231,15 +250,17 @@ class FitnessApi {
   }
 
   Future<void> supersede(List<String> keepIds) async {
-    await _bearer();
-    await _map(
-      _client.supersede(<String, dynamic>{'keep_ids': keepIds}),
-    );
+    if (!await _signedIn()) {
+      return;
+    }
+    await _map(_userClient.supersede(<String, dynamic>{'keep_ids': keepIds}));
   }
 
   Future<AppSettings?> downloadSettings() async {
-    await _bearer();
-    final response = await _map(_client.settings());
+    if (!await _signedIn()) {
+      return null;
+    }
+    final response = await _map(_userClient.settings());
     return AppSettings.fromApi(response['settings']);
   }
 
@@ -247,15 +268,21 @@ class FitnessApi {
     if (settings.isEmpty) {
       return;
     }
-    await _bearer();
+    if (!await _signedIn()) {
+      return;
+    }
     await _map(
-      _client.uploadSettings(<String, dynamic>{'settings': settings.toJson()}),
+      _userClient.uploadSettings(<String, dynamic>{
+        'settings': settings.toJson(),
+      }),
     );
   }
 
   Future<TrainingPlans?> downloadTrainingPlans() async {
-    await _bearer();
-    final response = await _map(_client.trainingPlans());
+    if (!await _signedIn()) {
+      return null;
+    }
+    final response = await _map(_userClient.trainingPlans());
     final TrainingPlans plans = TrainingPlans.fromApi(response['plans']);
     if (plans.isEmpty) {
       return null;
@@ -267,9 +294,13 @@ class FitnessApi {
     if (plans.isEmpty) {
       return;
     }
-    await _bearer();
+    if (!await _signedIn()) {
+      return;
+    }
     await _map(
-      _client.uploadTrainingPlans(<String, dynamic>{'plans': plans.toJson()}),
+      _userClient.uploadTrainingPlans(<String, dynamic>{
+        'plans': plans.toJson(),
+      }),
     );
   }
 
@@ -279,15 +310,32 @@ class FitnessApi {
     }
     await _bearer();
     await _map(
-      _client.uploadApiCallLogs(<String, dynamic>{
-        'entries': entries,
-      }),
+      _client.uploadApiCallLogs(<String, dynamic>{'entries': entries}),
     );
   }
 
   Future<void> deleteApiCallLogs() async {
     await _bearer();
     await _map(_client.deleteApiCallLogs());
+  }
+
+  /// A reinstall keeps the phone token and drops the user session. The server
+  /// still links that phone to the previous account until this call.
+  Future<void> releaseAccountIfGuest() async {
+    final String? refresh = await _secureStore.readRefreshToken();
+    if (refresh != null && refresh.isNotEmpty) {
+      return;
+    }
+    try {
+      await _map(_client.releaseAccount());
+    } on Object {
+      // The next config read tries again.
+    }
+  }
+
+  Future<bool> _signedIn() async {
+    final String? refresh = await _secureStore.readRefreshToken();
+    return refresh != null && refresh.isNotEmpty;
   }
 
   Future<String?> _bearer() async {
@@ -370,4 +418,3 @@ Future<List<SavedTraining>> readAllTrainingPages(
   }
   return parseTrainingPagesInBackground(pages);
 }
-

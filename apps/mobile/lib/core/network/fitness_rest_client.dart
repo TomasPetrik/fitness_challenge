@@ -10,6 +10,9 @@ abstract class FitnessRestClient {
   @POST('/api/v1/devices/register')
   Future<dynamic> register(@Body() Map<String, dynamic> body);
 
+  @POST('/api/v1/devices/release-account')
+  Future<dynamic> releaseAccount();
+
   @GET('/api/v1/app/config')
   Future<dynamic> appConfig({
     @Query('platform') required String platform,

@@ -506,15 +506,6 @@ func archiveDevice(ctx context.Context, tx *sql.Tx, liveID, userID string) error
 	if copied == 0 {
 		return nil
 	}
-	for _, query := range []string{
-		`UPDATE trainings SET device_id = ?, account_id = NULL WHERE device_id = ?`,
-		`UPDATE device_settings SET device_id = ? WHERE device_id = ?`,
-		`UPDATE device_training_plans SET device_id = ? WHERE device_id = ?`,
-	} {
-		if _, err := tx.ExecContext(ctx, query, archiveID, liveID); err != nil {
-			return err
-		}
-	}
 	_, err = tx.ExecContext(ctx, `UPDATE devices SET user_id = NULL WHERE id = ?`, liveID)
 	return err
 }
@@ -590,6 +581,43 @@ func (s *Service) RevokeSession(ctx context.Context, userID, sessionID string) e
 		return releaseSignedOutDevice(ctx, s.DB, deviceKey.String)
 	}
 	return nil
+}
+
+// ReleaseGuestDevice signs this phone out of the account after the app no
+// longer holds a user session, for example after a reinstall. The live
+// refresh token is gone, so the leftover device link must not keep the
+// previous account's access force.
+func (s *Service) ReleaseGuestDevice(ctx context.Context, deviceID string) error {
+	if strings.TrimSpace(deviceID) == "" {
+		return errNotFound
+	}
+	var userID sql.NullString
+	var installationID string
+	err := s.DB.QueryRowContext(ctx, `
+		SELECT user_id, installation_id FROM devices WHERE id = ?`, deviceID).
+		Scan(&userID, &installationID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return errNotFound
+	}
+	if err != nil {
+		return err
+	}
+	now := s.now()
+	if _, err := s.DB.ExecContext(ctx, `
+		UPDATE user_sessions
+		SET revoked_at = ?
+		WHERE revoked_at IS NULL
+			AND (device_id = ? OR device_id = ?)`,
+		now, deviceID, installationID); err != nil {
+		return err
+	}
+	if userID.Valid && userID.String != "" {
+		if err := training.StampOrphanTrainingsOnDevice(ctx, s.DB, deviceID, userID.String); err != nil {
+			return err
+		}
+	}
+	_, err = s.DB.ExecContext(ctx, `UPDATE devices SET user_id = NULL WHERE id = ?`, deviceID)
+	return err
 }
 
 // releaseSignedOutDevice drops the account link once this phone has no live

@@ -23,25 +23,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// What startup does with settings.
 enum SettingsSyncPlan { upload, download, skip }
 
-/// A phone that already chose settings sends them. Settings are loaded only
-/// when this launch found a device the server already knew and the phone
-/// itself has not chosen any yet. A first registration still sends the
-/// defaults the settings screen is already showing.
+/// Settings belong to the signed-in account. A guest keeps only the phone copy.
 SettingsSyncPlan settingsSyncPlan({
-  required bool deviceKnown,
+  required bool signedIn,
   required bool localEmpty,
 }) {
+  if (!signedIn) {
+    return SettingsSyncPlan.skip;
+  }
   if (!localEmpty) {
     return SettingsSyncPlan.upload;
   }
-  if (deviceKnown) {
-    return SettingsSyncPlan.download;
-  }
-  return SettingsSyncPlan.skip;
+  return SettingsSyncPlan.download;
 }
 
-/// A phone that already chose settings sends them. A later launch of a device
-/// the server already knows takes the server copy when this phone has none.
+/// A signed-in phone uploads choices it already made. An empty phone loads
+/// the account copy.
 Future<void> syncAppSettings(Ref ref, {bool allowUpload = true}) async {
   final EntryRecord record = await ref.read(entryStoreProvider).load();
   final String? email = ref
@@ -53,17 +50,15 @@ Future<void> syncAppSettings(Ref ref, {bool allowUpload = true}) async {
     return;
   }
   final FitnessApi api = ref.read(fitnessApiProvider);
-  final bool known;
-  try {
-    known = await api.deviceAlreadyKnown();
-  } on Object {
-    return;
-  }
   final AppSettings chosen = await _chosenSettings(ref);
   final AppSettings effective = await _effectiveSettings(ref);
-  switch (settingsSyncPlan(deviceKnown: known, localEmpty: chosen.isEmpty)) {
-    case SettingsSyncPlan.upload:
+  switch (settingsSyncPlan(
+    signedIn: email != null && email.isNotEmpty,
+    localEmpty: chosen.isEmpty,
+  )) {
     case SettingsSyncPlan.skip:
+      return;
+    case SettingsSyncPlan.upload:
       if (!allowUpload) {
         return;
       }

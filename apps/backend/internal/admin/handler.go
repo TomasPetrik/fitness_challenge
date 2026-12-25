@@ -191,7 +191,7 @@ func (h *Handler) renderDevice(w http.ResponseWriter, r *http.Request, id, train
 		"Settings": pane["Settings"], "Trainings": pane["Trainings"],
 		"AccessNow": pane["AccessNow"], "GlobalMode": h.globalMode(),
 		"CSRF": csrfFrom(r), "AccessNext": "/admin/devices/" + id,
-		"Narrow": pane["Narrow"],
+		"Narrow":             pane["Narrow"],
 		"StrengthHeartChart": pane["StrengthHeartChart"], "StrengthHeartLegend": pane["StrengthHeartLegend"],
 		"HasStrengthHeartChart": pane["HasStrengthHeartChart"],
 	}
@@ -306,7 +306,9 @@ func (h *Handler) devicePaneData(ctx context.Context, deviceID, trainingBase, tr
 	if err != nil {
 		return nil, err
 	}
-	stored, saved, err := (&devicestate.Service{DB: h.DB}).LoadSettings(ctx, deviceID)
+	var settingsUser sql.NullString
+	_ = h.DB.QueryRowContext(ctx, `SELECT user_id FROM devices WHERE id = ?`, deviceID).Scan(&settingsUser)
+	stored, saved, err := (&devicestate.Service{DB: h.DB}).LoadSettings(ctx, settingsUser.String)
 	if err != nil {
 		return nil, err
 	}

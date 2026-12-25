@@ -49,8 +49,8 @@ type Service struct {
 // in to. Onboarding belongs to the account only: a phone without an account
 // has none on the server, whatever it uploaded before. The source is `user`
 // or `none`.
-func (s *Service) LoadProfileSource(ctx context.Context, deviceID string) (Profile, string, error) {
-	profile, ok, err := s.LoadProfile(ctx, deviceID)
+func (s *Service) LoadProfileSource(ctx context.Context, userID string) (Profile, string, error) {
+	profile, ok, err := s.LoadProfile(ctx, userID)
 	if err != nil || !ok {
 		return Profile{}, "none", err
 	}
@@ -98,10 +98,9 @@ func (s *Service) SignedInUserID(ctx context.Context, deviceID string) (string, 
 	return signedInUserID(ctx, s.DB, deviceID)
 }
 
-func (s *Service) LoadProfile(ctx context.Context, deviceID string) (Profile, bool, error) {
-	userID, ok, err := s.SignedInUserID(ctx, deviceID)
-	if err != nil || !ok {
-		return Profile{}, false, err
+func (s *Service) LoadProfile(ctx context.Context, userID string) (Profile, bool, error) {
+	if userID == "" {
+		return Profile{}, false, nil
 	}
 	return s.LoadUserProfile(ctx, userID)
 }
@@ -110,10 +109,11 @@ func (s *Service) LoadUserProfile(ctx context.Context, userID string) (Profile, 
 	return loadUserProfile(ctx, s.DB, userID)
 }
 
-// SaveProfile stores onboarding on the account this device is signed in to.
-// A device without an account has nowhere to keep it, so the upload is
-// accepted and dropped: the phone keeps its own copy.
-func (s *Service) SaveProfile(ctx context.Context, deviceID string, profile Profile, replaceUser bool) error {
+// SaveProfile stores onboarding on the signed-in account.
+func (s *Service) SaveProfile(ctx context.Context, userID string, profile Profile, replaceUser bool) error {
+	if userID == "" {
+		return fmt.Errorf("no_user")
+	}
 	normalized, err := NormalizeProfile(profile)
 	if err != nil {
 		return err
@@ -127,19 +127,13 @@ func (s *Service) SaveProfile(ctx context.Context, deviceID string, profile Prof
 		return err
 	}
 	defer func() { _ = tx.Rollback() }()
-	userID, signedIn, err := signedInUserID(ctx, tx, deviceID)
+	existing, exists, err := loadUserProfile(ctx, tx, userID)
 	if err != nil {
 		return err
 	}
-	if signedIn {
-		existing, exists, err := loadUserProfile(ctx, tx, userID)
-		if err != nil {
+	if AllowUserOverwrite(exists, exists && sameProfile(existing, normalized), replaceUser) {
+		if err := upsertUserProfile(ctx, tx, userID, normalized, raw); err != nil {
 			return err
-		}
-		if AllowUserOverwrite(exists, exists && sameProfile(existing, normalized), replaceUser) {
-			if err := upsertUserProfile(ctx, tx, userID, normalized, raw); err != nil {
-				return err
-			}
 		}
 	}
 	return tx.Commit()
@@ -214,7 +208,7 @@ func upsertUserProfile(ctx context.Context, tx *sql.Tx, userID string, profile P
 	return err
 }
 
-func (s *Service) LoadSettings(ctx context.Context, deviceID string) (Settings, bool, error) {
+func (s *Service) LoadSettings(ctx context.Context, userID string) (Settings, bool, error) {
 	var (
 		theme    sql.NullString
 		units    sql.NullString
@@ -226,7 +220,7 @@ func (s *Service) LoadSettings(ctx context.Context, deviceID string) (Settings, 
 	)
 	err := s.DB.QueryRowContext(ctx, `
 		SELECT theme, units, language_code, language_set, sound, lead_seconds, straps_note
-		FROM device_settings WHERE device_id = ?`, deviceID).
+		FROM user_settings WHERE user_id = ?`, userID).
 		Scan(&theme, &units, &language, &set, &sound, &lead, &straps)
 	if errors.Is(err, sql.ErrNoRows) {
 		return Settings{}, false, nil
@@ -255,14 +249,17 @@ func (s *Service) LoadSettings(ctx context.Context, deviceID string) (Settings, 
 	return settings, true, nil
 }
 
-func (s *Service) SaveSettings(ctx context.Context, deviceID string, patch SettingsPatch) error {
+func (s *Service) SaveSettings(ctx context.Context, userID string, patch SettingsPatch) error {
+	if userID == "" {
+		return fmt.Errorf("no_user")
+	}
 	tx, err := s.DB.BeginTx(ctx, nil)
 	if err != nil {
 		return err
 	}
 	defer func() { _ = tx.Rollback() }()
 
-	current, err := loadSettingsTx(ctx, tx, deviceID)
+	current, err := loadSettingsTx(ctx, tx, userID)
 	if err != nil {
 		return err
 	}
@@ -271,8 +268,8 @@ func (s *Service) SaveSettings(ctx context.Context, deviceID string, patch Setti
 		return err
 	}
 	_, err = tx.ExecContext(ctx, `
-		INSERT INTO device_settings (
-			device_id, theme, units, language_code, language_set, sound, lead_seconds, straps_note
+		INSERT INTO user_settings (
+			user_id, theme, units, language_code, language_set, sound, lead_seconds, straps_note
 		) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
 		ON DUPLICATE KEY UPDATE
 			theme = VALUES(theme),
@@ -282,7 +279,7 @@ func (s *Service) SaveSettings(ctx context.Context, deviceID string, patch Setti
 			sound = VALUES(sound),
 			lead_seconds = VALUES(lead_seconds),
 			straps_note = VALUES(straps_note)`,
-		deviceID,
+		userID,
 		nullableString(merged.Theme),
 		nullableString(merged.Units),
 		nullableString(merged.Language),
@@ -297,7 +294,7 @@ func (s *Service) SaveSettings(ctx context.Context, deviceID string, patch Setti
 	return tx.Commit()
 }
 
-func loadSettingsTx(ctx context.Context, tx *sql.Tx, deviceID string) (Settings, error) {
+func loadSettingsTx(ctx context.Context, tx *sql.Tx, userID string) (Settings, error) {
 	var (
 		theme    sql.NullString
 		units    sql.NullString
@@ -309,7 +306,7 @@ func loadSettingsTx(ctx context.Context, tx *sql.Tx, deviceID string) (Settings,
 	)
 	err := tx.QueryRowContext(ctx, `
 		SELECT theme, units, language_code, language_set, sound, lead_seconds, straps_note
-		FROM device_settings WHERE device_id = ?`, deviceID).
+		FROM user_settings WHERE user_id = ?`, userID).
 		Scan(&theme, &units, &language, &set, &sound, &lead, &straps)
 	if errors.Is(err, sql.ErrNoRows) {
 		return Settings{}, nil

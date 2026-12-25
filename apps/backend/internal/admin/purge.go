@@ -259,8 +259,16 @@ func (h *Handler) wipeUser(ctx context.Context, id string) error {
 	if err := purgeUserDevices(ctx, tx, id); err != nil {
 		return err
 	}
-	if _, err := tx.ExecContext(ctx, `DELETE FROM user_sessions WHERE user_id = ?`, id); err != nil {
-		return err
+	for _, query := range []string{
+		`DELETE FROM trainings WHERE user_id = ?`,
+		`DELETE FROM user_settings WHERE user_id = ?`,
+		`DELETE FROM user_training_plans WHERE user_id = ?`,
+		`DELETE FROM user_onboarding WHERE user_id = ?`,
+		`DELETE FROM user_sessions WHERE user_id = ?`,
+	} {
+		if _, err := tx.ExecContext(ctx, query, id); err != nil {
+			return err
+		}
 	}
 	return tx.Commit()
 }
@@ -293,15 +301,8 @@ func purgeDeviceTx(ctx context.Context, tx *sql.Tx, id string) error {
 		UPDATE user_sessions SET device_id = NULL WHERE device_id IN (?, ?)`, id, installationID); err != nil {
 		return err
 	}
-	for _, query := range []string{
-		`DELETE FROM trainings WHERE device_id = ?`,
-		`DELETE FROM device_settings WHERE device_id = ?`,
-		`DELETE FROM device_training_plans WHERE device_id = ?`,
-		`DELETE FROM devices WHERE id = ?`,
-	} {
-		if _, err := tx.ExecContext(ctx, query, id); err != nil {
-			return err
-		}
+	if _, err := tx.ExecContext(ctx, `DELETE FROM devices WHERE id = ?`, id); err != nil {
+		return err
 	}
 	return nil
 }
