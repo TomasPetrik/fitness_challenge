@@ -32,7 +32,8 @@ class SecureStore {
       _storage.write(key: _refreshKey, value: value);
 
   /// Drops the signed-in account. The phone token stays, so training sync
-  /// keeps working after the person is a guest again.
+  /// keeps working after the person is a guest again. A reinstall calls this
+  /// too: iOS Keychain would otherwise keep the refresh token.
   Future<void> clearUserSession() async {
     await _storage.delete(key: _accessKey);
     await _storage.delete(key: _refreshKey);

@@ -30,7 +30,9 @@
         android:label="Petrik Fitness"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
-        android:localeConfig="@xml/locales_config">
+        android:localeConfig="@xml/locales_config"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules">
         <!-- screenOrientation stays unset. Portrait is locked in code so the
              full-screen chart can still request landscape. -->
         <activity

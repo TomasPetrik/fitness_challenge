@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fitness_challenge/app/app.dart';
 import 'package:fitness_challenge/app/app_audio.dart';
 import 'package:fitness_challenge/app/app_orientation.dart';
+import 'package:fitness_challenge/core/storage/reinstall_session_reset.dart';
 import 'package:fitness_challenge/features/account/account_providers.dart';
 import 'package:fitness_challenge/features/backend/backend_providers.dart';
 import 'package:fitness_challenge/features/backend/data/api_athlete_profile_sync.dart';
@@ -17,6 +18,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await AppOrientation.lockPortrait();
   await allowMixedAppAudio();
+  await resetUserSessionAfterReinstall();
   runApp(
     ProviderScope(
       overrides: [

@@ -4,6 +4,7 @@ import 'package:fitness_challenge/core/config/app_config.dart';
 import 'package:fitness_challenge/core/network/api_dio.dart';
 import 'package:fitness_challenge/core/network/auth_rest_client.dart';
 import 'package:fitness_challenge/core/network/user_dio.dart';
+import 'package:fitness_challenge/core/storage/reinstall_session_reset.dart';
 import 'package:fitness_challenge/core/storage/secure_store.dart';
 import 'package:fitness_challenge/features/access/presentation/access_preview_controller.dart';
 import 'package:fitness_challenge/features/account/data/account_api.dart';
@@ -89,6 +90,7 @@ class AccountController extends AsyncNotifier<AccountSession?> {
 
   @override
   FutureOr<AccountSession?> build() async {
+    await resetUserSessionAfterReinstall();
     final SessionSignals signals = ref.read(sessionSignalsProvider);
     signals.onEnded = () {
       unawaited(ref.read(accountSessionStoreProvider).clear());
