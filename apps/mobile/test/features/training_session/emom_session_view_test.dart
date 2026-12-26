@@ -753,6 +753,77 @@ void main() {
     );
   });
 
+  testWidgets('a strength set shows its load above the lift', (
+    WidgetTester tester,
+  ) async {
+    Future<void> show(int exercise, double? kg) => tester.pumpWidget(
+      _host(
+        kind: TrainingKind.strength,
+        strengthPlan: StrengthPlan.standard(),
+        strengthLoadKg: kg,
+        timer: AdvancedTimer(
+          mode: AdvancedTimerMode.strength,
+          exerciseCount: 3,
+          rounds: 5,
+          exercise: exercise,
+          round: 4,
+          segment: TimerSegment.work,
+          running: true,
+        ),
+      ),
+    );
+
+    await show(3, 160);
+    final Finder load = find.textContaining('160 KG');
+    expect(load, findsOneWidget);
+    expect(find.textContaining('+160'), findsNothing);
+    expect(find.text('CVIČ'), findsNothing);
+    final Rect lift = tester.getRect(find.textContaining('MŔTVY'));
+    final Rect set = tester.getRect(find.text('SÉRIA 4 / 5'));
+    // The load and the set keep the same distance from the name.
+    expect(
+      lift.top - tester.getRect(load).bottom,
+      moreOrLessEquals(set.top - lift.bottom, epsilon: 1),
+    );
+
+    // Pull-ups and dips add the load to body weight.
+    await show(1, 16.25);
+    expect(find.textContaining('+16,25 KG'), findsOneWidget);
+
+    // Body weight only, or a load the app does not know.
+    for (final double? kg in <double?>[0, null]) {
+      await show(1, kg);
+      expect(find.text('CVIČ'), findsOneWidget);
+      expect(find.textContaining('KG'), findsNothing);
+    }
+  });
+
+  testWidgets('Arabic counts sets with a word, not a slash', (
+    WidgetTester tester,
+  ) async {
+    // A slash does not say from which side the two numbers are read.
+    await tester.pumpWidget(
+      _host(
+        locale: const Locale('ar'),
+        kind: TrainingKind.strength,
+        strengthPlan: StrengthPlan.standard(),
+        timer: const AdvancedTimer(
+          mode: AdvancedTimerMode.strength,
+          exerciseCount: 3,
+          rounds: 5,
+          exercise: 1,
+          round: 4,
+          segment: TimerSegment.work,
+          running: true,
+        ),
+      ),
+    );
+
+    expect(find.text('4 من 15'), findsOneWidget);
+    expect(find.text('مجموعة 4 من 5'), findsOneWidget);
+    expect(find.textContaining(' / '), findsNothing);
+  });
+
   testWidgets('the corner steps up when the rest between sets ends', (
     WidgetTester tester,
   ) async {
@@ -838,18 +909,20 @@ void main() {
 
 Widget _host({
   required AdvancedTimer timer,
+  Locale locale = const Locale('sk'),
   HeartRateMonitorState heart = const HeartRateMonitorReady(),
   TrainingKind kind = TrainingKind.emom,
   EmomPlan? plan,
   List<StandardMove> standardMoves = const <StandardMove>[],
   StrengthPlan? strengthPlan,
+  double? strengthLoadKg,
   Duration? target,
   VoidCallback? onSkipRest,
   VoidCallback? onStartOrPause,
 }) {
   return ProviderScope(
     child: MaterialApp(
-      locale: const Locale('sk'),
+      locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       theme: AppTheme.dark,
@@ -867,6 +940,7 @@ Widget _host({
             plan: plan,
             standardMoves: standardMoves,
             strengthPlan: strengthPlan,
+            strengthLoadKg: strengthLoadKg,
             target: target,
             heart: heart,
             onStartOrPause: onStartOrPause ?? () {},

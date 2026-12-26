@@ -1121,6 +1121,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get strengthSets => 'Sets';
 
   @override
+  String get strengthSetNow => 'Work';
+
+  @override
   String get strengthDoneSets => 'Done sets';
 
   @override

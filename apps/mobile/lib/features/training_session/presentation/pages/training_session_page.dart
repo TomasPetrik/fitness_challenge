@@ -379,6 +379,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
             onSkipRest: widget.kind == TrainingKind.strength
                 ? _skipStrengthRest
                 : null,
+            strengthLoadKg: _strengthLoadKg(timer.exercise),
             warmupMove: _warmupMove(),
             warmupPlannedKg: _warmupPlannedKg(),
             onWarmupPlannedKg: _rememberWarmupLoad,
@@ -1510,6 +1511,16 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     return _defaultPlannedKg(exerciseIndexForNumber(plan, exercise));
   }
 
+  double? _strengthLoadKg(int exerciseNumber) {
+    final StrengthPlan? plan = _strengthPlan;
+    if (widget.kind != TrainingKind.strength || plan == null) {
+      return null;
+    }
+    // The last session can still be loading when the first set opens.
+    ref.watch(trainingHistoryProvider);
+    return _defaultPlannedKg(exerciseIndexForNumber(plan, exerciseNumber));
+  }
+
   void _offerStrengthWarmup(int exerciseNumber) {
     if (!mounted || _strengthWarmupDone.contains(exerciseNumber)) {
       return;
@@ -1533,7 +1544,10 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     if (exercise == null || plan == null) {
       return;
     }
-    _strengthPlannedKg[exerciseIndexForNumber(plan, exercise)] = kg;
+    // The dial shows the same load as the warmup card.
+    setState(() {
+      _strengthPlannedKg[exerciseIndexForNumber(plan, exercise)] = kg;
+    });
   }
 
   void _closeWarmup() {

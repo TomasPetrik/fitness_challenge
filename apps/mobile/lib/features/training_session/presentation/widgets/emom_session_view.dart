@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
 import 'package:fitness_challenge/app/theme/app_theme.dart';
+import 'package:fitness_challenge/app/units/measurement_system.dart';
+import 'package:fitness_challenge/app/units/measurement_system_controller.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_measurement.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_zones.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_monitor_display.dart';
@@ -15,6 +17,7 @@ import 'package:fitness_challenge/features/standards/presentation/chroma_key_vid
 import 'package:fitness_challenge/features/standards/presentation/exercise_figure.dart';
 import 'package:fitness_challenge/features/standards/presentation/standards_text.dart';
 import 'package:fitness_challenge/features/timer/domain/advanced_timer.dart';
+import 'package:fitness_challenge/features/training_program/presentation/program_text.dart';
 import 'package:fitness_challenge/features/training_session/domain/emom_plan.dart';
 import 'package:fitness_challenge/features/training_session/domain/interval_plan.dart';
 import 'package:fitness_challenge/features/training_session/domain/strength_plan.dart';
@@ -45,6 +48,7 @@ class EmomSessionView extends ConsumerWidget {
     required this.onReset,
     this.onDoneSet,
     this.onSkipRest,
+    this.strengthLoadKg,
     this.warmupMove,
     this.warmupPlannedKg,
     this.onWarmupPlannedKg,
@@ -73,6 +77,9 @@ class EmomSessionView extends ConsumerWidget {
 
   /// Leaves the strength rest before the countdown finishes.
   final VoidCallback? onSkipRest;
+
+  /// Planned load of the strength lift now on. Null when it is not known.
+  final double? strengthLoadKg;
 
   /// Warmup card drawn over the heart-rate chart. Null hides it.
   final StandardMove? warmupMove;
@@ -116,6 +123,7 @@ class EmomSessionView extends ConsumerWidget {
                       plan: plan,
                       standardMoves: standardMoves,
                       strengthPlan: strengthPlan,
+                      strengthLoadKg: strengthLoadKg,
                       cardioModality: cardioModality,
                       kind: kind,
                       target: target,
@@ -143,6 +151,7 @@ class _WorkPhase extends ConsumerWidget {
     required this.plan,
     required this.standardMoves,
     required this.strengthPlan,
+    required this.strengthLoadKg,
     required this.cardioModality,
     required this.kind,
     required this.target,
@@ -161,6 +170,7 @@ class _WorkPhase extends ConsumerWidget {
   final EmomPlan? plan;
   final List<StandardMove> standardMoves;
   final StrengthPlan? strengthPlan;
+  final double? strengthLoadKg;
   final CardioModality? cardioModality;
   final TrainingKind kind;
   final Duration? target;
@@ -177,6 +187,7 @@ class _WorkPhase extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final zones = ref.watch(heartRateZonesProvider);
+    final double loadKg = strengthLoadKg ?? 0;
     final int? repetitions = plan?.repetitionsAt(timer.exercise);
     return ListView(
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
@@ -204,6 +215,14 @@ class _WorkPhase extends ConsumerWidget {
             strengthPlan,
             cardioModality,
             kind,
+            strengthLoad: loadKg > 0
+                ? _strengthLoad(
+                    context.l10n,
+                    ref.watch(measurementSystemProvider),
+                    strengthPlan?.moveAt(timer.exercise),
+                    loadKg,
+                  )
+                : null,
           ),
           running: timer.running,
           idlePrompt: kind == TrainingKind.cardio && timer.canEdit,
@@ -258,8 +277,9 @@ List<_DialLine> _workLines(
   List<StandardMove> standardMoves,
   StrengthPlan? strengthPlan,
   CardioModality? cardioModality,
-  TrainingKind kind,
-) {
+  TrainingKind kind, {
+  String? strengthLoad,
+}) {
   final l10n = context.l10n;
   final palette = AppPalette.of(context);
   final accent = _timerPhaseColor(palette, timer);
@@ -286,6 +306,19 @@ List<_DialLine> _workLines(
       _DialLine(l10n.cardioEasyPace.toUpperCase(), accent, large: true),
     ],
     _ => <_DialLine>[
+      if (kind == TrainingKind.strength)
+        _DialLine(
+          '',
+          accent,
+          large: true,
+          above: true,
+          child: Text(
+            strengthLoad ?? l10n.strengthSetNow.toUpperCase(),
+            maxLines: 1,
+            softWrap: false,
+            style: _nextLiftStyle(accent),
+          ),
+        ),
       _DialLine(
         _activeLine(
           context,
@@ -317,6 +350,23 @@ List<_DialLine> _workLines(
         _DialLine(_roundLine(context, timer, kind), accent, large: true),
     ],
   };
+}
+
+/// Pull-ups and dips add the load to body weight, so theirs has a plus.
+String _strengthLoad(
+  AppLocalizations l10n,
+  MeasurementSystem system,
+  StandardMove? move,
+  double kg,
+) {
+  final bool added =
+      move == StandardMove.strengthChin || move == StandardMove.strengthDip;
+  final String load = system == MeasurementSystem.metric
+      ? programWeight(l10n.localeName, kg)
+      : '${(kg * BodyWeight.poundsPerKilogram).round()}';
+  final String unit = BodyWeight.unit(system).toUpperCase();
+  // The mark keeps the plus and the unit in place in a right-to-left language.
+  return '\u200E${added ? '+' : ''}$load $unit';
 }
 
 /// Active work is red, rest and easy pace are green, the opening countdown
@@ -994,12 +1044,17 @@ class SessionCornerMark extends StatelessWidget {
   final String label;
   final String value;
 
+  /// Arabic counts "4 من 15". The word takes more room than a slash.
+  static final RegExp _word = RegExp(r'\s*\p{L}+\s*', unicode: true);
+
   @override
   Widget build(BuildContext context) {
     final palette = AppPalette.of(context);
     final numberColor = palette.brightness == Brightness.dark
         ? const Color(0xFFFFFFFF)
         : palette.onSurface;
+    final TextStyle style = _bpmStyle.copyWith(color: numberColor);
+    final Match? word = _word.firstMatch(value);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.end,
@@ -1010,7 +1065,24 @@ class SessionCornerMark extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: _captionStyle,
         ),
-        Text(value, maxLines: 1, style: _bpmStyle.copyWith(color: numberColor)),
+        if (word == null)
+          Text(value, maxLines: 1, style: style)
+        else
+          Text.rich(
+            TextSpan(
+              children: <InlineSpan>[
+                TextSpan(text: value.substring(0, word.start)),
+                // Small, so the numbers stay clear of the clock in the ring.
+                TextSpan(
+                  text: word[0],
+                  style: TextStyle(fontSize: style.fontSize! / 2),
+                ),
+                TextSpan(text: value.substring(word.end)),
+              ],
+            ),
+            maxLines: 1,
+            style: style,
+          ),
       ],
     );
   }
@@ -1038,7 +1110,10 @@ class _SessionMark extends StatelessWidget {
     final label = kind == TrainingKind.strength
         ? l10n.strengthDoneSets
         : l10n.roundLabel;
-    return SessionCornerMark(label: label, value: '$done / $total');
+    return SessionCornerMark(
+      label: label,
+      value: l10n.emomRoundOf(done, total),
+    );
   }
 }
 
@@ -1072,10 +1147,12 @@ class _DialLine {
   final bool wide;
 }
 
-/// Puts the exercise name on the ring center and keeps the set line under it.
+/// Puts the exercise name on the ring center, with the load above it and the
+/// set below it at the same distance.
 class _NameCenteredDelegate extends MultiChildLayoutDelegate {
   _NameCenteredDelegate();
 
+  static const String topId = 'top';
   static const String nameId = 'name';
   static const String captionId = 'caption';
 
@@ -1088,6 +1165,16 @@ class _NameCenteredDelegate extends MultiChildLayoutDelegate {
     final loose = math.max(size.width - 16, 24.0);
     final name = layoutChild(nameId, BoxConstraints(maxWidth: loose));
     final caption = layoutChild(captionId, BoxConstraints(maxWidth: loose));
+    if (hasChild(topId)) {
+      final Size top = layoutChild(topId, BoxConstraints(maxWidth: loose));
+      positionChild(
+        topId,
+        Offset(
+          (size.width - top.width) / 2,
+          (size.height - name.height) / 2 - gap - top.height,
+        ),
+      );
+    }
     positionChild(
       nameId,
       Offset((size.width - name.width) / 2, (size.height - name.height) / 2),
@@ -1288,6 +1375,9 @@ Widget _dialLineFace(
   bool lowerHalf = false,
   double? circleCenter,
 }) {
+  if (line.child != null) {
+    return _InsideRingChild(ring: ring, child: line.child!);
+  }
   if (line.above) {
     return Text(
       line.text,
@@ -1296,9 +1386,6 @@ Widget _dialLineFace(
       textAlign: TextAlign.center,
       style: _nextLiftStyle(line.color),
     );
-  }
-  if (line.child != null) {
-    return _InsideRingChild(ring: ring, child: line.child!);
   }
   if (line.large) {
     return _InsideRingText(
@@ -1439,10 +1526,15 @@ class _PhaseDialState extends State<_PhaseDial>
         final double figureWidth = clip
             ? math.max(side - 4, figureHeight * ChromaKeyVideo.frameAspect)
             : side - 4;
-        final strengthNameCentered =
-            !widget.showClock &&
-            widget.lines.length >= 2 &&
-            widget.lines.every((_DialLine line) => !line.above);
+        final List<_DialLine> top = <_DialLine>[
+          for (final _DialLine line in widget.lines)
+            if (line.above) line,
+        ];
+        final List<_DialLine> centered = <_DialLine>[
+          for (final _DialLine line in widget.lines)
+            if (!line.above) line,
+        ];
+        final strengthNameCentered = !widget.showClock && centered.length >= 2;
         final ring = SizedBox(
           width: size,
           height: size,
@@ -1464,10 +1556,15 @@ class _PhaseDialState extends State<_PhaseDial>
                   ? CustomMultiChildLayout(
                       delegate: _NameCenteredDelegate(),
                       children: <Widget>[
+                        if (top.isNotEmpty)
+                          LayoutId(
+                            id: _NameCenteredDelegate.topId,
+                            child: _dialLineFace(top.first, size, title: false),
+                          ),
                         LayoutId(
                           id: _NameCenteredDelegate.nameId,
                           child: _dialLineFace(
-                            widget.lines.first,
+                            centered.first,
                             size,
                             title: true,
                             circleCenter: 0,
@@ -1475,11 +1572,7 @@ class _PhaseDialState extends State<_PhaseDial>
                         ),
                         LayoutId(
                           id: _NameCenteredDelegate.captionId,
-                          child: _dialLineFace(
-                            widget.lines[1],
-                            size,
-                            title: false,
-                          ),
+                          child: _dialLineFace(centered[1], size, title: false),
                         ),
                       ],
                     )

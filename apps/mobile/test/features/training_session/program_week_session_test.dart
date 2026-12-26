@@ -176,6 +176,15 @@ void main() {
       (await container.read(strengthPlanStoreProvider).load())?.program?.week,
       2,
     );
+
+    // The dial names the same load, and follows what the athlete types.
+    expect(find.textContaining('+17,5 KG'), findsOneWidget);
+    await tester.enterText(find.widgetWithText(TextField, '17,5'), '20');
+    await tester.pump();
+    expect(find.textContaining('+20 KG'), findsOneWidget);
+    await tester.enterText(find.widgetWithText(TextField, '20'), '');
+    await tester.pump();
+    expect(find.text('CVIČ'), findsOneWidget);
     await _close(tester, container);
   });
 

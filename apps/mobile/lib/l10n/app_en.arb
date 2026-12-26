@@ -575,6 +575,7 @@
   "deviceConnected": "Connected",
   "strengthSetupTitle": "Set up strength",
   "strengthSets": "Sets",
+  "strengthSetNow": "Work",
   "strengthDoneSets": "Done sets",
   "strengthReps": "3-5 reps",
   "restBetweenSets": "Rest between sets",

@@ -587,7 +587,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String emomRoundOf(int current, int total) {
-    return '$current / $total';
+    return '$current من $total';
   }
 
   @override
@@ -1109,6 +1109,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get strengthSets => 'مجموعات';
 
   @override
+  String get strengthSetNow => 'عمل';
+
+  @override
   String get strengthDoneSets => 'مجموعات مكتملة';
 
   @override
@@ -1119,7 +1122,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String strengthSetOf(int current, int total) {
-    return 'مجموعة $current / $total';
+    return 'مجموعة $current من $total';
   }
 
   @override
