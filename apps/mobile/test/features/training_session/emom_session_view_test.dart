@@ -15,11 +15,19 @@ import 'package:fitness_challenge/features/training_session/presentation/widgets
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 void main() {
+  // The ring fits its texts by their real width.
+  setUpAll(() async {
+    final FontLoader oswald = FontLoader('Oswald')
+      ..addFont(rootBundle.load('fonts/Oswald.ttf'));
+    await oswald.load();
+  });
+
   testWidgets('a sprint that has not started asks for a tap inside the dial', (
     WidgetTester tester,
   ) async {
@@ -38,15 +46,12 @@ void main() {
       ),
     );
 
-    expect(find.text('ŤUKNI PRE ŠTART'), findsOneWidget);
-    expect(
-      tester.widget<Text>(find.text('ŤUKNI PRE ŠTART')).style?.fontSize,
-      30,
-    );
+    final Finder prompt = find.textContaining('ŤUKNI');
+    expect(prompt, findsOneWidget);
     expect(find.text('0:10'), findsNothing);
     expect(find.text('ŠPRINT'), findsNothing);
 
-    await tester.tap(find.text('ŤUKNI PRE ŠTART'));
+    await tester.tap(prompt);
     await tester.pump();
     expect(started, 1);
 
@@ -66,7 +71,7 @@ void main() {
     );
     expect(find.text('0:10'), findsOneWidget);
     expect(find.text('ŠPRINT'), findsOneWidget);
-    expect(find.text('ŤUKNI PRE ŠTART'), findsNothing);
+    expect(prompt, findsNothing);
   });
 
   testWidgets('the work minute shows the amber dial and the heart chart', (
@@ -92,13 +97,8 @@ void main() {
     expect(find.text('0:16'), findsOneWidget);
     expect(find.text('PAUZA'), findsOneWidget);
     expect(find.text('STOP'), findsOneWidget);
-    expect(find.text('CVIK 2\nZ 4'), findsOneWidget);
     expect(find.text('7 / 10'), findsOneWidget);
-    expect(find.text('17 / 40'), findsOneWidget);
-    final exercise = tester.widget<Text>(find.text('CVIK 2\nZ 4'));
-    final minute = tester.widget<Text>(find.text('7 / 10'));
-    expect(exercise.style?.fontSize, 44);
-    expect(minute.style?.fontSize, 30);
+    expect(find.text('17 / 40'), findsNothing);
     expect(find.text('PRACOVNÝ INTERVAL · MAXIMÁLNE ÚSILIE'), findsNothing);
     expect(find.text('FÁZA ODPOČINOK'), findsNothing);
     expect(find.text('AKTUÁLNY TEP'), findsNothing);
@@ -131,7 +131,7 @@ void main() {
     );
   });
 
-  testWidgets('the corner counts the minute now playing', (
+  testWidgets('the corner counts the minutes of this exercise', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
@@ -140,20 +140,25 @@ void main() {
           mode: AdvancedTimerMode.emom,
           exerciseCount: 6,
           emomsPerExercise: 10,
-          exercise: 1,
-          round: 1,
+          exercise: 2,
+          round: 4,
           segment: TimerSegment.work,
           running: true,
         ),
+        plan: EmomPlan.standard(StandardLevel.gold),
       ),
     );
 
-    expect(find.text('1 / 60'), findsOneWidget);
-    expect(find.text('10 / 60'), findsNothing);
-    final exercise = tester.widget<Text>(find.text('CVIK 1\nZ 6'));
-    final minute = tester.widget<Text>(find.text('1 / 10'));
-    expect(exercise.style?.fontSize, 44);
-    expect(minute.style?.fontSize, 30);
+    final Rect clock = tester.getRect(
+      find.textContaining(RegExp(r'^\d+:\d\d$')),
+    );
+    final Rect minute = tester.getRect(find.text('4 / 10'));
+    expect(minute.left, greaterThan(clock.right));
+    expect(find.text('CVIK 2 Z 6'), findsOneWidget);
+    expect(find.text('14 / 60'), findsNothing);
+    // The ring keeps only the time and the exercise.
+    final Rect name = tester.getRect(find.textContaining('DREP'));
+    expect(name.top, greaterThan(clock.center.dy));
   });
 
   testWidgets(
@@ -281,11 +286,17 @@ void main() {
       );
 
       expect(find.text('FÁZA ODPOČINOK'), findsNothing);
-      expect(find.text('2 / 12'), findsOneWidget);
-      expect(find.text('ODDYCH\n(REST)'), findsOneWidget);
+      expect(find.text('CVIK 2 Z 12'), findsOneWidget);
       expect(find.text('0:00'), findsOneWidget);
-      expect(find.text('PAUZA PO\nCVIKU 2'), findsOneWidget);
-      expect(find.text('PRIPRAV SA\nNA CVIK 3'), findsOneWidget);
+      // The word over the clock, the next exercise under it.
+      final double clock = tester.getCenter(find.text('0:00')).dy;
+      expect(tester.getCenter(find.text('ODDYCH')).dy, lessThan(clock));
+      expect(
+        tester.getCenter(find.textContaining('CVIK 3')).dy,
+        greaterThan(clock),
+      );
+      expect(find.textContaining('PAUZA PO'), findsNothing);
+      expect(find.textContaining('PRIPRAV SA'), findsNothing);
       expect(find.text('AKTUÁLNY TEP'), findsNothing);
       expect(find.text('--'), findsOneWidget);
       expect(find.text('BPM'), findsOneWidget);
@@ -317,7 +328,7 @@ void main() {
       ),
     );
     final Rect mark = tester.getRect(find.text('12'));
-    final Rect minute = tester.getRect(find.text('1 / 60'));
+    final Rect minute = tester.getRect(find.text('1 / 10'));
     final Rect clock = tester.getRect(
       find.textContaining(RegExp(r'^\d+:\d\d$')),
     );
@@ -376,10 +387,6 @@ void main() {
 
     expect(find.text('1:24'), findsOneWidget);
     expect(find.text('ZHYBY\nNADHMATOM'), findsOneWidget);
-    expect(
-      tester.widget<Text>(find.text('ZHYBY\nNADHMATOM')).style?.fontSize,
-      44,
-    );
     expect(find.text('ŠPRINT'), findsNothing);
     expect(find.text('KOLO 1 Z 6'), findsNothing);
     expect(find.textContaining('EMOM'), findsNothing);
@@ -437,9 +444,6 @@ void main() {
     );
     expect(figure.moves, <StandardMove>[StandardMove.goldDips]);
     expect(figure.color, const Color(0xFF818CF8));
-    expect(find.text('ODDYCH\n(REST)'), findsNothing);
-    expect(find.text('PAUZA PO\nCVIKU 2'), findsNothing);
-    expect(find.text('PRIPRAV SA\nNA CVIK 3'), findsNothing);
 
     await tester.pumpWidget(
       _host(
@@ -452,7 +456,7 @@ void main() {
         ),
       ),
     );
-    expect(tester.widget<Text>(find.text('PRÍPRAVA')).style?.fontSize, 30);
+    expect(find.text('PRÍPRAVA'), findsOneWidget);
   });
 
   testWidgets('a standard name stays inside the ring', (
@@ -572,9 +576,8 @@ void main() {
       ),
     );
 
-    expect(find.text('ODDYCH\n(REST)'), findsOneWidget);
-    expect(find.text('PAUZA PO\nKOLE 3'), findsOneWidget);
-    expect(find.text('PRIPRAV SA\nNA KOLO 4'), findsOneWidget);
+    expect(find.text('ODDYCH'), findsOneWidget);
+    expect(find.textContaining('KOLO 4'), findsOneWidget);
     expect(find.text('3 / 8'), findsOneWidget);
     expect(find.textContaining('CVIK'), findsNothing);
     expect(find.byIcon(Icons.favorite), findsOneWidget);
@@ -605,11 +608,9 @@ void main() {
     expect(find.text('DIPY SO\nZÁŤAŽOU'), findsOneWidget);
     expect(find.text('DIPY\nSO ZÁŤAŽOU'), findsNothing);
     expect(find.text('ODDYCH'), findsOneWidget);
-    expect(tester.widget<Text>(find.text('ODDYCH')).style?.fontSize, 30);
     expect(find.textContaining('ZHYBY'), findsNothing);
     expect(find.textContaining('→'), findsNothing);
     final Text label = tester.widget<Text>(find.text('DIPY SO\nZÁŤAŽOU'));
-    expect(label.style?.fontSize, 44);
     expect(label.style?.color, const Color(0xFFFFFFFF));
     expect(
       tester.getCenter(find.text('ODDYCH')).dy,
@@ -676,7 +677,7 @@ void main() {
     );
 
     final restLabel = tester.widget<Text>(find.text('SÉRIA 1'));
-    expect(restLabel.style?.fontSize, 30);
+    expect(restLabel.style?.fontSize, isNotNull);
     expect(find.text('2'), findsOneWidget);
     expect(find.textContaining('→'), findsNothing);
 
@@ -700,9 +701,12 @@ void main() {
     expect(liftFinder, findsOneWidget);
     final lift = tester.widget<Text>(liftFinder);
     final set = tester.widget<Text>(find.text('SÉRIA 4 / 4'));
-    expect(lift.style?.fontSize, 44);
+    expect(lift.style?.fontSize, greaterThan(set.style!.fontSize!));
     expect(lift.style?.color, const Color(0xFFFFFFFF));
-    expect(set.style?.fontSize, 30);
+    expect(
+      set.style?.fontSize,
+      moreOrLessEquals(restLabel.style!.fontSize!, epsilon: 6),
+    );
     final liftCenter = tester.getCenter(liftFinder);
     final setCenter = tester.getCenter(find.text('SÉRIA 4 / 4'));
     expect(setCenter.dy, greaterThan(liftCenter.dy));

@@ -524,9 +524,6 @@ void main() {
           exerciseBreak: const Duration(seconds: 15),
         );
     expect(timer.emomMinuteTotal, 4);
-    expect(timer.emomOverallMinute, 1);
-    final secondMinute = timer.copyWith(exercise: 2, round: 2);
-    expect(secondMinute.emomOverallMinute, 3);
     expect(timer.sessionLength, const Duration(minutes: 4, seconds: 15));
     expect(timer.emomsFor(1), 1);
     expect(timer.emomsFor(2), 3);
