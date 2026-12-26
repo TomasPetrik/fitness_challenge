@@ -129,6 +129,7 @@ class GoldenScreenshotExporter {
     required this.directory,
     required this.sandbox,
     required this.shots,
+    this.locale = const Locale('sk'),
     this.captureFullHeight = false,
   });
 
@@ -136,6 +137,7 @@ class GoldenScreenshotExporter {
   final Directory directory;
   final Directory sandbox;
   final List<GoldenShot> shots;
+  final Locale locale;
 
   /// When true, scrollable screens also get a tall PNG with the full content.
   final bool captureFullHeight;
@@ -183,7 +185,9 @@ class GoldenScreenshotExporter {
         final bool seen = shot.speedFitIntroSeen!;
         await tester.runAsync(() => setSpeedFitIntroSeen(sandbox, seen));
       }
-      await tester.pumpWidget(goldenTestApp(shot: shot, sandbox: sandbox));
+      await tester.pumpWidget(
+        goldenTestApp(shot: shot, sandbox: sandbox, locale: locale),
+      );
       await _settle(tester);
       if (shot.opensSetup) {
         await waitForGoldenSessionSetup(tester);

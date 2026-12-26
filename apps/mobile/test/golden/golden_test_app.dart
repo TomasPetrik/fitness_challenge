@@ -38,6 +38,7 @@ import 'package:fitness_challenge/features/timer/data/timer_cue_preference_store
 import 'package:fitness_challenge/features/timer/presentation/state/advanced_timer_controller.dart';
 import 'package:fitness_challenge/features/backend/data/training_plan_sync.dart';
 import 'package:fitness_challenge/features/training_program/data/program_calendar_store.dart';
+import 'package:fitness_challenge/features/training_program/data/program_inputs_store.dart';
 import 'package:fitness_challenge/features/training_program/data/program_tutorial_store.dart';
 import 'package:fitness_challenge/features/training_program/presentation/state/program_calendar_actions.dart';
 import 'package:fitness_challenge/features/training_session/data/cardio_plan_store.dart';
@@ -95,21 +96,42 @@ final SyncPreview goldenSyncPreview = SyncPreview(
   ),
 );
 
-Future<void> loadGoldenFonts() async {
-  Future<ByteData> jakarta() => rootBundle.load('fonts/PlusJakartaSans.ttf');
-  final FontLoader display = FontLoader('Oswald')
-    ..addFont(rootBundle.load('fonts/Oswald.ttf'));
-  final FontLoader body = FontLoader('Plus Jakarta Sans')..addFont(jakarta());
+/// Oswald and Plus Jakarta Sans have no Arabic, and Plus Jakarta Sans has no
+/// Cyrillic. A phone takes those letters from its system font. The tests have
+/// no system fonts, so [everyScript] loads copies with the letters added.
+Future<void> loadGoldenFonts({bool everyScript = false}) async {
+  void addFamily(FontLoader loader, String name) {
+    if (!everyScript) {
+      loader.addFont(rootBundle.load('fonts/$name.ttf'));
+      return;
+    }
+    for (final int weight in const <int>[400, 600, 700]) {
+      final File file = File('test/golden/fonts/$name-$weight.ttf');
+      loader.addFont(file.readAsBytes().then(ByteData.sublistView));
+    }
+  }
+
+  final FontLoader display = FontLoader('Oswald');
+  addFamily(display, 'Oswald');
   // flutter test draws text with no family as Ahem: one square per character.
   // The same file stands in for the platform monospace face used by logs and ids.
-  final FontLoader squares = FontLoader('Ahem')..addFont(jakarta());
-  final FontLoader mono = FontLoader('monospace')..addFont(jakarta());
+  final List<FontLoader> body = <FontLoader>[
+    for (final String family in const <String>[
+      'Plus Jakarta Sans',
+      'Ahem',
+      'monospace',
+    ])
+      FontLoader(family),
+  ];
+  for (final FontLoader loader in body) {
+    addFamily(loader, 'PlusJakartaSans');
+  }
   final FontLoader icons = FontLoader('MaterialIcons')
     ..addFont(_materialIconsBytes());
   await display.load();
-  await body.load();
-  await squares.load();
-  await mono.load();
+  for (final FontLoader loader in body) {
+    await loader.load();
+  }
   await icons.load();
 }
 
@@ -164,7 +186,11 @@ Future<void> setSpeedFitIntroSeen(Directory directory, bool seen) async {
   }
 }
 
-Widget goldenTestApp({required GoldenShot shot, required Directory sandbox}) {
+Widget goldenTestApp({
+  required GoldenShot shot,
+  required Directory sandbox,
+  Locale locale = const Locale('sk'),
+}) {
   final AccountSession? session = switch (shot.account) {
     GoldenAccountMode.member => GoldenTestData.member,
     GoldenAccountMode.free => GoldenTestData.free,
@@ -211,7 +237,7 @@ Widget goldenTestApp({required GoldenShot shot, required Directory sandbox}) {
     overrides: [
       themeModeProvider.overrideWith(GoldenThemeMode.new),
       measurementSystemProvider.overrideWith(GoldenUnits.new),
-      localeProvider.overrideWith(GoldenLocale.new),
+      localeProvider.overrideWith(() => GoldenLocale(locale)),
       athleteProfileProvider.overrideWith(() => GoldenAthlete(athlete)),
       appUpdateControllerProvider.overrideWith(() => GoldenUpdate(update)),
       goldenAccountSessionProvider.overrideWithValue(session),
@@ -276,18 +302,20 @@ Widget goldenTestApp({required GoldenShot shot, required Directory sandbox}) {
       programCalendarStoreProvider.overrideWithValue(
         ProgramCalendarStore.memory(shot.calendar),
       ),
+      programInputsStoreProvider.overrideWithValue(ProgramInputsStore.memory()),
       programTutorialStoreProvider.overrideWithValue(
         ProgramTutorialStore.memory(),
       ),
-      if (shot.now case final DateTime now)
-        programClockProvider.overrideWithValue(() => now),
+      // The scope is reused by the next screen, so it always has the same
+      // number of overrides.
+      programClockProvider.overrideWithValue(() => shot.now ?? DateTime.now()),
       speedFitIntroStoreProvider.overrideWithValue(
         SpeedFitIntroStore(openSandbox),
       ),
     ],
     child: MaterialApp.router(
       debugShowCheckedModeBanner: false,
-      locale: const Locale('sk'),
+      locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       theme: AppTheme.light,
@@ -384,8 +412,12 @@ class GoldenUnits extends MeasurementSystemController {
 }
 
 class GoldenLocale extends LocaleController {
+  GoldenLocale(this.value);
+
+  final Locale value;
+
   @override
-  Locale? build() => const Locale('sk');
+  Locale? build() => value;
 }
 
 class GoldenAthlete extends AthleteProfileController {

@@ -30,6 +30,7 @@ import 'package:fitness_challenge/features/training_session/presentation/widgets
 import 'package:fitness_challenge/features/training_session/presentation/widgets/short_training_save_dialog.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/strength_warmup_dialog.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/training_end_screen.dart';
+import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -648,14 +649,21 @@ bool _opensSetup(TrainingKind kind) {
   };
 }
 
-const String goldenSetupButton = 'NASTAV';
+/// The button that confirms a setup dialog, in the language of the app.
+Finder goldenSetupButton(WidgetTester tester) {
+  final Finder dialog = find.byType(Dialog);
+  if (dialog.evaluate().isEmpty) {
+    return dialog;
+  }
+  final AppLocalizations l10n = tester.element(dialog.first).l10n;
+  return find.widgetWithText(FilledButton, l10n.emomSet.toUpperCase());
+}
 
 /// Pumps until the setup dialog's confirm button is in the tree.
 Future<void> waitForGoldenSessionSetup(WidgetTester tester) async {
-  final Finder set = find.widgetWithText(FilledButton, goldenSetupButton);
   for (var attempt = 0; attempt < 20; attempt++) {
     await tester.pump(const Duration(milliseconds: 50));
-    if (set.evaluate().isNotEmpty) {
+    if (goldenSetupButton(tester).evaluate().isNotEmpty) {
       return;
     }
   }
@@ -664,7 +672,7 @@ Future<void> waitForGoldenSessionSetup(WidgetTester tester) async {
 
 /// Confirms the open setup dialog so the work screen is what gets captured.
 Future<void> confirmGoldenSessionSetup(WidgetTester tester) async {
-  final Finder set = find.widgetWithText(FilledButton, goldenSetupButton);
+  final Finder set = goldenSetupButton(tester);
   final Finder scrollable = find.descendant(
     of: find.byType(Dialog),
     matching: find.byType(Scrollable),

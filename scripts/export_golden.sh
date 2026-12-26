@@ -10,24 +10,34 @@
 #   ./scripts/export_golden.sh high_end
 #   ./scripts/export_golden.sh high_end --full-height
 #   ./scripts/export_golden.sh --full-height low_end
+#   ./scripts/export_golden.sh low_end --lang=ar
+#   ./scripts/export_golden.sh all --lang=all
+#
+# Every state of the training ring on small and large displays, with a report
+# of the texts that do not fit. All languages unless --lang names one:
+#
+#   ./scripts/export_golden.sh ring
+#   ./scripts/export_golden.sh ring --lang=ru
 
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TARGET="all"
 FULL_HEIGHT=false
+LANGUAGE=""
 
 for arg in "$@"; do
   case "$arg" in
     --full-height) FULL_HEIGHT=true ;;
-    all | samsung_a14 | iphone_14_pro | iphone_18_pro_max | low_end | high_end)
+    --lang=sk | --lang=en | --lang=ru | --lang=ar | --lang=all) LANGUAGE="${arg#--lang=}" ;;
+    all | samsung_a14 | iphone_14_pro | iphone_18_pro_max | low_end | high_end | ring)
       TARGET="$arg"
       ;;
     "")
       ;;
     *)
       echo "Unknown argument '$arg'." >&2
-      echo "Use a device (all, samsung_a14, iphone_14_pro, iphone_18_pro_max, low_end, high_end) and optionally --full-height." >&2
+      echo "Use a device (all, samsung_a14, iphone_14_pro, iphone_18_pro_max, low_end, high_end) or ring, and optionally --full-height and --lang=sk|en|ru|ar|all." >&2
       exit 2
       ;;
   esac
@@ -45,24 +55,45 @@ fi
 
 cd "$ROOT/apps/mobile"
 
+if [[ "$TARGET" == ring ]]; then
+  OUT="$EXPORT_ROOT/${STAMP}_ring"
+  mkdir -p "$OUT"
+  FILES=(test/golden/golden_ring_{sk,en,ru,ar}_test.dart)
+  if [[ -n "$LANGUAGE" && "$LANGUAGE" != all ]]; then
+    FILES=("test/golden/golden_ring_${LANGUAGE}_test.dart")
+  fi
+  echo "Drawing the training ring (${LANGUAGE:-all languages}) into $OUT"
+  "$FLUTTER" test "${FILES[@]}" -j 4 \
+    --dart-define="GOLDEN_RING_ROOT=$OUT" \
+    --reporter expanded
+  exit 0
+fi
+
 echo "Checking local golden fixtures..."
 "$FLUTTER" test test/golden/golden_training_data_test.dart
 
-EXTRA_DEFINES=()
+DEFINES=(
+  --dart-define="APP_ENV=prod"
+  --dart-define="GOLDEN_DEVICE=$TARGET"
+  --dart-define="GOLDEN_EXPORT_ROOT=$EXPORT_ROOT"
+  --dart-define="GOLDEN_STAMP=$STAMP"
+)
 if [[ "$FULL_HEIGHT" == true ]]; then
-  EXTRA_DEFINES+=(--dart-define=GOLDEN_FULL_HEIGHT=true)
-  echo "Exporting screenshots ($TARGET, full scroll height) into $EXPORT_ROOT/${STAMP}_*"
-else
-  echo "Exporting screenshots ($TARGET) into $EXPORT_ROOT/${STAMP}_*"
+  DEFINES+=(--dart-define=GOLDEN_FULL_HEIGHT=true)
 fi
 
-"$FLUTTER" test test/golden/golden_export_test.dart \
-  --dart-define="APP_ENV=prod" \
-  --dart-define="GOLDEN_DEVICE=$TARGET" \
-  --dart-define="GOLDEN_EXPORT_ROOT=$EXPORT_ROOT" \
-  --dart-define="GOLDEN_STAMP=$STAMP" \
-  "${EXTRA_DEFINES[@]}" \
-  --reporter expanded
+LANGUAGES=("${LANGUAGE:-sk}")
+if [[ "$LANGUAGE" == all ]]; then
+  LANGUAGES=(sk en ru ar)
+fi
+
+for language in "${LANGUAGES[@]}"; do
+  echo "Exporting screenshots ($TARGET, $language) into $EXPORT_ROOT/${STAMP}_*"
+  "$FLUTTER" test test/golden/golden_export_test.dart \
+    "${DEFINES[@]}" \
+    --dart-define="GOLDEN_LANGUAGE=$language" \
+    --reporter expanded
+done
 
 echo
 echo "Export folders:"

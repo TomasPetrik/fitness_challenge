@@ -44,11 +44,7 @@ void main() {
       await tester.pumpWidget(goldenTestApp(shot: setup, sandbox: sandbox));
       await tester.pump();
       await waitForGoldenSessionSetup(tester);
-      expect(
-        find.widgetWithText(FilledButton, goldenSetupButton),
-        findsOneWidget,
-        reason: setup.id,
-      );
+      expect(goldenSetupButton(tester), findsOneWidget, reason: setup.id);
 
       final GoldenShot work = shots.firstWhere(
         (GoldenShot shot) => shot.id == 'session_${kind.name}',
@@ -57,11 +53,7 @@ void main() {
       await tester.pump();
       await waitForGoldenSessionSetup(tester);
       await confirmGoldenSessionSetup(tester);
-      expect(
-        find.widgetWithText(FilledButton, goldenSetupButton),
-        findsNothing,
-        reason: work.id,
-      );
+      expect(goldenSetupButton(tester), findsNothing, reason: work.id);
       expect(
         find.text('POLAR H10 · LIVE TELEMETRIA'),
         findsOneWidget,

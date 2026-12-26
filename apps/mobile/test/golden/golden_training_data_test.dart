@@ -26,7 +26,10 @@ void main() {
     expect(GoldenTestData.few, hasLength(3));
 
     final strength = GoldenTestData.ofKind(TrainingKind.strength).first;
-    expect(strength.exerciseWeights.where((String w) => w.isNotEmpty), hasLength(3));
+    expect(
+      strength.exerciseWeights.where((String w) => w.isNotEmpty),
+      hasLength(3),
+    );
     expect(strength.exerciseSetReps, hasLength(3));
 
     final gold = GoldenTestData.newest(TrainingKind.gold);

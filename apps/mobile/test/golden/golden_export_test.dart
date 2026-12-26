@@ -13,6 +13,10 @@ void main() {
   const String deviceId = String.fromEnvironment('GOLDEN_DEVICE');
   const String exportRoot = String.fromEnvironment('GOLDEN_EXPORT_ROOT');
   const String stamp = String.fromEnvironment('GOLDEN_STAMP');
+  const String language = String.fromEnvironment(
+    'GOLDEN_LANGUAGE',
+    defaultValue: 'sk',
+  );
   const bool fullHeight = bool.fromEnvironment(
     'GOLDEN_FULL_HEIGHT',
     defaultValue: false,
@@ -42,7 +46,9 @@ void main() {
       await tester.runAsync(() async {
         stdout.writeln('loading fonts and local fixtures');
         await stdout.flush();
-        await loadGoldenFonts();
+        await loadGoldenFonts(
+          everyScript: language == 'ru' || language == 'ar',
+        );
         await seedGoldenSandbox(sandbox);
       });
       await tester.pumpWidget(const MaterialApp(home: SizedBox.shrink()));
@@ -66,13 +72,14 @@ void main() {
 
       for (final GoldenDeviceConfig device in devices) {
         final Directory out = Directory(
-          '$exportRoot/${stamp}_${device.folderName}',
+          '$exportRoot/${stamp}_${device.folderName}_${language.toUpperCase()}',
         );
         final GoldenScreenshotExporter exporter = GoldenScreenshotExporter(
           device: device,
           directory: out,
           sandbox: sandbox,
           shots: shots,
+          locale: const Locale(language),
           captureFullHeight: fullHeight,
         );
         final GoldenExportManifest manifest = await exporter.run(tester);
