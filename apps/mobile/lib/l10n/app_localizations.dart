@@ -915,7 +915,7 @@ abstract class AppLocalizations {
   /// No description provided for @speedFitAbout.
   ///
   /// In en, this message translates to:
-  /// **'About Speed Fit'**
+  /// **'About SpeedFIT'**
   String get speedFitAbout;
 
   /// No description provided for @speedFitCourseLead.
@@ -2709,7 +2709,7 @@ abstract class AppLocalizations {
   /// No description provided for @paywallPurchaseLinkedElsewhere.
   ///
   /// In en, this message translates to:
-  /// **'This Google Play purchase is already linked to another Vorkaut account. Sign in with that email or contact support.'**
+  /// **'This Google Play purchase is already linked to another Petrik Fitness account. Sign in with that email or contact support.'**
   String get paywallPurchaseLinkedElsewhere;
 
   /// No description provided for @paywallSubscriptionLegal.
@@ -3276,24 +3276,6 @@ abstract class AppLocalizations {
   /// **'{unit} × repetitions'**
   String progressionStrengthHint(String unit);
 
-  /// No description provided for @progressionVolumeEmom.
-  ///
-  /// In en, this message translates to:
-  /// **'Repetitions × minutes'**
-  String get progressionVolumeEmom;
-
-  /// No description provided for @progressionWork.
-  ///
-  /// In en, this message translates to:
-  /// **'Work'**
-  String get progressionWork;
-
-  /// No description provided for @progressionExercises.
-  ///
-  /// In en, this message translates to:
-  /// **'Exercises'**
-  String get progressionExercises;
-
   /// No description provided for @progressionRepetitions.
   ///
   /// In en, this message translates to:
@@ -3305,12 +3287,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Time'**
   String get progressionTime;
-
-  /// No description provided for @progressionAverageHeart.
-  ///
-  /// In en, this message translates to:
-  /// **'Average heart rate'**
-  String get progressionAverageHeart;
 
   /// No description provided for @performancePrevious.
   ///
@@ -3333,7 +3309,7 @@ abstract class AppLocalizations {
   /// No description provided for @progressionPerformanceHint.
   ///
   /// In en, this message translates to:
-  /// **'Peak heart rate and the drop before the next effort.'**
+  /// **'Peak heart rate and the drop in the next 60 seconds. In EMOM until the next minute.'**
   String get progressionPerformanceHint;
 
   /// No description provided for @progressionPeak.
@@ -3371,30 +3347,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Zone'**
   String get chartZone;
-
-  /// No description provided for @progressionPulseDrop.
-  ///
-  /// In en, this message translates to:
-  /// **'Pulse drop'**
-  String get progressionPulseDrop;
-
-  /// No description provided for @progressionInterval.
-  ///
-  /// In en, this message translates to:
-  /// **'Work and rest'**
-  String get progressionInterval;
-
-  /// No description provided for @progressionSessionTiming.
-  ///
-  /// In en, this message translates to:
-  /// **'Duration, work and rest'**
-  String get progressionSessionTiming;
-
-  /// No description provided for @progressionRest.
-  ///
-  /// In en, this message translates to:
-  /// **'Rest'**
-  String get progressionRest;
 
   /// No description provided for @cardioSetupTitle.
   ///
@@ -3534,29 +3486,11 @@ abstract class AppLocalizations {
   /// **'Average peak BPM'**
   String get progressionMeanPeak;
 
-  /// No description provided for @progressionMeanDrop.
-  ///
-  /// In en, this message translates to:
-  /// **'Average drop'**
-  String get progressionMeanDrop;
-
-  /// No description provided for @progressionMeanFloor.
-  ///
-  /// In en, this message translates to:
-  /// **'Average lower bound'**
-  String get progressionMeanFloor;
-
   /// No description provided for @progressionAfterMinute.
   ///
   /// In en, this message translates to:
   /// **'After 1 min'**
   String get progressionAfterMinute;
-
-  /// No description provided for @progressionAfterRest.
-  ///
-  /// In en, this message translates to:
-  /// **'After rest'**
-  String get progressionAfterRest;
 
   /// No description provided for @progressionBeforeMinute.
   ///
@@ -4308,6 +4242,24 @@ abstract class AppLocalizations {
   /// **'Read the training program'**
   String get homePlanRead;
 
+  /// No description provided for @homeTutorialReplay.
+  ///
+  /// In en, this message translates to:
+  /// **'How to start'**
+  String get homeTutorialReplay;
+
+  /// No description provided for @homeTutorialRead.
+  ///
+  /// In en, this message translates to:
+  /// **'First read the training program'**
+  String get homeTutorialRead;
+
+  /// No description provided for @homeTutorialCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Then create your personalized plan'**
+  String get homeTutorialCreate;
+
   /// No description provided for @homePlanPartDone.
   ///
   /// In en, this message translates to:
@@ -4775,6 +4727,288 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove only this attempt from the phone? The other attempts stay. It stays on the server, marked as deleted on the device.'**
   String get speedFitDeleteAttemptBody;
+
+  /// No description provided for @speedFitRecovery.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery'**
+  String get speedFitRecovery;
+
+  /// No description provided for @speedFitRecoveryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Stand or walk slowly. The drop of your heart rate is being measured.'**
+  String get speedFitRecoveryHint;
+
+  /// No description provided for @speedFitRecoverySkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get speedFitRecoverySkip;
+
+  /// No description provided for @speedFitStopReps.
+  ///
+  /// In en, this message translates to:
+  /// **'Repetitions at each stop'**
+  String get speedFitStopReps;
+
+  /// No description provided for @speedFitRepsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only attempts with the same number of repetitions are compared.'**
+  String get speedFitRepsHint;
+
+  /// No description provided for @stationRepsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the valid repetitions of each station.'**
+  String get stationRepsHint;
+
+  /// No description provided for @stationRepsTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get stationRepsTotal;
+
+  /// No description provided for @progressLayoutList.
+  ///
+  /// In en, this message translates to:
+  /// **'Show as a list'**
+  String get progressLayoutList;
+
+  /// No description provided for @progressLayoutGrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Show small charts'**
+  String get progressLayoutGrid;
+
+  /// No description provided for @progressStrengthHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum estimated from every set'**
+  String get progressStrengthHint;
+
+  /// No description provided for @progressEmomHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Repetitions of the whole block'**
+  String get progressEmomHint;
+
+  /// No description provided for @progressGroupSimulation.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulation and SpeedFIT'**
+  String get progressGroupSimulation;
+
+  /// No description provided for @progressSimulationOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{level} simulation'**
+  String progressSimulationOf(String level);
+
+  /// No description provided for @progressGroupRecovery.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery in 60 seconds'**
+  String get progressGroupRecovery;
+
+  /// No description provided for @progressRecoveryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'How far the heart rate falls. More is better.'**
+  String get progressRecoveryHint;
+
+  /// No description provided for @progressWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Week {week} of {count}'**
+  String progressWeek(int week, int count);
+
+  /// No description provided for @progressPlanSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{keeping} of {compared} exercises keep up with the plan'**
+  String progressPlanSummary(int keeping, int compared);
+
+  /// No description provided for @progressAdviceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Program advice'**
+  String get progressAdviceTitle;
+
+  /// No description provided for @progressAdviceReduce.
+  ///
+  /// In en, this message translates to:
+  /// **'Down for the second week: {names}. If you also feel tired, go one step easier.'**
+  String progressAdviceReduce(String names);
+
+  /// No description provided for @progressAdviceHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the same numbers: {names}.'**
+  String progressAdviceHold(String names);
+
+  /// No description provided for @progressAdviceOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'Go on with the plan in the other exercises.'**
+  String get progressAdviceOthers;
+
+  /// No description provided for @progressAdviceGoOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Go on with the plan.'**
+  String get progressAdviceGoOn;
+
+  /// No description provided for @progressBelow.
+  ///
+  /// In en, this message translates to:
+  /// **'below plan'**
+  String get progressBelow;
+
+  /// No description provided for @progressWithin.
+  ///
+  /// In en, this message translates to:
+  /// **'on plan'**
+  String get progressWithin;
+
+  /// No description provided for @progressAbove.
+  ///
+  /// In en, this message translates to:
+  /// **'above plan'**
+  String get progressAbove;
+
+  /// No description provided for @progressEstimatedMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated maximum'**
+  String get progressEstimatedMax;
+
+  /// No description provided for @progressEstimatedMaxHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Every set becomes a one-rep maximum: 3 repetitions are 93 %, 4 are 90 % and 5 are 87 %.'**
+  String get progressEstimatedMaxHint;
+
+  /// No description provided for @progressStrengthBand.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum is 3 repetitions in every set with the planned weight, excellent is 5.'**
+  String get progressStrengthBand;
+
+  /// No description provided for @progressVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume'**
+  String get progressVolume;
+
+  /// No description provided for @progressEmomBand.
+  ///
+  /// In en, this message translates to:
+  /// **'Excellent is the plan of the week, minimum is the plan two weeks earlier. The shorter EMOM later in the week is not counted.'**
+  String get progressEmomBand;
+
+  /// No description provided for @progressStationPace.
+  ///
+  /// In en, this message translates to:
+  /// **'Reps per minute'**
+  String get progressStationPace;
+
+  /// No description provided for @progressStationPaceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The program makes the simulation longer, so repetitions per minute are compared.'**
+  String get progressStationPaceHint;
+
+  /// No description provided for @progressStationTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total repetitions'**
+  String get progressStationTotal;
+
+  /// No description provided for @progressSessionLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Length of the training'**
+  String get progressSessionLength;
+
+  /// No description provided for @progressRepetitionCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 repetition} other{{count} repetitions}}'**
+  String progressRepetitionCount(int count);
+
+  /// No description provided for @progressRepetitionsUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Without repetitions'**
+  String get progressRepetitionsUnknown;
+
+  /// No description provided for @progressSpeedFitHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Best attempt of the day with the same repetitions. Lower is faster.'**
+  String get progressSpeedFitHint;
+
+  /// No description provided for @progressDrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop in 60 seconds'**
+  String get progressDrop;
+
+  /// No description provided for @progressDropHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Peak of each effort minus the heart rate one minute after it, averaged over the training.'**
+  String get progressDropHint;
+
+  /// No description provided for @progressDropEmom.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop before minute'**
+  String get progressDropEmom;
+
+  /// No description provided for @progressDropEmomHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Peak of each minute minus the heart rate right before the next one, averaged over the training.'**
+  String get progressDropEmomHint;
+
+  /// No description provided for @progressActual.
+  ///
+  /// In en, this message translates to:
+  /// **'Your result'**
+  String get progressActual;
+
+  /// No description provided for @progressPlanHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Excellent'**
+  String get progressPlanHigh;
+
+  /// No description provided for @progressPlanLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum'**
+  String get progressPlanLow;
+
+  /// No description provided for @progressPlanRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan for the week'**
+  String get progressPlanRange;
+
+  /// No description provided for @progressTestedMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum from the first test'**
+  String get progressTestedMax;
+
+  /// No description provided for @progressTrainings.
+  ///
+  /// In en, this message translates to:
+  /// **'Trainings'**
+  String get progressTrainings;
 }
 
 class _AppLocalizationsDelegate

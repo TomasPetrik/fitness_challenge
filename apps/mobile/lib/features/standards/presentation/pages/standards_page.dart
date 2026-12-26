@@ -45,7 +45,7 @@ class StandardsExerciseList extends StatelessWidget {
           const SizedBox(height: 20),
         ],
         _MoveRow(
-          name: 'Speed Fit',
+          name: 'SpeedFIT',
           color: protocolMarkColor(
             TrainingKind.speedFit,
             AppPalette.of(context),

@@ -4,13 +4,21 @@ import 'package:fitness_challenge/app/theme/app_palette.dart';
 import 'package:fitness_challenge/app/widgets/primary_cta_button.dart';
 import 'package:fitness_challenge/core/network/auth_failure.dart';
 import 'package:fitness_challenge/features/account/account_providers.dart';
+import 'package:fitness_challenge/features/account/emailed_code_inbox.dart';
 import 'package:fitness_challenge/features/entry/entry_flow.dart';
 import 'package:fitness_challenge/features/premium/purchase_after_sign_in.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
+/// AndroidX `AUTOFILL_HINT_EMAIL_OTP`. Flutter's `oneTimeCode` maps to the SMS
+/// hint on Android, which never matches a code delivered by email.
+const String _androidEmailCodeHint = 'emailOTPCode';
+
+final RegExp _sixDigitCode = RegExp(r'(?<!\d)\d{6}(?!\d)');
 
 class VerificationCodePage extends ConsumerStatefulWidget {
   const VerificationCodePage({
@@ -30,6 +38,9 @@ class VerificationCodePage extends ConsumerStatefulWidget {
 class _VerificationCodePageState extends ConsumerState<VerificationCodePage> {
   final TextEditingController _code = TextEditingController();
   Timer? _timer;
+  AppLifecycleListener? _lifecycle;
+  late final EmailedCodeInbox _inbox;
+  String? _copiedCode;
   var _seconds = 60;
   String? _error;
   var _busy = false;
@@ -37,6 +48,7 @@ class _VerificationCodePageState extends ConsumerState<VerificationCodePage> {
   @override
   void initState() {
     super.initState();
+    _inbox = ref.read(emailedCodeInboxProvider)..listen(_useEmailedCode);
     _timer = Timer.periodic(const Duration(seconds: 1), (Timer timer) {
       if (!mounted) {
         return;
@@ -46,11 +58,18 @@ class _VerificationCodePageState extends ConsumerState<VerificationCodePage> {
       }
       setState(() => _seconds -= 1);
     });
+    // iOS offers the code from Mail above the keyboard. Android mail apps only
+    // copy it, so offer the copied code when the user comes back.
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      _lifecycle = AppLifecycleListener(onResume: _offerCopiedCode);
+    }
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    _inbox.stop(_useEmailedCode);
+    _lifecycle?.dispose();
     _code.dispose();
     super.dispose();
   }
@@ -94,12 +113,42 @@ class _VerificationCodePageState extends ConsumerState<VerificationCodePage> {
     }
   }
 
-  Future<void> _paste() async {
+  Future<String?> _readCopiedCode() async {
     final ClipboardData? data = await Clipboard.getData(Clipboard.kTextPlain);
-    final RegExpMatch? match = RegExp(r'\d{6}').firstMatch(data?.text ?? '');
-    if (match != null) {
-      _code.text = match.group(0)!;
+    return _sixDigitCode.firstMatch(data?.text ?? '')?.group(0);
+  }
+
+  /// The person tapped the button in the email, so sign in without another tap.
+  void _useEmailedCode(String code) {
+    if (_busy) {
+      return;
     }
+    _fill(code);
+    unawaited(_submit());
+  }
+
+  Future<void> _offerCopiedCode() async {
+    if (_busy) {
+      return;
+    }
+    final String? code = await _readCopiedCode();
+    if (mounted) {
+      setState(() => _copiedCode = code);
+    }
+  }
+
+  Future<void> _paste() async {
+    final String? code = await _readCopiedCode();
+    if (mounted && code != null) {
+      _fill(code);
+    }
+  }
+
+  void _fill(String code) {
+    _code.value = TextEditingValue(
+      text: code,
+      selection: TextSelection.collapsed(offset: code.length),
+    );
   }
 
   Future<void> _resend() async {
@@ -111,7 +160,13 @@ class _VerificationCodePageState extends ConsumerState<VerificationCodePage> {
       await ref
           .read(accountControllerProvider.notifier)
           .requestCode(widget.email, widget.purpose);
-      setState(() => _seconds = 60);
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _seconds = 60;
+        _copiedCode = null;
+      });
     } on AuthFailure catch (error) {
       if (!mounted) {
         return;
@@ -137,7 +192,31 @@ class _VerificationCodePageState extends ConsumerState<VerificationCodePage> {
       children: <Widget>[
         Text(widget.email),
         const SizedBox(height: 16),
-        _Field(controller: _code, label: l10n.verificationCode, digits: true),
+        _Field(
+          controller: _code,
+          label: l10n.verificationCode,
+          digits: true,
+          autofillHints: defaultTargetPlatform == TargetPlatform.android
+              ? const <String>[_androidEmailCodeHint]
+              : const <String>[],
+        ),
+        if (_copiedCode case final String copied)
+          ValueListenableBuilder<TextEditingValue>(
+            valueListenable: _code,
+            builder: (BuildContext context, TextEditingValue value, _) {
+              if (value.text == copied) {
+                return const SizedBox.shrink();
+              }
+              return Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: ActionChip(
+                  avatar: const Icon(Icons.content_paste),
+                  label: Text('${l10n.pasteCode} $copied'),
+                  onPressed: () => _fill(copied),
+                ),
+              );
+            },
+          ),
         Row(
           children: <Widget>[
             TextButton(onPressed: _paste, child: Text(l10n.pasteCode)),
@@ -276,11 +355,13 @@ class _Field extends StatelessWidget {
     required this.controller,
     required this.label,
     this.digits = false,
+    this.autofillHints = const <String>[],
   });
 
   final TextEditingController controller;
   final String label;
   final bool digits;
+  final Iterable<String> autofillHints;
 
   @override
   Widget build(BuildContext context) {
@@ -290,6 +371,7 @@ class _Field extends StatelessWidget {
         controller: controller,
         keyboardType: digits ? TextInputType.number : TextInputType.text,
         autocorrect: !digits,
+        autofillHints: autofillHints,
         decoration: InputDecoration(labelText: label),
       ),
     );

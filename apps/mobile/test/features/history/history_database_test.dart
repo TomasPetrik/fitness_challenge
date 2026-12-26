@@ -2,7 +2,12 @@ import 'dart:io';
 
 import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
+import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_measurement.dart';
+import 'package:fitness_challenge/features/history/data/drift_training_history_repository.dart';
 import 'package:fitness_challenge/features/history/data/history_database.dart';
+import 'package:fitness_challenge/features/history/domain/saved_training.dart';
+import 'package:fitness_challenge/features/history/domain/training_history_repository.dart';
+import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -111,6 +116,62 @@ void main() {
         )
         .getSingle();
     expect(row.read<String>('sql'), contains('WITHOUT ROWID'));
+  });
+
+  test('names stored before they were synced are uploaded once', () async {
+    await database.close();
+    final Directory directory = await Directory.systemTemp.createTemp(
+      'history-moves',
+    );
+    addTearDown(() => directory.delete(recursive: true));
+    final File file = File('${directory.path}/history.sqlite');
+    final HistoryDatabase old = HistoryDatabase(NativeDatabase(file));
+    final DriftTrainingHistoryRepository before =
+        DriftTrainingHistoryRepository(old);
+    final SavedTraining plain = SavedTraining(
+      id: 'plain',
+      startedAt: DateTime.utc(2026, 6, 1, 8),
+      endedAt: DateTime.utc(2026, 6, 1, 9),
+      samples: const <HeartRateMeasurement>[],
+    );
+    final SavedTraining squat = SavedTraining(
+      id: 'squat',
+      startedAt: DateTime.utc(2026, 6, 2, 8),
+      endedAt: DateTime.utc(2026, 6, 2, 9),
+      samples: const <HeartRateMeasurement>[],
+      kind: TrainingKind.strength,
+      exerciseMoves: const <String>[
+        'strengthChin',
+        'strengthDip',
+        'strengthSquat',
+      ],
+    );
+    for (final SavedTraining training in <SavedTraining>[plain, squat]) {
+      await before.save(training);
+      await before.markSynced(
+        training.id,
+        (await before.revisionOf(training.id))!,
+      );
+    }
+    expect(await before.pendingUploads(), isEmpty);
+    await old.customStatement('ALTER TABLE trainings DROP COLUMN moves_unsent');
+    await old.customStatement('PRAGMA user_version = 2');
+    await old.close();
+
+    final HistoryDatabase upgraded = HistoryDatabase(NativeDatabase(file));
+    addTearDown(upgraded.close);
+    final DriftTrainingHistoryRepository after = DriftTrainingHistoryRepository(
+      upgraded,
+    );
+    final List<PendingTrainingUpload> pending = await after.pendingUploads();
+    expect(pending.single.training.id, 'squat');
+
+    await after.markSynced('squat', pending.single.revision);
+    expect(await after.pendingUploads(), isEmpty);
+    expect(
+      (await after.load('squat'))!.exerciseMoves.last,
+      'strengthSquat',
+    );
   });
 
   test('a file database uses WAL', () async {

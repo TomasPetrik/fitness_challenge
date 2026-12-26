@@ -29,6 +29,8 @@ final class SavedTraining {
 
   /// One repetition count per EMOM exercise, when every minute of that
   /// exercise was the same. A null entry was left blank or the minutes differ.
+  /// For a standard, one count per station. For Speed Fit, one number: the
+  /// repetitions at each of its three stops.
   final List<int?> exerciseReps;
 
   /// Weight written for each strength lift, in exercise order.
@@ -57,8 +59,6 @@ final class SavedTraining {
 
   /// Last server change time. Used for upload conflicts, not shown in the UI.
   final DateTime? serverUpdatedAt;
-
-  String get name => kind.label;
 
   bool get isDeleted => deletedAt != null;
 
@@ -129,11 +129,34 @@ final class SavedTraining {
 
   Duration get duration => endedAt.difference(startedAt);
 
-  int? get averageBpm => heartRateSummary(samples).averageBpm;
+  /// End of the recording. Speed Fit measures one more minute of recovery
+  /// after its time stopped.
+  DateTime get recordedUntil {
+    var until = endedAt;
+    for (final EffortSpan span in effortSpans) {
+      if (span.endedAt.isAfter(until)) {
+        until = span.endedAt;
+      }
+    }
+    return until;
+  }
 
-  int? get minBpm => heartRateSummary(samples).minBpm;
+  /// Heart rate until [endedAt], without the recovery measured after it.
+  List<HeartRateMeasurement> get trainingSamples {
+    if (samples.isEmpty || !samples.last.timestamp.isAfter(endedAt)) {
+      return samples;
+    }
+    return <HeartRateMeasurement>[
+      for (final HeartRateMeasurement sample in samples)
+        if (!sample.timestamp.isAfter(endedAt)) sample,
+    ];
+  }
 
-  int? get maxBpm => heartRateSummary(samples).maxBpm;
+  int? get averageBpm => heartRateSummary(trainingSamples).averageBpm;
+
+  int? get minBpm => heartRateSummary(trainingSamples).minBpm;
+
+  int? get maxBpm => heartRateSummary(trainingSamples).maxBpm;
 
   factory SavedTraining.recorded({
     required DateTime startedAt,

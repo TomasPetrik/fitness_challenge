@@ -8,6 +8,7 @@ import 'package:fitness_challenge/app/router/app_router.dart';
 import 'package:fitness_challenge/app/theme/app_theme.dart';
 import 'package:fitness_challenge/app/theme/theme_mode_controller.dart';
 import 'package:fitness_challenge/features/account/account_providers.dart';
+import 'package:fitness_challenge/features/account/emailed_code_inbox.dart';
 import 'package:fitness_challenge/features/app_update/presentation/app_update_controller.dart';
 import 'package:fitness_challenge/features/backend/app_lifecycle_sync.dart';
 import 'package:fitness_challenge/features/backend/backend_providers.dart';
@@ -52,6 +53,14 @@ class _FitnessChallengeAppState extends ConsumerState<FitnessChallengeApp>
     WidgetsBinding.instance.removeObserver(this);
     _router?.dispose();
     super.dispose();
+  }
+
+  /// Runs before the router, so the code screen and the pages under it stay.
+  @override
+  Future<bool> didPushRouteInformation(
+    RouteInformation routeInformation,
+  ) async {
+    return ref.read(emailedCodeInboxProvider).deliver(routeInformation.uri);
   }
 
   @override

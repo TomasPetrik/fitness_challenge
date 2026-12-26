@@ -75,9 +75,8 @@ class UserSessionFileStore {
       }),
       flush: true,
     );
-    if (file.existsSync()) {
-      await file.delete();
-    }
+    // The rename replaces the old file in one step. Deleting it first would let
+    // a reader find no file and take a signed-in phone for a guest.
     await temporary.rename(file.path);
   }
 

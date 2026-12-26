@@ -148,13 +148,25 @@ class FitnessApi {
     );
   }
 
-  Future<List<SavedTraining>> download() async {
+  Future<AccountTrainings> download() async {
     if (!await _signedIn()) {
-      return const <SavedTraining>[];
+      return (
+        trainings: const <SavedTraining>[],
+        digests: const <String, String>{},
+      );
     }
-    return readAllTrainingPages((String? cursor) {
-      return fetchTrainingPage(cursor: cursor, omitSamples: false);
+    final Map<String, String> digests = <String, String>{};
+    final List<SavedTraining> trainings = await readAllTrainingPages((
+      String? cursor,
+    ) async {
+      final Map<String, Object?> page = await fetchTrainingPage(
+        cursor: cursor,
+        omitSamples: false,
+      );
+      digests.addAll(trainingDigestsOf(page));
+      return page;
     });
+    return (trainings: trainings, digests: digests);
   }
 
   Future<Map<String, Object?>> fetchTrainingPage({
@@ -321,16 +333,20 @@ class FitnessApi {
 
   /// A reinstall keeps the phone token and drops the user session. The server
   /// still links that phone to the previous account until this call.
-  Future<void> releaseAccountIfGuest() async {
-    final String? refresh = await _secureStore.readRefreshToken();
-    if (refresh != null && refresh.isNotEmpty) {
-      return;
-    }
-    try {
-      await _map(_client.releaseAccount());
-    } on Object {
-      // The next config read tries again.
-    }
+  ///
+  /// It takes turns with a sign-in, because the server ends every session of
+  /// this phone, also one that was opened a moment ago.
+  Future<void> releaseAccountIfGuest() {
+    return _secureStore.changeSession(() async {
+      if (await _signedIn()) {
+        return;
+      }
+      try {
+        await _map(_client.releaseAccount());
+      } on Object {
+        // The next config read tries again.
+      }
+    });
   }
 
   Future<bool> _signedIn() async {
@@ -373,6 +389,26 @@ final class RemoteProfile {
 
   final AthleteProfile? profile;
   final String source;
+}
+
+/// The trainings of an account, and the digest the server has for each id.
+typedef AccountTrainings = ({
+  List<SavedTraining> trainings,
+  Map<String, String> digests,
+});
+
+/// Digests in one page of the training list, by training id.
+Map<String, String> trainingDigestsOf(Map<String, Object?> page) {
+  final Object? rows = page['trainings'];
+  return <String, String>{
+    if (rows is List)
+      for (final Object? row in rows)
+        if (row case {
+          'id': final String id,
+          'sync_digest': final String digest,
+        } when digest.isNotEmpty)
+          id: digest,
+  };
 }
 
 /// Page size for [readAllTrainingPages]. The server caps a page at 50.

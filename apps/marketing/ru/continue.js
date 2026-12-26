@@ -20,13 +20,19 @@
     );
   }
 
+  // The verification email passes its code in the hash; hand it to the app.
+  function continueUrl() {
+    var hash = window.location.hash;
+    return "petrikfch://continue" + (/^#code=\d{6}$/.test(hash) ? hash : "");
+  }
+
   function openInstalledApp(event) {
     if (event) {
       event.preventDefault();
       event.stopPropagation();
     }
     if (!android) return;
-    window.location.href = "petrikfch://continue";
+    window.location.href = continueUrl();
     window.setTimeout(function () {
       if (document.visibilityState !== "visible") return;
       window.location.href = launcherIntent();

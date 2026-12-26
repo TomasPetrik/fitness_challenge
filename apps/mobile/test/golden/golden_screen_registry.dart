@@ -20,6 +20,7 @@ import 'package:fitness_challenge/features/premium/presentation/pages/my_plans_p
 import 'package:fitness_challenge/features/premium/presentation/pages/paywall_page.dart';
 import 'package:fitness_challenge/features/profile/presentation/pages/onboarding_page.dart';
 import 'package:fitness_challenge/features/progression/presentation/pages/progression_page.dart';
+import 'package:fitness_challenge/features/progression/presentation/widgets/progress_spark.dart';
 import 'package:fitness_challenge/features/standards/domain/standard_exercise.dart';
 import 'package:fitness_challenge/features/standards/presentation/pages/standards_reference_page.dart';
 import 'package:fitness_challenge/features/training_program/domain/program_calendar.dart';
@@ -105,6 +106,27 @@ final ProgramCalendar _goldenCalendar = ProgramCalendar(
   startDate: DateTime(2027, 1, 4),
   inputs: const ProgramInputs(length: PreparationLength.threeMonths),
 ).withLayout(1, const ProgramWeekLayout());
+
+/// The plan the finished trainings of the fixtures belong to.
+final ProgramCalendar _progressCalendar = ProgramCalendar(
+  productId: kProfessionalProgramId,
+  startDate: DateTime(2026, 10, 19),
+  inputs: const ProgramInputs(
+    length: PreparationLength.threeMonths,
+    bodyWeightKg: 78,
+    lifts: <StrengthLift, LiftResult>{
+      StrengthLift.pullUp: LiftResult(loadKg: 28),
+      StrengthLift.dip: LiftResult(loadKg: 40),
+      StrengthLift.deadlift: LiftResult(loadKg: 100),
+    },
+  ),
+);
+
+Future<void> _tapGolden(WidgetTester tester, Finder finder) async {
+  await tester.tap(finder);
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 600));
+}
 
 /// Every screen the export pumps. The same list is used on every device.
 List<GoldenShot> goldenScreenRegistry() {
@@ -303,6 +325,40 @@ List<GoldenShot> goldenScreenRegistry() {
       location: '/progression',
       scroll: true,
       page: ProgressionPage.new,
+    ),
+    GoldenShot(
+      id: 'progression_plan',
+      title: 'Progression with a running plan',
+      location: '/progression',
+      group: GoldenGroup.states,
+      calendar: _progressCalendar,
+      now: GoldenTestData.anchor,
+      scroll: true,
+      page: ProgressionPage.new,
+    ),
+    GoldenShot(
+      id: 'progression_grid',
+      title: 'Progression, small charts',
+      location: '/progression',
+      group: GoldenGroup.states,
+      calendar: _progressCalendar,
+      now: GoldenTestData.anchor,
+      scroll: true,
+      page: ProgressionPage.new,
+      prepare: (WidgetTester tester) =>
+          _tapGolden(tester, find.byIcon(Icons.grid_view_outlined)),
+    ),
+    GoldenShot(
+      id: 'progression_lift',
+      title: 'Progress of one lift',
+      location: '/progression',
+      group: GoldenGroup.states,
+      calendar: _progressCalendar,
+      now: GoldenTestData.anchor,
+      scroll: true,
+      page: ProgressionPage.new,
+      prepare: (WidgetTester tester) =>
+          _tapGolden(tester, find.byType(ProgressSpark).first),
     ),
     const GoldenShot(
       id: 'progression_free',

@@ -115,7 +115,7 @@ void main() {
     await _finishStrength(container);
     await tester.pump();
 
-    expect(find.text('STRENGTH'), findsWidgets);
+    expect(find.text('SILOVÝ TRÉNING'), findsWidgets);
   });
 
   testWidgets('saving a short EMOM opens the repetition log', (tester) async {
@@ -230,9 +230,9 @@ void main() {
 
     await tester.pumpWidget(_app(container, TrainingKind.emom));
 
-    expect(find.text('STRENGTH'), findsNothing);
+    expect(find.text('SILOVÝ TRÉNING'), findsNothing);
     await tester.pump();
-    expect(find.text('STRENGTH'), findsNothing);
+    expect(find.text('SILOVÝ TRÉNING'), findsNothing);
     expect(find.text('EMOM'), findsWidgets);
   });
 
@@ -243,9 +243,9 @@ void main() {
 
     await tester.pumpWidget(_app(container, TrainingKind.speedFit));
 
-    expect(find.text('STRENGTH'), findsNothing);
+    expect(find.text('SILOVÝ TRÉNING'), findsNothing);
     await tester.pump();
-    expect(find.text('STRENGTH'), findsNothing);
+    expect(find.text('SILOVÝ TRÉNING'), findsNothing);
     expect(find.text('ŠTART'), findsOneWidget);
   });
 }

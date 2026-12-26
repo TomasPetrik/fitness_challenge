@@ -1,3 +1,4 @@
+import 'package:fitness_challenge/app/router/screen_visibility.dart';
 import 'package:fitness_challenge/app/shell/app_tabs.dart';
 import 'package:fitness_challenge/app/widgets/launch_splash.dart';
 import 'package:fitness_challenge/features/account/presentation/account_pages.dart';
@@ -110,6 +111,7 @@ GoRouter createAppRouter({
 }) {
   return GoRouter(
     navigatorKey: rootNavigatorKey,
+    observers: <NavigatorObserver>[rootRouteObserver],
     refreshListenable: refresh,
     redirect: (BuildContext context, GoRouterState state) {
       if (state.matchedLocation == '/continue') {

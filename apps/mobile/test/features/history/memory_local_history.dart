@@ -144,6 +144,7 @@ final class MemoryLocalTrainingHistoryRepository
     required List<SavedTraining> archiveLocal,
     required Set<String> dropLocalIds,
     required List<SavedTraining> keep,
+    Map<String, String?> accountCopies = const <String, String?>{},
   }) async {
     await drop(dropLocalIds);
     for (final SavedTraining training in keep) {

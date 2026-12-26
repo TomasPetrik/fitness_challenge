@@ -1,574 +1,12 @@
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:fitness_challenge/app/theme/app_theme.dart';
+import 'package:fitness_challenge/app/widgets/chart_section.dart';
+import 'package:fitness_challenge/features/progression/domain/program_targets.dart';
+import 'package:fitness_challenge/features/progression/domain/training_progress.dart';
+import 'package:fitness_challenge/features/progression/presentation/progress_text.dart';
 import 'package:flutter/material.dart';
-
-/// One dot on a progression line.
-class ProgressionDot {
-  const ProgressionDot({
-    required this.at,
-    required this.value,
-    required this.valueLabel,
-    required this.dateLabel,
-    this.color,
-  });
-
-  final DateTime at;
-  final double value;
-  final String valueLabel;
-  final String dateLabel;
-
-  /// Zone color of this point. The stroke keeps it until the next point.
-  final Color? color;
-}
-
-/// One exercise or measure drawn across repeated sessions.
-class ProgressionLine {
-  const ProgressionLine({
-    required this.color,
-    required this.dots,
-    this.strokeWidth = 2.5,
-    this.dashed = false,
-  });
-
-  final Color color;
-  final List<ProgressionDot> dots;
-  final double strokeWidth;
-
-  /// The After 1 min curve is broken so it stays distinct from the peak.
-  final bool dashed;
-}
-
-/// Time on the horizontal axis, one line per exercise or measure.
-class ProgressionChart extends StatefulWidget {
-  const ProgressionChart({
-    required this.lines,
-    required this.dateColor,
-    this.expand = false,
-    this.band = false,
-    this.bpmAxis = false,
-    this.bpmColor,
-    super.key,
-  });
-
-  final List<ProgressionLine> lines;
-  final Color dateColor;
-
-  /// Fills the parent. The full-screen page uses this.
-  final bool expand;
-
-  /// Smooth curves with a fill between the first two lines, like the performance graph.
-  final bool band;
-
-  /// Left-hand bpm scale instead of a number on every dot.
-  final bool bpmAxis;
-
-  /// Smooth color along the curve, sampled from the bpm at each height.
-  final Color Function(double bpm)? bpmColor;
-
-  static const double height = 196;
-
-  @override
-  State<ProgressionChart> createState() => _ProgressionChartState();
-}
-
-class _ProgressionChartState extends State<ProgressionChart> {
-  ui.Picture? _picture;
-  Size _pictureSize = Size.zero;
-
-  @override
-  void dispose() {
-    _picture?.dispose();
-    super.dispose();
-  }
-
-  @override
-  void didUpdateWidget(covariant ProgressionChart oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (!_chartContentEquals(oldWidget, widget)) {
-      _picture?.dispose();
-      _picture = null;
-      _pictureSize = Size.zero;
-    }
-  }
-
-  void _ensurePicture(Size size, bool showValues) {
-    if (size.width <= 0 || size.height <= 0) {
-      return;
-    }
-    if (_picture != null && _pictureSize == size) {
-      return;
-    }
-    final _ProgressPainter painter = _ProgressPainter(
-      lines: widget.lines,
-      dateColor: widget.dateColor,
-      showValues: showValues,
-      band: widget.band,
-      bpmAxis: widget.bpmAxis,
-      bpmColor: widget.bpmColor,
-    );
-    final ui.PictureRecorder recorder = ui.PictureRecorder();
-    painter.paint(Canvas(recorder), size);
-    _picture?.dispose();
-    _picture = recorder.endRecording();
-    _pictureSize = size;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final bool showValues =
-        !widget.bpmAxis &&
-        widget.lines.every((ProgressionLine line) => line.dots.length <= 6);
-    final Widget paint = RepaintBoundary(
-      child: LayoutBuilder(
-        builder: (BuildContext context, BoxConstraints constraints) {
-          final double width = constraints.maxWidth;
-          final double height =
-              widget.expand ? constraints.maxHeight : ProgressionChart.height;
-          final Size size = Size(width, height);
-          _ensurePicture(size, showValues);
-          return CustomPaint(
-            isComplex: _picture != null,
-            painter: _picture == null
-                ? null
-                : _PictureBlitPainter(_picture!),
-            size: size,
-          );
-        },
-      ),
-    );
-    if (widget.expand) {
-      return paint;
-    }
-    return SizedBox(
-      height: ProgressionChart.height,
-      width: double.infinity,
-      child: paint,
-    );
-  }
-}
-
-/// Draws a chart recorded into a [ui.Picture]. Raster work runs once per cache entry.
-class _PictureBlitPainter extends CustomPainter {
-  const _PictureBlitPainter(this.picture);
-
-  final ui.Picture picture;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.drawPicture(picture);
-  }
-
-  @override
-  bool shouldRepaint(covariant _PictureBlitPainter oldDelegate) {
-    return !identical(picture, oldDelegate.picture);
-  }
-}
-
-bool _chartContentEquals(ProgressionChart a, ProgressionChart b) {
-  if (a.dateColor != b.dateColor ||
-      a.band != b.band ||
-      a.bpmAxis != b.bpmAxis ||
-      a.bpmColor != b.bpmColor ||
-      a.lines.length != b.lines.length) {
-    return false;
-  }
-  for (var index = 0; index < a.lines.length; index++) {
-    final ProgressionLine left = a.lines[index];
-    final ProgressionLine right = b.lines[index];
-    if (left.color != right.color ||
-        left.dashed != right.dashed ||
-        left.strokeWidth != right.strokeWidth ||
-        left.dots.length != right.dots.length) {
-      return false;
-    }
-    for (var dot = 0; dot < left.dots.length; dot++) {
-      final ProgressionDot ld = left.dots[dot];
-      final ProgressionDot rd = right.dots[dot];
-      if (ld.at != rd.at ||
-          ld.value != rd.value ||
-          ld.valueLabel != rd.valueLabel ||
-          ld.dateLabel != rd.dateLabel ||
-          ld.color != rd.color) {
-        return false;
-      }
-    }
-  }
-  return true;
-}
-
-class _ProgressPainter extends CustomPainter {
-  const _ProgressPainter({
-    required this.lines,
-    required this.dateColor,
-    required this.showValues,
-    required this.band,
-    required this.bpmAxis,
-    required this.bpmColor,
-  });
-
-  final List<ProgressionLine> lines;
-  final Color dateColor;
-  final bool showValues;
-  final bool band;
-  final bool bpmAxis;
-  final Color Function(double bpm)? bpmColor;
-
-  static const double _top = 18;
-  static const double _bottom = 22;
-  static const double _side = 16;
-  static const double _bpmGutter = 34;
-  static const double _ringRadius = 2.2;
-  static const double _ringStroke = 1.1;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (lines.isEmpty || size.width <= 0 || size.height <= 0) {
-      return;
-    }
-    final double left = bpmAxis ? _bpmGutter : _side;
-    final double plotHeight = size.height - _top - _bottom;
-    final double plotWidth = size.width - left - _side;
-    if (plotHeight <= 0 || plotWidth <= 0) {
-      return;
-    }
-    final List<DateTime> sessions = <DateTime>[];
-    double? low;
-    double? high;
-    for (final ProgressionLine line in lines) {
-      for (final ProgressionDot dot in line.dots) {
-        sessions.add(dot.at);
-        low = low == null || dot.value < low ? dot.value : low;
-        high = high == null || dot.value > high ? dot.value : high;
-      }
-    }
-    if (sessions.isEmpty || low == null || high == null) {
-      return;
-    }
-    final double floorValue;
-    final double ceiling;
-    if (bpmAxis) {
-      if (high <= low) {
-        high = low + 10;
-      }
-      final double pad = (high - low) * 0.12;
-      floorValue = low - pad;
-      ceiling = high + pad;
-    } else {
-      floorValue = 0;
-      ceiling = high <= 0 ? 1 : high * 1.18;
-    }
-    sessions.sort();
-    final List<DateTime> places = <DateTime>[];
-    for (final DateTime at in sessions) {
-      if (places.isEmpty || places.last != at) {
-        places.add(at);
-      }
-    }
-    final Map<DateTime, int> placeOf = <DateTime, int>{
-      for (var index = 0; index < places.length; index++) places[index]: index,
-    };
-    final double span = ceiling - floorValue;
-    Offset at(DateTime when, double value) {
-      final double t = progressionFraction(placeOf[when] ?? 0, places.length);
-      final double fraction = span <= 0 ? 0.5 : (value - floorValue) / span;
-      final double y = _top + (1 - fraction.clamp(0.0, 1.0)) * plotHeight;
-      return Offset(left + t * plotWidth, y);
-    }
-
-    final double floor = _top + plotHeight;
-    if (bpmAxis) {
-      _bpmAxis(canvas, floorValue, ceiling, plotHeight);
-    }
-    canvas.drawLine(
-      Offset(left, floor),
-      Offset(size.width - _side, floor),
-      Paint()
-        ..color = dateColor.withValues(alpha: 0.45)
-        ..strokeWidth = 1,
-    );
-
-    final Rect plot = Rect.fromLTWH(left, _top, plotWidth, plotHeight);
-    final Shader? gradient = _bpmShader(plot, floorValue, ceiling);
-    final List<Offset> rings = <Offset>[
-      for (final ProgressionLine line in lines)
-        for (final ProgressionDot dot in line.dots) at(dot.at, dot.value),
-    ];
-    canvas.save();
-    canvas.clipPath(_aroundRings(size, rings));
-    if (band && lines.length >= 2) {
-      _band(canvas, lines[0], lines.last, at, gradient);
-    }
-    for (final ProgressionLine line in lines) {
-      if (line.dots.length < 2) {
-        continue;
-      }
-      final Paint stroke = Paint()
-        ..color = gradient == null ? line.color : const Color(0xFFFFFFFF)
-        ..shader = gradient
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = line.strokeWidth
-        ..strokeJoin = StrokeJoin.round
-        ..strokeCap = StrokeCap.butt;
-      final Offset start = at(line.dots.first.at, line.dots.first.value);
-      final Path path = Path()..moveTo(start.dx, start.dy);
-      Offset previous = start;
-      for (var index = 1; index < line.dots.length; index++) {
-        final Offset point = at(line.dots[index].at, line.dots[index].value);
-        final double controlX = (previous.dx + point.dx) / 2;
-        path.cubicTo(
-          controlX,
-          previous.dy,
-          controlX,
-          point.dy,
-          point.dx,
-          point.dy,
-        );
-        previous = point;
-      }
-      canvas.drawPath(line.dashed ? _dashed(path) : path, stroke);
-    }
-    canvas.restore();
-
-    final Set<int> dated = <int>{};
-    for (final ProgressionLine line in lines) {
-      for (final ProgressionDot dot in line.dots) {
-        final Offset point = at(dot.at, dot.value);
-        canvas.drawCircle(
-          point,
-          _ringRadius,
-          Paint()
-            ..color = bpmColor?.call(dot.value) ?? dot.color ?? line.color
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = _ringStroke,
-        );
-        if (showValues) {
-          _text(
-            canvas,
-            dot.valueLabel,
-            point + const Offset(0, -14),
-            line.color,
-            size.width,
-            centered: true,
-            above: true,
-          );
-        }
-        if (dot.dateLabel.isNotEmpty &&
-            dated.add(dot.at.millisecondsSinceEpoch)) {
-          _text(
-            canvas,
-            dot.dateLabel,
-            Offset(point.dx, floor + 4),
-            dateColor,
-            size.width,
-            centered: true,
-            above: false,
-          );
-        }
-      }
-    }
-  }
-
-  Path _aroundRings(Size size, List<Offset> rings) {
-    final Path clip = Path()
-      ..fillType = PathFillType.evenOdd
-      ..addRect(Rect.fromLTWH(-4, -4, size.width + 8, size.height + 8));
-    const double hole = _ringRadius + _ringStroke / 2;
-    for (final Offset center in rings) {
-      clip.addOval(Rect.fromCircle(center: center, radius: hole));
-    }
-    return clip;
-  }
-
-  Path _dashed(Path source) {
-    const List<double> pattern = <double>[7, 5];
-    final Path dashed = Path();
-    for (final ui.PathMetric metric in source.computeMetrics()) {
-      var distance = 0.0;
-      var draw = true;
-      var index = 0;
-      while (distance < metric.length) {
-        final double span = pattern[index % pattern.length];
-        final double next = distance + span > metric.length
-            ? metric.length
-            : distance + span;
-        if (draw) {
-          dashed.addPath(metric.extractPath(distance, next), Offset.zero);
-        }
-        distance = next;
-        draw = !draw;
-        index++;
-      }
-    }
-    return dashed;
-  }
-
-  Shader? _bpmShader(Rect plot, double low, double high) {
-    final Color Function(double bpm)? colorFor = bpmColor;
-    if (colorFor == null || plot.height <= 0) {
-      return null;
-    }
-    const int steps = 48;
-    final List<Color> colors = <Color>[];
-    final List<double> stops = <double>[];
-    for (var step = 0; step <= steps; step++) {
-      final double t = step / steps;
-      colors.add(colorFor(high - (high - low) * t));
-      stops.add(t);
-    }
-    return LinearGradient(
-      begin: Alignment.topCenter,
-      end: Alignment.bottomCenter,
-      colors: colors,
-      stops: stops,
-    ).createShader(plot);
-  }
-
-  void _bpmAxis(Canvas canvas, double low, double high, double plotHeight) {
-    _text(
-      canvas,
-      'bpm',
-      const Offset(0, 2),
-      dateColor,
-      _bpmGutter,
-      centered: false,
-      above: true,
-    );
-    for (final int step in <int>[0, 1, 2, 3]) {
-      final double bpm = low + ((high - low) * step / 3);
-      final double y = _top + (1 - step / 3) * plotHeight;
-      _text(
-        canvas,
-        '${bpm.round()}',
-        Offset(0, y - 7),
-        dateColor,
-        _bpmGutter,
-        centered: false,
-        above: true,
-      );
-    }
-  }
-
-  void _band(
-    Canvas canvas,
-    ProgressionLine upper,
-    ProgressionLine lower,
-    Offset Function(DateTime when, double value) at,
-    Shader? gradient,
-  ) {
-    final Map<int, Offset> below = <int, Offset>{
-      for (final ProgressionDot dot in lower.dots)
-        dot.at.millisecondsSinceEpoch: at(dot.at, dot.value),
-    };
-    final List<Offset> top = <Offset>[];
-    final List<Offset> bottom = <Offset>[];
-    for (final ProgressionDot dot in upper.dots) {
-      final Offset? floor = below[dot.at.millisecondsSinceEpoch];
-      if (floor == null) {
-        continue;
-      }
-      top.add(at(dot.at, dot.value));
-      bottom.add(floor);
-    }
-    if (top.length < 2) {
-      return;
-    }
-    final Path path = Path()..moveTo(top.first.dx, top.first.dy);
-    for (var index = 1; index < top.length; index++) {
-      final double controlX = (top[index - 1].dx + top[index].dx) / 2;
-      path.cubicTo(
-        controlX,
-        top[index - 1].dy,
-        controlX,
-        top[index].dy,
-        top[index].dx,
-        top[index].dy,
-      );
-    }
-    path.lineTo(bottom.last.dx, bottom.last.dy);
-    for (var index = bottom.length - 1; index > 0; index--) {
-      final double controlX = (bottom[index].dx + bottom[index - 1].dx) / 2;
-      path.cubicTo(
-        controlX,
-        bottom[index].dy,
-        controlX,
-        bottom[index - 1].dy,
-        bottom[index - 1].dx,
-        bottom[index - 1].dy,
-      );
-    }
-    path.close();
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = gradient == null
-            ? upper.color.withValues(alpha: 0.18)
-            : const Color(0x38FFFFFF)
-        ..shader = gradient
-        ..style = PaintingStyle.fill,
-    );
-  }
-
-  void _text(
-    Canvas canvas,
-    String label,
-    Offset anchor,
-    Color color,
-    double width, {
-    required bool centered,
-    required bool above,
-  }) {
-    final TextPainter painter = TextPainter(
-      text: TextSpan(
-        text: label,
-        style: TextStyle(
-          fontFamily: AppFonts.body,
-          fontSize: above ? 11 : 10,
-          height: 1,
-          fontWeight: above ? FontWeight.w700 : FontWeight.w600,
-          color: color,
-        ),
-      ),
-      textDirection: TextDirection.ltr,
-      maxLines: 1,
-    )..layout(maxWidth: width);
-    var dx = centered ? anchor.dx - painter.width / 2 : anchor.dx;
-    if (dx < 0) {
-      dx = 0;
-    }
-    if (dx + painter.width > width) {
-      dx = width - painter.width;
-    }
-    painter.paint(canvas, Offset(dx, anchor.dy));
-  }
-
-  @override
-  bool shouldRepaint(covariant _ProgressPainter oldDelegate) {
-    if (oldDelegate.dateColor != dateColor ||
-        oldDelegate.showValues != showValues ||
-        oldDelegate.band != band ||
-        oldDelegate.bpmAxis != bpmAxis ||
-        oldDelegate.lines.length != lines.length) {
-      return true;
-    }
-    for (var index = 0; index < lines.length; index++) {
-      final ProgressionLine previous = oldDelegate.lines[index];
-      final ProgressionLine next = lines[index];
-      if (previous.color != next.color ||
-          previous.dashed != next.dashed ||
-          previous.dots.length != next.dots.length) {
-        return true;
-      }
-      for (var dot = 0; dot < next.dots.length; dot++) {
-        if (previous.dots[dot].value != next.dots[dot].value ||
-            previous.dots[dot].at != next.dots[dot].at) {
-          return true;
-        }
-      }
-    }
-    return false;
-  }
-}
 
 /// Horizontal place of session [index] among [count] sessions.
 ///
@@ -579,25 +17,401 @@ double progressionFraction(int index, int count) {
   if (count <= 1) {
     return 0;
   }
-  if (count <= 8) {
-    return index / 8;
-  }
-  return index / (count - 1);
+  return count <= 8 ? index / 8 : index / (count - 1);
 }
 
-/// Same hue as the protocol mark, spread so several lines stay distinct.
-Color progressionLineColor(
-  Color mark,
-  int index,
-  int count,
-  Brightness brightness,
-) {
-  if (count <= 1) {
-    return mark;
+/// Maximum from the test at the start of the program.
+Color testedMaxColor(AppPalette palette) => palette.amber;
+
+/// One or two lines across the trainings, over the plan of the program.
+///
+/// With a plan the horizontal axis is the calendar of the whole program, so
+/// the way still ahead is visible. Without one, trainings follow each other.
+class ProgressionChart extends StatelessWidget {
+  const ProgressionChart({
+    required this.lines,
+    required this.colors,
+    required this.text,
+    required this.expanded,
+    super.key,
+  });
+
+  /// The first line has the plan. A second one shares its scale.
+  final List<ProgressMetric> lines;
+  final List<Color> colors;
+  final ProgressText text;
+  final bool expanded;
+
+  ProgressMetric get _main => lines.first;
+
+  String _valueAt(int index) {
+    final String values = <String>[
+      for (final ProgressMetric line in lines)
+        text.value(line.topic, line.points[index].value),
+    ].join(' → ');
+    final String unit = text.unit(_main);
+    return unit.isEmpty ? values : '$values $unit';
   }
-  final HSLColor hsl = HSLColor.fromColor(mark);
-  final double t = index / (count - 1);
-  final bool night = brightness == Brightness.dark;
-  final double lightness = (night ? 0.46 : 0.34) + (night ? 0.26 : 0.18) * t;
-  return hsl.withLightness(lightness.clamp(0.32, 0.78)).toColor();
+
+  List<ChartFigure> _figures(int index) {
+    final ProgressPoint point = _main.points[index];
+    final ProgressTarget? target = point.target;
+    return <ChartFigure>[
+      ChartFigure(label: text.date(point.at), value: _valueAt(index)),
+      if (target != null)
+        ChartFigure(
+          label: text.l10n.progressPlanRange,
+          value: text.range(_main.topic, target),
+        ),
+      if (text.sets(point) case final String sets)
+        ChartFigure(label: text.l10n.progressionRepetitions, value: sets),
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final _Axis axis = _Axis(_main);
+    final Widget plot = ChartScrubber(
+      count: _main.points.length,
+      xOf: (int index, Size size) =>
+          axis.x(TimeChart.plotOf(size), _main.points[index].at),
+      readoutOf: (int index) => ChartReadout(
+        label: text.date(_main.points[index].at),
+        value: _valueAt(index),
+      ),
+      figures: expanded
+          ? ChartFigures(initialIndex: _main.points.length - 1, of: _figures)
+          : null,
+      builder: (BuildContext context, int? selected) => CustomPaint(
+        painter: _ProgressPainter(
+          lines: lines,
+          colors: colors,
+          axis: axis,
+          text: text,
+          palette: AppPalette.of(context),
+          selected: selected,
+        ),
+      ),
+    );
+    return expanded ? plot : SizedBox(height: TimeChart.height, child: plot);
+  }
+}
+
+/// Places trainings from left to right.
+final class _Axis {
+  _Axis(ProgressMetric metric)
+    : _days = metric.band.isEmpty
+          ? null
+          : (
+              from: _earlier(metric.points.first.at, metric.band.first.at),
+              to: _later(metric.points.last.at, metric.band.last.at),
+            ),
+      _order = <DateTime>[
+        for (final ProgressPoint point in metric.points) point.at,
+      ];
+
+  static const double _inset = 8;
+
+  final ({DateTime from, DateTime to})? _days;
+  final List<DateTime> _order;
+
+  static DateTime _earlier(DateTime a, DateTime b) => a.isBefore(b) ? a : b;
+  static DateTime _later(DateTime a, DateTime b) => a.isAfter(b) ? a : b;
+
+  double x(Rect plot, DateTime at) {
+    final ({DateTime from, DateTime to})? days = _days;
+    final double fraction;
+    if (days == null) {
+      final int index = _order.indexOf(at);
+      fraction = _order.length == 1
+          ? 0.5
+          : progressionFraction(index < 0 ? 0 : index, _order.length);
+    } else {
+      final int span = days.to.difference(days.from).inMinutes;
+      fraction = span <= 0 ? 0.5 : at.difference(days.from).inMinutes / span;
+    }
+    return plot.left + _inset + fraction * (plot.width - 2 * _inset);
+  }
+
+  /// Dates written under the chart.
+  List<DateTime> get marks {
+    final ({DateTime from, DateTime to})? days = _days;
+    if (days != null) {
+      final Duration half = days.to.difference(days.from) ~/ 2;
+      return <DateTime>[days.from, days.from.add(half), days.to];
+    }
+    return <DateTime>{
+      _order.first,
+      if (_order.length > 4) _order[_order.length ~/ 2],
+      _order.last,
+    }.toList();
+  }
+}
+
+class _ProgressPainter extends CustomPainter {
+  _ProgressPainter({
+    required this.lines,
+    required this.colors,
+    required this.axis,
+    required this.text,
+    required this.palette,
+    required this.selected,
+  });
+
+  final List<ProgressMetric> lines;
+  final List<Color> colors;
+  final _Axis axis;
+  final ProgressText text;
+  final AppPalette palette;
+  final int? selected;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Rect plot = TimeChart.plotOf(size);
+    if (plot.width <= 0 || plot.height <= 0) {
+      return;
+    }
+    final ProgressMetric main = lines.first;
+    final ({double low, double high}) range = _range();
+    double y(double value) {
+      final double shown = text.shown(main.topic, value);
+      return plot.bottom -
+          (shown - range.low) / (range.high - range.low) * plot.height;
+    }
+
+    canvas.save();
+    canvas.clipRRect(TimeChart.frameOf(plot));
+    canvas.drawRect(plot, Paint()..color = palette.canvas);
+    for (var step = 1; step < 3; step++) {
+      final double at = plot.top + plot.height * step / 3;
+      canvas.drawLine(
+        Offset(plot.left, at),
+        Offset(plot.right, at),
+        Paint()..color = palette.outlineVariant.withValues(alpha: 0.5),
+      );
+    }
+    if (main.band.isNotEmpty) {
+      final List<Offset> high = <Offset>[
+        for (final ProgressBandPoint point in main.band)
+          Offset(axis.x(plot, point.at), y(point.target.high)),
+      ];
+      final List<Offset> low = <Offset>[
+        for (final ProgressBandPoint point in main.band)
+          Offset(axis.x(plot, point.at), y(point.target.low)),
+      ];
+      paintBand(canvas, high, low, palette);
+      _edgeName(canvas, plot, text.l10n.progressPlanHigh, high, isAbove: true);
+      _edgeName(canvas, plot, text.l10n.progressPlanLow, low, isAbove: false);
+    }
+    if (main.testedMax case final double tested) {
+      canvas.drawLine(
+        Offset(plot.left, y(tested)),
+        Offset(plot.right, y(tested)),
+        Paint()
+          ..color = testedMaxColor(palette)
+          ..strokeWidth = 1.4,
+      );
+    }
+    for (final (int index, ProgressMetric line) in lines.indexed) {
+      final List<Offset> points = <Offset>[
+        for (final ProgressPoint point in line.points)
+          Offset(axis.x(plot, point.at), y(point.value)),
+      ];
+      canvas.drawPath(
+        smoothLine(points),
+        Paint()
+          ..color = colors[index]
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.6
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round,
+      );
+      for (final Offset point in points) {
+        canvas.drawCircle(point, 4.5, Paint()..color = palette.canvas);
+        canvas.drawCircle(point, 3, Paint()..color = colors[index]);
+      }
+    }
+    canvas.restore();
+    _cursor(canvas, plot, y);
+    _labels(canvas, plot, size, range);
+  }
+
+  /// The name of an edge of the plan, outside the area at its end.
+  void _edgeName(
+    Canvas canvas,
+    Rect plot,
+    String name,
+    List<Offset> edge, {
+    required bool isAbove,
+  }) {
+    final TextPainter label = _text(name);
+    final double left = plot.right - 8 - label.width;
+    // The edge may climb under the name, so its height counts from there.
+    final List<double> beside = <double>[
+      edge.last.dy,
+      for (var index = 1; index < edge.length; index++)
+        if (edge[index].dx > left)
+          _heightAt(edge[index - 1], edge[index], left),
+    ];
+    final double top = isAbove
+        ? beside.reduce(math.min) - label.height - 3
+        : beside.reduce(math.max) + 3;
+    label.paint(
+      canvas,
+      Offset(left, top.clamp(plot.top, plot.bottom - label.height)),
+    );
+  }
+
+  static double _heightAt(Offset from, Offset to, double x) {
+    final double share = to.dx <= from.dx
+        ? 1
+        : ((x - from.dx) / (to.dx - from.dx)).clamp(0, 1);
+    return from.dy + (to.dy - from.dy) * share;
+  }
+
+  TextPainter _text(String value) => TextPainter(
+    text: TextSpan(
+      text: value,
+      style: TextStyle(
+        fontFamily: AppFonts.body,
+        color: palette.onSurface,
+        fontSize: 11,
+      ),
+    ),
+    textDirection: ui.TextDirection.ltr,
+  )..layout();
+
+  void _cursor(Canvas canvas, Rect plot, double Function(double value) y) {
+    final int? selected = this.selected;
+    if (selected == null) {
+      return;
+    }
+    final double x = axis.x(plot, lines.first.points[selected].at);
+    canvas.drawLine(
+      Offset(x, plot.top),
+      Offset(x, plot.bottom),
+      Paint()
+        ..color = palette.onSurface
+        ..strokeWidth = 1.5,
+    );
+    for (final (int index, ProgressMetric line) in lines.indexed) {
+      final Offset center = Offset(x, y(line.points[selected].value));
+      canvas.drawCircle(center, 6, Paint()..color = palette.onSurface);
+      canvas.drawCircle(center, 4, Paint()..color = colors[index]);
+    }
+  }
+
+  void _labels(
+    Canvas canvas,
+    Rect plot,
+    Size size,
+    ({double low, double high}) range,
+  ) {
+    final double span = range.high - range.low;
+    for (var step = 0; step <= 3; step++) {
+      TimeChart.paintValue(
+        canvas,
+        plot,
+        palette,
+        text.axis(
+          lines.first.topic,
+          range.low + span * step / 3,
+          isFine: span < 6,
+        ),
+        y: plot.bottom - plot.height * step / 3,
+      );
+    }
+    var free = 0.0;
+    for (final DateTime mark in axis.marks) {
+      final TextPainter label = _text(text.date(mark));
+      final double left = (axis.x(plot, mark) - label.width / 2).clamp(
+        0.0,
+        math.max(0, size.width - label.width),
+      );
+      if (left >= free) {
+        label.paint(canvas, Offset(left, plot.bottom + 6));
+        free = left + label.width + 8;
+      }
+    }
+  }
+
+  /// In the units shown, with room above and below the lines.
+  ({double low, double high}) _range() {
+    final ProgressMetric main = lines.first;
+    final List<double> values = <double>[
+      for (final ProgressMetric line in lines)
+        for (final ProgressPoint point in line.points) point.value,
+      for (final ProgressBandPoint point in main.band) ...<double>[
+        point.target.low,
+        point.target.high,
+      ],
+      ?main.testedMax,
+    ].map((double value) => text.shown(main.topic, value)).toList();
+    final double low = values.reduce(math.min);
+    final double high = values.reduce(math.max);
+    // Two values of the same size still leave a line in the middle.
+    final double missing = math.max(
+      1,
+      smallestSpan(main.topic, high) - (high - low),
+    );
+    final double pad = math.max((high - low) * 0.12, missing / 2);
+    return (
+      low: low >= 0 ? math.max(0, low - pad) : low - pad,
+      high: high + pad,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_ProgressPainter oldDelegate) {
+    return oldDelegate.lines != lines ||
+        oldDelegate.selected != selected ||
+        oldDelegate.palette != palette ||
+        oldDelegate.text.units != text.units;
+  }
+}
+
+/// The plan: a pale area between its broken edges.
+void paintBand(
+  Canvas canvas,
+  List<Offset> high,
+  List<Offset> low,
+  AppPalette palette, {
+  double strokeWidth = 1.6,
+}) {
+  final Path area = Path()
+    ..addPolygon(<Offset>[...high, ...low.reversed], true);
+  canvas.drawPath(
+    area,
+    Paint()..color = palette.onSurface.withValues(alpha: 0.07),
+  );
+  final Paint edge = Paint()
+    ..color = palette.onSurface.withValues(alpha: 0.5)
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = strokeWidth;
+  canvas.drawPath(_broken(Path()..addPolygon(high, false)), edge);
+  canvas.drawPath(_broken(Path()..addPolygon(low, false)), edge);
+}
+
+/// A line through every point without swinging past them.
+Path smoothLine(List<Offset> points) {
+  final Path path = Path()..moveTo(points.first.dx, points.first.dy);
+  for (var index = 1; index < points.length; index++) {
+    final Offset from = points[index - 1];
+    final Offset to = points[index];
+    final double middle = (from.dx + to.dx) / 2;
+    path.cubicTo(middle, from.dy, middle, to.dy, to.dx, to.dy);
+  }
+  return path;
+}
+
+Path _broken(Path source) {
+  const double dash = 5;
+  const double gap = 4;
+  final Path broken = Path();
+  for (final ui.PathMetric metric in source.computeMetrics()) {
+    for (var at = 0.0; at < metric.length; at += dash + gap) {
+      broken.addPath(metric.extractPath(at, at + dash), Offset.zero);
+    }
+  }
+  return broken;
 }

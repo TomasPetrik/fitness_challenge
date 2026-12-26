@@ -127,8 +127,23 @@ final class HistoryDatabase extends _$HistoryDatabase {
     );
   }
 
+  /// Marks trainings whose exercise names never reached the server.
+  Future<void> _ensureMovesUnsentColumn() async {
+    final List<QueryRow> rows = await customSelect(
+      "SELECT name FROM pragma_table_info('trainings') "
+      "WHERE name = 'moves_unsent'",
+    ).get();
+    if (rows.isNotEmpty) {
+      return;
+    }
+    await customStatement(
+      'ALTER TABLE trainings ADD COLUMN moves_unsent INTEGER NOT NULL '
+      'DEFAULT 0',
+    );
+  }
+
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration {
@@ -139,12 +154,23 @@ final class HistoryDatabase extends _$HistoryDatabase {
             'ALTER TABLE trainings ADD COLUMN server_updated_at_us INTEGER',
           );
         }
+        if (from < 3) {
+          await _ensureMovesUnsentColumn();
+          await customStatement(
+            "UPDATE trainings SET moves_unsent = 1 WHERE state = 'completed' "
+            'AND deleted_at_us IS NULL AND payload_purged = 0 '
+            'AND local_id IN (SELECT training_id FROM training_details '
+            "WHERE exercises_json LIKE '%\"exerciseMoves\"%' "
+            "OR exercises_json LIKE '%\"emomCounts\"%')",
+          );
+        }
       },
       beforeOpen: (OpeningDetails details) async {
         await customStatement('PRAGMA foreign_keys = ON');
         await customStatement('PRAGMA journal_mode = WAL');
         await customStatement('PRAGMA synchronous = NORMAL');
         await _ensureServerUpdatedAtColumn();
+        await _ensureMovesUnsentColumn();
       },
     );
   }

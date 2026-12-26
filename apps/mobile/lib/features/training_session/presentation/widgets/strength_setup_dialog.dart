@@ -7,6 +7,7 @@ import 'package:fitness_challenge/features/standards/presentation/standards_text
 import 'package:fitness_challenge/features/timer/domain/advanced_timer.dart';
 import 'package:fitness_challenge/features/timer/presentation/widgets/timer_controls.dart';
 import 'package:fitness_challenge/features/training_session/domain/strength_plan.dart';
+import 'package:fitness_challenge/features/training_session/presentation/widgets/third_lift_choice.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
@@ -150,24 +151,9 @@ class _StrengthSetupDialogState extends State<_StrengthSetupDialog> {
       _LiftRow(move: _third, volume: volume),
       Padding(
         padding: const EdgeInsets.symmetric(vertical: 12),
-        child: IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 8,
-            children: <Widget>[
-              for (final StandardMove move in const <StandardMove>[
-                StandardMove.strengthDeadlift,
-                StandardMove.strengthSquat,
-              ])
-                Expanded(
-                  child: _LiftChoice(
-                    label: standardMoveTitle(l10n, move),
-                    isSelected: move == _third,
-                    onTap: () => setState(() => _third = move),
-                  ),
-                ),
-            ],
-          ),
+        child: ThirdLiftChoice(
+          selected: _third,
+          onSelected: (StandardMove move) => setState(() => _third = move),
         ),
       ),
     ];
@@ -284,59 +270,6 @@ class _LiftRow extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _LiftChoice extends StatelessWidget {
-  const _LiftChoice({
-    required this.label,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette palette = AppPalette.of(context);
-    final Color mark = protocolMarkColor(TrainingKind.strength, palette);
-    return Semantics(
-      button: true,
-      selected: isSelected,
-      child: Material(
-        color: isSelected ? mark.withValues(alpha: 0.16) : Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-          side: BorderSide(
-            color: isSelected ? mark : palette.outlineVariant,
-            width: isSelected ? 1.5 : 1,
-          ),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 44),
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.all(8),
-                child: Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: isSelected
-                        ? palette.onSurface
-                        : palette.onSurfaceVariant,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }

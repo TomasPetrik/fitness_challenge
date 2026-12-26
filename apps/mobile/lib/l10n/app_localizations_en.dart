@@ -439,7 +439,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Burpee press, pull-ups, and lunges. Ten repetitions each. Finish as fast as you can.';
 
   @override
-  String get speedFitAbout => 'About Speed Fit';
+  String get speedFitAbout => 'About SpeedFIT';
 
   @override
   String get speedFitCourseLead => 'Do these 3 exercises as fast as possible.';
@@ -1475,7 +1475,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paywallPurchaseLinkedElsewhere =>
-      'This Google Play purchase is already linked to another Vorkaut account. Sign in with that email or contact support.';
+      'This Google Play purchase is already linked to another Petrik Fitness account. Sign in with that email or contact support.';
 
   @override
   String get paywallSubscriptionLegal =>
@@ -1789,22 +1789,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get progressionVolumeEmom => 'Repetitions × minutes';
-
-  @override
-  String get progressionWork => 'Work';
-
-  @override
-  String get progressionExercises => 'Exercises';
-
-  @override
   String get progressionRepetitions => 'Repetitions';
 
   @override
   String get progressionTime => 'Time';
-
-  @override
-  String get progressionAverageHeart => 'Average heart rate';
 
   @override
   String get performancePrevious => 'Previous training';
@@ -1817,7 +1805,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get progressionPerformanceHint =>
-      'Peak heart rate and the drop before the next effort.';
+      'Peak heart rate and the drop in the next 60 seconds. In EMOM until the next minute.';
 
   @override
   String get progressionPeak => 'Peak';
@@ -1836,18 +1824,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chartZone => 'Zone';
-
-  @override
-  String get progressionPulseDrop => 'Pulse drop';
-
-  @override
-  String get progressionInterval => 'Work and rest';
-
-  @override
-  String get progressionSessionTiming => 'Duration, work and rest';
-
-  @override
-  String get progressionRest => 'Rest';
 
   @override
   String get cardioSetupTitle => 'Set up cardio';
@@ -1934,16 +1910,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get progressionMeanPeak => 'Average peak BPM';
 
   @override
-  String get progressionMeanDrop => 'Average drop';
-
-  @override
-  String get progressionMeanFloor => 'Average lower bound';
-
-  @override
   String get progressionAfterMinute => 'After 1 min';
-
-  @override
-  String get progressionAfterRest => 'After rest';
 
   @override
   String get progressionBeforeMinute => 'Before the minute';
@@ -2412,6 +2379,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homePlanRead => 'Read the training program';
 
   @override
+  String get homeTutorialReplay => 'How to start';
+
+  @override
+  String get homeTutorialRead => 'First read the training program';
+
+  @override
+  String get homeTutorialCreate => 'Then create your personalized plan';
+
+  @override
   String homePlanPartDone(String training) {
     return 'Done: $training';
   }
@@ -2716,4 +2692,174 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get speedFitDeleteAttemptBody =>
       'Remove only this attempt from the phone? The other attempts stay. It stays on the server, marked as deleted on the device.';
+
+  @override
+  String get speedFitRecovery => 'Recovery';
+
+  @override
+  String get speedFitRecoveryHint =>
+      'Stand or walk slowly. The drop of your heart rate is being measured.';
+
+  @override
+  String get speedFitRecoverySkip => 'Skip';
+
+  @override
+  String get speedFitStopReps => 'Repetitions at each stop';
+
+  @override
+  String get speedFitRepsHint =>
+      'Only attempts with the same number of repetitions are compared.';
+
+  @override
+  String get stationRepsHint => 'Write the valid repetitions of each station.';
+
+  @override
+  String get stationRepsTotal => 'Total';
+
+  @override
+  String get progressLayoutList => 'Show as a list';
+
+  @override
+  String get progressLayoutGrid => 'Show small charts';
+
+  @override
+  String get progressStrengthHint => 'Maximum estimated from every set';
+
+  @override
+  String get progressEmomHint => 'Repetitions of the whole block';
+
+  @override
+  String get progressGroupSimulation => 'Simulation and SpeedFIT';
+
+  @override
+  String progressSimulationOf(String level) {
+    return '$level simulation';
+  }
+
+  @override
+  String get progressGroupRecovery => 'Recovery in 60 seconds';
+
+  @override
+  String get progressRecoveryHint =>
+      'How far the heart rate falls. More is better.';
+
+  @override
+  String progressWeek(int week, int count) {
+    return 'Week $week of $count';
+  }
+
+  @override
+  String progressPlanSummary(int keeping, int compared) {
+    return '$keeping of $compared exercises keep up with the plan';
+  }
+
+  @override
+  String get progressAdviceTitle => 'Program advice';
+
+  @override
+  String progressAdviceReduce(String names) {
+    return 'Down for the second week: $names. If you also feel tired, go one step easier.';
+  }
+
+  @override
+  String progressAdviceHold(String names) {
+    return 'Keep the same numbers: $names.';
+  }
+
+  @override
+  String get progressAdviceOthers =>
+      'Go on with the plan in the other exercises.';
+
+  @override
+  String get progressAdviceGoOn => 'Go on with the plan.';
+
+  @override
+  String get progressBelow => 'below plan';
+
+  @override
+  String get progressWithin => 'on plan';
+
+  @override
+  String get progressAbove => 'above plan';
+
+  @override
+  String get progressEstimatedMax => 'Estimated maximum';
+
+  @override
+  String get progressEstimatedMaxHint =>
+      'Every set becomes a one-rep maximum: 3 repetitions are 93 %, 4 are 90 % and 5 are 87 %.';
+
+  @override
+  String get progressStrengthBand =>
+      'Minimum is 3 repetitions in every set with the planned weight, excellent is 5.';
+
+  @override
+  String get progressVolume => 'Volume';
+
+  @override
+  String get progressEmomBand =>
+      'Excellent is the plan of the week, minimum is the plan two weeks earlier. The shorter EMOM later in the week is not counted.';
+
+  @override
+  String get progressStationPace => 'Reps per minute';
+
+  @override
+  String get progressStationPaceHint =>
+      'The program makes the simulation longer, so repetitions per minute are compared.';
+
+  @override
+  String get progressStationTotal => 'Total repetitions';
+
+  @override
+  String get progressSessionLength => 'Length of the training';
+
+  @override
+  String progressRepetitionCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count repetitions',
+      one: '1 repetition',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get progressRepetitionsUnknown => 'Without repetitions';
+
+  @override
+  String get progressSpeedFitHint =>
+      'Best attempt of the day with the same repetitions. Lower is faster.';
+
+  @override
+  String get progressDrop => 'Drop in 60 seconds';
+
+  @override
+  String get progressDropHint =>
+      'Peak of each effort minus the heart rate one minute after it, averaged over the training.';
+
+  @override
+  String get progressDropEmom => 'Drop before minute';
+
+  @override
+  String get progressDropEmomHint =>
+      'Peak of each minute minus the heart rate right before the next one, averaged over the training.';
+
+  @override
+  String get progressActual => 'Your result';
+
+  @override
+  String get progressPlanHigh => 'Excellent';
+
+  @override
+  String get progressPlanLow => 'Minimum';
+
+  @override
+  String get progressPlanRange => 'Plan for the week';
+
+  @override
+  String get progressTestedMax => 'Maximum from the first test';
+
+  @override
+  String get progressTrainings => 'Trainings';
 }

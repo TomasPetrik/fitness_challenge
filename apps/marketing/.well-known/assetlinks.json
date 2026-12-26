@@ -5,7 +5,10 @@
       "namespace": "android_app",
       "package_name": "com.petrixon.fch",
       "sha256_cert_fingerprints": [
-        "CB:2D:F5:18:E8:F6:30:17:F3:DC:E3:D6:49:32:17:85:9A:FF:62:E0:BA:58:5F:1F:36:97:6D:AF:BA:A2:1F:40"
+        "CB:2D:F5:18:E8:F6:30:17:F3:DC:E3:D6:49:32:17:85:9A:FF:62:E0:BA:58:5F:1F:36:97:6D:AF:BA:A2:1F:40",
+        "06:6E:84:E2:77:89:7F:E0:81:F4:49:91:F0:FB:7C:72:0C:0B:87:10:E1:6F:45:E5:77:45:87:3E:2E:3C:CB:54",
+        "E2:57:DE:20:4C:DC:C5:25:72:01:85:12:51:1A:20:14:21:FB:32:82:B7:53:8B:FD:4A:2F:84:6A:C2:BE:1C:6F",
+        "D1:F4:65:01:F5:A7:86:CA:F6:21:65:8B:69:89:E0:F5:B9:48:59:5B:6F:AE:DF:D2:9F:59:62:EF:A4:F1:7C:2E"
       ]
     }
   }

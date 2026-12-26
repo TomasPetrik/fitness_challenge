@@ -52,23 +52,6 @@ String cardioBadge(CardioStyle style) {
   };
 }
 
-/// Name under that chip.
-String cardioName(CardioStyle style) {
-  return switch (style) {
-    CardioStyle.sprint => 'Sprint · intervals',
-    CardioStyle.steady => '70-80% · intervals',
-    CardioStyle.zone2 => 'Z2 light · easy',
-  };
-}
-
-String trainingDisplayName(SavedTraining training) {
-  final CardioStyle? style = cardioStyleOf(training);
-  if (style == null) {
-    return training.name;
-  }
-  return cardioName(style);
-}
-
 /// The latest earlier session of the same cardio type.
 SavedTraining? previousSameCardio(
   List<SavedTraining> history,

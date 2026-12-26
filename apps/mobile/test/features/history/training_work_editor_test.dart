@@ -7,8 +7,10 @@ import 'package:fitness_challenge/features/history/domain/training_summary.dart'
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/history/history_providers.dart';
 import 'package:fitness_challenge/features/history/presentation/widgets/training_work_editor.dart';
+import 'package:fitness_challenge/features/standards/domain/standard_exercise.dart';
 import 'package:fitness_challenge/features/training_session/data/emom_plan_store.dart';
 import 'package:fitness_challenge/features/training_session/data/strength_plan_store.dart';
+import 'package:fitness_challenge/features/training_session/presentation/widgets/third_lift_choice.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -59,6 +61,42 @@ void main() {
       List<int?>.filled(10, null),
     );
     expect(history.items.single.emomCounts, <int>[5, 10]);
+  });
+
+  testWidgets('an older simulation can get its repetitions later', (
+    WidgetTester tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final history = _MemoryHistory();
+    await tester.pumpWidget(
+      _host(
+        history: history,
+        training: SavedTraining(
+          id: 'gold',
+          startedAt: started,
+          endedAt: started.add(const Duration(minutes: 24)),
+          samples: const [],
+          exerciseMoves: <String>[
+            for (final StandardMove move in StandardLevel.gold.moves) move.name,
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TextField), findsNWidgets(6));
+    await tester.enterText(find.byType(TextField).at(0), '18');
+    await tester.enterText(find.byType(TextField).at(5), '12');
+    await tester.ensureVisible(find.text('Save repetitions'));
+    await tester.tap(find.text('Save repetitions'));
+    await tester.pumpAndSettle();
+
+    final SavedTraining saved = history.items.single;
+    expect(saved.exerciseReps, <int?>[18, null, null, null, null, 12]);
+    // Sets would make the server read a gold session as strength.
+    expect(saved.exerciseSetReps, isEmpty);
+    expect(saved.kind, TrainingKind.gold);
   });
 
   testWidgets('logged repetitions open for editing', (
@@ -176,6 +214,55 @@ void main() {
     expect(find.text('Edit weights'), findsOneWidget);
     expect(find.text('Saved'), findsNothing);
     expect(find.byType(TextField), findsNothing);
+  });
+
+  testWidgets('a session that lost its names can be told it was a squat', (
+    WidgetTester tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(800, 2400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final history = _MemoryHistory();
+    await tester.pumpWidget(
+      _host(
+        history: history,
+        training: SavedTraining(
+          id: 'strength-nameless',
+          startedAt: started,
+          endedAt: started.add(const Duration(minutes: 40)),
+          samples: const [],
+          kind: TrainingKind.strength,
+          exerciseWeights: const <String>['24 kg', '30 kg', '100 kg'],
+          exerciseSetReps: const <List<int?>>[
+            <int?>[5],
+            <int?>[5],
+            <int?>[5],
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Edit weights'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+      find
+          .descendant(
+            of: find.byType(ThirdLiftChoice),
+            matching: find.byType(InkWell),
+          )
+          .last,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save weights'));
+    await tester.pumpAndSettle();
+
+    final SavedTraining saved = history.items.single;
+    expect(saved.exerciseMoves, <String>[
+      'strengthChin',
+      'strengthDip',
+      'strengthSquat',
+    ]);
+    expect(saved.exerciseWeights.last, '100 kg');
   });
 }
 

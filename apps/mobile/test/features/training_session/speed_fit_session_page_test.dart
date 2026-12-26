@@ -16,6 +16,7 @@ import 'package:fitness_challenge/features/training_session/data/speed_fit_intro
 import 'package:fitness_challenge/features/training_session/data/speed_fit_plan_store.dart';
 import 'package:fitness_challenge/features/training_session/presentation/pages/training_session_page.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/emom_session_view.dart';
+import 'package:fitness_challenge/features/training_session/presentation/widgets/speed_fit_recovery.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -111,6 +112,45 @@ void main() {
       tester.getBottomLeft(find.byType(SessionTelemetryChip)).dy,
       lessThan(tester.getTopLeft(find.byType(SessionHeartCard)).dy),
     );
+  });
+
+  testWidgets('after a stopped attempt the recovery minute counts down', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    var skipped = false;
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          locale: const Locale('en'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          theme: AppTheme.dark,
+          home: SpeedFitRecovery(
+            title: 'SpeedFIT',
+            time: const Duration(seconds: 62, milliseconds: 400),
+            endsAt: DateTime.now().add(const Duration(seconds: 60)),
+            heart: const HeartRateMonitorReady(),
+            zones: HeartRateZoneScale.fromProfile(
+              const HeartRateProfile(ageYears: 30),
+            ),
+            chartFrom: DateTime.now(),
+            onBack: () {},
+            onSkip: () => skipped = true,
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('01:02.4'), findsOneWidget);
+    expect(find.textContaining(RegExp(r'^(1:00|0:59|60|59)$')), findsOneWidget);
+    await tester.tap(find.text('Skip'));
+    expect(skipped, isTrue);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
   });
 }
 

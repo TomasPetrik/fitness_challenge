@@ -13,6 +13,7 @@ import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/premium/domain/feature_policy.dart';
 import 'package:fitness_challenge/features/profile/domain/athlete_profile.dart';
+import 'package:fitness_challenge/features/profile/presentation/standard_name.dart';
 import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -373,7 +374,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                   if (standard != standardsByDifficulty.first)
                     const SizedBox(height: 8),
                   _SelectCard(
-                    title: standard.shortLabel.toUpperCase(),
+                    title: standardName(context.l10n, standard).toUpperCase(),
                     subtitle: _difficulty(l10n, standard),
                     selected: _levels.contains(standard),
                     accent: protocolMarkColor(standard.kind, palette),

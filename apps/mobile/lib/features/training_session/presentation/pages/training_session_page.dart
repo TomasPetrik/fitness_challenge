@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:fitness_challenge/app/theme/app_theme.dart';
 import 'package:fitness_challenge/app/theme/glass_bar.dart';
@@ -14,6 +13,8 @@ import 'package:fitness_challenge/features/history/domain/speed_fit_attempts.dar
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/history/domain/training_summary.dart';
 import 'package:fitness_challenge/features/history/history_providers.dart';
+import 'package:fitness_challenge/features/history/presentation/training_name.dart';
+import 'package:fitness_challenge/features/progression/domain/bout_pulse.dart';
 import 'package:fitness_challenge/features/standards/domain/standard_exercise.dart';
 import 'package:fitness_challenge/features/timer/data/training_runtime.dart';
 import 'package:fitness_challenge/features/timer/domain/advanced_timer.dart';
@@ -33,6 +34,7 @@ import 'package:fitness_challenge/features/training_session/domain/cardio_plan.d
 import 'package:fitness_challenge/features/training_session/domain/emom_plan.dart';
 import 'package:fitness_challenge/features/training_session/domain/interval_plan.dart';
 import 'package:fitness_challenge/features/training_session/domain/short_training.dart';
+import 'package:fitness_challenge/features/training_session/domain/speed_fit_course.dart';
 import 'package:fitness_challenge/features/training_session/domain/speed_fit_plan.dart';
 import 'package:fitness_challenge/features/training_session/domain/strength_plan.dart';
 import 'package:fitness_challenge/features/training_session/domain/strength_planned_load.dart';
@@ -45,6 +47,7 @@ import 'package:fitness_challenge/features/training_session/presentation/widgets
 import 'package:fitness_challenge/features/training_session/presentation/widgets/short_training_save_dialog.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/speed_fit_course_dialog.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/speed_fit_difference_toast.dart';
+import 'package:fitness_challenge/features/training_session/presentation/widgets/speed_fit_recovery.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/strength_setup_dialog.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/training_end_screen.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/training_work_dialog.dart';
@@ -77,6 +80,10 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
 
   /// Repetitions of each Speed Fit attempt set from the training program.
   List<int> _speedFitRepetitions = const <int>[];
+
+  /// Repetitions at each stop of the attempt that is running. Without a
+  /// program it is the ten of the course.
+  int _attemptRepetitions = SpeedFitCourse.reps;
 
   /// Beats recorded before this screen opened belong to the previous session.
   final DateTime _openedAt = DateTime.now();
@@ -251,6 +258,15 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
           previous is! TrainingSessionFinished) {
         _ownsFinish = true;
         _workLogDone = false;
+        unawaited(
+          TrainingRuntime.instance.syncKeepScreenOn(
+            running: next.recoveryEndsAt != null,
+          ),
+        );
+      }
+      if (previous is TrainingSessionFinished &&
+          previous.recoveryEndsAt != null &&
+          (next is! TrainingSessionFinished || next.recoveryEndsAt == null)) {
         unawaited(TrainingRuntime.instance.syncKeepScreenOn(running: false));
       }
       final bool keptShort =
@@ -293,6 +309,23 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
       });
     });
     final inProgress = _sessionInProgress(timer, session);
+    if (finished?.recoveryEndsAt case final DateTime recoveryEndsAt) {
+      return _guardLeave(
+        inProgress: inProgress,
+        child: SpeedFitRecovery(
+          title: _barTitle(widget.kind, night: true),
+          time: finished!.duration,
+          endsAt: recoveryEndsAt,
+          heart: heart,
+          zones: ref.watch(heartRateZonesProvider),
+          chartFrom: _openedAt,
+          onBack: () => unawaited(_confirmLeave()),
+          onSkip: () => unawaited(
+            ref.read(trainingSessionProvider.notifier).finishRecovery(),
+          ),
+        ),
+      );
+    }
     if (finished != null) {
       final bool summaryReady = !_needsWorkLog(finished) || _workLogDone;
       if (!summaryReady) {
@@ -450,7 +483,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
               _AttemptBanner(attempt: attempt),
             ],
             const SizedBox(height: 24),
-            _SprintStage(
+            SprintStage(
               readout: SessionHeartReadout(
                 heart: heart,
                 zones: zones,
@@ -657,6 +690,9 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
   }
 
   int _finishedExerciseCount(AdvancedTimer timer) {
+    if (standardLevelOf(widget.kind) != null) {
+      return timer.rounds;
+    }
     final counted =
         timer.mode == AdvancedTimerMode.emom ||
         timer.mode == AdvancedTimerMode.strength;
@@ -697,8 +733,16 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
       final plan = _strengthPlan ?? StrengthPlan.standard();
       return <String>[for (final move in plan.moves) move.name];
     }
-    if (_intervalMoves.isNotEmpty) {
-      return <String>[for (final move in _intervalMoves) move.name];
+    if (standardLevelOf(widget.kind) case final StandardLevel level) {
+      final List<StandardMove> moves = _intervalMoves.isEmpty
+          ? level.moves
+          : _intervalMoves;
+      return <String>[
+        for (final StandardMove move in moves.take(
+          ref.read(advancedTimerProvider).rounds,
+        ))
+          move.name,
+      ];
     }
     return _finishedEmomMoves();
   }
@@ -1287,7 +1331,7 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
     if (kind == TrainingKind.gold && !night) {
       return 'Fitness Gold';
     }
-    return kind.label;
+    return trainingKindName(context.l10n, kind);
   }
 
   bool _needsWorkLog(TrainingSessionFinished finished) {
@@ -1351,19 +1395,36 @@ class _TrainingSessionPageState extends ConsumerState<TrainingSessionPage> {
             cardioMode: _savedCardioMode,
             minimumLength: minimumSpeedFitAttempt(attempt?.repetitions),
           );
+      _attemptRepetitions = attempt?.repetitions ?? SpeedFitCourse.reps;
     }
   }
 
+  /// The time stops here. The pulse is recorded for one more minute, so the
+  /// recovery after the attempt can be compared.
   void _stopSprint() {
     ref.read(advancedTimerProvider.notifier).pause();
-    if (ref.read(trainingSessionProvider) is TrainingSessionRecording) {
+    final TrainingSessionState session = ref.read(trainingSessionProvider);
+    if (session is TrainingSessionRecording) {
+      final DateTime now = DateTime.now();
       unawaited(
         ref
             .read(trainingSessionProvider.notifier)
             .stop(
               kind: _savedKind,
-              effortSpans: _effortSpans(),
+              exerciseReps: <int?>[_attemptRepetitions],
+              effortSpans: <EffortSpan>[
+                if (now.isAfter(session.startedAt))
+                  EffortSpan(
+                    phase: EffortPhase.work,
+                    exercise: 0,
+                    round: 0,
+                    startedAt: session.startedAt,
+                    endedAt: now,
+                    prescribedSeconds: 0,
+                  ),
+              ],
               cardioMode: _savedCardioMode,
+              recovery: recoveryLength,
             ),
       );
     }
@@ -1742,44 +1803,6 @@ class _AttemptBanner extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-/// Start circle with the heart readout in the same corner as on EMOM.
-class _SprintStage extends StatelessWidget {
-  const _SprintStage({required this.readout, required this.button});
-
-  final Widget readout;
-  final Widget button;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (BuildContext context, BoxConstraints constraints) {
-        final diameter = math.min(
-          MediaQuery.sizeOf(context).width * 3 / 5,
-          constraints.maxWidth,
-        );
-        final side = (constraints.maxWidth - diameter) / 2;
-        return SizedBox(
-          width: constraints.maxWidth,
-          height: diameter,
-          child: Stack(
-            alignment: Alignment.center,
-            children: <Widget>[
-              SizedBox(width: diameter, height: diameter, child: button),
-              if (side > 8)
-                Positioned(
-                  left: 0,
-                  top: 4,
-                  width: side,
-                  child: Align(alignment: Alignment.topRight, child: readout),
-                ),
-            ],
-          ),
-        );
-      },
     );
   }
 }

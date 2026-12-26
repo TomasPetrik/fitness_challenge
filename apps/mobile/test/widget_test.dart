@@ -64,7 +64,7 @@ void main() {
     expect(find.text('90 MIN'), findsOneWidget);
     expect(find.text('1 MIN'), findsOneWidget);
     expect(find.text('15-60 MIN'), findsOneWidget);
-    expect(find.text('SPEED FIT'), findsOneWidget);
+    expect(find.text('SPEEDFIT'), findsOneWidget);
     expect(find.text('CARDIO'), findsOneWidget);
     expect(find.text('CARDIO INTERVALS'), findsNothing);
     expect(find.text('LIGHT CARDIO'), findsNothing);

@@ -5,7 +5,7 @@ import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/history/history_providers.dart';
 import 'package:fitness_challenge/features/history/presentation/widgets/pulse_level_chart.dart';
-import 'package:fitness_challenge/features/progression/domain/training_progress.dart';
+import 'package:fitness_challenge/features/progression/domain/strength_work.dart';
 import 'package:fitness_challenge/features/standards/domain/standard_exercise.dart';
 import 'package:fitness_challenge/features/standards/presentation/standards_text.dart';
 import 'package:fitness_challenge/features/training_session/domain/emom_plan.dart';

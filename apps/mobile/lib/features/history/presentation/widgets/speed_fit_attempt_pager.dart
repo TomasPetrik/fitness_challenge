@@ -75,7 +75,7 @@ class _SpeedFitAttemptPagerState extends State<SpeedFitAttemptPager> {
       samples: attempt.samples,
       zones: widget.zones,
       startedAt: attempt.startedAt,
-      endedAt: attempt.endedAt,
+      endedAt: attempt.recordedUntil,
       expanded: expanded,
       dragsCursor: expanded,
     );

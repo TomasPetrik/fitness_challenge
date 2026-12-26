@@ -53,7 +53,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('END OF TRAINING'), findsNothing);
-    expect(find.text('SPEED FIT'), findsOneWidget);
+    expect(find.text('SPEEDFIT'), findsOneWidget);
     expect(find.text('00:48.3'), findsNothing);
   });
 

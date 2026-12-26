@@ -130,7 +130,7 @@ func (s *Service) Register(ctx context.Context, email, password, ip string) erro
 	if err := tx.Commit(); err != nil {
 		return err
 	}
-	return s.issueCode(ctx, normalized, purposeLogin, ip)
+	return s.issueCode(ctx, normalized, purposeLogin, ip, false)
 }
 
 func (s *Service) Login(ctx context.Context, email, password string, session SessionInput) (Tokens, error) {
@@ -158,7 +158,7 @@ func (s *Service) Login(ctx context.Context, email, password string, session Ses
 		return Tokens{}, errBlocked
 	}
 	if !verified.Valid {
-		if err := s.issueCode(ctx, normalized, purposeLogin, session.IP); err != nil && !errors.Is(err, errRateLimited) {
+		if err := s.issueCode(ctx, normalized, purposeLogin, session.IP, false); err != nil && !errors.Is(err, errRateLimited) {
 			return Tokens{}, err
 		}
 		return Tokens{}, errUnverified
@@ -166,7 +166,9 @@ func (s *Service) Login(ctx context.Context, email, password string, session Ses
 	return s.openSession(ctx, id, primary, true, session)
 }
 
-func (s *Service) RequestCode(ctx context.Context, email, purpose, ip string) error {
+// RequestCode emails a sign-in code. appLink adds a button that hands the code
+// to the app; older app versions would leave the code screen when it opens.
+func (s *Service) RequestCode(ctx context.Context, email, purpose, ip string, appLink bool) error {
 	if !s.enabled() {
 		return errNotConfigured
 	}
@@ -178,7 +180,7 @@ func (s *Service) RequestCode(ctx context.Context, email, purpose, ip string) er
 	if s.reviewEmail(normalized) {
 		return nil
 	}
-	return s.issueCode(ctx, normalized, purpose, ip)
+	return s.issueCode(ctx, normalized, purpose, ip, appLink)
 }
 
 func (s *Service) VerifyCode(ctx context.Context, email, code, purpose, currentUserID string, session SessionInput) (Tokens, error) {
@@ -639,7 +641,7 @@ func releaseSignedOutDevice(ctx context.Context, exec interface {
 	return err
 }
 
-func (s *Service) issueCode(ctx context.Context, email, purpose, ip string) error {
+func (s *Service) issueCode(ctx context.Context, email, purpose, ip string, appLink bool) error {
 	now := s.now()
 	var recent int
 	if err := s.DB.QueryRowContext(ctx, `
@@ -694,7 +696,11 @@ func (s *Service) issueCode(ctx context.Context, email, purpose, ip string) erro
 	if err != nil {
 		return err
 	}
-	msg := mail.VerificationCode(code, int(s.Cfg.OTPTTL.Minutes()))
+	minutes := int(s.Cfg.OTPTTL.Minutes())
+	msg := mail.VerificationCode(code, minutes)
+	if appLink {
+		msg = mail.VerificationCodeWithLink(code, minutes, strings.TrimRight(s.Cfg.PublicBaseURL, "/")+"/continue")
+	}
 	msg.To = email
 	msg.ReplyTo = s.Cfg.ReplyTo
 	return s.Mail.Send(ctx, msg)

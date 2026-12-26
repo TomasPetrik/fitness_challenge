@@ -40,6 +40,23 @@ void main() {
     expect(await store.readRefreshToken(), isNull);
   });
 
+  test('a token change never looks like a signed-out phone', () async {
+    await store.writeAccessToken('access');
+    await store.writeRefreshToken('refresh');
+
+    var writing = true;
+    final Future<void> writes = () async {
+      for (var i = 0; i < 50; i++) {
+        await store.writeAccessToken('access $i');
+      }
+      writing = false;
+    }();
+    while (writing) {
+      expect(await store.readRefreshToken(), 'refresh');
+    }
+    await writes;
+  });
+
   test('a missing file is a signed-out phone', () async {
     expect(await store.readAccessToken(), isNull);
     expect(await store.readRefreshToken(), isNull);

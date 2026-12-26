@@ -126,7 +126,7 @@ void main() {
 
     expect(history.items, hasLength(1));
     expect(history.items.single.kind, TrainingKind.lightCardio);
-    expect(find.textContaining('Z2 LIGHT'), findsWidgets);
+    expect(find.textContaining('ĽAHKÉ KARDIO'), findsWidgets);
   });
 }
 

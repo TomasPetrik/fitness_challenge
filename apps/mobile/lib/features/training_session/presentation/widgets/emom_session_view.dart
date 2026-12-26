@@ -430,7 +430,7 @@ String sessionScreenTitle(AppLocalizations l10n, TrainingKind kind) {
     TrainingKind.cardio => l10n.cardioSessionTitle,
     TrainingKind.lightCardio => l10n.lightCardioSessionTitle,
     TrainingKind.emom => 'EMOM',
-    TrainingKind.speedFit => 'Speed Fit',
+    TrainingKind.speedFit => 'SpeedFIT',
     TrainingKind.strength => l10n.strengthTitle,
   };
 }

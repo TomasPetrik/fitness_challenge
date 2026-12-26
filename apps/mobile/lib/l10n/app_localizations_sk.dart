@@ -438,7 +438,7 @@ class AppLocalizationsSk extends AppLocalizations {
       'Angličák a tlak, zhyby a výpady. Desať opakovaní z každého. Dokonči čo najrýchlejšie.';
 
   @override
-  String get speedFitAbout => 'O disciplíne Speed Fit';
+  String get speedFitAbout => 'O disciplíne SpeedFIT';
 
   @override
   String get speedFitCourseLead => 'Sprav tieto 3 cviky čo najrýchlejšie.';
@@ -1472,7 +1472,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get paywallPurchaseLinkedElsewhere =>
-      'Tento nákup v Google Play je už prepojený s iným účtom Vorkaut. Prihlás sa tým e-mailom alebo kontaktuj podporu.';
+      'Tento nákup v Google Play je už prepojený s iným účtom Petrik Fitness. Prihlás sa tým e-mailom alebo kontaktuj podporu.';
 
   @override
   String get paywallSubscriptionLegal =>
@@ -1787,22 +1787,10 @@ class AppLocalizationsSk extends AppLocalizations {
   }
 
   @override
-  String get progressionVolumeEmom => 'Opakovania × minúty';
-
-  @override
-  String get progressionWork => 'Práca';
-
-  @override
-  String get progressionExercises => 'Cviky';
-
-  @override
   String get progressionRepetitions => 'Opakovania';
 
   @override
   String get progressionTime => 'Čas';
-
-  @override
-  String get progressionAverageHeart => 'Priemerný tep';
 
   @override
   String get performancePrevious => 'Predchádzajúci tréning';
@@ -1815,7 +1803,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get progressionPerformanceHint =>
-      'Špička tepu a pokles do začiatku ďalšieho úseku.';
+      'Špička tepu a pokles za 60 sekúnd. Pri EMOM do začiatku ďalšej minúty.';
 
   @override
   String get progressionPeak => 'Špička';
@@ -1834,18 +1822,6 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get chartZone => 'Zóna';
-
-  @override
-  String get progressionPulseDrop => 'Pokles tepu';
-
-  @override
-  String get progressionInterval => 'Práca a oddych';
-
-  @override
-  String get progressionSessionTiming => 'Trvanie, práca a oddych';
-
-  @override
-  String get progressionRest => 'Oddych';
 
   @override
   String get cardioSetupTitle => 'Nastav kardio';
@@ -1932,16 +1908,7 @@ class AppLocalizationsSk extends AppLocalizations {
   String get progressionMeanPeak => 'Priemerná špička BPM';
 
   @override
-  String get progressionMeanDrop => 'Priemerný pokles';
-
-  @override
-  String get progressionMeanFloor => 'Priemerná spodná hranica';
-
-  @override
   String get progressionAfterMinute => 'Po 1 min';
-
-  @override
-  String get progressionAfterRest => 'Po oddychu';
 
   @override
   String get progressionBeforeMinute => 'Pred minútou';
@@ -2414,6 +2381,15 @@ class AppLocalizationsSk extends AppLocalizations {
   String get homePlanRead => 'Prečítať tréningový program';
 
   @override
+  String get homeTutorialReplay => 'Ako začať';
+
+  @override
+  String get homeTutorialRead => 'Najprv si prečítaj tréningový program';
+
+  @override
+  String get homeTutorialCreate => 'Potom si vytvor plán na mieru';
+
+  @override
   String homePlanPartDone(String training) {
     return 'Hotovo: $training';
   }
@@ -2722,4 +2698,173 @@ class AppLocalizationsSk extends AppLocalizations {
   @override
   String get speedFitDeleteAttemptBody =>
       'Odstrániť z telefónu len tento pokus? Ostatné pokusy ostanú. Na serveri ostane, na zariadení bude označený ako zmazaný.';
+
+  @override
+  String get speedFitRecovery => 'Zotavenie';
+
+  @override
+  String get speedFitRecoveryHint =>
+      'Stoj alebo pomaly kráčaj. Meria sa pokles tepu.';
+
+  @override
+  String get speedFitRecoverySkip => 'Preskočiť';
+
+  @override
+  String get speedFitStopReps => 'Opakovania na stanovišti';
+
+  @override
+  String get speedFitRepsHint =>
+      'Porovnávajú sa len pokusy s rovnakým počtom opakovaní.';
+
+  @override
+  String get stationRepsHint => 'Napíš platné opakovania z každého stanovišťa.';
+
+  @override
+  String get stationRepsTotal => 'Spolu';
+
+  @override
+  String get progressLayoutList => 'Zobraziť ako zoznam';
+
+  @override
+  String get progressLayoutGrid => 'Zobraziť malé grafy';
+
+  @override
+  String get progressStrengthHint => 'Maximum odhadnuté z každej série';
+
+  @override
+  String get progressEmomHint => 'Opakovania za celý blok';
+
+  @override
+  String get progressGroupSimulation => 'Simulácia a SpeedFIT';
+
+  @override
+  String progressSimulationOf(String level) {
+    return 'Simulácia: $level';
+  }
+
+  @override
+  String get progressGroupRecovery => 'Zotavenie za 60 sekúnd';
+
+  @override
+  String get progressRecoveryHint => 'O koľko klesne tep. Viac je lepšie.';
+
+  @override
+  String progressWeek(int week, int count) {
+    return 'Týždeň $week z $count';
+  }
+
+  @override
+  String progressPlanSummary(int keeping, int compared) {
+    return 'Plán zatiaľ spĺňa $keeping z $compared cvikov';
+  }
+
+  @override
+  String get progressAdviceTitle => 'Rada programu';
+
+  @override
+  String progressAdviceReduce(String names) {
+    return 'Klesá druhý týždeň: $names. Ak cítiš aj únavu, uber jeden krok.';
+  }
+
+  @override
+  String progressAdviceHold(String names) {
+    return 'Nechaj rovnaké čísla: $names.';
+  }
+
+  @override
+  String get progressAdviceOthers => 'Ostatné cviky robíš ďalej podľa plánu.';
+
+  @override
+  String get progressAdviceGoOn => 'Pokračuj podľa plánu.';
+
+  @override
+  String get progressBelow => 'pod plánom';
+
+  @override
+  String get progressWithin => 'v pláne';
+
+  @override
+  String get progressAbove => 'nad plánom';
+
+  @override
+  String get progressEstimatedMax => 'Odhad maxima';
+
+  @override
+  String get progressEstimatedMaxHint =>
+      'Každá séria sa prepočíta na 1RM: 3 opakovania sú 93 %, 4 sú 90 % a 5 je 87 %.';
+
+  @override
+  String get progressStrengthBand =>
+      'Minimum sú 3 opakovania v každej sérii s plánovanou váhou, výborne je 5.';
+
+  @override
+  String get progressVolume => 'Objem';
+
+  @override
+  String get progressEmomBand =>
+      'Výborne je plán daného týždňa, minimum je plán spred dvoch týždňov. Kratší EMOM z konca týždňa sa neráta.';
+
+  @override
+  String get progressStationPace => 'Opakovania za minútu';
+
+  @override
+  String get progressStationPaceHint =>
+      'Simulácia sa v programe predlžuje, preto sa porovnávajú opakovania za minútu.';
+
+  @override
+  String get progressStationTotal => 'Opakovania spolu';
+
+  @override
+  String get progressSessionLength => 'Dĺžka tréningu';
+
+  @override
+  String progressRepetitionCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count opakovaní',
+      few: '$count opakovania',
+      one: '1 opakovanie',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get progressRepetitionsUnknown => 'Bez počtu opakovaní';
+
+  @override
+  String get progressSpeedFitHint =>
+      'Najlepší pokus dňa s rovnakým počtom opakovaní. Nižšie je rýchlejšie.';
+
+  @override
+  String get progressDrop => 'Pokles za 60 sekúnd';
+
+  @override
+  String get progressDropHint =>
+      'Špička každého úseku mínus tep minútu po ňom, priemer za tréning.';
+
+  @override
+  String get progressDropEmom => 'Pokles pred minútou';
+
+  @override
+  String get progressDropEmomHint =>
+      'Špička každej minúty mínus tep tesne pred ďalšou, priemer za tréning.';
+
+  @override
+  String get progressActual => 'Tvoj výsledok';
+
+  @override
+  String get progressPlanHigh => 'Výborne';
+
+  @override
+  String get progressPlanLow => 'Minimum';
+
+  @override
+  String get progressPlanRange => 'Plán na týždeň';
+
+  @override
+  String get progressTestedMax => 'Maximum zo vstupného testu';
+
+  @override
+  String get progressTrainings => 'Tréningy';
 }

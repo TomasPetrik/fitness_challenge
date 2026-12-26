@@ -1,12 +1,13 @@
 import 'dart:async';
 
-import 'package:fitness_challenge/features/backend/data/pending_plan_upload.dart';
 import 'package:fitness_challenge/features/account/account_providers.dart';
 import 'package:fitness_challenge/features/account/domain/account_state.dart';
 import 'package:fitness_challenge/features/backend/backend_providers.dart';
 import 'package:fitness_challenge/features/backend/data/fitness_api.dart';
+import 'package:fitness_challenge/features/backend/data/pending_plan_upload.dart';
 import 'package:fitness_challenge/features/backend/data/settings_sync.dart';
 import 'package:fitness_challenge/features/backend/data/training_plan_sync.dart';
+import 'package:fitness_challenge/features/backend/data/training_upload_outcome.dart';
 import 'package:fitness_challenge/features/entry/data/entry_history_compute.dart';
 import 'package:fitness_challenge/features/entry/data/entry_store.dart';
 import 'package:fitness_challenge/features/entry/domain/entry_gate.dart';
@@ -202,12 +203,12 @@ class EntryFlow {
       final List<SavedTraining> local = await _ref
           .read(localTrainingHistoryRepositoryProvider)
           .loadAll();
-      final List<SavedTraining> accountTrainings = await _ref
+      final AccountTrainings account = await _ref
           .read(fitnessApiProvider)
           .download();
       final HistoryPlan history = await planHistoryInBackground(
         local: local,
-        remote: accountTrainings,
+        remote: account.trainings,
       );
       final bool askHistory = history.ask;
       _ref
@@ -220,7 +221,7 @@ class EntryFlow {
             ),
           );
       if (!askHistory) {
-        await _applyQuietHistory(history);
+        await _applyQuietHistory(history, account.digests);
         await _publishPhoneProfileIfNeeded(
           accountProfile: accountProfile,
           phoneProfile: phoneProfile,
@@ -310,7 +311,7 @@ class EntryFlow {
       await reconcile();
       return;
     }
-    final List<SavedTraining> remote = await _ref
+    final AccountTrainings remote = await _ref
         .read(fitnessApiProvider)
         .download();
     final List<SavedTraining> local = await _ref
@@ -318,31 +319,29 @@ class EntryFlow {
         .loadAll();
     final HistoryPlan history = await planHistoryInBackground(
       local: local,
-      remote: remote,
+      remote: remote.trainings,
     );
     final HistoryApply applied = applyHistory(choice, history);
+    final Map<String, String?> accountCopies = {
+      for (final SavedTraining training in history.accountOnly)
+        training.id: remote.digests[training.id],
+    };
     final LocalTrainingHistoryRepository? files = _files();
     if (files != null) {
       await files.applyHistoryChoice(
         archiveLocal: applied.archiveLocal,
         dropLocalIds: applied.dropLocalIds,
         keep: applied.keep,
+        accountCopies: accountCopies,
       );
     }
     if (applied.supersede) {
       await _ref.read(fitnessApiProvider).supersede(applied.keepIds);
     }
-    if (applied.upload.isNotEmpty) {
-      await _ref.read(fitnessApiProvider).upload(applied.upload);
-      if (files != null) {
-        for (final SavedTraining training in applied.upload) {
-          final int? revision = await files.revisionOf(training.id);
-          if (revision != null) {
-            await files.markSynced(training.id, revision);
-          }
-        }
-      }
-    }
+    await _uploadHistory(<SavedTraining>[
+      for (final SavedTraining training in applied.upload)
+        if (!accountCopies.containsKey(training.id)) training,
+    ]);
     await _write(
       (await _current()).copyWith(
         historyPending: false,
@@ -426,17 +425,45 @@ class EntryFlow {
         .publish(phone, replaceUser: true);
   }
 
-  Future<void> _applyQuietHistory(HistoryPlan history) async {
+  /// Sends trainings of this phone. An accepted one is not sent again.
+  Future<void> _uploadHistory(List<SavedTraining> trainings) async {
+    if (trainings.isEmpty) {
+      return;
+    }
+    final LocalTrainingHistoryRepository? files = _files();
+    final Map<String, int?> revisions = <String, int?>{
+      for (final SavedTraining training in trainings)
+        training.id: await files?.revisionOf(training.id),
+    };
+    final List<TrainingUploadOutcome> outcomes = await _ref
+        .read(fitnessApiProvider)
+        .upload(trainings);
+    for (final TrainingUploadOutcome outcome in outcomes) {
+      final int? revision = revisions[outcome.id];
+      if (files != null && revision != null && outcome.accepted) {
+        await files.markSynced(
+          outcome.id,
+          revision,
+          serverUpdatedAt: outcome.updatedAt,
+        );
+      }
+    }
+  }
+
+  Future<void> _applyQuietHistory(
+    HistoryPlan history,
+    Map<String, String> digests,
+  ) async {
     final LocalTrainingHistoryRepository? files = _files();
     if (history.phoneOnly.isNotEmpty && history.accountOnly.isEmpty) {
-      await _ref.read(fitnessApiProvider).upload(history.phoneOnly);
+      await _uploadHistory(history.phoneOnly);
       return;
     }
     if (history.phone.isEmpty &&
         history.accountOnly.isNotEmpty &&
         files != null) {
       for (final SavedTraining training in history.accountOnly) {
-        await files.save(training);
+        await files.applyRemote(training, fingerprint: digests[training.id]);
       }
     }
   }

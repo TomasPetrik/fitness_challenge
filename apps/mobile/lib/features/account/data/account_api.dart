@@ -8,6 +8,7 @@ import 'package:fitness_challenge/features/account/domain/account_state.dart';
 import 'package:fitness_challenge/features/account/domain/training_plan.dart';
 import 'package:fitness_challenge/features/device/data/device_info_source.dart';
 import 'package:fitness_challenge/features/device/data/device_installation.dart';
+import 'package:flutter/foundation.dart';
 
 class AccountApi {
   AccountApi({
@@ -33,20 +34,25 @@ class AccountApi {
       _client.requestCode(<String, dynamic>{
         'email': email.trim(),
         'purpose': purpose,
+        // Asks for the email button that opens the app with the code.
+        if (defaultTargetPlatform == TargetPlatform.android) 'app_link': true,
       }),
     );
   }
 
   Future<void> verifyCode(String email, String code, String purpose) async {
-    final Object? body = await _guard(
-      _client.verifyCode(<String, dynamic>{
-        'email': email.trim(),
-        'code': code,
-        'purpose': purpose,
-        ...await _device(),
-      }),
-    );
-    await _saveTokens(body);
+    final Map<String, String> device = await _device();
+    await _store.changeSession(() async {
+      final Object? body = await _guard(
+        _client.verifyCode(<String, dynamic>{
+          'email': email.trim(),
+          'code': code,
+          'purpose': purpose,
+          ...device,
+        }),
+      );
+      await _saveTokens(body);
+    });
   }
 
   Future<AccountSession?> current() async {

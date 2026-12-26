@@ -4,11 +4,11 @@ import 'package:fitness_challenge/app/theme/protocol_mark.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_measurement.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_zones.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_profile.dart';
-import 'package:fitness_challenge/features/history/domain/cardio_style.dart';
 import 'package:fitness_challenge/features/history/domain/heart_rate_summary.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/history/domain/speed_fit_attempts.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
+import 'package:fitness_challenge/features/history/presentation/training_name.dart';
 import 'package:fitness_challenge/features/history/presentation/training_started_label.dart';
 import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';
 import 'package:fitness_challenge/features/training_session/domain/energy_expenditure.dart';
@@ -43,7 +43,7 @@ class HistoryTrainingCard extends ConsumerWidget {
         ? <SavedTraining>[training]
         : attempts;
     final samples = <HeartRateMeasurement>[
-      for (final SavedTraining part in parts) ...part.samples,
+      for (final SavedTraining part in parts) ...part.trainingSamples,
     ];
     final HeartRateSummary heart = heartRateSummary(samples);
     final shares = _zoneShares(samples, zones);
@@ -57,7 +57,7 @@ class HistoryTrainingCard extends ConsumerWidget {
       final int? burned = caloriesForAthlete(
         athlete,
         kind: part.kind,
-        samples: part.samples,
+        samples: part.trainingSamples,
         startedAt: part.startedAt,
         endedAt: part.endedAt,
       );
@@ -89,7 +89,7 @@ class HistoryTrainingCard extends ConsumerWidget {
                         children: <Widget>[
                           _ProtocolChip(
                             kind: training.kind,
-                            label: trainingDisplayName(training).toUpperCase(),
+                            label: trainingDisplayName(context.l10n, training).toUpperCase(),
                             night: night,
                           ),
                           if (attempts.isNotEmpty)

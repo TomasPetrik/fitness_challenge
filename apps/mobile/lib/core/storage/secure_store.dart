@@ -9,6 +9,20 @@ class SecureStore {
   final FlutterSecureStorage _storage;
   final UserSessionFileStore _session;
 
+  Future<void> _sessionTurn = Future<void>.value();
+
+  /// Runs one change of who is signed in at a time.
+  ///
+  /// A sign-in stores its tokens only after the server has opened the session.
+  /// Until then the phone still looks like a guest, so releasing a guest phone
+  /// has to wait, or it would end the session that was just opened.
+  /// Do not call this again from inside [change].
+  Future<T> changeSession<T>(Future<T> Function() change) {
+    final Future<T> run = _sessionTurn.then((_) => change());
+    _sessionTurn = run.then<void>((_) {}, onError: (Object _) {});
+    return run;
+  }
+
   static const _installationKey = 'installation_id';
   static const _deviceTokenKey = 'device_token';
   static const _accessKey = 'user_access_token';

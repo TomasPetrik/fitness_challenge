@@ -84,6 +84,42 @@ void main() {
     expect(rows.single.read<String>('origin_device'), '');
   });
 
+  test('a server copy without names keeps those of the phone', () async {
+    const List<String> moves = <String>[
+      'strengthChin',
+      'strengthDip',
+      'strengthSquat',
+    ];
+    await repository.save(
+      _training('squat').withLoggedWork(
+        exerciseMoves: moves,
+        emomCounts: const <int>[3, 3],
+      ),
+    );
+    final int revision = (await repository.revisionOf('squat'))!;
+    await repository.markSynced('squat', revision);
+
+    await repository.applyRemote(_training('squat', bpm: 99));
+    final SavedTraining kept = (await repository.load('squat'))!;
+    expect(kept.samples.single.bpm, 99);
+    expect(kept.exerciseMoves, moves);
+    expect(kept.emomCounts, <int>[3, 3]);
+
+    await repository.applyRemote(
+      _training('squat').withLoggedWork(
+        exerciseMoves: const <String>[
+          'strengthChin',
+          'strengthDip',
+          'strengthDeadlift',
+        ],
+      ),
+    );
+    expect(
+      (await repository.load('squat'))!.exerciseMoves.last,
+      'strengthDeadlift',
+    );
+  });
+
   test('a training from another device is stored as account origin', () async {
     final bool inserted = await repository.applyRemote(
       _training('foreign', bpm: 101),

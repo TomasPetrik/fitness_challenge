@@ -1,8 +1,8 @@
 import 'package:fitness_challenge/app/theme/app_palette.dart';
 import 'package:fitness_challenge/app/theme/app_theme.dart';
 import 'package:fitness_challenge/app/theme/protocol_mark.dart';
-import 'package:fitness_challenge/features/history/domain/cardio_style.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
+import 'package:fitness_challenge/features/history/presentation/training_name.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
@@ -53,7 +53,7 @@ Future<void> showInterruptedTrainingSheet(
                     vertical: 3,
                   ),
                   child: Text(
-                    trainingDisplayName(training).toUpperCase(),
+                    trainingDisplayName(context.l10n, training).toUpperCase(),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(

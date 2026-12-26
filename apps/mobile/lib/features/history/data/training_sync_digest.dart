@@ -44,6 +44,12 @@ Map<String, Object?> trainingDigestRow(SavedTraining training) {
       for (final List<int?> sets in training.exerciseSetReps) <Object?>[...sets],
     ];
   }
+  if (training.hasExerciseMoves) {
+    row['exercise_moves'] = <Object>[...training.exerciseMoves];
+  }
+  if (training.hasEmomCounts) {
+    row['emom_counts'] = <Object>[...training.emomCounts];
+  }
   if (training.effortSpans.isNotEmpty) {
     row['effort_spans'] = <Map<String, Object>>[
       for (final EffortSpan span in training.effortSpans) span.toJson(),

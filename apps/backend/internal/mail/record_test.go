@@ -77,6 +77,21 @@ func TestVerificationHTMLShowsTheCode(t *testing.T) {
 	}
 }
 
+func TestVerificationLinkCarriesTheCodeInTheFragment(t *testing.T) {
+	msg := VerificationCodeWithLink("654321", 5, "https://fitness.petrixon.com/continue")
+	want := "https://fitness.petrixon.com/continue#code=654321"
+	if !strings.Contains(msg.HTML, `href="`+want+`"`) || !strings.Contains(msg.Text, want) {
+		t.Fatalf("link missing: %s", msg.Text)
+	}
+	if strings.Contains(msg.ArchiveHTML, "654321") || !strings.Contains(msg.ArchiveHTML, "Sign in to the app") {
+		t.Fatal("archive must keep the layout without the code")
+	}
+	plain := VerificationCode("654321", 5)
+	if strings.Contains(plain.HTML+plain.Text, "/continue") {
+		t.Fatal("older apps must not get the link")
+	}
+}
+
 func TestManualEscapesHTML(t *testing.T) {
 	msg := Manual("Hi <b>", "Line one\n<script>alert(1)</script>")
 	if strings.Contains(msg.HTML, "<script>") || strings.Contains(msg.HTML, "<b>") {

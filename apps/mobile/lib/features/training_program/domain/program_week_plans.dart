@@ -38,7 +38,7 @@ TrainingPlans programWeekPlans({
       setAt: now,
       loadsKg: strength.loadsKg.map(
         (StrengthLift lift, double kg) =>
-            MapEntry<StandardMove, double>(_strengthMove(lift), kg),
+            MapEntry<StandardMove, double>(strengthMoveOf(lift), kg),
       ),
     ),
   );
@@ -150,10 +150,14 @@ ProgramPart? _firstWhere(
 /// An odd number of sets or minutes rounds up.
 int _half(int count) => (count + 1) ~/ 2;
 
-StrengthPlan _strengthFor(ProgramPart? part, StrengthPlan plan, int week) {
-  final bool squat =
-      part == ProgramPart.strengthB ||
+/// Strength B squats instead of the deadlift, strength C every other week.
+bool usesSquat(ProgramPart? part, int week) {
+  return part == ProgramPart.strengthB ||
       part == ProgramPart.strengthC && week.isEven;
+}
+
+StrengthPlan _strengthFor(ProgramPart? part, StrengthPlan plan, int week) {
+  final bool squat = usesSquat(part, week);
   return StrengthPlan(
     third: squat ? StandardMove.strengthSquat : plan.third,
     sets: part == ProgramPart.halfStrength ? _half(plan.sets) : plan.sets,
@@ -231,7 +235,8 @@ CardioIntervals _intervals(CardioIntervals current, IntervalBlock block) {
   );
 }
 
-StandardMove _strengthMove(StrengthLift lift) => switch (lift) {
+/// The exercise of the trainings that does [lift].
+StandardMove strengthMoveOf(StrengthLift lift) => switch (lift) {
   StrengthLift.pullUp => StandardMove.strengthChin,
   StrengthLift.dip => StandardMove.strengthDip,
   StrengthLift.deadlift => StandardMove.strengthDeadlift,

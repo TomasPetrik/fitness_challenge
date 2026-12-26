@@ -116,7 +116,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get unavailable => 'Недоступно';
 
   @override
-  String get chooseProtocol => 'Выберите протокол тренировки';
+  String get chooseProtocol => 'Выбери протокол тренировки';
 
   @override
   String get tournamentMode => 'Турнирный режим';
@@ -273,7 +273,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get bluetoothOffLong =>
-      'Bluetooth выключен. Включите его, чтобы читать нагрудный датчик.';
+      'Bluetooth выключен. Включи его, чтобы читать нагрудный датчик.';
 
   @override
   String get bluetoothPermissionBody =>
@@ -308,7 +308,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get bluetoothRequiredBody =>
-      'Включите его, чтобы найти нагрудные датчики.';
+      'Включи его, чтобы найти нагрудные датчики.';
 
   @override
   String get turnOnBluetooth => 'Включить Bluetooth';
@@ -435,10 +435,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get speedFitInstructions =>
-      'Бёрпи и жим, подтягивания и выпады. По десять повторений. Закончите как можно быстрее.';
+      'Бёрпи и жим, подтягивания и выпады. По десять повторений. Закончи как можно быстрее.';
 
   @override
-  String get speedFitAbout => 'О дисциплине Speed Fit';
+  String get speedFitAbout => 'О дисциплине SpeedFIT';
 
   @override
   String get speedFitCourseLead => 'Сделай эти 3 упражнения как можно быстрее.';
@@ -505,7 +505,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get phaseReady => 'Готово';
 
   @override
-  String get phaseGetReady => 'Приготовьтесь';
+  String get phaseGetReady => 'Приготовься';
 
   @override
   String get phaseRunning => 'Идёт';
@@ -550,7 +550,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get updateRequiredBody =>
-      'Обновите Petrik Fitness, чтобы продолжить пользоваться приложением.';
+      'Обнови Petrik Fitness, чтобы продолжить пользоваться приложением.';
 
   @override
   String updateVersionStep(String from, String to) {
@@ -573,7 +573,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get repetitionsHint =>
-      'Запишите повторения каждой минуты. Первая минута заполнит остальные, пока не измените одну из них.';
+      'Запиши повторения каждой минуты. Первая минута заполнит остальные, пока не изменишь одну из них.';
 
   @override
   String exerciseNumber(int index) {
@@ -608,7 +608,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String prepareRound(int round) {
-    return 'Приготовьтесь к кругу $round';
+    return 'Приготовься к кругу $round';
   }
 
   @override
@@ -636,7 +636,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String prepareExercise(int exercise) {
-    return 'Приготовьтесь к упражнению $exercise';
+    return 'Приготовься к упражнению $exercise';
   }
 
   @override
@@ -651,7 +651,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get connectChestStrap => 'Подключите нагрудный датчик';
+  String get connectChestStrap => 'Подключи нагрудный датчик';
 
   @override
   String get currentHeartRate => 'Текущий пульс';
@@ -661,7 +661,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get connectStrapHint =>
-      'Подключите нагрудный датчик, чтобы видеть пульс.';
+      'Подключи нагрудный датчик, чтобы видеть пульс.';
 
   @override
   String startTarget(int exercise) {
@@ -929,7 +929,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get strengthInstructions =>
-      'Развивайте и сохраняйте максимальную силу. Подтягивание, брусья и становая тяга или присед. Отдыхайте столько, сколько нужно следующей тяжёлой серии.';
+      'Развивай и сохраняй максимальную силу. Подтягивание, брусья и становая тяга или присед. Отдыхай столько, сколько нужно следующей тяжёлой серии.';
 
   @override
   String historyHighZones(int percent) {
@@ -953,7 +953,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get membershipNoProgramBody =>
-      'У вас пока нет купленной тренировочной программы. Откройте каталог, чтобы начать.';
+      'У тебя пока нет купленной тренировочной программы. Открой каталог, чтобы начать.';
 
   @override
   String get membershipGuestBody =>
@@ -1008,7 +1008,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String onboardingAgeRange(int min, int max) {
-    return 'Укажите возраст от $min до $max.';
+    return 'Укажи возраст от $min до $max.';
   }
 
   @override
@@ -1086,7 +1086,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get strapInstructionsBody =>
-      'Для точного измерения смочите электроды ремня водой и закрепите датчик прямо под грудью.';
+      'Для точного измерения смочи электроды ремня водой и закрепи датчик прямо под грудью.';
 
   @override
   String get strapInstructionsSupport =>
@@ -1140,7 +1140,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String prepareSet(int set) {
-    return 'Приготовьтесь к подходу $set';
+    return 'Приготовься к подходу $set';
   }
 
   @override
@@ -1161,7 +1161,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get strengthWarmupRestHint =>
-      'Между разминочными подходами отдыхайте 1–2 минуты.';
+      'Между разминочными подходами отдыхай 1–2 минуты.';
 
   @override
   String strengthWarmupPlannedLoad(String unit) {
@@ -1170,7 +1170,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get strengthWarmupPlannedHint =>
-      'Из прошлой тренировки или плана. Измените, если сегодня другой вес.';
+      'Из прошлой тренировки или плана. Измени, если сегодня другой вес.';
 
   @override
   String strengthWarmupSetEmpty(int reps) {
@@ -1189,7 +1189,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get weightsTitle => 'Веса';
 
   @override
-  String get weightsHint => 'Напишите вес и повторения в каждом подходе.';
+  String get weightsHint => 'Напиши вес и повторения в каждом подходе.';
 
   @override
   String get setRepsMark => 'повт.';
@@ -1250,7 +1250,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String onboardingWeightRange(int min, int max, String unit) {
-    return 'Укажите вес от $min до $max $unit.';
+    return 'Укажи вес от $min до $max $unit.';
   }
 
   @override
@@ -1309,7 +1309,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get paywallPage => 'Paywall';
 
   @override
-  String get paywallTitle => 'Unlock Premium';
+  String get paywallTitle => 'Открой Premium';
 
   @override
   String get paywallBenefitAds => 'Без рекламы';
@@ -1330,7 +1330,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get paywallYearly => 'Ежегодно';
 
   @override
-  String get paywallLifetime => 'Lifetime';
+  String get paywallLifetime => 'Навсегда';
 
   @override
   String get paywallPerMonth => 'в месяц';
@@ -1342,54 +1342,54 @@ class AppLocalizationsRu extends AppLocalizations {
   String get paywallOnce => 'разово';
 
   @override
-  String get paywallOrDivider => '— OR —';
+  String get paywallOrDivider => '— ИЛИ —';
 
   @override
-  String get paywallTopChoice => 'Top choice';
+  String get paywallTopChoice => 'Лучший выбор';
 
   @override
-  String get paywallPlanBeginner => 'Beginner';
+  String get paywallPlanBeginner => 'Новичок';
 
   @override
   String get paywallPlanBeginnerDescription =>
-      'Before your first clean rep. The plan builds your first pull-up and dip.';
+      'Ещё без первого чистого повторения. Программа приведёт тебя к первому подтягиванию и отжиманию на брусьях.';
 
   @override
-  String get paywallPlanAdvanced => 'Advanced';
+  String get paywallPlanAdvanced => 'Опытный';
 
   @override
   String get paywallPlanAdvancedDescription =>
-      'You already have first reps. The plan grows your working sets.';
+      'Первые повторения уже получаются. Программа увеличит твои рабочие подходы.';
 
   @override
   String get paywallPlanPro => 'Pro';
 
   @override
   String get paywallPlanProDescription =>
-      'You can hold a set. Volume, fatigue, and peak performance.';
+      'Подход ты уже держишь. Объём, утомление и максимальный результат.';
 
   @override
-  String get paywallSubscriptionMonthly => 'Premium monthly';
+  String get paywallSubscriptionMonthly => 'Premium на месяц';
 
   @override
-  String get paywallSubscriptionYearly => 'Premium yearly';
+  String get paywallSubscriptionYearly => 'Premium на год';
 
   @override
   String get paywallPriceUnavailable => 'Недоступно';
 
   @override
   String paywallYearlyUpsell(String difference) {
-    return 'За $difference сверху — программа Beginner и Premium навсегда.';
+    return 'За $difference сверху — программа «Новичок» и Premium навсегда.';
   }
 
   @override
-  String get paywallPriceSuffixOnce => '/ one-time';
+  String get paywallPriceSuffixOnce => '/ разово';
 
   @override
-  String get paywallPriceSuffixMonth => '/ month';
+  String get paywallPriceSuffixMonth => '/ месяц';
 
   @override
-  String get paywallPriceSuffixYear => '/ year';
+  String get paywallPriceSuffixYear => '/ год';
 
   @override
   String get paywallContinue => 'Продолжить';
@@ -1402,83 +1402,83 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get paywallBenefitLibrary =>
-      'Training library with your own parameters';
+      'Библиотека тренировок со своими параметрами';
 
   @override
-  String get paywallSectionPlans => 'Training plans';
+  String get paywallSectionPlans => 'Программы';
 
   @override
-  String get paywallSectionUpgrades => 'Upgrades';
+  String get paywallSectionUpgrades => 'Улучшения';
 
   @override
-  String get paywallSectionSubscription => 'Subscription';
+  String get paywallSectionSubscription => 'Подписка';
 
   @override
-  String get paywallWebPurchaseTitle => 'Already purchased on the web?';
+  String get paywallWebPurchaseTitle => 'Уже есть покупка на сайте?';
 
   @override
-  String get paywallRestorePurchases => 'Restore purchases';
+  String get paywallRestorePurchases => 'Восстановить покупки';
 
   @override
   String get paywallRestorePurchasesHint =>
-      'Restores App Store and Google Play purchases once in-app billing is connected.';
+      'Восстановит покупки из App Store и Google Play после подключения оплаты в приложении.';
 
   @override
-  String get paywallPurchaseSoon => 'In-app purchase is coming soon.';
+  String get paywallPurchaseSoon => 'Покупка в приложении скоро появится.';
 
   @override
-  String get paywallSelectProduct => 'Choose a plan or subscription first.';
+  String get paywallSelectProduct => 'Сначала выбери программу или подписку.';
 
   @override
   String get paywallStoreUnavailable =>
-      'In-app billing is not available on this device.';
+      'Покупки в приложении недоступны на этом устройстве.';
 
   @override
-  String get paywallPurchaseSuccess =>
-      'Purchase verified. Premium is unlocked.';
+  String get paywallPurchaseSuccess => 'Покупка подтверждена. Premium открыт.';
 
   @override
-  String get paywallPurchaseFailed => 'Purchase could not be completed.';
+  String get paywallPurchaseFailed => 'Не удалось завершить покупку.';
 
   @override
   String get paywallPurchaseTimeout =>
-      'Purchase timed out. Try again or restore purchases.';
+      'Время ожидания покупки истекло. Попробуй ещё раз или восстанови покупки.';
 
   @override
-  String get paywallRestoreSuccess => 'Purchases restored.';
+  String get paywallRestoreSuccess => 'Покупки восстановлены.';
 
   @override
-  String get paywallActivateAccess => 'Activate access';
+  String get paywallActivateAccess => 'Активировать доступ';
 
   @override
   String get paywallActivateAccessSubtitle =>
-      'Already paid on fitness.petrixon.com or in Google Play? Sign in with your email, then we load web purchases and restore in-app billing.';
+      'Уже есть оплата на fitness.petrixon.com или в Google Play? Войди по email: загрузим покупку с сайта и восстановим оплату в приложении.';
 
   @override
-  String get paywallActivateSuccess => 'Access activated. Premium is unlocked.';
+  String get paywallActivateSuccess => 'Доступ активирован. Premium открыт.';
 
   @override
   String get paywallActivateNothingFound =>
-      'No purchase found for this account. Use the email you paid with on the web, or the Google account on this phone for Play purchases.';
+      'Для этого аккаунта покупка не найдена. Используй email, указанный при оплате на сайте, или аккаунт Google на этом телефоне для покупок в Play.';
 
   @override
   String get paywallActivateStoreError =>
-      'Could not verify in-app purchases. Try again.';
+      'Не удалось проверить покупки в приложении. Попробуй ещё раз.';
 
   @override
   String get paywallActivateWebOnlyHint =>
-      'Sign in with the email you used on fitness.petrixon.com. In-app restore needs Google Play on Android.';
+      'Войди с email, который использовался на fitness.petrixon.com. Для восстановления в приложении нужен Google Play на Android.';
 
   @override
   String get paywallPurchaseLinkedElsewhere =>
-      'This Google Play purchase is already linked to another Vorkaut account. Sign in with that email or contact support.';
+      'Эта покупка в Google Play уже привязана к другому аккаунту Petrik Fitness. Войди с тем email или обратись в поддержку.';
 
   @override
   String get paywallSubscriptionLegal =>
-      'Subscriptions renew automatically. Cancel anytime in your App Store or Google Play account settings.';
+      'Подписка продлевается автоматически. Отмена — в настройках App Store или Google Play.';
 
   @override
-  String get paywallCatalogRetry => 'Could not load offers. Tap to retry.';
+  String get paywallCatalogRetry =>
+      'Не удалось загрузить предложения. Нажми, чтобы повторить.';
 
   @override
   String get accountSection => 'Аккаунт';
@@ -1781,22 +1781,10 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get progressionVolumeEmom => 'Повторения × минуты';
-
-  @override
-  String get progressionWork => 'Работа';
-
-  @override
-  String get progressionExercises => 'Упражнения';
-
-  @override
   String get progressionRepetitions => 'Повторения';
 
   @override
   String get progressionTime => 'Время';
-
-  @override
-  String get progressionAverageHeart => 'Средний пульс';
 
   @override
   String get performancePrevious => 'Предыдущая тренировка';
@@ -1809,7 +1797,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get progressionPerformanceHint =>
-      'Пик пульса и падение до начала следующего усилия.';
+      'Пиковый пульс и снижение за 60 секунд. В EMOM — до следующей минуты.';
 
   @override
   String get progressionPeak => 'Пик';
@@ -1828,18 +1816,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get chartZone => 'Зона';
-
-  @override
-  String get progressionPulseDrop => 'Падение пульса';
-
-  @override
-  String get progressionInterval => 'Работа и отдых';
-
-  @override
-  String get progressionSessionTiming => 'Длительность, работа и отдых';
-
-  @override
-  String get progressionRest => 'Отдых';
 
   @override
   String get cardioSetupTitle => 'Настройка кардио';
@@ -1926,16 +1902,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get progressionMeanPeak => 'Средний пик BPM';
 
   @override
-  String get progressionMeanDrop => 'Среднее падение';
-
-  @override
-  String get progressionMeanFloor => 'Средняя нижняя граница';
-
-  @override
   String get progressionAfterMinute => 'Через 1 мин';
-
-  @override
-  String get progressionAfterRest => 'После отдыха';
 
   @override
   String get progressionBeforeMinute => 'Перед минутой';
@@ -1945,102 +1912,102 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get personalizedPlanIntro =>
-      'Enter your test results and the tables below are recalculated at once. The numbers in the fields are an example.';
+      'Введи результаты тестов, и таблицы ниже сразу пересчитаются. Числа в полях — это пример.';
 
   @override
-  String get programSetPlan => 'Set the plan';
+  String get programSetPlan => 'Настроить план';
 
   @override
-  String get programSetConfirm => 'Confirm';
+  String get programSetConfirm => 'Подтвердить';
 
   @override
   String get programSetEndsPrevious =>
-      'Your previous plan will be ended. The trainings you have done stay in your history.';
+      'Предыдущий план завершится. Выполненные тренировки останутся в истории.';
 
   @override
   String get programSetStrengthOnly =>
-      'The plan starts with the strength phase: only strength is set, the other trainings stay as they are.';
+      'План начнётся с силовой фазы: настроится только силовая, остальные тренировки не изменятся.';
 
   @override
   String get programSetOverwrites =>
-      'The plan starts from week 1 and replaces the current setups of the trainings.';
+      'План начнётся с 1-й недели и заменит текущие настройки тренировок.';
 
   @override
-  String get programLength => 'Preparation (months)';
+  String get programLength => 'Подготовка (месяцы)';
 
   @override
   String get programLengthLong => '4+';
 
   @override
-  String get programTotalMonths => 'Months in total';
+  String get programTotalMonths => 'Всего месяцев';
 
   @override
-  String get programDiscipline => 'Discipline';
+  String get programDiscipline => 'Дисциплина';
 
   @override
-  String get programMaxStrength => 'Maximum strength';
+  String get programMaxStrength => 'Максимальная сила';
 
   @override
-  String get programMaxMode => 'I enter maximums as';
+  String get programMaxMode => 'Ввожу максимумы как';
 
   @override
-  String get programMaxModeOneRepMax => '1RM (estimate)';
+  String get programMaxModeOneRepMax => '1RM (оценка)';
 
   @override
-  String get programMaxModeTest => '3–5RM test';
+  String get programMaxModeTest => 'Тест 3–5RM';
 
   @override
-  String get programLiftPullUp => 'Pull-ups, added (kg)';
+  String get programLiftPullUp => 'Подтягивания, доп. вес (кг)';
 
   @override
-  String get programLiftDip => 'Dips, added (kg)';
+  String get programLiftDip => 'Брусья, доп. вес (кг)';
 
   @override
-  String get programLiftDeadlift => 'Deadlift (kg)';
+  String get programLiftDeadlift => 'Становая тяга (кг)';
 
   @override
-  String get programLiftSquat => 'Squat (kg)';
+  String get programLiftSquat => 'Присед (кг)';
 
   @override
-  String get programTestRepetitions => 'Repetitions';
+  String get programTestRepetitions => 'Повторения';
 
   @override
   String programEstimatedOneRepMax(String weight) {
-    return '1RM ≈ $weight kg';
+    return '1RM ≈ $weight кг';
   }
 
   @override
-  String get programEnduranceTests => 'Strength endurance tests (repetitions)';
+  String get programEnduranceTests => 'Тесты силовой выносливости (повторения)';
 
   @override
   String get programEnduranceTestsNote =>
-      'The test result gives your EMOM start, repetitions a minute. You can change it with the pencil. If you cannot hold it for 5 minutes in the check EMOM, lower it.';
+      'По результату теста рассчитывается старт EMOM, то есть повторения в минуту. Его можно изменить карандашом. Если в проверочном EMOM не удержишь его 5 минут, снизь его.';
 
   @override
-  String get programTestOneSet => 'Max in one set';
+  String get programTestOneSet => 'Максимум за один подход';
 
   @override
-  String get programTestOneSetMinute => 'Max in one set, up to 1 min';
+  String get programTestOneSetMinute => 'Максимум за подход, до 1 мин';
 
   @override
-  String get programTestOneMinute => 'Max in 1 minute';
+  String get programTestOneMinute => 'Максимум за 1 минуту';
 
   @override
-  String get programEmomStart => 'EMOM start';
+  String get programEmomStart => 'Старт EMOM';
 
   @override
-  String get programStartRestore => 'Back to the calculated count';
+  String get programStartRestore => 'Вернуть рассчитанное число';
 
   @override
-  String get programStartEdit => 'Change the calculated count';
+  String get programStartEdit => 'Изменить рассчитанное число';
 
   @override
   String programEmomFormulaCapped(int test, int divisor, int maximum) {
-    return '$test ÷ $divisor, max. $maximum';
+    return '$test ÷ $divisor, макс. $maximum';
   }
 
   @override
-  String get programByFeelHint => 'Silver and Bronze go by performance.';
+  String get programByFeelHint => 'Для Серебра и Бронзы — по возможностям.';
 
   @override
   String programFieldRange(int min, int max) {
@@ -2052,66 +2019,68 @@ class AppLocalizationsRu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       strength,
       locale: localeName,
-      other: '$strength weeks',
-      one: '1 week',
+      other: '$strength недели',
+      many: '$strength недель',
+      few: '$strength недели',
+      one: '$strength неделя',
     );
-    return 'With $total weeks, the preparation starts with a strength phase and light cardio: $_temp0. Then 12 weeks of the complex plan follow. The strength table covers the whole preparation, the other tables the last 12 weeks.';
+    return 'Если подготовка длится $total нед., сначала идёт силовая фаза с лёгким кардио: $_temp0. Затем следуют 12 недель комплексного плана. Таблица силы охватывает всю подготовку, остальные таблицы — последние 12 недель.';
   }
 
   @override
   String get programTablesNote =>
-      'The tables are a guide. When you cannot raise the load in a week, keep it from that week on, or go back to the previous level and hold it. While maintaining, keep the intensity even with fewer sets or repetitions.';
+      'Таблицы ориентировочные. Если на какой-то неделе не получается повысить нагрузку, оставь её с этой недели прежней или вернись на предыдущий уровень и держи его. При поддержании сохраняй интенсивность, даже если подходов или повторений меньше.';
 
   @override
-  String get programWeek => 'Week';
+  String get programWeek => 'Неделя';
 
   @override
-  String get programPhase => 'Phase';
+  String get programPhase => 'Фаза';
 
   @override
-  String get programPhaseStrength => 'Strength';
+  String get programPhaseStrength => 'Силовая';
 
   @override
-  String get programPhaseComplex => 'Complex';
+  String get programPhaseComplex => 'Комплексная';
 
   @override
-  String get programStrengthTitle => 'Strength training';
+  String get programStrengthTitle => 'Силовая тренировка';
 
   @override
-  String get programStrengthPullUp => 'Pull-ups (added)';
+  String get programStrengthPullUp => 'Подтягивания (доп. вес)';
 
   @override
-  String get programStrengthDip => 'Dips (added)';
+  String get programStrengthDip => 'Брусья (доп. вес)';
 
   @override
-  String get programStrengthDeadlift => 'Deadlift';
+  String get programStrengthDeadlift => 'Становая тяга';
 
   @override
-  String get programStrengthSquat => 'Squat';
+  String get programStrengthSquat => 'Присед';
 
   @override
-  String get programSets => 'Sets × repetitions';
+  String get programSets => 'Подходы × повторения';
 
   @override
   String get programSetsRegular => '3–5 × 3–5';
 
   @override
-  String get programSetsDeload => '2 × 3–5 (deload)';
+  String get programSetsDeload => '2 × 3–5 (разгрузка)';
 
   @override
   String programKg(String weight) {
-    return '$weight kg';
+    return '$weight кг';
   }
 
   @override
   String get programStrengthNote =>
-      'Rest 3 minutes between sets. Add weight only when all sets are technically clean, otherwise stay at the same weight. The goal is about 90% of 1RM and the weight does not go above it.';
+      'Отдых между подходами 3 минуты. Добавляй вес, только если все подходы технически чистые, иначе оставайся на том же весе. Цель — около 90 % от 1RM, выше вес не поднимается.';
 
   @override
   String get programEmomTitle => 'EMOM';
 
   @override
-  String get programEmomTargets => 'Repetitions a minute';
+  String get programEmomTargets => 'Повторения в минуту';
 
   @override
   String programEmomTarget(String exercise, int repetitions) {
@@ -2120,112 +2089,113 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String programEmomTargetByFeel(String exercise) {
-    return '$exercise: by performance';
+    return '$exercise: по возможностям';
   }
 
   @override
-  String get programEmomBlock => 'Block per exercise';
+  String get programEmomBlock => 'Блок на упражнение';
 
   @override
-  String get programEmomTotal => 'Total';
+  String get programEmomTotal => 'Всего';
 
   @override
   String programMinutes(int minutes) {
-    return '$minutes min';
+    return '$minutes мин';
   }
 
   @override
-  String get programEmomChange => 'What changed';
+  String get programEmomChange => 'Что изменилось';
 
   @override
-  String get programEmomStartWeek => 'Start';
+  String get programEmomStartWeek => 'Старт';
 
   @override
-  String get programEmomLongerBlock => 'Block 1 min longer, same repetitions';
+  String get programEmomLongerBlock =>
+      'Блок на 1 мин длиннее, повторения те же';
 
   @override
-  String get programEmomMoreRepetitions => 'More repetitions, same block';
+  String get programEmomMoreRepetitions => 'Больше повторений, блок тот же';
 
   @override
   String programEmomAddedExercise(String change) {
-    return '$change; one more exercise';
+    return '$change; плюс одно упражнение';
   }
 
   @override
   String get programEmomNote =>
-      'EMOM uses the same exercises as the simulation every week. Go to your maximum in the last minute of each block. Only one thing grows in a week: the block or the repetitions. When you cannot raise something, keep the numbers of the previous week.';
+      'В EMOM каждую неделю те же упражнения, что и в симуляции. Последнюю минуту каждого блока работай на максимум. За неделю растёт только что-то одно: блок или повторения. Если повысить не получается, оставь числа предыдущей недели.';
 
   @override
-  String get programExercise => 'Exercise';
+  String get programExercise => 'Упражнение';
 
   @override
-  String get programLoad => 'Load';
+  String get programLoad => 'Нагрузка';
 
   @override
-  String get programLastMinute => 'Last minute of the block';
+  String get programLastMinute => 'Последняя минута блока';
 
   @override
-  String get programLoadBodyWeight => 'own body weight';
+  String get programLoadBodyWeight => 'вес тела';
 
   @override
   String programLoadPlate(int weight) {
-    return '$weight kg plate';
+    return 'блин $weight кг';
   }
 
   @override
   String programLoadKettlebell(int weight) {
-    return '$weight kg kettlebell';
+    return 'гиря $weight кг';
   }
 
   @override
   String programLoadBarbell(int weight) {
-    return '$weight kg barbell';
+    return 'штанга $weight кг';
   }
 
   @override
-  String get programLoadLevelRules => 'by the level rules';
+  String get programLoadLevelRules => 'по правилам уровня';
 
   @override
-  String get programLastMinuteMaximum => 'maximum';
+  String get programLastMinuteMaximum => 'максимум';
 
   @override
-  String get programLastMinuteDip => 'add 5–10 or more';
+  String get programLastMinuteDip => 'добавь 5–10 и больше';
 
   @override
-  String get programLastMinuteLegRaise => 'add 5–10';
+  String get programLastMinuteLegRaise => 'добавь 5–10';
 
   @override
-  String get programLastMinuteSquat => '30 seconds at maximum';
+  String get programLastMinuteSquat => '30 секунд на максимум';
 
   @override
-  String get programLastMinuteLunge => 'add 4–6';
+  String get programLastMinuteLunge => 'добавь 4–6';
 
   @override
-  String get programSimulationTitle => 'Simulation';
+  String get programSimulationTitle => 'Симуляция';
 
   @override
-  String get programExerciseCount => 'Exercises';
+  String get programExerciseCount => 'Количество упражнений';
 
   @override
-  String get programExercises => 'Order';
+  String get programExercises => 'Порядок';
 
   @override
-  String get programWorkAndRest => 'Work and rest';
+  String get programWorkAndRest => 'Работа и отдых';
 
   @override
   String get programSimulationNote =>
-      'When you cannot manage the next step in time or exercises, repeat the previous week and keep it.';
+      'Если следующий шаг по времени или упражнениям не получается, повтори предыдущую неделю и держи этот уровень.';
 
   @override
   String get programSimulationLevelNote =>
-      'Silver and Bronze use different exercises and weights than Gold. The exact conditions are in the official IFBB rules (appendix B).';
+      'На уровнях Серебро и Бронза другие упражнения и веса, чем на уровне Золото. Точные условия — в официальных правилах IFBB (приложение B).';
 
   @override
   String get programSpeedFitTitle => 'SpeedFIT';
 
   @override
   String programSpeedFitAttempt(int number) {
-    return 'Attempt $number';
+    return 'Попытка $number';
   }
 
   @override
@@ -2233,96 +2203,98 @@ class AppLocalizationsRu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count repetitions',
-      one: '1 repetition',
+      other: '$count повторения',
+      many: '$count повторений',
+      few: '$count повторения',
+      one: '$count повторение',
     );
-    return 'Attempt $number: $_temp0';
+    return 'Попытка $number: $_temp0';
   }
 
   @override
   String get programSpeedFitNote =>
-      'Three attempts with 3–5 minutes of rest. The number is the repetitions at each of the three stops (burpees, pull-ups, lunges). When you cannot manage more, keep the number of the previous week.';
+      'Три попытки с отдыхом 3–5 минут. Число — это повторения на каждой из трёх станций (бёрпи, подтягивания, выпады). Если больше не получается, оставь число предыдущей недели.';
 
   @override
   String get programSprintTitle =>
-      'Sprint intervals (15 minutes after strength)';
+      'Спринтерские интервалы (15 минут, после силовой)';
 
   @override
   String get programSprintNote =>
-      'When you cannot manage a shorter window, stay at the one you can and keep it.';
+      'Если более короткое окно не получается, оставайся на том, с которым справляешься.';
 
   @override
-  String get programTempoTitle => 'Medium intervals (30 minutes after EMOM)';
+  String get programTempoTitle => 'Средние интервалы (30 минут, после EMOM)';
 
   @override
   String get programTempoNote =>
-      'When you cannot manage longer work or a shorter window, keep the previous week.';
+      'Если более длинная работа или более короткое окно не получаются, оставайся на уровне предыдущей недели.';
 
   @override
-  String get programWindow => 'Window';
+  String get programWindow => 'Окно';
 
   @override
-  String get programWork => 'Work';
+  String get programWork => 'Работа';
 
   @override
   String programSprintWork(int seconds) {
-    return '$seconds s at maximum';
+    return '$seconds с на максимум';
   }
 
   @override
   String programTempoWork(int seconds) {
-    return '$seconds s at 70–80%';
+    return '$seconds с на 70–80 %';
   }
 
   @override
-  String get programRest => 'Rest';
+  String get programRest => 'Отдых';
 
   @override
-  String get programCount => 'Count';
+  String get programCount => 'Количество';
 
   @override
   String homePlanWeek(int week, int total) {
-    return 'Week $week of $total';
+    return 'Неделя $week из $total';
   }
 
   @override
   String homePlanTotal(int done, int total) {
-    return '$done of $total trainings';
+    return 'Тренировки: $done из $total';
   }
 
   @override
   String homePlanWeekDone(int done, int total) {
-    return '$done of $total done';
+    return 'Готово $done из $total';
   }
 
   @override
-  String get homePlanWhole => 'Whole plan';
+  String get homePlanWhole => 'Весь план';
 
   @override
-  String get homePlanThisWeek => 'this week';
+  String get homePlanThisWeek => 'эта неделя';
 
   @override
   String homePlanStarts(String date) {
-    return 'Starts $date';
+    return 'Начало: $date';
   }
 
   @override
   String homePlanToday(String date) {
-    return 'Today, $date';
+    return 'Сегодня, $date';
   }
 
   @override
-  String get homePlanDone => 'Done';
+  String get homePlanDone => 'Готово';
 
   @override
-  String get homePlanMissed => 'Missed';
+  String get homePlanMissed => 'Пропущено';
 
   @override
-  String get homePlanPartly => 'Partly done';
+  String get homePlanPartly => 'Частично';
 
   @override
   String homePlanPartsDone(int done, int total) {
-    return '$done of $total';
+    return '$done из $total';
   }
 
   @override
@@ -2330,8 +2302,10 @@ class AppLocalizationsRu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count parts',
-      one: '1 part',
+      other: '$count части',
+      many: '$count частей',
+      few: '$count части',
+      one: '$count часть',
     );
     return '$_temp0';
   }
@@ -2341,334 +2315,354 @@ class AppLocalizationsRu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count exercises',
-      one: '1 exercise',
+      other: '$count упражнения',
+      many: '$count упражнений',
+      few: '$count упражнения',
+      one: '$count упражнение',
     );
     return '$_temp0';
   }
 
   @override
-  String get homePlanStartTraining => 'Start training';
+  String get homePlanStartTraining => 'Начать тренировку';
 
   @override
-  String get homePlanMove => 'Move to another day';
+  String get homePlanMove => 'Перенести на другой день';
 
   @override
   String get homePlanMoveHint =>
-      'The two days change places, in this week only.';
+      'Два дня поменяются местами, только на этой неделе.';
 
   @override
-  String get homePlanMoveNone => 'There is no free day left in this week.';
+  String get homePlanMoveNone => 'На этой неделе больше нет дня для переноса.';
 
   @override
-  String get homePlanMenu => 'Plan options';
+  String get homePlanMenu => 'Параметры плана';
 
   @override
-  String get homePlanCalendar => 'Show training calendar';
+  String get homePlanCalendar => 'Показать календарь тренировок';
 
   @override
-  String get homePlanEditDays => 'Change training days';
+  String get homePlanEditDays => 'Изменить дни тренировок';
 
   @override
-  String get homePlanEnd => 'End the plan';
+  String get homePlanEnd => 'Завершить план';
 
   @override
   String get homePlanEndBody =>
-      'The plan disappears from Home. The trainings you have done stay in your history.';
+      'План исчезнет с главного экрана. Выполненные тренировки останутся в истории.';
 
   @override
-  String get homePlanFinished => 'Plan finished';
+  String get homePlanFinished => 'План завершён';
 
   @override
   String homePlanFinishedBody(int done, int total) {
-    return 'You did $done of $total trainings. Finish with the final test, then set a new plan.';
+    return 'Выполнено тренировок: $done из $total. В завершение пройди итоговый тест, а затем настрой новый план.';
   }
 
   @override
-  String get homePlanNewPhase => 'New format of the plan';
+  String get homePlanNewPhase => 'Новый формат плана';
 
   @override
-  String get homePlanChooseDays => 'Choose training days';
+  String get homePlanChooseDays => 'Выбрать дни тренировок';
 
   @override
-  String get homePlanCreate => 'Create your personalized plan';
+  String get homePlanCreate => 'Создай персональный план';
 
   @override
   String get homePlanCreateBody =>
-      'Enter your test results and the app plans your trainings and weights week by week. The training program explains why the plan is built this way.';
+      'Введи результаты тестов, и приложение распланирует тренировки и веса на каждую неделю. Почему план построен именно так, объясняет тренировочная программа.';
 
   @override
-  String get homePlanCreateAction => 'Create plan';
+  String get homePlanCreateAction => 'Создать план';
 
   @override
-  String get homePlanRead => 'Read the training program';
+  String get homePlanRead => 'Читать программу';
+
+  @override
+  String get homeTutorialReplay => 'С чего начать';
+
+  @override
+  String get homeTutorialRead => 'Сначала прочитай программу';
+
+  @override
+  String get homeTutorialCreate => 'Затем создай персональный план';
 
   @override
   String homePlanPartDone(String training) {
-    return 'Done: $training';
+    return 'Готово: $training';
   }
 
   @override
   String homePlanNextToday(String training) {
-    return 'Next in today\'s plan: $training';
+    return 'Дальше в плане на сегодня: $training';
   }
 
   @override
-  String get homePlanBackHome => 'Back to Home';
+  String get homePlanBackHome => 'На главную';
 
   @override
-  String get homePlanAllTrainings => 'All trainings';
+  String get homePlanAllTrainings => 'Все тренировки';
 
   @override
-  String get programPhaseTitleStrength => 'Strength phase';
+  String get programPhaseTitleStrength => 'Силовая фаза';
 
   @override
-  String get programPhaseTitleComplex => 'Complex phase';
+  String get programPhaseTitleComplex => 'Комплексная фаза';
 
   @override
-  String get programPhaseTitleFinalMonth => 'Final month';
+  String get programPhaseTitleFinalMonth => 'Последний месяц';
 
   @override
   String get programPhaseStrengthStart =>
-      'Three strength trainings a week with light cardio between them.';
+      'Три силовые тренировки в неделю, между ними лёгкое кардио.';
 
   @override
   String get programPhaseComplexStart =>
-      'The plan moves to its next part. Its week joins strength, EMOM, and a competition simulation, so the days are placed differently.';
+      'План переходит к следующей части. Неделя в ней объединяет силовую, EMOM и симуляцию соревнования, поэтому дни распределены иначе.';
 
   @override
   String get programPhaseFinalMonthStart =>
-      'The plan moves to its last part. The last four weeks have two simulations a week and no day off, so the days are placed differently.';
+      'План переходит к последней части. В последние четыре недели по две симуляции в неделю и ни одного выходного, поэтому дни распределены иначе.';
 
   @override
-  String get programDaysTitle => 'Training days';
+  String get programDaysTitle => 'Дни тренировок';
 
   @override
-  String get programTutorialReplay => 'How to edit the days';
+  String get programTutorialReplay => 'Как изменить дни';
 
   @override
-  String get programTutorialTurn => 'Turn the wheel to move the whole week';
+  String get programTutorialTurn => 'Поверни колесо, чтобы сдвинуть всю неделю';
 
   @override
-  String get programTutorialSwap => 'Drag a day onto another to swap them';
+  String get programTutorialSwap =>
+      'Перетащи день на другой, и они поменяются местами';
 
   @override
   String get programTutorialRest =>
-      'Tap light cardio to change it to a day off';
+      'Нажми на лёгкое кардио, чтобы сделать день выходным';
 
   @override
-  String get programTutorialNext => 'Next';
+  String get programTutorialNext => 'Далее';
 
   @override
-  String get programTutorialDone => 'Got it';
+  String get programTutorialDone => 'Понятно';
 
   @override
-  String get programTutorialSkip => 'Skip';
+  String get programTutorialSkip => 'Пропустить';
 
   @override
   String programDaysPerWeek(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count trainings a week',
-      one: '1 training a week',
+      other: '$count тренировки в неделю',
+      many: '$count тренировок в неделю',
+      few: '$count тренировки в неделю',
+      one: '$count тренировка в неделю',
     );
     return '$_temp0';
   }
 
   @override
-  String get programDaysRotate => 'Wheel that moves the trainings';
+  String get programDaysRotate => 'Колесо для сдвига тренировок';
 
   @override
-  String get programDaysReset => 'Reset to default';
+  String get programDaysReset => 'Сбросить по умолчанию';
 
   @override
   String get programDaysRecovery =>
-      'More hard days follow each other than the plan recommends. Leave a lighter day between them if you can.';
+      'Тяжёлые дни идут подряд чаще, чем рекомендует план. Если можешь, оставь между ними более лёгкий день.';
 
   @override
-  String get programDaysOverview => 'What is in the week';
+  String get programDaysOverview => 'Что входит в неделю';
 
   @override
-  String get programDaysStart => 'Start of the plan';
+  String get programDaysStart => 'Начало плана';
 
   @override
-  String get programDaysEnd => 'End of the plan';
+  String get programDaysEnd => 'Конец плана';
 
   @override
-  String get programDaysChangeEnd => 'Change the end date';
+  String get programDaysChangeEnd => 'Изменить дату окончания';
 
   @override
   String programPeriod(int weeks, int days) {
     String _temp0 = intl.Intl.pluralLogic(
       weeks,
       locale: localeName,
-      other: '$weeks weeks',
-      one: '1 week',
+      other: '$weeks недели',
+      many: '$weeks недель',
+      few: '$weeks недели',
+      one: '$weeks неделя',
     );
     String _temp1 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: ' and $days days',
-      one: ' and 1 day',
+      other: ' и $days дня',
+      many: ' и $days дней',
+      few: ' и $days дня',
+      one: ' и $days день',
       zero: '',
     );
     return '$_temp0$_temp1';
   }
 
   @override
-  String get programCompetition => 'It is a competition day';
+  String get programCompetition => 'Это день соревнования';
 
   @override
   String get programCompetitionHint =>
-      'The last 4 days before it: light cardio, strength + sprints, a test at 90%, and mobility + light cardio.';
+      'Последние 4 дня перед ним: лёгкое кардио, сила + спринты, тест на 90 % и мобильность + лёгкое кардио.';
 
   @override
-  String get programCompetitionDay => 'Competition day';
+  String get programCompetitionDay => 'День соревнования';
 
   @override
-  String get programPartCompetitionTest => 'Fitness Challenge test';
+  String get programPartCompetitionTest => 'Тест Fitness Challenge';
 
   @override
-  String get programCompetitionTestHint => 'Go at 90%, not all out.';
+  String get programCompetitionTestHint => 'Работай на 90 %, не на максимум.';
 
   @override
-  String get programPartMobilityCardio => 'Mobility + Light cardio';
+  String get programPartMobilityCardio => 'Мобильность + Лёгкое кардио';
 
   @override
   String programZoneDetail(int minutes) {
-    return '$minutes min in zone 2';
+    return '$minutes мин во 2-й зоне';
   }
 
   @override
-  String get programPlanPreview => 'View the whole plan';
+  String get programPlanPreview => 'Посмотреть весь план';
 
   @override
-  String get programMarkSimulation => 'Sim.';
+  String get programMarkSimulation => 'Сим.';
 
   @override
-  String get programMarkTest => 'Test';
+  String get programMarkTest => 'Тест';
 
   @override
-  String get programMarkCardio => 'Cardio';
+  String get programMarkCardio => 'Кардио';
 
   @override
-  String get programDaysToday => 'Today';
+  String get programDaysToday => 'Сегодня';
 
   @override
   String get programMobilityHint =>
-      'Start with light mobility, without fatigue.';
+      'Начни с лёгкой мобильности, без утомления.';
 
   @override
   String get programDaysRecalculated =>
-      'Trainings from this date on are recalculated for the new end, so loads and repetitions can jump. Finished weeks stay.';
+      'Тренировки начиная с этой даты пересчитаются под новое окончание, поэтому веса и повторения могут резко измениться. Завершённые недели останутся.';
 
   @override
-  String get programDaysValidFrom => 'Valid from';
+  String get programDaysValidFrom => 'Действует с';
 
   @override
-  String get programDaysChangeStart => 'Change the start date';
+  String get programDaysChangeStart => 'Изменить дату начала';
 
   @override
-  String get programDaysCreate => 'Create schedule';
+  String get programDaysCreate => 'Создать расписание';
 
   @override
-  String get programDaysSave => 'Save schedule';
+  String get programDaysSave => 'Сохранить расписание';
 
   @override
-  String get programDayRest => 'Day off';
+  String get programDayRest => 'Выходной';
 
   @override
-  String get programPartStrength => 'Strength';
+  String get programPartStrength => 'Сила';
 
   @override
   String programPartStrengthLetter(String letter) {
-    return 'Strength $letter';
+    return 'Сила $letter';
   }
 
   @override
-  String get programPartHalfStrength => 'Shorter strength';
+  String get programPartHalfStrength => 'Короткая силовая';
 
   @override
-  String get programPartHalfEmom => 'Shorter EMOM';
+  String get programPartHalfEmom => 'Короткий EMOM';
 
   @override
-  String get programPartSprint => 'Sprints';
+  String get programPartSprint => 'Спринты';
 
   @override
-  String get programPartTempo => 'Tempo 70–80%';
+  String get programPartTempo => 'Темп 70–80 %';
 
   @override
-  String get programPartSimulation => 'Simulation';
+  String get programPartSimulation => 'Симуляция';
 
   @override
-  String get programPartEasySimulation => 'Easier simulation';
+  String get programPartEasySimulation => 'Лёгкая симуляция';
 
   @override
-  String get programPartLightCardio => 'Light cardio';
+  String get programPartLightCardio => 'Лёгкое кардио';
 
   @override
-  String get programShortTempo => 'Tempo';
+  String get programShortTempo => 'Темп';
 
   @override
-  String get programShortLight => 'Light';
+  String get programShortLight => 'Лёгкий';
 
   @override
   String programSpeedFitDetail(String repetitions) {
-    return '3 attempts: $repetitions repetitions';
+    return '3 попытки, повторения: $repetitions';
   }
 
   @override
   String programIntervalDetail(int count, int work, String window) {
-    return '$count × $work s every $window';
+    return '$count × $work с каждые $window';
   }
 
   @override
   String programSimulationDetail(String work, String rest) {
-    return '$work work / $rest rest';
+    return '$work работа / $rest отдых';
   }
 
   @override
-  String get programEasySimulationHint => 'Go easier, with a reserve.';
+  String get programEasySimulationHint => 'Работай легче, с запасом.';
 
   @override
   String get programLightCardioDetail =>
-      '30–60 min in zone 2, plus mobility or rehab';
+      '30–60 мин во 2-й зоне, плюс мобильность или реабилитация';
 
   @override
   String programSetsCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count sets',
-      one: '1 set',
+      other: '$count подхода',
+      many: '$count подходов',
+      few: '$count подхода',
+      one: '$count подход',
     );
     return '$_temp0';
   }
 
   @override
   String programAccessory(int sets, String exercises) {
-    return 'Accessory exercises, $sets × 6–10: $exercises';
+    return 'Дополнительные упражнения, $sets × 6–10: $exercises';
   }
 
   @override
   String get programAccessoryA =>
-      'lying pull-ups, military press, weighted sit-ups';
+      'тяга лёжа, армейский жим, подъём корпуса с весом';
 
   @override
-  String get programAccessoryB => 'biceps curl, ring dips, kettlebell swing';
+  String get programAccessoryB =>
+      'подъём на бицепс, отжимания на кольцах, мах гирей';
 
   @override
-  String get programAccessoryC =>
-      'push-ups, dumbbell lunges, kettlebell snatch';
+  String get programAccessoryC => 'отжимания, выпады с гантелями, рывок гири';
 
   @override
   String get programSetNextStep =>
-      'In the next step you place the trainings in your week.';
+      'На следующем шаге распределишь тренировки по неделе.';
 
   @override
   String programActive(String date) {
-    return 'Your plan runs from $date. You will find it on Home.';
+    return 'Твой план действует с $date. Он на главном экране.';
   }
 
   @override
@@ -2708,4 +2702,177 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get speedFitDeleteAttemptBody =>
       'Удалить с телефона только эту попытку? Остальные останутся. На сервере она останется и будет отмечена как удалённая на устройстве.';
+
+  @override
+  String get speedFitRecovery => 'Восстановление';
+
+  @override
+  String get speedFitRecoveryHint =>
+      'Стой или медленно ходи. Измеряется снижение пульса.';
+
+  @override
+  String get speedFitRecoverySkip => 'Пропустить';
+
+  @override
+  String get speedFitStopReps => 'Повторения на станции';
+
+  @override
+  String get speedFitRepsHint =>
+      'Сравниваются только попытки с одинаковым числом повторений.';
+
+  @override
+  String get stationRepsHint =>
+      'Запиши засчитанные повторения на каждой станции.';
+
+  @override
+  String get stationRepsTotal => 'Всего';
+
+  @override
+  String get progressLayoutList => 'Показать списком';
+
+  @override
+  String get progressLayoutGrid => 'Показать маленькие графики';
+
+  @override
+  String get progressStrengthHint =>
+      'Максимум, рассчитанный по каждому подходу';
+
+  @override
+  String get progressEmomHint => 'Повторения за весь блок';
+
+  @override
+  String get progressGroupSimulation => 'Симуляция и SpeedFIT';
+
+  @override
+  String progressSimulationOf(String level) {
+    return 'Симуляция: $level';
+  }
+
+  @override
+  String get progressGroupRecovery => 'Восстановление за 60 секунд';
+
+  @override
+  String get progressRecoveryHint =>
+      'Насколько снижается пульс. Чем больше, тем лучше.';
+
+  @override
+  String progressWeek(int week, int count) {
+    return 'Неделя $week из $count';
+  }
+
+  @override
+  String progressPlanSummary(int keeping, int compared) {
+    return 'Упражнения не ниже плана: $keeping из $compared';
+  }
+
+  @override
+  String get progressAdviceTitle => 'Совет программы';
+
+  @override
+  String progressAdviceReduce(String names) {
+    return 'Вторую неделю снижается: $names. Если чувствуешь ещё и усталость, снизь нагрузку на один шаг.';
+  }
+
+  @override
+  String progressAdviceHold(String names) {
+    return 'Оставь те же числа: $names.';
+  }
+
+  @override
+  String get progressAdviceOthers => 'Остальные упражнения продолжай по плану.';
+
+  @override
+  String get progressAdviceGoOn => 'Продолжай по плану.';
+
+  @override
+  String get progressBelow => 'ниже плана';
+
+  @override
+  String get progressWithin => 'по плану';
+
+  @override
+  String get progressAbove => 'выше плана';
+
+  @override
+  String get progressEstimatedMax => 'Расчётный максимум';
+
+  @override
+  String get progressEstimatedMaxHint =>
+      'Каждый подход пересчитывается в 1RM: 3 повторения — это 93 %, 4 — 90 %, 5 — 87 %.';
+
+  @override
+  String get progressStrengthBand =>
+      'Минимум — 3 повторения в каждом подходе с запланированным весом, отлично — 5.';
+
+  @override
+  String get progressVolume => 'Объём';
+
+  @override
+  String get progressEmomBand =>
+      'Отлично — это план текущей недели, минимум — план двумя неделями ранее. Короткий EMOM в конце недели не учитывается.';
+
+  @override
+  String get progressStationPace => 'Повторения в минуту';
+
+  @override
+  String get progressStationPaceHint =>
+      'В программе симуляция становится длиннее, поэтому сравниваются повторения в минуту.';
+
+  @override
+  String get progressStationTotal => 'Всего повторений';
+
+  @override
+  String get progressSessionLength => 'Длительность тренировки';
+
+  @override
+  String progressRepetitionCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count повторения',
+      many: '$count повторений',
+      few: '$count повторения',
+      one: '$count повторение',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get progressRepetitionsUnknown => 'Без числа повторений';
+
+  @override
+  String get progressSpeedFitHint =>
+      'Лучшая попытка дня с тем же числом повторений. Чем ниже, тем быстрее.';
+
+  @override
+  String get progressDrop => 'Снижение за 60 секунд';
+
+  @override
+  String get progressDropHint =>
+      'Пик каждого отрезка минус пульс через минуту после него, среднее за тренировку.';
+
+  @override
+  String get progressDropEmom => 'Снижение перед минутой';
+
+  @override
+  String get progressDropEmomHint =>
+      'Пик каждой минуты минус пульс прямо перед следующей, среднее за тренировку.';
+
+  @override
+  String get progressActual => 'Твой результат';
+
+  @override
+  String get progressPlanHigh => 'Отлично';
+
+  @override
+  String get progressPlanLow => 'Минимум';
+
+  @override
+  String get progressPlanRange => 'План на неделю';
+
+  @override
+  String get progressTestedMax => 'Максимум из первого теста';
+
+  @override
+  String get progressTrainings => 'Тренировки';
 }

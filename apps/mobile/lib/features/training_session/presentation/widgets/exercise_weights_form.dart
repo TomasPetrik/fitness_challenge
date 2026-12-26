@@ -18,6 +18,7 @@ class ExerciseWeightsForm extends ConsumerStatefulWidget {
     this.initialWeights = const <String>[],
     this.initialSetReps = const <List<int?>>[],
     this.showHeader = true,
+    this.belowLifts,
     super.key,
   });
 
@@ -29,6 +30,9 @@ class ExerciseWeightsForm extends ConsumerStatefulWidget {
   onSave;
 
   final bool showHeader;
+
+  /// Shown under the last lift, above the save button.
+  final Widget? belowLifts;
 
   @override
   ConsumerState<ExerciseWeightsForm> createState() =>
@@ -127,6 +131,10 @@ class _ExerciseWeightsFormState extends ConsumerState<ExerciseWeightsForm> {
             onWeightChanged: _dirty,
             onSetChanged: (int index) => _onSetChanged(lift, index),
           ),
+        ],
+        if (widget.belowLifts case final Widget below) ...<Widget>[
+          const SizedBox(height: 12),
+          below,
         ],
         const SizedBox(height: 12),
         FilledButton(

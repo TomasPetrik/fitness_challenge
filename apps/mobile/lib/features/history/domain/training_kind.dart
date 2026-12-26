@@ -16,7 +16,7 @@ extension TrainingKindLabel on TrainingKind {
     TrainingKind.silver => 'Fitness Challenge Silver',
     TrainingKind.bronze => 'Fitness Challenge Bronze',
     TrainingKind.emom => 'EMOM',
-    TrainingKind.speedFit => 'Speed Fit',
+    TrainingKind.speedFit => 'SpeedFIT',
     TrainingKind.cardio => 'Cardio intervals',
     TrainingKind.strength => 'Strength',
     TrainingKind.lightCardio => 'Light cardio',
@@ -93,12 +93,6 @@ bool _hasStrengthWork(
 enum TrainingStandard { gold, silver, bronze }
 
 extension TrainingStandardLabel on TrainingStandard {
-  String get shortLabel => switch (this) {
-    TrainingStandard.gold => 'Gold',
-    TrainingStandard.silver => 'Silver',
-    TrainingStandard.bronze => 'Bronze',
-  };
-
   String get label => switch (this) {
     TrainingStandard.gold => 'Fitness Challenge Gold',
     TrainingStandard.silver => 'Fitness Challenge Silver',

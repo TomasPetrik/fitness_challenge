@@ -24,6 +24,8 @@ type identityBody struct {
 	DeviceID   string `json:"device_id"`
 	DeviceName string `json:"device_name"`
 	Platform   string `json:"platform"`
+	// AppLink is set by app versions that accept the code from the email button.
+	AppLink bool `json:"app_link"`
 }
 
 func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
@@ -64,7 +66,7 @@ func (h *Handler) RequestCode(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	err := h.Service.RequestCode(r.Context(), body.Email, body.Purpose, httpapi.ClientIP(r))
+	err := h.Service.RequestCode(r.Context(), body.Email, body.Purpose, httpapi.ClientIP(r), body.AppLink)
 	if errors.Is(err, errInvalidEmail) {
 		httpapi.WriteError(w, http.StatusBadRequest, "invalid_request", "invalid email")
 		return

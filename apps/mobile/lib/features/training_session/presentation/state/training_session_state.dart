@@ -45,13 +45,15 @@ final class TrainingSessionFinished extends TrainingSessionState {
     this.cardioMode,
     this.awaitingSaveChoice = false,
     this.minimumLength,
+    this.recoveryEndsAt,
   });
 
   final DateTime startedAt;
   final DateTime endedAt;
   final List<HeartRateMeasurement> samples;
 
-  /// EMOM exercises in the session that just ended. Zero for other trainings.
+  /// EMOM exercises, or stations of a standard, in the session that just
+  /// ended. Zero for other trainings.
   final int exerciseCount;
 
   /// Minutes of each EMOM exercise, in exercise order.
@@ -80,9 +82,23 @@ final class TrainingSessionFinished extends TrainingSessionState {
   /// Shortest length kept without a question. Null uses the one of [kind].
   final Duration? minimumLength;
 
+  /// The time is stopped, but the heart rate is still recorded until then.
+  final DateTime? recoveryEndsAt;
+
   Duration get duration => endedAt.difference(startedAt);
 
+  /// The same session after the recovery minute. [rest] is what was measured.
+  TrainingSessionFinished recovered(EffortSpan? rest) {
+    return copyWith(
+      effortSpans: <EffortSpan>[...effortSpans, ?rest],
+      endsRecovery: true,
+    );
+  }
+
   TrainingSessionFinished copyWith({
+    List<HeartRateMeasurement>? samples,
+    List<EffortSpan>? effortSpans,
+    bool endsRecovery = false,
     List<int?>? exerciseReps,
     List<String>? exerciseWeights,
     List<List<int?>>? exerciseSetReps,
@@ -91,18 +107,19 @@ final class TrainingSessionFinished extends TrainingSessionState {
     return TrainingSessionFinished(
       startedAt: startedAt,
       endedAt: endedAt,
-      samples: samples,
+      samples: samples ?? this.samples,
       exerciseCount: exerciseCount,
       emomCounts: emomCounts,
       exerciseMoves: exerciseMoves,
       exerciseReps: exerciseReps ?? this.exerciseReps,
       exerciseWeights: exerciseWeights ?? this.exerciseWeights,
       exerciseSetReps: exerciseSetReps ?? this.exerciseSetReps,
-      effortSpans: effortSpans,
+      effortSpans: effortSpans ?? this.effortSpans,
       kind: kind,
       cardioMode: cardioMode,
       awaitingSaveChoice: awaitingSaveChoice ?? this.awaitingSaveChoice,
       minimumLength: minimumLength,
+      recoveryEndsAt: endsRecovery ? null : recoveryEndsAt,
     );
   }
 

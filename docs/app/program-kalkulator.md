@@ -384,3 +384,5 @@ Kým nepadne rozhodnutie, platí návrh.
 | 2026-12-25 | Peak Builder sa volá **Plán na mieru** a názov sa prekladá. Slovo program je kúpený text, plán je rozpis s dátumami. Tab Plán je preto Program. Text do databázy dáva migrácia 0048. |
 | 2026-12-26 | Hlavička týždňa na Domove má veľký počet hotových dní, pásik po dňoch a samostatný riadok pre celý plán. Dve malé čísla vedľa seba boli neprehľadné. |
 | 2026-12-26 | Deň s aspoň polovicou hotových častí sa ráta ako hotový, aj v počtoch. Pod polovicou je Čiastočne, Vynechaný je len deň, z ktorého sa neodcvičilo nič. |
+| 2026-12-26 | Karta Progres ukazuje radu z kapitoly 9.7.1 pre cviky v sile (odhad maxima) a v EMOM (opakovania). Porovnáva najlepší výsledok týždňov. Ubrať krok radí len po dvoch týždňoch poklesu a pod plánom týždňa, na únavu sa pýta. Text kapitoly 9 dáva do databázy migrácia 0049. |
+| 2026-12-26 | Tréning posiela na server aj identifikátory cvikov (`exercise_moves`, `emom_counts`). Predtým sa po obnove tretí silový cvik vždy ukázal ako mŕtvy ťah. Staršie záznamy, ktoré ich v telefóne ešte majú, sa po aktualizácii raz dopošlú. Server treba vydať pred appkou. |

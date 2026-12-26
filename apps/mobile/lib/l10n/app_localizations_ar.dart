@@ -433,7 +433,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'بيربي وضغط وعقلة واندفاع. عشرة تكرارات لكل منها. أنهِ بأسرع ما يمكن.';
 
   @override
-  String get speedFitAbout => 'عن تمرين Speed Fit';
+  String get speedFitAbout => 'عن تمرين SpeedFIT';
 
   @override
   String get speedFitCourseLead => 'نفّذ هذه التمارين الثلاثة بأسرع ما يمكن.';
@@ -1301,7 +1301,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get paywallPage => 'Paywall';
 
   @override
-  String get paywallTitle => 'Unlock Premium';
+  String get paywallTitle => 'افتح بريميوم';
 
   @override
   String get paywallBenefitAds => 'بدون إعلانات';
@@ -1322,7 +1322,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get paywallYearly => 'سنوي';
 
   @override
-  String get paywallLifetime => 'Lifetime';
+  String get paywallLifetime => 'مدى الحياة';
 
   @override
   String get paywallPerMonth => 'في الشهر';
@@ -1334,54 +1334,54 @@ class AppLocalizationsAr extends AppLocalizations {
   String get paywallOnce => 'دفعة واحدة';
 
   @override
-  String get paywallOrDivider => '— OR —';
+  String get paywallOrDivider => '— أو —';
 
   @override
-  String get paywallTopChoice => 'Top choice';
+  String get paywallTopChoice => 'الخيار الأفضل';
 
   @override
-  String get paywallPlanBeginner => 'Beginner';
+  String get paywallPlanBeginner => 'مبتدئ';
 
   @override
   String get paywallPlanBeginnerDescription =>
-      'Before your first clean rep. The plan builds your first pull-up and dip.';
+      'قبل أول تكرار سليم. يوصلك البرنامج إلى أول عقلة وأول غطس.';
 
   @override
-  String get paywallPlanAdvanced => 'Advanced';
+  String get paywallPlanAdvanced => 'متقدم';
 
   @override
   String get paywallPlanAdvancedDescription =>
-      'You already have first reps. The plan grows your working sets.';
+      'لديك أولى التكرارات بالفعل. يطيل البرنامج مجموعاتك العاملة.';
 
   @override
   String get paywallPlanPro => 'Pro';
 
   @override
   String get paywallPlanProDescription =>
-      'You can hold a set. Volume, fatigue, and peak performance.';
+      'تستطيع إكمال المجموعة. حجم التدريب والتعب وذروة الأداء.';
 
   @override
-  String get paywallSubscriptionMonthly => 'Premium monthly';
+  String get paywallSubscriptionMonthly => 'بريميوم شهري';
 
   @override
-  String get paywallSubscriptionYearly => 'Premium yearly';
+  String get paywallSubscriptionYearly => 'بريميوم سنوي';
 
   @override
   String get paywallPriceUnavailable => 'غير متاح';
 
   @override
   String paywallYearlyUpsell(String difference) {
-    return 'مقابل $difference إضافية تحصل على برنامج Beginner وبريميوم مدى الحياة.';
+    return 'مقابل $difference إضافية تحصل على برنامج «مبتدئ» وبريميوم مدى الحياة.';
   }
 
   @override
-  String get paywallPriceSuffixOnce => '/ one-time';
+  String get paywallPriceSuffixOnce => '/ دفعة واحدة';
 
   @override
-  String get paywallPriceSuffixMonth => '/ month';
+  String get paywallPriceSuffixMonth => '/ شهر';
 
   @override
-  String get paywallPriceSuffixYear => '/ year';
+  String get paywallPriceSuffixYear => '/ سنة';
 
   @override
   String get paywallContinue => 'متابعة';
@@ -1393,84 +1393,82 @@ class AppLocalizationsAr extends AppLocalizations {
   String get paywallClose => 'إغلاق';
 
   @override
-  String get paywallBenefitLibrary =>
-      'Training library with your own parameters';
+  String get paywallBenefitLibrary => 'مكتبة تدريبات بإعداداتك الخاصة';
 
   @override
-  String get paywallSectionPlans => 'Training plans';
+  String get paywallSectionPlans => 'برامج التدريب';
 
   @override
-  String get paywallSectionUpgrades => 'Upgrades';
+  String get paywallSectionUpgrades => 'الترقيات';
 
   @override
-  String get paywallSectionSubscription => 'Subscription';
+  String get paywallSectionSubscription => 'الاشتراك';
 
   @override
-  String get paywallWebPurchaseTitle => 'Already purchased on the web?';
+  String get paywallWebPurchaseTitle => 'هل اشتريت على الويب من قبل؟';
 
   @override
-  String get paywallRestorePurchases => 'Restore purchases';
+  String get paywallRestorePurchases => 'استعادة المشتريات';
 
   @override
   String get paywallRestorePurchasesHint =>
-      'Restores App Store and Google Play purchases once in-app billing is connected.';
+      'يستعيد مشتريات App Store وGoogle Play بعد ربط الدفع داخل التطبيق.';
 
   @override
-  String get paywallPurchaseSoon => 'In-app purchase is coming soon.';
+  String get paywallPurchaseSoon => 'الشراء داخل التطبيق قريبًا.';
 
   @override
-  String get paywallSelectProduct => 'Choose a plan or subscription first.';
+  String get paywallSelectProduct => 'اختر برنامجًا أو اشتراكًا أولًا.';
 
   @override
   String get paywallStoreUnavailable =>
-      'In-app billing is not available on this device.';
+      'الشراء داخل التطبيق غير متاح على هذا الجهاز.';
 
   @override
-  String get paywallPurchaseSuccess =>
-      'Purchase verified. Premium is unlocked.';
+  String get paywallPurchaseSuccess => 'تم التحقق من الشراء. تم فتح بريميوم.';
 
   @override
-  String get paywallPurchaseFailed => 'Purchase could not be completed.';
+  String get paywallPurchaseFailed => 'تعذر إتمام الشراء.';
 
   @override
   String get paywallPurchaseTimeout =>
-      'Purchase timed out. Try again or restore purchases.';
+      'انتهت مهلة الشراء. حاول مجددًا أو استعد مشترياتك.';
 
   @override
-  String get paywallRestoreSuccess => 'Purchases restored.';
+  String get paywallRestoreSuccess => 'تمت استعادة المشتريات.';
 
   @override
-  String get paywallActivateAccess => 'Activate access';
+  String get paywallActivateAccess => 'تفعيل الوصول';
 
   @override
   String get paywallActivateAccessSubtitle =>
-      'Already paid on fitness.petrixon.com or in Google Play? Sign in with your email, then we load web purchases and restore in-app billing.';
+      'هل دفعت على fitness.petrixon.com أو في Google Play؟ سجّل الدخول ببريدك الإلكتروني لنحمّل مشتريات الويب ونستعيد مشتريات التطبيق.';
 
   @override
-  String get paywallActivateSuccess => 'Access activated. Premium is unlocked.';
+  String get paywallActivateSuccess => 'تم تفعيل الوصول. تم فتح بريميوم.';
 
   @override
   String get paywallActivateNothingFound =>
-      'No purchase found for this account. Use the email you paid with on the web, or the Google account on this phone for Play purchases.';
+      'لم نجد عملية شراء لهذا الحساب. استخدم البريد الذي دفعت به على الويب، أو حساب Google على هذا الهاتف لمشتريات Play.';
 
   @override
   String get paywallActivateStoreError =>
-      'Could not verify in-app purchases. Try again.';
+      'تعذر التحقق من مشتريات التطبيق. حاول مجددًا.';
 
   @override
   String get paywallActivateWebOnlyHint =>
-      'Sign in with the email you used on fitness.petrixon.com. In-app restore needs Google Play on Android.';
+      'سجّل الدخول بالبريد الذي استخدمته على fitness.petrixon.com. تتطلب الاستعادة داخل التطبيق Google Play على Android.';
 
   @override
   String get paywallPurchaseLinkedElsewhere =>
-      'This Google Play purchase is already linked to another Vorkaut account. Sign in with that email or contact support.';
+      'عملية الشراء هذه في Google Play مرتبطة بحساب Petrik Fitness آخر. سجّل الدخول بذلك البريد أو تواصل مع الدعم.';
 
   @override
   String get paywallSubscriptionLegal =>
-      'Subscriptions renew automatically. Cancel anytime in your App Store or Google Play account settings.';
+      'تتجدد الاشتراكات تلقائيًا. يمكنك الإلغاء في أي وقت من إعدادات حسابك في App Store أو Google Play.';
 
   @override
-  String get paywallCatalogRetry => 'Could not load offers. Tap to retry.';
+  String get paywallCatalogRetry => 'تعذر تحميل العروض. اضغط لإعادة المحاولة.';
 
   @override
   String get accountSection => 'الحساب';
@@ -1773,22 +1771,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get progressionVolumeEmom => 'التكرارات × الدقائق';
-
-  @override
-  String get progressionWork => 'العمل';
-
-  @override
-  String get progressionExercises => 'التمارين';
-
-  @override
   String get progressionRepetitions => 'التكرارات';
 
   @override
   String get progressionTime => 'الوقت';
-
-  @override
-  String get progressionAverageHeart => 'متوسط النبض';
 
   @override
   String get performancePrevious => 'التدريب السابق';
@@ -1801,7 +1787,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get progressionPerformanceHint =>
-      'ذروة النبض ومدى انخفاضه قبل الجهد التالي.';
+      'ذروة النبض وانخفاضه خلال 60 ثانية. في EMOM حتى الدقيقة التالية.';
 
   @override
   String get progressionPeak => 'الذروة';
@@ -1820,18 +1806,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get chartZone => 'المنطقة';
-
-  @override
-  String get progressionPulseDrop => 'انخفاض النبض';
-
-  @override
-  String get progressionInterval => 'العمل والراحة';
-
-  @override
-  String get progressionSessionTiming => 'المدة والعمل والراحة';
-
-  @override
-  String get progressionRest => 'الراحة';
 
   @override
   String get cardioSetupTitle => 'إعداد الكارديو';
@@ -1909,7 +1883,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cardioSprintSession => 'فترات السرعة';
 
   @override
-  String get cardioSteadySession => 'تمبو ٧٠–٨٠٪';
+  String get cardioSteadySession => 'تمبو 70–80%';
 
   @override
   String get progressionHeart => 'النبض';
@@ -1918,16 +1892,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get progressionMeanPeak => 'متوسط الذروة BPM';
 
   @override
-  String get progressionMeanDrop => 'متوسط الانخفاض';
-
-  @override
-  String get progressionMeanFloor => 'متوسط الحد الأدنى';
-
-  @override
   String get progressionAfterMinute => 'بعد 1 د';
-
-  @override
-  String get progressionAfterRest => 'بعد الراحة';
 
   @override
   String get progressionBeforeMinute => 'قبل الدقيقة';
@@ -1937,102 +1902,102 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get personalizedPlanIntro =>
-      'Enter your test results and the tables below are recalculated at once. The numbers in the fields are an example.';
+      'أدخل نتائج الاختبارات وستُحسب الجداول أدناه من جديد فورًا. الأرقام في الحقول مجرد مثال.';
 
   @override
-  String get programSetPlan => 'Set the plan';
+  String get programSetPlan => 'إعداد الخطة';
 
   @override
-  String get programSetConfirm => 'Confirm';
+  String get programSetConfirm => 'تأكيد';
 
   @override
   String get programSetEndsPrevious =>
-      'Your previous plan will be ended. The trainings you have done stay in your history.';
+      'ستنتهي خطتك السابقة. تبقى التدريبات التي أنجزتها في السجل.';
 
   @override
   String get programSetStrengthOnly =>
-      'The plan starts with the strength phase: only strength is set, the other trainings stay as they are.';
+      'تبدأ الخطة بمرحلة القوة: يُضبط تدريب القوة فقط وتبقى التدريبات الأخرى كما هي.';
 
   @override
   String get programSetOverwrites =>
-      'The plan starts from week 1 and replaces the current setups of the trainings.';
+      'تبدأ الخطة من الأسبوع 1 وتستبدل إعدادات التدريبات الحالية.';
 
   @override
-  String get programLength => 'Preparation (months)';
+  String get programLength => 'مدة الإعداد (بالأشهر)';
 
   @override
   String get programLengthLong => '4+';
 
   @override
-  String get programTotalMonths => 'Months in total';
+  String get programTotalMonths => 'إجمالي الأشهر';
 
   @override
-  String get programDiscipline => 'Discipline';
+  String get programDiscipline => 'الفئة';
 
   @override
-  String get programMaxStrength => 'Maximum strength';
+  String get programMaxStrength => 'القوة القصوى';
 
   @override
-  String get programMaxMode => 'I enter maximums as';
+  String get programMaxMode => 'أُدخل الأوزان القصوى كـ';
 
   @override
-  String get programMaxModeOneRepMax => '1RM (estimate)';
+  String get programMaxModeOneRepMax => '1RM (تقديري)';
 
   @override
-  String get programMaxModeTest => '3–5RM test';
+  String get programMaxModeTest => 'اختبار 3–5RM';
 
   @override
-  String get programLiftPullUp => 'Pull-ups, added (kg)';
+  String get programLiftPullUp => 'عقلة، وزن إضافي (كغ)';
 
   @override
-  String get programLiftDip => 'Dips, added (kg)';
+  String get programLiftDip => 'غطس، وزن إضافي (كغ)';
 
   @override
-  String get programLiftDeadlift => 'Deadlift (kg)';
+  String get programLiftDeadlift => 'رفعة ميتة (كغ)';
 
   @override
-  String get programLiftSquat => 'Squat (kg)';
+  String get programLiftSquat => 'قرفصاء (كغ)';
 
   @override
-  String get programTestRepetitions => 'Repetitions';
+  String get programTestRepetitions => 'التكرارات';
 
   @override
   String programEstimatedOneRepMax(String weight) {
-    return '1RM ≈ $weight kg';
+    return '1RM ≈ $weight كغ';
   }
 
   @override
-  String get programEnduranceTests => 'Strength endurance tests (repetitions)';
+  String get programEnduranceTests => 'اختبارات تحمل القوة (تكرارات)';
 
   @override
   String get programEnduranceTestsNote =>
-      'The test result gives your EMOM start, repetitions a minute. You can change it with the pencil. If you cannot hold it for 5 minutes in the check EMOM, lower it.';
+      'من نتيجة الاختبار تُحسب بداية EMOM، أي التكرارات في الدقيقة. يمكنك تغييرها بأيقونة القلم. إذا لم تستطع الحفاظ عليها 5 دقائق في EMOM التجريبي، فاخفضها.';
 
   @override
-  String get programTestOneSet => 'Max in one set';
+  String get programTestOneSet => 'الأقصى في مجموعة واحدة';
 
   @override
-  String get programTestOneSetMinute => 'Max in one set, up to 1 min';
+  String get programTestOneSetMinute => 'الأقصى في مجموعة، حتى دقيقة';
 
   @override
-  String get programTestOneMinute => 'Max in 1 minute';
+  String get programTestOneMinute => 'الأقصى في دقيقة واحدة';
 
   @override
-  String get programEmomStart => 'EMOM start';
+  String get programEmomStart => 'بداية EMOM';
 
   @override
-  String get programStartRestore => 'Back to the calculated count';
+  String get programStartRestore => 'استعادة العدد المحسوب';
 
   @override
-  String get programStartEdit => 'Change the calculated count';
+  String get programStartEdit => 'تغيير العدد المحسوب';
 
   @override
   String programEmomFormulaCapped(int test, int divisor, int maximum) {
-    return '$test ÷ $divisor, max. $maximum';
+    return '$test ÷ $divisor، بحد أقصى $maximum';
   }
 
   @override
-  String get programByFeelHint => 'Silver and Bronze go by performance.';
+  String get programByFeelHint => 'في الفضي والبرونزي حسب أدائك.';
 
   @override
   String programFieldRange(int min, int max) {
@@ -2044,66 +2009,69 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       strength,
       locale: localeName,
-      other: '$strength weeks',
-      one: '1 week',
+      other: '$strength أسبوع',
+      many: '$strength أسبوعًا',
+      few: '$strength أسابيع',
+      two: 'أسبوعان',
+      one: 'أسبوع واحد',
     );
-    return 'With $total weeks, the preparation starts with a strength phase and light cardio: $_temp0. Then 12 weeks of the complex plan follow. The strength table covers the whole preparation, the other tables the last 12 weeks.';
+    return 'عندما يكون عدد أسابيع الإعداد $total، يبدأ بمرحلة قوة مع كارديو خفيف: $_temp0. ثم تأتي 12 أسبوعًا من الخطة المركّبة. يغطي جدول القوة الإعداد كله، وتغطي الجداول الأخرى آخر 12 أسبوعًا.';
   }
 
   @override
   String get programTablesNote =>
-      'The tables are a guide. When you cannot raise the load in a week, keep it from that week on, or go back to the previous level and hold it. While maintaining, keep the intensity even with fewer sets or repetitions.';
+      'الجداول إرشادية. إذا لم تستطع زيادة الحمل في أحد الأسابيع، فثبّته من ذلك الأسبوع أو عد إلى المستوى السابق وحافظ عليه. أثناء التثبيت حافظ على الشدة حتى مع مجموعات أو تكرارات أقل.';
 
   @override
-  String get programWeek => 'Week';
+  String get programWeek => 'الأسبوع';
 
   @override
-  String get programPhase => 'Phase';
+  String get programPhase => 'المرحلة';
 
   @override
-  String get programPhaseStrength => 'Strength';
+  String get programPhaseStrength => 'قوة';
 
   @override
-  String get programPhaseComplex => 'Complex';
+  String get programPhaseComplex => 'مركّبة';
 
   @override
-  String get programStrengthTitle => 'Strength training';
+  String get programStrengthTitle => 'تدريب القوة';
 
   @override
-  String get programStrengthPullUp => 'Pull-ups (added)';
+  String get programStrengthPullUp => 'عقلة (وزن إضافي)';
 
   @override
-  String get programStrengthDip => 'Dips (added)';
+  String get programStrengthDip => 'غطس (وزن إضافي)';
 
   @override
-  String get programStrengthDeadlift => 'Deadlift';
+  String get programStrengthDeadlift => 'رفعة ميتة';
 
   @override
-  String get programStrengthSquat => 'Squat';
+  String get programStrengthSquat => 'قرفصاء';
 
   @override
-  String get programSets => 'Sets × repetitions';
+  String get programSets => 'المجموعات × التكرارات';
 
   @override
   String get programSetsRegular => '3–5 × 3–5';
 
   @override
-  String get programSetsDeload => '2 × 3–5 (deload)';
+  String get programSetsDeload => '2 × 3–5 (تخفيف الحمل)';
 
   @override
   String programKg(String weight) {
-    return '$weight kg';
+    return '$weight كغ';
   }
 
   @override
   String get programStrengthNote =>
-      'Rest 3 minutes between sets. Add weight only when all sets are technically clean, otherwise stay at the same weight. The goal is about 90% of 1RM and the weight does not go above it.';
+      'استرح 3 دقائق بين المجموعات. زد الوزن فقط عندما تكون كل المجموعات سليمة تقنيًا، وإلا فابقَ على الوزن نفسه. الهدف نحو 90% من 1RM ولا يتجاوزه الوزن.';
 
   @override
   String get programEmomTitle => 'EMOM';
 
   @override
-  String get programEmomTargets => 'Repetitions a minute';
+  String get programEmomTargets => 'التكرارات في الدقيقة';
 
   @override
   String programEmomTarget(String exercise, int repetitions) {
@@ -2112,112 +2080,112 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String programEmomTargetByFeel(String exercise) {
-    return '$exercise: by performance';
+    return '$exercise: حسب أدائك';
   }
 
   @override
-  String get programEmomBlock => 'Block per exercise';
+  String get programEmomBlock => 'مدة البلوك لكل تمرين';
 
   @override
-  String get programEmomTotal => 'Total';
+  String get programEmomTotal => 'الإجمالي';
 
   @override
   String programMinutes(int minutes) {
-    return '$minutes min';
+    return '$minutes د';
   }
 
   @override
-  String get programEmomChange => 'What changed';
+  String get programEmomChange => 'ما الذي تغيّر';
 
   @override
-  String get programEmomStartWeek => 'Start';
+  String get programEmomStartWeek => 'البداية';
 
   @override
-  String get programEmomLongerBlock => 'Block 1 min longer, same repetitions';
+  String get programEmomLongerBlock => 'البلوك أطول بدقيقة، والتكرارات نفسها';
 
   @override
-  String get programEmomMoreRepetitions => 'More repetitions, same block';
+  String get programEmomMoreRepetitions => 'تكرارات أكثر، والبلوك نفسه';
 
   @override
   String programEmomAddedExercise(String change) {
-    return '$change; one more exercise';
+    return '$change؛ مع تمرين إضافي';
   }
 
   @override
   String get programEmomNote =>
-      'EMOM uses the same exercises as the simulation every week. Go to your maximum in the last minute of each block. Only one thing grows in a week: the block or the repetitions. When you cannot raise something, keep the numbers of the previous week.';
+      'يستخدم EMOM كل أسبوع تمارين المحاكاة نفسها. ابذل أقصى جهدك في الدقيقة الأخيرة من كل بلوك. يزداد في الأسبوع شيء واحد فقط: البلوك أو التكرارات. إذا لم تستطع الزيادة، فابقَ على أرقام الأسبوع السابق.';
 
   @override
-  String get programExercise => 'Exercise';
+  String get programExercise => 'التمرين';
 
   @override
-  String get programLoad => 'Load';
+  String get programLoad => 'الحمل';
 
   @override
-  String get programLastMinute => 'Last minute of the block';
+  String get programLastMinute => 'الدقيقة الأخيرة من البلوك';
 
   @override
-  String get programLoadBodyWeight => 'own body weight';
+  String get programLoadBodyWeight => 'وزن الجسم';
 
   @override
   String programLoadPlate(int weight) {
-    return '$weight kg plate';
+    return 'قرص $weight كغ';
   }
 
   @override
   String programLoadKettlebell(int weight) {
-    return '$weight kg kettlebell';
+    return 'كيتل بل $weight كغ';
   }
 
   @override
   String programLoadBarbell(int weight) {
-    return '$weight kg barbell';
+    return 'بار $weight كغ';
   }
 
   @override
-  String get programLoadLevelRules => 'by the level rules';
+  String get programLoadLevelRules => 'حسب قواعد المستوى';
 
   @override
-  String get programLastMinuteMaximum => 'maximum';
+  String get programLastMinuteMaximum => 'الحد الأقصى';
 
   @override
-  String get programLastMinuteDip => 'add 5–10 or more';
+  String get programLastMinuteDip => 'أضف 5–10 أو أكثر';
 
   @override
-  String get programLastMinuteLegRaise => 'add 5–10';
+  String get programLastMinuteLegRaise => 'أضف 5–10';
 
   @override
-  String get programLastMinuteSquat => '30 seconds at maximum';
+  String get programLastMinuteSquat => '30 ثانية بأقصى جهد';
 
   @override
-  String get programLastMinuteLunge => 'add 4–6';
+  String get programLastMinuteLunge => 'أضف 4–6';
 
   @override
-  String get programSimulationTitle => 'Simulation';
+  String get programSimulationTitle => 'المحاكاة';
 
   @override
-  String get programExerciseCount => 'Exercises';
+  String get programExerciseCount => 'عدد التمارين';
 
   @override
-  String get programExercises => 'Order';
+  String get programExercises => 'الترتيب';
 
   @override
-  String get programWorkAndRest => 'Work and rest';
+  String get programWorkAndRest => 'العمل والراحة';
 
   @override
   String get programSimulationNote =>
-      'When you cannot manage the next step in time or exercises, repeat the previous week and keep it.';
+      'إذا لم تستطع الخطوة التالية في الوقت أو عدد التمارين، فكرّر الأسبوع السابق وحافظ عليه.';
 
   @override
   String get programSimulationLevelNote =>
-      'Silver and Bronze use different exercises and weights than Gold. The exact conditions are in the official IFBB rules (appendix B).';
+      'يستخدم المستويان الفضي والبرونزي تمارين وأوزانًا مختلفة عن الذهبي. الشروط الدقيقة في قواعد IFBB الرسمية (الملحق B).';
 
   @override
   String get programSpeedFitTitle => 'SpeedFIT';
 
   @override
   String programSpeedFitAttempt(int number) {
-    return 'Attempt $number';
+    return 'المحاولة $number';
   }
 
   @override
@@ -2225,96 +2193,98 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count repetitions',
-      one: '1 repetition',
+      other: '$count تكرار',
+      many: '$count تكرارًا',
+      few: '$count تكرارات',
+      two: 'تكراران',
+      one: 'تكرار واحد',
     );
-    return 'Attempt $number: $_temp0';
+    return 'المحاولة $number: $_temp0';
   }
 
   @override
   String get programSpeedFitNote =>
-      'Three attempts with 3–5 minutes of rest. The number is the repetitions at each of the three stops (burpees, pull-ups, lunges). When you cannot manage more, keep the number of the previous week.';
+      'ثلاث محاولات مع راحة 3–5 دقائق. الرقم هو التكرارات في كل من المحطات الثلاث (بيربي، عقلة، اندفاع). إذا لم تستطع أكثر، فابقَ على رقم الأسبوع السابق.';
 
   @override
-  String get programSprintTitle =>
-      'Sprint intervals (15 minutes after strength)';
+  String get programSprintTitle => 'فترات السرعة (15 دقيقة بعد تدريب القوة)';
 
   @override
   String get programSprintNote =>
-      'When you cannot manage a shorter window, stay at the one you can and keep it.';
+      'إذا لم تستطع نافذة أقصر، فابقَ على النافذة التي تقدر عليها وحافظ عليها.';
 
   @override
-  String get programTempoTitle => 'Medium intervals (30 minutes after EMOM)';
+  String get programTempoTitle => 'فترات متوسطة الشدة (30 دقيقة بعد EMOM)';
 
   @override
   String get programTempoNote =>
-      'When you cannot manage longer work or a shorter window, keep the previous week.';
+      'إذا لم تستطع عملًا أطول أو نافذة أقصر، فابقَ على مستوى الأسبوع السابق.';
 
   @override
-  String get programWindow => 'Window';
+  String get programWindow => 'النافذة';
 
   @override
-  String get programWork => 'Work';
+  String get programWork => 'العمل';
 
   @override
   String programSprintWork(int seconds) {
-    return '$seconds s at maximum';
+    return '$seconds ث بأقصى جهد';
   }
 
   @override
   String programTempoWork(int seconds) {
-    return '$seconds s at 70–80%';
+    return '$seconds ث بشدة 70–80%';
   }
 
   @override
-  String get programRest => 'Rest';
+  String get programRest => 'الراحة';
 
   @override
-  String get programCount => 'Count';
+  String get programCount => 'العدد';
 
   @override
   String homePlanWeek(int week, int total) {
-    return 'Week $week of $total';
+    return 'الأسبوع $week من $total';
   }
 
   @override
   String homePlanTotal(int done, int total) {
-    return '$done of $total trainings';
+    return 'التدريبات: $done من $total';
   }
 
   @override
   String homePlanWeekDone(int done, int total) {
-    return '$done of $total done';
+    return 'أُنجز $done من $total';
   }
 
   @override
-  String get homePlanWhole => 'Whole plan';
+  String get homePlanWhole => 'الخطة كاملة';
 
   @override
-  String get homePlanThisWeek => 'this week';
+  String get homePlanThisWeek => 'هذا الأسبوع';
 
   @override
   String homePlanStarts(String date) {
-    return 'Starts $date';
+    return 'تبدأ في $date';
   }
 
   @override
   String homePlanToday(String date) {
-    return 'Today, $date';
+    return 'اليوم، $date';
   }
 
   @override
-  String get homePlanDone => 'Done';
+  String get homePlanDone => 'مكتمل';
 
   @override
-  String get homePlanMissed => 'Missed';
+  String get homePlanMissed => 'فائت';
 
   @override
-  String get homePlanPartly => 'Partly done';
+  String get homePlanPartly => 'مكتمل جزئيًا';
 
   @override
   String homePlanPartsDone(int done, int total) {
-    return '$done of $total';
+    return '$done من $total';
   }
 
   @override
@@ -2322,8 +2292,11 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count parts',
-      one: '1 part',
+      other: '$count جزء',
+      many: '$count جزءًا',
+      few: '$count أجزاء',
+      two: 'جزءان',
+      one: 'جزء واحد',
     );
     return '$_temp0';
   }
@@ -2333,334 +2306,357 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count exercises',
-      one: '1 exercise',
+      other: '$count تمرين',
+      many: '$count تمرينًا',
+      few: '$count تمارين',
+      two: 'تمرينان',
+      one: 'تمرين واحد',
     );
     return '$_temp0';
   }
 
   @override
-  String get homePlanStartTraining => 'Start training';
+  String get homePlanStartTraining => 'ابدأ التدريب';
 
   @override
-  String get homePlanMove => 'Move to another day';
+  String get homePlanMove => 'نقل إلى يوم آخر';
 
   @override
-  String get homePlanMoveHint =>
-      'The two days change places, in this week only.';
+  String get homePlanMoveHint => 'يتبادل اليومان مكانيهما، في هذا الأسبوع فقط.';
 
   @override
-  String get homePlanMoveNone => 'There is no free day left in this week.';
+  String get homePlanMoveNone => 'لم يبقَ في هذا الأسبوع يوم يمكن النقل إليه.';
 
   @override
-  String get homePlanMenu => 'Plan options';
+  String get homePlanMenu => 'خيارات الخطة';
 
   @override
-  String get homePlanCalendar => 'Show training calendar';
+  String get homePlanCalendar => 'عرض تقويم التدريب';
 
   @override
-  String get homePlanEditDays => 'Change training days';
+  String get homePlanEditDays => 'تغيير أيام التدريب';
 
   @override
-  String get homePlanEnd => 'End the plan';
+  String get homePlanEnd => 'إنهاء الخطة';
 
   @override
   String get homePlanEndBody =>
-      'The plan disappears from Home. The trainings you have done stay in your history.';
+      'تختفي الخطة من الشاشة الرئيسية. تبقى التدريبات التي أنجزتها في السجل.';
 
   @override
-  String get homePlanFinished => 'Plan finished';
+  String get homePlanFinished => 'اكتملت الخطة';
 
   @override
   String homePlanFinishedBody(int done, int total) {
-    return 'You did $done of $total trainings. Finish with the final test, then set a new plan.';
+    return 'أنجزت $done من $total من التدريبات. اختم بالاختبار النهائي، ثم أعدّ خطة جديدة.';
   }
 
   @override
-  String get homePlanNewPhase => 'New format of the plan';
+  String get homePlanNewPhase => 'شكل جديد للخطة';
 
   @override
-  String get homePlanChooseDays => 'Choose training days';
+  String get homePlanChooseDays => 'اختيار أيام التدريب';
 
   @override
-  String get homePlanCreate => 'Create your personalized plan';
+  String get homePlanCreate => 'أنشئ خطتك المخصّصة';
 
   @override
   String get homePlanCreateBody =>
-      'Enter your test results and the app plans your trainings and weights week by week. The training program explains why the plan is built this way.';
+      'أدخل نتائج اختباراتك وسيخطط التطبيق تدريباتك وأوزانك أسبوعًا بأسبوع. يشرح برنامج التدريب سبب بناء الخطة بهذا الشكل.';
 
   @override
-  String get homePlanCreateAction => 'Create plan';
+  String get homePlanCreateAction => 'إنشاء الخطة';
 
   @override
-  String get homePlanRead => 'Read the training program';
+  String get homePlanRead => 'قراءة برنامج التدريب';
+
+  @override
+  String get homeTutorialReplay => 'كيف تبدأ';
+
+  @override
+  String get homeTutorialRead => 'اقرأ برنامج التدريب أولًا';
+
+  @override
+  String get homeTutorialCreate => 'ثم أنشئ خطتك المخصّصة';
 
   @override
   String homePlanPartDone(String training) {
-    return 'Done: $training';
+    return 'تم: $training';
   }
 
   @override
   String homePlanNextToday(String training) {
-    return 'Next in today\'s plan: $training';
+    return 'التالي في خطة اليوم: $training';
   }
 
   @override
-  String get homePlanBackHome => 'Back to Home';
+  String get homePlanBackHome => 'العودة إلى الرئيسية';
 
   @override
-  String get homePlanAllTrainings => 'All trainings';
+  String get homePlanAllTrainings => 'كل التدريبات';
 
   @override
-  String get programPhaseTitleStrength => 'Strength phase';
+  String get programPhaseTitleStrength => 'مرحلة القوة';
 
   @override
-  String get programPhaseTitleComplex => 'Complex phase';
+  String get programPhaseTitleComplex => 'المرحلة المركّبة';
 
   @override
-  String get programPhaseTitleFinalMonth => 'Final month';
+  String get programPhaseTitleFinalMonth => 'الشهر الأخير';
 
   @override
   String get programPhaseStrengthStart =>
-      'Three strength trainings a week with light cardio between them.';
+      'ثلاثة تدريبات قوة أسبوعيًا وبينها كارديو خفيف.';
 
   @override
   String get programPhaseComplexStart =>
-      'The plan moves to its next part. Its week joins strength, EMOM, and a competition simulation, so the days are placed differently.';
+      'تنتقل الخطة إلى الجزء التالي. يجمع أسبوعه بين القوة وEMOM ومحاكاة المنافسة، لذلك يختلف توزيع الأيام.';
 
   @override
   String get programPhaseFinalMonthStart =>
-      'The plan moves to its last part. The last four weeks have two simulations a week and no day off, so the days are placed differently.';
+      'تنتقل الخطة إلى جزئها الأخير. في الأسابيع الأربعة الأخيرة محاكاتان أسبوعيًا ولا يوجد يوم راحة، لذلك يختلف توزيع الأيام.';
 
   @override
-  String get programDaysTitle => 'Training days';
+  String get programDaysTitle => 'أيام التدريب';
 
   @override
-  String get programTutorialReplay => 'How to edit the days';
+  String get programTutorialReplay => 'كيفية تعديل الأيام';
 
   @override
-  String get programTutorialTurn => 'Turn the wheel to move the whole week';
+  String get programTutorialTurn => 'أدر العجلة لتحريك الأسبوع كله';
 
   @override
-  String get programTutorialSwap => 'Drag a day onto another to swap them';
+  String get programTutorialSwap => 'اسحب يومًا فوق آخر ليتبادلا المكان';
 
   @override
   String get programTutorialRest =>
-      'Tap light cardio to change it to a day off';
+      'اضغط على الكارديو الخفيف لتحويله إلى يوم راحة';
 
   @override
-  String get programTutorialNext => 'Next';
+  String get programTutorialNext => 'التالي';
 
   @override
-  String get programTutorialDone => 'Got it';
+  String get programTutorialDone => 'فهمت';
 
   @override
-  String get programTutorialSkip => 'Skip';
+  String get programTutorialSkip => 'تخطي';
 
   @override
   String programDaysPerWeek(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count trainings a week',
-      one: '1 training a week',
+      other: '$count تدريب أسبوعيًا',
+      many: '$count تدريبًا أسبوعيًا',
+      few: '$count تدريبات أسبوعيًا',
+      two: 'تدريبان أسبوعيًا',
+      one: 'تدريب واحد أسبوعيًا',
     );
     return '$_temp0';
   }
 
   @override
-  String get programDaysRotate => 'Wheel that moves the trainings';
+  String get programDaysRotate => 'عجلة لتحريك التدريبات';
 
   @override
-  String get programDaysReset => 'Reset to default';
+  String get programDaysReset => 'استعادة الافتراضي';
 
   @override
   String get programDaysRecovery =>
-      'More hard days follow each other than the plan recommends. Leave a lighter day between them if you can.';
+      'تتوالى الأيام الشاقة أكثر مما توصي به الخطة. اترك بينها يومًا أخف إن استطعت.';
 
   @override
-  String get programDaysOverview => 'What is in the week';
+  String get programDaysOverview => 'محتوى الأسبوع';
 
   @override
-  String get programDaysStart => 'Start of the plan';
+  String get programDaysStart => 'بداية الخطة';
 
   @override
-  String get programDaysEnd => 'End of the plan';
+  String get programDaysEnd => 'نهاية الخطة';
 
   @override
-  String get programDaysChangeEnd => 'Change the end date';
+  String get programDaysChangeEnd => 'تغيير تاريخ النهاية';
 
   @override
   String programPeriod(int weeks, int days) {
     String _temp0 = intl.Intl.pluralLogic(
       weeks,
       locale: localeName,
-      other: '$weeks weeks',
-      one: '1 week',
+      other: '$weeks أسبوع',
+      many: '$weeks أسبوعًا',
+      few: '$weeks أسابيع',
+      two: 'أسبوعان',
+      one: 'أسبوع واحد',
     );
     String _temp1 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: ' and $days days',
-      one: ' and 1 day',
+      other: ' و$days يوم',
+      many: ' و$days يومًا',
+      few: ' و$days أيام',
+      two: ' ويومان',
+      one: ' ويوم واحد',
       zero: '',
     );
     return '$_temp0$_temp1';
   }
 
   @override
-  String get programCompetition => 'It is a competition day';
+  String get programCompetition => 'إنه يوم المنافسة';
 
   @override
   String get programCompetitionHint =>
-      'The last 4 days before it: light cardio, strength + sprints, a test at 90%, and mobility + light cardio.';
+      'الأيام الأربعة الأخيرة قبله: كارديو خفيف، قوة + سرعة، اختبار بنسبة 90%، ومرونة الحركة + كارديو خفيف.';
 
   @override
-  String get programCompetitionDay => 'Competition day';
+  String get programCompetitionDay => 'يوم المنافسة';
 
   @override
-  String get programPartCompetitionTest => 'Fitness Challenge test';
+  String get programPartCompetitionTest => 'اختبار Fitness Challenge';
 
   @override
-  String get programCompetitionTestHint => 'Go at 90%, not all out.';
+  String get programCompetitionTestHint => 'ابذل 90%، وليس أقصى جهدك.';
 
   @override
-  String get programPartMobilityCardio => 'Mobility + Light cardio';
+  String get programPartMobilityCardio => 'مرونة الحركة + كارديو خفيف';
 
   @override
   String programZoneDetail(int minutes) {
-    return '$minutes min in zone 2';
+    return '$minutes د في المنطقة 2';
   }
 
   @override
-  String get programPlanPreview => 'View the whole plan';
+  String get programPlanPreview => 'عرض الخطة كاملة';
 
   @override
-  String get programMarkSimulation => 'Sim.';
+  String get programMarkSimulation => 'محاكاة';
 
   @override
-  String get programMarkTest => 'Test';
+  String get programMarkTest => 'اختبار';
 
   @override
-  String get programMarkCardio => 'Cardio';
+  String get programMarkCardio => 'كارديو';
 
   @override
-  String get programDaysToday => 'Today';
+  String get programDaysToday => 'اليوم';
 
   @override
-  String get programMobilityHint =>
-      'Start with light mobility, without fatigue.';
+  String get programMobilityHint => 'ابدأ بتمارين مرونة حركة خفيفة دون إرهاق.';
 
   @override
   String get programDaysRecalculated =>
-      'Trainings from this date on are recalculated for the new end, so loads and repetitions can jump. Finished weeks stay.';
+      'يُعاد حساب التدريبات من هذا التاريخ وفق النهاية الجديدة، لذلك قد تتغير الأوزان والتكرارات فجأة. تبقى الأسابيع المنتهية كما هي.';
 
   @override
-  String get programDaysValidFrom => 'Valid from';
+  String get programDaysValidFrom => 'سارية من';
 
   @override
-  String get programDaysChangeStart => 'Change the start date';
+  String get programDaysChangeStart => 'تغيير تاريخ البداية';
 
   @override
-  String get programDaysCreate => 'Create schedule';
+  String get programDaysCreate => 'إنشاء الجدول';
 
   @override
-  String get programDaysSave => 'Save schedule';
+  String get programDaysSave => 'حفظ الجدول';
 
   @override
-  String get programDayRest => 'Day off';
+  String get programDayRest => 'يوم راحة';
 
   @override
-  String get programPartStrength => 'Strength';
+  String get programPartStrength => 'قوة';
 
   @override
   String programPartStrengthLetter(String letter) {
-    return 'Strength $letter';
+    return 'قوة $letter';
   }
 
   @override
-  String get programPartHalfStrength => 'Shorter strength';
+  String get programPartHalfStrength => 'قوة أقصر';
 
   @override
-  String get programPartHalfEmom => 'Shorter EMOM';
+  String get programPartHalfEmom => 'EMOM أقصر';
 
   @override
-  String get programPartSprint => 'Sprints';
+  String get programPartSprint => 'سرعة';
 
   @override
-  String get programPartTempo => 'Tempo 70–80%';
+  String get programPartTempo => 'تمبو 70–80%';
 
   @override
-  String get programPartSimulation => 'Simulation';
+  String get programPartSimulation => 'محاكاة';
 
   @override
-  String get programPartEasySimulation => 'Easier simulation';
+  String get programPartEasySimulation => 'محاكاة أسهل';
 
   @override
-  String get programPartLightCardio => 'Light cardio';
+  String get programPartLightCardio => 'كارديو خفيف';
 
   @override
-  String get programShortTempo => 'Tempo';
+  String get programShortTempo => 'تمبو';
 
   @override
-  String get programShortLight => 'Light';
+  String get programShortLight => 'خفيف';
 
   @override
   String programSpeedFitDetail(String repetitions) {
-    return '3 attempts: $repetitions repetitions';
+    return '3 محاولات، التكرارات: $repetitions';
   }
 
   @override
   String programIntervalDetail(int count, int work, String window) {
-    return '$count × $work s every $window';
+    return '$count × $work ث كل $window';
   }
 
   @override
   String programSimulationDetail(String work, String rest) {
-    return '$work work / $rest rest';
+    return '$work عمل / $rest راحة';
   }
 
   @override
-  String get programEasySimulationHint => 'Go easier, with a reserve.';
+  String get programEasySimulationHint => 'تدرّب بجهد أخف واترك احتياطًا.';
 
   @override
   String get programLightCardioDetail =>
-      '30–60 min in zone 2, plus mobility or rehab';
+      '30–60 د في المنطقة 2، مع مرونة الحركة أو التأهيل';
 
   @override
   String programSetsCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count sets',
-      one: '1 set',
+      other: '$count مجموعة',
+      many: '$count مجموعة',
+      few: '$count مجموعات',
+      two: 'مجموعتان',
+      one: 'مجموعة واحدة',
     );
     return '$_temp0';
   }
 
   @override
   String programAccessory(int sets, String exercises) {
-    return 'Accessory exercises, $sets × 6–10: $exercises';
+    return 'تمارين مساعدة، $sets × 6–10: $exercises';
   }
 
   @override
   String get programAccessoryA =>
-      'lying pull-ups, military press, weighted sit-ups';
+      'سحب من الاستلقاء، ضغط الكتف بالبار، تمرين البطن بوزن';
 
   @override
-  String get programAccessoryB => 'biceps curl, ring dips, kettlebell swing';
+  String get programAccessoryB =>
+      'ثني البايسبس، غطس على الحلقات، أرجحة الكيتل بل';
 
   @override
   String get programAccessoryC =>
-      'push-ups, dumbbell lunges, kettlebell snatch';
+      'تمرين الضغط، اندفاع بالدامبلز، خطف الكيتل بل';
 
   @override
   String get programSetNextStep =>
-      'In the next step you place the trainings in your week.';
+      'في الخطوة التالية توزّع التدريبات على أسبوعك.';
 
   @override
   String programActive(String date) {
-    return 'Your plan runs from $date. You will find it on Home.';
+    return 'تبدأ خطتك من $date. ستجدها في الشاشة الرئيسية.';
   }
 
   @override
@@ -2700,4 +2696,174 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get speedFitDeleteAttemptBody =>
       'إزالة هذه المحاولة فقط من الهاتف؟ تبقى المحاولات الأخرى. تبقى على الخادم وتُعلَّم كمحذوفة على الجهاز.';
+
+  @override
+  String get speedFitRecovery => 'استشفاء';
+
+  @override
+  String get speedFitRecoveryHint => 'قف أو امشِ ببطء. يجري قياس انخفاض نبضك.';
+
+  @override
+  String get speedFitRecoverySkip => 'تخطي';
+
+  @override
+  String get speedFitStopReps => 'التكرارات في كل محطة';
+
+  @override
+  String get speedFitRepsHint =>
+      'تُقارَن فقط المحاولات ذات عدد التكرارات نفسه.';
+
+  @override
+  String get stationRepsHint => 'اكتب التكرارات الصحيحة في كل محطة.';
+
+  @override
+  String get stationRepsTotal => 'الإجمالي';
+
+  @override
+  String get progressLayoutList => 'عرض كقائمة';
+
+  @override
+  String get progressLayoutGrid => 'عرض رسوم بيانية صغيرة';
+
+  @override
+  String get progressStrengthHint => 'الحد الأقصى المقدَّر من كل مجموعة';
+
+  @override
+  String get progressEmomHint => 'تكرارات البلوك كله';
+
+  @override
+  String get progressGroupSimulation => 'المحاكاة وSpeedFIT';
+
+  @override
+  String progressSimulationOf(String level) {
+    return 'محاكاة: $level';
+  }
+
+  @override
+  String get progressGroupRecovery => 'الاستشفاء خلال 60 ثانية';
+
+  @override
+  String get progressRecoveryHint => 'مقدار انخفاض النبض. الأكثر أفضل.';
+
+  @override
+  String progressWeek(int week, int count) {
+    return 'الأسبوع $week من $count';
+  }
+
+  @override
+  String progressPlanSummary(int keeping, int compared) {
+    return 'التمارين المواكبة للخطة: $keeping من $compared';
+  }
+
+  @override
+  String get progressAdviceTitle => 'نصيحة البرنامج';
+
+  @override
+  String progressAdviceReduce(String names) {
+    return 'انخفاض للأسبوع الثاني: $names. إذا كنت تشعر بالتعب أيضًا، فخفّف خطوة واحدة.';
+  }
+
+  @override
+  String progressAdviceHold(String names) {
+    return 'أبقِ الأرقام نفسها: $names.';
+  }
+
+  @override
+  String get progressAdviceOthers => 'واصل بقية التمارين حسب الخطة.';
+
+  @override
+  String get progressAdviceGoOn => 'واصل حسب الخطة.';
+
+  @override
+  String get progressBelow => 'دون الخطة';
+
+  @override
+  String get progressWithin => 'ضمن الخطة';
+
+  @override
+  String get progressAbove => 'فوق الخطة';
+
+  @override
+  String get progressEstimatedMax => 'الحد الأقصى التقديري';
+
+  @override
+  String get progressEstimatedMaxHint =>
+      'تُحوَّل كل مجموعة إلى 1RM: 3 تكرارات تعادل 93%، و4 تعادل 90%، و5 تعادل 87%.';
+
+  @override
+  String get progressStrengthBand =>
+      'الحد الأدنى 3 تكرارات في كل مجموعة بالوزن المخطط، والممتاز 5.';
+
+  @override
+  String get progressVolume => 'حجم التدريب';
+
+  @override
+  String get progressEmomBand =>
+      'الممتاز هو خطة الأسبوع، والحد الأدنى هو خطة ما قبل أسبوعين. لا يُحتسب EMOM الأقصر في آخر الأسبوع.';
+
+  @override
+  String get progressStationPace => 'التكرارات في الدقيقة';
+
+  @override
+  String get progressStationPaceHint =>
+      'تطول المحاكاة في البرنامج، لذلك تُقارَن التكرارات في الدقيقة.';
+
+  @override
+  String get progressStationTotal => 'إجمالي التكرارات';
+
+  @override
+  String get progressSessionLength => 'مدة التدريب';
+
+  @override
+  String progressRepetitionCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تكرار',
+      many: '$count تكرارًا',
+      few: '$count تكرارات',
+      two: 'تكراران',
+      one: 'تكرار واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get progressRepetitionsUnknown => 'دون عدد التكرارات';
+
+  @override
+  String get progressSpeedFitHint =>
+      'أفضل محاولة في اليوم بعدد التكرارات نفسه. الأقل أسرع.';
+
+  @override
+  String get progressDrop => 'الانخفاض خلال 60 ثانية';
+
+  @override
+  String get progressDropHint =>
+      'ذروة كل جهد ناقص النبض بعده بدقيقة، كمتوسط للتدريب.';
+
+  @override
+  String get progressDropEmom => 'الانخفاض قبل الدقيقة';
+
+  @override
+  String get progressDropEmomHint =>
+      'ذروة كل دقيقة ناقص النبض قبل التالية مباشرة، كمتوسط للتدريب.';
+
+  @override
+  String get progressActual => 'نتيجتك';
+
+  @override
+  String get progressPlanHigh => 'ممتاز';
+
+  @override
+  String get progressPlanLow => 'الحد الأدنى';
+
+  @override
+  String get progressPlanRange => 'خطة الأسبوع';
+
+  @override
+  String get progressTestedMax => 'الحد الأقصى من الاختبار الأول';
+
+  @override
+  String get progressTrainings => 'التدريبات';
 }

@@ -1,6 +1,8 @@
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/training_session/domain/emom_plan.dart';
 import 'package:fitness_challenge/features/training_session/domain/strength_plan.dart';
+import 'package:fitness_challenge/features/history/presentation/widgets/emom_output_chart.dart';
+import 'package:fitness_challenge/features/standards/domain/standard_exercise.dart';
 import 'package:fitness_challenge/features/standards/presentation/standards_text.dart';
 import 'package:fitness_challenge/features/training_session/presentation/state/training_session_controller.dart';
 import 'package:fitness_challenge/features/training_session/presentation/state/training_session_state.dart';
@@ -69,8 +71,10 @@ class _TrainingWorkDialog extends StatelessWidget {
     final String title = kind == TrainingKind.strength
         ? l10n.weightsTitle
         : l10n.repetitions;
-  final String intro = kind == TrainingKind.strength
+    final String intro = kind == TrainingKind.strength
         ? l10n.weightsHint
+        : standardLevelOf(kind) != null
+        ? l10n.stationRepsHint
         : l10n.repetitionsHint;
     return AlertDialog(
       title: Text(title),
@@ -118,6 +122,27 @@ class _TrainingWorkDialog extends StatelessWidget {
     }
     if (finished.exerciseCount <= 0) {
       return null;
+    }
+    if (standardLevelOf(kind) != null) {
+      final training = finished.toSaved();
+      return ExerciseRepsForm(
+        showHeader: false,
+        exerciseCount: finished.exerciseCount,
+        labels: <String>[
+          for (var index = 0; index < finished.exerciseCount; index++)
+            trainingExerciseTitle(l10n, training, index),
+        ],
+        onSave: (List<List<int?>> stations) async {
+          await ref
+              .read(trainingSessionProvider.notifier)
+              .saveStationReps(<int?>[
+                for (final List<int?> station in stations) station.first,
+              ]);
+          if (context.mounted) {
+            Navigator.pop(context, true);
+          }
+        },
+      );
     }
     return ExerciseRepsForm(
       showHeader: false,

@@ -27,6 +27,9 @@ Map<String, Object> trainingPayload(SavedTraining training) {
       'exercise_set_reps': <Object>[
         for (final sets in training.exerciseSetReps) <Object?>[...sets],
       ],
+    if (training.hasExerciseMoves)
+      'exercise_moves': <Object>[...training.exerciseMoves],
+    if (training.hasEmomCounts) 'emom_counts': <Object>[...training.emomCounts],
     if (training.effortSpans.isNotEmpty)
       'effort_spans': <Map<String, Object>>[
         for (final EffortSpan span in training.effortSpans)
@@ -87,8 +90,9 @@ SavedTraining? trainingFromApi(Map<String, Object?> json) {
   if (rawDeleted is String && rawDeleted.isNotEmpty) {
     deletedAt = DateTime.parse(rawDeleted);
   }
-  final weights = _weights(json['exercise_weights']);
+  final weights = _texts(json['exercise_weights']);
   final setReps = _setReps(json['exercise_set_reps']);
+  final moves = _texts(json['exercise_moves']);
   DateTime? serverUpdatedAt;
   final rawUpdated = json['updated_at'];
   if (rawUpdated is String && rawUpdated.isNotEmpty) {
@@ -102,11 +106,14 @@ SavedTraining? trainingFromApi(Map<String, Object?> json) {
     exerciseReps: _reps(json['exercise_reps']),
     exerciseWeights: weights,
     exerciseSetReps: setReps,
+    emomCounts: _counts(json['emom_counts']),
+    exerciseMoves: moves,
     effortSpans: _spans(json['effort_spans']),
     kind: TrainingKindLabel.parseStored(
       json['kind'],
       weights: weights,
       setReps: setReps,
+      moves: moves,
     ),
     cardioMode: json['cardio_mode'] is String
         ? json['cardio_mode'] as String
@@ -132,7 +139,18 @@ List<List<int?>> _setReps(Object? raw) {
   ];
 }
 
-List<String> _weights(Object? raw) {
+List<int> _counts(Object? raw) {
+  if (raw is! List) {
+    return const <int>[];
+  }
+  return <int>[
+    for (final item in raw)
+      if (item is int) item else 0,
+  ];
+}
+
+/// Texts by position. An unreadable one keeps its place.
+List<String> _texts(Object? raw) {
   if (raw is! List) {
     return const <String>[];
   }

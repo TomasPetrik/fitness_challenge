@@ -182,7 +182,7 @@
   "endSessionDiscardBody": "The session will end and the changes will be discarded.",
   "endSession": "End session",
   "speedFitInstructions": "Burpee press, pull-ups, and lunges. Ten repetitions each. Finish as fast as you can.",
-  "speedFitAbout": "About Speed Fit",
+  "speedFitAbout": "About SpeedFIT",
   "speedFitCourseLead": "Do these 3 exercises as fast as possible.",
   "speedFitCoursePullUps": "Pull-ups",
   "speedFitCourseLunges": "Lunges",
@@ -774,7 +774,7 @@
   "paywallActivateNothingFound": "No purchase found for this account. Use the email you paid with on the web, or the Google account on this phone for Play purchases.",
   "paywallActivateStoreError": "Could not verify in-app purchases. Try again.",
   "paywallActivateWebOnlyHint": "Sign in with the email you used on fitness.petrixon.com. In-app restore needs Google Play on Android.",
-  "paywallPurchaseLinkedElsewhere": "This Google Play purchase is already linked to another Vorkaut account. Sign in with that email or contact support.",
+  "paywallPurchaseLinkedElsewhere": "This Google Play purchase is already linked to another Petrik Fitness account. Sign in with that email or contact support.",
   "paywallSubscriptionLegal": "Subscriptions renew automatically. Cancel anytime in your App Store or Google Play account settings.",
   "paywallCatalogRetry": "Could not load offers. Tap to retry.",
   "accountSection": "Account",
@@ -903,26 +903,18 @@
       }
     }
   },
-  "progressionVolumeEmom": "Repetitions × minutes",
-  "progressionWork": "Work",
-  "progressionExercises": "Exercises",
   "progressionRepetitions": "Repetitions",
   "progressionTime": "Time",
-  "progressionAverageHeart": "Average heart rate",
   "performancePrevious": "Previous training",
   "performanceCurrent": "This training",
   "progressionPerformance": "Performance",
-  "progressionPerformanceHint": "Peak heart rate and the drop before the next effort.",
+  "progressionPerformanceHint": "Peak heart rate and the drop in the next 60 seconds. In EMOM until the next minute.",
   "progressionPeak": "Peak",
   "progressionDrop": "Drop",
   "chartExercise": "Exercise",
   "chartDifference": "Difference",
   "chartOfMaximum": "Of maximum",
   "chartZone": "Zone",
-  "progressionPulseDrop": "Pulse drop",
-  "progressionInterval": "Work and rest",
-  "progressionSessionTiming": "Duration, work and rest",
-  "progressionRest": "Rest",
   "@detailZoneRange": {
     "placeholders": {
       "zone": {
@@ -1017,10 +1009,7 @@
   "cardioSteadySession": "Tempo 70–80%",
   "progressionHeart": "Heart rate",
   "progressionMeanPeak": "Average peak BPM",
-  "progressionMeanDrop": "Average drop",
-  "progressionMeanFloor": "Average lower bound",
   "progressionAfterMinute": "After 1 min",
-  "progressionAfterRest": "After rest",
   "progressionBeforeMinute": "Before the minute",
   "personalizedPlanTitle": "Personalized Plan",
   "personalizedPlanIntro": "Enter your test results and the tables below are recalculated at once. The numbers in the fields are an example.",
@@ -1354,6 +1343,9 @@
   "homePlanCreateBody": "Enter your test results and the app plans your trainings and weights week by week. The training program explains why the plan is built this way.",
   "homePlanCreateAction": "Create plan",
   "homePlanRead": "Read the training program",
+  "homeTutorialReplay": "How to start",
+  "homeTutorialRead": "First read the training program",
+  "homeTutorialCreate": "Then create your personalized plan",
   "homePlanPartDone": "Done: {training}",
   "@homePlanPartDone": {
     "placeholders": {
@@ -1571,5 +1563,100 @@
       }
     }
   },
-  "speedFitDeleteAttemptBody": "Remove only this attempt from the phone? The other attempts stay. It stays on the server, marked as deleted on the device."
+  "speedFitDeleteAttemptBody": "Remove only this attempt from the phone? The other attempts stay. It stays on the server, marked as deleted on the device.",
+  "speedFitRecovery": "Recovery",
+  "speedFitRecoveryHint": "Stand or walk slowly. The drop of your heart rate is being measured.",
+  "speedFitRecoverySkip": "Skip",
+  "speedFitStopReps": "Repetitions at each stop",
+  "speedFitRepsHint": "Only attempts with the same number of repetitions are compared.",
+  "stationRepsHint": "Write the valid repetitions of each station.",
+  "stationRepsTotal": "Total",
+  "progressLayoutList": "Show as a list",
+  "progressLayoutGrid": "Show small charts",
+  "progressStrengthHint": "Maximum estimated from every set",
+  "progressEmomHint": "Repetitions of the whole block",
+  "progressGroupSimulation": "Simulation and SpeedFIT",
+  "progressSimulationOf": "{level} simulation",
+  "@progressSimulationOf": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "progressGroupRecovery": "Recovery in 60 seconds",
+  "progressRecoveryHint": "How far the heart rate falls. More is better.",
+  "progressWeek": "Week {week} of {count}",
+  "@progressWeek": {
+    "placeholders": {
+      "week": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "progressPlanSummary": "{keeping} of {compared} exercises keep up with the plan",
+  "@progressPlanSummary": {
+    "placeholders": {
+      "keeping": {
+        "type": "int"
+      },
+      "compared": {
+        "type": "int"
+      }
+    }
+  },
+  "progressAdviceTitle": "Program advice",
+  "progressAdviceReduce": "Down for the second week: {names}. If you also feel tired, go one step easier.",
+  "@progressAdviceReduce": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "progressAdviceHold": "Keep the same numbers: {names}.",
+  "@progressAdviceHold": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "progressAdviceOthers": "Go on with the plan in the other exercises.",
+  "progressAdviceGoOn": "Go on with the plan.",
+  "progressBelow": "below plan",
+  "progressWithin": "on plan",
+  "progressAbove": "above plan",
+  "progressEstimatedMax": "Estimated maximum",
+  "progressEstimatedMaxHint": "Every set becomes a one-rep maximum: 3 repetitions are 93 %, 4 are 90 % and 5 are 87 %.",
+  "progressStrengthBand": "Minimum is 3 repetitions in every set with the planned weight, excellent is 5.",
+  "progressVolume": "Volume",
+  "progressEmomBand": "Excellent is the plan of the week, minimum is the plan two weeks earlier. The shorter EMOM later in the week is not counted.",
+  "progressStationPace": "Reps per minute",
+  "progressStationPaceHint": "The program makes the simulation longer, so repetitions per minute are compared.",
+  "progressStationTotal": "Total repetitions",
+  "progressSessionLength": "Length of the training",
+  "progressRepetitionCount": "{count, plural, =1{1 repetition} other{{count} repetitions}}",
+  "@progressRepetitionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "progressRepetitionsUnknown": "Without repetitions",
+  "progressSpeedFitHint": "Best attempt of the day with the same repetitions. Lower is faster.",
+  "progressDrop": "Drop in 60 seconds",
+  "progressDropHint": "Peak of each effort minus the heart rate one minute after it, averaged over the training.",
+  "progressDropEmom": "Drop before minute",
+  "progressDropEmomHint": "Peak of each minute minus the heart rate right before the next one, averaged over the training.",
+  "progressActual": "Your result",
+  "progressPlanHigh": "Excellent",
+  "progressPlanLow": "Minimum",
+  "progressPlanRange": "Plan for the week",
+  "progressTestedMax": "Maximum from the first test",
+  "progressTrainings": "Trainings"
 }

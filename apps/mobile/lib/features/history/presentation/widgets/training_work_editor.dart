@@ -1,15 +1,21 @@
+import 'dart:math' as math;
+
+import 'package:fitness_challenge/features/history/domain/effort_span.dart';
 import 'package:fitness_challenge/features/history/domain/emom_reps.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/history/history_providers.dart';
+import 'package:fitness_challenge/features/history/presentation/widgets/emom_output_chart.dart';
 import 'package:fitness_challenge/features/standards/domain/standard_exercise.dart';
 import 'package:fitness_challenge/features/standards/presentation/standards_text.dart';
+import 'package:fitness_challenge/features/timer/domain/advanced_timer.dart';
 import 'package:fitness_challenge/features/training_session/data/emom_plan_store.dart';
 import 'package:fitness_challenge/features/training_session/data/strength_plan_store.dart';
 import 'package:fitness_challenge/features/training_session/domain/emom_plan.dart';
 import 'package:fitness_challenge/features/training_session/domain/strength_plan.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/exercise_reps_form.dart';
 import 'package:fitness_challenge/features/training_session/presentation/widgets/exercise_weights_form.dart';
+import 'package:fitness_challenge/features/training_session/presentation/widgets/third_lift_choice.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -27,11 +33,15 @@ class TrainingWorkEditor extends ConsumerStatefulWidget {
 class _TrainingWorkEditorState extends ConsumerState<TrainingWorkEditor> {
   var _editing = false;
 
+  /// Third lift picked in the open editor. Null keeps the stored one.
+  StandardMove? _third;
+
   @override
   void didUpdateWidget(TrainingWorkEditor oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.training.id != widget.training.id) {
       _editing = false;
+      _third = null;
     }
   }
 
@@ -41,8 +51,63 @@ class _TrainingWorkEditorState extends ConsumerState<TrainingWorkEditor> {
     return switch (training.kind) {
       TrainingKind.emom => _emom(context, training),
       TrainingKind.strength => _strength(context, training),
+      TrainingKind.gold ||
+      TrainingKind.silver ||
+      TrainingKind.bronze => _stations(context, training),
+      TrainingKind.speedFit => _speedFit(context, training),
       _ => const SizedBox.shrink(),
     };
+  }
+
+  Widget _stations(BuildContext context, SavedTraining training) {
+    final int count = _stationCount(training);
+    if (count == 0) {
+      return const SizedBox.shrink();
+    }
+    return _singleCounts(
+      training,
+      hint: context.l10n.stationRepsHint,
+      labels: <String>[
+        for (var index = 0; index < count; index++)
+          trainingExerciseTitle(context.l10n, training, index),
+      ],
+    );
+  }
+
+  Widget _speedFit(BuildContext context, SavedTraining training) {
+    return _singleCounts(
+      training,
+      hint: context.l10n.speedFitRepsHint,
+      labels: <String>[context.l10n.speedFitStopReps],
+    );
+  }
+
+  /// One number for each of [labels].
+  Widget _singleCounts(
+    SavedTraining training, {
+    required List<String> labels,
+    required String hint,
+  }) {
+    if (training.hasExerciseReps && !_editing) {
+      return _editButton(context.l10n.historyEditRepetitions);
+    }
+    return ExerciseRepsForm(
+      key: ValueKey<String>(training.id),
+      exerciseCount: labels.length,
+      hint: hint,
+      labels: labels,
+      initialReps: training.exerciseReps,
+      onSave: (List<List<int?>> counts) async {
+        await _persist(
+          training.withLoggedWork(
+            exerciseReps: <int?>[
+              for (final List<int?> count in counts) count.first,
+            ],
+          ),
+        );
+        _closeEditor();
+      },
+    );
   }
 
   Widget _emom(BuildContext context, SavedTraining training) {
@@ -69,7 +134,12 @@ class _TrainingWorkEditorState extends ConsumerState<TrainingWorkEditor> {
     final fallback =
         ref.watch(lastStrengthPlanProvider).asData?.value ??
         StrengthPlan.standard();
-    final shape = _strengthShape(context.l10n, training, fallback);
+    final shape = _strengthShape(
+      context.l10n,
+      training,
+      fallback,
+      third: _third,
+    );
     if (shape.labels.isEmpty) {
       return const SizedBox.shrink();
     }
@@ -83,6 +153,11 @@ class _TrainingWorkEditorState extends ConsumerState<TrainingWorkEditor> {
       sets: shape.sets,
       initialWeights: training.exerciseWeights,
       initialSetReps: training.exerciseSetReps,
+      belowLifts: ThirdLiftChoice(
+        selected: StandardMove.values
+            .asNameMap()[shape.moves[StrengthPlan.exerciseCount - 1]],
+        onSelected: (StandardMove move) => setState(() => _third = move),
+      ),
       onSave: (List<String> weights, List<List<int?>> setReps) {
         return _saveWeights(training, shape.moves, weights, setReps);
       },
@@ -146,7 +221,10 @@ class _TrainingWorkEditorState extends ConsumerState<TrainingWorkEditor> {
     if (!mounted) {
       return;
     }
-    setState(() => _editing = false);
+    setState(() {
+      _editing = false;
+      _third = null;
+    });
   }
 
   Future<void> _persist(SavedTraining training) async {
@@ -156,6 +234,21 @@ class _TrainingWorkEditorState extends ConsumerState<TrainingWorkEditor> {
     ref.invalidate(savedTrainingProvider(training.id));
     ref.invalidate(trainingHistoryProvider);
   }
+}
+
+/// Stations the training had: those with a stored count or name, or those the
+/// timer went through.
+int _stationCount(SavedTraining training) {
+  var count = math.max(
+    training.exerciseReps.length,
+    training.exerciseMoves.length,
+  );
+  for (final EffortSpan span in training.effortSpans) {
+    if (span.isWork) {
+      count = math.max(count, span.exercise + 1);
+    }
+  }
+  return math.min(count, AdvancedTimer.maximumRounds);
 }
 
 List<int> _emomRounds(SavedTraining training, EmomPlan? plan, int count) {
@@ -235,8 +328,9 @@ class _StrengthShape {
 _StrengthShape _strengthShape(
   AppLocalizations l10n,
   SavedTraining training,
-  StrengthPlan fallback,
-) {
+  StrengthPlan fallback, {
+  StandardMove? third,
+}) {
   final stored = <StandardMove>[];
   for (final name in training.exerciseMoves) {
     final move = StandardMove.values.asNameMap()[name];
@@ -244,9 +338,12 @@ _StrengthShape _strengthShape(
       stored.add(move);
     }
   }
-  final moves = stored.length >= StrengthPlan.exerciseCount
-      ? stored
-      : fallback.moves;
+  final moves = <StandardMove>[
+    ...stored.length >= StrengthPlan.exerciseCount ? stored : fallback.moves,
+  ];
+  if (third != null) {
+    moves[StrengthPlan.exerciseCount - 1] = third;
+  }
   var lifts = training.exerciseWeights.length;
   if (training.exerciseSetReps.length > lifts) {
     lifts = training.exerciseSetReps.length;

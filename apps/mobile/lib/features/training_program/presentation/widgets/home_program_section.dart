@@ -49,10 +49,22 @@ class HomeProgramCalendarButton extends ConsumerWidget {
   }
 }
 
+/// Home offers the owner of the program to create a plan, as none is set.
+final offersPlanCreationProvider = Provider<bool>((Ref ref) {
+  final AsyncValue<ProgramCalendar?> saved = ref.watch(programCalendarProvider);
+  return !saved.isLoading &&
+      saved.hasValue &&
+      saved.value == null &&
+      ref.watch(ownsPersonalizedPlanProvider);
+});
+
 /// Current week of the training plan at the top of Home. Without a plan it
 /// offers to create one, or is empty when the program with it is not owned.
 class HomeProgramSection extends ConsumerStatefulWidget {
-  const HomeProgramSection({super.key});
+  const HomeProgramSection({this.createPlanLink, super.key});
+
+  /// Where the card offering to create a plan is, for the tutorial over it.
+  final LayerLink? createPlanLink;
 
   @override
   ConsumerState<HomeProgramSection> createState() => _HomeProgramSectionState();
@@ -63,6 +75,8 @@ class _HomeProgramSectionState extends ConsumerState<HomeProgramSection> {
 
   /// Phase whose training days were already offered. The card stays for later.
   ProgramPhase? _offeredPhase;
+
+  late final LayerLink _createPlanLink = widget.createPlanLink ?? LayerLink();
 
   ProgramCalendarActions get _actions =>
       ref.read(programCalendarActionsProvider);
@@ -171,6 +185,21 @@ class _HomeProgramSectionState extends ConsumerState<HomeProgramSection> {
     }
   }
 
+  Future<void> _readProgram() async {
+    ref.read(programTabBottomBarVisibleProvider.notifier).show();
+    // The saved choice wins once it is read, so it is read first.
+    await ref.read(activeProgramIdProvider.future);
+    if (ref.read(ownedProgramTabIdProvider) != kProfessionalProgramId) {
+      // The tab shows one program at a time.
+      await ref
+          .read(activeProgramIdProvider.notifier)
+          .setActive(kProfessionalProgramId);
+    }
+    if (mounted) {
+      context.go('/standards');
+    }
+  }
+
   Future<void> _end() async {
     final AppLocalizations l10n = context.l10n;
     final bool? confirmed = await showDialog<bool>(
@@ -204,11 +233,17 @@ class _HomeProgramSectionState extends ConsumerState<HomeProgramSection> {
     final ProgramSchedule? schedule = ref.watch(
       programCalendarScheduleProvider,
     );
-    final AsyncValue<ProgramCalendar?> saved = ref.watch(
-      programCalendarProvider,
-    );
-    if (!saved.isLoading && saved.hasValue && saved.value == null) {
-      return const _CreatePlanCard();
+    if (ref.watch(offersPlanCreationProvider)) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 24),
+        child: CompositedTransformTarget(
+          link: _createPlanLink,
+          child: CreatePlanCard(
+            onCreate: () => unawaited(context.push(PersonalizedPlanPage.path)),
+            onRead: () => unawaited(_readProgram()),
+          ),
+        ),
+      );
     }
     if (progress == null || schedule == null) {
       return const SizedBox.shrink();
@@ -296,40 +331,34 @@ class _HomeProgramSectionState extends ConsumerState<HomeProgramSection> {
 
 /// Leads the owner of the PROFESIONÁL program to the personalized plan, and to the text
 /// of the program as the less important choice.
-class _CreatePlanCard extends ConsumerWidget {
-  const _CreatePlanCard();
+class CreatePlanCard extends StatelessWidget {
+  const CreatePlanCard({
+    required this.onCreate,
+    required this.onRead,
+    this.wrapCreate,
+    this.wrapRead,
+    super.key,
+  });
 
-  Future<void> _readProgram(BuildContext context, WidgetRef ref) async {
-    ref.read(programTabBottomBarVisibleProvider.notifier).show();
-    // The saved choice wins once it is read, so it is read first.
-    await ref.read(activeProgramIdProvider.future);
-    if (ref.read(ownedProgramTabIdProvider) != kProfessionalProgramId) {
-      // The tab shows one program at a time.
-      await ref
-          .read(activeProgramIdProvider.notifier)
-          .setActive(kProfessionalProgramId);
-    }
-    if (context.mounted) {
-      context.go('/standards');
-    }
-  }
+  final VoidCallback onCreate;
+  final VoidCallback onRead;
+
+  /// Added around the buttons by the tutorial.
+  final TransitionBuilder? wrapCreate;
+  final TransitionBuilder? wrapRead;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    if (!ref.watch(ownsPersonalizedPlanProvider)) {
-      return const SizedBox.shrink();
-    }
+  Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 24),
-      child: _MessageCard(
-        title: l10n.homePlanCreate,
-        body: l10n.homePlanCreateBody,
-        action: l10n.homePlanCreateAction,
-        onAction: () => unawaited(context.push(PersonalizedPlanPage.path)),
-        secondaryAction: l10n.homePlanRead,
-        onSecondaryAction: () => unawaited(_readProgram(context, ref)),
-      ),
+    return _MessageCard(
+      title: l10n.homePlanCreate,
+      body: l10n.homePlanCreateBody,
+      action: l10n.homePlanCreateAction,
+      onAction: onCreate,
+      wrapAction: wrapCreate,
+      secondaryAction: l10n.homePlanRead,
+      onSecondaryAction: onRead,
+      wrapSecondaryAction: wrapRead,
     );
   }
 }
@@ -533,16 +562,26 @@ class _MessageCard extends StatelessWidget {
     required this.body,
     required this.action,
     required this.onAction,
+    this.wrapAction,
     this.secondaryAction,
     this.onSecondaryAction,
+    this.wrapSecondaryAction,
   });
 
   final String title;
   final String body;
   final String action;
   final VoidCallback onAction;
+  final TransitionBuilder? wrapAction;
   final String? secondaryAction;
   final VoidCallback? onSecondaryAction;
+  final TransitionBuilder? wrapSecondaryAction;
+
+  static Widget _wrapped(
+    BuildContext context,
+    TransitionBuilder? wrap,
+    Widget button,
+  ) => wrap == null ? button : wrap(context, button);
 
   @override
   Widget build(BuildContext context) {
@@ -561,17 +600,25 @@ class _MessageCard extends StatelessWidget {
           children: <Widget>[
             Text(title, style: Theme.of(context).textTheme.headlineMedium),
             Text(body),
-            PrimaryCtaButton(label: action, onPressed: onAction),
+            _wrapped(
+              context,
+              wrapAction,
+              PrimaryCtaButton(label: action, onPressed: onAction),
+            ),
             if (secondaryAction case final String label)
-              OutlinedButton(
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(48),
-                  shape: const RoundedRectangleBorder(
-                    borderRadius: BorderRadius.all(Radius.circular(8)),
+              _wrapped(
+                context,
+                wrapSecondaryAction,
+                OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                    shape: const RoundedRectangleBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(8)),
+                    ),
                   ),
+                  onPressed: onSecondaryAction,
+                  child: Text(label),
                 ),
-                onPressed: onSecondaryAction,
-                child: Text(label),
               ),
           ],
         ),

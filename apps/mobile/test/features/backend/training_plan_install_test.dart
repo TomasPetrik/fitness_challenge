@@ -66,7 +66,8 @@ class _Api implements FitnessApi {
       const RemoteProfile(source: 'user', profile: _profile);
 
   @override
-  Future<List<SavedTraining>> download() async => <SavedTraining>[];
+  Future<AccountTrainings> download() async =>
+      (trainings: const <SavedTraining>[], digests: const <String, String>{});
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

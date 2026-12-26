@@ -300,12 +300,14 @@ final class DriftTrainingHistoryRepository
 
   @override
   Future<List<PendingTrainingUpload>> pendingUploads() async {
+    final Set<String> unsentMoves = await _db.trainingsWithUnsentMoves();
     final List<Training> rows =
         await (_db.select(_db.trainings)..where(
               ($TrainingsTable row) =>
                   row.state.equals(_completed) &
                   row.payloadPurged.equals(false) &
-                  row.revision.isBiggerThan(row.syncedRevision),
+                  (row.revision.isBiggerThan(row.syncedRevision) |
+                      row.clientId.isIn(unsentMoves)),
             ))
             .get();
     return <PendingTrainingUpload>[
@@ -344,6 +346,7 @@ final class DriftTrainingHistoryRepository
             : Value<String?>(fingerprint),
       ),
     );
+    await _db.markMovesSent(id);
     if (serverUpdatedAt != null) {
       await _db.writeServerUpdatedAt(id, serverUpdatedAt);
     }
@@ -380,7 +383,9 @@ final class DriftTrainingHistoryRepository
         return false;
       }
       await _write(
-        training,
+        existing == null
+            ? training
+            : _withKnownMoves(training, await _read(existing)),
         existing: existing,
         state: _completed,
         originDevice: existing?.originDevice ?? _account,
@@ -465,6 +470,7 @@ final class DriftTrainingHistoryRepository
     required List<SavedTraining> archiveLocal,
     required Set<String> dropLocalIds,
     required List<SavedTraining> keep,
+    Map<String, String?> accountCopies = const <String, String?>{},
   }) async {
     await _db.transaction(() async {
       for (final SavedTraining training in archiveLocal) {
@@ -491,6 +497,10 @@ final class DriftTrainingHistoryRepository
       }
       for (final SavedTraining training in keep) {
         final Training? existing = await _find(training.id);
+        if (existing == null && accountCopies.containsKey(training.id)) {
+          await applyRemote(training, fingerprint: accountCopies[training.id]);
+          continue;
+        }
         final SavedTraining stored = existing == null
             ? training
             : _merge(
@@ -647,7 +657,9 @@ final class DriftTrainingHistoryRepository
     bool synced = false,
     String? fingerprint,
   }) async {
-    final HeartRateSummary summary = heartRateSummary(training.samples);
+    final HeartRateSummary summary = heartRateSummary(
+      training.trainingSamples,
+    );
     final int localId;
     if (existing == null) {
       localId = await _db
@@ -662,7 +674,7 @@ final class DriftTrainingHistoryRepository
               endedAtUs: Value<DateTime?>(training.endedAt),
               deletedAtUs: Value<DateTime?>(training.deletedAt),
               cardioMode: Value<String?>(training.cardioMode),
-              sampleCount: Value<int>(summary.sampleCount),
+              sampleCount: Value<int>(training.samples.length),
               avgBpm: Value<double?>(summary.averageBpm?.toDouble()),
               minBpm: Value<int?>(summary.minBpm),
               maxBpm: Value<int?>(summary.maxBpm),
@@ -689,7 +701,7 @@ final class DriftTrainingHistoryRepository
           endedAtUs: Value<DateTime?>(training.endedAt),
           deletedAtUs: Value<DateTime?>(training.deletedAt),
           cardioMode: Value<String?>(training.cardioMode),
-          sampleCount: Value<int>(summary.sampleCount),
+          sampleCount: Value<int>(training.samples.length),
           avgBpm: Value<double?>(summary.averageBpm?.toDouble()),
           minBpm: Value<int?>(summary.minBpm),
           maxBpm: Value<int?>(summary.maxBpm),
@@ -749,6 +761,33 @@ final class DriftTrainingHistoryRepository
             ),
           );
     }
+  }
+
+  /// A server copy written by an older app has no names of the exercises.
+  /// Those the phone knows stay.
+  SavedTraining _withKnownMoves(SavedTraining remote, SavedTraining local) {
+    if ((remote.hasExerciseMoves || !local.hasExerciseMoves) &&
+        (remote.hasEmomCounts || !local.hasEmomCounts)) {
+      return remote;
+    }
+    return SavedTraining(
+      id: remote.id,
+      startedAt: remote.startedAt,
+      endedAt: remote.endedAt,
+      samples: remote.samples,
+      deletedAt: remote.deletedAt,
+      exerciseReps: remote.exerciseReps,
+      exerciseWeights: remote.exerciseWeights,
+      exerciseSetReps: remote.exerciseSetReps,
+      emomCounts: remote.hasEmomCounts ? remote.emomCounts : local.emomCounts,
+      exerciseMoves: remote.hasExerciseMoves
+          ? remote.exerciseMoves
+          : local.exerciseMoves,
+      effortSpans: remote.effortSpans,
+      kind: remote.kind,
+      cardioMode: remote.cardioMode,
+      serverUpdatedAt: remote.serverUpdatedAt,
+    );
   }
 
   SavedTraining _merge({

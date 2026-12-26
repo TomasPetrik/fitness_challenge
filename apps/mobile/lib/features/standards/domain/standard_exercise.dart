@@ -45,6 +45,14 @@ const List<StandardMove> speedFitMoves = <StandardMove>[
   StandardMove.speedFitLunge,
 ];
 
+/// The standard a training simulates. Null for the other trainings.
+StandardLevel? standardLevelOf(TrainingKind kind) => switch (kind) {
+  TrainingKind.gold => StandardLevel.gold,
+  TrainingKind.silver => StandardLevel.silver,
+  TrainingKind.bronze => StandardLevel.bronze,
+  _ => null,
+};
+
 extension StandardLevelMoves on StandardLevel {
   TrainingKind get kind => switch (this) {
     StandardLevel.gold => TrainingKind.gold,

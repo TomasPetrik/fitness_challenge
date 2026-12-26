@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:fitness_challenge/app/theme/app_theme.dart';
 import 'package:fitness_challenge/app/theme/glass_bar.dart';
-import 'package:fitness_challenge/features/history/domain/cardio_style.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/history/presentation/confirm_delete_training.dart';
+import 'package:fitness_challenge/features/history/presentation/training_name.dart';
 import 'package:fitness_challenge/features/history/presentation/training_started_label.dart';
 import 'package:fitness_challenge/features/history/presentation/widgets/training_detail_view.dart';
 import 'package:fitness_challenge/features/history/presentation/widgets/training_export_menu.dart';
@@ -73,8 +73,8 @@ class _TrainingEndScreenState extends State<TrainingEndScreen> {
       extendBodyBehindAppBar: true,
       backgroundColor: AppPalette.of(context).canvas,
       appBar: GlassAppBar.page(
-        darkTitle: trainingDisplayName(shown),
-        lightTitle: trainingDisplayName(shown),
+        darkTitle: trainingDisplayName(context.l10n, shown),
+        lightTitle: trainingDisplayName(context.l10n, shown),
         subtitle: trainingStartedLabel(context, shown.startedAt),
         showCrest: false,
         showProfile: false,

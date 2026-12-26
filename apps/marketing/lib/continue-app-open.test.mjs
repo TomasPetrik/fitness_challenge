@@ -117,7 +117,7 @@ describe("deployed continue.js contract", () => {
     assert.match(js, /addEventListener\("click", openInstalledApp\)/);
     assert.match(js, /playLink\) playLink\.href = play/);
     assert.doesNotMatch(js, /btn\.href/);
-    assert.match(js, /openInstalledApp[\s\S]*petrikfch:\/\/continue/);
+    assert.match(js, /openInstalledApp[\s\S]*href = continueUrl\(\)/);
   });
 
   it("sets dataset.appPlatform before success page show() runs in same document", () => {
@@ -130,6 +130,29 @@ describe("deployed continue.js contract", () => {
     assert.match(js, /launcherIntent\(\)/);
     assert.match(js, new RegExp(String(ANDROID_OPEN_FALLBACK_MS)));
   });
+
+  for (const file of ["continue.js", "ru/continue.js"]) {
+    it(`${file} forwards only a six-digit code from the hash`, () => {
+      const src = readFileSync(join(repoRoot, "apps/marketing", file), "utf8");
+      const open = (hash) => {
+        let click;
+        const btn = { style: {}, addEventListener: (_, fn) => (click = fn) };
+        const window = { location: { hash, href: "" }, setTimeout() {} };
+        const document = {
+          documentElement: { dataset: {} },
+          getElementById: (id) => (id === "open-app" ? btn : null),
+        };
+        new Function("window", "document", "navigator", src)(window, document, {
+          userAgent: "Android",
+        });
+        click();
+        return window.location.href;
+      };
+      assert.equal(open("#code=482913"), "petrikfch://continue#code=482913");
+      assert.equal(open(""), "petrikfch://continue");
+      assert.equal(open("#code=1;evil"), "petrikfch://continue");
+    });
+  }
 
   it("references production package and Play URL", () => {
     assert.ok(js.includes(PACKAGE_ID));

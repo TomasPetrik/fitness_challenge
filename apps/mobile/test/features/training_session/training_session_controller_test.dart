@@ -1,5 +1,6 @@
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_measurement.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/heart_rate_providers.dart';
+import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/history/history_providers.dart';
 import 'package:fitness_challenge/features/training_session/presentation/state/training_session_controller.dart';
 import 'package:fitness_challenge/features/training_session/presentation/state/training_session_state.dart';
@@ -143,5 +144,87 @@ void main() {
     );
     expect(recording, isA<TrainingSessionRecording>());
     expect((recording as TrainingSessionRecording).samples.single.bpm, 132);
+  });
+
+  test('the minute after a Speed Fit attempt is not part of its time', () async {
+    final FakeHeartRateRepository repository = FakeHeartRateRepository();
+    final MemoryLocalTrainingHistoryRepository history =
+        MemoryLocalTrainingHistoryRepository();
+    final ProviderContainer container = ProviderContainer(
+      overrides: [
+        heartRateRepositoryProvider.overrideWithValue(repository),
+        localTrainingHistoryRepositoryProvider.overrideWithValue(history),
+        trainingHistoryRepositoryProvider.overrideWithValue(history),
+      ],
+    );
+    addTearDown(() async {
+      container.dispose();
+      await repository.close();
+    });
+    final TrainingSessionController controller = container.read(
+      trainingSessionProvider.notifier,
+    );
+    controller.start(
+      kind: TrainingKind.speedFit,
+      startedAt: DateTime.now().subtract(const Duration(minutes: 3)),
+    );
+    repository.measurements.add(
+      HeartRateMeasurement(bpm: 182, timestamp: DateTime.now()),
+    );
+    await pumpEventQueue();
+
+    await controller.stop(
+      exerciseReps: const <int?>[10],
+      recovery: const Duration(minutes: 1),
+    );
+    TrainingSessionFinished finished() =>
+        container.read(trainingSessionProvider) as TrainingSessionFinished;
+    final Duration time = finished().duration;
+    expect(finished().recoveryEndsAt, isNotNull);
+    // The result is safe even if the app closes during the minute.
+    expect(history.items.single.exerciseReps, <int?>[10]);
+
+    repository.measurements.add(
+      HeartRateMeasurement(bpm: 140, timestamp: DateTime.now()),
+    );
+    await pumpEventQueue();
+    await controller.finishRecovery();
+
+    expect(finished().recoveryEndsAt, isNull);
+    expect(finished().duration, time);
+    expect(history.items.single.duration, time);
+    expect(
+      history.items.single.samples.map((HeartRateMeasurement beat) => beat.bpm),
+      <int>[182, 140],
+    );
+    expect(history.items.single.effortSpans.single.isWork, isFalse);
+  });
+
+  test('without a strap a Speed Fit attempt ends at once', () async {
+    final FakeHeartRateRepository repository = FakeHeartRateRepository();
+    final MemoryLocalTrainingHistoryRepository history =
+        MemoryLocalTrainingHistoryRepository();
+    final ProviderContainer container = ProviderContainer(
+      overrides: [
+        heartRateRepositoryProvider.overrideWithValue(repository),
+        localTrainingHistoryRepositoryProvider.overrideWithValue(history),
+        trainingHistoryRepositoryProvider.overrideWithValue(history),
+      ],
+    );
+    addTearDown(() async {
+      container.dispose();
+      await repository.close();
+    });
+    final TrainingSessionController controller = container.read(
+      trainingSessionProvider.notifier,
+    );
+    controller.start(
+      kind: TrainingKind.speedFit,
+      startedAt: DateTime.now().subtract(const Duration(minutes: 3)),
+    );
+    await controller.stop(recovery: const Duration(minutes: 1));
+
+    final TrainingSessionState state = container.read(trainingSessionProvider);
+    expect((state as TrainingSessionFinished).recoveryEndsAt, isNull);
   });
 }

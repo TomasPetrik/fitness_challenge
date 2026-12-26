@@ -2,6 +2,7 @@ package mail
 
 import (
 	"fmt"
+	"net/url"
 	"strings"
 )
 
@@ -15,36 +16,52 @@ const (
 // KindPasswordReset remains so older outbound emails still label as a password reset.
 
 func VerificationCode(code string, minutes int) Message {
+	return VerificationCodeWithLink(code, minutes, "")
+}
+
+// VerificationCodeWithLink adds a button that opens the app at openURL and hands
+// it the code. The code travels in the URL fragment, which browsers never send
+// to the server.
+func VerificationCodeWithLink(code string, minutes int, openURL string) Message {
 	if minutes < 1 {
 		minutes = 5
+	}
+	link, linkText := "", ""
+	if openURL != "" {
+		link = openURL + "#code=" + url.QueryEscape(code)
+		linkText = "\nSign in with one tap on this phone:\n" + link + "\n"
 	}
 	text := fmt.Sprintf(`Hello,
 
 Your PETRIK FITNESS CHALLENGE verification code is:
 
 %s
-
+%s
 This code expires in %d minutes.
 
 If you did not request this code, you can safely ignore this email.
 
 PETRIK FITNESS CHALLENGE
-`, code, minutes)
+`, code, linkText, minutes)
 	return Message{
 		Kind:        KindVerification,
 		Subject:     "Your PETRIK FITNESS CHALLENGE verification code",
 		Text:        text,
-		HTML:        verificationHTML(code, minutes),
-		ArchiveHTML: verificationHTML("••••••", minutes),
+		HTML:        verificationHTML(code, minutes, link),
+		ArchiveHTML: verificationHTML("••••••", minutes, openURL),
 	}
 }
 
-func verificationHTML(code string, minutes int) string {
+func verificationHTML(code string, minutes int, link string) string {
+	rows := letterCode(code)
+	if link != "" {
+		rows += letterButton(link, "Sign in to the app")
+	}
 	return letterHTML(
 		"Your verification code",
 		fmt.Sprintf("Your PETRIK FITNESS CHALLENGE code is %s. It expires in %d minutes.", code, minutes),
 		fmt.Sprintf("Enter this code in the PETRIK FITNESS CHALLENGE app. It expires in %d minutes.", minutes),
-		letterCode(code),
+		rows,
 		"If you did not request this code, you can ignore this email.",
 	)
 }

@@ -21,6 +21,7 @@ class ExerciseRepsForm extends StatefulWidget {
     this.initialReps = const <int?>[],
     this.initialSetReps = const <List<int?>>[],
     this.showHeader = true,
+    this.hint,
     super.key,
   });
 
@@ -45,6 +46,9 @@ class ExerciseRepsForm extends StatefulWidget {
 
   /// When false, title and hint are omitted (e.g. inside a dialog).
   final bool showHeader;
+
+  /// Replaces the line about EMOM minutes under the title.
+  final String? hint;
 
   @override
   State<ExerciseRepsForm> createState() => _ExerciseRepsFormState();
@@ -137,7 +141,7 @@ class _ExerciseRepsFormState extends State<ExerciseRepsForm> {
             style: Theme.of(context).textTheme.titleMedium,
           ),
           const SizedBox(height: 4),
-          Text(context.l10n.repetitionsHint),
+          Text(widget.hint ?? context.l10n.repetitionsHint),
           SizedBox(height: perMinute ? 12 : 8),
         ],
         if (perMinute)

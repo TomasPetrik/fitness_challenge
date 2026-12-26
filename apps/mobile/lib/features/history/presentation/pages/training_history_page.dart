@@ -7,13 +7,13 @@ import 'package:fitness_challenge/features/backend/backend_providers.dart';
 import 'package:fitness_challenge/features/entry/data/entry_store.dart';
 import 'package:fitness_challenge/features/entry/domain/entry_gate.dart';
 import 'package:fitness_challenge/features/history/data/training_history_sync.dart';
-import 'package:fitness_challenge/features/history/domain/cardio_style.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/history/domain/speed_fit_attempts.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/history/domain/training_summary.dart';
 import 'package:fitness_challenge/features/history/history_providers.dart';
 import 'package:fitness_challenge/features/history/presentation/confirm_delete_training.dart';
+import 'package:fitness_challenge/features/history/presentation/training_name.dart';
 import 'package:fitness_challenge/features/history/presentation/training_started_label.dart';
 import 'package:fitness_challenge/features/history/presentation/widgets/history_training_card.dart';
 import 'package:fitness_challenge/features/history/presentation/widgets/training_detail_view.dart';
@@ -204,7 +204,7 @@ class _TrainingHistoryDetailPageState
     final l10n = context.l10n;
     final String title = saved == null
         ? l10n.appBarDetail
-        : trainingDisplayName(saved);
+        : trainingDisplayName(l10n, saved);
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: GlassAppBar.page(
@@ -239,8 +239,8 @@ class _TrainingHistoryDetailPageState
             return const Center(child: CircularProgressIndicator());
           }
           final canEditWork =
-              saved.kind == TrainingKind.emom ||
-              saved.kind == TrainingKind.strength;
+              saved.kind != TrainingKind.cardio &&
+              saved.kind != TrainingKind.lightCardio;
           return TrainingDetailView(
             training: saved,
             attempts: attempts,

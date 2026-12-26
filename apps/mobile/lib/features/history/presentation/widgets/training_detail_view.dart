@@ -1,11 +1,13 @@
 import 'package:fitness_challenge/app/theme/app_theme.dart';
 import 'package:fitness_challenge/app/theme/glass_bar.dart';
 import 'package:fitness_challenge/app/widgets/chart_section.dart';
+import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_measurement.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_zones.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/presentation/state/heart_rate_profile.dart';
 import 'package:fitness_challenge/features/history/domain/cardio_style.dart';
 import 'package:fitness_challenge/features/history/domain/emom_reps.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
+import 'package:fitness_challenge/features/history/domain/station_reps.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/history/history_providers.dart';
 import 'package:fitness_challenge/features/history/presentation/widgets/emom_output_chart.dart';
@@ -56,7 +58,7 @@ class TrainingDetailView extends ConsumerWidget {
     final calories = caloriesForAthlete(
       athlete,
       kind: training.kind,
-      samples: training.samples,
+      samples: training.trainingSamples,
       startedAt: training.startedAt,
       endedAt: training.endedAt,
     );
@@ -127,7 +129,7 @@ class TrainingDetailView extends ConsumerWidget {
             samples: training.samples,
             zones: zones,
             startedAt: training.startedAt,
-            endedAt: training.endedAt,
+            endedAt: training.recordedUntil,
             previous: previous?.samples ?? const [],
             previousStartedAt: previous?.startedAt,
             previousEndedAt: previous?.endedAt,
@@ -535,6 +537,15 @@ List<_WorkRow> _workRows(
   if (!training.hasExerciseReps || training.kind == TrainingKind.cardio) {
     return const <_WorkRow>[];
   }
+  if (training.kind == TrainingKind.speedFit) {
+    return <_WorkRow>[
+      _WorkRow(
+        title: l10n.speedFitStopReps,
+        total: '${training.exerciseReps.first ?? '--'}',
+      ),
+    ];
+  }
+  final int? total = stationTotal(training);
   return <_WorkRow>[
     for (var index = 0; index < training.exerciseReps.length; index++)
       if (training.exerciseReps[index] != null)
@@ -547,6 +558,7 @@ List<_WorkRow> _workRows(
           ),
           total: '${training.exerciseReps[index]}',
         ),
+    if (total != null) _WorkRow(title: l10n.stationRepsTotal, total: '$total'),
   ];
 }
 
@@ -561,12 +573,13 @@ bool _strengthVisible(SavedTraining training, int index) {
 }
 
 List<double>? _zoneShares(SavedTraining training, HeartRateZoneScale zones) {
-  if (training.samples.isEmpty) {
+  final List<HeartRateMeasurement> samples = training.trainingSamples;
+  if (samples.isEmpty) {
     return null;
   }
   final counts = List<int>.filled(5, 0);
   var total = 0;
-  for (final sample in training.samples) {
+  for (final sample in samples) {
     final zone = zones.zoneFor(sample.bpm);
     if (zone == null) {
       continue;

@@ -2,7 +2,10 @@ import 'package:fitness_challenge/features/app_update/domain/update_policy.dart'
 import 'package:fitness_challenge/features/backend/data/training_payload.dart';
 import 'package:fitness_challenge/features/backend/data/training_upload_outcome.dart';
 import 'package:fitness_challenge/features/heart_rate_monitor/domain/heart_rate_measurement.dart';
+import 'package:fitness_challenge/features/history/data/training_sync_digest.dart';
 import 'package:fitness_challenge/features/history/domain/saved_training.dart';
+import 'package:fitness_challenge/features/history/domain/training_kind.dart';
+import 'package:fitness_challenge/features/progression/domain/training_progress.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -56,6 +59,75 @@ void main() {
       exerciseReps: const <int?>[10, null],
     );
     expect(trainingPayload(emom)['exercise_reps'], <Object?>[10, null]);
+  });
+
+  test('the names of the exercises survive a restore', () {
+    final SavedTraining training = SavedTraining(
+      id: 'squat-day',
+      startedAt: DateTime.utc(2026, 12, 20, 8),
+      endedAt: DateTime.utc(2026, 12, 20, 9),
+      samples: const <HeartRateMeasurement>[],
+      kind: TrainingKind.strength,
+      exerciseWeights: const <String>['20 kg', '30 kg', '100 kg'],
+      exerciseMoves: const <String>[
+        'strengthChin',
+        'strengthDip',
+        'strengthSquat',
+      ],
+      emomCounts: const <int>[4, 4, 2],
+    );
+    final Map<String, Object?> payload = trainingPayload(training);
+    final SavedTraining restored = trainingFromApi(payload)!;
+
+    expect(restored.exerciseMoves, training.exerciseMoves);
+    expect(restored.emomCounts, training.emomCounts);
+    expect(
+      trainingDigestRow(restored)['exercise_moves'],
+      training.exerciseMoves,
+    );
+  });
+
+  test('restored EMOMs join by exercise although their order differs', () {
+    Map<String, Object?> row(String id, int day, List<String> moves) =>
+        <String, Object?>{
+          'id': id,
+          'kind': 'emom',
+          'started_at': '2026-12-${day}T15:00:00Z',
+          'ended_at': '2026-12-${day}T16:00:00Z',
+          'samples': <Object>[],
+          'exercise_reps': <int>[for (final String move in moves) move.length],
+          'exercise_moves': moves,
+          'emom_counts': <int>[10, 10, 10],
+        };
+    final TrainingProgress progress = trainingProgress(<SavedTraining>[
+      trainingFromApi(
+        row('one', 12, <String>['goldChin', 'goldSquatPull', 'goldDips']),
+      )!,
+      trainingFromApi(
+        row('two', 14, <String>['goldChin', 'goldDips', 'goldSquatPull']),
+      )!,
+    ]);
+    final List<ProgressMetric> lines = progress.sections.single.metrics;
+
+    expect(lines, hasLength(3));
+    for (final ProgressMetric line in lines) {
+      expect(line.points, hasLength(2), reason: line.key);
+      expect(line.points.first.value, line.key.length * 10);
+      expect(line.points.last.value, line.key.length * 10);
+    }
+  });
+
+  test('a session without names keeps the digest it had', () {
+    final Map<String, Object?> row = trainingDigestRow(
+      SavedTraining(
+        id: 'plain',
+        startedAt: DateTime.utc(2026, 12, 20, 8),
+        endedAt: DateTime.utc(2026, 12, 20, 9),
+        samples: const <HeartRateMeasurement>[],
+      ),
+    );
+    expect(row, isNot(contains('exercise_moves')));
+    expect(row, isNot(contains('emom_counts')));
   });
 
   test('a server training becomes a saved session', () {

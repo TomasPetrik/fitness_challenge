@@ -22,6 +22,7 @@ final trainingSessionProvider =
 class TrainingSessionController extends Notifier<TrainingSessionState> {
   StreamSubscription<HeartRateMeasurement>? _measurements;
   Timer? _flushTimer;
+  Timer? _recoveryTimer;
   Future<void>? _beginActive;
   var _activeReady = false;
   var _flushing = false;
@@ -31,6 +32,7 @@ class TrainingSessionController extends Notifier<TrainingSessionState> {
   TrainingSessionState build() {
     ref.onDispose(() {
       _flushTimer?.cancel();
+      _recoveryTimer?.cancel();
       unawaited(_measurements?.cancel());
     });
     return const TrainingSessionIdle();
@@ -147,6 +149,8 @@ class TrainingSessionController extends Notifier<TrainingSessionState> {
         current is TrainingSessionFinished;
     _flushTimer?.cancel();
     _flushTimer = null;
+    _recoveryTimer?.cancel();
+    _recoveryTimer = null;
     unawaited(_measurements?.cancel());
     _measurements = null;
     _beginActive = null;
@@ -158,9 +162,13 @@ class TrainingSessionController extends Notifier<TrainingSessionState> {
     }
   }
 
+  /// Ends the recording. With [recovery] the session is saved right away and
+  /// the heart rate goes on being recorded for that long, when a strap sends it.
   Future<void> stop({
     int exerciseCount = 0,
     TrainingKind? kind,
+    List<int?> exerciseReps = const <int?>[],
+    Duration? recovery,
     List<int> emomCounts = const <int>[],
     List<String> exerciseMoves = const <String>[],
     List<List<int?>> exerciseSetReps = const <List<int?>>[],
@@ -172,12 +180,14 @@ class TrainingSessionController extends Notifier<TrainingSessionState> {
     if (started is! TrainingSessionRecording) {
       return;
     }
+    final DateTime endedAt = DateTime.now();
     _flushTimer?.cancel();
     _flushTimer = null;
-    final StreamSubscription<HeartRateMeasurement>? subscription =
-        _measurements;
-    _measurements = null;
-    unawaited(subscription?.cancel());
+    final bool recovers = recovery != null && _hasPulse(started, endedAt);
+    if (!recovers) {
+      unawaited(_measurements?.cancel());
+      _measurements = null;
+    }
     await flushLive();
     await noteLiveWork(
       effortSpans: effortSpans,
@@ -192,7 +202,6 @@ class TrainingSessionController extends Notifier<TrainingSessionState> {
     }
     final TrainingKind savedKind = kind ?? current.kind;
     final String? savedMode = cardioMode ?? current.cardioMode;
-    final endedAt = DateTime.now();
     final ask =
         persist &&
         trainingNeedsSaveChoice(
@@ -205,6 +214,7 @@ class TrainingSessionController extends Notifier<TrainingSessionState> {
       endedAt: endedAt,
       samples: current.samples,
       exerciseCount: exerciseCount,
+      exerciseReps: List<int?>.unmodifiable(exerciseReps),
       emomCounts: List<int>.unmodifiable(emomCounts),
       exerciseMoves: List<String>.unmodifiable(exerciseMoves),
       exerciseSetReps: List<List<int?>>.unmodifiable(<List<int?>>[
@@ -215,10 +225,56 @@ class TrainingSessionController extends Notifier<TrainingSessionState> {
       cardioMode: savedMode,
       awaitingSaveChoice: ask,
       minimumLength: current.minimumLength,
+      recoveryEndsAt: recovers ? endedAt.add(recovery) : null,
     );
+    if (recovers) {
+      _recoveryTimer?.cancel();
+      _recoveryTimer = Timer(recovery, () => unawaited(finishRecovery()));
+    }
     if (persist && !ask) {
       await persistFinished();
     }
+  }
+
+  /// Closes the recovery minute, at its end or sooner when it is skipped, and
+  /// adds it to the saved session.
+  Future<void> finishRecovery() async {
+    final TrainingSessionState current = state;
+    if (current is! TrainingSessionFinished || current.recoveryEndsAt == null) {
+      return;
+    }
+    _recoveryTimer?.cancel();
+    _recoveryTimer = null;
+    unawaited(_measurements?.cancel());
+    _measurements = null;
+    final DateTime now = DateTime.now();
+    final DateTime planned = current.recoveryEndsAt!;
+    final DateTime until = now.isBefore(planned) ? now : planned;
+    final TrainingSessionFinished next = current.recovered(
+      until.isAfter(current.endedAt)
+          ? EffortSpan(
+              phase: EffortPhase.rest,
+              exercise: 0,
+              round: 0,
+              startedAt: current.endedAt,
+              endedAt: until,
+              prescribedSeconds: planned.difference(current.endedAt).inSeconds,
+            )
+          : null,
+    );
+    state = next;
+    if (!next.awaitingSaveChoice) {
+      await ref.read(trainingHistoryRepositoryProvider).save(next.toSaved());
+      ref.invalidate(trainingHistoryProvider);
+      ref.invalidate(trainingHistoryCardExtrasProvider);
+    }
+  }
+
+  /// A beat arrived in the last seconds, so the strap is on.
+  bool _hasPulse(TrainingSessionRecording session, DateTime now) {
+    return session.samples.isNotEmpty &&
+        now.difference(session.samples.last.timestamp) <=
+            const Duration(seconds: 10);
   }
 
   /// Writes the finished session.
@@ -232,8 +288,10 @@ class TrainingSessionController extends Notifier<TrainingSessionState> {
     }
     await ref.read(trainingHistoryRepositoryProvider).save(current.toSaved());
     _activeReady = false;
-    if (current.awaitingSaveChoice) {
-      state = current.copyWith(awaitingSaveChoice: false);
+    // The recovery minute may have added beats while this was being written.
+    final TrainingSessionState latest = state;
+    if (latest is TrainingSessionFinished && latest.awaitingSaveChoice) {
+      state = latest.copyWith(awaitingSaveChoice: false);
     }
     ref.invalidate(trainingHistoryProvider);
     ref.invalidate(trainingHistorySummariesProvider);
@@ -249,6 +307,18 @@ class TrainingSessionController extends Notifier<TrainingSessionState> {
       exerciseSetReps: minutes,
       exerciseReps: sharedEmomReps(minutes),
     );
+    state = next;
+    await ref.read(trainingHistoryRepositoryProvider).save(next.toSaved());
+    ref.invalidate(trainingHistoryProvider);
+  }
+
+  /// One count per station of a standard.
+  Future<void> saveStationReps(List<int?> repetitions) async {
+    final current = state;
+    if (current is! TrainingSessionFinished) {
+      return;
+    }
+    final next = current.copyWith(exerciseReps: repetitions);
     state = next;
     await ref.read(trainingHistoryRepositoryProvider).save(next.toSaved());
     ref.invalidate(trainingHistoryProvider);
@@ -273,6 +343,15 @@ class TrainingSessionController extends Notifier<TrainingSessionState> {
 
   void _record(HeartRateMeasurement measurement) {
     final current = state;
+    if (current is TrainingSessionFinished && current.recoveryEndsAt != null) {
+      state = current.copyWith(
+        samples: List<HeartRateMeasurement>.unmodifiable(<HeartRateMeasurement>[
+          ...current.samples,
+          measurement,
+        ]),
+      );
+      return;
+    }
     if (current is! TrainingSessionRecording) {
       return;
     }

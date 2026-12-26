@@ -13,6 +13,8 @@ Map<String, Object?> trainingWireEncode(SavedTraining training) {
     if (training.cardioMode != null) 'cardioMode': training.cardioMode!,
     if (training.deletedAt != null)
       'deletedAt': training.deletedAt!.toUtc().toIso8601String(),
+    if (training.serverUpdatedAt != null)
+      'serverUpdatedAt': training.serverUpdatedAt!.toUtc().toIso8601String(),
     if (training.hasExerciseReps)
       'exerciseReps': <Object?>[...training.exerciseReps],
     if (training.hasExerciseWeights)
@@ -65,6 +67,9 @@ SavedTraining trainingWireDecode(Map<String, Object?> json) {
     endedAt: DateTime.parse(row['endedAt'] as String),
     deletedAt: row['deletedAt'] is String
         ? DateTime.parse(row['deletedAt'] as String)
+        : null,
+    serverUpdatedAt: row['serverUpdatedAt'] is String
+        ? DateTime.parse(row['serverUpdatedAt'] as String)
         : null,
     exerciseReps: _reps(row['exerciseReps']),
     exerciseWeights: weights,

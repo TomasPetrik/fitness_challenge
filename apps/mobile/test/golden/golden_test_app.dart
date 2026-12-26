@@ -33,6 +33,7 @@ import 'package:fitness_challenge/features/premium/domain/catalog_product.dart';
 import 'package:fitness_challenge/features/premium/presentation/state/catalog_products_controller.dart';
 import 'package:fitness_challenge/features/premium/store_prices_provider.dart';
 import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';
+import 'package:fitness_challenge/features/progression/data/progress_layout_store.dart';
 import 'package:fitness_challenge/features/standards/domain/standard_exercise.dart';
 import 'package:fitness_challenge/features/timer/data/timer_cue_preference_store.dart';
 import 'package:fitness_challenge/features/timer/presentation/state/advanced_timer_controller.dart';
@@ -299,11 +300,17 @@ Widget goldenTestApp({
         }),
       ),
       speedFitPlanStoreProvider.overrideWithValue(SpeedFitPlanStore.memory()),
+      progressLayoutStoreProvider.overrideWithValue(
+        ProgressLayoutStore.memory(),
+      ),
       programCalendarStoreProvider.overrideWithValue(
         ProgramCalendarStore.memory(shot.calendar),
       ),
       programInputsStoreProvider.overrideWithValue(ProgramInputsStore.memory()),
       programTutorialStoreProvider.overrideWithValue(
+        ProgramTutorialStore.memory(),
+      ),
+      homeTutorialStoreProvider.overrideWithValue(
         ProgramTutorialStore.memory(),
       ),
       // The scope is reused by the next screen, so it always has the same

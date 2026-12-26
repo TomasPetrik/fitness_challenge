@@ -72,10 +72,14 @@ abstract interface class LocalTrainingHistoryRepository
   Future<Map<String, String>> syncedFingerprints();
 
   /// Archives, drops, and saves the chosen history in one transaction.
+  ///
+  /// [accountCopies] are the digests of kept rows that came from the account
+  /// unchanged. Those new to the phone have nothing to upload.
   Future<void> applyHistoryChoice({
     required List<SavedTraining> archiveLocal,
     required Set<String> dropLocalIds,
     required List<SavedTraining> keep,
+    Map<String, String?> accountCopies,
   });
 
   /// Opens a live training. Samples and details are written as they arrive.

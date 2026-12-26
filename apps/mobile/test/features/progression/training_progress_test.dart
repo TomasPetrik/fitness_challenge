@@ -19,37 +19,9 @@ void main() {
     ]);
 
     expect(progress.isEmpty, isTrue);
-    expect(progress.groups, isEmpty);
   });
 
-  test('one strength session still charts the volume of each lift', () {
-    final TrainingProgress progress = trainingProgress(<SavedTraining>[
-      _strength(
-        id: 'one',
-        day: 1,
-        weights: const <String>['20 kg', '40', '100 kg'],
-        reps: const <List<int?>>[
-          <int?>[5, 5, 2],
-          <int?>[5, 5],
-          <int?>[3, 3, 3],
-        ],
-      ),
-    ]);
-
-    expect(progress.counted, 1);
-    final ProgressChart chart = progress.groups.single.charts.single;
-    expect(chart.measure, ProgressMeasure.strengthVolume);
-    expect(chart.series.map((ProgressSeries series) => series.key), <String>[
-      'strengthChin',
-      'strengthDip',
-      'strengthDeadlift',
-    ]);
-    expect(chart.series[0].points.single.value, 240);
-    expect(chart.series[1].points.single.value, 400);
-    expect(chart.series[2].points.single.value, 900);
-  });
-
-  test('a repeated strength session extends the same lines', () {
+  test('a lift shows the maximum estimated from its sets', () {
     final TrainingProgress progress = trainingProgress(<SavedTraining>[
       _strength(
         id: 'later',
@@ -58,30 +30,66 @@ void main() {
         reps: const <List<int?>>[
           <int?>[5, 5, 5],
           <int?>[5, 5],
-          <int?>[3, 3, 3],
+          <int?>[4, 4, 4],
         ],
       ),
       _strength(
         id: 'earlier',
         day: 1,
-        weights: const <String>['20 kg', '40 kg', '100 kg'],
+        weights: const <String>['20 kg', '40', '100 kg'],
         reps: const <List<int?>>[
           <int?>[5, 5, 2],
           <int?>[5, 5],
           <int?>[3, 3, 3],
         ],
       ),
-    ]);
+    ], bodyWeightKg: 80);
 
-    final ProgressSeries chin = progress.groups.single.charts.single.series[0];
-    expect(chin.points.map((ProgressPoint point) => point.value), <double>[
+    expect(_keys(progress), <String>[
+      'strengthChin',
+      'strengthDip',
+      'strengthDeadlift',
+    ]);
+    final List<ProgressMetric> lifts = progress.sections.single.metrics;
+    expect(lifts[0].topic, ProgressTopic.estimatedMax);
+    expect(
+      lifts[0].points.map((ProgressPoint point) => point.sessionId),
+      <String>['earlier', 'later'],
+    );
+    // (100 / 0.87 + 100 / 0.87 + 100 / 0.95) / 3 - 80
+    expect(lifts[0].points[0].value, closeTo(31.72, 0.01));
+    expect(lifts[0].points[1].value, closeTo(40.69, 0.01));
+    expect(lifts[2].points[0].value, closeTo(107.53, 0.01));
+    expect(lifts[2].points[1].value, closeTo(111.11, 0.01));
+    expect(lifts[2].points[1].sets, <int>[4, 4, 4]);
+    expect(lifts[2].change, closeTo(3.58, 0.01));
+
+    final ProgressMetric volume = lifts[0].more.single;
+    expect(volume.topic, ProgressTopic.strengthVolume);
+    expect(volume.points.map((ProgressPoint point) => point.value), <double>[
       240,
       375,
     ]);
-    expect(chin.points.map((ProgressPoint point) => point.sessionId), <String>[
-      'earlier',
-      'later',
+  });
+
+  test('without a body weight a pull-up only has its volume', () {
+    final TrainingProgress progress = trainingProgress(<SavedTraining>[
+      _strength(
+        id: 'one',
+        day: 1,
+        weights: const <String>['20 kg', '', '100 kg'],
+        reps: const <List<int?>>[
+          <int?>[5],
+          <int?>[5],
+          <int?>[3],
+        ],
+      ),
     ]);
+
+    expect(
+      progress.sections.single.metrics.map((ProgressMetric line) => line.topic),
+      <ProgressTopic>[ProgressTopic.strengthVolume, ProgressTopic.estimatedMax],
+    );
   });
 
   test('pounds are converted before the volume is compared', () {
@@ -97,12 +105,12 @@ void main() {
     ]);
 
     expect(
-      progress.groups.single.charts.single.series.single.points.single.value,
+      progress.sections.single.metrics.single.last.value,
       closeTo(199.58, 0.05),
     );
   });
 
-  test('a note instead of a weight falls back to the session length', () {
+  test('a note instead of a weight shows nothing', () {
     final TrainingProgress progress = trainingProgress(<SavedTraining>[
       _strength(
         id: 'note',
@@ -111,16 +119,13 @@ void main() {
         reps: const <List<int?>>[
           <int?>[5],
         ],
-        minutes: 45,
       ),
-    ]);
+    ], bodyWeightKg: 80);
 
-    final ProgressChart chart = progress.groups.single.charts.single;
-    expect(chart.measure, ProgressMeasure.workMinutes);
-    expect(chart.series.single.points.single.value, 45);
+    expect(progress.isEmpty, isTrue);
   });
 
-  test('emom volume adds the repetitions of each minute', () {
+  test('an EMOM adds the repetitions of each minute', () {
     final TrainingProgress progress = trainingProgress(<SavedTraining>[
       _session(
         id: 'emom-minutes',
@@ -135,13 +140,10 @@ void main() {
       ),
     ]);
 
-    final ProgressChart chart = progress.groups.single.charts.single;
-    expect(chart.measure, ProgressMeasure.emomVolume);
-    expect(chart.series[0].points.single.value, 38);
-    expect(chart.series[1].points.single.value, 17);
+    expect(_lastValues(progress), <double>[38, 17]);
   });
 
-  test('emom volume is repetitions times the minutes of that exercise', () {
+  test('an EMOM with one count multiplies it by its minutes', () {
     final TrainingProgress progress = trainingProgress(<SavedTraining>[
       _session(
         id: 'emom',
@@ -153,54 +155,122 @@ void main() {
       ),
     ]);
 
-    final ProgressChart chart = progress.groups.single.charts.single;
-    expect(chart.measure, ProgressMeasure.emomVolume);
-    expect(chart.series[0].key, 'goldChin');
-    expect(chart.series[0].points.single.value, 40);
-    expect(chart.series[1].points.single.value, 48);
+    expect(_keys(progress), <String>['goldChin', 'goldDips']);
+    expect(_lastValues(progress), <double>[40, 48]);
   });
 
-  test('a standard charts session timing, then heart rate when present', () {
-    final TrainingProgress progress = trainingProgress(<SavedTraining>[
-      _session(
-        id: 'gold',
-        kind: TrainingKind.gold,
-        minutes: 12,
-        exerciseReps: const <int?>[20, null, 15],
-      ),
-    ]);
-
-    final List<ProgressChart> charts = progress.groups.single.charts;
-    expect(charts.map((ProgressChart chart) => chart.measure), <ProgressMeasure>[
-      ProgressMeasure.sessionTiming,
-    ]);
-    expect(
-      charts.single.series.map((ProgressSeries series) => series.key),
-      <String>['duration'],
-    );
-    expect(charts.single.series.single.points.single.value, 12 * 60);
-  });
-
-  test('speed fit charts the finish time', () {
+  test('a simulation compares repetitions in a minute of work', () {
     final DateTime start = DateTime.utc(2026, 6, 1, 8);
-    final TrainingProgress progress = trainingProgress(<SavedTraining>[
-      SavedTraining(
-        id: 'sprint',
-        startedAt: start,
-        endedAt: start.add(const Duration(seconds: 48, milliseconds: 300)),
+    SavedTraining gold(String id, int day, int minutes, int repetitions) {
+      final DateTime at = start.add(Duration(days: day));
+      return SavedTraining(
+        id: id,
+        startedAt: at,
+        endedAt: at.add(Duration(minutes: minutes)),
         samples: const <HeartRateMeasurement>[],
-        kind: TrainingKind.speedFit,
-      ),
+        exerciseReps: <int?>[repetitions],
+        effortSpans: <EffortSpan>[
+          EffortSpan(
+            phase: EffortPhase.work,
+            exercise: 0,
+            round: 0,
+            startedAt: at,
+            endedAt: at.add(Duration(minutes: minutes)),
+            prescribedSeconds: minutes * 60,
+          ),
+        ],
+      );
+    }
+
+    final TrainingProgress progress = trainingProgress(<SavedTraining>[
+      gold('short', 0, 2, 20),
+      gold('long', 7, 4, 36),
     ]);
 
-    expect(
-      progress.groups.map((ProgressGroup group) => group.kind),
-      <TrainingKind>[TrainingKind.speedFit],
+    // More repetitions in all, but the pace fell from ten to nine.
+    final ProgressMetric pace = progress.sections.single.metrics.single;
+    expect(pace.topic, ProgressTopic.stationPace);
+    expect(pace.change, -1);
+    expect(pace.more.map((ProgressMetric line) => line.topic), <ProgressTopic>[
+      ProgressTopic.stationTotal,
+      ProgressTopic.sessionLength,
+    ]);
+    expect(pace.more.first.change, 16);
+  });
+
+  test('a simulation without repetitions shows its length', () {
+    final TrainingProgress progress = trainingProgress(<SavedTraining>[
+      _session(id: 'gold', kind: TrainingKind.gold, minutes: 12),
+    ]);
+
+    final ProgressMetric length = progress.sections.single.metrics.single;
+    expect(length.topic, ProgressTopic.sessionLength);
+    expect(length.last.value, 12 * 60);
+  });
+
+  test('Speed Fit compares only attempts with the same repetitions', () {
+    final TrainingProgress progress = trainingProgress(<SavedTraining>[
+      _sprint('ten', day: 1, seconds: 62, repetitions: 10),
+      _sprint('ten-slower', day: 1, hour: 9, seconds: 70, repetitions: 10),
+      _sprint('ten-later', day: 8, seconds: 58, repetitions: 10),
+      _sprint('six', day: 9, seconds: 35, repetitions: 6),
+      _sprint('unknown', day: 10, seconds: 48),
+    ]);
+
+    final List<ProgressMetric> lines = progress.sections.single.metrics;
+    expect(lines.map((ProgressMetric line) => line.key), <String>[
+      '',
+      '6',
+      '10',
+    ]);
+    // Ten was done on two days, so it is the one that can be compared.
+    final ProgressMetric ten = lines.singleWhere(
+      (ProgressMetric line) => line.isLead,
     );
-    expect(
-      progress.groups.single.charts.single.series.single.points.single.value,
-      closeTo(48.3, 0.001),
-    );
+    expect(ten.key, '10');
+    expect(ten.points.map((ProgressPoint point) => point.sessionId), <String>[
+      'ten',
+      'ten-later',
+    ]);
+    expect(ten.change, -4);
+  });
+
+  test('a rest shorter than a minute gives no recovery', () {
+    final DateTime start = DateTime.utc(2026, 6, 1, 8);
+    SavedTraining withRest(int seconds) {
+      final DateTime next = start.add(Duration(seconds: 40 + seconds));
+      return SavedTraining(
+        id: 'gold',
+        startedAt: start,
+        endedAt: next.add(const Duration(seconds: 40)),
+        samples: <HeartRateMeasurement>[
+          for (var second = 0; second <= 80 + seconds; second += 5)
+            HeartRateMeasurement(
+              bpm: second < 40 ? 170 : 130,
+              timestamp: start.add(Duration(seconds: second)),
+            ),
+        ],
+        effortSpans: <EffortSpan>[
+          for (final (int index, DateTime at) in <DateTime>[
+            start,
+            next,
+          ].indexed)
+            EffortSpan(
+              phase: EffortPhase.work,
+              exercise: index,
+              round: 0,
+              startedAt: at,
+              endedAt: at.add(const Duration(seconds: 40)),
+              prescribedSeconds: 40,
+            ),
+        ],
+      );
+    }
+
+    expect(boutPulses(withRest(45)).first.drop, isNull);
+    expect(boutPulses(withRest(60)).first.drop, 40);
+    // The clock of the phone may cut a moment of the minute.
+    expect(boutPulses(withRest(58)).first.drop, 40);
   });
 
   test(
@@ -292,63 +362,61 @@ void main() {
       ),
     ]);
 
-    final List<ProgressSeries> series =
-        progress.groups.single.charts.single.series;
-    expect(series.map((ProgressSeries line) => line.key), <String>[
-      'meanPeak',
-      'meanFloor',
-      'meanTrough',
+    final ProgressMetric recovery = progress.sections.single.recovery!;
+    expect(recovery.topic, ProgressTopic.recovery);
+    expect(recovery.last.value, 27.5);
+    expect(recovery.more.map((ProgressMetric line) => line.last.value), <double>[
+      175,
+      147.5,
     ]);
-    expect(series[1].points.single.value, 147.5);
-    expect(series[2].points.single.value, 137.5);
   });
 
-  test('cardio progress is the mean peak and the mean drop of one type', () {
-    final DateTime start = DateTime.utc(2026, 6, 1, 8);
-    final DateTime later = start.add(const Duration(days: 7));
+  test('sprints and longer intervals recover in lines of their own', () {
+    SavedTraining cardio(String id, int day, String mode, int after) {
+      final DateTime at = DateTime.utc(2026, 6, day, 8);
+      final DateTime done = at.add(const Duration(seconds: 20));
+      return SavedTraining(
+        id: id,
+        startedAt: at,
+        endedAt: at.add(const Duration(minutes: 3)),
+        kind: TrainingKind.cardio,
+        cardioMode: mode,
+        samples: <HeartRateMeasurement>[
+          HeartRateMeasurement(bpm: 170, timestamp: done),
+          HeartRateMeasurement(
+            bpm: after,
+            timestamp: done.add(const Duration(minutes: 1)),
+          ),
+        ],
+        effortSpans: <EffortSpan>[
+          EffortSpan(
+            phase: EffortPhase.work,
+            exercise: 0,
+            round: 0,
+            startedAt: at,
+            endedAt: done,
+            prescribedSeconds: 20,
+          ),
+        ],
+      );
+    }
+
     final TrainingProgress progress = trainingProgress(<SavedTraining>[
-      _cardio(
-        id: 'steady',
-        at: start.add(const Duration(days: 1)),
-        workSeconds: 20,
-        peaks: const <int>[150, 160],
-        floors: const <int>[120, 130],
-      ),
-      _cardio(
-        id: 'sprint-later',
-        at: later,
-        workSeconds: 10,
-        peaks: const <int>[170],
-        floors: const <int>[140],
-      ),
-      _cardio(
-        id: 'sprint-earlier',
-        at: start,
-        workSeconds: 10,
-        peaks: const <int>[160, 180],
-        floors: const <int>[140],
-      ),
+      cardio('steady', 2, 'steady', 150),
+      cardio('sprint-later', 8, 'sprint', 130),
+      cardio('sprint', 1, 'sprint', 140),
     ]);
 
-    expect(progress.groups, hasLength(2));
-    expect(progress.groups[0].cardio, CardioStyle.sprint);
-    expect(progress.groups[1].cardio, CardioStyle.steady);
-    final ProgressChart sprint = progress.groups[0].charts.single;
-    expect(sprint.measure, ProgressMeasure.intervalHeart);
-    expect(sprint.series.map((ProgressSeries series) => series.key), <String>[
-      'meanPeak',
-      'meanTrough',
+    expect(
+      progress.sections.map((ProgressSection section) => section.cardio),
+      <CardioStyle>[CardioStyle.sprint, CardioStyle.steady],
+    );
+    final ProgressMetric sprint = progress.sections.first.recovery!;
+    expect(sprint.points.map((ProgressPoint point) => point.value), <double>[
+      30,
+      40,
     ]);
-    expect(
-      sprint.series[0].points.map((ProgressPoint point) => point.value),
-      <double>[170, 170],
-    );
-    expect(
-      sprint.series[0].points.map((ProgressPoint point) => point.sessionId),
-      <String>['sprint-earlier', 'sprint-later'],
-    );
-    expect(progress.groups[1].charts.single.series[0].points.single.value, 155);
-    expect(progress.groups[1].charts.single.series[1].points.single.value, 30);
+    expect(progress.sections.last.recovery!.last.value, 20);
   });
 
   test('an unlabeled EMOM uses the saved plan names', () {
@@ -365,15 +433,10 @@ void main() {
       emomMoveNames: const <String>['goldChin', 'goldDips'],
     );
 
-    expect(
-      progress.groups.single.charts.single.series.map(
-        (ProgressSeries series) => series.key,
-      ),
-      <String>['goldChin', 'goldDips'],
-    );
+    expect(_keys(progress), <String>['goldChin', 'goldDips']);
   });
 
-  test('work heart rate and recovery use the recorded stretches', () {
+  test('EMOM reads the pulse right before the next minute', () {
     final DateTime start = DateTime.utc(2026, 6, 1, 8);
     final TrainingProgress progress = trainingProgress(<SavedTraining>[
       SavedTraining(
@@ -431,15 +494,13 @@ void main() {
       ),
     ]);
 
-    final ProgressChart heart = progress.groups.single.charts.firstWhere(
-      (ProgressChart chart) => chart.measure == ProgressMeasure.sessionHeart,
-    );
-    expect(heart.series.map((ProgressSeries series) => series.key), <String>[
-      'meanPeak',
-      'meanBeforeMinute',
+    final ProgressMetric recovery = progress.sections.single.recovery!;
+    expect(recovery.last.value, 25);
+    // The last minute has no next one, so it is in none of the lines.
+    expect(recovery.more.map((ProgressMetric line) => line.last.value), <double>[
+      175,
+      150,
     ]);
-    expect(heart.series[0].points.single.value, 182.5);
-    expect(heart.series[1].points.single.value, 150);
   });
 
   test('each minute keeps its peak and the drop to the next minute', () {
@@ -540,68 +601,30 @@ void main() {
   });
 }
 
-SavedTraining _cardio({
-  required String id,
-  required DateTime at,
-  required int workSeconds,
-  required List<int> peaks,
-  required List<int> floors,
+List<String> _keys(TrainingProgress progress) => <String>[
+  for (final ProgressMetric line in progress.sections.single.metrics) line.key,
+];
+
+List<double> _lastValues(TrainingProgress progress) => <double>[
+  for (final ProgressMetric line in progress.sections.single.metrics)
+    line.last.value,
+];
+
+SavedTraining _sprint(
+  String id, {
+  required int day,
+  required int seconds,
+  int hour = 8,
+  int? repetitions,
 }) {
-  const Duration window = Duration(minutes: 3);
-  final List<HeartRateMeasurement> samples = <HeartRateMeasurement>[];
-  final List<EffortSpan> spans = <EffortSpan>[];
-  for (var index = 0; index < peaks.length; index++) {
-    final DateTime start = at.add(window * index);
-    final DateTime workEnd = start.add(Duration(seconds: workSeconds));
-    final bool last = index == peaks.length - 1;
-    spans.add(
-      EffortSpan(
-        phase: EffortPhase.work,
-        exercise: index,
-        round: 0,
-        startedAt: start,
-        endedAt: workEnd,
-        prescribedSeconds: workSeconds,
-      ),
-    );
-    samples.add(
-      HeartRateMeasurement(
-        bpm: peaks[index],
-        timestamp: start.add(const Duration(seconds: 1)),
-      ),
-    );
-    if (index >= floors.length) {
-      continue;
-    }
-    if (!last) {
-      samples.add(
-        HeartRateMeasurement(
-          bpm: floors[index],
-          timestamp: at.add(window * (index + 1)),
-        ),
-      );
-      continue;
-    }
-    final DateTime cooled = workEnd.add(const Duration(seconds: 30));
-    spans.add(
-      EffortSpan(
-        phase: EffortPhase.rest,
-        exercise: index,
-        round: 0,
-        startedAt: workEnd,
-        endedAt: cooled,
-        prescribedSeconds: 30,
-      ),
-    );
-    samples.add(HeartRateMeasurement(bpm: floors[index], timestamp: cooled));
-  }
+  final DateTime start = DateTime(2026, 6, day, hour);
   return SavedTraining(
     id: id,
-    startedAt: at,
-    endedAt: at.add(window * peaks.length),
-    samples: samples,
-    kind: TrainingKind.cardio,
-    effortSpans: spans,
+    startedAt: start,
+    endedAt: start.add(Duration(seconds: seconds)),
+    samples: const <HeartRateMeasurement>[],
+    kind: TrainingKind.speedFit,
+    exerciseReps: <int?>[?repetitions],
   );
 }
 
@@ -633,13 +656,12 @@ SavedTraining _strength({
   required int day,
   required List<String> weights,
   required List<List<int?>> reps,
-  int minutes = 40,
 }) {
   final DateTime started = DateTime.utc(2026, 6, day, 8);
   return SavedTraining(
     id: id,
     startedAt: started,
-    endedAt: started.add(Duration(minutes: minutes)),
+    endedAt: started.add(const Duration(minutes: 40)),
     samples: const <HeartRateMeasurement>[],
     kind: TrainingKind.strength,
     exerciseWeights: weights,
