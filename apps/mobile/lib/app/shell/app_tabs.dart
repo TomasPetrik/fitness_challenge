@@ -8,6 +8,7 @@ import 'package:fitness_challenge/features/premium/domain/feature_policy.dart';
 import 'package:fitness_challenge/features/premium/owned_program_tab.dart';
 import 'package:fitness_challenge/features/premium/premium_providers.dart';
 import 'package:fitness_challenge/features/premium/presentation/program_tab_reader_chrome.dart';
+import 'package:fitness_challenge/features/premium/program_reading_providers.dart';
 import 'package:fitness_challenge/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -103,6 +104,9 @@ class AppTabs extends ConsumerWidget {
                         ref
                             .read(programTabBottomBarVisibleProvider.notifier)
                             .show();
+                        if (i == currentIndex) {
+                          ref.read(programReaderProvider.notifier).close();
+                        }
                       }
                       final StatefulNavigationShell? shell = _navigationShell;
                       if (shell == null) {

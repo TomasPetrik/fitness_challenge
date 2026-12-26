@@ -2378,6 +2378,38 @@ class AppLocalizationsSk extends AppLocalizations {
   String get homePlanCreateAction => 'Vytvoriť plán';
 
   @override
+  String get programContinueReading => 'Pokračovať v čítaní';
+
+  @override
+  String get programStartReading => 'Začať čítať';
+
+  @override
+  String get programGroupQuickStart => 'Rýchly štart';
+
+  @override
+  String get programGroupMethod => 'Metodika';
+
+  @override
+  String get programGroupChapters => 'Kapitoly';
+
+  @override
+  String get programGroupAppendices => 'Prílohy';
+
+  @override
+  String get programUnderMinute => 'do 1 min';
+
+  @override
+  String get programPartRead => 'Prečítané';
+
+  @override
+  String programPartsRead(int done, int total) {
+    return 'Prečítané $done z $total';
+  }
+
+  @override
+  String get programBackToContents => 'Späť na obsah';
+
+  @override
   String get homePlanRead => 'Prečítať tréningový program';
 
   @override

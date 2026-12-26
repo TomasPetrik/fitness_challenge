@@ -7,6 +7,7 @@ import 'package:fitness_challenge/features/premium/active_program_provider.dart'
 import 'package:fitness_challenge/features/premium/domain/catalog_paywall_copy.dart';
 import 'package:fitness_challenge/features/premium/owned_program_tab.dart';
 import 'package:fitness_challenge/features/premium/presentation/program_tab_reader_chrome.dart';
+import 'package:fitness_challenge/features/premium/program_reading_providers.dart';
 import 'package:fitness_challenge/features/training_program/data/program_calendar_store.dart';
 import 'package:fitness_challenge/features/training_program/domain/program_calendar.dart';
 import 'package:fitness_challenge/features/training_program/domain/program_progress.dart';
@@ -187,6 +188,7 @@ class _HomeProgramSectionState extends ConsumerState<HomeProgramSection> {
 
   Future<void> _readProgram() async {
     ref.read(programTabBottomBarVisibleProvider.notifier).show();
+    ref.read(programReaderProvider.notifier).close();
     // The saved choice wins once it is read, so it is read first.
     await ref.read(activeProgramIdProvider.future);
     if (ref.read(ownedProgramTabIdProvider) != kProfessionalProgramId) {

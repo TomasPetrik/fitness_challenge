@@ -225,34 +225,94 @@ abstract final class GoldenTestData {
     license: 'Osobná licencia pre mara.novak@example.com',
     chapters: const <TrainingPlanChapter>[
       TrainingPlanChapter(
-        id: 'week-1',
-        title: 'Týždeň 1 · Nástup',
+        id: 'intro',
+        title: '1. Úvod a filozofia tréningového programu',
         group: 1,
         startPage: 0,
+        pageCount: 1,
+      ),
+      TrainingPlanChapter(
+        id: 'testing',
+        title: '2. Vstupné testovanie a stanovenie tréningovej úrovne',
+        group: 2,
+        startPage: 1,
+        pageCount: 1,
+      ),
+      TrainingPlanChapter(
+        id: 'discipline',
+        title: '4. Fitness Challenge – športová disciplína',
+        group: 3,
+        startPage: 2,
+        pageCount: 1,
+      ),
+      TrainingPlanChapter(
+        id: 'tables',
+        title: 'Príloha A – Testovacie protokoly a hodnotiace tabuľky',
+        group: 4,
+        startPage: 3,
         pageCount: 1,
       ),
     ],
     pages: const <TrainingPlanPage>[
       TrainingPlanPage(
         blocks: <TrainingPlanBlock>[
-          TrainingPlanBlock(
-            type: 'heading',
-            level: 1,
-            text: 'Týždeň 1 · Nástup',
-          ),
+          TrainingPlanBlock(type: 'heading', level: 2, text: '1. Úvod a filozofia tréningového programu'),
+          TrainingPlanBlock(type: 'heading', level: 3, text: '1.1 Predstavenie tréningového programu'),
           TrainingPlanBlock(
             type: 'paragraph',
             text:
-                'Tri tréningy. Pondelok Gold na 2:00 / 2:00, streda sila '
-                '(zhýby s 12 kg, dipy s 16 kg, mŕtvy ťah 90 kg), piatok EMOM '
-                '10 minút. Medzi sériami 3 minúty.',
+                'Tri tréningy v týždni. Pondelok Gold na 2:00 / 2:00, streda sila '
+                'a piatok EMOM 10 minút. Medzi sériami 3 minúty.',
           ),
-          TrainingPlanBlock(type: 'heading', level: 2, text: 'Pondelok · Gold'),
+          TrainingPlanBlock(type: 'heading', level: 3, text: '1.2 Štyri hlavné piliere fyzickej zdatnosti'),
           TrainingPlanBlock(
             type: 'paragraph',
             text:
                 'Šesť stanovišť, šesť kôl. Cieľ je dokončiť prácu vnútri '
                 'dvoch minút a zvyšok kola vydýchať.',
+          ),
+        ],
+      ),
+      TrainingPlanPage(
+        blocks: <TrainingPlanBlock>[
+          TrainingPlanBlock(type: 'heading', level: 2, text: '2. Vstupné testovanie a stanovenie tréningovej úrovne'),
+          TrainingPlanBlock(type: 'heading', level: 3, text: '2.1 Účel vstupného testovania'),
+          TrainingPlanBlock(
+            type: 'paragraph',
+            text:
+                'Tri tréningy v týždni. Pondelok Gold na 2:00 / 2:00, streda sila '
+                'a piatok EMOM 10 minút. Medzi sériami 3 minúty.',
+          ),
+          TrainingPlanBlock(type: 'heading', level: 3, text: '2.2 Testovanie výkonnosti'),
+          TrainingPlanBlock(
+            type: 'paragraph',
+            text:
+                'Šesť stanovišť, šesť kôl. Cieľ je dokončiť prácu vnútri '
+                'dvoch minút a zvyšok kola vydýchať.',
+          ),
+        ],
+      ),
+      TrainingPlanPage(
+        blocks: <TrainingPlanBlock>[
+          TrainingPlanBlock(type: 'heading', level: 2, text: '4. Fitness Challenge – športová disciplína'),
+          TrainingPlanBlock(type: 'heading', level: 3, text: '4.1 Charakteristika športovej disciplíny'),
+          TrainingPlanBlock(
+            type: 'paragraph',
+            text:
+                'Tri tréningy v týždni. Pondelok Gold na 2:00 / 2:00, streda sila '
+                'a piatok EMOM 10 minút. Medzi sériami 3 minúty.',
+          ),
+        ],
+      ),
+      TrainingPlanPage(
+        blocks: <TrainingPlanBlock>[
+          TrainingPlanBlock(type: 'heading', level: 2, text: 'Príloha A – Testovacie protokoly a hodnotiace tabuľky'),
+          TrainingPlanBlock(type: 'heading', level: 3, text: 'A.1 Referenčné hodnoty a výkonnostné parametre'),
+          TrainingPlanBlock(
+            type: 'paragraph',
+            text:
+                'Tri tréningy v týždni. Pondelok Gold na 2:00 / 2:00, streda sila '
+                'a piatok EMOM 10 minút. Medzi sériami 3 minúty.',
           ),
         ],
       ),

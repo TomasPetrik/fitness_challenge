@@ -2376,6 +2376,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homePlanCreateAction => 'Create plan';
 
   @override
+  String get programContinueReading => 'Continue reading';
+
+  @override
+  String get programStartReading => 'Start reading';
+
+  @override
+  String get programGroupQuickStart => 'Quick start';
+
+  @override
+  String get programGroupMethod => 'Methodology';
+
+  @override
+  String get programGroupChapters => 'Chapters';
+
+  @override
+  String get programGroupAppendices => 'Appendices';
+
+  @override
+  String get programUnderMinute => 'under 1 min';
+
+  @override
+  String get programPartRead => 'Read';
+
+  @override
+  String programPartsRead(int done, int total) {
+    return 'Read $done of $total';
+  }
+
+  @override
+  String get programBackToContents => 'Back to contents';
+
+  @override
   String get homePlanRead => 'Read the training program';
 
   @override

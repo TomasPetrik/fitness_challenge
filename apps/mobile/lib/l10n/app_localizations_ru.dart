@@ -2377,6 +2377,38 @@ class AppLocalizationsRu extends AppLocalizations {
   String get homePlanCreateAction => 'Создать план';
 
   @override
+  String get programContinueReading => 'Продолжить чтение';
+
+  @override
+  String get programStartReading => 'Начать чтение';
+
+  @override
+  String get programGroupQuickStart => 'Быстрый старт';
+
+  @override
+  String get programGroupMethod => 'Методика';
+
+  @override
+  String get programGroupChapters => 'Главы';
+
+  @override
+  String get programGroupAppendices => 'Приложения';
+
+  @override
+  String get programUnderMinute => 'до 1 мин';
+
+  @override
+  String get programPartRead => 'Прочитано';
+
+  @override
+  String programPartsRead(int done, int total) {
+    return 'Прочитано $done из $total';
+  }
+
+  @override
+  String get programBackToContents => 'Назад к содержанию';
+
+  @override
   String get homePlanRead => 'Читать программу';
 
   @override

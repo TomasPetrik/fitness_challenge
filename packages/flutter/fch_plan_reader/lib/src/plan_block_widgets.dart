@@ -11,6 +11,7 @@ class PlanPageBody extends StatelessWidget {
     required this.blocks,
     required this.palette,
     this.onOpenLink,
+    this.headingKeys = const <TrainingPlanBlock, Key>{},
     super.key,
   });
 
@@ -19,6 +20,9 @@ class PlanPageBody extends StatelessWidget {
 
   /// Opens a web page. Null shows links and sources as text.
   final ValueChanged<Uri>? onOpenLink;
+
+  /// Keys for the blocks the reader has to find on the page.
+  final Map<TrainingPlanBlock, Key> headingKeys;
 
   /// A heading stands apart from the text above and close to its own.
   double _gapBefore(int index) {
@@ -39,6 +43,7 @@ class PlanPageBody extends StatelessWidget {
         for (var i = 0; i < blocks.length; i++) ...<Widget>[
           if (i > 0) SizedBox(height: _gapBefore(i)),
           PlanBlockWidget(
+            key: headingKeys[blocks[i]],
             block: blocks[i],
             palette: palette,
             onOpenLink: onOpenLink,

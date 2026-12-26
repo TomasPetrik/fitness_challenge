@@ -2368,6 +2368,38 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homePlanCreateAction => 'إنشاء الخطة';
 
   @override
+  String get programContinueReading => 'متابعة القراءة';
+
+  @override
+  String get programStartReading => 'بدء القراءة';
+
+  @override
+  String get programGroupQuickStart => 'البداية السريعة';
+
+  @override
+  String get programGroupMethod => 'المنهجية';
+
+  @override
+  String get programGroupChapters => 'الفصول';
+
+  @override
+  String get programGroupAppendices => 'الملاحق';
+
+  @override
+  String get programUnderMinute => 'أقل من دقيقة';
+
+  @override
+  String get programPartRead => 'مقروء';
+
+  @override
+  String programPartsRead(int done, int total) {
+    return 'قُرئ $done من $total';
+  }
+
+  @override
+  String get programBackToContents => 'العودة إلى المحتويات';
+
+  @override
   String get homePlanRead => 'قراءة برنامج التدريب';
 
   @override

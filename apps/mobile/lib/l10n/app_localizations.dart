@@ -4236,6 +4236,66 @@ abstract class AppLocalizations {
   /// **'Create plan'**
   String get homePlanCreateAction;
 
+  /// No description provided for @programContinueReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue reading'**
+  String get programContinueReading;
+
+  /// No description provided for @programStartReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Start reading'**
+  String get programStartReading;
+
+  /// No description provided for @programGroupQuickStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick start'**
+  String get programGroupQuickStart;
+
+  /// No description provided for @programGroupMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Methodology'**
+  String get programGroupMethod;
+
+  /// No description provided for @programGroupChapters.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapters'**
+  String get programGroupChapters;
+
+  /// No description provided for @programGroupAppendices.
+  ///
+  /// In en, this message translates to:
+  /// **'Appendices'**
+  String get programGroupAppendices;
+
+  /// No description provided for @programUnderMinute.
+  ///
+  /// In en, this message translates to:
+  /// **'under 1 min'**
+  String get programUnderMinute;
+
+  /// No description provided for @programPartRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get programPartRead;
+
+  /// No description provided for @programPartsRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read {done} of {total}'**
+  String programPartsRead(int done, int total);
+
+  /// No description provided for @programBackToContents.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to contents'**
+  String get programBackToContents;
+
   /// No description provided for @homePlanRead.
   ///
   /// In en, this message translates to:

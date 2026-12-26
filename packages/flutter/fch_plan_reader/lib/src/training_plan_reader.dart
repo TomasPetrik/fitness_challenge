@@ -1,12 +1,15 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:fch_design/fch_design.dart';
 import 'package:fch_plan_reader/src/plan_block_widgets.dart';
 import 'package:fch_plan_reader/src/plan_chapter_colors.dart';
 import 'package:fch_plan_reader/src/plan_chapter_rail.dart';
+import 'package:fch_plan_reader/src/plan_outline.dart';
 import 'package:fch_plan_reader/src/plan_page_blocks.dart';
 import 'package:fch_plan_reader/src/training_plan.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 /// How the admin console and app present the same [TrainingPlanDocument].
 enum TrainingPlanReaderLayout {
@@ -21,6 +24,11 @@ class TrainingPlanReader extends StatefulWidget {
   const TrainingPlanReader({
     required this.document,
     this.layout = TrainingPlanReaderLayout.paged,
+    this.initialPart,
+    this.initialPartPage = 0,
+    this.onPartsRead,
+    this.onPlaceChanged,
+    this.titleBarStart,
     this.titleBarLeading,
     this.titleBarTrailing,
     this.onScrollNotification,
@@ -32,6 +40,21 @@ class TrainingPlanReader extends StatefulWidget {
 
   final TrainingPlanDocument document;
   final TrainingPlanReaderLayout layout;
+
+  /// Part the paged layout opens at. Null opens the first page.
+  final PlanOutlinePart? initialPart;
+
+  /// Page inside [initialPart], counted from its first one.
+  final int initialPartPage;
+
+  /// Parts whose end was reached by reading. The same part can come again.
+  final ValueChanged<List<PlanOutlinePart>>? onPartsRead;
+
+  /// Part on the opened page and the page inside that part.
+  final void Function(PlanOutlinePart part, int partPage)? onPlaceChanged;
+
+  /// Shown at the start of the chapter bar, for example a way back.
+  final Widget? titleBarStart;
 
   /// Shown in the sticky chapter bar, immediately left of the page counter.
   final Widget? titleBarLeading;
@@ -57,12 +80,41 @@ class TrainingPlanReader extends StatefulWidget {
 
 class _TrainingPlanReaderState extends State<TrainingPlanReader> {
   late final PageController _pageController;
+  late PlanOutline _outline;
   var _currentPage = 0;
+
+  /// The rail jumps over pages, and those were not read.
+  var _jumping = false;
+  final Map<int, GlobalKey<_PlanPagedPageScrollState>> _pageKeys =
+      <int, GlobalKey<_PlanPagedPageScrollState>>{};
+
+  /// Heading the first opened page scrolls to. Later visits start at the top.
+  TrainingPlanBlock? _openAt;
 
   @override
   void initState() {
     super.initState();
-    _pageController = PageController();
+    _outline = PlanOutline.of(widget.document);
+    final PlanOutlinePart? part = widget.initialPart;
+    if (part != null && part.lastPage < widget.document.pages.length) {
+      _currentPage = (part.startPage + widget.initialPartPage).clamp(
+        part.startPage,
+        part.lastPage,
+      );
+      final int? heading = part.headingIndex;
+      if (heading != null && _currentPage == part.startPage) {
+        _openAt = widget.document.pages[_currentPage].blocks[heading];
+      }
+    }
+    _pageController = PageController(initialPage: _currentPage);
+  }
+
+  @override
+  void didUpdateWidget(covariant TrainingPlanReader oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.document, widget.document)) {
+      _outline = PlanOutline.of(widget.document);
+    }
   }
 
   @override
@@ -97,9 +149,27 @@ class _TrainingPlanReaderState extends State<TrainingPlanReader> {
       return;
     }
     if (_pageController.hasClients) {
+      _jumping = true;
       _pageController.jumpToPage(index);
+      _jumping = false;
     }
     setState(() => _currentPage = index);
+  }
+
+  void _onPageChanged(int index) {
+    final int previous = _currentPage;
+    if (!_jumping && index == previous + 1) {
+      _pageKeys[previous]?.currentState?.finish();
+    }
+    widget.onPageIndexChanged?.call(previous, index);
+    final List<PlanOutlinePart> parts = _outline.partsOnPage(index);
+    if (parts.isNotEmpty) {
+      widget.onPlaceChanged?.call(parts.first, index - parts.first.startPage);
+    }
+    setState(() {
+      _currentPage = index;
+      _openAt = null;
+    });
   }
 
   void _turnPage(int step) {
@@ -186,6 +256,7 @@ class _TrainingPlanReaderState extends State<TrainingPlanReader> {
             pageCount: doc.pages.length,
             accent: chapterAccent,
             palette: palette,
+            start: widget.titleBarStart,
             leading: widget.titleBarLeading,
             trailing: widget.titleBarTrailing,
           ),
@@ -210,10 +281,7 @@ class _TrainingPlanReaderState extends State<TrainingPlanReader> {
                         parent: ClampingScrollPhysics(),
                       ),
                       itemCount: doc.pages.length,
-                      onPageChanged: (int index) {
-                        widget.onPageIndexChanged?.call(_currentPage, index);
-                        setState(() => _currentPage = index);
-                      },
+                      onPageChanged: _onPageChanged,
                       itemBuilder: (BuildContext context, int index) {
                         final TrainingPlanChapter? pageChapter = doc
                             .chapterForPage(index);
@@ -230,7 +298,27 @@ class _TrainingPlanReaderState extends State<TrainingPlanReader> {
                             right: kPlanContentRightPadding,
                           ),
                           child: _PlanPagedPageScroll(
+                            key: _pageKeys.putIfAbsent(
+                              index,
+                              GlobalKey<_PlanPagedPageScrollState>.new,
+                            ),
                             blocks: blocks,
+                            parts: <_PagePart>[
+                              for (final PlanOutlinePart part
+                                  in _outline.partsOnPage(index))
+                                _PagePart(
+                                  part,
+                                  heading:
+                                      part.startPage == index &&
+                                          part.headingIndex != null
+                                      ? doc.pages[index].blocks[part
+                                            .headingIndex!]
+                                      : null,
+                                  endsHere: part.lastPage == index,
+                                ),
+                            ],
+                            onPartsRead: widget.onPartsRead,
+                            openAt: index == _currentPage ? _openAt : null,
                             palette: palette,
                             onOpenLink: widget.onOpenLink,
                             nextPageButton: _nextPageButton(index),
@@ -380,6 +468,7 @@ class PlanChapterTitleBar extends StatelessWidget {
     required this.pageCount,
     required this.accent,
     required this.palette,
+    this.start,
     this.leading,
     this.trailing,
     super.key,
@@ -395,6 +484,9 @@ class PlanChapterTitleBar extends StatelessWidget {
   final int pageCount;
   final Color accent;
   final AppPalette palette;
+
+  /// Shown before the chapter color.
+  final Widget? start;
 
   /// Shown immediately left of the page counter.
   final Widget? leading;
@@ -433,7 +525,12 @@ class PlanChapterTitleBar extends StatelessWidget {
         child: Container(
           width: double.infinity,
           constraints: const BoxConstraints(minHeight: _minBarHeight),
-          padding: const EdgeInsets.fromLTRB(14, 8, _trailingRightPadding, 8),
+          padding: EdgeInsetsDirectional.fromSTEB(
+            start == null ? 14 : 4,
+            8,
+            _trailingRightPadding,
+            8,
+          ),
           decoration: BoxDecoration(
             border: Border(
               bottom: BorderSide(
@@ -444,6 +541,10 @@ class PlanChapterTitleBar extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: <Widget>[
+              if (start != null) ...<Widget>[
+                start!,
+                const SizedBox(width: _barGap),
+              ],
               Container(
                 width: 4,
                 height: _markerHeight,
@@ -531,6 +632,20 @@ class _PlanReadingTouchLayerState extends State<_PlanReadingTouchLayer> {
 /// Lets the end of a page scroll above the tab bar floating over it.
 const double _pageBottomSpace = 96;
 
+/// Page that fits the screen, or its visible start, counts as read after this.
+const Duration _stillReadingTime = Duration(seconds: 3);
+
+/// Part of the contents as it lies on one page.
+class _PagePart {
+  const _PagePart(this.part, {required this.heading, required this.endsHere});
+
+  final PlanOutlinePart part;
+
+  /// Null when the part starts at the top of the page or on an earlier one.
+  final TrainingPlanBlock? heading;
+  final bool endsHere;
+}
+
 /// One screen of the paged reader; scrolls when blocks exceed the viewport.
 ///
 /// A scrolling page keeps the drag for itself, so a new drag past the end it
@@ -540,8 +655,12 @@ class _PlanPagedPageScroll extends StatefulWidget {
     required this.blocks,
     required this.palette,
     required this.onTurnPage,
+    this.parts = const <_PagePart>[],
+    this.onPartsRead,
+    this.openAt,
     this.nextPageButton,
     this.onOpenLink,
+    super.key,
   });
 
   final List<TrainingPlanBlock> blocks;
@@ -549,6 +668,11 @@ class _PlanPagedPageScroll extends StatefulWidget {
 
   /// Called with 1 for the next page and -1 for the previous one.
   final ValueChanged<int> onTurnPage;
+  final List<_PagePart> parts;
+  final ValueChanged<List<PlanOutlinePart>>? onPartsRead;
+
+  /// Heading the page scrolls to when it is first shown.
+  final TrainingPlanBlock? openAt;
   final Widget? nextPageButton;
   final ValueChanged<Uri>? onOpenLink;
 
@@ -558,10 +682,92 @@ class _PlanPagedPageScroll extends StatefulWidget {
 
 class _PlanPagedPageScrollState extends State<_PlanPagedPageScroll> {
   static const double _turnDistance = 60;
+  static const double _topSpace = 12;
+
+  final ScrollController _controller = ScrollController();
+  final GlobalKey _bodyKey = GlobalKey();
+  final Map<TrainingPlanBlock, GlobalKey> _headingKeys =
+      <TrainingPlanBlock, GlobalKey>{};
+  Timer? _stillReading;
 
   double _draggedPast = 0;
   bool _startedAtTop = false;
   bool _startedAtEnd = false;
+
+  /// Highest place shown so far. Text above it was skipped, not read.
+  double _shownFrom = 0;
+
+  /// The jump to the opened heading is not reading.
+  bool _opening = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.openAt != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _openAtHeading());
+    }
+    if (widget.onPartsRead != null) {
+      _stillReading = Timer(_stillReadingTime, _reportRead);
+    }
+  }
+
+  @override
+  void dispose() {
+    _stillReading?.cancel();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _openAtHeading() {
+    final double? top = _topOf(_headingKeys[widget.openAt]);
+    if (top == null) {
+      return;
+    }
+    _shownFrom = top;
+    _opening = true;
+    _controller.jumpTo(
+      (top - _topSpace).clamp(0, _controller.position.maxScrollExtent),
+    );
+    _opening = false;
+  }
+
+  /// Scroll offset at which [key] touches the top of the screen.
+  double? _topOf(GlobalKey? key) {
+    final RenderObject? box = key?.currentContext?.findRenderObject();
+    if (box == null || !_controller.hasClients) {
+      return null;
+    }
+    return RenderAbstractViewport.of(box).getOffsetToReveal(box, 0).offset;
+  }
+
+  /// The reader goes on to the next page.
+  void finish() => _reportRead();
+
+  void _reportRead() {
+    final ValueChanged<List<PlanOutlinePart>>? report = widget.onPartsRead;
+    final double? bodyTop = _topOf(_bodyKey);
+    if (report == null || bodyTop == null) {
+      return;
+    }
+    final double shownTo =
+        _controller.offset + _controller.position.viewportDimension;
+    final List<PlanOutlinePart> read = <PlanOutlinePart>[];
+    for (var i = 0; i < widget.parts.length; i++) {
+      if (!widget.parts[i].endsHere) {
+        continue;
+      }
+      final double? end = i + 1 < widget.parts.length
+          ? _topOf(_headingKeys[widget.parts[i + 1].heading])
+          : bodyTop + _bodyKey.currentContext!.size!.height;
+      if (end != null && end > _shownFrom + 1 && end <= shownTo) {
+        read.add(widget.parts[i].part);
+      }
+    }
+    if (read.isNotEmpty) {
+      // A scroll can end while the page is laid out.
+      scheduleMicrotask(() => report(read));
+    }
+  }
 
   bool _onScroll(ScrollNotification notification) {
     if (notification.metrics.axis != Axis.vertical) {
@@ -571,6 +777,10 @@ class _PlanPagedPageScrollState extends State<_PlanPagedPageScroll> {
       _draggedPast = 0;
       _startedAtTop = notification.metrics.extentBefore == 0;
       _startedAtEnd = notification.metrics.extentAfter == 0;
+    } else if (notification is ScrollUpdateNotification) {
+      if ((notification.scrollDelta ?? 0) < 0) {
+        _shownFrom = math.min(_shownFrom, notification.metrics.pixels);
+      }
     } else if (notification is OverscrollNotification &&
         notification.dragDetails != null) {
       _draggedPast += notification.overscroll;
@@ -581,6 +791,8 @@ class _PlanPagedPageScrollState extends State<_PlanPagedPageScroll> {
         widget.onTurnPage(1);
       } else if (_startedAtTop && dragged <= -_turnDistance) {
         widget.onTurnPage(-1);
+      } else if (!_opening) {
+        _reportRead();
       }
     }
     return false;
@@ -589,18 +801,30 @@ class _PlanPagedPageScrollState extends State<_PlanPagedPageScroll> {
   @override
   Widget build(BuildContext context) {
     final Widget? next = widget.nextPageButton;
+    // A new version of the program brings new blocks.
+    for (final _PagePart part in widget.parts) {
+      if (part.heading case final TrainingPlanBlock heading) {
+        _headingKeys.putIfAbsent(heading, GlobalKey.new);
+      }
+    }
     return NotificationListener<ScrollNotification>(
       onNotification: _onScroll,
       child: SingleChildScrollView(
+        controller: _controller,
         physics: const ClampingScrollPhysics(),
-        padding: const EdgeInsets.only(top: 12, bottom: _pageBottomSpace),
+        padding: const EdgeInsets.only(
+          top: _topSpace,
+          bottom: _pageBottomSpace,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             PlanPageBody(
+              key: _bodyKey,
               blocks: widget.blocks,
               palette: widget.palette,
               onOpenLink: widget.onOpenLink,
+              headingKeys: _headingKeys,
             ),
             if (next != null) ...<Widget>[const SizedBox(height: 28), next],
           ],

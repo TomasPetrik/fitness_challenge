@@ -18,6 +18,7 @@ import 'package:fitness_challenge/features/history/history_providers.dart';
 import 'package:fitness_challenge/features/profile/domain/athlete_profile.dart';
 import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';
 import 'package:fitness_challenge/features/standards/domain/standard_exercise.dart';
+import 'package:fitness_challenge/features/premium/data/program_reading_store.dart';
 import 'package:fitness_challenge/features/training_program/data/program_calendar_store.dart';
 import 'package:fitness_challenge/features/training_program/data/program_inputs_store.dart';
 import 'package:fitness_challenge/features/training_program/domain/program_calendar.dart';
@@ -150,6 +151,9 @@ void main() {
           ProgramCalendarStore(open),
         ),
         programInputsStoreProvider.overrideWithValue(ProgramInputsStore(open)),
+        programReadingStoreProvider.overrideWithValue(
+          ProgramReadingStore(open),
+        ),
         athleteProfileProvider.overrideWith(_Profile.new),
         localTrainingHistoryRepositoryProvider.overrideWithValue(
           MemoryLocalTrainingHistoryRepository(),

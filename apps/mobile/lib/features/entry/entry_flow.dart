@@ -16,6 +16,8 @@ import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/history/domain/training_history_repository.dart';
 import 'package:fitness_challenge/features/history/history_providers.dart';
 import 'package:fitness_challenge/features/profile/domain/athlete_profile.dart';
+import 'package:fitness_challenge/features/premium/data/program_reading_store.dart';
+import 'package:fitness_challenge/features/premium/program_reading_providers.dart';
 import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';
 import 'package:fitness_challenge/features/training_program/data/program_calendar_store.dart';
 import 'package:fitness_challenge/features/training_program/data/program_inputs_store.dart';
@@ -401,6 +403,9 @@ class EntryFlow {
     _ref.invalidate(storedProgramInputsProvider);
     await _ref.read(programCalendarStoreProvider).delete();
     _ref.invalidate(programCalendarProvider);
+    await _ref.read(programReadingStoreProvider).delete();
+    _ref.invalidate(programReadingProvider);
+    _ref.read(programReaderProvider.notifier).close();
     await _ref.read(pendingPlanUploadProvider).clear();
     _ref.read(syncPreviewProvider.notifier).show(null);
     await _write(const EntryRecord());

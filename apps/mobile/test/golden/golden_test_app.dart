@@ -28,8 +28,10 @@ import 'package:fitness_challenge/features/history/domain/saved_training.dart';
 import 'package:fitness_challenge/features/history/domain/training_history_repository.dart';
 import 'package:fitness_challenge/features/history/domain/training_kind.dart';
 import 'package:fitness_challenge/features/history/history_providers.dart';
+import 'package:fitness_challenge/features/premium/data/program_reading_store.dart';
 import 'package:fitness_challenge/features/premium/data/store_purchase_service.dart';
 import 'package:fitness_challenge/features/premium/domain/catalog_product.dart';
+import 'package:fitness_challenge/features/premium/domain/program_reading.dart';
 import 'package:fitness_challenge/features/premium/presentation/state/catalog_products_controller.dart';
 import 'package:fitness_challenge/features/premium/store_prices_provider.dart';
 import 'package:fitness_challenge/features/profile/presentation/state/athlete_profile_controller.dart';
@@ -312,6 +314,14 @@ Widget goldenTestApp({
       ),
       homeTutorialStoreProvider.overrideWithValue(
         ProgramTutorialStore.memory(),
+      ),
+      programReadingStoreProvider.overrideWithValue(
+        ProgramReadingStore.memory(const <String, ProgramReading>{
+          GoldenTestData.planProductId: ProgramReading(
+            read: <String>{'intro/1.1', 'intro/1.2', 'testing/2.1'},
+            partId: 'testing/2.1',
+          ),
+        }),
       ),
       // The scope is reused by the next screen, so it always has the same
       // number of overrides.

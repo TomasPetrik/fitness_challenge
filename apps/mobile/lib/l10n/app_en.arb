@@ -1342,6 +1342,26 @@
   "homePlanCreate": "Create your personalized plan",
   "homePlanCreateBody": "Enter your test results and the app plans your trainings and weights week by week. The training program explains why the plan is built this way.",
   "homePlanCreateAction": "Create plan",
+  "programContinueReading": "Continue reading",
+  "programStartReading": "Start reading",
+  "programGroupQuickStart": "Quick start",
+  "programGroupMethod": "Methodology",
+  "programGroupChapters": "Chapters",
+  "programGroupAppendices": "Appendices",
+  "programUnderMinute": "under 1 min",
+  "programPartRead": "Read",
+  "programPartsRead": "Read {done} of {total}",
+  "@programPartsRead": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "programBackToContents": "Back to contents",
   "homePlanRead": "Read the training program",
   "homeTutorialReplay": "How to start",
   "homeTutorialRead": "First read the training program",
