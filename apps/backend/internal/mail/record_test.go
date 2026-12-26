@@ -33,6 +33,9 @@ func TestRecordingSenderOmitsSecrets(t *testing.T) {
 	if strings.Contains(box.last.Body, "654321") || strings.Contains(box.last.Error, "654321") || strings.Contains(box.last.Subject, "654321") {
 		t.Fatalf("verification secret stored: %+v", box.last)
 	}
+	if box.last.Subject != "Your PETRIK FITNESS CHALLENGE verification code" {
+		t.Fatalf("stored subject: %q", box.last.Subject)
+	}
 	if !strings.Contains(box.last.Body, "••••••") || !strings.Contains(box.last.Body, "Your verification code") {
 		t.Fatalf("verification layout missing: %s", box.last.Body)
 	}
@@ -89,6 +92,13 @@ func TestVerificationLinkCarriesTheCodeInTheFragment(t *testing.T) {
 	plain := VerificationCode("654321", 5)
 	if strings.Contains(plain.HTML+plain.Text, "/continue") {
 		t.Fatal("older apps must not get the link")
+	}
+}
+
+func TestVerificationSubjectStartsWithTheCode(t *testing.T) {
+	msg := VerificationCode("654321", 5)
+	if !strings.HasPrefix(msg.Subject, "654321 ") {
+		t.Fatalf("subject: %q", msg.Subject)
 	}
 }
 

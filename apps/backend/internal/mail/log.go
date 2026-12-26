@@ -20,7 +20,7 @@ func (s LogSender) Send(ctx context.Context, msg Message) error {
 	}
 	log.InfoContext(ctx, "email queued",
 		"to", msg.To,
-		"subject", msg.Subject,
+		"subject", storedSubject(msg),
 		"from", s.FromEmail,
 	)
 	return nil

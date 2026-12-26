@@ -44,11 +44,13 @@ If you did not request this code, you can safely ignore this email.
 PETRIK FITNESS CHALLENGE
 `, code, linkText, minutes)
 	return Message{
-		Kind:        KindVerification,
-		Subject:     "Your PETRIK FITNESS CHALLENGE verification code",
-		Text:        text,
-		HTML:        verificationHTML(code, minutes, link),
-		ArchiveHTML: verificationHTML("••••••", minutes, openURL),
+		Kind: KindVerification,
+		// The code comes first so a collapsed notification still shows it.
+		Subject:        code + " is your PETRIK FITNESS CHALLENGE code",
+		Text:           text,
+		HTML:           verificationHTML(code, minutes, link),
+		ArchiveSubject: "Your PETRIK FITNESS CHALLENGE verification code",
+		ArchiveHTML:    verificationHTML("••••••", minutes, openURL),
 	}
 }
 

@@ -55,7 +55,7 @@ func (s RecordingSender) recordAttempt(ctx context.Context, msg Message, err err
 	}
 	delivery := Delivery{
 		Recipient: clip(msg.To, 255),
-		Subject:   clip(msg.Subject, 255),
+		Subject:   clip(storedSubject(msg), 255),
 		Kind:      clip(kindOr(msg.Kind), 32),
 		Provider:  clip(s.Provider, 16),
 		Status:    "sent",
@@ -73,6 +73,14 @@ func kindOr(kind string) string {
 		return "unknown"
 	}
 	return kind
+}
+
+// storedSubject is the subject that may be stored or logged.
+func storedSubject(msg Message) string {
+	if msg.Kind == KindVerification || msg.Kind == KindPasswordReset || msg.ArchiveSubject != "" {
+		return msg.ArchiveSubject
+	}
+	return msg.Subject
 }
 
 func storedHTML(msg Message) string {
