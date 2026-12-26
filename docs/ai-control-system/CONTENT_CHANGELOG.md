@@ -18,6 +18,15 @@ Formát záznamu:
 
 ## Záznamy
 
+## 2026-12-26 10:46 — `progres-vyhodnotenie-01`, `progres-vyhodnotenie-02` a odkazy — edit, add
+
+- **Miesto:** 9.3, 9.6, 9.7, 9.7.1, 9.11.2 a A.5; slovenská aj ruská verzia
+- **Typ:** edit, add
+- **Popis:** 9.6 opisuje grafy tak, ako ich ukazuje aplikácia: sila podľa odhadu maxima, simulácia v opakovaniach za minútu, SpeedFIT pri rovnakom počte opakovaní, plán týždňa v grafe a pokles tepu 60 sekúnd po úseku. Pravidlo v 9.7.1 hovorí o výkone namiesto objemu a vysvetľuje, že radu ukáže aplikácia a únavu posudzuje cvičenec. Tri rozhodnutia ostali rovnaké.
+- **Príkaz:** upraviť 9.6 podľa nových grafov a ukazovať v aplikácii týždennú radu z 9.7.1
+- **Moduly:** MASTER PASS, CONTENT MAPPING SINGLE (9.6 a vety, ktoré na ňu odkazujú), PLANNING PASS, STRUCTURE PASS (nadpisy a `id` bez zmeny), CONTEXT PASS, SOURCE PASS (percentá sú z tabuľky v 2.2.1, žiadny nový zdroj), CHANGE PASS
+- **ai-change:** áno, na novom a prepísanom texte. Predchádzajúca zeleň je zložená.
+
 ## 2026-12-25 — celý program — edit
 
 - **Miesto:** názov programu, úvod, 1.4, 2.2.1, 2.3, kapitola 3, 4.2, 7.1.4, 7.3.6, 7.4.5, 7.6, kapitola 9, 9.11.5, príloha E; slovenská aj ruská verzia

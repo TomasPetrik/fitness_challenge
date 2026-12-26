@@ -132,24 +132,24 @@ func getQuery(userID, clientID string) (string, []any) {
 	return b.String(), args
 }
 
-// A phone that trained before stretches were stored re-uploads the session
-// without them. Keep the stretches already saved for that session.
-func keptSpans(ctx context.Context, tx *sql.Tx, userID, clientID string) ([]Span, error) {
+// An older app re-uploads a session without the stretches, the names of the
+// exercises, or the EMOM minutes. storedWork is what the server already has.
+func storedWork(ctx context.Context, tx *sql.Tx, userID, clientID string) (Work, error) {
 	var raw []byte
 	err := tx.QueryRowContext(ctx, `
 		SELECT reps_json FROM trainings WHERE user_id = ? AND client_id = ?`,
 		userID, clientID).Scan(&raw)
-	if errors.Is(err, sql.ErrNoRows) || len(raw) == 0 {
-		return nil, nil
+	if errors.Is(err, sql.ErrNoRows) {
+		return Work{}, nil
 	}
 	if err != nil {
-		return nil, err
+		return Work{}, err
 	}
 	stored, err := DecodeStored(raw)
 	if err != nil {
-		return nil, nil
+		return Work{}, nil
 	}
-	return stored.Spans, nil
+	return stored, nil
 }
 
 func (s *Service) Save(ctx context.Context, userID string, records []Record) (SaveReport, error) {
@@ -215,13 +215,11 @@ func (s *Service) Save(ctx context.Context, userID string, records []Record) (Sa
 		if record.Deleted {
 			deletedAt = time.Now().UTC()
 		}
-		if len(record.Work.Spans) == 0 {
-			kept, keepErr := keptSpans(ctx, tx, userID, record.ClientID)
-			if keepErr != nil {
-				return SaveReport{}, keepErr
-			}
-			record.Work.Spans = kept
+		stored, err := storedWork(ctx, tx, userID, record.ClientID)
+		if err != nil {
+			return SaveReport{}, err
 		}
+		record.Work = record.Work.keeping(stored)
 		if record.ClientID == legacySprintClientID {
 			record.Work.Spans = regularSprintSpans(record.Work.Spans)
 		}

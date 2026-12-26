@@ -19,12 +19,19 @@ type Span struct {
 	PrescribedSeconds int       `json:"prescribed_seconds"`
 }
 
+// Moves and Counts name the exercises and the minutes of each EMOM exercise.
+// Without them a squat and a deadlift look the same on another phone.
 type Work struct {
 	Reps    []*int
 	Weights []string
 	Sets    [][]*int
 	Spans   []Span
+	Moves   []string
+	Counts  []int
 }
+
+// maxMoveLength fits every exercise id of the app with room to spare.
+const maxMoveLength = 64
 
 // The 4 December 2026 sprint was stored with 2:45 labeled as work and the
 // 15 s effort labeled as rest. A regular sprint is 2:50 easy and 0:10 hard.
@@ -70,11 +77,26 @@ func regularSprintSpans(spans []Span) []Span {
 }
 
 func (w Work) empty() bool {
-	return len(w.Reps) == 0 && len(w.Weights) == 0 && len(w.Sets) == 0 && len(w.Spans) == 0
+	return len(w.Reps) == 0 && len(w.Weights) == 0 && len(w.Sets) == 0 && len(w.Spans) == 0 &&
+		len(w.Moves) == 0 && len(w.Counts) == 0
 }
 
-// ParseWork reads the three fields the app uploads. Empty fields are absent.
-func ParseWork(reps, weights, sets json.RawMessage) (Work, error) {
+// keeping fills what an older app does not upload from the stored session.
+func (w Work) keeping(stored Work) Work {
+	if len(w.Spans) == 0 {
+		w.Spans = stored.Spans
+	}
+	if len(w.Moves) == 0 {
+		w.Moves = stored.Moves
+	}
+	if len(w.Counts) == 0 {
+		w.Counts = stored.Counts
+	}
+	return w
+}
+
+// ParseWork reads the lists the app uploads. Empty fields are absent.
+func ParseWork(reps, weights, sets, moves, counts json.RawMessage) (Work, error) {
 	var work Work
 	if err := decodeList(reps, &work.Reps); err != nil {
 		return Work{}, err
@@ -83,6 +105,12 @@ func ParseWork(reps, weights, sets json.RawMessage) (Work, error) {
 		return Work{}, err
 	}
 	if err := decodeList(sets, &work.Sets); err != nil {
+		return Work{}, err
+	}
+	if err := decodeList(moves, &work.Moves); err != nil {
+		return Work{}, err
+	}
+	if err := decodeList(counts, &work.Counts); err != nil {
 		return Work{}, err
 	}
 	if err := work.validate(); err != nil {
@@ -110,11 +138,13 @@ func DecodeStored(raw []byte) (Work, error) {
 			Weights []string `json:"weights"`
 			Sets    [][]*int `json:"sets"`
 			Spans   []Span   `json:"spans"`
+			Moves   []string `json:"moves"`
+			Counts  []int    `json:"counts"`
 		}
 		if err := json.Unmarshal(raw, &body); err != nil {
 			return Work{}, err
 		}
-		work := Work{Reps: body.Reps, Weights: body.Weights, Sets: body.Sets, Spans: body.Spans}
+		work := Work(body)
 		if err := work.validate(); err != nil {
 			return Work{}, err
 		}
@@ -134,7 +164,9 @@ func EncodeStored(work Work) ([]byte, error) {
 		Weights []string `json:"weights,omitempty"`
 		Sets    [][]*int `json:"sets,omitempty"`
 		Spans   []Span   `json:"spans,omitempty"`
-	}{Reps: work.Reps, Weights: work.Weights, Sets: work.Sets, Spans: work.Spans}
+		Moves   []string `json:"moves,omitempty"`
+		Counts  []int    `json:"counts,omitempty"`
+	}(work)
 	return json.Marshal(body)
 }
 
@@ -166,6 +198,22 @@ func (w Work) validate() error {
 			if value != nil && (*value < 0 || *value > 999) {
 				return fmt.Errorf("invalid_training")
 			}
+		}
+	}
+	if len(w.Moves) > 12 {
+		return fmt.Errorf("invalid_training")
+	}
+	for _, move := range w.Moves {
+		if len(move) > maxMoveLength {
+			return fmt.Errorf("invalid_training")
+		}
+	}
+	if len(w.Counts) > 12 {
+		return fmt.Errorf("invalid_training")
+	}
+	for _, count := range w.Counts {
+		if count < 0 || count > 999 {
+			return fmt.Errorf("invalid_training")
 		}
 	}
 	if len(w.Spans) > 400 {

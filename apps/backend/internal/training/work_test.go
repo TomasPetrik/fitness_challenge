@@ -2,6 +2,7 @@ package training
 
 import (
 	"encoding/json"
+	"strings"
 	"testing"
 	"time"
 )
@@ -25,6 +26,8 @@ func TestEncodeStoredRoundTripsStrength(t *testing.T) {
 		nil,
 		json.RawMessage(`["24 kg",""]`),
 		json.RawMessage(`[[5,4,null],[]]`),
+		json.RawMessage(`["strengthChin","strengthSquat"]`),
+		nil,
 	)
 	if err != nil {
 		t.Fatal(err)
@@ -42,6 +45,9 @@ func TestEncodeStoredRoundTripsStrength(t *testing.T) {
 	}
 	if decoded.Sets[0][0] == nil || *decoded.Sets[0][0] != five || *decoded.Sets[0][1] != four || decoded.Sets[0][2] != nil {
 		t.Fatalf("sets = %#v", decoded.Sets)
+	}
+	if len(decoded.Moves) != 2 || decoded.Moves[1] != "strengthSquat" {
+		t.Fatalf("moves = %#v", decoded.Moves)
 	}
 }
 
@@ -100,7 +106,64 @@ func TestRegularSprintUsesTwoFiftyAndTen(t *testing.T) {
 }
 
 func TestParseWorkRejectsAHugeRepetition(t *testing.T) {
-	if _, err := ParseWork(json.RawMessage(`[1000]`), nil, nil); err == nil {
+	if _, err := ParseWork(json.RawMessage(`[1000]`), nil, nil, nil, nil); err == nil {
 		t.Fatal("expected invalid repetitions")
+	}
+}
+
+func TestAnUploadFromAnOlderAppKeepsTheExerciseNames(t *testing.T) {
+	stored := Work{
+		Moves:  []string{"strengthChin", "strengthDip", "strengthSquat"},
+		Counts: []int{5, 5},
+	}
+	old := Work{Weights: []string{"20 kg", "40 kg", "120 kg"}}
+	kept := old.keeping(stored)
+	if len(kept.Moves) != 3 || kept.Moves[2] != "strengthSquat" || len(kept.Counts) != 2 {
+		t.Fatalf("kept = %+v", kept)
+	}
+
+	renamed := Work{Moves: []string{"strengthChin", "strengthDip", "strengthDeadlift"}}
+	if got := renamed.keeping(stored); got.Moves[2] != "strengthDeadlift" {
+		t.Fatalf("a new name was lost: %+v", got.Moves)
+	}
+}
+
+func TestParseWorkRejectsALongExerciseName(t *testing.T) {
+	long, err := json.Marshal([]string{strings.Repeat("a", maxMoveLength+1)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ParseWork(nil, nil, nil, long, nil); err == nil {
+		t.Fatal("expected invalid moves")
+	}
+	if _, err := ParseWork(nil, nil, nil, nil, json.RawMessage(`[-1]`)); err == nil {
+		t.Fatal("expected invalid minutes")
+	}
+}
+
+func TestTheRowNamesTheExercises(t *testing.T) {
+	raw, err := EncodeStored(Work{
+		Weights: []string{"120 kg"},
+		Moves:   []string{"strengthSquat"},
+		Counts:  []int{8},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	row := trainingJSON(Listed{ClientID: "one", Kind: "strength", Reps: raw, Samples: []byte("[]")}, nil)
+	body, err := json.Marshal(row)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{`"exercise_moves":["strengthSquat"]`, `"emom_counts":[8]`} {
+		if !strings.Contains(string(body), want) {
+			t.Fatalf("%s is not in %s", want, body)
+		}
+	}
+
+	// A row without names keeps the digest that phones already stored.
+	plain := trainingJSON(Listed{ClientID: "one", Kind: "gold", Samples: []byte("[]")}, nil)
+	if _, ok := plain["exercise_moves"]; ok {
+		t.Fatal("an empty name list changes the digest")
 	}
 }
